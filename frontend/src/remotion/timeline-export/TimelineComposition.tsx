@@ -9,7 +9,7 @@ import {
   shouldMuteWorkspaceTimelineVideo,
 } from '../../../app/(core)/(workspace)/app/studio/_shared/_lib/workspace-audio-provenance';
 
-function secondsToFrames(seconds: number, fps: number): number {
+export function secondsToFrames(seconds: number, fps: number): number {
   return Math.max(0, Math.round(seconds * fps));
 }
 

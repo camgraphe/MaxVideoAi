@@ -1,6 +1,6 @@
 import React from 'react';
 import { Composition } from 'remotion';
-import { TimelineComposition } from './TimelineComposition';
+import { secondsToFrames, TimelineComposition } from './TimelineComposition';
 import type { TimelineExportRenderProps } from './types';
 
 const defaultProps: TimelineExportRenderProps = {
@@ -35,7 +35,9 @@ export function RemotionTimelineExportRoot() {
       height={1080}
       defaultProps={defaultProps}
       calculateMetadata={({ props }) => ({
-        durationInFrames: Math.max(1, Math.ceil(props.manifest.durationSec * props.fps)),
+        // The manifest stores milliseconds. Match the clips' rounding so 49 frames
+        // at 24 fps (2.042 s) cannot acquire a 50th, empty frame.
+        durationInFrames: Math.max(1, secondsToFrames(props.manifest.durationSec, props.fps)),
         fps: props.fps,
         width: props.width,
         height: props.height,

@@ -10,12 +10,12 @@ const frontend = resolve('frontend');
 
 // Execute the real worker renderer until the external Remotion render boundary.
 // Persistence, media grants and rendering are isolated: no account, cloud or browser calls.
-async function renderWithEnvironment(env: NodeJS.ProcessEnv, errorMessage = 'OFFLINE_RENDER_BOUNDARY') {
+async function renderWithEnvironment(env: NodeJS.ProcessEnv, errorMessage = 'OFFLINE_RENDER_BOUNDARY', includeAudio = true) {
   const fixture = {selection: null as any,render: null as any,failure: null as any,errorMessage,logs: [] as unknown[][]};
   const stubs: Record<string,string> = {
     '@remotion/bundler': 'export const bundle = async () => "offline-bundle";',
     '@remotion/renderer': `
-      export const selectComposition = async options => {fixture.selection = options;return {id: "MaxVideoAITimelineExport"};};
+      export const selectComposition = async options => {fixture.selection = options;return {id: "MaxVideoAITimelineExport",fps:30,durationInFrames:1800};};
       export const renderMedia = async options => {fixture.render = options;options.onBrowserLog({type: 'error',text: fixture.errorMessage});options.onBrowserLog({type: 'warning',text: fixture.errorMessage});throw Error(fixture.errorMessage);};
       export const makeCancelSignal = () => ({cancel: () => {},cancelSignal: () => {}});
     `,
@@ -40,7 +40,7 @@ async function renderWithEnvironment(env: NodeJS.ProcessEnv, errorMessage = 'OFF
     Buffer,URL,console: {...console,error: (...args: unknown[]) => fixture.logs.push(args),warn: (...args: unknown[]) => fixture.logs.push(args)},setTimeout,clearTimeout,setInterval,clearInterval});
   await module.exports.renderTimelineExportJob({
     id: 'browser-fixture-'+randomUUID(),user_id: 'offline-owner',project_name: 'Three videos',resolution: '1080p',fps: 30,
-    billing_status: 'free_reserved',amount_cents: 0,export_settings: {includeAudio: true},
+    billing_status: 'free_reserved',amount_cents: 0,export_settings: {includeAudio},
     render_manifest: {
       version: 1,source: 'maxvideoai-editor',projectName: 'Three videos',sequenceId: 'main',sequenceName: 'Main',
       projectSettings: {aspectRatio: '16:9',resolution: '1080p',fps: 30},createdAt: '2026-10-11T00:00:00.000Z',
@@ -81,3 +81,15 @@ for (const {name,env,want} of [
     assert.equal(fixture.failure?.message,'OFFLINE_RENDER_BOUNDARY');
   });
 }
+
+test('the export worker binds the audio timing policy and respects silent delivery', async () => {
+  for (const include of [true,false]) {
+    const {render} = await renderWithEnvironment({},undefined,include);
+    assert.equal(render.muted,!include);
+    assert.equal(render.inputProps.includeAudio,include);
+    assert.equal(render.sampleRate,48000);
+    assert.equal(render.audioCodec,'aac');
+    const mux = render.ffmpegOverride({type:'stitcher',args:['-i','picture.mp4','-i','mix.aac','-c:a','copy']});
+    assert.equal(Number(mux[mux.indexOf('-t')+1]),60);
+  }
+});

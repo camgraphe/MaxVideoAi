@@ -8,6 +8,7 @@ import {resolve,join} from 'node:path';
 import {execFile} from 'node:child_process';
 import {promisify} from 'node:util';
 import {bundle} from '@remotion/bundler';
+import {timelineExportAudioSettings} from '../frontend/src/server/timeline-exports/audio-timing';
 import {renderMedia,selectComposition} from '@remotion/renderer';
 import {chromium} from '@playwright/test';
 import {buildStudioMontageProjectState} from '../frontend/src/server/studio/montage-command';
@@ -43,8 +44,16 @@ test('the production composition renders the same native cut, length and embedde
     const serveUrl = await bundle({entryPoint: entry,publicDir});
     const inputProps = {manifest,width: 1280,height: 720,fps: 30,includeAudio: true,mediaTrust: 'server-validated' as const};
     const composition = await selectComposition({serveUrl,id: 'MaxVideoAITimelineExport',inputProps,browserExecutable});
+    // A one-frame extension can round up to the next millisecond in the manifest.
+    for (const fps of [24,60]) {
+      const expected = 2*fps + 1;
+      const durationSec = Math.round(1000*expected/fps)/1000;
+      const metadata = await selectComposition({serveUrl,id: 'MaxVideoAITimelineExport',
+        inputProps: {...inputProps,fps,manifest:{...manifest,durationSec}},browserExecutable});
+      assert.equal(metadata.durationInFrames,expected,'The sequence and its clips must end on the same frame.');
+    }
     const output = join(temporary,'native-cut-3s.mp4');
-    await renderMedia({serveUrl,composition,inputProps,codec: 'h264',outputLocation: output,browserExecutable,concurrency: 2,chromiumOptions: {gl: 'angle'},...renderer.TIMELINE_EXPORT_COLOR_SETTINGS});
+    await renderMedia({serveUrl,composition,inputProps,codec: 'h264',outputLocation: output,browserExecutable,concurrency: 2,chromiumOptions: {gl: 'angle'},...renderer.TIMELINE_EXPORT_COLOR_SETTINGS,...timelineExportAudioSettings(composition)});
     if (process.env.STUDIO_PROOF_DIRECTORY) {await mkdir(process.env.STUDIO_PROOF_DIRECTORY,{recursive: true});await copyFile(output,join(process.env.STUDIO_PROOF_DIRECTORY,'native-cut-3s-diagnostic.mp4'));}
     const probe = JSON.parse((await run('ffprobe',['-v','error','-show_streams','-show_format','-of','json',output])).stdout);
     const video = probe.streams.find((stream: any) => stream.codec_type === 'video');
@@ -70,13 +79,15 @@ test('the production composition renders the same native cut, length and embedde
         assert.ok(score > Number(wrong.stderr.match(/All:([\d.]+)/)?.[1])+.04,'The exact source frame must clearly beat either adjacent frame.');
       }
     }
-    for (const [time,frequency] of [[.2,880],[1.2,440]]) {
-      const audio = (await run('ffmpeg',['-v','error','-ss',String(time),'-i',output,'-t','0.4','-vn','-ac','1','-ar','48000','-f','f32le','pipe:1'],{encoding: 'buffer'})).stdout;
+    // Probe the first 25 ms of each cut too. Longer windows alone miss a one-frame vocal delay.
+    for (const [time,frequency,length] of [[.2,880,.4],[1.2,440,.4],[.004,880,.025],[1.004,440,.025],[2.97,440,.025]]) {
+      const audio = (await run('ffmpeg',['-v','error','-ss',String(time),'-i',output,'-t',String(length),'-vn','-ac','1','-ar','48000','-f','f32le','pipe:1'],{encoding: 'buffer'})).stdout;
       let crossings = 0;let power = 0;let previous = audio.readFloatLE(0);
       for (let offset = 4;offset < audio.length;offset += 4) {const sample = audio.readFloatLE(offset);if ((sample >= 0) !== (previous >= 0)) crossings++;power += sample*sample;previous = sample;}
-      assert.ok(Math.sqrt(power/(audio.length/4))>.01,'The rendered sound must be audible, not an empty AAC track.');
-      assert.ok(Math.abs(crossings/(2*(audio.length/4/48000))-frequency)<20,'Each cut preserves its own embedded tone.');
+      assert.ok(Math.sqrt(power/(audio.length/4))>.01,`Embedded tone must already be audible at ${time}s.`);
+      assert.ok(Math.abs(crossings/(2*(audio.length/4/48000))-frequency)<(length<.1?28:20),`Expected ${frequency} Hz at ${time}s.`);
     }
+    assert.ok(Math.abs(Number(probe.format.duration)-3)<.0011,'AAC padding must not extend the sequence.');
     if (process.env.STUDIO_PROOF_DIRECTORY) {await mkdir(process.env.STUDIO_PROOF_DIRECTORY,{recursive: true});await copyFile(output,join(process.env.STUDIO_PROOF_DIRECTORY,'native-cut-3s.mp4'));await rm(join(process.env.STUDIO_PROOF_DIRECTORY,'native-cut-3s-diagnostic.mp4'),{force: true});}
   } finally {await new Promise<void>(resolve => server.close(() => resolve()));await rm(temporary,{recursive: true,force: true});}
 });
