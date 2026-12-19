@@ -6,7 +6,7 @@ import { studioStarterId, type StudioEntryId } from '@/lib/studio/studio-starter
 import { studioDirectorCopy } from '../_lib/studio-director-copy';
 import { MiloModeComparison } from '@/components/milo/MiloModeComparison';
 import type { StudioMarketingCopy } from '../_lib/studio-marketing-copy';
-import { StudioCreditPacks } from './StudioCreditPacks';
+import { MiloCreditOffer } from '@/components/marketing/MiloCreditOffer';
 import { StudioStarters } from './StudioStarters';
 import { StudioStoryboard } from './StudioStoryboard.client';
 import { StudioVideoComparison } from './StudioVideoComparison.client';
@@ -87,7 +87,7 @@ export function StudioDirector({ copy, entryHref, locale }: Props) {
       <p className={styles.label}>{d.modes}</p>
       <h2 id="mode-title">{d.title}</h2>
       <MiloModeComparison locale={locale} selected="Standard" />
-      <StudioCreditPacks entryHref={entryHref} locale={locale} />
+      <MiloCreditOffer location="studio_modes" locale={locale} />
     </section>
     <section className={styles.faq} id="faq" aria-labelledby="studio-faq">
       <h2 id="studio-faq">{copy.faq.title}</h2>

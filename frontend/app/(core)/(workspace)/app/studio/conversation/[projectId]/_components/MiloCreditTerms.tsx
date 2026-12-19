@@ -1,3 +1,4 @@
+import { miloOfferEnd } from '@/components/milo/milo-credit-format';
 import { ArrowUpRight, ChevronDown } from 'lucide-react';
 import type { AppLocale } from '@/i18n/locales';
 import type { StudioAssistanceStatus, studioCreditTariffForModel } from '@/lib/studio/assistance-contract';
@@ -20,7 +21,7 @@ type Props = {
 export function MiloCreditTerms({locale, mode, price, launch, tasksEnabled, composer}: Props) {
   const t = (en:string,fr:string,es:string) => locale === 'fr' ? fr : locale === 'es' ? es : en;
   const href = (pathname:string, hash='') => 'https://maxvideoai.com'+buildMarketingLocaleSwitchHref({pathname,targetLocale:locale,hash});
-  const end = launch && new Intl.DateTimeFormat(locale,{day:'numeric', month:'long', year:'numeric',timeZone:'UTC'}).format(new Date(launch.endsAt));
+  const end = launch && miloOfferEnd(locale, launch.endsAt);
 
   return <details className={styles.terms}>
     <summary>{t('How credits & pricing work','Comprendre les crédits et les tarifs','Cómo funcionan los créditos y las tarifas')}
@@ -33,7 +34,7 @@ export function MiloCreditTerms({locale, mode, price, launch, tasksEnabled, comp
     )}</p>
     {mode !== 'Lite' && <>
       <p>{launch ? t(
-        'Usage is billed at cost and rounded down to whole cents per message. Launch offer through ',
+        'Usage is billed at cost and rounded down to whole cents per message. Launch offer ends ',
         'Le coût réel de chaque message est arrondi au centime inférieur. Offre de lancement jusqu’au ',
         'Se cobra el coste real por mensaje, redondeado al céntimo inferior. Oferta de lanzamiento hasta el '
       ) : t(

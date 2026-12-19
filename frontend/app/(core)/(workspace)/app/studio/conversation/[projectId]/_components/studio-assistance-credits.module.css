@@ -157,6 +157,8 @@
 .gauge>div {color:var(--ml-fine)}
 .gauge strong {font-size:16px; font-weight:560; letter-spacing:-.035em; color:var(--ml-ink)}
 .gauge small, .usage small {display:block; text-wrap:pretty}
+.allowanceParts {display:flex; flex-wrap:wrap; gap:2px 6px; margin:4px 0}
+.allowanceParts span:last-child {color:var(--ml-action); font-weight:560}
 .dialog progress {
   display:block;
   width:100%;

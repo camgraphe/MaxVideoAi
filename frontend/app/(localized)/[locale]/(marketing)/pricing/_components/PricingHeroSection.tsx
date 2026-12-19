@@ -17,7 +17,7 @@ type PricingHeroSectionProps = {
 
 const BENEFIT_ICONS = [BadgeCheck, Compass, Wallet, RotateCcw];
 
-const DEFAULT_BADGES = ['No subscription', 'Guest preview', 'Starter credits from $10', 'Refunds on failed generations'];
+const DEFAULT_BADGES = ['No subscription', 'Guest preview', 'Starter credits from $10', 'Wallet credit for technical failures'];
 
 export function PricingHeroSection({
   badges = DEFAULT_BADGES,
@@ -27,7 +27,7 @@ export function PricingHeroSection({
   compareLabel = 'Compare prices below',
   eyebrow = 'MaxVideoAI Pricing',
   subtitle = 'Compare video, image, audio and tool costs before you generate.',
-  supportingLine = 'Pay as you go. See the exact live price in the app before launch. Failed generations are refunded.',
+  supportingLine = 'Pay as you go. Review the exact price in the app before you generate.',
   title = 'AI Video Pricing Comparison',
   children,
 }: PricingHeroSectionProps) {

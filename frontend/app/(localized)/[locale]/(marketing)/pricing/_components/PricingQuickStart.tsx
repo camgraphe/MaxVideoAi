@@ -21,7 +21,7 @@ export function PricingQuickStart({
   return (
     <section aria-labelledby="pricing-quick-start-title" className="container-page max-w-[1220px] pb-6 sm:pb-8">
       <h2 id="pricing-quick-start-title" className="text-sm font-semibold text-text-primary">{title}</h2>
-      <div className="mt-3 grid gap-2 sm:grid-cols-3 sm:gap-3">
+      <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-3 sm:gap-3">
         {scenarios.map((highlight) => {
           const { unquotedScenario, href, featured } = highlight;
           if (!featured || !href) {
@@ -33,7 +33,7 @@ export function PricingQuickStart({
                   <span className="block text-sm font-semibold leading-5">{unquotedScenario.intent}</span>
                   <span className="mt-1 block text-xs leading-5 text-text-secondary">{unquotedScenario.settings}</span>
                 </span>
-                <span className="flex min-h-8 min-w-[8.5rem] shrink-0 items-center justify-end text-sm font-medium text-text-secondary sm:w-full sm:min-w-0 sm:justify-start">
+                <span className="flex min-h-8 min-w-[7rem] shrink-0 items-center justify-end text-sm font-medium text-text-secondary sm:w-full sm:min-w-0 sm:justify-start">
                   {unquotedScenario.status}
                 </span>
               </div>
@@ -55,7 +55,7 @@ export function PricingQuickStart({
                 <span className="mt-1 block text-xs leading-5 text-text-secondary">{highlight.label}</span>
                 <span className="mt-1 block text-sm font-semibold">{featured.engineName}</span>
               </span>
-              <span className="flex min-w-[8.5rem] shrink-0 items-center justify-between gap-3 sm:w-full sm:min-w-0">
+              <span className="flex min-w-[7rem] shrink-0 items-center justify-between gap-3 sm:w-full sm:min-w-0">
                 <span className="text-2xl font-semibold tracking-tight tabular-nums">{featured.price}</span>
                 <ArrowDownRight className="h-4 w-4 text-text-muted transition group-hover:translate-y-0.5" aria-hidden="true" />
               </span>

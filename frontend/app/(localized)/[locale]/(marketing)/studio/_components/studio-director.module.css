@@ -74,7 +74,7 @@ button.screenAction {position:absolute;bottom:18px;left:18px}
 .editActions .storyLink {margin:0}
 .page .modes {--studio-accent:#41644c;--studio-muted:var(--soft)}
 .modes h2 {margin-bottom:26px}
-.modes a,.faq a {margin-top:22px;color:var(--accent);min-height:32px}
+.faq a {margin-top:22px;color:var(--accent);min-height:32px}
 .faq {align-items:start;grid-template-columns:1fr 2fr}
 .faq details {border-bottom:1px solid var(--line)}
 .faq details:first-child {margin-top:-17px}
@@ -135,37 +135,6 @@ button.screenAction {position:absolute;bottom:18px;left:18px}
   .page h3 {font-size:19px}
 }
 @media(prefers-reduced-motion: reduce){.refs button:hover {transform:none}}
-
-.page .creditBand {
-  margin-top:21px;
-  display:flex;
-  align-items:center;
-  gap:clamp(18px,2.1vw,36px);
-  border-top:1px solid var(--line);
-  padding-top:25px;
-}
-.creditBand>div {flex:1}
-.page .creditBand h3 {font-size:clamp(18px,1.55vw,22px);font-weight:550;line-height:1.24}
-.page .creditBand p {margin-top:7px;line-height:1.38;color:var(--soft);font-size:14px}
-.creditBand ul {display:flex;list-style:none;padding:0;margin:0}
-.creditBand li {display:flex;flex-direction:column;justify-content:center;text-align:center;gap:3px;padding-inline:clamp(13px,1.35vw,22px)}
-.creditBand li+li {border-left:1px solid var(--line)}
-.creditBand li span {font-size:13px;white-space:nowrap;color:var(--soft)}
-.creditBand li strong {font-variant-numeric:tabular-nums;font-weight:550;line-height:1.1;letter-spacing:-.03em;font-size:23px}
-.page .creditBand .topUp {background:#233429;border-radius:99px;color:white;font-size:14px;line-height:1.25;min-height:44px;margin:0;padding:0 18px;justify-content:center;gap:12px}
-.page .creditBand .topUp:hover {background:#395541;color:white}
-@media (max-width:980px) {
-  .page .creditBand {display:grid;grid-template-columns:1fr auto;row-gap:20px}
-  .creditBand>div {grid-column:1/-1}
-  .creditBand li:first-child {padding-left:0}
-}
-@media (max-width:640px) {
-  .page .creditBand {grid-template-columns:minmax(0,1fr)}
-  .creditBand ul {display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
-  .creditBand li {padding-inline:3px}
-  .creditBand li strong {font-size:21px}
-  .creditBand li span {font-size:12px;white-space:normal}
-}
 
 .shorts {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(28px,4.2vw,70px)}
 .shorts article {scroll-margin-top:94px;display:flex;flex-direction:column;align-items:flex-start}

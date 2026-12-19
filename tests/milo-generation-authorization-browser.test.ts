@@ -231,14 +231,16 @@ for(const engine of [chromium,webkit])test(`Milo launch journey · references, f
     await expect(dialog).not.toContainText(/Astra|GPT-|Terra|Luna/i);
     await expect(dialog.getByText('Solde acheté',{exact:true})).toHaveCount(0);
     const add=dialog.getByText('Ajouter des crédits',{exact:true});
-    const buy=dialog.getByRole('button',{name:'Vérifier le pack Milo à $2',exact:true});
+    const buy=dialog.getByRole('button',{name:'Vérifier le pack Milo à 2 $',exact:true});
     await expect(add).toBeVisible();
     await expect(buy).toBeHidden();
     await screenshot('credits');
     await add.click();
     await expect(buy).toBeVisible();
+    await expect(dialog.getByText(/Recharge du portefeuille dès 10\s\$/)).toBeVisible();
     await buy.click();
-    await expect(dialog.getByRole('button',{name:'Confirmer l’achat · $2',exact:true})).toBeVisible();
+    await expect(dialog.getByRole('button',{name:'Confirmer l’achat · 2 $',exact:true})).toBeVisible();
+    await expect(dialog).toContainText('Cet achat unique prélève 2 $ sur votre solde MaxVideoAI.');
     await dialog.getByRole('button',{name:'Retour à l’assistance',exact:true}).click();
     await expect(dialog.locator('[data-milo-launch]')).toBeVisible();
     assert.ok(await dialog.evaluate(el=>el.scrollWidth<=el.clientWidth+1));

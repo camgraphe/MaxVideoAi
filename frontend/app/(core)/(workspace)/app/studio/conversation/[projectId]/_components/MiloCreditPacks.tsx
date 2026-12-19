@@ -1,6 +1,7 @@
 import type { RefObject } from 'react';
 import { ArrowLeft, ArrowRight, ChevronDown, Plus } from 'lucide-react';
 import type { AppLocale } from '@/i18n/locales';
+import { miloPackPrice, miloWalletTopUpHint } from '@/components/milo/milo-credit-format';
 import { STUDIO_SOL_PACK_CENTS } from '@/lib/studio/assistance-contract';
 import styles from './studio-assistance-credits.module.css';
 
@@ -25,11 +26,10 @@ type OptionsProps = CommonProps & {
   onReview: () => void;
 };
 
-const price = (amount:Pack) => '$' + amount/100;
-
 export function MiloCreditPacks({locale, disabled, pack, rate, collapsed, onPick, onReview, opener, restore}: OptionsProps) {
   const t = (en:string,fr:string,es:string) => locale === 'fr' ? fr : locale === 'es' ? es : en;
   const number = new Intl.NumberFormat(locale);
+  const price = (amount: Pack) => miloPackPrice(locale, amount);
   const title = t('Add credits','Ajouter des crédits','Añadir créditos');
   const options = <section className={styles.packs}>
     {!collapsed && <h3>{title}</h3>}
@@ -43,7 +43,10 @@ export function MiloCreditPacks({locale, disabled, pack, rate, collapsed, onPick
       {t('Review '+price(pack)+' Milo pack','Vérifier le pack Milo à '+price(pack),'Revisar el pack de Milo de '+price(pack))}
       <ArrowRight size={16} aria-hidden/>
     </button>
-    <small>{number.format(rate)} {t('credits = $1 · One-time purchase','crédits = 1 $ · Achat ponctuel','créditos = 1 $ · Compra única')}</small>
+    <small>
+      {number.format(rate)} {t('Milo credits = $1 · One-time purchase','crédits Milo = 1 $ · Achat ponctuel','créditos de Milo = $1 · Compra única')}
+      <br />{miloWalletTopUpHint(locale)}
+    </small>
   </section>;
   return collapsed ? <details className={styles.addCredits} open={restore || undefined}>
     <summary><span><Plus size={16} aria-hidden/>{title}</span><ChevronDown size={16} aria-hidden/></summary>
@@ -66,7 +69,7 @@ export function MiloPackConfirmation({locale, disabled, mode, review, back, busy
   const number = new Intl.NumberFormat(locale);
   const {amountCents, remaining, rate} = review;
   const added = amountCents * rate / 100;
-  const amount = price(amountCents);
+  const amount = miloPackPrice(locale, amountCents);
   return <section className={styles.purchase}>
     <button type="button" ref={back} className={styles.link} disabled={busy} onClick={onBack}>
       <ArrowLeft size={14} aria-hidden/> {t('Back to assistance','Retour à l’assistance','Volver al asistente')}

@@ -20,7 +20,7 @@ export const enPayAsYouGoContent = {
     intro: "Start with your idea, choose a model, and see the price before you make the video. Compare FLUX 3 Max, MiniMax H3, Kling 4.0, Seedance 2.5 and more with pay-as-you-go credits. Need help writing the prompt? Ask Milo.",
     primaryCta: 'Get a video quote',
     secondaryCta: 'View model pricing',
-    trustItems: ['No subscription required', 'Starter credits from $10', 'Price shown before generation', 'Provider failures refunded'],
+    trustItems: ['No subscription required', 'Starter credits from $10', 'Price shown before generation', 'Wallet credit for technical failures'],
     film: { title: "A click in California", watch: "Watch the film", posterAlt: "A giant pixel cursor reaches for the pink ice cream in a woman’s hand." },
     quote: {
       consoleLabel: "Example price for a new clip",
@@ -228,10 +228,10 @@ export const enPayAsYouGoContent = {
     budgetTemplate: "Planning three attempts? At an unchanged quote of {unitPrice}, three completed generations would use {totalPrice} in media credits.",
     budgetContext: "LTX 2.5 Pro · 10s 720p · audio off.",
     budgetCaveat: "This is a budget illustration, not a promise that three attempts will produce the result you want. Media credits used are separate from the minimum top-up, which starts at $10. Changed settings or prices require a new quote.",
-    studioAssistance: "Using Milo in a generator or Studio? Standard and Max share included and purchased assistance credits. Media generation has its own quote. Review both when planning your budget.",
+    studioAssistance: "Milo credits cover help with prompts, planning and edits in Create and Studio. You approve a separate price for each video, image or audio generation.",
     studioLinkLabel: "Open Studio",
     creditNotes: {
-      "title": "Credit validity before you top up",
+      "title": "How long do my credits last?",
       "items": [
         {
           "title": "Purchased media credits",
@@ -243,7 +243,7 @@ export const enPayAsYouGoContent = {
         },
         {
           "title": "Milo assistance credits",
-          "body": "Milo Standard and Max share 500 included assistance credits per UTC calendar month. Unused included credits do not carry over. Purchased Milo packs accumulate without expiry or automatic refill. Each pack purchase is confirmed and funded from your MaxVideoAI wallet. Media generation has its own separate quote. Milo Lite has no extra assistance fee, subject to request limits and service availability."
+          "body": "Standard and Max share a balance in Create and Studio. Unused included credits expire at the end of each UTC month. Purchased packs carry over. Lite replies use no Milo credits, subject to request limits and availability."
         }
       ],
       "links": {
@@ -355,7 +355,7 @@ export const enPayAsYouGoContent = {
     breadcrumbName: 'Pay-as-you-go AI Video Generator',
     service: {
       name: 'Pay-as-you-go AI Video Generator',
-      description: 'Generate AI videos from text, images, or video with no subscription required, price-before-generation quotes, and failed-render refunds.',
+      description: 'Generate AI videos from text, images or video without a subscription. Review the price first. Technical failures return credits to your wallet.',
       serviceType: 'Pay-as-you-go AI video generation',
       category: 'AI video generator',
       offer: 'Starter credits are available without a recurring subscription.',

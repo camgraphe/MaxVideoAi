@@ -142,6 +142,18 @@ test('pricing page does not regain calculator-first or long model-section owners
   assert.ok(lineCount <= 260, `pricing page should stay compact after refactor, got ${lineCount} lines`);
 });
 
+test('localized pricing badges distinguish wallet top-ups from pack prices and card refunds', () => {
+  for (const [locale, topUp, failed] of [
+    ['en', /Wallet top-ups from \$10/, /Wallet credit for technical failures/],
+    ['fr', /Recharge du portefeuille dès 10\s\$/, /Portefeuille recrédité en cas d’échec technique/],
+    ['es', /Recarga tu monedero desde \$10/, /Recuperas el saldo si hay un fallo técnico/],
+  ] as const) {
+    const { pricing } = JSON.parse(readFileSync(join(root, 'frontend/messages', locale + '.json'), 'utf8'));
+    assert.match(pricing.hero.badges[2], topUp);
+    assert.match(pricing.hero.badges[3], failed);
+  }
+});
+
 test('hero is compact and uses the requested CTA copy', () => {
   assert.match(heroSource, /export function PricingHeroSection/);
   assert.match(heroSource, /MaxVideoAI Pricing/);
@@ -333,15 +345,22 @@ test('credits and refunds stay compact below pricing matrices', () => {
   assert.match(creditsRefundsSource, /export function PricingCreditsRefundsSection/);
   assert.match(creditsRefundsSource, /getPricingHubCopy/);
   assert.match(hubCopySource, /Credits, live quotes and refunds/);
-  assert.match(hubCopySource, /Crédits, devis live et remboursements/);
+  assert.match(hubCopySource, /Crédits, devis et remboursements/);
   assert.match(hubCopySource, /Pay-as-you-go credits/);
   assert.match(hubCopySource, /How pay-as-you-go credits work/);
   assert.match(creditsRefundsSource, /href=\{card\.link\.href\}/);
   assert.match(hubCopySource, /Crédits à l’usage/);
   assert.match(hubCopySource, /Exact price before launch/);
   assert.match(hubCopySource, /Prix exact avant lancement/);
-  assert.match(hubCopySource, /Failed generations refunded/);
-  assert.match(hubCopySource, /Échecs remboursés/);
+  assert.match(hubCopySource, /Wallet credit for technical failures/);
+  assert.match(hubCopySource, /Portefeuille recrédité en cas d’échec technique/);
+  assert.match(hubCopySource, /Saldo devuelto por fallos técnicos/);
+  assert.doesNotMatch(hubCopySource, /Failed generations refunded/);
+  assert.match(creditsRefundsSource, /pathname: '\/ai-video-prompt-generator', hash: 'milo-levels'/);
+  assert.match(creditsRefundsSource, /copy\.creditsRefunds\.modeLink/);
+  assert.match(hubCopySource, /Technical failures return the amount to your wallet/);
+  assert.match(hubCopySource, /En cas d’échec technique, la somme revient dans votre portefeuille/);
+  assert.match(hubCopySource, /Si hay un fallo técnico, recuperas el importe en tu monedero/);
   assert.match(hubCopySource, /Apple Pay/);
   assert.match(hubCopySource, /Google Pay/);
   assert.match(hubCopySource, /Stripe/);

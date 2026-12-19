@@ -79,6 +79,15 @@
   .costs > div, .costs > div + div {padding:0; border:0;}
   .costs dd {margin-top:4px;}
 }
+.comparison[data-prompts] .purpose { min-height: 0; }
+.comparison[data-prompts] .heading h3 { font-size: clamp(20px, 2.15cqi, 28px); }
+.comparison .mode .promptBody {
+  margin: 10px 0 20px;
+  color: var(--ink);
+  font-size: clamp(15px, 1.4cqi, 17px);
+  line-height: 1.48;
+  text-wrap: pretty;
+}
 .comparison[data-compact] .list { gap:8px; }
 .comparison[data-compact] .mode { border-radius:13px; padding:14px 16px; }
 .comparison[data-compact] .heading h3 { font-size:17px; }

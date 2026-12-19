@@ -1,3 +1,5 @@
+import { miloPackPrice } from '@/components/milo/milo-credit-format';
+import { MILO_LAUNCH_BONUS, STUDIO_SOL_MONTHLY_CREDITS } from '@/lib/studio/assistance-contract';
 import type {ReactNode} from 'react';
 import {ChevronDown, Wallet} from 'lucide-react';
 import type {AppLocale} from '@/i18n/locales';
@@ -20,6 +22,9 @@ export function MiloBalance({locale,credits,paid,simulated,launch,controls}:Prop
   const formatter=new Intl.NumberFormat(locale);
   const number=(n:number)=>formatter.format(n);
   const {included,purchased}=credits;
+  // A granted lot stays in the account until the end of its UTC month,
+  // even when new grants have stopped. Never add anything to the balance here.
+  const includesLaunch = included.total === STUDIO_SOL_MONTHLY_CREDITS + MILO_LAUNCH_BONUS;
   const unit=t('credits','crédits','créditos');
   const reserved=(n:number)=>n>0?<span className={styles.held}>{number(n)} {t('reserved','réservés','reservados')}</span>:null;
   const renewal=new Intl.DateTimeFormat(locale,{month:'short',day:'numeric',timeZone:'UTC'}).format(new Date(included.renewsAt));
@@ -41,7 +46,13 @@ export function MiloBalance({locale,credits,paid,simulated,launch,controls}:Prop
     </div>
     {gauge(included,t('Included this month','Inclus ce mois-ci','Incluidos este mes'),
       t('Monthly included Milo credits remaining','Crédits Milo inclus restants','Créditos Milo incluidos disponibles'),
-      <span>{t('Used first · resets ','Utilisés en premier · remise à zéro le ','Se usan primero · reinicio el ')}<time dateTime={included.renewsAt}>{renewal}</time></span>)}
+      <>
+        {includesLaunch && <span className={styles.allowanceParts} data-included-breakdown="">
+          <span>{number(STUDIO_SOL_MONTHLY_CREDITS)} {t('monthly','par mois','al mes')}</span>
+          <span>+ {number(MILO_LAUNCH_BONUS)} {t('launch bonus','offerts au lancement','extra de lanzamiento')}</span>
+        </span>}
+        <span>{t('Used first · resets ','Utilisés en premier · remise à zéro le ','Se usan primero · reinicio el ')}<time dateTime={included.renewsAt}>{renewal} UTC</time></span>
+      </>)}
     {launch?.giftAvailable&&!included.remaining&&<p role="status">{t('Launch credits available','Crédits de lancement disponibles','Créditos de lanzamiento disponibles')}</p>}
     {!!included.priorReserved&&<p className={styles.held} role="status">{number(included.priorReserved)} {t(
       'credits from earlier months remain reserved. They are separate from this month’s grant.',
@@ -55,7 +66,7 @@ export function MiloBalance({locale,credits,paid,simulated,launch,controls}:Prop
     {purchased.packs.length>0&&<details className={styles.lots}>
       <summary>{t('Purchased packs','Packs achetés','Packs comprados')} · {purchased.packs.length}<ChevronDown size={14} aria-hidden="true"/></summary>
       <ol>{purchased.packs.map((item,index)=><li key={item.id}>
-        <div><span>Pack {index+1} · ${item.amountCents/100}</span><span>{number(item.remaining)} / {number(item.total)}</span></div>
+        <div><span>Pack {index+1} · {miloPackPrice(locale, item.amountCents)}</span><span>{number(item.remaining)} / {number(item.total)}</span></div>
         <progress max={item.total||1} value={item.remaining} aria-label={t('Milo pack ','Pack Milo ','Pack Milo ')+(index+1)+t(' credits remaining',' · crédits restants',' · créditos disponibles')}/>
         {reserved(item.reserved)}
       </li>)}</ol>

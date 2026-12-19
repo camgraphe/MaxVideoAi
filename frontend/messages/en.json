@@ -466,7 +466,7 @@
           "Live price before you generate",
           "Pay only successful generations",
           "No subscription",
-          "Auto-refunds on failed generations"
+          "Wallet credit for technical failures"
         ],
         "valueCards": [
           {
@@ -483,7 +483,7 @@
           },
           {
             "title": "No subscription",
-            "body": "Top up credits when needed. Failed generations are refunded."
+            "body": "Add funds when you need them. Technical failures return credits to your wallet."
           }
         ],
         "mockup": {
@@ -1088,8 +1088,8 @@
             "body": "No subscription required. Add credits when needed."
           },
           {
-            "title": "Auto-refunds",
-            "body": "Failed generations return credits automatically."
+            "title": "Credit returns",
+            "body": "If a generation fails for a technical reason, you get the credits back in your wallet."
           },
           {
             "title": "Receipts",
@@ -1324,7 +1324,7 @@
       },
       {
         "title": "Wallet-first billing.",
-        "body": "Top up once, monitor spend from the header, and refund automatically if a generation fails."
+        "body": "Check your balance in the header. If a generation fails for a technical reason, you get your credits back."
       },
       {
         "title": "All your engines in one place.",
@@ -1472,7 +1472,7 @@
     "pricing": {
       "badge": "Before you render",
       "title": "Know the cost before you commit.",
-      "body": "MaxVideoAI stays wallet-first across engines: the quote is visible before launch, failed jobs auto-refund, and you keep spend under control from one workspace.",
+      "body": "Review the price before each generation and track spending across models in one wallet. Technical failures return credits to that wallet.",
       "link": "See pricing"
     },
     "trust": {
@@ -1664,8 +1664,8 @@
       "badges": [
         "No subscription",
         "Explore the app before signing up",
-        "Add credit when you need it",
-        "Failed generations are refunded"
+        "Wallet top-ups from $10",
+        "Wallet credit for technical failures"
       ],
       "link": {
         "before": "See how pricing compares across engines in our ",
@@ -1810,7 +1810,7 @@
     "refunds": {
       "title": "Refunds & protections",
       "points": [
-        "Automatic refunds when generations fail or providers miss SLAs.",
+        "Technical failures return credits to your wallet.",
         "Itemised receipts with engine, duration, resolution, and add-ons.",
         "Wallet protections with optional multi-approver top-ups.",
         "Application fee is recognised immediately; vendor share settles on payout.",
@@ -1847,7 +1847,7 @@
         },
         {
           "question": "Do failed generations cost credits?",
-          "answer": "A technical failure is different from a completed clip you do not like. Failed generations receive a credit refund; subjective dissatisfaction with a completed result is not normally refundable. Check the Refund & Return Policy for the terms."
+          "answer": "If a generation fails for a technical reason, the credits go back to your wallet. You pay for completed generations, even if you decide to try another take. See the Refund & Return Policy for details."
         },
         {
           "question": "Do I need a subscription?",
@@ -8453,7 +8453,7 @@
           },
           {
             "label": "No surprise runs",
-            "body": "Failed jobs are refunded automatically."
+            "body": "If processing fails, your credits go back to your wallet."
           },
           {
             "label": "Editor-ready output",
@@ -8581,7 +8581,7 @@
         },
         {
           "q": "How is pricing estimated?",
-          "a": "MaxVideoAI reads the clip duration and shows a wallet estimate before the run starts. Failed runs are refunded automatically."
+          "a": "MaxVideoAI estimates the price from the length of your clip. You see the estimate before you start. If processing fails, your wallet gets the credits back."
         },
         {
           "q": "How long can my video be?",
