@@ -104,6 +104,8 @@ const pages: Reference[] = [
     label: { en: 'See how Milo helps you edit in Studio', fr: 'Voir comment Milo vous aide à monter dans Studio', es: 'Descubrir cómo te ayuda Milo a montar en Studio' } },
   { path: '/docs/mcp', lessons: ['36', '38', '39'],
     label: { en: 'Read the connected assistants guide', fr: 'Lire le guide des assistants connectés', es: 'Leer la guía de asistentes conectados' } },
+  { path: '/mcp', lessons: ['36', '40'],
+    label: { en: 'Compare ways to connect an assistant', fr: 'Comparer les options de connexion des assistants', es: 'Comparar las formas de conectar un asistente' } },
   { path: '/pay-as-you-go-ai-video-generator', lessons: ['41', '42'],
     label: { en: 'Understand pay-as-you-go generation', fr: 'Comprendre le paiement à l’usage', es: 'Entender el pago por uso' } },
   { path: '/pricing', lessons: ['41', '42', '43'],

@@ -1,0 +1,20 @@
+.assistant-guides {
+  --guide-line: var(--mcp-line, var(--manual-line));
+  --guide-link: var(--mcp-accent, var(--manual-link));
+  color: var(--mcp-ink, var(--manual-ink));
+  font-size: .96rem;
+  line-height: 1.45;
+}
+.assistant-guides > div { display: grid; gap: 6px; }
+.assistant-guides strong, .assistant-guides a { display: flex; align-items: center; gap: 12px; }
+.assistant-guides svg { flex: none; color: var(--guide-link); }
+.assistant-guides ul { list-style: none; margin: 0; padding: 0; }
+.assistant-guides li + li { border-top: 1px solid var(--guide-line); }
+.assistant-guides a { min-height: 44px; padding: 10px 0; justify-content: space-between; color: inherit; }
+.assistant-guides a:is(:hover, :focus-visible) { color: var(--guide-link); text-decoration: underline; text-underline-offset: .2em; }
+.assistant-guides[data-academy-guides="manual"] { margin-top: 20px; border-left: 3px solid var(--guide-link); padding-left: 18px; }
+.mcp-redesign .assistant-guides { padding-block: 26px; border-block: 1px solid var(--guide-line); }
+@media (min-width: 760px) {
+  .mcp-redesign .assistant-guides > div { grid-template-columns: minmax(210px, 1fr) 2fr; gap: 32px; align-items: start; }
+  .mcp-redesign .assistant-guides strong { min-height: 44px; }
+}

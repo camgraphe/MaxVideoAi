@@ -1,3 +1,6 @@
+import { locales } from '@/i18n/locales';
+import { assistantGuides } from '@/lib/academy/assistant-guides';
+import { CANONICAL_PRODUCTION_ORIGIN } from '@/lib/siteOrigin';
 import { promptStudyLinks } from '@/lib/examples/prompt-films';
 import { getMcpPublicationState } from '@/lib/mcp-publication';
 import engineCatalog from '@/config/engine-catalog.json';
@@ -301,8 +304,14 @@ export function buildLlmsText(
   publication: McpPublicationInputs,
   discovery: LlmsModelDiscoveryProjection = buildLlmsModelDiscoveryProjection(),
 ): string {
-  const publicationSection = getMcpPublicationState(publication).indexable
-    ? MCP_SOURCE_SECTION
+  const state = getMcpPublicationState(publication);
+  const publicationSection = state.renderPublicPage && state.indexable ? MCP_SOURCE_SECTION : null;
+  const guideLinks = locales.flatMap(locale => assistantGuides(locale, state).map(guide => {
+    const question = guide.question.replace(/[\\[\]]/g, match => '\\' + match);
+    return '* [' + question + '](' + CANONICAL_PRODUCTION_ORIGIN + guide.href + ')';
+  }));
+  const guideSection = guideLinks.length
+    ? ['## Using MaxVideoAI with assistants', '', ...guideLinks].join('\n')
     : null;
   const modelSection = discovery.currentModels.length
     ? `## Featured current models\n\n${discovery.currentModels
@@ -319,7 +328,7 @@ export function buildLlmsText(
         .map((comparison) => `* [${comparison.label}](${comparison.href})`)
         .join('\n')}`
     : null;
-  const sections = [BASE_LLMS_TEXT, modelSection, familySection, comparisonSection, publicationSection,
+  const sections = [BASE_LLMS_TEXT, modelSection, familySection, comparisonSection, publicationSection, guideSection,
     GUIDES_AND_POLICIES_SECTION].filter(Boolean);
   return `${sections.join('\n\n')}\n`;
 }

@@ -269,7 +269,7 @@ export default async function DocPage(props: { params: Promise<Params> }) {
           <p className="text-base leading-relaxed text-text-secondary">{doc.description}</p>
         </header>
         {isMcpDoc
-          ? <McpDocsManual html={articleHtml} locale={locale} />
+          ? <McpDocsManual html={articleHtml} locale={locale} publication={publication} />
           : <div className="public-prose prose" dangerouslySetInnerHTML={{ __html: articleHtml }} />}
         {relatedDocs.length ? (
           <p className="text-sm text-text-muted">
