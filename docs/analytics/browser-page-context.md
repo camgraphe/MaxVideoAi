@@ -22,6 +22,13 @@ The observed source-only `utm_source=chatgpt.com` is retained in native GA and
 Vercel without inventing a medium. This does not expand the stricter custom
 first/last-touch campaign contract or prove a click from ChatGPT.
 
+The [Academy allowlist](../engineering/academy.md#reading-traffic-from-the-videos)
+retains only the three directory paths and exact released lesson paths. The
+`academy_s01` campaign requires the canonical site origin, a matching localized
+lesson and its four exact UTM values. The consented journey revalidates the
+stored ID, language, release state and path before transporting first and last
+touches. Unknown Academy paths still collapse to `/other`.
+
 Required GA4 administration: disable enhanced history-based page views.
 Automatic outbound clicks, site search, form interaction and file downloads
 must also remain disabled: their separate parameters can carry free text or

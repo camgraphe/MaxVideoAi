@@ -7,6 +7,7 @@ import {
   type AnalyticsTouch,
   type PreparedAnalyticsEvent,
 } from './journey-contract';
+import { academyCampaignFor, academyEntry, academyVideoTouch, hasAcademyFields } from './academy';
 import { getPublicVideoRenditionAssetIds } from '@/lib/public-video-renditions';
 import { getMcpDirectoryGuidePaths, getMcpPublicIntegrationPaths } from '@/lib/mcp-integration-registry';
 
@@ -131,6 +132,10 @@ export function projectAnalyticsLandingSurface(
   value: unknown,
 ): string | undefined {
   if (typeof value !== 'string') return undefined;
+  if (routeFamily === 'marketing') {
+    const entry = academyEntry(value);
+    if (entry) return entry.surface;
+  }
   const normalized = analyticsPrimitive(value);
   if (typeof normalized !== 'string') return undefined;
   if (routeFamily === 'marketing') return safeMarketingLandingSurface(normalized);
@@ -284,6 +289,16 @@ export function projectAnalyticsTouch(value: unknown): AnalyticsTouch | null {
     return null;
   }
 
+  // A stored Academy campaign must still belong to this exact public lesson.
+  // Never recover a different identifier by trimming or normalizing its case.
+  if (hasAcademyFields(medium, campaign, content)) {
+    const expected = academyCampaignFor(landingSurfaceInput, localeInput);
+    if (!expected || landingRouteFamily !== expected.landingRouteFamily || referrerHost !== undefined
+      || sourceInput !== expected.source || mediumInput !== expected.medium
+      || campaignInput !== expected.campaign || contentInput !== expected.content) return null;
+    return expected;
+  }
+
   const isDirect = source === 'direct' && medium === 'none'
     && campaign === undefined && content === undefined && referrerHost === undefined;
   const isApprovedCampaign = referrerHost === undefined && isApprovedUtmTouch({
@@ -310,6 +325,8 @@ export function projectAnalyticsTouch(value: unknown): AnalyticsTouch | null {
 
 export function resolveAnalyticsTouch(input: AnalyticsTouchInput): AnalyticsTouch {
   const pageUrl = safeUrl(input.href);
+  const videoTouch = pageUrl && academyVideoTouch(pageUrl, input);
+  if (videoTouch) return videoTouch;
   const source = pageUrl && sanitizeAttributionFieldValue(pageUrl.searchParams.get('utm_source'), { lowercase: true });
   const medium = pageUrl && sanitizeAttributionFieldValue(pageUrl.searchParams.get('utm_medium'), { lowercase: true });
 

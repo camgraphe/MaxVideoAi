@@ -63,6 +63,16 @@ The existing GA4 bridge handles two Academy placements with the normal analytics
 
 The public comparison, pricing and documentation links stay outside the workspace count. The Academy tags add no lesson ID, search term, prompt, URL or model. They measure clicks only. Successful downloads, workspace use and completed generations require separate evidence. See [analytics report setup](../analytics/ga4-topups.md#report-setup) for limitations.
 
+## Reading traffic from the videos
+
+Filter the existing campaign dimensions by `youtube`, `organic_video` and `academy_s01`. The content identifies the **link language** and the two-digit lesson number. For example, `film_12_fr` belongs only to `https://maxvideoai.com/fr/academy/reference-image`. A copied link can carry the same labels. This identifies a tagged arrival, without establishing that the visitor watched the film or that YouTube referred them directly.
+
+The approved links have exactly four UTM parameters. Their names and values are case-sensitive. Duplicate or additional UTM fields, a different locale, a different lesson or a hidden release invalidate this campaign. Unrelated query fields and fragments never enter the page dimensions. Other approved campaigns and ordinary referral or direct traffic follow the existing rules.
+
+`page_path` identifies the current localized page. For a consented journey, `landing_surface` keeps the first public path without the locale prefix and `journey_locale` keeps its language. Compare `first_touch_content` and `last_touch_content` only within the journey scope. The [browser transport](../analytics/browser-page-context.md) keeps the cookie-free Vercel population separate from GA4.
+
+The small projection in `frontend/lib/analytics/academy.ts` contains season IDs, slugs and release dependencies. Keep it aligned with each translation and the tool and assistant release gates. This avoids bundling lesson bodies or transcripts into the global analytics client. Re-run `tests/academy-attribution.test.ts` after any change.
+
 ## Checks
 
 ```sh

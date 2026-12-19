@@ -229,7 +229,7 @@ test('denied consent prepares no event and stores no journey', () => {
   });
 });
 
-test('Academy actions use consented CTA names without search, lesson or prompt data', () => {
+test('Academy actions use consented CTA names and bounded paths without search or prompt data', () => {
   for (const [path, name, placement] of [
     ['/fr/academy', 'academy_download_markdown', 'academy_directory'],
     ['/es/academy/reference-image', 'open_workspace', 'academy_lesson'],
@@ -249,7 +249,9 @@ test('Academy actions use consented CTA names without search, lesson or prompt d
       assert.equal(clicks.length, 1);
       assert.equal(clicks[0].payload.cta_name, name);
       assert.equal(clicks[0].payload.cta_location, placement);
-      assert.doesNotMatch(JSON.stringify(events), /unreleased-|reference-image/);
+      assert.equal(clicks[0].payload.page_path, path);
+      assert.equal(clicks[0].payload.landing_surface, path.replace(/^\/(?:fr|es)/, ''));
+      assert.doesNotMatch(JSON.stringify(events), /unreleased-/);
     });
   }
 });
