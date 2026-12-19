@@ -14,7 +14,6 @@ export const articleGuides = {
   'ai-product-ads-chatgpt-blender': ['37', '13'],
   'blender-animatic-ai-product-reveal-source-vs-reference': ['13', '17'],
   'website-images-30-second-social-ad-chatgpt-work-maxvideoai': ['46', '37'],
-  'voiceover-to-visual-capsule-ltx-2-5-pro': ['27', '35'],
   '30-second-music-promo-two-minimax-h3-clips': ['47', '35'],
   'ai-video-project-cost': ['03', '48'],
   'compare-ai-video-platforms': ['02', '03'],
@@ -41,8 +40,6 @@ const titles: Record<keyof typeof articleGuides, Record<AppLocale, string>> = {
     { en: 'Using a Blender animatic as a motion reference', fr: 'Guider le mouvement avec une animatique Blender', es: 'Guiar el movimiento con una animática de Blender' },
   'website-images-30-second-social-ad-chatgpt-work-maxvideoai':
     { en: 'A 30-second ad from website images', fr: 'Des images du site à une pub de 30 secondes', es: 'Un anuncio de 30 segundos con las imágenes de una web' },
-  'voiceover-to-visual-capsule-ltx-2-5-pro':
-    { en: 'Building a short film around a voiceover', fr: 'Construire une séquence autour d’une voix off', es: 'Crear una secuencia a partir de una voz en off' },
   '30-second-music-promo-two-minimax-h3-clips':
     { en: 'Editing a music promo from two clips', fr: 'Monter une bande-annonce musicale avec deux plans', es: 'Montar una promoción musical con dos planos' },
   'ai-video-project-cost':
@@ -57,9 +54,21 @@ const titles: Record<keyof typeof articleGuides, Record<AppLocale, string>> = {
 
 type Reference = { path: string; lessons: string[]; label: Record<AppLocale, string> };
 const pages: Reference[] = [
-  { path: '/ai-video-engines', lessons: ['02', '03'],
+  { path: '/ai-video-engines/happywan-vs-magi-2', lessons: ['02'],
+    label: { en: 'HappyWan or MAGI-2 for a long scene?', fr: 'HappyWan ou MAGI-2 pour une scène longue ?', es: '¿HappyWan o MAGI-2 para una escena larga?' } },
+  { path: '/ai-video-engines/happywan-vs-wan-3', lessons: ['13'],
+    label: { en: 'Video references in HappyWan and Wan 3', fr: 'Les références vidéo dans HappyWan et Wan 3', es: 'Referencias de vídeo en HappyWan y Wan 3' } },
+  { path: '/ai-video-engines/happywan-vs-happywan-prime', lessons: ['24'],
+    label: { en: 'Compare how HappyWan and HappyWan Prime use references', fr: 'Comparer les références de HappyWan et de HappyWan Prime', es: 'Comparar las referencias de HappyWan y HappyWan Prime' } },
+  { path: '/examples/happywan', lessons: ['12', '16'],
+    label: { en: 'HappyWan examples with the original prompts', fr: 'Voir les vidéos HappyWan et leurs prompts d’origine', es: 'Ver vídeos de HappyWan con sus prompts originales' } },
+  { path: '/examples/magi', lessons: ['11', '14'],
+    label: { en: 'MAGI-2 films with dialogue and frame controls', fr: 'Explorer les dialogues et les cadrages des films MAGI-2', es: 'Explorar diálogos y encuadres de vídeos con MAGI-2' } },
+  { path: '/models/seedance-2-6#capabilities', lessons: ['01', '10', '15', '17'],
+    label: { en: 'See the source and result in the Seedance 2.6 demos', fr: 'Voir les sources et les résultats des démos Seedance 2.6', es: 'Ver los originales y resultados de las pruebas con Seedance 2.6' } },
+  { path: '/ai-video-engines', lessons: ['03'],
     label: { en: 'Compare video models side by side', fr: 'Comparer deux modèles vidéo côte à côte', es: 'Comparar dos modelos de vídeo lado a lado' } },
-  { path: '/examples', lessons: ['01', '10', '11', '12', '13', '15', '16', '17', '24'],
+  { path: '/examples/seedance', lessons: ['01', '10', '15', '17'],
     label: { en: 'Explore shots and their original prompts', fr: 'Explorer les plans et leurs prompts d’origine', es: 'Ver los planos y sus prompts originales' } },
   { path: '/models/image', lessons: ['05', '08'],
     label: { en: 'Browse the image models', fr: 'Voir les modèles d’image', es: 'Explorar los modelos de imagen' } },
@@ -79,7 +88,7 @@ const pages: Reference[] = [
     label: { en: 'Check motion transfer inputs', fr: 'Voir les sources à préparer pour un transfert de mouvement', es: 'Preparar los archivos para transferir movimiento' } },
   { path: '/tools/lip-sync', lessons: ['26'],
     label: { en: 'Prepare a voice and face for lip sync', fr: 'Préparer un visage et une voix pour la synchronisation', es: 'Preparar una cara y una voz para la sincronización labial' } },
-  { path: '/studio', lessons: ['31', '32', '33', '34', '46', '47', '48'],
+  { path: '/studio', lessons: ['31', '32', '33', '34', '35', '46', '47', '48'],
     label: { en: 'See how Milo helps you edit in Studio', fr: 'Voir comment Milo vous aide à monter dans Studio', es: 'Descubrir cómo te ayuda Milo a montar en Studio' } },
   { path: '/docs/mcp', lessons: ['36', '38', '39'],
     label: { en: 'Read the connected assistants guide', fr: 'Lire le guide des assistants connectés', es: 'Leer la guía de asistentes conectados' } },

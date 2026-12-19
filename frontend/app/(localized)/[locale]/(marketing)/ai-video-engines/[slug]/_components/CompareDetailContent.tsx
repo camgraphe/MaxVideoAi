@@ -200,7 +200,7 @@ export function CompareDetailContent({
               specRows={specRows}
             />
           </section>
-          <AcademyGuides source="comparison" locale={activeLocale} />
+          <AcademyGuides source="comparison" models={[left.modelSlug, right.modelSlug]} locale={activeLocale} />
           <CompareRelatedSection compareCopy={compareCopy} locale={activeLocale} relatedLinks={relatedLinks} />
           <CompareFaqSection
             {...pair}

@@ -311,3 +311,29 @@
 }
 .academy-reading svg { flex: none; }
 .academy-reading a:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+/* Film studies show frames from a separate production after the actual lesson. */
+.academy-study { border-top: var(--academy-rule); padding: 26px 0 21px; scroll-margin-top: calc(var(--reader-top) + 10px); }
+.academy-study-source { display: flex; flex-wrap: wrap; gap: 5px 16px; justify-content: space-between; color: var(--text-secondary); font-size: 13px; }
+.academy-study-source > span:first-child { color: var(--brand); font-size: 12px; font-weight: 650; letter-spacing: .06em; text-transform: uppercase; }
+.academy-study h2 { font-size: clamp(22px,1.8vw,27px); line-height: 1.18; letter-spacing: -.035em; margin: 11px 0; text-wrap: balance; }
+.academy-study p { line-height: 1.62; font-size: 16px; color: var(--text-secondary); margin: 0; }
+.academy-stills { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 10px; margin: 18px 0; }
+.academy-stills[data-count="2"] { grid-template-columns: repeat(2,minmax(0,1fr)); }
+.academy-stills[data-count="5"] { grid-template-columns: repeat(6,minmax(0,1fr)); }
+.academy-stills[data-count="5"] figure { grid-column: span 2; }
+.academy-stills[data-count="5"] figure:nth-child(n+4) { grid-column: span 3; }
+.academy-stills figure { margin: 0; }
+.academy-stills a { display: block; position: relative; border-radius: 6px; cursor: zoom-in; }
+.academy-stills img { width: 100%; aspect-ratio: 16/9; border-radius: inherit; }
+.academy-stills svg { position: absolute; bottom: 5px; right: 5px; color: white; filter: drop-shadow(0 1px 3px #000); }
+.academy-stills figcaption { color: var(--text-secondary); font-size: 12px; line-height: 1.4; margin-top: 5px; font-variant-numeric: tabular-nums; }
+.academy-study-open, .academy-jump { display: inline-flex; align-items: center; gap: 7px; color: var(--brand); min-height: 40px; margin-top: 6px; font-weight: 560; font-size: 14px; }
+.academy-jump { width: fit-content; margin: -15px 0 14px; }
+.academy-study-open:hover, .academy-jump:hover { text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 560px) {
+  .academy-stills { gap: 12px 8px; }
+  .academy-stills:not([data-count="2"]) { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .academy-stills[data-count="5"] figure:nth-child(n) { grid-column: span 1; }
+  .academy-stills:not([data-count="2"]) figure:first-child { grid-column: span 2; }
+}

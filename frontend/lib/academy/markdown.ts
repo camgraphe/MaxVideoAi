@@ -7,6 +7,7 @@ import { academyCopy } from './copy';
 import { academyQuestions, questionHeadings } from './questions';
 import { lessonComparison } from './comparison';
 import { lessonReading, readingTitle } from './reading';
+import { filmStudy } from './studies';
 import { academyReferences } from './references';
 
 // Preserve prompt punctuation, dollar signs, blank lines and embedded fences.
@@ -79,6 +80,15 @@ export function buildAcademyMarkdown(locale: AppLocale, lessons: AcademyLesson[]
       `**${copy.caution}**\n\n${lesson.caution}`,
       `[${label(lesson.cta)}](${action})`,
     );
+    const study = filmStudy(lesson.id, locale);
+    if (study) {
+      blocks.push(
+        '**[' + label(study.title) + '](' + localized(academyPath(lesson)) + '#case-study)**',
+        study.model + ' · ' + study.film, study.body,
+        study.frames.map(frame => '[' + label(frame.caption) + '](' + CANONICAL_PRODUCTION_ORIGIN + frame.src + ')').join(' · '),
+        study.tip, '[' + label(study.sourceLabel) + '](' + CANONICAL_PRODUCTION_ORIGIN + study.source + ')',
+      );
+    }
     const reading = lessonReading(locale, lesson).map(item =>
       '[' + label(item.label) + '](' + CANONICAL_PRODUCTION_ORIGIN + item.href + ')');
     if (reading.length) blocks.push('**' + readingTitle[locale] + '** · ' + reading.join(' · '));

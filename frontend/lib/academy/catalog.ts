@@ -3,6 +3,7 @@ import type { AppLocale } from '@/i18n/locales';
 import { isCreatorPublicPathAvailable } from '@/lib/toolbox/creator-availability';
 import mcpPublication from '@/config/mcp-publication.json';
 import { getMcpPublicationState, isMcpPublicSourcePath } from '@/lib/mcp-publication';
+import { filmStudy } from './studies';
 import en from '@/content/academy/en.json';
 import es from '@/content/academy/es.json';
 import fr from '@/content/academy/fr.json';
@@ -56,7 +57,9 @@ export function academyLessons(locale: AppLocale) {
     lesson.group === topic && available.has(lesson.slug)));
   return ordered.map(lesson => {
     const original = locale !== 'en' && originals.get(lesson.id) === lesson.example;
-    return { ...lesson, exampleLanguage: original ? 'en' as const : locale };
+    const study = filmStudy(lesson.id, locale);
+    const aliases = study ? [...new Set([...(lesson.aliases ?? []), study.film, study.model, study.title])] : lesson.aliases;
+    return { ...lesson, aliases, exampleLanguage: original ? 'en' as const : locale };
   });
 }
 

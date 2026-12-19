@@ -5,7 +5,7 @@ The directory at `/academy`, `/fr/academy` and `/es/academy` groups product tuto
 ## Edit a lesson
 
 - Keep the same two-digit ID, group, slug, product destination and two related IDs in `frontend/content/academy/{en,fr,es}.json`. Use the English path for a public destination. Workspace paths keep their exact query and omit the locale prefix.
-- Check every control against the current public UI or a reviewed, isolated demonstration. Keep the example's original line breaks. Only `exampleType: "prompt"` enables the copy button.
+- Check every control against the current public UI or a reviewed, isolated demonstration. Keep the example's original line breaks. Use the copy action for a standalone prompt or an example message addressed to Milo. Keep suggested replies distinct from the user’s request.
 - Supply a reviewed 1280 × 720 WebP poster as `frontend/public/academy-media/<id>/poster.webp`. The same image supplies the Open Graph preview. A source image intended for reuse must link to the original.
 - Update `academyReviewed` in `frontend/lib/academy/catalog.ts` after reviewing the collection. This date appears in the lesson footer, article metadata and sitemap. If review dates diverge, store them per lesson before updating individual dates.
 - The catalog requires all three translations and respects the existing tool and MCP visibility controls. It feeds the localized routes, English wrappers and sitemap. Keep the listing, related links, visible questions and JSON-LD synchronized with that catalog.
@@ -18,13 +18,19 @@ The implementation lives in `frontend/app/(localized)/[locale]/(marketing)/acade
 
 Each file carries its own language, an HTTP canonical link to its directory and `X-Robots-Tag: noindex, follow`. Only the HTML routes appear in the sitemap. The directory download link works without JavaScript.
 
-Both the HTML directory and the three Markdown guides use the nine answers in `frontend/lib/academy/questions.ts`. Preserve the deliberate reading order of each list of lessons. The entire answer disappears if one required lesson is unavailable. Four example assets across three lessons come from `frontend/lib/academy/references.ts`. The Markdown files link to the original when it differs from the preview. Keep the sources public and free of temporary query parameters. The directory sends only the visible localized question, answer and ordered IDs alongside the existing cards. A matching question displays the written answer and the complete path in editorial order. A topic filter excludes the cross-topic answer. Partial paths are never used. Original image URLs stay on the server until a lesson needs them.
+Both the HTML directory and the three Markdown guides use the 17 answers in `frontend/lib/academy/questions.ts`. Preserve the deliberate reading order of each list of lessons. The entire answer disappears if one required lesson is unavailable. Four example assets across three lessons come from `frontend/lib/academy/references.ts`. The Markdown files link to the original when it differs from the preview. Keep the sources public and free of temporary query parameters. The directory sends only the visible localized question, answer and ordered IDs alongside the existing cards. A matching question displays the written answer and the complete path in editorial order. A topic filter excludes the cross-topic answer. Partial paths are never used. Original image URLs stay on the server until a lesson needs them.
 
 Give each lesson one short, natural `searchQuestion` in its own language. Include visible subjects or terms a reader might use without knowing the name of the control. This wording is for directory search only. Keep it out of page metadata, transcripts, article copy and structured data. The literal search runs first for controls and lesson numbers. When a phrase has no direct match, the browser can suggest at most four cards using the terms shared with the question and lesson. Treat these as suggestions. Do not send search terms to analytics.
 
+## Film studies and links
+
+Ten lessons include a separate example at `#case-study`. The English watch pages and localized model demonstrations are the primary sources. Keep the study separate from the tutorial film, its transcript and its publication status. A cited example never activates a player. In `frontend/content/academy/studies.json`, record the actual production, model, source path and ordered captions in all three languages. Use one matched 768 × 432 WebP frame per caption. Verify the precise moments against the full source film. Avoid extrapolating performance from an example.
+
+The same study appears in the HTML, portable guide and article data. A model demonstration links to the localized capabilities section. A watch page keeps its canonical English link in all locales. Check each link and the indexability of the destination before replacing it. The optional reading links in `frontend/lib/academy/reading.ts` point to related material. `AcademyGuides` selects relevant lessons on documentation, article, gallery and comparison pages. It observes the same eligibility checks as the directory. Use ordinary internal links without campaign tags.
+
 ## Prepare screenshots
 
-Use reviewed PNGs from the capture team. A source directory contains `manifest.json` indexed by lesson ID and exactly three `<id>/<step>.png` files with matching `.json` sidecars per lesson. The manifest and sidecars must agree on `file`, `label` and the pixel rectangle `focus`. Check the visible image for account identifiers and other private material before importing. A metadata filter cannot remove text from pixels.
+Use reviewed PNGs from the capture team. A source directory contains `manifest.json` indexed by lesson ID and one `<id>/<step>.png` file for each step with matching `.json` sidecars per lesson. The manifest and sidecars must agree on `file`, `label` and the pixel rectangle `focus`. Check the visible image for account identifiers and other private material before importing. A metadata filter cannot remove text from pixels.
 
 Run a dry check from the repository root. Add `--write` to update the selected WebPs and `frontend/content/academy/screens.json`. Omit `--only` to process the whole reviewed manifest.
 
@@ -36,7 +42,7 @@ The importer preserves the full frame, strips image metadata and projects the so
 
 ## Film activation
 
-`frontend/content/academy/media.json` holds measured width, height, duration, five chapter start times in seconds and five transcript paragraphs per language. The first chapter starts at zero. Chapters 2–4 match the three instructions. Chapter 5 covers the final check. The transcript is available as server-rendered text when the film is playable. The player uses native controls, `preload="none"`, English audio and local-language captions. Opening a page never starts playback.
+`frontend/content/academy/media.json` holds measured width, height, duration, chapter start times in seconds and one transcript paragraph per chapter in each language. The introduction starts at zero. Each step adds one chapter, followed by a final check. The photo lesson has six steps, and the other lessons currently have three. The transcript is available as server-rendered text when the film is playable. The player uses native controls, `preload="none"`, English audio and local-language captions. Opening a page never starts playback.
 
 | Mode | Additional condition | Result |
 | --- | --- | --- |

@@ -35,6 +35,14 @@ for (const locale of locales) {
     verify(React.createElement(AcademyGuides, { locale, source: 'docs' }), ['12', '35', '48']);
     verify(React.createElement(AcademyGuides, { locale, source: 'gallery' }), ['12', '17', '16']);
     verify(React.createElement(AcademyGuides, { locale, source: 'comparison' }), ['02', '03']);
+    verify(React.createElement(AcademyGuides, { locale, source: 'gallery', family: 'HappyWan' }), ['12', '16', '24']);
+    verify(React.createElement(AcademyGuides, { locale, source: 'gallery', family: 'magi' }), ['11', '13', '14']);
+    verify(React.createElement(AcademyGuides, { locale, source: 'gallery', family: 'seedance' }), ['10', '15', '17']);
+    for (const [model, ids] of Object.entries({ 'magi-2': ['02', '13', '35'], 'wan-3': ['13', '17', '18'], 'happywan-prime': ['24', '16', '18'] })) {
+      for (const models of [['happywan', model], [model, 'happywan']]) {
+        verify(React.createElement(AcademyGuides, { locale, source: 'comparison', models }), ids);
+      }
+    }
     verify(React.createElement(AcademyGuides, { locale, source: 'account' }), ['41', '42', '43']);
   });
 }

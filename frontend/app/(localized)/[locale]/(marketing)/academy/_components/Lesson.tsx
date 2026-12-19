@@ -1,4 +1,4 @@
-import { ArrowRight, ArrowUpRight, ChevronRight } from 'lucide-react';
+import { ArrowDown, ArrowRight, ArrowUpRight, ChevronRight } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
 import type { AppLocale } from '@/i18n/locales';
 import { academyAction, academyReviewed, isAcademyWorkspaceAction, type AcademyLesson } from '@/lib/academy/catalog';
@@ -11,6 +11,8 @@ import { LessonMedia } from './LessonMedia';
 import { LessonNavigator } from './LessonNavigator.client';
 import { LessonOutline } from './LessonOutline.client';
 import { LessonConversation } from './LessonConversation';
+import { filmStudy } from '@/lib/academy/studies';
+import { FilmStudy } from './FilmStudy';
 import { LessonText } from './LessonText';
 import { Card } from './Card';
 
@@ -19,6 +21,7 @@ type Props = { locale: AppLocale; lesson: AcademyLesson; lessons: AcademyLesson[
 export function Lesson({ lesson, lessons, locale, video }: Props) {
   const copy = academyCopy[locale];
   const ui = readerCopy[locale];
+  const study = filmStudy(lesson.id, locale);
   const action = academyAction(locale, lesson.href);
   const workspace = isAcademyWorkspaceAction(lesson.href);
   const related = lesson.related.flatMap(id => lessons.filter(item => item.id === id));
@@ -54,8 +57,12 @@ export function Lesson({ lesson, lessons, locale, video }: Props) {
       </aside>
       <div className="academy-writing">
         <p className="academy-needs"><strong>{copy.needs}</strong> {lesson.needs}</p>
+        {study && <a className="academy-jump" href="#case-study">
+          <ArrowDown size={15} aria-hidden />{study.kicker} · {study.film}
+        </a>}
         <LessonConversation locale={locale} lesson={lesson} />
         <LessonText lesson={lesson} locale={locale} video={video} />
+        <FilmStudy id={lesson.id} locale={locale} />
         {reading.length > 0 && (
           <section className="academy-reading" aria-labelledby="reading-title">
             <h2 id="reading-title">{readingTitle[locale]}</h2>

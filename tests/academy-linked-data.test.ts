@@ -4,6 +4,7 @@ import { locales } from '../frontend/i18n/locales';
 import { academyLessons, academyPath } from '../frontend/lib/academy/catalog';
 import { academyQuestions } from '../frontend/lib/academy/questions';
 import { academyCopy } from '../frontend/lib/academy/copy';
+import { filmStudy } from '../frontend/lib/academy/studies';
 import { lessonReading } from '../frontend/lib/academy/reading';
 import { buildAcademyMarkdown } from '../frontend/lib/academy/markdown';
 import { getLocalizedUrl, SITE_BASE_URL } from '../frontend/lib/metadataUrls';
@@ -44,7 +45,18 @@ for (const locale of locales) {
         assert.ok(urls.includes(SITE_BASE_URL + ref.href));
         assert.ok(text.includes(ref.href + ')'));
       }
-      assert.equal(article.hasPart.length, lesson.steps.length);
+      const study = filmStudy(lesson.id, locale);
+      assert.equal(article.hasPart.length, lesson.steps.length + Number(!!study));
+      if (study) {
+        const part = article.hasPart.at(-1)!;
+        assert.equal(part.url, url + '#case-study');
+        assert.equal(part.text, study.text);
+        assert.equal(article.citation, SITE_BASE_URL + study.source);
+        assert.ok(text.includes(part.url) && text.includes(article.citation));
+        assert.deepEqual(part.image, study.frames.map(frame => SITE_BASE_URL + frame.src));
+      } else {
+        assert.equal(article.citation, undefined);
+      }
       lesson.steps.forEach((s, i) => {
         const part = article.hasPart[i];
         assert.equal(part.name, s.title);

@@ -2,7 +2,8 @@ import type { LessonCard } from './cards';
 
 export function normalizeSearch(text: string) {
   return text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
-    .replace(/(\d)[.,-](?=\d)/g, '$1_').replace(/[^a-z0-9_]+/g, ' ').trim();
+    .replace(/(\d)[.,-](?=\d)/g, '$1_').replace(/[^a-z0-9_]+/g, ' ')
+    .replace(/\bhappy wan\b/g, 'happywan').replace(/\bmagi2\b/g, 'magi 2').trim();
 }
 
 export function searchLessons(lessons: LessonCard[], query: string, group: string, groups: Record<LessonCard['group'], string>) {

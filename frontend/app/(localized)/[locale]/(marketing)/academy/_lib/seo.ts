@@ -6,6 +6,7 @@ import { buildSiteOrganizationReference } from '@/lib/seo/site-organization-sche
 import { academyCopy } from '@/lib/academy/copy';
 import { academyQuestions } from '@/lib/academy/questions';
 import { lessonReading } from '@/lib/academy/reading';
+import { filmStudy } from '@/lib/academy/studies';
 import { screenPath, type ScreenIndex } from '@/lib/academy/screens';
 import screens from '@/content/academy/screens.json';
 import { chapterLink } from './time-link';
@@ -94,6 +95,8 @@ export function lessonSchemas(locale: AppLocale, lesson: AcademyLesson, video: L
     return item ? [getLocalizedUrl(locale, academyPath(item))] : [];
   });
   const relatedLink = [...related, ...lessonReading(locale, lesson).map(item => SITE_BASE_URL + item.href)];
+  const study = filmStudy(lesson.id, locale);
+  const studyUrl = url + '#case-study';
   const steps = lesson.steps.map((step, index) => {
     const part = url + '#step-' + (index + 1);
     const screen = (screens as ScreenIndex)[lesson.id]?.[index];
@@ -128,7 +131,11 @@ export function lessonSchemas(locale: AppLocale, lesson: AcademyLesson, video: L
     url, articleSection: academyCopy[locale].groups[lesson.group],
     mainEntityOfPage: { '@type': 'WebPage', '@id': url, url, inLanguage: locale, relatedLink },
     isPartOf: { '@type': 'CollectionPage', name, '@id': directory, url: directory },
-    hasPart: steps,
+    hasPart: study ? [...steps, {
+      '@type': 'WebPageElement', '@id': studyUrl, url: studyUrl, name: study.title,
+      inLanguage: locale, text: study.text, image: study.frames.map(frame => SITE_BASE_URL + frame.src),
+    }] : steps,
+    ...(study ? { citation: SITE_BASE_URL + study.source } : {}),
     author: publisher, publisher,
     dateModified: academyReviewed,
     ...(movie ? { video: movie } : {}),

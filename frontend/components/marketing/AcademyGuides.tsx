@@ -17,14 +17,37 @@ const headings = {
   es: { article: 'Prueba paso a paso', comparison: 'Antes de generar tu vídeo', gallery: 'Crea tu propio plano', docs: 'Crear un vídeo', account: 'Saldo y créditos' },
 };
 
-type Props = { locale: AppLocale } & ({ source: keyof typeof routes } | { source: 'article'; slug: string });
+type Props = { locale: AppLocale } & (
+  | { source: 'article'; slug: string }
+  | { source: 'gallery'; family?: string | null }
+  | { source: 'comparison'; models?: Array<string | null | undefined> }
+  | { source: 'docs' | 'account' }
+);
+
+const galleries = new Map([
+  ['happywan', ['12', '16', '24']],
+  ['magi', ['11', '13', '14']],
+  ['seedance', ['10', '15', '17']],
+]);
+
+function suggestedGuides(props: Props) {
+  if (props.source === 'article') {
+    return Object.hasOwn(articleGuides, props.slug)
+      ? articleGuides[props.slug as keyof typeof articleGuides] : null;
+  }
+  if (props.source === 'gallery') return galleries.get(props.family?.toLowerCase() ?? '') ?? routes.gallery;
+  if (props.source === 'comparison' && props.models?.includes('happywan')) {
+    if (props.models.includes('magi-2')) return ['02', '13', '35'];
+    if (props.models.includes('wan-3')) return ['13', '17', '18'];
+    if (props.models.includes('happywan-prime')) return ['24', '16', '18'];
+  }
+  return routes[props.source];
+}
 
 // This is server-rendered. A gate on a tool or connector also removes the associated links.
 export function AcademyGuides(props: Props) {
   const { locale, source } = props;
-  const ids = props.source === 'article'
-    ? Object.hasOwn(articleGuides, props.slug) && articleGuides[props.slug as keyof typeof articleGuides]
-    : routes[props.source];
+  const ids = suggestedGuides(props);
   if (!ids) return null;
   const available = academyLessons(locale);
   const items = ids.flatMap(id => available.find(lesson => lesson.id === id) ?? []);

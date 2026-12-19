@@ -288,7 +288,7 @@ export function ExamplesPageView({
               locale={locale}
               promptLinks={sort === 'playlist' ? galleryPromptLinks(selectedEngine, locale, initialExamples) : []} />
 
-            {currentPage === 1 && sort === 'playlist' && <AcademyGuides source="gallery" locale={locale} />}
+            {currentPage === 1 && sort === 'playlist' && <AcademyGuides source="gallery" family={selectedEngine} locale={locale} />}
 
             <ExamplesNextStepsSection
               locale={locale}
