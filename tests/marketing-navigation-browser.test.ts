@@ -405,7 +405,7 @@ test('the Spanish Academy header keeps the creation link in view at the desktop 
     const header = page.locator('.marketing-site > header');
     const pricing = header.locator('.marketing-desktop-nav .marketing-nav-trigger').last();
     const create = header.getByRole('link', { name: 'Empezar a crear', exact: true });
-    for (const width of [1024, 1040, 1080, 1081, 1200]) {
+    for (const width of [1024, 1040, 1080, 1081, 1120, 1199, 1200, 1279, 1280]) {
       await page.setViewportSize({ width, height: 768 });
       const action = await create.boundingBox();
       const lastLink = await pricing.boundingBox();

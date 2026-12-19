@@ -37,11 +37,14 @@
 .marketing-menu-subnav .marketing-entry-content {font-size:13px}
 .marketing-menu-settings {border-top:1px solid var(--hairline);padding-top:12px}
 @media(min-width:1024px) and (max-width:1199px){.marketing-desktop-nav{gap:14px;font-size:13px}.marketing-site > header .marketing-mcp-tag{display:none}}
-/* Spanish labels need more room just as the desktop menu replaces the mobile one. */
-@media (min-width: 1024px) and (max-width: 1080px) {
-  .marketing-site:lang(es):not([data-menu="v3"]) > header > div { padding-inline: 18px }
-  .marketing-site:lang(es):not([data-menu="v3"]) > header > div > div { gap: 12px }
-  .marketing-site:lang(es):not([data-menu="v3"]) > header [data-analytics-cta-name=marketing_nav_start_app] { padding-inline: 14px }
+/* Leave room for wider Spanish system fonts at the desktop transition. */
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .marketing-site:lang(es):not([data-menu="v3"]) > header > div { padding-inline: clamp(12px, 8vw - 70px, 32px); gap: 4px }
+  .marketing-site:lang(es):not([data-menu="v3"]) > header > div > div { gap: clamp(10px, 4vw - 31px, 16px) }
+  .marketing-site:lang(es):not([data-menu="v3"]) > header .marketing-desktop-nav { gap: clamp(8px, 6vw - 54px, 14px) }
+  .marketing-site:lang(es):not([data-menu="v3"]) > header [data-analytics-cta-name=marketing_nav_start_app] { padding-inline: clamp(12px, 6vw - 50px, 20px) }
+  .marketing-site:lang(es):not([data-menu="v3"]) > header .marketing-nav-trigger { gap: 3px; font-size: clamp(12.5px, 1.15vw, 13px) }
+  .marketing-site:lang(es):not([data-menu="v3"]) > header a[data-analytics-cta-name] { font-size: 13px }
 }
 @media(prefers-reduced-motion:no-preference){.marketing-mega-menu:not([hidden]){animation:marketing-menu-in .16s ease-out}@keyframes marketing-menu-in{from{opacity:0;translate:0 -5px}to{opacity:1;translate:0 0}}}
 .marketing-site > .marketing-editorial-footer {padding-top:0;background:#eeebe5}
