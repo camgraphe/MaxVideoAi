@@ -21,7 +21,7 @@ test('model rows apply in one action while comparison controls, information and 
   Object.defineProperty(dom.window.HTMLElement.prototype, 'getClientRects', { value: () => [{ width: 100, height: 44 }] });
   const { createRoot } = require('../frontend/node_modules/react-dom/client') as typeof import('react-dom/client');
   const { EnginePickerDialog } = await import('../frontend/src/components/ui/engine-select/EnginePickerDialog.client');
-  const featuredIds = ['happywan', 'happywan-prime', 'wan-3-prime', 'wan-3', 'kling-o3-pro', 'kling-v4', 'minimax-h3', 'seedance-2-5', 'flux-3-max'];
+  const featuredIds = ['seedance-2-6', 'magi-2', 'seedance-2-5-flash', 'happywan', 'happywan-prime', 'wan-3-prime', 'wan-3', 'kling-o3-pro', 'kling-v4', 'minimax-h3', 'seedance-2-5', 'flux-3-max'];
   const engines = listFalEngines().filter(entry => featuredIds.includes(entry.id)).map(entry => entry.engine);
   let chosen: string | null = null, closed = false;
   const controlChanges: string[][] = [];
@@ -98,17 +98,22 @@ test('model rows apply in one action while comparison controls, information and 
 
     await open();
     const quality = [...dom.window.document.querySelectorAll('h3')].find(node => node.textContent === 'Qualité en priorité')?.parentElement;
-    assert.deepEqual([...quality!.querySelectorAll('[data-model-id]')].map(node => node.getAttribute('data-model-id')), ['happywan', 'seedance-2-5', 'kling-v4']);
+    assert.deepEqual([...quality!.querySelectorAll('[data-model-id]')].map(node => node.getAttribute('data-model-id')), ['seedance-2-6', 'happywan', 'kling-v4']);
+    const balanced = [...dom.window.document.querySelectorAll('h3')].find(node => node.textContent === 'Bon équilibre')?.parentElement;
+    assert.deepEqual([...balanced!.querySelectorAll('[data-model-id]')].map(node => node.getAttribute('data-model-id')), ['wan-3', 'magi-2']);
     const beforeBrowse = attempts.length;
     await click('Tous les modèles');
-    assert.equal(dom.window.document.querySelector('[data-model-id]')?.getAttribute('data-model-id'), 'happywan', 'the promoted model is visible first without waiting for registry metadata');
+    assert.equal(dom.window.document.querySelector('[data-model-id]')?.getAttribute('data-model-id'), 'seedance-2-6', 'the promoted model is visible first without waiting for registry metadata');
+    const catalogueTop = () => [...dom.window.document.querySelectorAll('[data-model-id]')].slice(0, 4).map(row => row.getAttribute('data-model-id'));
+    assert.deepEqual(catalogueTop(), ['seedance-2-6', 'seedance-2-5', 'seedance-2-5-flash', 'magi-2']);
     assert.equal(dom.window.document.querySelectorAll('[data-model-id="kling-v4"]').length, 1);
     assert.equal(dom.window.document.querySelector('[aria-label="Choisir Wan 3 Prime"]')?.getAttribute('aria-pressed'), 'true');
     assert.equal(klingChoice()?.getAttribute('aria-pressed'), 'false');
     assert.equal(attempts.length, beforeBrowse, 'catalogue placement does not select a default');
     const entries = listFalEngines();
     await open({ order: new Map(entries.map((entry, index) => [entry.id, index])), meta: new Map(entries.map(entry => [entry.id, entry])) });
-    assert.equal(dom.window.document.querySelector('[data-model-id]')?.getAttribute('data-model-id'), 'happywan', 'lazy metadata preserves the promoted visible row');
+    assert.equal(dom.window.document.querySelector('[data-model-id]')?.getAttribute('data-model-id'), 'seedance-2-6', 'lazy metadata preserves the promoted visible row');
+    assert.deepEqual(catalogueTop(), ['seedance-2-6', 'seedance-2-5', 'seedance-2-5-flash', 'magi-2']);
     await act(async () => klingChoice()!.click());
     assert.equal(closed, true); assert.equal(attempts.at(-1), 'kling-v4');
 
@@ -161,7 +166,11 @@ test('model rows apply in one action while comparison controls, information and 
     }
     await act(async () => root.render(React.createElement(RegistrySelection, { id: 'missing-model' })));
     assert.equal(selection.current?.selectedEngine?.id, 'seedance-2-5', 'catalogue promotion does not replace the existing fallback');
-    assert.equal(selection.current?.visibleEngines[0]?.id, 'happywan', 'keyboard ordering follows the displayed catalogue');
+    assert.equal(selection.current?.visibleEngines[0]?.id, 'seedance-2-6', 'keyboard ordering follows the displayed catalogue');
+    assert.deepEqual(selection.current?.variantEngines.map(entry => entry.id), ['seedance-2-6', 'seedance-2-5', 'seedance-2-5-flash']);
+    await act(async () => root.render(React.createElement(RegistrySelection, { id: 'seedance-2-5-flash' })));
+    assert.equal(selection.current?.selectedEngine?.id, 'seedance-2-5-flash', 'a saved choice survives the variant promotion');
+    assert.equal(selection.current?.variantEngines[0]?.id, 'seedance-2-6');
     await act(async () => root.render(React.createElement(RegistrySelection, { id: 'kling-o3-pro' })));
     assert.equal(selection.current?.selectedEngine?.id, 'kling-o3-pro', 'an explicit older model remains selected');
   } finally {

@@ -1,10 +1,18 @@
 # Contextual model picker
 
-Reviewed: 2026-10-27. Delivery follows the GitHub/Vercel production contract.
+Reviewed: 2026-12-19. Delivery follows the GitHub/Vercel production contract.
 
 `EngineSelect` keeps its controlled API. A workspace `picker` context enables its lazy dialog; consumers without that context and the comparison's explicit multi-selection browser retain their existing behavior. Video and Image supply route-local preparation adapters. A model row applies in one click (or native Enter/Space activation) and closes on success, through the existing guarded transaction. The generic settings-confirmation step is removed. Comparison controls remain provisional; closing, browsing, search and information views do not write a draft or submit generation. The list has no footer; the information view retains its explicit Use action through the same guarded transaction.
 
 `agent-model-editorial-policy.json.workspaceSelection` owns the reviewed video groups and ordering. `model-picker-policy.ts` intersects them with the supplied current, published, supported catalogue. Model identity and capabilities remain in the registry and generated engine catalogue. Image and operations without reviewed picks open the family catalogue. No default, memory, URL, project or guest-demo hydration priority changes in this preview.
+
+## Create and All models (2026-12-19)
+
+Web and the mobile catalogue use `workspaceSelection.create`. In Quality first, Seedance 2.6 precedes HappyWan and Kling 4. Good balance offers Wan 3 and MAGI-2. The picker displays effective settings such as MAGI-2's 1080p output for a 720p draft. Prices still come from each prepared candidate. Seedance 2.5 and FLUX 3 Max remain available in All models.
+
+Catalogue promotions in `engine-family-priority.ts` place Seedance 2.6 and MAGI-2 above HappyWan and Kling. This display order leaves the saved choice, registry order and fallback unchanged. Keep cold and hydrated family order aligned.
+
+Studio and MCP read `assistantSelection.create` through the assistant audience and keep their own review date. They share the Modify and image groups with the picker. The cinema and multi-shot preference is applied separately to eligible Seedance versions in the recommendation service.
 
 The 2026-10-25 product decision places `seedance-2-0-mini` first in Create's budget group, before MiniMax H3, when admitted by the current catalogue and mode. It does not add a Modify recommendation. Prices still come from each effective scenario's canonical estimate; the ordering does not encode a fixed amount or a quality ranking.
 

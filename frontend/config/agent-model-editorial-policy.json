@@ -151,9 +151,9 @@
       }
     }
   ],
-  "workspaceSelection": {
+  "assistantSelection": {
     "reviewedAt": "2026-12-09",
-    "source": "HappyWan leads compatible Create and Modify recommendations. HappyWan Prime joins the Modify quality choices. Wan 3 remains an alternative. Mini leads compatible Create budget options. Nano Banana 3 leads compatible image creation and edits.",
+    "source": "Keep the general Create suggestions for Studio and connected assistants. Task-specific recommendations, explicit model choices and budget constraints retain their own rules.",
     "create": [
       {
         "group": "quality",
@@ -168,6 +168,34 @@
         "ids": [
           "wan-3",
           "flux-3-max"
+        ]
+      },
+      {
+        "group": "budget",
+        "ids": [
+          "seedance-2-0-mini",
+          "minimax-h3"
+        ]
+      }
+    ]
+  },
+  "workspaceSelection": {
+    "reviewedAt": "2026-12-19",
+    "source": "Seedance 2.6 leads Quality first in Create, followed by HappyWan and Kling 4. MAGI-2 joins Wan 3 in Good balance. Small budget, Modify and image choices stay unchanged.",
+    "create": [
+      {
+        "group": "quality",
+        "ids": [
+          "seedance-2-6",
+          "happywan",
+          "kling-v4"
+        ]
+      },
+      {
+        "group": "balanced",
+        "ids": [
+          "wan-3",
+          "magi-2"
         ]
       },
       {
