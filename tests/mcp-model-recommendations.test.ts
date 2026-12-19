@@ -678,3 +678,43 @@ test('owner Modify preferences put compatible HappyWan ahead of Wan 3 while hono
   const extend = await recommendAgentModels({ mode: 'extend' }, catalog);
   assert.ok(extend.recommendations.every(item => !item.reasons.some(reason => /Owner's Modify/.test(reason))));
 });
+
+test('cinema and multi-shot briefs prefer Seedance 2.6 in the existing Seedance slot only', async t => {
+  t.mock.timers.setTime(Date.parse('2026-12-19T12:00:00Z'));
+  const catalog = realRegistryDeps();
+  const ids = async (input: Parameters<typeof recommendAgentModels>[0], deps = catalog) =>
+    (await recommendAgentModels(input, deps)).recommendations.map(r => r.model.id);
+  const base = { surface: 'video', maxDurationSec: 30, resolution: '720p' } as const;
+  const previous = 'seedance-2-5';
+  const latest = 'seedance-2-6';
+  for (const useCase of ['cinematic_story', 'multi_shot'] as const) {
+    for (const mode of [undefined, 't2v', 'i2v', 'ref2v'] as const) {
+      const brief = { ...base, useCase, mode, ...(mode === 'ref2v' ? { referenceImages: true } : {}) };
+      const fallback = await ids({ ...brief, excludedModelIds: [latest] });
+      assert.ok(fallback.includes(previous), useCase + '/' + mode);
+      assert.deepEqual(await ids(brief), fallback.map(id => id === previous ? latest : id));
+      assert.deepEqual(await ids({ ...brief, id: previous }), [previous]);
+      assert.equal((await ids({ ...brief, preferredModelIds: [previous] }))[0], previous);
+    }
+  }
+  const story = { ...base, mode: 'ref2v', useCase: 'cinematic_story', referenceImages: true } as const;
+  assert.equal((await ids({ ...story, resolution: '4k' }))[0], latest);
+  assert.equal((await ids({ ...story, resolution: '480p' }))[0], previous);
+  assert.ok(!(await ids({ ...story, maxDurationSec: 31 })).includes(latest));
+  const restricted = { ...catalog, isModeExecutable: (engine: EngineCaps, mode: string) =>
+    engine.id !== latest || mode !== 'ref2v' };
+  assert.deepEqual(await ids(story, restricted), await ids({ ...story, excludedModelIds: [latest] }));
+  for (const pricing of [{ priorities: ['lower_cost'] as const }, { budgetCeilingCents: 500 }]) {
+    const result = await recommendAgentModels({ ...story, ...pricing }, catalog);
+    assert.equal(result.nextAction, 'calculate_project_budget');
+    assert.deepEqual(result.recommendations.map(r => r.model.id), await ids({ ...story, ...pricing, excludedModelIds: [latest] }));
+  }
+  assert.equal((await ids({ ...story, preferredModelIds: ['wan-3'] }))[0], 'wan-3');
+  assert.equal((await ids({ ...story, useCase: 'reference_guided' }))[0], previous);
+  assert.equal((await ids({ ...story, useCase: undefined }))[0], 'happywan');
+  assert.equal((await ids({ surface: 'video', mode: 'v2v', useCase: 'cinematic_story' }))[0], 'happywan');
+  for (const date of ['2026-12-18', '2027-03-20']) {
+    t.mock.timers.setTime(Date.parse(date + 'T12:00:00Z'));
+    assert.deepEqual(await ids(story), await ids({ ...story, excludedModelIds: [latest] }));
+  }
+});

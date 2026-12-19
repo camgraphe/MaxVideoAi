@@ -66,16 +66,16 @@
   {
     "engineId": "seedance-2-6",
     "level": "reference",
-    "rationale": "A strong choice for a sequence with continuity across cuts, dialogue and separate character or location references. Match the mode to the source material.",
+    "rationale": "Preferred Seedance version for cinematic, multi-shot sequences with dialogue and continuity across cuts. It supports 4K. For cost-sensitive work, compare live quotes at the same resolution before choosing.",
     "review": {
-      "version": "2026-12-19.1",
+      "version": "2026-12-19.2",
       "reviewedAt": "2026-12-19",
       "provenance": [{
         "kind": "product_decision",
         "source": "MaxVideoAI Seedance 2.6 film and benchmark review",
         "sourceVersion": null,
         "reviewedAt": "2026-12-19",
-        "summary": "Editorial review of the Seedance 2.6 multi-shot examples and workflows for directing, editing and extending a scene."
+        "summary": "For cinematic stories and multi-shot creation, prefer 2.6 over 2.5 when both fit. Keep explicit choices, budget comparisons, edits and other workflows unchanged."
       }]
     }
   },
