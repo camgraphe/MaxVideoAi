@@ -1,6 +1,7 @@
 import React from 'react';
 import { Composition } from 'remotion';
-import { secondsToFrames, TimelineComposition } from './TimelineComposition';
+import { secondsToFrames } from './frame-range';
+import { TimelineComposition } from './TimelineComposition';
 import type { TimelineExportRenderProps } from './types';
 
 const defaultProps: TimelineExportRenderProps = {

@@ -64,8 +64,10 @@ delivers one mixed AAC stream to its MP4 stitcher. Its raw ADTS transport has tw
 timestamps once on that input and caps its final packet at the composition end.
 The video stream, source timecodes, gain, mute and billing stay unchanged.
 When the client excludes audio, the worker renders video only. The composition
-and its clips round the manifest's milliseconds to the nearest frame alike, so
-the final frame cannot be added twice solely by rounding.
+and all its tracks use the same frame for each millisecond cut. The difference
+between consecutive frame numbers determines the visible and audible length.
+For instance two 1.011 s clips at 30 fps fill 30 and 31 frames respectively.
+A subframe sliver with no frame on the output grid creates no sequence.
 
 When upgrading Remotion, check the intermediate format and encoder delay.
 Run the native cut and multitrack render integration tests with the worker's
