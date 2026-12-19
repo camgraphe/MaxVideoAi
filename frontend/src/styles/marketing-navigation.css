@@ -37,6 +37,12 @@
 .marketing-menu-subnav .marketing-entry-content {font-size:13px}
 .marketing-menu-settings {border-top:1px solid var(--hairline);padding-top:12px}
 @media(min-width:1024px) and (max-width:1199px){.marketing-desktop-nav{gap:14px;font-size:13px}.marketing-site > header .marketing-mcp-tag{display:none}}
+/* Spanish labels need more room just as the desktop menu replaces the mobile one. */
+@media (min-width: 1024px) and (max-width: 1080px) {
+  .marketing-site:lang(es):not([data-menu="v3"]) > header > div { padding-inline: 18px }
+  .marketing-site:lang(es):not([data-menu="v3"]) > header > div > div { gap: 12px }
+  .marketing-site:lang(es):not([data-menu="v3"]) > header [data-analytics-cta-name=marketing_nav_start_app] { padding-inline: 14px }
+}
 @media(prefers-reduced-motion:no-preference){.marketing-mega-menu:not([hidden]){animation:marketing-menu-in .16s ease-out}@keyframes marketing-menu-in{from{opacity:0;translate:0 -5px}to{opacity:1;translate:0 0}}}
 .marketing-site > .marketing-editorial-footer {padding-top:0;background:#eeebe5}
 .marketing-footer-assistants {display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center;padding:30px 0 34px;border-bottom:1px solid var(--hairline)}
