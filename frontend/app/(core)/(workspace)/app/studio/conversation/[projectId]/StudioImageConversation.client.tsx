@@ -179,6 +179,12 @@ function StudioImageConversationWorkspace({
   const log = useRef<HTMLDivElement>(null);
   const follow = useRef(true);
   const bottom = useRef<HTMLDivElement>(null);
+  // A text-only follow-up leaves the last acknowledged edit available for review.
+  const lastMiloEdit=trial?studio.conversation.turns.findLast(turn=>turn.state==='ready'&&(turn.savedEdit||turn.clipChange)):undefined;
+  const reviewable=lastMiloEdit&&reviewTarget(lastMiloEdit,currentTimeline);
+  // A separate timeline refresh can make the review card appear after
+  // its reply. Treat that card as new content only while following the chat.
+  const reviewRequestId = reviewable ? lastMiloEdit?.requestId : undefined;
   useLayoutEffect(() => {
     // Smooth scrolling through the thread emits intermediate scroll events
     // that look like the reader scrolled back. Move only this log, before
@@ -186,7 +192,7 @@ function StudioImageConversationWorkspace({
     if (trial && follow.current && log.current && (studio.conversation.turns.length || studio.pending)) {
       log.current.scrollTop = log.current.scrollHeight;
     }
-  }, [trial, editOpen, studio.conversation, studio.pending, studio.busy, exports.jobs]);
+  }, [trial, editOpen, reviewRequestId, studio.conversation, studio.pending, studio.busy, exports.jobs]);
   useEffect(() => {
     if (!trial && follow.current && (studio.conversation.turns.length || studio.pending))
       bottom.current?.scrollIntoView({ block: "end", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
@@ -230,10 +236,7 @@ function StudioImageConversationWorkspace({
   const empty=!studio.conversation.turns.length&&!studio.pending&&!studio.loading&&!studio.error;
   const draftFree=!text.trim()&&!shotPlanRevision&&!focus&&!revising&&!references.length&&!shelf.uploading;
   const available=!studio.loading&&!studio.busy&&!studio.pending;
-  // A text-only follow-up leaves the last acknowledged edit available for review.
-  const lastMiloEdit=trial?studio.conversation.turns.findLast(turn=>turn.state==='ready'&&(turn.savedEdit||turn.clipChange)):undefined;
-  const reviewable=lastMiloEdit&&reviewTarget(lastMiloEdit,currentTimeline);
-  const showReturn=useEditReturn(log,reviewable?lastMiloEdit?.requestId:undefined,editOpen);
+  const showReturn=useEditReturn(log,reviewRequestId,editOpen);
   useLayoutEffect(()=>{
     // A scroll to the end and the shortcut can arrive in either order.
     // Account for its height only if we are still following the last turn.
