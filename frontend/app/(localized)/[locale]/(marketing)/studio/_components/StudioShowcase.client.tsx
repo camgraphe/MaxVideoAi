@@ -53,7 +53,7 @@ function useFilmPlayer(film: string, file: string, locale: IdeaLocale) {
 }
 
 const shorts = {
-  'keep-it-down': { title: 'Keep It Down', duration: '0:30' },
+  'keep-it-down-live': { title: 'Keep It Down', duration: '0:30' },
   'let-them-hear-it': { title: 'Let Them Hear It', duration: '0:10' },
 } as const;
 

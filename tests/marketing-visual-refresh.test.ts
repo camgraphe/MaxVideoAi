@@ -253,7 +253,7 @@ test('Studio keeps editable handoffs and presents its references, storyboard, co
       assert.equal(comparison?.querySelector('video')?.hasAttribute('muted'),false);
       for (const [section, file, starter, time] of [
         ['website-to-video', 'let-them-hear-it', 'site', '0:10'],
-        ['music-video', 'keep-it-down', 'music', '0:30'],
+        ['music-video', 'keep-it-down-live', 'music', '0:30'],
       ]) {
         const card = doc.querySelector('#' + section);
         const cover = card?.querySelector('button[aria-haspopup="dialog"]');

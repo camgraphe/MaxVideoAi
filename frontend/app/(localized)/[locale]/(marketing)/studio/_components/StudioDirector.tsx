@@ -77,7 +77,7 @@ export function StudioDirector({ copy, entryHref, locale }: Props) {
         {fromIdea('site', 'studio_website', d.pitch)}
       </article>
       <article id="music-video">
-        <StudioShortFilm locale={locale} file="keep-it-down" />
+        <StudioShortFilm locale={locale} file="keep-it-down-live" />
         <h2>{d.musicTitle[0]} <em>{d.musicTitle[1]}</em></h2>
         <p>{d.music}</p>
         {fromIdea('music', 'studio_music', d.song)}
