@@ -39,7 +39,10 @@ test('watch, comparisons and card previews keep shared lifecycle and original UR
     assert.match(owner, /usePublicVideoPlayback/);
     assert.doesNotMatch(owner, /resolvePublicVideoRendition|public-video-renditions\.generated/);
   }
-  assert.match(comparison, /usePublicVideoControls\(src, 'comparison', 'original'\)/);
+  assert.match(comparison, /surface = 'comparison'/);
+  assert.match(comparison, /usePublicVideoControls\(src, surface, surface === 'academy' \? 'auto' : 'original'\)/);
+  assert.match(await read('frontend/app/(localized)/[locale]/(marketing)/academy/_components/LessonMedia.tsx'),
+    /<PublicVideoPlayer surface="academy"/);
   assert.match(comparisonMedia, /buildPublicVideoPosterUrl\(side.posterUrl\)/);
   assert.match(card, /video.previewVideoUrl\?\?null/);
   assert.doesNotMatch(card, /video.previewVideoUrl\s*\?\?\s*video.videoUrl/, 'incidental previews never autoplay full originals');

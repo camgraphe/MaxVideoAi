@@ -1,0 +1,2269 @@
+[
+  {
+    "id": "01",
+    "group": "start",
+    "slug": "first-video",
+    "title": "Cómo crear un vídeo con IA a partir de texto",
+    "searchQuestion": "¿Cómo puedo crear un vídeo solo con texto, sin una imagen inicial?",
+    "summary": "En MaxVideoAI, abre Vídeo, elige Crear y describe el movimiento en el prompt. Ajusta la duración y el formato, revisa el precio y pulsa Generar.",
+    "needs": "Necesitas una cuenta de MaxVideoAI y un modelo que acepte texto sin imágenes. Puedes preparar la escena antes de gastar saldo.",
+    "steps": [
+      {
+        "title": "Empezar solo con texto",
+        "body": "Inicia sesión y abre Vídeo. Selecciona Crear y elige un modelo que genere vídeo a partir de texto. Retira de Referencias las imágenes o los vídeos de borradores anteriores para que las palabras definan el primer plano.",
+        "choices": [
+          [
+            "Create",
+            "Crear un plano a partir de texto, una foto u otras referencias."
+          ],
+          [
+            "Modify",
+            "Retocar algo dentro del plano original."
+          ],
+          [
+            "Extend",
+            "Continuar la escena a partir del final del vídeo."
+          ]
+        ]
+      },
+      {
+        "title": "Dirigir la acción y la cámara",
+        "body": "En el prompt, describe el sujeto, una acción y el movimiento de cámara. Prueba la instrucción corta. En el prompt completo, la cámara sigue a la ciclista y se detiene para mostrar a los cocineros que la animan.",
+        "sample": "Sigue bajo la lluvia a una repartidora de chaqueta amarilla. Detén la cámara cuando cruce una cinta roja."
+      },
+      {
+        "title": "Elegir la duración y generar",
+        "body": "La toma completa dura 14 segundos, en 16:9, 720p y con sonido. Ajusta las opciones de tu modelo, pide un resultado y revisa el precio. Pulsa Generar una vez. Abre el vídeo terminado en Medios y comprueba cuándo se detiene la cámara.",
+        "more": "El tutorial muestra los controles en una demostración local. Espera al precio de tu espacio de trabajo antes de confirmar."
+      }
+    ],
+    "example": "A fourteen-second horizontal 16:9 night ride in a single unbroken tracking shot. Photograph the last delivery of an exhausted bicycle courier with the extravagant respect normally afforded to the winner of a cycling classic. Let the moving camera hand the story to the people standing still.\n\nSouth London after midnight in heavy summer rain. A long row of dark indigo tiled railway arches with small pools of amber light. Under the third arch the open service door of a late restaurant, warm as the inside of an oven. No signs. Our rider is a wiry young woman in a battered marigold waterproof with reflective cuff, matte black helmet fastened, black square delivery backpack and dark trousers. Black single-speed bicycle with silver spokes. Damp hair stuck to her jaw. Her face carries the very specific concentration of getting to the end of one last shift.\n\n0–3 seconds / A one-person peloton\nEnter at full riding speed. A low electric tracking vehicle is already moving parallel to her LEFT TO RIGHT. Use a 30 mm spherical lens, axle and full helmet both comfortably in, both tyres touching the ground, the bicycle in clean profile against the tiled arches. Hold her almost motionless in our composition while the first arch slides off to the left behind her. See the labour in each pedal stroke and the small backwards brush of rain off the rear tyre. A train overhead rattles over a rail joint at every second turn of the cranks.\n\n3–6 seconds / Hear them first\nLift the camera smoothly to hip height, keeping exactly the same pace. She comes out of the saddle for two hard strokes. A harsh metallic rhythm comes from somewhere ahead, rapidly multiplying like the sound of people pounding the hoardings of a stadium. Let her eyes lift before the rest of her face changes. A long puddle of amber light appears along the bottom of frame. We are approaching that open kitchen. Keep its occupants soft enough that we cannot yet see what they are doing.\n\n6–9 seconds / The line\nThe instant her FRONT tyre breaks the golden reflection, finish braking the camera to a complete stop. Fix on the masonry of the third arch. From here on there is no pan, follow or zoom. The cyclist continues past us to the right, a low fan of spray peeling off behind her. Pull focus from that spray to six extraordinary night cooks packed into the open kitchen entrance in stained whites. Two are holding the featherweight red paper halves of a finish ribbon, already split in the middle. They whisk them away to either side as her shoulders draw level. The red streamers fly backwards like tails of flame well above and clear of the wheels. Our rider lets out a disbelieving laugh on the way out of the right edge. Let the momentum carry her completely out of frame.\n\n9–14 seconds / Return the favour\nThe camera stays where she left it. The cooks are cheering as if a home favourite has just taken the stage. One is playing a saucepan with a wooden spoon, two are slapping the metal door, one immaculate pastry cook has both arms raised. We hear the freewheel slow, then a soft brake squeak off right. A beat of empty foreground. Our wet yellow sleeve and helmet come back just into the extreme right edge on foot, the bicycle outside the picture. She raises her hands and applauds the crew right back. Let the loudest cook suddenly go quite bashful and bow in his apron with one wet red streamer still in his hand. Hold the bow until the train passes and all we hear is rain.\n\nOne spatially coherent move, early speed made by actual parallax, honest spoke blur, abrupt quiet framing for the final exchange. Preserve the modest scale of that doorway. Cobalt night, yellow rider, red paper and a single square of tungsten overexposed just at the edges. Close breath becomes distant after the camera stops. No music, on-screen graphics, readable logos, extra races or slow-motion inserts.",
+    "caution": "Si falta la reacción, acorta la acción o deja unos segundos más antes de volver a generar. La toma que ves se creó con el prompt completo.",
+    "cta": "Crear un vídeo a partir de texto",
+    "href": "/app",
+    "related": [
+      "03",
+      "14"
+    ],
+    "exampleType": "prompt",
+    "shortTitle": "Crear un vídeo a partir de texto",
+    "aliases": [
+      "texto a vídeo",
+      "hacer un vídeo con un prompt",
+      "vídeo sin foto",
+      "primer clip con IA",
+      "text to video ai",
+      "Generate",
+      "Create",
+      "Seedance 2.6",
+      "repartidor bajo la lluvia"
+    ]
+  },
+  {
+    "id": "02",
+    "group": "start",
+    "slug": "choose-model",
+    "title": "Cómo elegir un modelo de vídeo para tu proyecto",
+    "searchQuestion": "¿Cómo elijo un modelo para animar una foto o editar un vídeo?",
+    "summary": "En Video, abre el menú de modelos y consulta Supported operations. Elige la función del archivo y comprueba los formatos y el precio con tus ajustes.",
+    "needs": "Un texto, una foto o un vídeo existente. Elige un elemento que deba mantenerse en la toma.",
+    "steps": [
+      {
+        "title": "Partir de la tarea",
+        "body": "Elige Create para una toma nueva, Modify para cambiar una parte de un vídeo o Extend para prolongarlo. Pulsa el nombre del modelo bajo el prompt y revisa la operación en la parte superior del menú."
+      },
+      {
+        "title": "Comprobar la versión exacta",
+        "body": "Usa el buscador o despliega una familia. Pulsa el icono de información junto a la versión que te interesa. Dos versiones de una familia pueden aceptar entradas distintas."
+      },
+      {
+        "title": "Elegir la operación y revisar el resultado",
+        "body": "Para fijar el inicio, comprueba Image → Video y las resoluciones. Selecciona el modelo y busca Start image en References. Para un encuadre más libre, busca Reference → Video y la casilla Images. Revisa el precio con tus ajustes."
+      }
+    ],
+    "example": "En la toma de la bailarina con falda azafrán importa la pose inicial. Pon la foto en Start image y compara la posición de los pies en el primer fotograma. Para crear otro encuadre inspirado en una foto, usa Images.",
+    "caution": "Si falta una casilla, comprueba el modo y la versión antes de reescribir el prompt. Un buen ejemplo solo demuestra lo que ocurrió en esa toma.",
+    "cta": "Elegir un modelo",
+    "href": "/app",
+    "related": [
+      "03",
+      "10"
+    ],
+    "exampleType": "example",
+    "shortTitle": "Elegir un modelo de vídeo",
+    "aliases": [
+      "elegir un modelo",
+      "cambiar de modelo",
+      "comparar modelos",
+      "Supported operations",
+      "Seedance 2.6",
+      "bailarina",
+      "¿Qué modelo de vídeo te conviene para una foto o un clip?"
+    ]
+  },
+  {
+    "id": "03",
+    "group": "start",
+    "slug": "check-price",
+    "title": "¿Cuánto costará mi vídeo antes de generarlo?",
+    "searchQuestion": "¿Dónde veo el precio de un vídeo antes de generarlo?",
+    "summary": "Configura la toma en Video y lee el importe junto a Generate. Puedes comparar dos resoluciones sin hacer un pedido. La tabla de precios muestra configuraciones frecuentes.",
+    "needs": "Una duración, un posible modelo y los archivos para la toma. Elige una salida para ver el precio de una toma.",
+    "steps": [
+      {
+        "title": "Buscar una configuración comparable",
+        "body": "En Precios, pulsa Comparar precios de vídeo. Antes de comparar filas, lee la duración, la resolución y el audio en la cabecera. Los ajustes pueden diferir de tu borrador."
+      },
+      {
+        "title": "Consultar el precio de una toma",
+        "body": "En Video, elige el modelo y el modo. Añade el prompt y los archivos necesarios. Define la duración, el formato, la resolución, el audio y el número de resultados. Espera a que aparezca el precio junto a Generate y anótalo sin pulsar el botón."
+      },
+      {
+        "title": "Cambiar un solo ajuste",
+        "body": "Mantén el modelo, la duración, el formato, el audio y el número de resultados. Cambia solo Resolution, espera al nuevo importe y compara los totales. Consulta el saldo de tu monedero en Facturación antes de confirmar."
+      }
+    ],
+    "example": "El 19 de diciembre de 2026, un vídeo de 4 segundos en 16:9 con sonido, creado con HappyWan Standard a partir de texto, costaba según la estimación 0,64 USD en 720p y 1,28 USD en 1080p. La diferencia era de 0,64 USD. Son dos presupuestos del mismo borrador. No se inició ninguna generación.",
+    "caution": "Si ves Price unavailable o Calculating, el importe aún no está listo. Comprueba los archivos necesarios, especialmente el vídeo de origen en una edición. Espera al precio actualizado.",
+    "cta": "Comparar precios de vídeo",
+    "href": "/pricing",
+    "related": [
+      "02",
+      "41"
+    ],
+    "exampleType": "example",
+    "shortTitle": "Comprobar el precio del vídeo",
+    "aliases": [
+      "HappyWan",
+      "precio de vídeo",
+      "cuánto cuesta",
+      "pago por uso",
+      "tarifas",
+      "720p",
+      "1080p",
+      "precio por plano",
+      "cuánto cuesta un plano",
+      "barco de papel",
+      "¿Cuánto cuesta un vídeo de 4 segundos con IA en 720p y 1080p?"
+    ]
+  },
+  {
+    "id": "04",
+    "group": "start",
+    "slug": "find-download",
+    "title": "Cómo encontrar y descargar el vídeo original",
+    "searchQuestion": "¿Dónde puedo descargar el archivo original de un vídeo que ya creé?",
+    "summary": "Abre Media, elige Videos y comprueba la toma. Pulsa Download original bajo el reproductor para guardar el vídeo completo en tu dispositivo.",
+    "needs": "Inicia sesión con la cuenta que creó el vídeo. Si trabajaste con un asistente externo, usa la cuenta vinculada.",
+    "steps": [
+      {
+        "title": "Buscar una solicitud terminada",
+        "body": "Abre Media en la barra lateral. Si la solicitud sigue en curso, consulta Activity. Espera a que el vídeo esté listo antes de pedir otra generación."
+      },
+      {
+        "title": "Identificar la versión correcta",
+        "body": "Pulsa Videos para ocultar las imágenes fijas. Borra las búsquedas y filtros anteriores. Abre una miniatura para comprobar el nombre del archivo, la duración y un momento característico cerca del final. Así puedes distinguir tomas que empiezan igual."
+      },
+      {
+        "title": "Guardar y comprobar el archivo",
+        "body": "Pulsa Download original bajo el reproductor. Abre el archivo descargado y comprueba la duración y los últimos fotogramas antes de importarlo en el editor."
+      }
+    ],
+    "example": "En los 26 segundos de On Three, el dragón dorado toca al grande hacia el segundo catorce. Ambos siguen en vuelo al final. Usa estos dos momentos para identificar la toma.",
+    "caution": "Al guardar una miniatura solo obtienes una imagen fija. Si falta un vídeo, comprueba la cuenta, los filtros y el estado de la solicitud antes de iniciar una nueva generación.",
+    "cta": "Abrir Medios",
+    "href": "/app/library",
+    "related": [
+      "24",
+      "20"
+    ],
+    "exampleType": "example",
+    "shortTitle": "Descargar el vídeo original",
+    "aliases": [
+      "dónde están mis vídeos",
+      "guardar un vídeo en mi dispositivo",
+      "buscar una generación anterior",
+      "archivo original",
+      "On Three",
+      "Media",
+      "download original",
+      "save video",
+      "library",
+      "dragón dorado"
+    ]
+  },
+  {
+    "id": "05",
+    "group": "image",
+    "slug": "text-to-image",
+    "title": "Cómo crear una imagen a partir de texto",
+    "searchQuestion": "¿Cómo crear una imagen desde una descripción y escribir bien el título?",
+    "summary": "En MaxVideoAI, abre Imagen y describe el diseño en el prompt sin adjuntar referencias. Elige el formato y la cantidad de imágenes, revisa el precio y genera.",
+    "needs": "Una descripción breve y las palabras exactas que quieras incluir. Puedes empezar sin una imagen de referencia.",
+    "steps": [
+      {
+        "title": "Elegir un modelo de texto a imagen",
+        "body": "Inicia sesión y abre Imagen. Elige un modelo que acepte un prompt sin imágenes. Si quieres empezar de cero, retira las fotos que queden en Referencias."
+      },
+      {
+        "title": "Precisar el diseño y el título",
+        "body": "Describe el motivo, el fondo y los colores. Escribe el título tal como debe aparecer e indica su posición. En el cartel final pedimos NIGHT encima de SIGNAL, con espacio entre la onda y las letras.",
+        "sample": "Crea un cartel crema con una onda negra y círculos rojos. Pon el título NIGHT SIGNAL arriba a la izquierda."
+      },
+      {
+        "title": "Elegir el formato y revisar las letras",
+        "body": "Abre Formato y elige Vertical 4:5. Para el cartel pedimos una imagen en 2K con fondo opaco. Revisa el importe y pulsa Generar. En Medios, amplía el resultado y comprueba el título y el margen de impresión.",
+        "more": "El tutorial muestra los controles en una demostración local. Espera al precio de tu espacio de trabajo antes de confirmar."
+      }
+    ],
+    "example": "Design one original 4:5 art-poster for an experimental late-night sound installation. Flat print-ready design as the entire frame, printed in three inks: bone white, almost black aubergine and fluorescent vermilion red. A hand-cut black waveform made of overlapping torn oscillograph and old rail-switch shapes slices diagonally across the center. Thin concentric red waves interrupt its corners as if announcing a signal in a disused concrete station. Use an extreme editorial type scale, real screen-print grain, sharply drawn inks, subtle misregistration, confident negative space and a poster-designer’s optical alignment. Put exactly two lines of crisp, bold, black, condensed sans-serif text in the top left clear space. First line exactly NIGHT, second line exactly SIGNAL. The text is meant to be instantly readable; print each word only once. Build the wave graphic from scratch. Fun and slightly unsettling. Use a single hard red stripe close to the right margin, a clean bone-white paper edge. No paper mockup, frame, gradient, logos, other text or badges. Output one finished poster.",
+    "caution": "Un buen diseño puede tener una errata. Si solo quieres cambiar el título, adjunta el original como referencia y pide un retoque localizado. La imagen original se creó con Nano Banana 3.",
+    "cta": "Crear una imagen",
+    "href": "/app/image",
+    "related": [
+      "06",
+      "10"
+    ],
+    "exampleType": "prompt",
+    "shortTitle": "Crear una imagen con texto",
+    "aliases": [
+      "texto a imagen",
+      "crear un cartel",
+      "generar una imagen con ia",
+      "text to image",
+      "Nano Banana 3",
+      "cartel Night Signal"
+    ]
+  },
+  {
+    "id": "06",
+    "group": "image",
+    "slug": "image-edit",
+    "title": "Cómo editar el texto de una imagen con IA",
+    "searchQuestion": "¿Cómo cambiar el título de un cartel conservando su diseño?",
+    "summary": "En MaxVideoAI, adjunta el original en Imagen, dentro de Referencias. Indica el texto antiguo y el nuevo en el prompt, junto con los detalles que quieras conservar.",
+    "needs": "El archivo original y el texto exacto de sustitución. Conserva una copia limpia de la fuente para cada versión.",
+    "steps": [
+      {
+        "title": "Elegir un modelo de edición",
+        "body": "Abre Imagen y selecciona un modelo que permita editar imágenes. Abre Referencias. Con el modelo del ejemplo, el editor cambia automáticamente al modo de edición al adjuntar el original."
+      },
+      {
+        "title": "Adjuntar la edición correcta",
+        "body": "Elige Upload o Choose from Media. Comprueba la miniatura Image 1 y retira los archivos que sobren. Las versiones francesa y española parten del mismo cartel en inglés para evitar que los cambios de una se acumulen en la otra."
+      },
+      {
+        "title": "Describir un cambio y revisarlo",
+        "body": "Pide sustituir NIGHT SIGNAL por SIGNAL NOCTURNE en dos líneas. Especifica que se conserven los círculos rojos, el tipo de letra y la onda. Mantén el formato 4:5 y la resolución 2K, revisa el precio y pulsa Generar. En Medios, amplía el título y las esquinas para compararlos.",
+        "sample": "Sustituye NIGHT SIGNAL por SIGNAL NOCTURNE. Conserva las dos líneas, la onda y los círculos rojos.",
+        "more": "El tutorial muestra los controles en una demostración local. Espera al precio de tu espacio de trabajo antes de confirmar."
+      }
+    ],
+    "example": "Make a French edition of this exact poster. Change only the two-line title in the top-left print area from NIGHT / SIGNAL to exactly SIGNAL / NOCTURNE, with SIGNAL on line one and NOCTURNE on line two. Refit the title width carefully with the same condensed bold black typography, visual weight, leading and left edge, so both words are clearly readable. Keep the exact torn black waveform, red ink interruptions, stripe on the right, bone paper, print texture, margin, artwork position, crop and color. The change is editorial localization, with no added tagline or logos and nothing under the headline. Output one 4:5 flat poster.",
+    "caution": "Estas versiones se hicieron con Nano Banana 3. Revisa el ancho del título francés y la virgulilla de la Ñ. La edición puede mover elementos fuera del título. El prompt de abajo corresponde a la versión francesa.",
+    "cta": "Editar una imagen",
+    "href": "/app/image",
+    "related": [
+      "07",
+      "08"
+    ],
+    "exampleType": "prompt",
+    "shortTitle": "Editar el texto de una imagen",
+    "aliases": [
+      "cambiar las letras",
+      "editar una foto",
+      "traducir un cartel",
+      "image to image",
+      "Nano Banana 3",
+      "cartel Señal nocturna"
+    ]
+  },
+  {
+    "id": "07",
+    "group": "image",
+    "slug": "camera-angle",
+    "title": "Cómo cambiar el ángulo de una foto de producto",
+    "searchQuestion": "¿Cómo ver mi producto desde otro ángulo con una sola foto?",
+    "summary": "Abre Angle en Herramientas, añade una foto y arrastra el control de cámara para cambiar la vista. Ajusta la altura y el zoom y compara el resultado con el original.",
+    "needs": "Una foto nítida del producto completo con espacio alrededor.",
+    "steps": [
+      {
+        "title": "Elegir una foto del producto",
+        "body": "En Herramientas, abre Angle y pulsa Choose from Media. Si ya hay una foto, pulsa Replace. Elige una que muestre el objeto entero. Si el talón queda fuera, el modelo tendrá que imaginarlo."
+      },
+      {
+        "title": "Ajustar el punto de vista",
+        "body": "Arrastra hacia un lado y observa Rotation. Prueba 45° para una vista de tres cuartos. Tilt ajusta la altura de la cámara y Zoom el espacio que ocupa el producto. La vista previa te ayuda a elegir una posición."
+      },
+      {
+        "title": "Revisar el precio y generar",
+        "body": "Consulta Estimated cost per run antes de pulsar Generate. Compara un detalle conocido, como las costuras de la punta. Comprueba también la orientación si todas las fotos de la serie deben mirar al mismo lado."
+      }
+    ],
+    "example": "Prueba 45° de rotación, 3° de inclinación y un zoom de 1,2×. En el ejemplo, la punta mira a la derecha en la foto original y a la izquierda en la vista de tres cuartos.",
+    "caution": "El modelo imagina las partes ocultas. Comprueba la forma y la orientación con el producto real antes de usar la foto en un catálogo.",
+    "cta": "Abrir la herramienta de ángulo",
+    "href": "/app/tools/angle",
+    "related": [
+      "09",
+      "37"
+    ],
+    "exampleType": "example",
+    "shortTitle": "Cambiar el ángulo de una foto",
+    "aliases": [
+      "otro punto de vista",
+      "girar un producto",
+      "vista de tres cuartos",
+      "cambiar la perspectiva",
+      "otro ángulo de cámara",
+      "cambiar la perspectiva de una foto",
+      "girar producto",
+      "zapatilla azul"
+    ]
+  },
+  {
+    "id": "08",
+    "group": "image",
+    "slug": "remove-image-background",
+    "title": "Cómo quitar el fondo de una imagen y guardar un PNG transparente",
+    "searchQuestion": "¿Cómo quitar el fondo de una imagen y guardar un PNG transparente?",
+    "summary": "Adjunta tu foto en Imagen, indica qué quieres conservar, selecciona el fondo transparente y elige PNG. Prueba el archivo descargado sobre dos colores.",
+    "needs": "Una foto, un modelo que acepte referencias y transparencia, y un editor para colocar un fondo detrás del PNG.",
+    "steps": [
+      {
+        "title": "Adjuntar la foto original",
+        "body": "Abre Imagen, elige un modelo compatible y añade la foto en References. Nombra el objeto y los detalles que quieras mantener, como un botón o un asa. Indica qué partes del entorno deben desaparecer.",
+        "sample": "Conserva la lámpara entera, incluido el interruptor. Quita la pared, la mesa y la sombra."
+      },
+      {
+        "title": "Configurar el fondo y el formato",
+        "body": "Abre los ajustes adicionales. En Background, elige Transparent y selecciona PNG en File format. Revisa el formato incluso si el fondo ya figura como transparente."
+      },
+      {
+        "title": "Comprobar los bordes",
+        "body": "Revisa el precio y pulsa Generate. Descarga el original en Medios. Colócalo primero sobre un fondo claro y después sobre uno oscuro. Ambos colores deben verse en los huecos. Revisa los bordes finos."
+      }
+    ],
+    "example": "Conserva toda la lámpara roja, incluido el pequeño interruptor. Quita la pared, la mesa y la sombra. Deja transparente el espacio bajo la pantalla.",
+    "caution": "Un damero impreso en la foto seguirá visible sobre ambos colores. El vídeo usa una ilustración transparente existente para comprobarlo. La lámpara es otro ejemplo de solicitud.",
+    "cta": "Crear una imagen transparente",
+    "href": "/app/image",
+    "related": [
+      "06",
+      "19"
+    ],
+    "exampleType": "prompt",
+    "shortTitle": "Quitar el fondo de una foto",
+    "aliases": [
+      "eliminar fondo de foto",
+      "fondo transparente",
+      "quitar fondo blanco",
+      "PNG con canal alfa",
+      "imagen sin fondo",
+      "recorte",
+      "PNG",
+      "GPT Image",
+      "logotipo transparente"
+    ]
+  },
+  {
+    "id": "09",
+    "group": "image",
+    "slug": "upscale-image",
+    "title": "Cómo ampliar una imagen al doble de su tamaño",
+    "searchQuestion": "¿Cómo duplico la resolución de una foto pequeña?",
+    "summary": "Abre Upscale image en Herramientas y elige 2×. La anchura y la altura se duplican. Revisa un detalle conocido antes de usar la imagen ampliada.",
+    "needs": "Una imagen de origen. Conserva el archivo original para compararlo con la versión ampliada.",
+    "steps": [
+      {
+        "title": "Importar la foto",
+        "body": "Elige Upscale image. Usa Import para un archivo del equipo o Choose from Media para una imagen de la biblioteca. Usa el archivo original en lugar de una captura de pantalla."
+      },
+      {
+        "title": "Comprobar las dimensiones",
+        "body": "Selecciona 2×. Una foto de 600 × 450 pasará a 1200 × 900 si la herramienta admite ese tamaño. Se conservan las proporciones. Al duplicar ambos lados se cuadruplica el número de píxeles."
+      },
+      {
+        "title": "Comparar un detalle",
+        "body": "Revisa el precio, pulsa Upscale y abre el resultado al 100 %. Busca un botón o un texto. Comprueba que la forma y la ortografía coincidan con el original."
+      }
+    ],
+    "example": "600 × 450 son 270 000 píxeles. A 2× el objetivo es de 1200 × 900, es decir, 1 080 000 píxeles. Fíjate en el botón de la base de la lámpara.",
+    "caution": "El vídeo muestra la foto original y un diagrama del tamaño previsto. Indica dónde buscar cambios. El modelo puede inventar pequeños detalles.",
+    "cta": "Ampliar una imagen",
+    "href": "/app/tools/upscale?kind=image",
+    "related": [
+      "05",
+      "20"
+    ],
+    "exampleType": "example",
+    "shortTitle": "Ampliar una foto",
+    "aliases": [
+      "aumentar la resolución de una imagen",
+      "hacer más grande una foto",
+      "escalar imagen",
+      "duplicar tamaño",
+      "ampliar imagen",
+      "escalar una imagen",
+      "2x",
+      "mejorar la resolución",
+      "interruptor de la lámpara"
+    ]
+  },
+  {
+    "id": "10",
+    "group": "video",
+    "slug": "animate-photo",
+    "title": "Cómo usar tu foto como primer fotograma de un vídeo con IA",
+    "searchQuestion": "¿Dónde pongo la foto para que el vídeo empiece con el mismo encuadre?",
+    "summary": "En MaxVideoAI, coloca la foto en Imagen inicial o Primer fotograma para fijar el encuadre de partida. Describe el movimiento en el prompt.",
+    "needs": "Una foto que tengas permiso para usar y un modelo que admita imagen inicial. Identifica dos detalles en los bordes antes de subirla.",
+    "steps": [
+      {
+        "title": "Comprobar las entradas del modelo",
+        "body": "En Vídeo, selecciona Crear. En el selector de modelos, busca la opción de generar vídeo a partir de una imagen. Abre Referencias y localiza Start image o First frame."
+      },
+      {
+        "title": "Colocar la foto al principio del plano",
+        "body": "Elige Start image y pulsa Upload o Choose from Media. Revisa la miniatura junto al prompt y deja vacío el fotograma final para que el movimiento termine libremente. Images sirve para orientar la toma cuando el encuadre inicial puede variar."
+      },
+      {
+        "title": "Describir el movimiento y revisar el inicio",
+        "body": "Describe una acción y el movimiento de cámara. Mantén si puedes el formato de la foto, revisa el precio y pulsa Generar. En Medios, abre el resultado y detén la reproducción al principio. Compara los pies y las juntas de las baldosas antes de ver el giro.",
+        "sample": "Mantén la cámara fija. La bailarina gira y sus sombras se unen al baile.",
+        "more": "El tutorial muestra los controles en una demostración local. Espera al precio de tu espacio de trabajo antes de confirmar."
+      }
+    ],
+    "example": "Animate the supplied photograph into a twelve-second vertical 9:16 dance film in one high, fixed, oblique shot. A woman has come back alone to the place her company used to rehearse. The shadows remember the choreography. One of them is still always a beat late.\n\nRespect the starting plate. One athletic adult Black dancer with a close platinum crop, black sleeveless top, full pleated saffron skirt with a narrow dark edge, bare feet on the dry mint tiles at the bottom of an old municipal swimming pool. Hard early sun from low camera left. Her one real, long morning shadow starts exactly at her feet and travels up the diagonal. The cobalt lane lines, rust under the drain and every small tile joint are registration marks for the entire take. Keep her in the lower half with clear air for the whole width of the skirt. The empty upper diagonal of the floor is a second stage.\n\n00–02.5 / Count in\nBegin with the same held weight as the photograph. She tests the echo with two firm heel strikes on the same square of tile, separated by a beat. A third, answering tap comes from the far corner. She looks along that line. A quiet intake of breath into the ribs, fingers uncurling. She knows that sound. Her shadow obeys her exactly so far.\n\n02.5–05 / First absence\nHer right foot crosses and the shoulders unwind into one travelling turn toward centre. Let the hem resist and then catch the air, a wheel of saffron springing open. Watch the feet take the weight, small fast steps on a dry surface. As her reaching arm passes shoulder height, a separate, flat dark impression of the PREVIOUS reach remains on the tiles a little farther up the diagonal. The shadow at her heels continues with her as usual. The delayed impression bends one wrist after she does, like a dancer entering a canon.\n\n05–08 / Company\nShe takes one grounded gathering step and springs into a low, broad travelling leap with her arms open in opposing diagonals. Her skirt fans hard, black piping describing the rim. Along the tiled floor the same earlier gestures now travel away from her in succession, a line of flat human shadows, each taking a different instant in the phrase. The nearest in the reach, the next unfolding, the distant one only just starting. Let them diminish toward the far end of the pool. Sunlight and the grid of dirty grout remain visible inside each shadow. No faces, clothes or physical bodies grow out of the floor. Our one actual dancer lands ball of foot then heel into a soft knee, absorbs the weight and straightens.\n\n08–12 / The late one\nShe stills the skirt gently with her fingertips, then offers a small, formal bow up the diagonal. The dark figures bow in travelling order until the entire diagonal is still except for the very last one, stuck with its arms proudly in the air. Let her wait. Half a second after everyone else, the farthest silhouette realizes and bows twice as fast. Our dancer doubles over into the beginning of a real laugh. Cut with her hands on her knees, looking at that far corner as if at a lifelong friend.\n\nGive us the percussion of heel, toe, fabric, the empty pool returning each sound from a little farther away. The late bow has its own single late tap. Finish on her laughing breath. Hard-edged warm light, the chalk of mineral stains, a little black in the turquoise, 35 mm texture. The lens holds the whole arrangement, no zoom, cuts, underwater effect, visible orchestra, music bed, words or typography.",
+    "caution": "Para la muestra usamos una foto vertical y Seedance 2.6 en 9:16 y 720p durante 12 segundos. Aunque coincida el encuadre, puede variar algún detalle. Si cambian los bordes, revisa el recorte.",
+    "cta": "Animar una foto",
+    "href": "/app",
+    "related": [
+      "11",
+      "31"
+    ],
+    "exampleType": "prompt",
+    "shortTitle": "Fijar el primer fotograma de un vídeo",
+    "aliases": [
+      "empezar un vídeo con mi foto",
+      "fotograma inicial",
+      "mantener la postura inicial",
+      "first frame",
+      "start image",
+      "image to video first frame",
+      "Seedance 2.6",
+      "empezar el vídeo con mi foto exacta",
+      "primer fotograma idéntico",
+      "bailarina de falda azafrán"
+    ]
+  },
+  {
+    "id": "11",
+    "group": "video",
+    "slug": "first-last-frame",
+    "title": "Cómo crear un vídeo entre dos fotos",
+    "searchQuestion": "¿Cómo generar un vídeo de transición entre dos fotos?",
+    "summary": "En MaxVideoAI, añade una foto como primer fotograma y otra como último. Explica en el prompt cómo enlazar las dos imágenes.",
+    "needs": "Dos fotos con la misma relación de aspecto y un modelo que admita ambos extremos. Elige un detalle que pueda mantener su posición durante el cambio.",
+    "steps": [
+      {
+        "title": "Encontrar los dos campos",
+        "body": "En Vídeo, elige Crear y abre la lista de modelos. Selecciona uno que admita imagen inicial y final. Abre Referencias y comprueba que aparezcan los dos campos antes de subir las fotos."
+      },
+      {
+        "title": "Colocar las fotos en orden",
+        "body": "Sube la primera foto en Start image y la de destino en End image o Last frame. Comprueba las miniaturas. En el ejemplo empezamos en el presente y terminamos más de cuarenta años atrás."
+      },
+      {
+        "title": "Describir la transición",
+        "body": "Explica cómo unir los dos momentos. En este plano la vela pasa ante la cámara y oculta el cambio. Deja tiempo para la acción, comprueba el precio y pulsa Generar. Abre el resultado en Medios y revisa el inicio, el paso de la vela y el final.",
+        "sample": "La vela roja ocupa todo el encuadre. Cuando se aparta, vemos a la navegante de joven al timón.",
+        "more": "El tutorial muestra los controles en una demostración local. Espera al precio de tu espacio de trabajo antes de confirmar."
+      }
+    ],
+    "example": "Use the two supplied 16:9 photographs as the first and last frames of a sixteen-second live-action love story. Today in the first frame. The first summer they met in the last. The person behind the camera has been in love with this sailor for more than forty years. We will never see that person. Their presence is in the way the woman looks just to the side of the glass, and in one answer.\n\nThe very particular view out of this little wooden sailing boat is our memory. Preserve the sailor on the right, one ringed hand on a dark varnished tiller, weather-beaten yellow oilskins, a navy jumper with thin ecru stripes, a small gold hoop. The mast just left of centre. Low white lighthouse in the haze at far left. Patched, rust-red sail across the upper left corner. Late side sun on the curls and the water. Use a normal lens sitting down at the height of her chest, handheld by someone braced against the other seat. Let the boat roll under both people. The mast belongs to the boat and the lighthouse to the distant horizon.\n\n0.0–4.0 / Today\nStart on the exact grey-haired woman in the first photograph. She is in her early seventies, strong, in charge of the boat and amused at being filmed yet again. She nudges the wooden tiller with the heel of her palm to meet a small swell. Her eyes follow the patch in the sail, then come back just beside the lens. One familiar lifted eyebrow. She says in natural, conversational French, almost laughing, “Tu me filmes encore ?” Her mouth and breath finish the question before she looks away. The person filming makes a tiny involuntary correction to the frame with the next wave.\n\n4.0–7.0 / The answer\nLeave a beat of real sea. From immediately behind the camera an older, tender, slightly hoarse voice replies in French, “C'est la première fois.” She gives the lens a look of affectionate disbelief, then begins to laugh through her nose. Her thumb strokes the worn spot in the same piece of wood. The sound of canvas losing its tension grows close. A gust gets under the loose lower edge of the rusty red sail. It billows from the upper left toward the seated camera.\n\n7.0–9.0 / The seam\nThe canvas passes within centimetres of the lens. Give it real volume and backlight. For a brief, unmistakable interval the entire picture, corner to corner, is nothing but deep translucent sailcloth, the silhouette of a stitched patch and one diagonal seam passing all the way across. The sailor, sky, hand, lighthouse and water disappear completely. Hide a single hard match cut to the other summer under this full red occlusion. No face is ever seen changing age. Keep her laugh running right across the seam with no break in rhythm, and the same small wave slapping the hull.\n\n9.0–13.0 / The first summer\nThe fabric catches the wind and lifts away, revealing the young adult woman of the supplied end frame, already completely young the first instant any part of her becomes visible. Chestnut curls whipping back, same lifted eyebrow, sunlight on the same small hoop, same hand on the same tiller. She is in the middle of exactly the laugh that began before the sail crossed us. Give the laugh a little more air now. A curl catches at her mouth. She shakes it clear without taking her hand off the wood. Resist any change to the stock, colour, place or weather.\n\n13.0–16.0 / Seen\nShe looks forward to check her course and then back beside the lens. For just a second there is the shyness of being seen by somebody new. Let the boat settle into the precise composition, expression and angle of the supplied last photograph, her smile still in motion. End with the faint creak of the tiller and a thread of wind breathing into the microphone.\n\nRetain real tanned skin, the pile of the wool and amber varnish. Let water stay bright enough to sting. All sound comes from this boat. No music, announced date, film-burn transition, dissolve, digital face blend, additional passenger in frame or writing.",
+    "caution": "La toma completa se hizo con Seedance 2.6 en 16:9 y 720p, con 16 segundos y sonido. Si la mano o el timón cambian de sitio, ajusta el encuadre de las fotos o simplifica la transición.",
+    "cta": "Fijar ambos fotogramas",
+    "href": "/app",
+    "related": [
+      "10",
+      "16"
+    ],
+    "exampleType": "prompt",
+    "shortTitle": "Crear una transición entre dos fotos",
+    "aliases": [
+      "primer y último fotograma",
+      "vídeo entre dos fotos",
+      "dos fotogramas clave",
+      "unir dos posturas",
+      "start image",
+      "end image",
+      "first and last frame",
+      "Seedance 2.6",
+      "navegante y vela roja"
+    ]
+  },
+  {
+    "id": "12",
+    "group": "video",
+    "slug": "reference-image",
+    "title": "Cómo animar una foto con IA",
+    "searchQuestion": "¿Cómo puedo conservar el aspecto del postre sin fijar el primer fotograma de la toma?",
+    "summary": "En MaxVideoAI, abre Vídeo y elige Crear. Añade tu foto en Referencias y describe el movimiento. Usa Primer fotograma para fijar el inicio o Imágenes para dejar libre el encuadre.",
+    "needs": "Una cuenta, una foto que tengas permiso para usar y saldo suficiente para cubrir el importe indicado antes de generar.",
+    "steps": [
+      {
+        "title": "Elegir el modo de creación",
+        "body": "Inicia sesión y abre Vídeo. En la esquina superior derecha del cuadro de texto, elige Create. El modo depende del material que tengas.",
+        "choices": [
+          [
+            "Create",
+            "Crea un clip nuevo a partir de una foto o un texto."
+          ],
+          [
+            "Modify",
+            "Cambia un elemento de un vídeo que ya tienes."
+          ],
+          [
+            "Extend",
+            "Continúa un vídeo tras el último fotograma."
+          ]
+        ]
+      },
+      {
+        "title": "Elegir un modelo compatible",
+        "body": "Pulsa el nombre del modelo bajo el prompt y después la «i» junto a un modelo. En Supported operations, busca Image → Video para fijar el inicio o Reference → Video para guiar el aspecto.",
+        "more": "Confirma el modelo y abre References. Si falta un campo, consulta las operaciones que admite otro modelo."
+      },
+      {
+        "title": "Añadir la foto",
+        "body": "En References, decide cómo se usará la foto. Pulsa Upload para subirla o Choose from Media para elegir una de tu biblioteca. Comprueba la miniatura.",
+        "choices": [
+          [
+            "First frame / Start image",
+            "El vídeo empieza con tu foto. Elige esta opción si quieres mantener la composición inicial."
+          ],
+          [
+            "Images",
+            "La foto guía el sujeto y la iluminación. El modelo puede empezar con otro encuadre."
+          ]
+        ],
+        "more": "Para el postre elegimos Images y dejamos vacíos los dos campos de fotograma. El vídeo empieza con un plano más cerrado."
+      },
+      {
+        "title": "Describir el movimiento",
+        "body": "En Prompt, indica qué queda fijo, qué se mueve y cómo termina el plano. Empieza por una acción que puedas comprobar fácilmente.",
+        "sample": "El plato no se mueve. Una cuchara golpea la cobertura una vez y se retira. Sale el caramelo.",
+        "more": "Esta versión corta ilustra la instrucción. Más abajo tienes el prompt original en inglés."
+      },
+      {
+        "title": "Revisar el precio y generar",
+        "body": "Elige la duración, resolución, formato y sonido si están disponibles. Con la foto adjunta, comprueba el importe junto a Generate. Si te parece bien, pulsa una vez.",
+        "more": "Para este ejemplo usamos HappyWan Standard en modo de referencia, cuatro segundos, 720p, 16:9 y sonido. La toma costó 0,64 USD. El importe depende del modelo y los ajustes elegidos."
+      },
+      {
+        "title": "Encontrar y revisar el vídeo",
+        "body": "Abre Media, elige Videos y selecciona el clip. Compara el primer fotograma con la foto. Reproduce el vídeo para comprobar si la cuchara se retira y el caramelo queda a la vista.",
+        "more": "Para guardar el archivo, pulsa Download original en el reproductor de la biblioteca."
+      }
+    ],
+    "example": "One gorgeous, genuinely filmed 100mm macro take for a chef's signature dark chocolate and burnt caramel dessert. Use the reference for the dessert, the ivory stoneware and the very warm side light. A moment of anticipation on the entire unbroken dome at plate level. ONE slender silver teaspoon comes from the upper right and cracks the brittle chocolate just once. We can feel how thin it is. A couple of curled, jagged flakes slip to the plate. The spoon lifts clear. The surprise inside is generous, rich, slowly flowing amber salted caramel. It wells out through the ragged front opening and folds over itself on the ivory plate. The broken rim stays sharp. Hold the delicious aftermath. Let a quiet creeping camera and a natural shift of focus from the fracture to the warm caramel draw us into the textures. Fine surface imperfections, warm reflected restaurant light, tactile high-speed live-action food cinematography. One real utensil only. Uninterrupted physical action, no people, no graphics, no other ingredients poured from outside. Sound is close and intimate: one very crisp dry chocolate snap, the delicate fall of two little pieces on ceramic, quiet bistro air. No music, speech or titles.",
+    "caution": "¿Ha cambiado el encuadre inicial? Si quieres mantener el de la foto, retírala de Images, usa First frame o Start image y comprueba el precio antes de volver a generar.",
+    "cta": "Abrir el generador de vídeo",
+    "href": "/app",
+    "related": [
+      "10",
+      "17"
+    ],
+    "exampleType": "prompt",
+    "shortTitle": "Animar una foto",
+    "aliases": [
+      "imagen a vídeo",
+      "transformar una foto en vídeo",
+      "image to video ai",
+      "foto en movimiento",
+      "animar una imagen",
+      "dar vida a una foto",
+      "reference to video",
+      "HappyWan",
+      "image to video",
+      "photo to video ai",
+      "animate a photo",
+      "animate an image",
+      "transformer une image en vidéo",
+      "transformer votre photo en vidéo",
+      "animer une photo ia",
+      "imagen a vídeo ia",
+      "chocolate"
+    ]
+  },
+  {
+    "id": "13",
+    "group": "video",
+    "slug": "video-reference",
+    "title": "Cómo usar un vídeo de referencia para crear otro plano",
+    "searchQuestion": "¿Puedo usar un vídeo para crear el contraplano?",
+    "summary": "En MaxVideoAI, elige Crear y adjunta el clip en Referencias, dentro de Vídeos. Explica qué debe conservar el nuevo plano y qué debe cambiar.",
+    "needs": "Un vídeo que puedas reutilizar y un modelo que acepte referencias de vídeo. Conserva el original para comparar las tomas.",
+    "steps": [
+      {
+        "title": "Elegir un modelo para un plano nuevo",
+        "body": "En Vídeo, selecciona Crear. Comprueba en la ficha del modelo si admite referencias de vídeo y busca Videos en References. Si quieres retocar el propio plano, elige Modificar."
+      },
+      {
+        "title": "Dar una función a cada archivo",
+        "body": "En Videos, sube el clip o elígelo en Medios. Si el modelo permite ambas entradas, añade fotos en Images. El plano de 16 segundos marca el balanceo del barco y el paso de la vela roja. Las fotos identifican a la navegante a dos edades distintas."
+      },
+      {
+        "title": "Pedir el contraplano",
+        "body": "Describe la vista desde el asiento de la navegante y especifica los movimientos que quieres conservar. Ajusta la duración, el formato y el sonido, revisa el precio y pulsa Generar. En Medios, compara el balanceo del barco y el paso de la vela en ambos vídeos.",
+        "sample": "Muestra el otro lado del barco. Conserva el ritmo de las olas y el paso de la vela roja ante la cámara.",
+        "more": "El tutorial muestra los controles en una demostración local. Espera al precio de tu espacio de trabajo antes de confirmar."
+      }
+    ],
+    "example": "Make a separate ten-second reverse shot for the sailboat love story. The two approved stills identify our sailor in two summers. The source clip supplies the rhythm of the little boat, the red canvas wipe, the natural back-and-forth of the French dialogue and her look toward the person behind the lens. We are about to discover his face. Show the other side of the boat, framed from the sailor's seat. Use her two approved appearances only as near-foreground continuity anchors.\n\n0–4 seconds. At the near right edge a very soft ecru-striped shoulder and a glint of the young sailor's dark chestnut curls from the younger photograph. In focus across the small cockpit, a quiet man of twenty-eight with a long nose, olive skin, unruly dark hair and a navy wool jumper, filming us with a scuffed little Super 8 camera at his right eye. One thumb is braced under its grip. Between his fingers and the leather there is an unexpected nervous tremble. Light now comes from the opposite side of the frame because we are facing the other way along the boat. Keep the same late sun, sea horizon and honey-coloured timber.\n\n4–6 seconds. The loose red cloth of the reference movement passes back very close to the camera in the reverse screen direction, from right to left. Use the same square sewn patch to cover the lens completely for a fraction of a second. Under that practical wipe make the matched jump FORWARD through forty-six summers. Let the mechanical chatter of the little camera continue across it, perfectly continuous.\n\n6–10 seconds. Now the same framing on a seventy-four-year-old man in the same blue wool with exactly the same long nose, silver hair and the little Super 8 camera at his eye. The blurred foreground curls are silver too. He releases the trigger, lowers the camera below his chin and leaves the other eye closed an instant too long. At the familiar laugh from the sailor, his face takes on precisely the shy delight of the young man from the first shot. Hold on him looking at her.\n\nMatch the wave motion and close wood creak to the reference. No new dialogue, visible transformation of skin, additional faces, words, brand labels or dated colour treatment. One physical crossing of the lens is the entire transition.",
+    "caution": "El nuevo plano dura 10 segundos. Usamos Seedance 2.6 en 16:9, 720p y con sonido. La referencia puede guiar el movimiento sin reproducir el ritmo exacto. Si montas las dos tomas, usa la vela para unirlas.",
+    "cta": "Añadir un vídeo de referencia",
+    "href": "/app",
+    "related": [
+      "17",
+      "25"
+    ],
+    "exampleType": "prompt",
+    "shortTitle": "Usar un vídeo de referencia",
+    "aliases": [
+      "clip de referencia",
+      "reutilizar un movimiento de cámara",
+      "inspirarse en un vídeo",
+      "nuevo plano desde un clip",
+      "reference to video",
+      "video reference",
+      "Seedance 2.6",
+      "contraplano del velero"
+    ]
+  },
+  {
+    "id": "14",
+    "group": "video",
+    "slug": "video-sound",
+    "title": "Cómo generar un vídeo con sonido o elegir una toma en silencio",
+    "searchQuestion": "¿Cómo puedo generar un vídeo con sonido o un vídeo sin sonido?",
+    "summary": "En Vídeo, selecciona Crear y un modelo que admita audio. Activa Audio para generar sonido o desactívalo para una toma muda. Describe el sonido junto con el movimiento.",
+    "needs": "Una cuenta y un modelo que tenga un ajuste de audio en el modo elegido.",
+    "steps": [
+      {
+        "title": "Localizar el ajuste de audio",
+        "body": "Abre Vídeo y selecciona Crear (Create). Elige un modelo que admita sonido. Busca el altavoz junto a la duración y la resolución. Si no aparece, comprueba el modo y las funciones del modelo."
+      },
+      {
+        "title": "Vincular el sonido a la acción",
+        "body": "Activa Audio (On). Describe qué produce el sonido y cuándo ocurre. Un tacón que toca el suelo da una indicación precisa. Indica si quieres diálogo, música o solo el sonido de la sala.",
+        "sample": "Cada tacón produce un golpe seco. Deja una breve pausa entre los pasos."
+      },
+      {
+        "title": "Elegir la toma y escuchar",
+        "body": "Elige Off si vas a añadir tu propia pista después. Revisa el precio antes de pulsar Generar. Reproduce el resultado con el sonido del reproductor activado y comprueba que los golpes coinciden con los pasos."
+      }
+    ],
+    "example": "Una bailarina con botas de tacón da dos pasos marcados sobre baldosas de porcelana. Cada tacón produce un chasquido seco. Una breve pausa separa los pasos. Se oye un leve eco en las paredes de piedra. Sin música ni voces.",
+    "caution": "El ejemplo reproduce una toma de baile existente primero en silencio y luego con su audio original. Silenciar el reproductor es gratis. Generar otra toma sin sonido es una solicitud aparte y puede cambiar la imagen.",
+    "cta": "Ajustar el audio del vídeo",
+    "href": "/app",
+    "related": [
+      "28",
+      "29"
+    ],
+    "exampleType": "prompt",
+    "shortTitle": "Elegir si el vídeo lleva sonido",
+    "aliases": [
+      "vídeo con sonido",
+      "vídeo mudo",
+      "activar o quitar el audio",
+      "generar vídeo con efectos de sonido",
+      "vídeo sin sonido",
+      "voces",
+      "activar audio",
+      "audio nativo",
+      "HappyWan",
+      "tacones en las baldosas"
+    ]
+  },
+  {
+    "id": "15",
+    "group": "video",
+    "slug": "vertical-video",
+    "title": "Cómo crear un vídeo vertical en 9:16",
+    "searchQuestion": "¿Cómo crear un vídeo vertical para Shorts o Reels?",
+    "summary": "En MaxVideoAI, elige un modelo con formato vertical y selecciona 9:16 bajo el prompt. Indica dónde debe quedar el sujeto en el encuadre.",
+    "needs": "Un sujeto que encaje en un plano alto. En el ejemplo usamos dos fotos como referencias, sin fijar el inicio ni el final.",
+    "steps": [
+      {
+        "title": "Empezar en Vídeo",
+        "body": "Selecciona Crear y elige un modelo que ofrezca formato vertical. Escribe una instrucción o adjunta referencias si el modelo lo permite. Usamos Images para orientar el aspecto de la limpiadora y el ascensor sin fijar el encuadre."
+      },
+      {
+        "title": "Elegir un encuadre en 9:16",
+        "body": "Abre Formato bajo el prompt. Elige el rectángulo vertical marcado 9:16. El primer número indica el ancho y el segundo, la altura. Revisa el formato tras añadir referencias o cambiar de modelo."
+      },
+      {
+        "title": "Mantener la acción en el plano",
+        "body": "Coloca a la limpiadora entre las puertas y describe la vista del estadio al abrirse. Ajusta la duración y la resolución, revisa el precio y pulsa Generar. En Medios, reproduce la escena y comprueba que las manos se mantengan dentro del encuadre.",
+        "sample": "Encuadra a la limpiadora entre las puertas del ascensor. Al abrirse, aparece un estadio iluminado.",
+        "more": "El tutorial muestra los controles en una demostración local. Espera al precio de tu espacio de trabajo antes de confirmar."
+      }
+    ],
+    "example": "Use the supplied stills as casting and art direction. Take identity, wardrobe and the feel of the location from them. Choose a fresh opening composition and build the transitions through movement and sound. Keep the story beats below. The photographs are free references, never first or last frames.\n\nA twelve-second vertical 9:16 live-action short. The entire stadium knows a song that a night cleaner thought she had invented for herself. Play the impossible event like an inconvenience at the very end of a double shift. Save all the wonder for a change in her face.\n\nOur lead is Rosa, 58, a Portuguese woman with a strong nose, laughter lines, dark hair going grey at the temples, a loose bun held by a bent hairpin and one small gold hoop. Faded petrol-blue housekeeping tunic with thin custard piping over black trousers. One bright yellow rubber gauntlet on her RIGHT hand. Bare left hand. She holds a very ordinary wooden string mop, off-white cotton head on the lift floor, the blunt rounded top of the handle a little above her chin. This object keeps its weight, length and materials. Her trick will consist entirely of treating the top end as a microphone.\n\n00.00–02.70 / Wrong floor\nOpen in motion, already halfway through the sliding apart of two scuffed brushed-steel doors. Camera inside a service lift, close behind Rosa's left shoulder, 23 mm spherical lens. In the first half second see wet mop strings dragging toward us over the sill at the bottom of frame, her yellow glove and, through the widening slit, a white concert follow spot searching a pitch-black stadium. By the end of the first second we can read the entire joke. The lift opens flush onto the thrust stage of a sold-out night concert. Amber bulbs along the apron, a black empty stretch of deck, tier upon tier of phone lights almost to the roof of the portrait frame. The white beam finds this one ordinary woman. She stops with one soft shoe just short of the sill. Her shoulders drop a centimetre. She glances at the button panel in profound administrative disappointment. She is still humming.\n\n02.70–06.90 / An experiment\nCut on that glance to just outside the doors, looking back into the lift on a gentle handheld 58 mm close portrait. Keep the steel lintel and the green fluorescent grid as a low, square little ceiling behind her hair. Warm stage spill on the bottom of her face, a cold silver edge to the loose hairs. Hold the camera just below eye height. Her eyes come up a long way to meet the highest seats. One quick check over her shoulder for the star who ought to be here. The lift behind her is empty. A breath through the nose. A decision too small for a spectator at the back to see.\nShe slides her yellow fist a handspan up the broomstick, leaving the mop head planted, and gently tilts its blunt wooden tip toward her lower lip. She sings the first two small open vowels of the tune she was humming. She deliberately stops before the last, raises one eyebrow and tips the wood toward the crowd. Leave the gap wide enough to wonder if she has made a terrible mistake.\n\n06.90–09.60 / The answer\nStay on her. From far away thousands of ordinary voices finish the tune on the missing high note, a little out of time with one another, as one enormous human chord. The sound arrives BEFORE we see its source. For half a second she forgets to move. A wet little catch of light below one eye. Then the left corner of her mouth goes first, an astonished, magnificent grin she tries unsuccessfully to suppress. She pulls herself one inch taller.\n\n09.60–12.00 / She has another verse\nCut back to the exact first wide position inside the lift. The white phones rise like a wave in response to a little upward flick of her bare left hand. The automatic doors start to close. Without even looking, she shoots out that left palm to interrupt the sensor and they part again. Her right glove NEVER leaves the mop. Cut hard on the breath she takes to start her next verse, as the opening seam passes the same width as frame one. The loop should feel like an encore.\n\nThe musical score grows out of an unremarkable two-note elevator chime, low then up a fourth. Her very first absent-minded hum adds a higher third note. Repeat the first two pitches at the wooden handle. Let the audience supply the third. Air moving through a fan, the wet cotton scrape, one cheap door motor and real stadium tail. No backing track, spoken line, announcer or applause under the pause. The tiny voice at the handle stays intimate and imperfect.\n\nShoot at natural speed, 24 frames per second. Dense cobalt shadows, slightly dirty green steel, small amber bulbs with a trace of halation, honest work-worn hands. Smooth roll-off in the white spotlight. Keep the yellow glove, her face and the pool of light away from the top and bottom interface margins. Three camera setups only. Leave the empty stage entirely hers. No title, caption, microphone, logos or audience cutaways.",
+    "caution": "El ejemplo dura 12 segundos, en 720 × 1280 y con sonido, con Seedance 2.6. Los botones y los textos de Shorts o Reels pueden tapar la parte inferior. Prueba el vídeo con los subtítulos colocados.",
+    "cta": "Elegir el formato vertical",
+    "href": "/app",
+    "related": [
+      "01",
+      "22"
+    ],
+    "exampleType": "prompt",
+    "shortTitle": "Crear un vídeo vertical en 9:16",
+    "aliases": [
+      "vídeo en formato retrato",
+      "formato para Reels",
+      "formato de YouTube Shorts",
+      "vídeo para móvil",
+      "9:16",
+      "9x16",
+      "shorts",
+      "reels",
+      "vertical video",
+      "portrait",
+      "Seedance 2.6",
+      "ascensor estadio"
+    ]
+  },
+  {
+    "id": "16",
+    "group": "video",
+    "slug": "extend-video",
+    "title": "Cómo alargar un vídeo con IA",
+    "searchQuestion": "¿Cómo puedo añadir unos segundos al final de mi vídeo?",
+    "summary": "Elige Extender en MaxVideoAI para continuar un clip desde su último fotograma. Añade el vídeo, describe lo que sucede a continuación y comprueba la duración del archivo recibido.",
+    "needs": "Un vídeo con un final claro y un modelo compatible con la extensión de vídeo. Guarda una copia del original.",
+    "steps": [
+      {
+        "title": "Seleccionar Extender",
+        "body": "En Vídeo, elige Extender (Extend). Abre la lista de modelos y pulsa la «i» para comprobar si admite Extend Video. Para cambiar la acción dentro de la toma original, elige Modificar.",
+        "choices": [
+          [
+            "Create",
+            "Crear un plano a partir de texto, una foto u otras referencias."
+          ],
+          [
+            "Modify",
+            "Retocar algo dentro del plano original."
+          ],
+          [
+            "Extend",
+            "Continuar la escena a partir del final del vídeo."
+          ]
+        ]
+      },
+      {
+        "title": "Comprobar el final del clip",
+        "body": "Pulsa Video to extend. Sube el vídeo o elígelo en Medios. Comprueba que el fragmento incluya el final que quieres continuar. Detén la reproducción en el último fotograma. Aquí la repartidora ya está de pie frente a la cocina.",
+        "more": "En esta demostración local, «Price unavailable» indica que no hay un precio calculado. En la aplicación, espera a ver el importe antes de generar."
+      },
+      {
+        "title": "Escribir y generar la continuación",
+        "body": "Describe la siguiente acción y un detalle que quieras conservar. Mantén la chaqueta amarilla mientras un cocinero le entrega una tapa a modo de medalla. Ajusta la duración si es posible, comprueba el importe y pulsa Extender vídeo. En Medios, revisa si recibiste la continuación o el vídeo completo.",
+        "sample": "Conserva la chaqueta amarilla. Un cocinero se acerca y le entrega una medalla hecha con una tapa."
+      }
+    ],
+    "example": "Continue the supplied courier film from the exact last frame for a new eight-second coda. The kitchen crew who turned an ordinary delivery into a finish line have had thirty seconds and the contents of their kitchen to invent a medal. Have them improvise the most solemn podium ceremony in sports.\n\n0–2 seconds of new material. Honour the energy already in the frame. The yellow-jacketed courier is back on foot at frame right, her hands coming down from applauding the cooks. The cook who has just bowed rises at the same speed. Do not replay the finish or the applause. He takes one delighted step toward her, raising a red ribbon with something large and silver swinging at its end. At last the camera is released from its stationary position and travels two paces forward with him to a close two-shot, staying on the same side of the curb. Keep the blue arch and the yellow kitchen door in their original places.\n\n2–5 seconds. She sees the improvised medal and, with immediate and total seriousness, bows her head in the fastened black helmet. He sets the wide loop of red ribbon over it and lets the weight settle against her raincoat. Let an absurdly large, perfectly ordinary aluminium pan lid with one black central knob come to rest level with her heart. Hands come clear before the next gesture. The ribbon is visibly the same scarlet paper used to mark her finish. The lid's only engraving is years of kitchen scratches.\n\n5–8 seconds. She lifts the near rim with both hands, turns to the cook as if to check permission, then puts the rim to her lips for a champion's ceremonial kiss. The pan lid gives the faintest tinny note. The cook tries to keep a straight face and breaks first. Stay on the two of them laughing. Cut before the others join in.\n\nContinue the same rain and amber light, wet eyelashes, close paper rustle, the last echo of the overhead train. Let one cook attempt a tiny improvised trumpet fanfare through pursed lips, disappearing into laughter on the final note. No podium appears, no other medal, new uniforms, montage, title or logos.",
+    "caution": "Con una fuente de 14 segundos, obtuvimos un archivo nuevo de 8 segundos con Seedance 2.6 en 720p, 16:9 y sonido. Comprueba ambos archivos antes de unirlos para que el final no se repita.",
+    "cta": "Prolongar un vídeo",
+    "href": "/app",
+    "related": [
+      "11",
+      "35"
+    ],
+    "exampleType": "prompt",
+    "shortTitle": "Prolongar un vídeo",
+    "aliases": [
+      "alargar un clip",
+      "continuar un vídeo",
+      "añadir segundos al final",
+      "extender la última toma",
+      "ai video extender",
+      "extend video ai",
+      "video extension",
+      "Extend",
+      "Seedance 2.6",
+      "extend video",
+      "prolonger une vidéo",
+      "rallonger une vidéo",
+      "alargar un vídeo",
+      "medalla del repartidor"
+    ]
+  },
+  {
+    "id": "17",
+    "group": "edit",
+    "slug": "modify-video",
+    "title": "Cómo modificar parte de un vídeo con IA",
+    "searchQuestion": "¿Cómo transformar un vídeo con IA y conservar el movimiento original?",
+    "summary": "En Vídeo, elige Modificar, añade el clip original y describe la zona que quieres cambiar. Indica qué quieres conservar y compara ambas versiones en el mismo instante.",
+    "needs": "Un clip que puedas editar y un modelo compatible con la edición de vídeo. Conserva el original para comparar.",
+    "steps": [
+      {
+        "title": "Elegir un modelo para editar",
+        "body": "Abre Vídeo y selecciona Modificar (Modify). Pulsa el nombre del modelo bajo el prompt y después la «i». Busca Modify Video entre las operaciones disponibles. Crear inicia una toma y Extender añade una continuación.",
+        "choices": [
+          [
+            "Create",
+            "Crear un plano a partir de texto, una foto u otras referencias."
+          ],
+          [
+            "Modify",
+            "Retocar algo dentro del plano original."
+          ],
+          [
+            "Extend",
+            "Continuar la escena a partir del final del vídeo."
+          ]
+        ]
+      },
+      {
+        "title": "Añadir el vídeo original",
+        "body": "Pulsa Video to modify. En el campo del vídeo de origen, sube el archivo o elígelo en Medios. Comprueba la vista previa y la duración admitida antes de escribir el prompt. Aquí usamos los 14 segundos del recorrido en bicicleta.",
+        "more": "En esta demostración local, «Price unavailable» indica que no hay un precio calculado. En la aplicación, espera a ver el importe antes de generar."
+      },
+      {
+        "title": "Describir el cambio y comparar",
+        "body": "Pide que aparezcan sombras de un pelotón en el muro detrás de la repartidora. Indica que debe haber una sola ciclista en la calle y que se conserve el movimiento de cámara. Revisa el precio, pulsa Modificar vídeo y abre el resultado en Medios. Este ejemplo se hizo con Seedance 2.6, 720p, 16:9 y sonido.",
+        "sample": "Añade sombras de un pelotón en el muro. Conserva a la ciclista, la lluvia y el movimiento de cámara."
+      }
+    ],
+    "example": "Use the entire approved night ride as the edit source, from its original first frame to its original last. Give our courier the competitors she deserves. Only work on the light falling on the tiled wall of the railway arches behind her and the corresponding dim, broken reflection of that light in the wet street. Preserve the runner, the real bike, camera movement, rain, chain, red ribbon, cooks and soundtrack in their exact original positions and timing.\n\nDuring the tracking part, make a passing road lamp reach into the first arch, skimming every little ridge of indigo brick with a long band of dirty amber. On that band reveal the leading edge of a bicycle peloton in racing formation as enormous projected shadows only. Low rounded backs, elbows out, a crowd of circles under them, profiles moving left to right with the courier. The leading shadow is just behind her real rear tyre. It is the street's secret image of what this ride feels like. Keep the actual street empty except for the one cyclist it already contains.\n\nAs she gains speed let the shadows close some of the distance and fall back again, legs and spokes beating at slightly different rates, compressing over each change of surface. The hard pillar between arches interrupts the light completely for a moment. Every silhouette is cut by the edges of that light and follows the perspective and curvature of the wet tiled wall. Preserve the ceramic texture even where the shadows overlap. The water below picks up a little of the interrupted ochre pattern, no literal extra riders reflected in it.\n\nAt the exact frame where the front tyre enters the puddle and the original camera comes to rest, lose the last of the moving pool of light behind the leftmost pillar. The finish happens in the unaltered world again. Only the real cooks can applaud her. Retain the full original pause and her return of the applause, with exactly the original sound bed. No new cuts, added racers on the road, type or racing graphics.",
+    "caution": "En el segundo 3,5 fíjate en el muro y las ruedas. La edición también puede alterar a la ciclista, el ritmo o el sonido. Si cambia la tasa de fotogramas, compara los dos vídeos en el mismo instante.",
+    "cta": "Modificar un vídeo",
+    "href": "/app",
+    "related": [
+      "13",
+      "18"
+    ],
+    "exampleType": "prompt",
+    "shortTitle": "Editar un vídeo con IA",
+    "aliases": [
+      "transformar un vídeo",
+      "editar un vídeo",
+      "modificar un vídeo",
+      "vídeo a vídeo",
+      "video to video ai",
+      "Modify",
+      "Seedance 2.6",
+      "video to video",
+      "transformer votre vidéo",
+      "modifier une vidéo",
+      "transformar un video",
+      "modificar un vídeo existente",
+      "editar un clip existente",
+      "ciclista y sombras del pelotón"
+    ]
+  },
+  {
+    "id": "18",
+    "group": "edit",
+    "slug": "video-background",
+    "title": "Cómo cambiar el fondo detrás de una persona en un vídeo",
+    "searchQuestion": "¿Cómo cambiar el fondo de mi vídeo y conservar la voz?",
+    "summary": "En MaxVideoAI, elige un modelo que admita Modificar, añade el vídeo y describe el nuevo fondo. Indica qué quieres conservar de la actuación y compara los mismos momentos en ambas tomas.",
+    "needs": "Un vídeo original con una frase o un gesto fácil de reconocer.",
+    "steps": [
+      {
+        "title": "Elegir Modificar",
+        "body": "Abre Vídeo, elige un modelo que admita edición y selecciona Modificar (Modify). En el ejemplo sustituimos la habitación por la cabina de una nave. El vídeo sigue durando seis segundos."
+      },
+      {
+        "title": "Añadir el vídeo y elegir una pista",
+        "body": "Abre Video to modify y selecciona la toma. Comprueba la miniatura Source video. Reproduce el original y elige un gesto o el comienzo de una palabra para comparar el ritmo tras la edición."
+      },
+      {
+        "title": "Describir el cambio y comparar",
+        "body": "En Prompt, describe el nuevo escenario. Pide que se conserven la cara, la ropa, la voz, los gestos y el encuadre. Usamos 16:9 y 720p. Revisa el precio antes de pulsar Modify video. Compara los bordes de la cara y escucha ambas voces.",
+        "sample": "Sustituye la habitación por la cabina de una nave. Conserva su voz, expresión, gestos y ritmo."
+      }
+    ],
+    "example": "Edit the supplied six-second source clip. Keep exactly the same man: his facial structure, age, short brown hairstyle, clean-shaven face, skin texture and body proportions. Preserve the original seated position, framing, camera, expression, mouth movements, hand gesture and performance timing. Keep the original spoken English line and voice in sync; add no words, music or other voices. Keep him slightly left of center, with uncluttered space on the right for a graphic added later. Replace the home interior with the spectacular flight deck of an orbital spacecraft. A huge panoramic window behind him reveals Earth's luminous curved horizon, blue oceans and white cloud systems against deep black space. Strong architectural depth, brushed metal ribs and restrained amber console lights make this unmistakably a real spaceship, not a normal office. Earth drifts very slowly beyond the window while the camera remains as in the source. Keep his original gray T-shirt unchanged. Natural readable face lighting; cinematic, photorealistic materials. No helmet, face covering, new people, cuts, captions, readable screens, logos or graphics. The complete orbital environment is already visible in the first frame.",
+    "caution": "Un nuevo fondo puede afectar a la luz, la expresión o la voz. Si la actuación debe mantenerse intacta, compara ambas tomas o recorta a la persona para añadir un fondo en una pista separada.",
+    "cta": "Sustituir el fondo",
+    "href": "/app",
+    "related": [
+      "17",
+      "19"
+    ],
+    "exampleType": "prompt",
+    "shortTitle": "Cambiar el fondo de una persona que habla",
+    "aliases": [
+      "cambiar el fondo de un vídeo",
+      "sustituir la habitación",
+      "conservar la voz original",
+      "nuevo decorado para una entrevista",
+      "cambiar el fondo del vídeo",
+      "sustituir el fondo",
+      "conservar la voz",
+      "Modify",
+      "Wan 3",
+      "persona en el espacio"
+    ]
+  },
+  {
+    "id": "19",
+    "group": "edit",
+    "slug": "video-cutout",
+    "title": "Quitar el fondo de un vídeo y mantener la transparencia",
+    "searchQuestion": "¿Cómo recortar un vídeo y mantener el fondo transparente sin croma?",
+    "summary": "En Herramientas, abre Quitar fondo, importa el vídeo y elige Transparent en Fondo. El formato WebM VP9 con canal alfa conserva la transparencia en el montaje.",
+    "needs": "Un vídeo MP4, MOV o WebM de hasta 60 segundos y un editor que admita transparencia en archivos WebM.",
+    "steps": [
+      {
+        "title": "Elige el vídeo original",
+        "body": "Inicia sesión y abre Quitar fondo en Herramientas. Pulsa Importar para usar un archivo local o Elegir en Medios para uno que ya hayas guardado. Busca un momento en que la persona se mueva delante del fondo."
+      },
+      {
+        "title": "Conserva las zonas transparentes",
+        "body": "En Fondo, selecciona Transparent y abre Opciones. En Formato, elige WebM VP9 + alpha (web) para que el archivo guarde la transparencia. Deja marcada la opción Mantener audio para conservar el sonido original."
+      },
+      {
+        "title": "Comprueba los bordes en movimiento",
+        "body": "Revisa el precio y pulsa Quitar fondo. Cuando termine el proceso, selecciona Resultado y descarga el archivo. Colócalo sobre una capa de color liso en tu editor y reproduce el fragmento que elegiste. Fíjate si quedan restos del fondo entre los dedos al moverse."
+      }
+    ],
+    "example": "El gesto de las manos ilustra un recorte hecho en un editor. Prueba tu resultado sobre amarillo claro y luego sobre azul oscuro. Mira el pelo sobre el fondo claro y busca el azul entre los dedos en movimiento.",
+    "caution": "Algunos reproductores muestran las zonas transparentes en negro. Comprueba el archivo en un editor que lea el canal alfa antes de pagar por otro intento.",
+    "cta": "Quitar el fondo del vídeo",
+    "href": "/app/tools/background-removal",
+    "related": [
+      "08",
+      "18"
+    ],
+    "exampleType": "example",
+    "shortTitle": "Quitar el fondo de un vídeo",
+    "aliases": [
+      "vídeo transparente",
+      "recortar una persona",
+      "eliminar el fondo sin croma",
+      "exportar canal alfa",
+      "eliminar el fondo de un vídeo",
+      "quitar fondo sin pantalla verde",
+      "WebM",
+      "canal alfa",
+      "recorte de una mano"
+    ]
+  },
+  {
+    "id": "20",
+    "group": "edit",
+    "slug": "video-upscale",
+    "title": "Ampliar un vídeo de 720p a 1080p",
+    "searchQuestion": "¿Cómo pasar un vídeo de 720p a 1080p?",
+    "summary": "En Herramientas, abre Ampliar video, importa el clip y elige 1080p en Tamaño. Revisa el formato y el precio antes de pulsar Ampliar.",
+    "needs": "La copia de mayor calidad que tengas y la resolución que necesitas para el montaje.",
+    "steps": [
+      {
+        "title": "Comprueba las dimensiones originales",
+        "body": "Inicia sesión y abre Ampliar video en Herramientas. Pulsa Importar para un archivo local o Elegir en Medios para un vídeo guardado. Consulta las dimensiones en la vista previa para saber si hace falta ampliar la imagen."
+      },
+      {
+        "title": "Elige una salida de 1080p",
+        "body": "Selecciona 1080p en Tamaño. En Opciones, comprueba que el método de procesamiento permita fijar una resolución de salida. En el ejemplo se usa SeedVR2 Video Upscale con una resolución objetivo y formato MP4."
+      },
+      {
+        "title": "Compara los detalles en movimiento",
+        "body": "Comprueba el precio y pulsa Ampliar. Cuando termine el proceso, alterna entre Original y Resultado para comparar el mismo fragmento. Descarga el resultado y reprodúcelo a tamaño real. Sigue un borde en movimiento y fíjate si parpadea."
+      }
+    ],
+    "example": "Pasar de 1280 × 720 a 1920 × 1080 aumenta cada lado un 50 %. En el original de Soundcheck, sigue los aros del altavoz rojo en movimiento. Comprueba si el espacio entre ellos se mantiene regular tras la ampliación.",
+    "caution": "Al ampliar el vídeo pueden acentuarse los defectos de compresión. Si tienes el archivo de cámara, úsalo en lugar de una copia enviada por mensajería.",
+    "cta": "Ampliar un vídeo",
+    "href": "/app/tools/upscale?kind=video",
+    "related": [
+      "09",
+      "21"
+    ],
+    "exampleType": "example",
+    "shortTitle": "Ampliar un vídeo a 1080p",
+    "aliases": [
+      "aumentar la resolución del vídeo",
+      "pasar de 720p a 1080p",
+      "exportar en Full HD",
+      "escalar un vídeo",
+      "video upscaler",
+      "mejorar resolución",
+      "720p a 1080p",
+      "altavoz rojo Soundcheck"
+    ]
+  },
+  {
+    "id": "21",
+    "group": "edit",
+    "slug": "video-focus",
+    "title": "Corregir un fragmento desenfocado de un vídeo",
+    "searchQuestion": "¿Cómo enfocar una parte borrosa de un vídeo?",
+    "summary": "En Herramientas, abre Corregir el enfoque y sube el clip en modo Video. Pulsa Elegir fragmento para limitar la corrección a la parte desenfocada.",
+    "needs": "El vídeo original y un momento en que el sujeto se vea nítido para usarlo como referencia.",
+    "steps": [
+      {
+        "title": "Localiza el cambio de enfoque",
+        "body": "Inicia sesión y abre Corregir el enfoque en Herramientas. Selecciona Video y sube la toma. Sigue un detalle, como un ojo, para ver cuándo pierde nitidez y cuándo la recupera."
+      },
+      {
+        "title": "Selecciona de 1 a 30 segundos",
+        "body": "Pulsa Elegir fragmento y marca el inicio y el final. Reproduce la selección para comprobar la transición y pulsa Usar este fragmento. Si quieres reajustar los límites, pulsa Editar fragmento."
+      },
+      {
+        "title": "Revisa la intensidad y la duración",
+        "body": "Selecciona la intensidad Normal y pulsa Ver precio. Comprueba que el importe corresponda al fragmento antes de elegir Confirmar el precio y crear. Descarga el resultado y compáralo con el original en movimiento. Observa los ojos, la textura de la piel y los bordes de las letras."
+      }
+    ],
+    "example": "En el ejemplo de Soundcheck, la selección va del segundo cuatro al siete. En esos tres segundos de prueba, observa los ojos junto al portátil y comprueba si se endurecen los contornos de las letras de la pantalla.",
+    "caution": "Una corrección intensa puede crear halos alrededor de los bordes. Los detalles perdidos por el movimiento rápido pueden seguir sin verse.",
+    "cta": "Corregir el enfoque",
+    "href": "/app/tools/video-focus-fix",
+    "related": [
+      "20",
+      "17"
+    ],
+    "exampleType": "example",
+    "shortTitle": "Corregir el enfoque de un vídeo",
+    "aliases": [
+      "vídeo desenfocado",
+      "mejorar la nitidez de una cara",
+      "reenfocar un clip",
+      "corregir un fragmento borroso",
+      "mejorar la nitidez",
+      "corregir enfoque",
+      "portátil Soundcheck"
+    ]
+  },
+  {
+    "id": "22",
+    "group": "edit",
+    "slug": "subtitles",
+    "title": "Crear subtítulos editables y descargar un archivo SRT",
+    "searchQuestion": "¿Cómo añadir subtítulos a un vídeo y exportar el archivo SRT o VTT?",
+    "summary": "En Herramientas, abre Subtítulos e importa la grabación. Tras la transcripción, corrige el texto y los tiempos, guarda los cambios y pulsa Descargar SRT.",
+    "needs": "Un vídeo o archivo de audio con voz y la ortografía correcta de los nombres poco habituales.",
+    "steps": [
+      {
+        "title": "Transcribe el audio",
+        "body": "Inicia sesión y abre Subtítulos en Herramientas. Elige Video o Audio y sube el archivo o selecciónalo en Medios. Comprueba el idioma hablado y pulsa Ver precio. Revisa el importe antes de confirmar la transcripción."
+      },
+      {
+        "title": "Ajusta cada línea a la voz",
+        "body": "Escucha la grabación y corrige las palabras y la puntuación en Texto del subtítulo. Ajusta Inicio y Fin en segundos para cada línea. Si una pregunta sigue en pantalla durante la respuesta, adelanta el final y vuelve a escucharla. Pulsa Guardar cambios y espera la confirmación."
+      },
+      {
+        "title": "Descarga una pista aparte",
+        "body": "Pulsa Descargar SRT para conservar el texto y los tiempos, o Descargar VTT si lo pide tu reproductor. Abre el vídeo en el reproductor y carga el archivo de subtítulos como pista aparte. Comprueba la sincronización de la primera y la última frase."
+      }
+    ],
+    "example": "En los subtítulos originales de Soundcheck, «That screen outside?» va de 0,066 a 1,209 segundos. «No sound.» empieza en el segundo 1,500. Comprueba que la pregunta desaparezca antes de la respuesta.",
+    "caution": "Un archivo SRT deja la imagen intacta. Para que los subtítulos se vean siempre, usa un vídeo y elige Preparar exportación MP4.",
+    "cta": "Crear subtítulos",
+    "href": "/app/tools/subtitles",
+    "related": [
+      "35",
+      "15"
+    ],
+    "exampleType": "example",
+    "shortTitle": "Crear un archivo de subtítulos SRT",
+    "aliases": [
+      "subtítulos automáticos",
+      "transcribir un vídeo",
+      "ajustar tiempos de subtítulos",
+      "descargar subtítulos",
+      "poner subtítulos automáticos",
+      "subtitular un vídeo",
+      "transcripción",
+      "SRT",
+      "WebVTT",
+      "diálogo Soundcheck"
+    ]
+  },
+  {
+    "id": "23",
+    "group": "character",
+    "slug": "create-character",
+    "title": "Crear y guardar un personaje de IA para otra escena",
+    "searchQuestion": "¿Cómo crear un personaje con IA y guardarlo para varias escenas?",
+    "summary": "En Character Studio, describe al personaje y genera un retrato. Pulsa Guardar personaje para darle un nombre y encontrarlo en Mis personajes.",
+    "needs": "Unos cuantos rasgos reconocibles de un personaje original. Puedes empezar solo con una descripción.",
+    "steps": [
+      {
+        "title": "Crea un personaje",
+        "body": "Inicia sesión y abre Character Studio en Herramientas. En la pestaña de creación, elige Empezar de cero si ves la opción debajo de la galería. Para inventar una cara, puedes dejar vacío el campo de la foto."
+      },
+      {
+        "title": "Elige los rasgos y el encuadre",
+        "body": "En Imagina tu personaje, describe la cara, el pelo y la ropa. La descripción sustituye al tipo de personaje elegido y se mantienen los demás rasgos compatibles. Elige Retrato para una sola referencia u Hoja de personaje para cuatro vistas y cuatro primeros planos.",
+        "sample": "Una joven baterista con trenzas largas y oscuras, chaleco de cuadros rojos y camiseta negra."
+      },
+      {
+        "title": "Guarda el personaje con su nombre",
+        "body": "Revisa el precio del formato y pulsa Generar personaje. Comprueba el rostro, la línea del pelo y la ropa en la imagen que quieras conservar. Pulsa Guardar personaje, escribe un nombre y pulsa Guardar. Abre Mis personajes y comprueba que aparezca el retrato."
+      }
+    ],
+    "example": "Una joven baterista adulta con trenzas largas y oscuras lleva un chaleco de cuadros rojos sin mangas y una camiseta negra. Está en una azotea a contraluz, con la luz cálida del atardecer.",
+    "caution": "Guardar en Mis medios conserva un archivo de imagen. Para buscar al personaje por su nombre o añadirle otra vestimenta, elige Guardar personaje.",
+    "cta": "Abrir Character Studio",
+    "href": "/app/tools/character-builder",
+    "related": [
+      "24",
+      "05"
+    ],
+    "exampleType": "prompt",
+    "shortTitle": "Guardar un personaje para otras escenas",
+    "aliases": [
+      "reutilizar la misma cara",
+      "crear un avatar",
+      "personaje coherente",
+      "guardar una identidad",
+      "ficha de personaje",
+      "personaje consistente",
+      "crear personajes de IA coherentes",
+      "Nia",
+      "el mismo personaje en distintas tomas",
+      "Nia la batería"
+    ]
+  },
+  {
+    "id": "24",
+    "group": "character",
+    "slug": "use-character",
+    "title": "Animar la foto de un personaje guardado",
+    "searchQuestion": "¿Cómo usar el mismo personaje en otro vídeo?",
+    "summary": "En Medios, abre Personajes, elige una foto guardada y pulsa Animar esta imagen. Comprueba la imagen inicial en Video y describe un movimiento.",
+    "needs": "Un personaje guardado y una foto con la postura y la ropa que quieres al principio del plano.",
+    "steps": [
+      {
+        "title": "Busca al personaje en Medios",
+        "body": "Inicia sesión y abre la pestaña Personajes en Medios. Busca al personaje por su nombre y comprueba el retrato original. Si guardaste otras versiones, elige la que lleve la ropa adecuada para la escena."
+      },
+      {
+        "title": "Envía la foto a Video",
+        "body": "Abre la imagen y comprueba la postura, la ropa y el encuadre. Pulsa Animar esta imagen para abrirla en Video. Para empezar con esa foto, elige un modelo que admita una imagen inicial y comprueba la miniatura en el campo correspondiente."
+      },
+      {
+        "title": "Describe y comprueba el movimiento",
+        "body": "En el prompt, describe un movimiento e indica si la cámara se mueve. Elige una duración corta y comprueba el precio antes de pulsar Generar. Abre el vídeo terminado en Medios. Compara el primer fotograma con el retrato y observa la cara y la ropa en movimiento."
+      }
+    ],
+    "example": "La chica levanta la mirada de la batería y gira un poco la cabeza hacia la luz. Conserva el reflejo cobrizo en sus trenzas largas y oscuras. Mantén visibles la camiseta negra de tirantes y el chaleco granate. La cámara permanece fija.",
+    "caution": "Una referencia visual puede guiar el aspecto del personaje sin fijar la postura inicial. Comprueba la función asignada a la foto antes de generar.",
+    "cta": "Buscar un personaje",
+    "href": "/app/library?section=characters",
+    "related": [
+      "23",
+      "26"
+    ],
+    "exampleType": "prompt",
+    "shortTitle": "Animar un personaje guardado",
+    "aliases": [
+      "dar vida a un personaje",
+      "animar un retrato guardado",
+      "usar un personaje en un vídeo",
+      "mantener la misma ropa",
+      "mismo rostro",
+      "animar un personaje",
+      "personaje coherente",
+      "Nia",
+      "retrato de la batería"
+    ]
+  },
+  {
+    "id": "25",
+    "group": "character",
+    "slug": "motion-transfer",
+    "title": "Transferir un baile de un vídeo a un personaje",
+    "searchQuestion": "¿Cómo hacer que mi personaje baile como en un vídeo?",
+    "summary": "En Herramientas, abre Motion Transfer y añade una foto del personaje y un vídeo de baile. Elige un fragmento y usa Inspiración en video para guiar el movimiento.",
+    "needs": "Una foto de cuerpo entero y un vídeo de baile que puedas usar. Para el ejemplo de referencia con Wan 3, usa al menos 16 fotogramas por segundo y selecciona entre 2 y 15 segundos enteros.",
+    "steps": [
+      {
+        "title": "Combina la foto y el vídeo",
+        "body": "Inicia sesión y abre Motion Transfer en Herramientas. Sube una sola foto donde se vea al personaje de cuerpo entero. Como referencia de movimiento, añade un vídeo donde puedas seguir las manos y los pies del bailarín."
+      },
+      {
+        "title": "Elige un movimiento completo",
+        "body": "Marca Elegir un fragmento e indica el inicio y el final en segundos. Incluye el primer paso y la postura final. Pulsa Reproducir fragmento para comprobar el ritmo. El ejemplo va de cero a ocho segundos."
+      },
+      {
+        "title": "Guía el baile y compara",
+        "body": "En Opciones avanzadas, elige Inspiración en video para dejar margen a la interpretación del gesto. Si aparece Control de movimiento, puedes probarlo para un seguimiento más preciso y consultar sus propios límites. Pulsa Ver precio, revisa la duración y el importe y elige Confirmar el precio y crear. Descarga el resultado y compara el ritmo de los brazos y las rodillas en ambos vídeos."
+      }
+    ],
+    "example": "En este ejemplo de ocho segundos con Wan 3, el bailarín de blanco guía al personaje de azul cobalto. Pausa ambos vídeos en el segundo 1,25 para comparar los brazos abiertos y en el segundo 4 para comparar las rodillas flexionadas. Las manos siguen trayectorias algo distintas.",
+    "caution": "Es difícil seguir una mano o un pie que sale del encuadre. Si alguien pasa por delante del bailarín, elige un fragmento más despejado.",
+    "cta": "Abrir Motion Transfer",
+    "href": "/app/tools/motion-transfer",
+    "related": [
+      "23",
+      "13"
+    ],
+    "exampleType": "example",
+    "shortTitle": "Transferir un movimiento a un personaje",
+    "aliases": [
+      "copiar un baile",
+      "animar un personaje con un vídeo",
+      "imitar un gesto",
+      "repetir una coreografía",
+      "AI motion transfer",
+      "video inspiration",
+      "transfer a dance",
+      "Wan 3",
+      "baile de azul"
+    ]
+  },
+  {
+    "id": "26",
+    "group": "character",
+    "slug": "lip-sync",
+    "title": "Hacer hablar a una foto con una grabación de voz",
+    "searchQuestion": "¿Cómo hacer que una foto hable con mi voz?",
+    "summary": "En Herramientas, abre Lip Sync, elige Foto y sube un retrato. Añade entre 2 y 15 segundos de voz y revisa la duración y el precio antes de confirmar.",
+    "needs": "Una cara y una voz que tengas permiso para usar. Para un retrato con Wan 3, prepara una grabación MP3 o WAV de hasta 15 MB.",
+    "steps": [
+      {
+        "title": "Elige el rostro",
+        "body": "Inicia sesión y abre Lip Sync en Herramientas. Elige Foto y sube un retrato donde se vea bien la boca. Si partes de una toma, elige Video cuando esté disponible y comprueba que los labios se vean durante toda la frase."
+      },
+      {
+        "title": "Ajusta la voz al plano",
+        "body": "Sube el audio en Grabación de voz y escucha el archivo. Para acortar la frase, pulsa Elegir un fragmento y selecciona entre 2 y 15 segundos. En modo Video, ajusta la duración del fragmento de vídeo a la del audio seleccionado. Escucha de nuevo el final para comprobar que la última sílaba siga completa."
+      },
+      {
+        "title": "Comprueba la sincronización y descarga",
+        "body": "Revisa la duración seleccionada y pulsa Ver precio. Comprueba el total y pulsa Confirmar el precio y crear. Descarga el resultado y escucha el inicio y el final de la frase. Reproduce el vídeo sin sonido para detectar movimientos de boca de más."
+      }
+    ],
+    "example": "El ejemplo del retrato combina una foto con 10,37 segundos de voz. Wan 3 devolvió once segundos de imagen. MaxVideoAI recortó el final sobrante y conservó toda la grabación seleccionada. Escucha la última palabra para comprobar que está completa.",
+    "caution": "Si aceptas la duración común sugerida para el vídeo y el audio, comprueba los dos finales. Al acortar los fragmentos se puede cortar una palabra o un gesto.",
+    "cta": "Abrir Lip Sync",
+    "href": "/app/tools/lip-sync",
+    "related": [
+      "27",
+      "22"
+    ],
+    "exampleType": "example",
+    "shortTitle": "Sincronizar los labios con una voz",
+    "aliases": [
+      "hacer hablar una foto",
+      "sincronización labial",
+      "retrato parlante",
+      "ajustar la voz a un vídeo",
+      "foto parlante",
+      "animar una cara",
+      "lip sync",
+      "último tren"
+    ]
+  },
+  {
+    "id": "27",
+    "group": "audio",
+    "slug": "voice-over",
+    "title": "Crear una voz en off a partir de un guion",
+    "searchQuestion": "¿Cómo convertir un texto en una voz en off?",
+    "summary": "En Audio, elige Voz en off, pega el texto en Tu guion y selecciona la voz y el idioma. Comprueba el precio, genera la locución y descarga el original.",
+    "needs": "El texto que se va a leer y la duración del plano. La frase de ejemplo menciona el coste de un plano concreto de By the Shot.",
+    "steps": [
+      {
+        "title": "Prepara una frase para el plano",
+        "body": "En Audio, elige Voz en off. Selecciona un modelo que ofrezca la voz y el idioma que buscas. Lee la frase en voz alta mientras ves el plano para encontrar una pausa natural."
+      },
+      {
+        "title": "Elige la voz y el idioma",
+        "body": "Pega solo las palabras que se van a decir en Tu guion y ajusta la puntuación. Elige al narrador en Voz y ajusta el campo Idioma a la lengua del guion. En el ejemplo se usa Eleven v4 con la voz de Brian en inglés."
+      },
+      {
+        "title": "Escucha la muestra y genera",
+        "body": "Pulsa Escuchar voz para comprobar el tono e inicia sesión si hace falta. Revisa el precio del guion completo y pulsa Generar. En Escuchar, comprueba los nombres, los números y las pausas de la locución. Pulsa Descargar original y comprueba en el montaje que la última palabra termine antes del corte.",
+        "more": "La frase procede de una grabación existente. Los 64 centavos corresponden al vídeo de cuatro segundos. La voz en off tiene su propio precio."
+      }
+    ],
+    "example": "That four-second shot cost us 64 cents to generate.",
+    "caution": "La vista previa reproduce una muestra. Los 64 centavos de la frase corresponden al coste del plano de vídeo. Comprueba aparte el precio actual de la voz en off.",
+    "cta": "Crear una voz en off",
+    "href": "/app/audio?intent=voice",
+    "related": [
+      "26",
+      "29"
+    ],
+    "exampleType": "prompt",
+    "shortTitle": "Crear una voz en off a partir de texto",
+    "aliases": [
+      "texto a voz",
+      "narrador con IA",
+      "leer texto en voz alta",
+      "locución",
+      "voz en off",
+      "convertir texto a voz",
+      "narración",
+      "Eleven v4",
+      "Brian",
+      "64 céntimos"
+    ]
+  },
+  {
+    "id": "28",
+    "group": "audio",
+    "slug": "sound-effects",
+    "title": "Crear un efecto de sonido y sincronizarlo con un vídeo",
+    "searchQuestion": "¿Cómo sincronizar un efecto de sonido con el gesto en pantalla?",
+    "summary": "En Audio, elige Efectos sonoros, describe el sonido y ajusta la duración. Descarga el archivo y sincroniza el impacto con la acción en tu editor de vídeo.",
+    "needs": "Un plano con un momento de contacto visible y un editor de vídeo que muestre la forma de onda del audio. El sonido del chocolate se diseñó en el montaje. Usa el prompt de ejemplo para crear tu propia versión.",
+    "steps": [
+      {
+        "title": "Localiza el fotograma que necesita sonido",
+        "body": "Abre Audio y elige Efectos sonoros para un sonido breve y concreto. En tu montaje, busca el primer fotograma en que ocurre la acción. En el plano de la cuchara, localiza la primera grieta en la superficie del chocolate."
+      },
+      {
+        "title": "Describe el impacto y lo que sigue",
+        "body": "En el campo «Describe el sonido», indica los materiales, la distancia y el eco en un máximo de 450 caracteres. Explica qué ocurre después del golpe, por ejemplo, dos trocitos que caen sobre el plato. Para mezclar el efecto por separado, pide un sonido sin diálogo, canto ni música.",
+        "sample": "Un crujido seco y cercano cuando una cucharilla rompe una fina capa de chocolate."
+      },
+      {
+        "title": "Genera y sincroniza el efecto",
+        "body": "Ajusta la duración para que se oigan los sonidos más suaves tras el golpe. Inicia sesión si hace falta, revisa el precio y pulsa Generar. Escucha el resultado y elige Descargar original. En el editor, alinea el primer pico marcado de la onda con el fotograma elegido y reproduce el fragmento.",
+        "more": "La cubierta del postre se rompe en el segundo 1,17. Alineamos con ese instante un efecto sonoro de nuestro archivo. Amplía la onda para ajustar tu toma."
+      }
+    ],
+    "example": "Un chasquido seco y cercano cuando una cucharilla rompe una fina capa de chocolate. Dos pequeños trozos caen con un leve tintineo en un plato de porcelana. Después, silencio. Sonido seco de estudio. Sin música, voces ni canto.",
+    "caution": "El archivo puede empezar con silencio. Si oyes dos chasquidos, silencia un momento el audio de la cámara para comprobar si el impacto ya está en esa pista.",
+    "cta": "Crear un efecto de sonido",
+    "href": "/app/audio?intent=sfx",
+    "related": [
+      "12",
+      "14"
+    ],
+    "exampleType": "prompt",
+    "shortTitle": "Crear un efecto de sonido para un vídeo",
+    "aliases": [
+      "generar un ruido",
+      "efectos de sonido con texto",
+      "sincronizar un golpe",
+      "efecto SFX",
+      "crear efectos de sonido",
+      "sincronizar audio",
+      "sonido de cuchara",
+      "chocolate"
+    ]
+  },
+  {
+    "id": "29",
+    "group": "audio",
+    "slug": "music",
+    "title": "Crear música de fondo para una voz en off",
+    "searchQuestion": "¿Cómo añadir música de fondo sin tapar la voz en off?",
+    "summary": "En Audio, elige Instrumental y describe una entrada suave en Dirección musical. Ajusta la duración y el tempo, genera la pista y mézclala con la voz en tu editor.",
+    "needs": "Una frase grabada y la duración de la escena. El ejemplo de escucha utiliza la música de la serie para mostrar el equilibrio con la voz.",
+    "steps": [
+      {
+        "title": "Elige la duración según la narración",
+        "body": "Abre Audio y elige Instrumental. Mide cuánto dura la voz en off sobre las imágenes. Lyria 3 Clip ofrece 30 segundos y Lyria 3 Pro permite otras duraciones de hasta 3 minutos y 4 segundos."
+      },
+      {
+        "title": "Deja espacio para las primeras palabras",
+        "body": "En Dirección musical, indica los instrumentos y en qué orden entran. Prueba con batería de escobillas y contrabajo en un primer compás tranquilo. Pide unas notas de guitarra a mitad de la pieza y que la última siga resonando. Indica que quieres música sin voces.",
+        "sample": "Inicio instrumental suave, batería con escobillas y contrabajo cálido. Deja espacio en el primer compás."
+      },
+      {
+        "title": "Escucha la música junto a la voz",
+        "body": "Comprueba la duración y elige un tempo, por ejemplo, 90 pulsaciones por minuto. Inicia sesión si hace falta, revisa el precio y pulsa Generar. Escucha el resultado, pulsa Descargar original y coloca la pista bajo la narración en el editor. Baja la música hasta entender incluso las palabras que se dicen en voz baja.",
+        "more": "Escucha las dos versiones al final del tutorial. La voz mantiene el mismo nivel. En la segunda bajamos 9 dB nuestro acompañamiento instrumental. Ajusta tu mezcla de oído."
+      }
+    ],
+    "example": "Inicio instrumental discreto con batería de escobillas y un contrabajo cálido. Deja aire en el primer compás. A mitad de la pieza, añade un motivo corto de guitarra con las cuerdas apagadas. Deja sonar la última nota. Sin voces.",
+    "caution": "El tempo marca el pulso. Para acentuar un corte concreto, busca ese golpe en la pista descargada y alinéalo con la imagen en el montaje.",
+    "cta": "Crear música instrumental",
+    "href": "/app/audio?intent=music",
+    "related": [
+      "27",
+      "30"
+    ],
+    "exampleType": "prompt",
+    "shortTitle": "Crear música de fondo para una narración",
+    "aliases": [
+      "música sin voz",
+      "banda sonora de fondo",
+      "música instrumental",
+      "música para voz en off",
+      "música de fondo",
+      "bajar la música",
+      "instrumental",
+      "Lyria 3 Clip",
+      "bajar la música 9 dB"
+    ]
+  },
+  {
+    "id": "30",
+    "group": "audio",
+    "slug": "song",
+    "title": "Convertir tu letra en una canción",
+    "searchQuestion": "¿Cómo crear una canción con mi letra?",
+    "summary": "En Audio, elige Canción, describe el estilo en Dirección musical y pega el texto en Letra. Comprueba el precio y genera la canción para escuchar el estribillo.",
+    "needs": "Una letra que hayas escrito o que tengas permiso para usar. El ejercicio utiliza una versión breve de las indicaciones de Airwalk y un fragmento de la letra original.",
+    "steps": [
+      {
+        "title": "Separa la música de la letra",
+        "body": "Abre Audio y elige Canción. Reserva Dirección musical para los arreglos y Letra para las líneas que se van a cantar. Lee el estribillo en voz alta y encuentra la palabra que debe caer en el tiempo fuerte."
+      },
+      {
+        "title": "Describe el sonido de la canción",
+        "body": "Escribe al menos 10 caracteres en Dirección musical. Indica el género, los instrumentos, el tempo y el estilo vocal. Para una clase de baile, prueba con pop bailable a 130 pulsaciones por minuto, un bajo elástico, piano, palmas y una voz masculina rítmica.",
+        "sample": "Pop bailable a 130 pulsaciones por minuto. Bajo elástico, piano, palmas y voz masculina rítmica."
+      },
+      {
+        "title": "Añade la letra y escucha",
+        "body": "Pega hasta 3500 caracteres en Letra y separa las estrofas del estribillo con saltos de línea. El ejemplo contiene dos frases breves seguidas de un estribillo. Inicia sesión si hace falta, revisa el precio y pulsa Generar. Escucha el acento en «Airwalk» y elige Descargar original para comprobar el ritmo con las imágenes.",
+        "more": "El ejemplo combina el estribillo de Airwalk con imágenes de baile reeditadas para la lección. El texto inferior es un ejercicio abreviado."
+      }
+    ],
+    "example": "[Hook]\nTwo! Step, step, follow my feet.\n\n[Hook]\nThree! Put it together with me.\n\n[Chorus]\nAirwalk! We're walking on air!\nAirwalk! Now do it with me!",
+    "caution": "La letra influye en la duración. Las indicaciones completas de Airwalk pedían 25,6 segundos y la canción duró unos 40,8 segundos. Deja margen en el montaje para la versión que obtengas con este ejercicio más corto.",
+    "cta": "Crear una canción",
+    "href": "/app/audio?intent=song",
+    "related": [
+      "29",
+      "22"
+    ],
+    "exampleType": "example",
+    "shortTitle": "Convertir una letra en canción",
+    "aliases": [
+      "crear una canción con mi letra",
+      "poner música a un texto",
+      "voz cantada",
+      "estrofa y estribillo",
+      "letra a canción",
+      "crear canción con IA",
+      "estribillo",
+      "MiniMax Music",
+      "Airwalk",
+      "estribillo Airwalk"
+    ]
+  },
+  {
+    "id": "31",
+    "group": "studio",
+    "slug": "milo-prompt",
+    "title": "Cómo dejar que Milo escriba el prompt de vídeo a partir de tu idea",
+    "searchQuestion": "¿Puede escribir Milo el prompt de vídeo si solo tengo una idea?",
+    "summary": "Haz una pregunta en la pestaña Asistente de IA de Crear. Milo escribe el prompt para el modelo elegido. Pide cambios con tus propias palabras y decide cuándo usar el borrador.",
+    "needs": "Una cuenta y una idea. Basta una frase o una pregunta.",
+    "steps": [
+      {
+        "title": "Encontrar a Milo en el generador",
+        "body": "Abre Crear (Create), elige Vídeo y selecciona Asistente de IA (AI assistant) sobre el campo. La pestaña Prompt te permite escribir el texto. En la conversación puedes dejar que Milo lo haga."
+      },
+      {
+        "title": "Contar lo que imaginas",
+        "body": "En Mensaje a Milo, pregunta si la abuela podría tocar la batería y pulsa la flecha. Lee la escena que propone Milo. Si apenas se ve a la batería, pide ver primero su cara. Milo puede reescribir el texto."
+      },
+      {
+        "title": "Usar la versión que te gusta",
+        "body": "Elige Ver prompt (View prompt) para leer la propuesta y Usar prompt (Use prompt) para pasarla al borrador. Puedes seguir haciendo cambios. Comprueba la duración y el precio antes de pulsar Generar."
+      }
+    ],
+    "example": "¿Y si la abuela tocara la batería en mi grupo?",
+    "caution": "Usar prompt solo rellena el borrador. La generación se inicia por separado. La escena final es un fragmento de Keep It Down que ilustra la idea.",
+    "cta": "Abrir Crear",
+    "href": "/app",
+    "related": [
+      "01",
+      "32"
+    ],
+    "exampleType": "example",
+    "shortTitle": "Dejar que Milo escriba el prompt",
+    "aliases": [
+      "asistente IA",
+      "Milo escribe el prompt",
+      "sin escribir prompts",
+      "idea para vídeo",
+      "Usar prompt",
+      "abuela a la batería"
+    ],
+    "exchange": {
+      "reply": "La abuela sonríe detrás de una batería roja. Marca el ritmo con las baquetas mientras su nieto baila a su lado.",
+      "followup": "¿Podemos ver primero su cara?"
+    }
+  },
+  {
+    "id": "32",
+    "group": "studio",
+    "slug": "studio-brief",
+    "title": "Cómo empezar una película con una idea sencilla en Studio",
+    "searchQuestion": "¿Cómo convertir una idea en una película en Studio?",
+    "summary": "Cuéntale tu idea a Milo. Puede desarrollar la historia, escribir los prompts y ayudarte a montar los clips en Studio. Basta una frase para empezar.",
+    "needs": "Una cuenta de MaxVideoAI. Puedes empezar con palabras y añadir archivos después.",
+    "steps": [
+      {
+        "title": "Abrir una conversación en Studio",
+        "body": "Abre Studio y escribe una frase en Mensaje a Milo. Puedes partir de una idea, una pregunta o una emoción. Por ejemplo, dos amigos están atrapados en un taxi volador. ¿Puede convertirse en una comedia?"
+      },
+      {
+        "title": "Elegir qué pasa después",
+        "body": "Envía tu idea con la flecha. Milo podría sugerir que el conductor eche a los pasajeros en pleno vuelo. Responde en la misma conversación. Pide otro final, una historia más corta o una versión infantil. Milo escribe los prompts."
+      },
+      {
+        "title": "Crear un plano y montar los siguientes",
+        "body": "Pide leer la historia. Cuando te guste, di «Hagamos el primer plano». Revisa los ajustes y el precio antes de confirmar. Cuando tengas los dos vídeos, pide a Milo que ponga la caída antes del aterrizaje. Reproduce el montaje en Studio para ver si el chiste funciona."
+      }
+    ],
+    "example": "Dos amigos están atrapados en un taxi volador. ¿Podemos hacer algo divertido?",
+    "caution": "El fragmento es de Every Floor. El diálogo ilustra una forma de desarrollar la idea inicial. Crear un clip tiene un precio propio, aparte de la conversación.",
+    "cta": "Hablar con Milo en Studio",
+    "href": "/app/studio",
+    "related": [
+      "33",
+      "48"
+    ],
+    "exampleType": "example",
+    "shortTitle": "Empezar una película con Milo",
+    "aliases": [
+      "studio",
+      "cómo usar Milo",
+      "película con IA",
+      "idea",
+      "conversación",
+      "sin prompt",
+      "Every Floor",
+      "necesito un prompt para Milo",
+      "una idea para Milo",
+      "taxi volador"
+    ],
+    "exchange": {
+      "reply": "¿Y si no pueden pagar y el conductor los echa en pleno vuelo?",
+      "followup": "¿Y si aterrizan en otro coche?"
+    }
+  },
+  {
+    "id": "33",
+    "group": "studio",
+    "slug": "storyboard",
+    "title": "Cómo preparar el guion gráfico de un anuncio con Milo",
+    "searchQuestion": "¿Cómo crear un guion gráfico con una idea para un anuncio?",
+    "summary": "Dile a Milo qué quieres anunciar. En Studio puede proponer una historia, dividirla en planos y escribir los prompts. Basta una pregunta para cambiar el orden de las escenas.",
+    "needs": "Una idea de producto. Una foto ayuda si ya la tienes. Indica la duración solo si la conoces.",
+    "steps": [
+      {
+        "title": "Describir el anuncio en una frase",
+        "body": "Dile a Milo qué vendes y dónde quieres mostrar el anuncio. El ejemplo de Studio empieza pidiendo un anuncio de 14 segundos para una botella. Si Milo te pide imágenes o música, comparte lo que tengas."
+      },
+      {
+        "title": "Leer las escenas que propone Milo",
+        "body": "Pide ver la historia por escrito. En la demo, los primeros siete segundos muestran la botella de cerca. En los siete siguientes alguien la lleva al parque. Esta secuencia de planos previstos es un guion gráfico."
+      },
+      {
+        "title": "Cambiar la historia antes de generar",
+        "body": "Comprueba el orden. El segundo bloque empieza en 00:07. Si prefieres abrir en el parque, dilo. Milo puede ajustar la historia y preparar los prompts. Revisa el precio antes de confirmar cada generación. Cuando tengas los vídeos, pide a Milo que los monte."
+      }
+    ],
+    "example": "Me gustaría hacer un anuncio de 14 segundos para mi botella térmica.",
+    "caution": "La línea de tiempo de la demo representa una propuesta de montaje. Abre tu proyecto en Studio para crear tu versión. El guion escrito por sí solo no genera el vídeo.",
+    "cta": "Preparar un anuncio con Milo",
+    "href": "/app/studio",
+    "related": [
+      "46",
+      "35"
+    ],
+    "exampleType": "example",
+    "shortTitle": "Preparar un anuncio",
+    "aliases": [
+      "storyboard",
+      "guion gráfico",
+      "lista de planos",
+      "vídeo de producto",
+      "anuncio",
+      "guion",
+      "Milo",
+      "botella"
+    ],
+    "exchange": {
+      "reply": "Mostremos primero la botella. Luego veremos a alguien llevarla al parque.",
+      "followup": "¿Podemos empezar en el parque?"
+    }
+  },
+  {
+    "id": "34",
+    "group": "studio",
+    "slug": "studio-references",
+    "title": "Cómo enseñar tus fotos a Milo en Studio",
+    "searchQuestion": "¿Cómo adjunto fotos en mi conversación con Milo?",
+    "summary": "Adjunta fotos y haz una pregunta sobre ellas. Milo puede sugerir una escena, escribir el prompt y ayudarte a elegir las imágenes que se usarán para crear el plano.",
+    "needs": "Una o varias fotos que puedas usar. El ejemplo utiliza dos personajes y el coche de Every Floor.",
+    "steps": [
+      {
+        "title": "Elegir las fotos",
+        "body": "Abre Studio y pulsa el signo + junto a Mensaje a Milo. Elige las fotos de tu biblioteca. Si ya aparecen junto a la conversación, selecciona una para ver sus controles. Empezamos por la persona de la chaqueta azul."
+      },
+      {
+        "title": "Incluir las imágenes en el siguiente mensaje",
+        "body": "En la primera foto, selecciona Include in next message. Comprueba que aparezca la marca. Repite con la amiga de naranja y el coche. Verifica que las tres fotos están adjuntas."
+      },
+      {
+        "title": "Pedir la escena con tus propias palabras",
+        "body": "Pregunta «¿Pueden estos dos aterrizar en este coche?». Milo puede imaginar la escena y escribir el prompt. Responde a su idea, por ejemplo para elegir quién conduce. Antes de confirmar, revisa las fotos incluidas y el precio. Después podrás añadir el clip al montaje en Studio."
+      }
+    ],
+    "example": "¿Pueden estos dos aterrizar en este coche?",
+    "caution": "Una foto adjunta ayuda a Milo a entender la idea. Las fotos que se usan para generar el vídeo dependen del modelo elegido. El fragmento es de Every Floor.",
+    "cta": "Elegir fotos en Studio",
+    "href": "/app/studio",
+    "related": [
+      "12",
+      "35"
+    ],
+    "exampleType": "example",
+    "shortTitle": "Enseñar tus fotos a Milo",
+    "aliases": [
+      "imagen de referencia",
+      "adjuntar fotos",
+      "mostrar imágenes a Milo",
+      "personajes",
+      "adjuntar archivos",
+      "Every Floor",
+      "coche Every Floor"
+    ],
+    "exchange": {
+      "reply": "Caen por el techo abierto y aterrizan uno al lado del otro en los asientos delanteros.",
+      "followup": "¿Puede conducir ella?"
+    }
+  },
+  {
+    "id": "35",
+    "group": "studio",
+    "slug": "timeline",
+    "title": "Cómo montar un vídeo hablando con Milo en Studio",
+    "searchQuestion": "¿Puedo pedirle a Milo que monte dos vídeos y recorte uno?",
+    "summary": "Adjunta dos vídeos, dile a Milo cuál va primero y reproduce el montaje. Para acortar un solo clip, selecciónalo en la línea de tiempo e indica qué quieres cortar. Todo desde la conversación.",
+    "needs": "Dos vídeos y un proyecto de Studio con el montaje disponible. En este ejemplo, el clip de verano ya termina en pleno salto.",
+    "steps": [
+      {
+        "title": "Ordenar los clips",
+        "body": "Pulsa el signo + junto a Mensaje a Milo y adjunta los dos vídeos. Di «Pon primero el monopatín y luego el snowboard». Envía el mensaje. Cuando aparezcan en la línea de tiempo, pulsa reproducir. Si el montaje está oculto, abre Herramientas y elige Show edit."
+      },
+      {
+        "title": "Seleccionar el plano que quieres acortar",
+        "body": "En invierno, el salto vuelve a empezar. Pausa y pulsa el segundo clip de la línea de tiempo. Comprueba que aparezca Plano 2 (Shot 2) sobre el mensaje. Escribe «Corta los dos primeros segundos» y envíalo. Reproducir el vídeo por sí solo no selecciona el plano."
+      },
+      {
+        "title": "Volver a ver el cambio de estación",
+        "body": "Reproduce desde justo antes del corte. La tabla ya está en el aire cuando empieza el invierno. Si también quieres bajar el sonido, vuelve a seleccionar el plano y pídeselo a Milo. Escucha el resultado."
+      }
+    ],
+    "example": "Pon primero el monopatín y luego el snowboard.",
+    "caution": "El recorte de dos segundos sirve para este ejemplo. Deja al menos un segundo de clip. La demostración local utiliza las herramientas de montaje de Studio y dos vídeos de FIZZ.",
+    "cta": "Montar en Studio",
+    "href": "/app/studio",
+    "related": [
+      "16",
+      "04"
+    ],
+    "exampleType": "example",
+    "shortTitle": "Montar hablando con Milo",
+    "aliases": [
+      "montaje de vídeo",
+      "editar un vídeo por chat",
+      "cortar vídeo",
+      "unir clips",
+      "recortar un plano",
+      "línea de tiempo",
+      "Milo",
+      "monopatín",
+      "snowboard",
+      "FIZZ",
+      "monopatín y snowboard"
+    ],
+    "exchange": {
+      "reply": "Primero va el monopatín y luego el snowboard. Vamos a ver cómo queda el salto.",
+      "followup": "Corta los dos primeros segundos."
+    }
+  },
+  {
+    "id": "36",
+    "group": "connect",
+    "slug": "chatgpt",
+    "title": "Conectar MaxVideoAI a ChatGPT",
+    "searchQuestion": "¿Cómo instalar MaxVideoAI en ChatGPT y comprobar la conexión?",
+    "summary": "Instala el plugin MaxVideoAI en ChatGPT y conecta la cuenta donde guardas tus archivos. Selecciona @MaxVideoAI en un chat y pide los modelos disponibles para probar la conexión.",
+    "needs": "Un espacio de ChatGPT que permita usar el plugin y la cuenta de MaxVideoAI que quieras conectar.",
+    "steps": [
+      {
+        "title": "Instalar el plugin",
+        "body": "Abre la guía de ChatGPT en MaxVideoAI y pulsa Instalar el plugin (Install the plugin). En la ficha de ChatGPT, comprueba el nombre MaxVideoAI y pulsa Instalar plugin (Install plugin). Si ya lo tienes instalado, pasa a la conexión."
+      },
+      {
+        "title": "Autorizar la cuenta adecuada",
+        "body": "Pulsa Conectar (Connect) cuando se te pida, a veces al usar el plugin por primera vez. Inicia sesión en MaxVideoAI y comprueba que la cuenta tenga los archivos y créditos que quieres utilizar. Revisa los permisos y acepta si estás de acuerdo. Vuelve a ChatGPT."
+      },
+      {
+        "title": "Consultar al plugin",
+        "body": "Elige MaxVideoAI en el menú + o escribe @MaxVideoAI y selecciónalo. Comprueba el nombre junto al logotipo y pide dos modelos que permitan iniciar un vídeo con una foto. Solicita únicamente las opciones. Comprueba que ChatGPT haya consultado MaxVideoAI para responder.",
+        "sample": "¿Qué dos modelos de vídeo admiten una foto como primer fotograma? Muestra solo las opciones."
+      }
+    ],
+    "example": "Pide a MaxVideoAI dos modelos de vídeo que acepten una foto inicial. Compara las duraciones y las opciones de audio. Muéstrame solo las alternativas. No generes ningún archivo.",
+    "caution": "Si no aparece MaxVideoAI, revisa el espacio de trabajo activo y los permisos para usar plugins. Introduce las contraseñas y los códigos solo en la página de inicio de sesión.",
+    "cta": "Leer la guía para ChatGPT",
+    "href": "/integrations/chatgpt",
+    "related": [
+      "37",
+      "38"
+    ],
+    "exampleType": "prompt",
+    "shortTitle": "Conectar MaxVideoAI a ChatGPT",
+    "aliases": [
+      "instalar el plugin de ChatGPT",
+      "vincular mi cuenta de MaxVideoAI",
+      "añadir MaxVideoAI a ChatGPT",
+      "buscar MaxVideoAI en el chat",
+      "instalar plugin",
+      "conectar mi cuenta",
+      "aplicación de ChatGPT"
+    ]
+  },
+  {
+    "id": "37",
+    "group": "connect",
+    "slug": "chatgpt-photo",
+    "title": "Pedir un vídeo de producto en ChatGPT",
+    "searchQuestion": "¿Cómo convertir una foto de producto en vídeo en ChatGPT?",
+    "summary": "En ChatGPT, selecciona MaxVideoAI, adjunta la foto del producto e indica cómo se mueve la cámara. Pide el precio exacto de una toma y revisa el primer fotograma previsto antes de aprobarla.",
+    "needs": "MaxVideoAI conectado a ChatGPT y una foto del producto que tengas permiso para usar. Elige una imagen con letras y bordes nítidos.",
+    "steps": [
+      {
+        "title": "Identificar la foto",
+        "body": "Selecciona @MaxVideoAI en ChatGPT y adjunta la imagen si el chat lo permite. Si se abre el formulario de importación privada, pulsa Elegir archivos (Choose files), revisa la selección y pulsa Añadir a MaxVideoAI (Add to MaxVideoAI) cuando se active. Espera a que termine la subida. También puedes indicar qué foto de Medios quieres usar."
+      },
+      {
+        "title": "Describir una sola toma",
+        "body": "Si importa el encuadre inicial, pide que la foto sea el primer fotograma. Describe un acercamiento lento a la lata de cinco segundos, con la etiqueta enfocada. Pide un modelo compatible, la resolución, el ajuste de audio y el precio exacto de un solo vídeo. Indica que espere tu aprobación.",
+        "sample": "Empieza con esta foto. Acércate despacio a la lata durante cinco segundos. Mantén legible la etiqueta."
+      },
+      {
+        "title": "Revisar el presupuesto y la etiqueta",
+        "body": "Comprueba que se haya elegido la foto correcta como primer fotograma. Si los ajustes y el importe te convencen, aprueba solo esa toma. Abre el vídeo terminado y páusalo a mitad para revisar las letras. El anuncio de FIZZ ya existente ilustra esta comprobación al pasar el patinador."
+      }
+    ],
+    "example": "Usa esta foto de producto como primer fotograma. Acércate despacio a la lata durante cinco segundos y mantén la etiqueta legible. Dime el modelo, la resolución y el precio exacto de un solo vídeo sin sonido. Espera mi aprobación.",
+    "caution": "Una referencia de aspecto puede dejar libre el encuadre inicial. Si la foto tiene otra función, corrige la solicitud y pide un presupuesto actualizado.",
+    "cta": "Abrir la guía para ChatGPT",
+    "href": "/integrations/chatgpt",
+    "related": [
+      "36",
+      "12"
+    ],
+    "exampleType": "prompt",
+    "shortTitle": "Crear un vídeo de producto en ChatGPT",
+    "aliases": [
+      "animar la foto de un producto",
+      "anuncio a partir de una imagen",
+      "adjuntar una imagen en ChatGPT",
+      "hacer una demostración de producto",
+      "vídeo de producto",
+      "anuncio con ChatGPT",
+      "foto de producto",
+      "FIZZ",
+      "lata roja FIZZ"
+    ]
+  },
+  {
+    "id": "38",
+    "group": "connect",
+    "slug": "claude",
+    "title": "Conectar MaxVideoAI a Claude",
+    "searchQuestion": "¿Cómo añadir el conector de MaxVideoAI a Claude?",
+    "summary": "En Claude, añade MaxVideoAI como conector personalizado con la dirección del servidor que figura en la guía. Autoriza la conexión y activa el conector en el chat donde lo quieras usar.",
+    "needs": "Una cuenta de MaxVideoAI y permiso para añadir conectores en Claude. En un equipo, puede que el propietario tenga que añadirlo primero.",
+    "steps": [
+      {
+        "title": "Crear el conector",
+        "body": "Mantén abierta la guía de MaxVideoAI para Claude. En una cuenta individual, abre Customize → Connectors → Your connectors. Pulsa Add, elige Add custom connector y escribe MaxVideoAI como nombre."
+      },
+      {
+        "title": "Usar la dirección oficial",
+        "body": "En la guía, pulsa Copiar la dirección del servidor (Copy server address). Pega https://api.maxvideoai.com/mcp en el campo de URL del servidor en Claude y selecciona Continue. Comprueba los detalles, mantén activado Connect now y pulsa Add. Cuando se te pida, elige Connect, inicia sesión en MaxVideoAI y revisa los permisos antes de concederlos."
+      },
+      {
+        "title": "Activar y probar la conexión",
+        "body": "En el chat, abre + → Connectors y activa MaxVideoAI. Pide a Claude que consulte MaxVideoAI para comparar dos modelos que animen la foto de un producto. Solicita solo una comparación y verifica que Claude haya usado el conector.",
+        "sample": "Usa MaxVideoAI para buscar dos modelos que puedan animar la foto de un producto. Solo compara las opciones."
+      }
+    ],
+    "example": "Usa MaxVideoAI para comparar dos modelos que puedan empezar un vídeo con la foto de un producto. ¿Cuál admite también un fotograma final? Dame las opciones sin generar ningún vídeo.",
+    "caution": "Un conector guardado puede estar desactivado en el chat actual. Si Claude no puede usarlo, comprueba el menú Connectors del chat y completa la autorización de la cuenta que vas a utilizar.",
+    "cta": "Leer la guía para Claude",
+    "href": "/integrations/claude",
+    "related": [
+      "39",
+      "40"
+    ],
+    "exampleType": "prompt",
+    "shortTitle": "Conectar MaxVideoAI a Claude",
+    "aliases": [
+      "servidor MCP de Claude",
+      "añadir un conector personalizado",
+      "URL del servidor MaxVideoAI",
+      "activar MaxVideoAI en Claude",
+      "Claude MCP",
+      "conector personalizado",
+      "dirección del servidor"
+    ]
+  },
+  {
+    "id": "39",
+    "group": "connect",
+    "slug": "codex",
+    "title": "Planificar un vídeo de lanzamiento en Codex",
+    "searchQuestion": "¿Cómo planificar con Codex el vídeo de un lanzamiento a partir de un archivo?",
+    "summary": "En una tarea de Codex compatible, selecciona MaxVideoAI e indica el archivo del proyecto que describe el lanzamiento. Pide una propuesta de plano y una estimación antes de decidir si vas a generar el vídeo.",
+    "needs": "Un proyecto de Codex con un brief o una lista de planos, acceso al plugin MaxVideoAI y, si la tienes, una referencia del producto.",
+    "steps": [
+      {
+        "title": "Instalar MaxVideoAI",
+        "body": "Abre la guía de Codex en MaxVideoAI y pulsa Instalar el plugin (Install the plugin). Comprueba la ficha e instala MaxVideoAI si hace falta. Si ya tienes el plugin, pasa al proyecto."
+      },
+      {
+        "title": "Elegir el proyecto y el archivo",
+        "body": "Abre una tarea de Codex compatible en el proyecto que contiene el brief. Selecciona Sources → Use plugins → MaxVideoAI y conecta la cuenta cuando se te pida. Indica a Codex la ruta del brief o de la lista de planos. Si no encuentra el archivo, revisa el proyecto y la ruta."
+      },
+      {
+        "title": "Comparar dos formas de empezar",
+        "body": "Pide dos modelos, una referencia y el coste estimado de presentar el producto en cinco segundos. Indica a Codex que se detenga en la propuesta. Comprueba que el plan identifique la versión correcta del producto, en este caso la lata azul de FIZZ Winter. Compara los costes con la misma duración, resolución y opción de audio.",
+        "sample": "Lee mi brief. Prepara una toma de cinco segundos de la lata azul de FIZZ Winter. Compara dos modelos y sus costes estimados. Solo el plan."
+      }
+    ],
+    "example": "Lee el brief de lanzamiento en la ruta indicada. Usa MaxVideoAI para proponer una toma de cinco segundos que presente la lata azul de FIZZ Winter. Identifica el archivo de referencia y compara dos modelos con los mismos ajustes. Estima el coste de cada uno y detente en la propuesta.",
+    "caution": "El coste estimado puede variar al concretar los archivos y los ajustes. Para continuar, solicita el precio exacto de una sola toma y revísalo antes de aprobarla.",
+    "cta": "Leer la guía para Codex",
+    "href": "/integrations/codex",
+    "related": [
+      "38",
+      "40"
+    ],
+    "exampleType": "prompt",
+    "shortTitle": "Planificar un vídeo de lanzamiento en Codex",
+    "aliases": [
+      "plugin de vídeo para Codex",
+      "usar el brief del proyecto",
+      "preparar un lanzamiento de producto",
+      "estimar el coste en Codex",
+      "plugin Codex",
+      "comparar modelos",
+      "estimar precio",
+      "vídeo de lanzamiento",
+      "lata azul FIZZ"
+    ]
+  },
+  {
+    "id": "40",
+    "group": "connect",
+    "slug": "mcp-quote",
+    "title": "Recuperar una generación en el chat",
+    "searchQuestion": "¿Cómo recuperar mi vídeo si el chat se bloquea después de aprobarlo?",
+    "summary": "Pide al asistente conectado que compruebe la tarea de MaxVideoAI por su identificador o que enumere las generaciones recientes de la misma cuenta. Abre el resultado existente cuando termine el proceso.",
+    "needs": "Un asistente conectado a la cuenta de MaxVideoAI que usaste para la solicitud. El identificador de la tarea te ayudará si lo conservas.",
+    "steps": [
+      {
+        "title": "Distinguir el presupuesto de la tarea",
+        "body": "Revisa el último paso confirmado en el chat. El presupuesto de prepare_generation indica el precio exacto y la fecha de caducidad sin iniciar el vídeo. Tras tu aprobación expresa, el asistente puede enviar el presupuesto una sola vez con confirm_generation. Busca el identificador de la tarea en la respuesta a ese envío."
+      },
+      {
+        "title": "Comprobar una tarea conocida",
+        "body": "Pide al asistente que consulte get_generation_status con el identificador de la tarea. Si figura como accepted o running, espera antes de volver a comprobarlo. Si aparece failed, revisa los datos disponibles sobre el fallo y el reembolso. Si aparece completed, abre el resultado."
+      },
+      {
+        "title": "Recuperar el identificador perdido",
+        "body": "Pide al asistente que consulte list_recent_generations en la misma cuenta y filtre por vídeo. Compara los identificadores y estados, y comprueba la tarea elegida con get_generation_status. Si el vídeo está terminado, pide que lo muestre con present_generation cuando esté disponible. También puedes abrir el enlace del resultado o la biblioteca de la cuenta conectada.",
+        "sample": "Enumera mis vídeos recientes con sus identificadores de tarea y estados. No inicies otra generación."
+      }
+    ],
+    "example": "Enumera las tareas de vídeo recientes de esta cuenta de MaxVideoAI. Muestra el identificador y el estado de cada una. Si hay varias candidatas, deja que elija cuál abrir. No inicies ni repitas ninguna generación.",
+    "caution": "El identificador del presupuesto corresponde a la oferta. Si desaparece la respuesta tras tu aprobación, busca la tarea enviada antes de plantearte otro presupuesto o intento.",
+    "cta": "Leer la documentación MCP",
+    "href": "/docs/mcp",
+    "related": [
+      "36",
+      "04"
+    ],
+    "exampleType": "prompt",
+    "shortTitle": "Recuperar una generación en el chat",
+    "aliases": [
+      "recuperar un vídeo",
+      "buscar el identificador de la tarea",
+      "ver el estado de una generación",
+      "respuesta del chat perdida",
+      "vídeo perdido",
+      "estado de la tarea",
+      "chat bloqueado",
+      "historial",
+      "presupuesto",
+      "job ID",
+      "MCP",
+      "vídeo del dragón",
+      "¿Dónde está mi vídeo? Cómo encontrar una solicitud en el chat"
+    ]
+  },
+  {
+    "id": "41",
+    "slug": "top-up",
+    "group": "account",
+    "related": [
+      "42",
+      "45"
+    ],
+    "shortTitle": "Recargar la billetera",
+    "searchQuestion": "¿Cómo recargo mi saldo de MaxVideoAI sin suscripción?",
+    "aliases": [
+      "top up",
+      "añadir créditos",
+      "agregar fondos",
+      "recargar saldo",
+      "pago por uso",
+      "créditos",
+      "Stripe",
+      "monedero",
+      "billetera"
+    ],
+    "exampleType": "example",
+    "href": "/billing",
+    "cta": "Abrir Facturación",
+    "title": "Cómo recargar tu billetera de MaxVideoAI",
+    "summary": "En Facturación, elige el importe de la recarga y la moneda. Revisa el total en Stripe y actualiza el saldo tras la confirmación. Es un pago único sin suscripción obligatoria.",
+    "needs": "Usa la cuenta en la que vas a crear. Consulta el precio de una generación antes de decidir cuánto añadir.",
+    "steps": [
+      {
+        "title": "Comprobar el saldo en Facturación",
+        "body": "Inicia sesión y abre Facturación. Lee Saldo actual y pulsa Actualizar saldo si hace falta. Si el saldo cubre el presupuesto, puedes volver al borrador."
+      },
+      {
+        "title": "Elegir el importe de la recarga",
+        "body": "En Elige créditos para la billetera, selecciona un importe u Otro. El mínimo que aparece en este ejemplo es de 10 USD para una recarga. El precio de un solo vídeo puede ser menor."
+      },
+      {
+        "title": "Revisar el pago y volver",
+        "body": "En Revisar el pago, compara la moneda, el Importe sin impuestos y los Créditos recibidos. Pulsa Continuar a Stripe y comprueba el total antes de confirmar. Al volver, actualiza el saldo y abre Recibos y facturas y luego Documentos."
+      }
+    ],
+    "caution": "Si el pago sigue en verificación, espera a que termine. Usa Volver a comprobar cuando esté disponible y consulta el historial antes de iniciar otra recarga.",
+    "example": "Ejemplo con saldo inicial cero. Una recarga confirmada de 10 USD deja 10 USD en la billetera. Tras una generación correcta de 0,64 USD quedarían 9,36 USD si no hay otros movimientos. Las capturas usan datos de ejemplo."
+  },
+  {
+    "id": "42",
+    "slug": "wallet-activity",
+    "group": "account",
+    "related": [
+      "43",
+      "44"
+    ],
+    "shortTitle": "Ver saldo y reembolsos",
+    "searchQuestion": "¿Dónde veo el saldo y el abono de una generación fallida?",
+    "aliases": [
+      "saldo",
+      "historial de gastos",
+      "reembolso",
+      "abono",
+      "fallo",
+      "cargo",
+      "ver créditos",
+      "exportar CSV"
+    ],
+    "exampleType": "example",
+    "href": "/billing",
+    "cta": "Abrir Facturación",
+    "title": "Cómo consultar el saldo, los cargos y los reintegros",
+    "summary": "En Facturación, abre Recibos y facturas y selecciona Actividad de la billetera. Despliega una fila para comprobar un cargo o reintegro. Usa Actualizar saldo para ver el importe disponible.",
+    "needs": "La cuenta que hizo la solicitud, la fecha aproximada y el identificador de la generación, si lo tienes.",
+    "steps": [
+      {
+        "title": "Actualizar el saldo disponible",
+        "body": "Abre Facturación y lee Saldo actual. Pulsa Actualizar saldo tras una operación reciente. Compara el importe actualizado con el precio de tu próxima toma."
+      },
+      {
+        "title": "Leer el historial de la billetera",
+        "body": "Abre Recibos y facturas y elige Actividad de la billetera. Una recarga añade fondos. Un cargo los consume. Un reintegro devuelve fondos al saldo. Despliega la lista y carga más movimientos para consultar fechas anteriores."
+      },
+      {
+        "title": "Revisar una generación concreta",
+        "body": "Abre la fila y comprueba la fecha, el importe y el identificador de la generación si aparece. Si hubo un fallo técnico, busca el abono correspondiente. Para guardar el historial, amplía la lista y carga las filas necesarias antes de exportar el CSV. Guarda el archivo en privado."
+      }
+    ],
+    "caution": "Un abono en la billetera permite volver a usar esos fondos. Un reembolso a la tarjeta requiere otra revisión. Si la generación ha fallado y no reconoces un cargo, guarda el identificador y pide que lo revisen antes de repetirla.",
+    "example": "Un saldo de 10 USD menos un cargo de 0,64 USD deja 9,36 USD. Un abono posterior de 0,64 USD devuelve el saldo a 10 USD. Son movimientos de ejemplo. Dos importes iguales no bastan para identificar una generación."
+  },
+  {
+    "id": "43",
+    "slug": "milo-credits",
+    "group": "account",
+    "related": [
+      "31",
+      "41"
+    ],
+    "shortTitle": "Créditos de Milo y de generación",
+    "searchQuestion": "¿Puedo pagar un vídeo con mis créditos de Milo?",
+    "aliases": [
+      "créditos de Milo",
+      "créditos mensuales",
+      "créditos incluidos",
+      "asistencia",
+      "paquete",
+      "Lite",
+      "Standard",
+      "Max"
+    ],
+    "exampleType": "example",
+    "href": "/app/studio",
+    "cta": "Abrir Studio",
+    "title": "¿Qué diferencia hay entre los créditos de Milo y el saldo de mi billetera?",
+    "summary": "Los créditos de Milo cubren la asistencia de Standard y Max. La billetera de MaxVideoAI paga las generaciones y las compras de paquetes de Milo que confirmes. Cada vídeo tiene su propio presupuesto.",
+    "needs": "Usa la misma cuenta en Create y Studio. Las capturas muestran un ejemplo sin bono promocional.",
+    "steps": [
+      {
+        "title": "Abrir los ajustes de Milo en Studio",
+        "body": "En Studio, pulsa Milo en la cabecera. Lite no consume créditos de Milo, dentro de los límites del servicio. Standard y Max comparten saldo en Create y Studio. Cambiar de modo no compra un paquete."
+      },
+      {
+        "title": "Leer los dos saldos",
+        "body": "Elige Standard o Max. Revisa Included this month y la fecha de renovación. La asignación habitual es de 500 créditos por mes natural en UTC. Los créditos incluidos sin usar no se acumulan para el mes siguiente. Si compraste un paquete, mira Purchased balance. Una oferta temporal puede cambiar lo que ves."
+      },
+      {
+        "title": "Revisar el paquete antes de comprar",
+        "body": "Elige un paquete para consultar los créditos añadidos y el importe que se descontará de la billetera. Back to assistance permite salir sin comprar. Confirm purchase completa la compra. Los paquetes se acumulan sin recarga automática. Revisa por separado el precio del vídeo."
+      }
+    ],
+    "caution": "El número de créditos de asistencia no equivale a una cantidad de vídeos ni garantiza un número de respuestas. El consumo depende de la solicitud. Las generaciones y los análisis con presupuesto propio se revisan aparte.",
+    "example": "En este ejemplo quedan cero créditos incluidos y 1.600 comprados. Sirven para la asistencia de Milo. Para generar un vídeo, compara su presupuesto con el saldo disponible en Facturación."
+  },
+  {
+    "id": "44",
+    "slug": "receipts-invoices",
+    "group": "account",
+    "related": [
+      "41",
+      "42"
+    ],
+    "shortTitle": "Buscar un recibo o factura",
+    "searchQuestion": "¿Dónde descargo el recibo o la factura de un pago?",
+    "aliases": [
+      "recibo",
+      "factura",
+      "justificante de pago",
+      "documentos",
+      "facturación",
+      "Stripe",
+      "descargar mi factura",
+      "descargar un recibo"
+    ],
+    "exampleType": "example",
+    "href": "/billing",
+    "cta": "Abrir Facturación",
+    "title": "¿Dónde puedo encontrar el recibo o la factura de una recarga?",
+    "summary": "Abre Facturación, elige Recibos y facturas y pulsa Documentos. Despliega la recarga y abre el recibo o la factura disponible. Los cargos individuales están en Actividad de la billetera.",
+    "needs": "La cuenta que hizo el pago, la fecha aproximada y el importe de la recarga.",
+    "steps": [
+      {
+        "title": "Abrir Recibos y facturas",
+        "body": "Inicia sesión y entra en Facturación. Pulsa Recibos y facturas junto al saldo para ir a la sección de justificantes."
+      },
+      {
+        "title": "Identificar el pago",
+        "body": "En Documentos, busca la recarga por fecha e importe. Carga más filas si es necesario. Pulsa la operación para ver los detalles. Para el coste de una generación concreta, consulta Actividad de la billetera."
+      },
+      {
+        "title": "Abrir y guardar el justificante",
+        "body": "Comprueba el Importe pagado (impuestos incluidos) y el Movimiento de la billetera. Selecciona Ver recibo o Ver factura según el documento disponible. En la página que se abre, descarga o imprime una copia."
+      }
+    ],
+    "caution": "No todos los pagos tienen factura. Si falta el enlace, usa la opción de contacto de la fila. Facilita las referencias en privado y evita publicar el enlace al documento.",
+    "example": "La fila de ejemplo muestra una recarga de 10 USD, un pago de 10 USD y un recibo disponible. Los impuestos o una moneda de pago distinta pueden explicar una diferencia entre los importes."
+  },
+  {
+    "id": "45",
+    "slug": "pending-top-up",
+    "group": "account",
+    "related": [
+      "44",
+      "42"
+    ],
+    "shortTitle": "Revisar un pago pendiente",
+    "searchQuestion": "He pagado pero no veo el saldo, ¿qué hago?",
+    "aliases": [
+      "pago pendiente",
+      "no aparecen los créditos",
+      "recarga pendiente",
+      "saldo sin actualizar",
+      "faltan créditos"
+    ],
+    "exampleType": "example",
+    "href": "/billing",
+    "cta": "Abrir Facturación",
+    "title": "¿Por qué no cambia mi saldo después de una recarga?",
+    "summary": "Lee el mensaje de Facturación. Si el pago sigue en verificación, espera y usa Volver a comprobar cuando aparezca. Compara el saldo y el historial antes de considerar otra recarga.",
+    "needs": "La cuenta utilizada, el importe, la moneda y el recibo o la referencia del pago si la tienes.",
+    "steps": [
+      {
+        "title": "Leer el estado del pago",
+        "body": "Al volver a Facturación, consulta el mensaje sobre el historial. Verificando el pago indica que la página todavía no ha confirmado el resultado. Una cancelación y una recarga confirmada tienen mensajes distintos."
+      },
+      {
+        "title": "Comprobar el mismo pago",
+        "body": "Usa Volver a comprobar si está disponible. Actualizar saldo pone al día el importe que ves. Confirma que has entrado en la cuenta con la que pagaste. Una nueva recarga abre otra operación."
+      },
+      {
+        "title": "Comparar Documentos y Actividad de la billetera",
+        "body": "En Recibos y facturas, busca el justificante en Documentos y el abono en Actividad de la billetera. Si sigue habiendo una diferencia, envía a soporte por privado el correo de la cuenta, la fecha, el importe, la moneda y la referencia de pago. Explica qué movimiento falta."
+      }
+    ],
+    "caution": "Evita pagar de nuevo mientras no se aclare la primera operación. Nunca envíes la contraseña, el número completo de la tarjeta, el código de seguridad ni un código de acceso. Volver de la página de pago no demuestra que haya un cargo.",
+    "example": "El ejemplo muestra una verificación en curso y la pestaña Documentos vacía. Conviene volver a comprobar el estado. Estos datos no confirman ni un cargo bancario ni un abono en la billetera."
+  },
+  {
+    "id": "46",
+    "group": "studio",
+    "slug": "product-page-to-video",
+    "related": [
+      "34",
+      "28"
+    ],
+    "shortTitle": "Crear un anuncio desde un enlace",
+    "searchQuestion": "¿Cómo crear un anuncio en vídeo desde una ficha de producto con Milo?",
+    "aliases": [
+      "crear vídeo desde URL",
+      "convertir un enlace en vídeo",
+      "anuncio a partir de una ficha de producto",
+      "publicidad con IA",
+      "Milo",
+      "Studio",
+      "Let Them Hear It",
+      "chocolate"
+    ],
+    "exampleType": "example",
+    "href": "/app/studio",
+    "cta": "Preparar un anuncio con Milo",
+    "title": "Cómo crear un anuncio en vídeo a partir de una ficha de producto",
+    "summary": "Pega el enlace público de la ficha en Studio y dile a Milo a quién va dirigido el anuncio. Puede usar la descripción para escribir el guion y los prompts. Una foto le permite ver el aspecto del producto.",
+    "needs": "Una ficha pública que puedas compartir, una cuenta de MaxVideoAI y, si tienes, una foto del producto.",
+    "steps": [
+      {
+        "title": "Pega el enlace en Studio",
+        "body": "Abre una conversación en Studio. Pega el enlace en Message Milo. Pide un anuncio corto, indica tu público y pulsa la flecha. Si Milo no puede acceder a la página, pega los detalles relevantes del producto."
+      },
+      {
+        "title": "Elige el momento que quieres mostrar",
+        "body": "Lee el guion que propone Milo. Revisa el nombre del producto y sus características. Aquí el momento decisivo es cuando la cuchara rompe el chocolate. Usa + para adjuntar la foto y pide a Milo que respete la forma y el color del postre."
+      },
+      {
+        "title": "Pide un plano con sonido",
+        "body": "Dile a Milo qué se debe oír y cuándo. Revisa el precio y comprueba que incluye sonido antes de aprobar el plano. Al reproducirlo, el crujido debería oírse antes de ver salir el caramelo."
+      }
+    ],
+    "caution": "Elige una página que se abra sin iniciar sesión. No incluyas enlaces privados ni datos de clientes. El vídeo muestra un anuncio anterior, Let Them Hear It.",
+    "example": "¿Puedes hacer un anuncio corto con esta página para los amantes del chocolate?",
+    "exchange": {
+      "reply": "Empecemos con la cuchara justo encima del chocolate. Luego rompe la cobertura.",
+      "followup": "¿Podemos oír cómo se rompe la cobertura antes de que salga el caramelo?"
+    }
+  },
+  {
+    "id": "47",
+    "group": "studio",
+    "slug": "music-video",
+    "related": [
+      "30",
+      "35"
+    ],
+    "shortTitle": "Crear un videoclip",
+    "searchQuestion": "¿Cómo crear un videoclip a partir de mi canción con Milo?",
+    "aliases": [
+      "crear videoclip con IA",
+      "vídeo con mi canción",
+      "vídeo musical",
+      "estribillo",
+      "montar al ritmo de la canción",
+      "Keep It Down",
+      "Milo",
+      "Studio"
+    ],
+    "exampleType": "example",
+    "href": "/app/studio",
+    "cta": "Preparar mi videoclip",
+    "title": "Cómo crear un videoclip a partir de una canción con Milo en Studio",
+    "summary": "Comparte la letra del estribillo o un fragmento de audio. Pide a Milo una escena, dile qué quieres cambiar y deja que prepare los prompts. También puedes pedirle que monte los planos sobre la canción.",
+    "needs": "Tu letra o una grabación que puedas usar. Una foto del artista ayuda a mantener su aspecto de un plano a otro.",
+    "steps": [
+      {
+        "title": "Dale el estribillo a Milo",
+        "body": "Abre Studio. Pega el estribillo en Message Milo y pide una idea para el videoclip. Para compartir el ritmo, usa + para añadir la canción y selecciona hasta 30 segundos para el análisis. Puedes empezar solo con la letra."
+      },
+      {
+        "title": "Elige dos imágenes para el estribillo",
+        "body": "Lee la propuesta y dile cómo imaginas el momento siguiente. Aquí el cantante aparece boca abajo y luego baja una escalera de teclas de piano. Usa la misma foto del artista como referencia en ambos planos. Revisa el precio de cada nueva toma antes de aprobarla."
+      },
+      {
+        "title": "Ajusta el corte a la canción",
+        "body": "Usa la canción como pista de música. Pide a Milo que monte los dos planos en orden sobre la canción. Escucha el estribillo en la línea de tiempo. Si la escalera aparece tarde, selecciona ese plano y pide a Milo que empiece antes. Vuelve a reproducir el corte."
+      }
+    ],
+    "caution": "Los 30 segundos se refieren al fragmento seleccionado para el análisis. El ejemplo es un extracto de nuestro videoclip Keep It Down.",
+    "example": "«Keep it down, down, down, down». ¿Puedes pensar en un videoclip para este estribillo?",
+    "exchange": {
+      "reply": "Podemos empezar con el cantante boca abajo entre los instrumentos de viento metal.",
+      "followup": "¿Podría bajar bailando una escalera hecha de teclas de piano?"
+    }
+  },
+  {
+    "id": "48",
+    "group": "studio",
+    "slug": "long-youtube-video",
+    "related": [
+      "35",
+      "47"
+    ],
+    "shortTitle": "Planear un vídeo largo de YouTube",
+    "searchQuestion": "¿Cuántos planos necesito para un vídeo de tres minutos en YouTube?",
+    "aliases": [
+      "cómo crear vídeos largos con IA",
+      "vídeo YouTube",
+      "capítulos",
+      "3 minutos",
+      "cuántos clips",
+      "calculadora de planos",
+      "Forty",
+      "Milo",
+      "Studio",
+      "lámpara hotel Forty"
+    ],
+    "exampleType": "example",
+    "href": "/app/studio",
+    "cta": "Planear mi vídeo en Studio",
+    "title": "Cómo crear un vídeo de varios minutos para YouTube con IA en Studio",
+    "summary": "Cuéntale a Milo Standard el tema y la duración que quieres. Puede proponer capítulos, escribir los prompts y ayudarte a calcular el coste. Crea unos cuantos planos cada vez y pide a Milo que los monte en la línea de tiempo.",
+    "needs": "Una cuenta de MaxVideoAI, una idea y la duración aproximada del vídeo. Tu propio material puede ahorrarte planos.",
+    "steps": [
+      {
+        "title": "Pide a Milo que organice la historia",
+        "body": "Abre Studio, elige Milo Standard y cuéntale a Milo la historia del diseñador y la lámpara. Pide capítulos con una duración aproximada para cada uno. Si ya tienes un texto, puedes pegarlo también. Lee la propuesta y dile qué quieres cambiar."
+      },
+      {
+        "title": "Cuenta los planos que faltan",
+        "body": "Para tres minutos necesitas 180 segundos de vídeo útil. Si aprovechas seis segundos de cada plano, serán 30 planos. Con un minuto de material propio te quedan 120 segundos, es decir, 20 planos al mismo ritmo. Pide un guion gráfico por escrito y una estimación del primer capítulo."
+      },
+      {
+        "title": "Crea y monta un capítulo",
+        "body": "Pide el precio exacto del primer plano. Revisa duración y precio antes de aprobarlo. Mira el resultado, reutiliza la misma foto del producto y continúa con el plano siguiente. Pide a Milo que monte el capítulo. Reprodúcelo en la línea de tiempo y selecciona el plano que quieras cambiar."
+      }
+    ],
+    "caution": "Estas cifras sirven para planificar. La duración de cada clip depende del modelo. Las nuevas tomas y los recortes pueden cambiar el presupuesto. El tutorial muestra un fragmento de nuestro cortometraje Forty.",
+    "example": "Un diseñador crea una lámpara para un hotel. ¿Me organizas un vídeo de tres minutos para YouTube?",
+    "exchange": {
+      "reply": "Podríamos mostrar lo que pide el hotel, el boceto, la habitación y el pedido.",
+      "followup": "¿Podemos empezar con la lámpara encendiéndose?"
+    }
+  }
+]

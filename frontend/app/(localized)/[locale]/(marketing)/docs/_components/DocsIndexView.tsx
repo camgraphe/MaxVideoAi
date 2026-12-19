@@ -1,3 +1,6 @@
+import { AcademyGuides } from '@/components/marketing/AcademyGuides';
+import { Link } from '@/i18n/navigation';
+import { academyCopy } from '@/lib/academy/copy';
 import type { buildMetadataUrls } from '@/lib/metadataUrls';
 import type { AppLocale } from '@/i18n/locales';
 import { getMcpInternalLink } from '@/lib/mcp-internal-links';
@@ -32,7 +35,15 @@ export function DocsIndexView({ content, docs, locale, metadataUrls, site }: Doc
             <p className="sm:max-w-[62ch] text-base leading-relaxed text-text-secondary">
               {content.hero.subtitle}
             </p>
+            <Link currentLocale={locale} prefetch={false} href="/academy" className="inline-flex min-h-11 items-center gap-2 text-sm font-medium">
+              <span className="underline underline-offset-4">{academyCopy[locale].docsLink}</span><span aria-hidden>→</span>
+            </Link>
           </header>
+
+          <div className="grid gap-6 md:grid-cols-2">
+            <AcademyGuides source="docs" locale={locale} />
+            <AcademyGuides source="account" locale={locale} />
+          </div>
 
           <DocsTocNav title={viewModel.toc.title} tocLinks={viewModel.tocLinks}>
             <DocsSectionsGrid

@@ -1,0 +1,866 @@
+{
+  "16": {
+    "step": 3,
+    "portrait": false,
+    "assets": [
+      {
+        "src": "/academy-media/16/before.webp",
+        "en": {
+          "label": "Original · 14 s",
+          "alt": "The courier applauds the cooks at the end of the source clip"
+        },
+        "fr": {
+          "label": "Original · 14 s",
+          "alt": "La livreuse applaudit les cuisiniers à la fin de la vidéo source"
+        },
+        "es": {
+          "label": "Original · 14 s",
+          "alt": "La repartidora aplaude a los cocineros al final del original"
+        }
+      },
+      {
+        "src": "/academy-media/16/after.webp",
+        "en": {
+          "label": "Extension · 8 s",
+          "alt": "A cook presents her with a medal made from a pan lid"
+        },
+        "fr": {
+          "label": "Suite · 8 s",
+          "alt": "Un cuisinier lui remet une médaille faite avec un couvercle"
+        },
+        "es": {
+          "label": "Continuación · 8 s",
+          "alt": "Un cocinero le entrega una medalla hecha con una tapa"
+        }
+      }
+    ]
+  },
+  "17": {
+    "step": 3,
+    "portrait": false,
+    "assets": [
+      {
+        "src": "/academy-media/17/before.webp",
+        "en": {
+          "label": "Original · 3.5 s",
+          "alt": "A cyclist in yellow rides past a dark wall"
+        },
+        "fr": {
+          "label": "Original · 3,5 s",
+          "alt": "Une cycliste en jaune passe devant un mur sombre"
+        },
+        "es": {
+          "label": "Original · 3,5 s",
+          "alt": "Una ciclista de amarillo pasa ante un muro oscuro"
+        }
+      },
+      {
+        "src": "/academy-media/17/after.webp",
+        "en": {
+          "label": "Edited · 3.5 s",
+          "alt": "Shadows of riders on the wall behind the cyclist"
+        },
+        "fr": {
+          "label": "Retouche · 3,5 s",
+          "alt": "Des ombres de cyclistes apparaissent sur le mur derrière elle"
+        },
+        "es": {
+          "label": "Edición · 3,5 s",
+          "alt": "Aparecen sombras de un pelotón en la pared detrás de la ciclista"
+        }
+      }
+    ]
+  },
+  "10": {
+    "step": 3,
+    "portrait": true,
+    "assets": [
+      {
+        "src": "/academy-media/10/before.webp",
+        "en": {
+          "label": "Source photo",
+          "alt": "A barefoot dancer in a saffron skirt on pale tiles"
+        },
+        "fr": {
+          "label": "Photo de départ",
+          "alt": "Danseuse pieds nus en jupe safran sur un carrelage clair"
+        },
+        "es": {
+          "label": "Foto de partida",
+          "alt": "Bailarina descalza con falda azafrán sobre baldosas claras"
+        }
+      },
+      {
+        "src": "/academy-media/10/after.webp",
+        "en": {
+          "label": "First frame",
+          "alt": "Opening frame with the dancer in the same position"
+        },
+        "fr": {
+          "label": "Première image",
+          "alt": "La danseuse au même endroit sur la première image du clip"
+        },
+        "es": {
+          "label": "Primer fotograma",
+          "alt": "La bailarina en la misma posición en el primer fotograma"
+        }
+      }
+    ]
+  },
+  "11": {
+    "step": 2,
+    "portrait": false,
+    "assets": [
+      {
+        "src": "/academy-media/11/before.webp",
+        "en": {
+          "label": "Start image",
+          "alt": "An older woman at the helm of a sailboat"
+        },
+        "fr": {
+          "label": "Début du plan",
+          "alt": "Une femme âgée à la barre d’un voilier"
+        },
+        "es": {
+          "label": "Inicio de la toma",
+          "alt": "Una mujer mayor al timón de un velero"
+        }
+      },
+      {
+        "src": "/academy-media/11/after.webp",
+        "en": {
+          "label": "End image",
+          "alt": "The same sailor in her youth, hand on the tiller"
+        },
+        "fr": {
+          "label": "Fin du plan",
+          "alt": "La même navigatrice plus jeune, la main sur la barre"
+        },
+        "es": {
+          "label": "Final de la toma",
+          "alt": "La misma navegante de joven con la mano en el timón"
+        }
+      }
+    ]
+  },
+  "13": {
+    "step": 3,
+    "portrait": false,
+    "assets": [
+      {
+        "src": "/academy-media/13/before.webp",
+        "en": {
+          "label": "Reference shot",
+          "alt": "A sailor looks toward the lens from behind the tiller"
+        },
+        "fr": {
+          "label": "Plan de référence",
+          "alt": "La navigatrice regarde vers l’objectif depuis la barre"
+        },
+        "es": {
+          "label": "Plano de referencia",
+          "alt": "La navegante mira al objetivo desde el timón"
+        }
+      },
+      {
+        "src": "/academy-media/13/after.webp",
+        "en": {
+          "label": "Reverse shot",
+          "alt": "The man behind the camera seen from across the same boat"
+        },
+        "fr": {
+          "label": "Contrechamp",
+          "alt": "L’homme derrière la caméra vu de l’autre côté du bateau"
+        },
+        "es": {
+          "label": "Contraplano",
+          "alt": "El hombre tras la cámara visto desde el otro lado del barco"
+        }
+      }
+    ]
+  },
+  "15": {
+    "step": 3,
+    "portrait": true,
+    "assets": [
+      {
+        "src": "/academy-media/15/before.webp",
+        "en": {
+          "label": "9:16 · Inside",
+          "alt": "A cleaner standing inside a lift"
+        },
+        "fr": {
+          "label": "9:16 · Ascenseur",
+          "alt": "Une employée dans un ascenseur"
+        },
+        "es": {
+          "label": "9:16 · Ascensor",
+          "alt": "Una limpiadora en un ascensor"
+        }
+      },
+      {
+        "src": "/academy-media/15/after.webp",
+        "en": {
+          "label": "9:16 · Reveal",
+          "alt": "The same cleaner looking out over a stadium at night"
+        },
+        "fr": {
+          "label": "9:16 · Stade",
+          "alt": "La même personne face à un stade de nuit"
+        },
+        "es": {
+          "label": "9:16 · Estadio",
+          "alt": "La misma persona frente a un estadio de noche"
+        }
+      }
+    ]
+  },
+  "25": {
+    "step": 3,
+    "portrait": false,
+    "assets": [
+      {
+        "src": "/academy-media/25/before.webp",
+        "en": {
+          "label": "Movement · 1.25 s",
+          "alt": "Dancer in white with arms outstretched"
+        },
+        "fr": {
+          "label": "Mouvement · 1,25 s",
+          "alt": "Danseur en blanc les bras écartés"
+        },
+        "es": {
+          "label": "Movimiento · 1,25 s",
+          "alt": "Bailarín de blanco con los brazos abiertos"
+        }
+      },
+      {
+        "src": "/academy-media/25/after.webp",
+        "en": {
+          "label": "Result · 1.25 s",
+          "alt": "Character in blue following the same movement"
+        },
+        "fr": {
+          "label": "Résultat · 1,25 s",
+          "alt": "Personnage en bleu qui reprend le mouvement"
+        },
+        "es": {
+          "label": "Resultado · 1,25 s",
+          "alt": "Personaje de azul que repite el movimiento"
+        }
+      }
+    ]
+  },
+  "35": {
+    "step": 3,
+    "portrait": false,
+    "assets": [
+      {
+        "src": "/academy-media/35/before.webp",
+        "en": {
+          "label": "Last frame · shot 1",
+          "alt": "A skateboard over a red can in summer"
+        },
+        "fr": {
+          "label": "Fin du premier plan",
+          "alt": "Une planche de skate au-dessus d’une canette rouge en été"
+        },
+        "es": {
+          "label": "Fin del primer plano",
+          "alt": "Un monopatín sobre una lata roja en verano"
+        }
+      },
+      {
+        "src": "/academy-media/35/after.webp",
+        "en": {
+          "label": "First frame · shot 2",
+          "alt": "A snowboard over a blue can in winter"
+        },
+        "fr": {
+          "label": "Début du second",
+          "alt": "Une planche de snowboard au-dessus d’une canette bleue en hiver"
+        },
+        "es": {
+          "label": "Inicio del segundo",
+          "alt": "Una tabla de snowboard sobre una lata azul en invierno"
+        }
+      }
+    ]
+  },
+  "06": {
+    "step": 3,
+    "portrait": true,
+    "assets": [
+      {
+        "src": "/academy-media/06/before.webp",
+        "en": {
+          "label": "Original poster",
+          "alt": "A black waveform on a cream poster titled NIGHT SIGNAL"
+        },
+        "fr": {
+          "label": "Affiche d’origine",
+          "alt": "Une onde noire sur une affiche crème intitulée NIGHT SIGNAL"
+        },
+        "es": {
+          "label": "Cartel original",
+          "alt": "Onda negra sobre un cartel color crema titulado NIGHT SIGNAL"
+        }
+      },
+      {
+        "src": "/academy-media/06/after.webp",
+        "en": {
+          "label": "French edition",
+          "alt": "The same poster with the words SIGNAL NOCTURNE in the top left"
+        },
+        "fr": {
+          "label": "Version française",
+          "alt": "La même affiche avec les mots SIGNAL NOCTURNE en haut à gauche"
+        },
+        "es": {
+          "label": "Versión francesa",
+          "alt": "El mismo cartel con las palabras SIGNAL NOCTURNE arriba a la izquierda"
+        }
+      }
+    ]
+  },
+  "31": {
+    "step": 2,
+    "portrait": false,
+    "assets": [
+      {
+        "src": "/academy-media/31/before.webp",
+        "en": {
+          "label": "Keep It Down · First idea",
+          "alt": "Grandmother playing air drums with a broom in a pink room"
+        },
+        "fr": {
+          "label": "Keep It Down · Le personnage",
+          "alt": "Une grand-mère mime un rythme avec un balai dans une pièce rose"
+        },
+        "es": {
+          "label": "Keep It Down · Personaje",
+          "alt": "Una abuela marca el ritmo con una escoba en una habitación rosa"
+        }
+      },
+      {
+        "src": "/academy-media/31/after.webp",
+        "en": {
+          "label": "The band",
+          "alt": "Grandmother playing a drum kit in a band"
+        },
+        "fr": {
+          "label": "Le groupe",
+          "alt": "La grand-mère joue de la batterie au sein du groupe"
+        },
+        "es": {
+          "label": "La banda",
+          "alt": "La abuela toca la batería en el grupo"
+        }
+      }
+    ]
+  },
+  "32": {
+    "step": 3,
+    "portrait": false,
+    "assets": [
+      {
+        "src": "/academy-media/32/before.webp",
+        "en": {
+          "label": "Every Floor · The fall",
+          "alt": "A man falls through a city at night"
+        },
+        "fr": {
+          "label": "Every Floor · La chute",
+          "alt": "Un homme en chute libre dans une ville de nuit"
+        },
+        "es": {
+          "label": "Every Floor · La caída",
+          "alt": "Un hombre cae sobre una ciudad nocturna"
+        }
+      },
+      {
+        "src": "/academy-media/32/after.webp",
+        "en": {
+          "label": "The landing",
+          "alt": "Two friends in a convertible high above the city"
+        },
+        "fr": {
+          "label": "L’atterrissage",
+          "alt": "Deux amis en décapotable au-dessus de la ville"
+        },
+        "es": {
+          "label": "El aterrizaje",
+          "alt": "Dos amigos en un descapotable sobre la ciudad"
+        }
+      }
+    ]
+  },
+  "34": {
+    "step": 1,
+    "portrait": false,
+    "assets": [
+      {
+        "src": "/academy-media/34/before.webp",
+        "en": {
+          "label": "Car reference",
+          "alt": "The two-seat car used as a visual reference"
+        },
+        "fr": {
+          "label": "Voiture de référence",
+          "alt": "La voiture deux places qui sert de référence"
+        },
+        "es": {
+          "label": "Referencia del coche",
+          "alt": "El coche biplaza de referencia"
+        }
+      },
+      {
+        "src": "/academy-media/34/after.webp",
+        "en": {
+          "label": "Every Floor · Film excerpt",
+          "alt": "The two friends landing in the open car"
+        },
+        "fr": {
+          "label": "Every Floor · Extrait",
+          "alt": "Les deux amis atterrissent dans la voiture décapotable"
+        },
+        "es": {
+          "label": "Every Floor · Fragmento",
+          "alt": "Los dos amigos aterrizan en el descapotable"
+        }
+      }
+    ]
+  },
+  "08": {
+    "step": 3,
+    "portrait": false,
+    "assets": [
+      {
+        "src": "/academy-media/08/before.webp",
+        "en": {
+          "label": "Light background",
+          "alt": "The turquoise background shows through the center of the geometric form"
+        },
+        "fr": {
+          "label": "Fond clair",
+          "alt": "Le fond turquoise apparaît au centre de la forme géométrique"
+        },
+        "es": {
+          "label": "Fondo claro",
+          "alt": "El fondo turquesa se ve en el centro de la figura geométrica"
+        }
+      },
+      {
+        "src": "/academy-media/08/after.webp",
+        "en": {
+          "label": "Dark background",
+          "alt": "The same PNG now shows a purple background through the center"
+        },
+        "fr": {
+          "label": "Fond sombre",
+          "alt": "Le même PNG laisse apparaître un fond violet au centre"
+        },
+        "es": {
+          "label": "Fondo oscuro",
+          "alt": "El mismo PNG deja ver un fondo morado en el centro"
+        }
+      }
+    ]
+  },
+  "18": {
+    "step": 3,
+    "portrait": false,
+    "assets": [
+      {
+        "src": "/academy-media/18/before.webp",
+        "en": {
+          "label": "Original",
+          "alt": "A man speaks in front of a pale wall"
+        },
+        "fr": {
+          "label": "Original",
+          "alt": "Un homme parle devant un mur clair"
+        },
+        "es": {
+          "label": "Original",
+          "alt": "Un hombre habla delante de una pared clara"
+        }
+      },
+      {
+        "src": "/academy-media/18/after.webp",
+        "en": {
+          "label": "Cockpit",
+          "alt": "The man continues his line in a spacecraft above the Earth"
+        },
+        "fr": {
+          "label": "Cockpit",
+          "alt": "Le même homme dans le cockpit d’un vaisseau au-dessus de la Terre"
+        },
+        "es": {
+          "label": "Cabina",
+          "alt": "El mismo hombre en una nave sobre la Tierra"
+        }
+      }
+    ]
+  },
+  "19": {
+    "step": 3,
+    "portrait": true,
+    "assets": [
+      {
+        "src": "/academy-media/19/before.webp",
+        "en": {
+          "label": "Edited matte · Light",
+          "alt": "Hand with pale yellow showing through the spread fingers"
+        },
+        "fr": {
+          "label": "Détourage au montage · Clair",
+          "alt": "Le jaune pâle apparaît entre les doigts écartés"
+        },
+        "es": {
+          "label": "Recorte de edición · Claro",
+          "alt": "Se ve amarillo pálido entre los dedos abiertos"
+        }
+      },
+      {
+        "src": "/academy-media/19/after.webp",
+        "en": {
+          "label": "Edited matte · Dark",
+          "alt": "The same hand over a dark blue background"
+        },
+        "fr": {
+          "label": "Détourage au montage · Sombre",
+          "alt": "La même main sur fond bleu foncé"
+        },
+        "es": {
+          "label": "Recorte de edición · Oscuro",
+          "alt": "La misma mano sobre fondo azul oscuro"
+        }
+      }
+    ]
+  },
+  "22": {
+    "step": 2,
+    "portrait": false,
+    "assets": [
+      {
+        "src": "/academy-media/22/before.webp",
+        "en": {
+          "label": "0.066–1.209 s · Question",
+          "alt": "A man points outside as he asks about a screen"
+        },
+        "fr": {
+          "label": "0,066–1,209 s · Question",
+          "alt": "Un homme désigne un écran à l’extérieur"
+        },
+        "es": {
+          "label": "0,066–1,209 s · Pregunta",
+          "alt": "El hombre señala una pantalla fuera"
+        }
+      },
+      {
+        "src": "/academy-media/22/after.webp",
+        "en": {
+          "label": "1.500–2.310 s · Reply",
+          "alt": "The woman looks up at him as he mentions the sound"
+        },
+        "fr": {
+          "label": "1,500–2,310 s · Réponse",
+          "alt": "La femme le regarde quand il évoque le son"
+        },
+        "es": {
+          "label": "1,500–2,310 s · Respuesta",
+          "alt": "Ella lo mira cuando menciona el sonido"
+        }
+      }
+    ]
+  },
+  "24": {
+    "step": 3,
+    "portrait": false,
+    "assets": [
+      {
+        "src": "/academy-media/24/before.webp",
+        "en": {
+          "label": "Example photo",
+          "alt": "Drummer holding a drumstick above her head"
+        },
+        "fr": {
+          "label": "Photo d’exemple",
+          "alt": "La batteuse lève une baguette au-dessus de la tête"
+        },
+        "es": {
+          "label": "Foto de ejemplo",
+          "alt": "La baterista levanta la baqueta"
+        }
+      },
+      {
+        "src": "/academy-media/24/after.webp",
+        "en": {
+          "label": "Video · 2.58 s",
+          "alt": "The same braids and red vest as her head moves"
+        },
+        "fr": {
+          "label": "Vidéo · 2,58 s",
+          "alt": "Les mêmes tresses et le même gilet rouge dans le plan animé"
+        },
+        "es": {
+          "label": "Vídeo · 2,58 s",
+          "alt": "Las mismas trenzas y el mismo chaleco rojo en movimiento"
+        }
+      }
+    ]
+  },
+  "26": {
+    "step": 2,
+    "portrait": false,
+    "assets": [
+      {
+        "src": "/academy-media/26/before.webp",
+        "en": {
+          "label": "Still photo",
+          "alt": "Woman facing the camera with lips closed"
+        },
+        "fr": {
+          "label": "Portrait de départ",
+          "alt": "Portrait de face, lèvres fermées"
+        },
+        "es": {
+          "label": "Retrato original",
+          "alt": "Retrato de frente con los labios cerrados"
+        }
+      },
+      {
+        "src": "/academy-media/26/after.webp",
+        "en": {
+          "label": "Voice and picture",
+          "alt": "The woman starts to speak in the same room"
+        },
+        "fr": {
+          "label": "Portrait animé",
+          "alt": "La femme parle dans la même pièce"
+        },
+        "es": {
+          "label": "Retrato animado",
+          "alt": "La mujer habla en la misma sala"
+        }
+      }
+    ]
+  },
+  "28": {
+    "step": 3,
+    "portrait": false,
+    "assets": [
+      {
+        "src": "/academy-media/28/before.webp",
+        "en": {
+          "label": "1.13 s · Shell intact",
+          "alt": "A spoon presses against a chocolate shell"
+        },
+        "fr": {
+          "label": "1,13 s · Coque intacte",
+          "alt": "Une cuillère appuie sur la coque en chocolat"
+        },
+        "es": {
+          "label": "1,13 s · Cobertura intacta",
+          "alt": "Una cucharilla presiona la cobertura de chocolate"
+        }
+      },
+      {
+        "src": "/academy-media/28/after.webp",
+        "en": {
+          "label": "1.17 s · First split",
+          "alt": "A fine crack appears under the rim of the spoon"
+        },
+        "fr": {
+          "label": "1,17 s · Première fissure",
+          "alt": "Une fissure apparaît sous le bord de la cuillère"
+        },
+        "es": {
+          "label": "1,17 s · Primera grieta",
+          "alt": "Aparece una grieta bajo el borde de la cucharilla"
+        }
+      }
+    ]
+  },
+  "37": {
+    "step": 3,
+    "portrait": false,
+    "assets": [
+      {
+        "src": "/academy-media/37/before.webp",
+        "en": {
+          "label": "Product photo",
+          "alt": "Red FIZZ Summer can against a pale background"
+        },
+        "fr": {
+          "label": "Photo de produit",
+          "alt": "Canette rouge FIZZ Summer sur un fond clair"
+        },
+        "es": {
+          "label": "Foto del producto",
+          "alt": "Lata roja de FIZZ Summer sobre fondo claro"
+        }
+      },
+      {
+        "src": "/academy-media/37/after.webp",
+        "en": {
+          "label": "Existing FIZZ ad",
+          "alt": "A skateboarder jumps over the red can in a skate park"
+        },
+        "fr": {
+          "label": "Publicité FIZZ existante",
+          "alt": "Une skateuse saute au-dessus de la canette dans un skatepark"
+        },
+        "es": {
+          "label": "Anuncio anterior de FIZZ",
+          "alt": "Una patinadora salta sobre la lata en una pista de skate"
+        }
+      }
+    ]
+  },
+  "39": {
+    "step": 3,
+    "portrait": false,
+    "assets": [
+      {
+        "src": "/academy-media/39/before.webp",
+        "en": {
+          "label": "Launch reference",
+          "alt": "Blue can with the words FIZZ Winter"
+        },
+        "fr": {
+          "label": "Référence du projet",
+          "alt": "Canette bleue avec la mention FIZZ Winter"
+        },
+        "es": {
+          "label": "Referencia del proyecto",
+          "alt": "Lata azul con el texto FIZZ Winter"
+        }
+      },
+      {
+        "src": "/academy-media/39/after.webp",
+        "en": {
+          "label": "Existing footage",
+          "alt": "A snowboarder holding the same blue can in the mountains"
+        },
+        "fr": {
+          "label": "Plan déjà tourné",
+          "alt": "Une snowboardeuse tient la même canette en montagne"
+        },
+        "es": {
+          "label": "Plano anterior",
+          "alt": "Una deportista con la misma lata en la montaña"
+        }
+      }
+    ]
+  },
+  "46": {
+    "step": 2,
+    "portrait": false,
+    "assets": [
+      {
+        "src": "/academy-media/46/before.webp",
+        "en": {
+          "label": "Product page",
+          "alt": "The dessert on the restaurant’s website"
+        },
+        "fr": {
+          "label": "Fiche produit",
+          "alt": "Le dessert sur la fiche du restaurant"
+        },
+        "es": {
+          "label": "Ficha de producto",
+          "alt": "El postre en la página del restaurante"
+        }
+      },
+      {
+        "src": "/academy-media/46/after.webp",
+        "en": {
+          "label": "Let Them Hear It · Excerpt",
+          "alt": "Caramel runs out of the broken chocolate shell"
+        },
+        "fr": {
+          "label": "Let Them Hear It · Extrait",
+          "alt": "Le caramel s’écoule de la coque en chocolat brisée"
+        },
+        "es": {
+          "label": "Let Them Hear It · Fragmento",
+          "alt": "El caramelo sale de la cobertura rota"
+        }
+      }
+    ]
+  },
+  "47": {
+    "step": 2,
+    "portrait": false,
+    "assets": [
+      {
+        "src": "/academy-media/47/before.webp",
+        "en": {
+          "label": "The first line",
+          "alt": "Singer in a red jacket upside down among horns"
+        },
+        "fr": {
+          "label": "Début du refrain",
+          "alt": "Le chanteur en veste rouge, tête en bas au milieu des cuivres"
+        },
+        "es": {
+          "label": "Inicio del estribillo",
+          "alt": "El cantante de chaqueta roja boca abajo entre los instrumentos"
+        }
+      },
+      {
+        "src": "/academy-media/47/after.webp",
+        "en": {
+          "label": "On the next beat",
+          "alt": "The same singer dances down a staircase of piano keys"
+        },
+        "fr": {
+          "label": "Changement de plan",
+          "alt": "Le même chanteur danse sur un escalier en touches de piano"
+        },
+        "es": {
+          "label": "Cambio de plano",
+          "alt": "El mismo cantante baila en una escalera de teclas de piano"
+        }
+      }
+    ]
+  },
+  "48": {
+    "step": 1,
+    "portrait": false,
+    "assets": [
+      {
+        "src": "/academy-media/48/before.webp",
+        "en": {
+          "label": "Forty · The sketch",
+          "alt": "Designer holding his sketch of a table lamp"
+        },
+        "fr": {
+          "label": "Forty · Le croquis",
+          "alt": "Le designer présente son dessin de la lampe"
+        },
+        "es": {
+          "label": "Forty · El boceto",
+          "alt": "El diseñador enseña el boceto de la lámpara"
+        }
+      },
+      {
+        "src": "/academy-media/48/after.webp",
+        "en": {
+          "label": "The finished room",
+          "alt": "The lamp lights up on a bedside table in the hotel"
+        },
+        "fr": {
+          "label": "La chambre équipée",
+          "alt": "La lampe s’allume sur une table de nuit de l’hôtel"
+        },
+        "es": {
+          "label": "La habitación terminada",
+          "alt": "La lámpara se enciende en la mesita de noche del hotel"
+        }
+      }
+    ]
+  }
+}

@@ -1,3 +1,4 @@
+import { AcademyGuides } from '@/components/marketing/AcademyGuides';
 import { galleryPromptLinks } from '@/lib/examples/prompt-films';
 import { ExamplesPromptStarters } from './examples-prompt-starters';
 import { Suspense, type ReactNode } from 'react';
@@ -286,6 +287,8 @@ export function ExamplesPageView({
               family={selectedEngine}
               locale={locale}
               promptLinks={sort === 'playlist' ? galleryPromptLinks(selectedEngine, locale, initialExamples) : []} />
+
+            {currentPage === 1 && sort === 'playlist' && <AcademyGuides source="gallery" family={selectedEngine} locale={locale} />}
 
             <ExamplesNextStepsSection
               locale={locale}

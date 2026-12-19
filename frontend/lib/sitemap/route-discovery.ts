@@ -1,4 +1,5 @@
 import { isCreatorPublicPathAvailable } from '@/lib/toolbox/creator-availability';
+import { academyLessons, academyPath, academyReviewed } from '@/lib/academy/catalog';
 import fs from 'node:fs';
 import path from 'node:path';
 import type { AppLocale } from '@/i18n/locales';
@@ -378,6 +379,10 @@ const DYNAMIC_ROUTE_GENERATORS: Record<string, DynamicRouteGenerator> = {
       englishPath: `/blog/${entry.canonicalSlug}`,
       lastModified: entry.lastModified,
       locales: LOCALES.filter((locale) => hasBlogLocale(entry.canonicalSlug, locale)),
+    })),
+  '/academy/[slug]': async () =>
+    academyLessons('en').map(lesson => ({
+      englishPath: academyPath(lesson), lastModified: formatLastModified(academyReviewed),
     })),
   '/docs/[slug]': async () => {
     const docs = await getContentEntries('content/docs');

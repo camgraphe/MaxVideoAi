@@ -251,3 +251,57 @@ test('unapproved ChatGPT campaign or creative values cannot enter GA or stored a
     }, '');
   }
 });
+
+test('Academy attribution survives consented navigation and queueing without retaining private inputs', () => {
+  const page = 'https://maxvideoai.com/fr/academy/reference-image';
+  const query = 'utm_source=youtube&utm_medium=organic_video&utm_campaign=academy_s01&utm_content=film_12_fr';
+  withPage(page + '?' + query + '&token=private-query#private-hash', window => {
+    const storage = window.localStorage;
+    storage.removeItem('mv-consent-analytics');
+    assert.deepEqual(prepareBrowserAnalyticsEvents('page_view'), []);
+    assert.equal(storage.getItem(ANALYTICS_JOURNEY_STORAGE_KEY), null);
+    storage.setItem('mv-consent-analytics', 'granted');
+    const events = [
+      ...prepareBrowserAnalyticsEvents('page_view', { route_family: 'marketing' }),
+      ...prepareBrowserAnalyticsEvents('cta_click', {
+        route_family: 'marketing', cta_name: 'open_workspace', cta_location: 'academy_lesson',
+        prompt: 'private-prompt', campaign_content: 'film_01_en', page_location: '/private-page',
+      }),
+    ];
+    const stored = storage.getItem(ANALYTICS_JOURNEY_STORAGE_KEY);
+    assert.ok(stored);
+    window.history.pushState(null, '', '/app/image?project=private-project');
+    const calls: { event: string; payload: Record<string, unknown> }[] = [];
+    sendPreparedAnalyticsEvents((_command, name, payload) => calls.push({
+      event: String(name), payload: payload as Record<string, unknown>,
+    }), events);
+    assert.deepEqual(calls.map(call => call.event), ['funnel_entry', 'page_view', 'cta_click']);
+    for (const { payload } of calls) {
+      assert.equal(payload.page_location, page);
+      assert.equal(payload.page_path, '/fr/academy/reference-image');
+      assert.equal(payload.landing_surface, '/academy/reference-image');
+      assert.equal(payload.journey_locale, 'fr');
+      assert.equal(payload.campaign_source, 'youtube');
+      assert.equal(payload.campaign_medium, 'organic_video');
+      assert.equal(payload.campaign_name, 'academy_s01');
+      assert.equal(payload.campaign_content, 'film_12_fr');
+      assert.equal(payload.first_touch_content, 'film_12_fr');
+      assert.equal(payload.last_touch_content, 'film_12_fr');
+      assert.ok(Object.keys(payload).length <= 25);
+    }
+    assert.equal(calls[2].payload.cta_name, 'open_workspace');
+    assert.equal(calls[2].payload.cta_location, 'academy_lesson');
+    assert.doesNotMatch(JSON.stringify(calls) + stored, /private-|film_01_en|Private customer/);
+    const workspace = prepareBrowserAnalyticsEvents('page_view', { route_family: 'workspace' });
+    assert.equal(workspace[0].payload.first_touch_content, 'film_12_fr');
+    assert.equal(workspace[0].payload.campaign_content, undefined);
+    window.history.pushState(null, '', '/pricing?utm_source=newsletter&utm_medium=email');
+    prepareBrowserAnalyticsEvents('page_view', { route_family: 'marketing' });
+    assert.equal(readWalletAnalyticsJourney()?.firstContent, 'film_12_fr');
+    assert.equal(readWalletAnalyticsJourney()?.lastSource, 'newsletter');
+    assert.equal(readWalletAnalyticsJourney()?.lastContent, undefined);
+    storage.removeItem('mv-consent-analytics');
+    assert.deepEqual(prepareBrowserAnalyticsEvents('page_view'), []);
+    assert.equal(storage.getItem(ANALYTICS_JOURNEY_STORAGE_KEY), null);
+  }, '');
+});

@@ -394,3 +394,28 @@ test('localized platform comparisons appear in the desktop and mobile Compare se
     await fixture.close();
   }
 });
+
+test('the Spanish Academy header keeps the creation link in view at the desktop breakpoint', async () => {
+  const fixture = await createMarketingNavigationBrowserFixture();
+  const browser = await chromium.launch();
+  try {
+    const page = await browser.newPage({ viewport: { width: 1024, height: 768 } });
+    fixture.releaseHydration();
+    await page.goto(new URL('/es/academy', fixture.url).href);
+    const header = page.locator('.marketing-site > header');
+    const pricing = header.locator('.marketing-desktop-nav .marketing-nav-trigger').last();
+    const create = header.getByRole('link', { name: 'Empezar a crear', exact: true });
+    for (const width of [1024, 1040, 1080, 1081, 1120, 1199, 1200, 1279, 1280]) {
+      await page.setViewportSize({ width, height: 768 });
+      const action = await create.boundingBox();
+      const lastLink = await pricing.boundingBox();
+      assert.ok(action && lastLink, 'Desktop navigation and its primary action must stay visible');
+      assert.ok(action.x + action.width <= width - 8, `The creation link needs a right margin at ${width}px`);
+      assert.ok(action.y >= 0 && action.y + action.height <= 65, 'The creation link fits on the first line');
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
+    }
+  } finally {
+    await browser.close();
+    await fixture.close();
+  }
+});

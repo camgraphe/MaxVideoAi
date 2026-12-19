@@ -1,3 +1,4 @@
+import { AcademyGuides } from '@/components/marketing/AcademyGuides';
 import Image from 'next/image';
 import '@/components/editorial/editorial-article.css';
 import { PublicEditorialArticleView } from '@/components/editorial/PublicEditorialArticleView';
@@ -133,6 +134,8 @@ export function BlogPostView({
 
           <div className={acquisitionArticle ? `blog-prose ${acquisitionStyles.prose}` : 'blog-prose px-6 py-10 sm:px-10'} dangerouslySetInnerHTML={{ __html: demotedContent }} />
         </article>}
+
+        <AcademyGuides source="article" slug={canonicalSlug} locale={locale} />
 
         <BlogAuthorCard copy={editorialCopy} locale={locale} profile={editorialProfile} />
 

@@ -13,6 +13,7 @@ import {
   inspectMp4TopLevelBoxes,
   assertProbeShape,
   parseFfprobeJson,
+  renditionPrefix,
   parsePublicVideoRenditionOptions,
   persistActivatedState,
   publishPreparedCheckpoints,
@@ -780,5 +781,27 @@ test('publishing remeasures every source and output before the first upload', as
     assert.equal(uploads, 0);
   } finally {
     await rm(directory, { recursive: true, force: true });
+  }
+});
+
+test('only edition-scoped guide originals allow a two-minute probe and use caption-enabled delivery paths', () => {
+  const url = 'https://media.maxvideoai.com/academy-media/guide-v1/12/film.mp4';
+  const measure = (duration: number, originalUrl: string) => parseFfprobeJson({
+    streams: [{
+      codec_type: 'video', codec_name: 'h264', width: 1920, height: 1080, pix_fmt: 'yuv420p',
+      avg_frame_rate: '24/1', sample_aspect_ratio: '1:1', duration: String(duration), start_time: '0',
+    }],
+    format: { duration: String(duration) },
+    frames: Array.from({ length: 24 * duration }, (_, i) => ({
+      media_type: 'video', best_effort_timestamp_time: (i / 24).toFixed(6),
+    })),
+  }, { originalUrl });
+  assert.equal(measure(120, url).durationSeconds, 120);
+  assert.throws(() => measure(121, url), /120-second/);
+  assert.equal(renditionPrefix(url), 'academy-media/guide-v1/12/renditions');
+  for (const other of [SOURCE_URL, url + '?x', url.replace('guide-v1', '..'), url.replace('film.mp4', 'test.mp4'),
+    url.replace('media.maxvideoai.com', 'other.example')]) {
+    assert.equal(renditionPrefix(other), 'marketing/video-renditions');
+    assert.throws(() => measure(61, other), /60-second/);
   }
 });

@@ -208,6 +208,8 @@ export const routing = defineRouting({
       fr: '/legal/cookies-list',
       es: '/legal/cookies-list',
     },
+    '/academy': { en: '/academy', fr: '/academy', es: '/academy' },
+    '/academy/[slug]': { en: '/academy/[slug]', fr: '/academy/[slug]', es: '/academy/[slug]' },
     '/docs': {
       en: '/docs',
       fr: '/docs',

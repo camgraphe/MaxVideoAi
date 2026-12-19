@@ -1,0 +1,2285 @@
+[
+  {
+    "id": "01",
+    "group": "start",
+    "slug": "first-video",
+    "title": "How to make an AI video from text",
+    "searchQuestion": "How can I make a video from a text prompt without an image?",
+    "summary": "In MaxVideoAI, open Video, choose Create and describe what moves in the shot. Pick a duration and format, review the price and click Generate.",
+    "needs": "Use a MaxVideoAI account and a model that accepts a text prompt without an image. You can draft the scene before spending anything.",
+    "steps": [
+      {
+        "title": "Start with just text",
+        "body": "Sign in and open Video. Select Create, then pick a model that supports text to video. Remove any photos or clips left in References from a previous draft so that the words set the opening frame.",
+        "choices": [
+          [
+            "Create",
+            "Start a new shot from text, a photo or other references."
+          ],
+          [
+            "Modify",
+            "Change something inside an existing shot."
+          ],
+          [
+            "Extend",
+            "Continue beyond the end of a clip."
+          ]
+        ]
+      },
+      {
+        "title": "Direct the action and the camera",
+        "body": "In Prompt, describe the subject, an action and a camera cue. Try the short prompt first. In the full production prompt below, the camera tracks a cyclist and then stops so we can see the kitchen crew cheering her on.",
+        "sample": "Track a courier in a yellow jacket through the rain. Stop the camera as she crosses a red ribbon."
+      },
+      {
+        "title": "Choose a duration and generate",
+        "body": "Our full take used 14 seconds, 16:9, 720p and sound. Choose the options available for your model, set one output and read the quote. Click Generate once. When the video is ready, play it in Media and check where the camera comes to rest.",
+        "more": "The video shows the controls in a local demo. Wait for the current quote in your workspace before submitting."
+      }
+    ],
+    "example": "A fourteen-second horizontal 16:9 night ride in a single unbroken tracking shot. Photograph the last delivery of an exhausted bicycle courier with the extravagant respect normally afforded to the winner of a cycling classic. Let the moving camera hand the story to the people standing still.\n\nSouth London after midnight in heavy summer rain. A long row of dark indigo tiled railway arches with small pools of amber light. Under the third arch the open service door of a late restaurant, warm as the inside of an oven. No signs. Our rider is a wiry young woman in a battered marigold waterproof with reflective cuff, matte black helmet fastened, black square delivery backpack and dark trousers. Black single-speed bicycle with silver spokes. Damp hair stuck to her jaw. Her face carries the very specific concentration of getting to the end of one last shift.\n\n0–3 seconds / A one-person peloton\nEnter at full riding speed. A low electric tracking vehicle is already moving parallel to her LEFT TO RIGHT. Use a 30 mm spherical lens, axle and full helmet both comfortably in, both tyres touching the ground, the bicycle in clean profile against the tiled arches. Hold her almost motionless in our composition while the first arch slides off to the left behind her. See the labour in each pedal stroke and the small backwards brush of rain off the rear tyre. A train overhead rattles over a rail joint at every second turn of the cranks.\n\n3–6 seconds / Hear them first\nLift the camera smoothly to hip height, keeping exactly the same pace. She comes out of the saddle for two hard strokes. A harsh metallic rhythm comes from somewhere ahead, rapidly multiplying like the sound of people pounding the hoardings of a stadium. Let her eyes lift before the rest of her face changes. A long puddle of amber light appears along the bottom of frame. We are approaching that open kitchen. Keep its occupants soft enough that we cannot yet see what they are doing.\n\n6–9 seconds / The line\nThe instant her FRONT tyre breaks the golden reflection, finish braking the camera to a complete stop. Fix on the masonry of the third arch. From here on there is no pan, follow or zoom. The cyclist continues past us to the right, a low fan of spray peeling off behind her. Pull focus from that spray to six extraordinary night cooks packed into the open kitchen entrance in stained whites. Two are holding the featherweight red paper halves of a finish ribbon, already split in the middle. They whisk them away to either side as her shoulders draw level. The red streamers fly backwards like tails of flame well above and clear of the wheels. Our rider lets out a disbelieving laugh on the way out of the right edge. Let the momentum carry her completely out of frame.\n\n9–14 seconds / Return the favour\nThe camera stays where she left it. The cooks are cheering as if a home favourite has just taken the stage. One is playing a saucepan with a wooden spoon, two are slapping the metal door, one immaculate pastry cook has both arms raised. We hear the freewheel slow, then a soft brake squeak off right. A beat of empty foreground. Our wet yellow sleeve and helmet come back just into the extreme right edge on foot, the bicycle outside the picture. She raises her hands and applauds the crew right back. Let the loudest cook suddenly go quite bashful and bow in his apron with one wet red streamer still in his hand. Hold the bow until the train passes and all we hear is rain.\n\nOne spatially coherent move, early speed made by actual parallax, honest spoke blur, abrupt quiet framing for the final exchange. Preserve the modest scale of that doorway. Cobalt night, yellow rider, red paper and a single square of tungsten overexposed just at the edges. Close breath becomes distant after the camera stops. No music, on-screen graphics, readable logos, extra races or slow-motion inserts.",
+    "caution": "A short take may cut off the reaction. Shorten the action or allow a little more time before you run the next version. The original film used the full prompt.",
+    "cta": "Create a video from text",
+    "href": "/app",
+    "related": [
+      "03",
+      "14"
+    ],
+    "exampleType": "prompt",
+    "shortTitle": "Make a video from text",
+    "aliases": [
+      "text to video",
+      "turn a prompt into a video",
+      "video without a photo",
+      "first AI clip",
+      "text to video ai",
+      "Generate",
+      "Create",
+      "Seedance 2.6",
+      "courier in the rain"
+    ]
+  },
+  {
+    "id": "02",
+    "group": "start",
+    "slug": "choose-model",
+    "title": "How to choose a video model for your footage",
+    "searchQuestion": "How do I choose which video model to use for a photo or a clip?",
+    "summary": "In Video, open the model menu and check Supported operations. Match the input to what you want to keep, then check the available formats and the current quote.",
+    "needs": "Decide whether you have a text prompt, a photo or an existing clip. Pick one thing that must stay in the shot.",
+    "steps": [
+      {
+        "title": "Start with the task",
+        "body": "Choose Create for a new shot, Modify to change part of a clip, or Extend to continue it. Click the model name beneath the prompt. Check the task shown at the top of the menu."
+      },
+      {
+        "title": "Inspect a particular version",
+        "body": "Use the search field or open a family. Click the information icon beside the exact version you want to check. Two versions in the same family can accept different inputs."
+      },
+      {
+        "title": "Select an operation and check the result",
+        "body": "For a fixed opening, check Image → Video and the available resolutions, select the model, then open References and find Start image. For a looser guide, look for Reference → Video and Images. Check the price for your actual settings."
+      }
+    ],
+    "example": "For the dancer in the saffron skirt, the opening pose matters. Put her picture in Start image and compare the position of her feet in the first frame. Use Images for a new composition inspired by a photo.",
+    "caution": "If the field you need is missing, check the selected mode and version before rewriting the prompt. A successful example only shows what happened in that take.",
+    "cta": "Choose a model",
+    "href": "/app",
+    "related": [
+      "03",
+      "10"
+    ],
+    "exampleType": "example",
+    "shortTitle": "Choose your video model",
+    "aliases": [
+      "supported operations",
+      "change model",
+      "choose a model",
+      "model menu",
+      "Seedance 2.6",
+      "dancer"
+    ]
+  },
+  {
+    "id": "03",
+    "group": "start",
+    "slug": "check-price",
+    "title": "How much will my AI video cost before I generate it?",
+    "searchQuestion": "How much does one video cost and where can I see the price before I generate it?",
+    "summary": "Set up the shot in Video and read the amount beside Generate. You can compare two resolutions without placing an order. The pricing table shows common configurations.",
+    "needs": "A target duration, a proposed model and the inputs for the shot. Use one output to check the price of one take.",
+    "steps": [
+      {
+        "title": "Find the closest preset",
+        "body": "On Pricing, choose Compare video prices. Read the duration, resolution and audio in the column heading before comparing the rows. A preset can differ from your draft."
+      },
+      {
+        "title": "Get the price for one take",
+        "body": "Open Video and set the model, mode, prompt and required media. Choose the length, aspect ratio, resolution, audio and output count. Wait until a price appears beside Generate. Record that amount without clicking the button."
+      },
+      {
+        "title": "Change one setting and compare",
+        "body": "Keep the same model, length, format, audio and output count. Change only Resolution, wait for a fresh amount and compare both totals. Check your wallet balance separately in Billing before you submit."
+      }
+    ],
+    "example": "On December 19, 2026, one 4-second, 16:9 video from text with audio on in HappyWan Standard was quoted at $0.64 in 720p and $1.28 in 1080p. The difference was $0.64. Both were estimates for the same draft. No generation was submitted.",
+    "caution": "Price unavailable or Calculating means the amount is not ready. Check the requested inputs, especially the source for a video edit. Wait for a current quote before deciding.",
+    "cta": "Compare current video prices",
+    "href": "/pricing",
+    "related": [
+      "02",
+      "41"
+    ],
+    "exampleType": "example",
+    "shortTitle": "Check the price of a video",
+    "aliases": [
+      "HappyWan",
+      "720p",
+      "1080p",
+      "price per video",
+      "price unavailable",
+      "price calculator",
+      "quote",
+      "pricing",
+      "pay as you go",
+      "cost per shot",
+      "how much does a shot cost",
+      "paper boat",
+      "How Much Does a 4-Second AI Video Cost at 720p vs 1080p?"
+    ]
+  },
+  {
+    "id": "04",
+    "group": "start",
+    "slug": "find-download",
+    "title": "How to find and download your original video",
+    "searchQuestion": "Where can I find and save the original file from an earlier generation?",
+    "summary": "Open Media, select Videos and preview the take. Use Download original under the player to save the full video on your device.",
+    "needs": "Sign in to the account that created the video. If you worked through a connected assistant, use the same linked account.",
+    "steps": [
+      {
+        "title": "Find a completed request",
+        "body": "Open Media in the left navigation. Check Activity if the request is still in progress. Wait for the video to be ready before starting a second generation."
+      },
+      {
+        "title": "Identify the right version",
+        "body": "Choose Videos to hide stills and reference photos. Clear old filters and search terms. Open a thumbnail and check the filename, duration and a distinctive moment near the end. This helps separate versions that start on the same frame."
+      },
+      {
+        "title": "Save and test the file",
+        "body": "Choose Download original below the player. Open the downloaded file on your device and check the duration and final frames before importing it into your editor."
+      }
+    ],
+    "example": "In the 26-second clip On Three, the small gold dragon touches the larger dragon near the 14-second mark. Both are still in flight at the end. Use those two landmarks to check the take.",
+    "caution": "Saving a thumbnail gives you a picture. If the video is missing, confirm the account, filters and request status before ordering a new take.",
+    "cta": "Open Media",
+    "href": "/app/library",
+    "related": [
+      "24",
+      "20"
+    ],
+    "exampleType": "example",
+    "shortTitle": "Download the original video",
+    "aliases": [
+      "where are my videos",
+      "save video to my device",
+      "find a past generation",
+      "original file",
+      "On Three",
+      "Media",
+      "download original",
+      "save video",
+      "library",
+      "gold dragon"
+    ]
+  },
+  {
+    "id": "05",
+    "group": "image",
+    "slug": "text-to-image",
+    "title": "How to create an image from a text prompt",
+    "searchQuestion": "How do I create an image from a description and spell the title correctly?",
+    "summary": "Open Image in MaxVideoAI, leave References empty and describe your design in Prompt. Choose the format and image count, then review the price and generate.",
+    "needs": "A short description and the exact wording you want to see. You can start without a reference image.",
+    "steps": [
+      {
+        "title": "Choose a text-to-image model",
+        "body": "Sign in and open Image. Pick a model that accepts a text prompt on its own. Remove any photos left in References if you want to start from a blank canvas."
+      },
+      {
+        "title": "Specify the layout and the lettering",
+        "body": "Write the subject, background and colors first. Give the title exactly as it should appear and say where it belongs. For the finished poster we asked for NIGHT above SIGNAL and kept the waveform clear of the type.",
+        "sample": "Make a cream poster with a black waveform and red rings. Put the title NIGHT SIGNAL at the top left."
+      },
+      {
+        "title": "Choose the output and check the title",
+        "body": "Open Format and pick Portrait 4:5. For this poster we chose one 2K image with an opaque background. Check the current quote and click Generate. In Media, enlarge the image to read the title and check the print margin.",
+        "more": "The video shows the controls in a local demo. Wait for the current quote in your workspace before submitting."
+      }
+    ],
+    "example": "Design one original 4:5 art-poster for an experimental late-night sound installation. Flat print-ready design as the entire frame, printed in three inks: bone white, almost black aubergine and fluorescent vermilion red. A hand-cut black waveform made of overlapping torn oscillograph and old rail-switch shapes slices diagonally across the center. Thin concentric red waves interrupt its corners as if announcing a signal in a disused concrete station. Use an extreme editorial type scale, real screen-print grain, sharply drawn inks, subtle misregistration, confident negative space and a poster-designer’s optical alignment. Put exactly two lines of crisp, bold, black, condensed sans-serif text in the top left clear space. First line exactly NIGHT, second line exactly SIGNAL. The text is meant to be instantly readable; print each word only once. Build the wave graphic from scratch. Fun and slightly unsettling. Use a single hard red stripe close to the right margin, a clean bone-white paper edge. No paper mockup, frame, gradient, logos, other text or badges. Output one finished poster.",
+    "caution": "A convincing layout can still contain a spelling error. If only the title needs work, attach the original as a reference and ask for a targeted edit. The original poster was made with Nano Banana 3.",
+    "cta": "Create an image",
+    "href": "/app/image",
+    "related": [
+      "06",
+      "10"
+    ],
+    "exampleType": "prompt",
+    "shortTitle": "Make an image from text",
+    "aliases": [
+      "text to image ai",
+      "make a poster",
+      "generate image from text",
+      "Nano Banana 3",
+      "Night Signal"
+    ]
+  },
+  {
+    "id": "06",
+    "group": "image",
+    "slug": "image-edit",
+    "title": "How to edit text in an existing image",
+    "searchQuestion": "How do I replace text on a poster without changing its layout?",
+    "summary": "In MaxVideoAI, attach the original under Image → References. Put the old and new wording in Prompt, then specify the parts of the design to preserve.",
+    "needs": "The original file and the exact replacement text. Keep a clean copy of the source for every version.",
+    "steps": [
+      {
+        "title": "Select a model that accepts an image",
+        "body": "Open Image and pick an editing model. Open References. Once the source image is attached, the composer can use it for the edit. The image workspace switches automatically in this example."
+      },
+      {
+        "title": "Attach the correct edition",
+        "body": "Choose Upload or Choose from Media. Check the Image 1 thumbnail and remove any unrelated files. The French and Spanish posters both start from the English edition, so a change made for one language does not accumulate in the next."
+      },
+      {
+        "title": "Describe one replacement and inspect it",
+        "body": "Ask for NIGHT SIGNAL to become SIGNAL NOCTURNE on two lines. Specify the red rings, type style and waveform to preserve. Keep the 4:5 format and 2K resolution, review the price and click Generate. Open Media and compare the title and the corners at full size.",
+        "sample": "Replace NIGHT SIGNAL with SIGNAL NOCTURNE. Keep the two lines, the waveform and the red rings.",
+        "more": "The video shows the controls in a local demo. Wait for the current quote in your workspace before submitting."
+      }
+    ],
+    "example": "Make a French edition of this exact poster. Change only the two-line title in the top-left print area from NIGHT / SIGNAL to exactly SIGNAL / NOCTURNE, with SIGNAL on line one and NOCTURNE on line two. Refit the title width carefully with the same condensed bold black typography, visual weight, leading and left edge, so both words are clearly readable. Keep the exact torn black waveform, red ink interruptions, stripe on the right, bone paper, print texture, margin, artwork position, crop and color. The change is editorial localization, with no added tagline or logos and nothing under the headline. Output one 4:5 flat poster.",
+    "caution": "These edits used Nano Banana 3. Check that the French title still fits and that the Spanish Ñ has its tilde. Retouching can move details outside the requested area. The prompt below is for the French edition.",
+    "cta": "Edit an image",
+    "href": "/app/image",
+    "related": [
+      "07",
+      "08"
+    ],
+    "exampleType": "prompt",
+    "shortTitle": "Edit text in a picture",
+    "aliases": [
+      "edit image text",
+      "edit a poster",
+      "replace words",
+      "image to image",
+      "Nano Banana 3",
+      "Night Signal poster",
+      "How to Change Text in an Image with AI and Keep the Layout"
+    ]
+  },
+  {
+    "id": "07",
+    "group": "image",
+    "slug": "camera-angle",
+    "title": "How to change the camera angle of a product photo",
+    "searchQuestion": "How can I see my product from a new angle with just one photo?",
+    "summary": "Open Angle in Tools, add your photo and drag the camera control to change the view. Adjust the height and zoom, then compare the result with your original.",
+    "needs": "A clear product photo with space around the edges.",
+    "steps": [
+      {
+        "title": "Choose a product photo",
+        "body": "In Tools, open Angle and select Choose from Media. If a photo is already loaded, click Replace. Choose a picture that shows the whole object. A cropped heel leaves the model guessing how the shoe ends."
+      },
+      {
+        "title": "Set the view",
+        "body": "Drag sideways and watch Rotation. Try 45° for a three-quarter view. Tilt changes the height of the camera and Zoom changes how tightly the product fills the frame. The preview helps you choose a position."
+      },
+      {
+        "title": "Review and generate",
+        "body": "Read Estimated cost per run before clicking Generate. Compare a detail you know well, like the lines around the toe. Compare the direction of the product too, especially if you need a series of photos facing the same way."
+      }
+    ],
+    "example": "Try 45° rotation, 3° tilt and 1.2× zoom. In the illustrated pair, the shoe points right in the original and left in the three-quarter view.",
+    "caution": "The model imagines hidden surfaces. Check both the shape and the direction against the real product before using a new photo in a catalog.",
+    "cta": "Open Change Camera Angle",
+    "href": "/app/tools/angle",
+    "related": [
+      "09",
+      "37"
+    ],
+    "exampleType": "example",
+    "shortTitle": "Change the camera angle in a photo",
+    "aliases": [
+      "different viewpoint",
+      "rotate a product",
+      "three quarter view",
+      "camera orbit",
+      "change camera angle",
+      "rotate an image",
+      "change perspective",
+      "product photo",
+      "blue sneaker"
+    ]
+  },
+  {
+    "id": "08",
+    "group": "image",
+    "slug": "remove-image-background",
+    "title": "How to remove an image background and save a transparent PNG",
+    "searchQuestion": "How can I remove the background of an image and save a transparent PNG?",
+    "summary": "Attach your photo in Image, say what to keep, set Background to Transparent and choose PNG. Test the downloaded file against two colors to check the edges.",
+    "needs": "A photo, an image model that supports references and transparency, and an editor that can place a color behind the PNG.",
+    "steps": [
+      {
+        "title": "Attach the original",
+        "body": "Open Image, choose a compatible model and add your photo under References. Name the object to keep and any fine details, such as a switch or a handle. Specify the parts of the scene to remove.",
+        "sample": "Keep the entire lamp, including the switch. Remove the wall, the table and the shadow."
+      },
+      {
+        "title": "Set the background and file format",
+        "body": "Open the extra settings. Choose Transparent under Background, then set File format to PNG. Recheck the file type even if Background already says Transparent."
+      },
+      {
+        "title": "Test the edges",
+        "body": "Review the price and click Generate. Download the original from Media. In your editor, place it on a light color and then on a dark one. Both backgrounds should show through the empty areas. Look closely at fine edges."
+      }
+    ],
+    "example": "Keep the entire red lamp, including the small switch. Remove the wall, table and cast shadow. Leave the space under the shade transparent.",
+    "caution": "A printed checkerboard stays visible on both colors. The video tests an existing transparent artwork to show this check. The lamp is a separate example request.",
+    "cta": "Make a transparent image",
+    "href": "/app/image",
+    "related": [
+      "06",
+      "19"
+    ],
+    "exampleType": "prompt",
+    "shortTitle": "Make a photo background transparent",
+    "aliases": [
+      "cut out a photo",
+      "transparent background",
+      "remove white background",
+      "PNG with alpha",
+      "remove background",
+      "transparent png",
+      "image cutout",
+      "GPT Image",
+      "transparent logo"
+    ]
+  },
+  {
+    "id": "09",
+    "group": "image",
+    "slug": "upscale-image",
+    "title": "How to upscale an image to twice its original size",
+    "searchQuestion": "How can I increase the resolution of a small photo by 2×?",
+    "summary": "Open Upscale image in Tools and choose 2×. This doubles the width and height. Inspect a detail you recognize before you use the result.",
+    "needs": "A source image. Keep the original file so you can compare it with the larger version.",
+    "steps": [
+      {
+        "title": "Import your photo",
+        "body": "Choose Upscale image. Use Import for a file on your device or Choose from Media for one in your library. Prefer an original download over a screenshot of that same image."
+      },
+      {
+        "title": "Check the target size",
+        "body": "Choose 2× and check the dimensions. A 600 × 450 photo becomes 1200 × 900 if the tool accepts that output. The proportions stay the same. Doubling both sides quadruples the number of pixels."
+      },
+      {
+        "title": "Compare a small detail",
+        "body": "Check the quote, click Upscale and open the result at 100%. Look for a switch or lettering. Check that the shape and spelling still match the original."
+      }
+    ],
+    "example": "600 × 450 pixels gives 270,000 pixels. At 2× the target is 1200 × 900, or 1,080,000 pixels. Look at the button on the base of the lamp.",
+    "caution": "The video uses the source photo and a target size diagram. It shows where to look for changes. The model may invent small details.",
+    "cta": "Open image upscaling",
+    "href": "/app/tools/upscale?kind=image",
+    "related": [
+      "05",
+      "20"
+    ],
+    "exampleType": "example",
+    "shortTitle": "Upscale a photo",
+    "aliases": [
+      "enlarge an image",
+      "increase photo resolution",
+      "make a photo bigger",
+      "double image size",
+      "image upscaler",
+      "upscale image",
+      "2x",
+      "resize a photo",
+      "lamp switch"
+    ]
+  },
+  {
+    "id": "10",
+    "group": "video",
+    "slug": "animate-photo",
+    "title": "How to start an AI video with your photo as the first frame",
+    "searchQuestion": "Where do I put a photo if the video must start on that composition?",
+    "summary": "In MaxVideoAI, put the photo in Start image or First frame to set the opening composition. Then use the prompt to direct the movement.",
+    "needs": "A photo you can use and a model that accepts a starting frame. Check the edges of your image for important details before uploading.",
+    "steps": [
+      {
+        "title": "Check the model’s inputs",
+        "body": "Open Video and choose Create. In the model selector, look for image to video support. Open References and check that Start image or First frame is available."
+      },
+      {
+        "title": "Put the photo in the start slot",
+        "body": "Select Start image, then Upload or Choose from Media. Check the thumbnail next to the prompt. Leave the end slot empty to let the movement finish freely. Images serves a different purpose when you want the photo to guide a scene without fixing the first frame."
+      },
+      {
+        "title": "Direct the motion and check the first frame",
+        "body": "Write one action and one camera instruction. Keep the same aspect ratio where possible, read the price and choose Generate. Once the clip is ready, open Media and pause at the very beginning. Compare the feet and the tile lines, then play the turn.",
+        "sample": "Hold the camera still. The dancer turns and her shadows join in.",
+        "more": "The video shows the controls in a local demo. Wait for the current quote in your workspace before submitting."
+      }
+    ],
+    "example": "Animate the supplied photograph into a twelve-second vertical 9:16 dance film in one high, fixed, oblique shot. A woman has come back alone to the place her company used to rehearse. The shadows remember the choreography. One of them is still always a beat late.\n\nRespect the starting plate. One athletic adult Black dancer with a close platinum crop, black sleeveless top, full pleated saffron skirt with a narrow dark edge, bare feet on the dry mint tiles at the bottom of an old municipal swimming pool. Hard early sun from low camera left. Her one real, long morning shadow starts exactly at her feet and travels up the diagonal. The cobalt lane lines, rust under the drain and every small tile joint are registration marks for the entire take. Keep her in the lower half with clear air for the whole width of the skirt. The empty upper diagonal of the floor is a second stage.\n\n00–02.5 / Count in\nBegin with the same held weight as the photograph. She tests the echo with two firm heel strikes on the same square of tile, separated by a beat. A third, answering tap comes from the far corner. She looks along that line. A quiet intake of breath into the ribs, fingers uncurling. She knows that sound. Her shadow obeys her exactly so far.\n\n02.5–05 / First absence\nHer right foot crosses and the shoulders unwind into one travelling turn toward centre. Let the hem resist and then catch the air, a wheel of saffron springing open. Watch the feet take the weight, small fast steps on a dry surface. As her reaching arm passes shoulder height, a separate, flat dark impression of the PREVIOUS reach remains on the tiles a little farther up the diagonal. The shadow at her heels continues with her as usual. The delayed impression bends one wrist after she does, like a dancer entering a canon.\n\n05–08 / Company\nShe takes one grounded gathering step and springs into a low, broad travelling leap with her arms open in opposing diagonals. Her skirt fans hard, black piping describing the rim. Along the tiled floor the same earlier gestures now travel away from her in succession, a line of flat human shadows, each taking a different instant in the phrase. The nearest in the reach, the next unfolding, the distant one only just starting. Let them diminish toward the far end of the pool. Sunlight and the grid of dirty grout remain visible inside each shadow. No faces, clothes or physical bodies grow out of the floor. Our one actual dancer lands ball of foot then heel into a soft knee, absorbs the weight and straightens.\n\n08–12 / The late one\nShe stills the skirt gently with her fingertips, then offers a small, formal bow up the diagonal. The dark figures bow in travelling order until the entire diagonal is still except for the very last one, stuck with its arms proudly in the air. Let her wait. Half a second after everyone else, the farthest silhouette realizes and bows twice as fast. Our dancer doubles over into the beginning of a real laugh. Cut with her hands on her knees, looking at that far corner as if at a lifelong friend.\n\nGive us the percussion of heel, toe, fabric, the empty pool returning each sound from a little farther away. The late bow has its own single late tap. Finish on her laughing breath. Hard-edged warm light, the chalk of mineral stains, a little black in the turquoise, 35 mm texture. The lens holds the whole arrangement, no zoom, cuts, underwater effect, visible orchestra, music bed, words or typography.",
+    "caution": "The demonstration used a portrait photo and Seedance 2.6 at 9:16, 720p and 12 seconds. A match in composition still allows differences in fine detail. Check for cropping if the edges move.",
+    "cta": "Animate a still",
+    "href": "/app",
+    "related": [
+      "11",
+      "31"
+    ],
+    "exampleType": "prompt",
+    "shortTitle": "Set the first frame of a video",
+    "aliases": [
+      "start a video with my photo",
+      "opening frame",
+      "use an exact starting pose",
+      "first frame",
+      "start image",
+      "image to video first frame",
+      "Seedance 2.6",
+      "exact starting photo",
+      "use the exact photo as the first frame",
+      "dancer in a saffron skirt"
+    ]
+  },
+  {
+    "id": "11",
+    "group": "video",
+    "slug": "first-last-frame",
+    "title": "How to make a video between two photos",
+    "searchQuestion": "How do I generate a video between two pictures?",
+    "summary": "In MaxVideoAI, put one photo in the start frame slot and one in the end frame slot. Use the prompt to explain how the shot connects them.",
+    "needs": "Two photos in the same aspect ratio and a model that supports both endpoints. Pick one visual feature that can stay in place across the transition.",
+    "steps": [
+      {
+        "title": "Check for both frame slots",
+        "body": "In Video, select Create and open the model list. Choose a model with a start and an end image. Open References and check for both fields before attaching your photos."
+      },
+      {
+        "title": "Set the order of the two photos",
+        "body": "Upload the photo that should open the shot under Start image. Put the destination under End image or Last frame. Check the two thumbnails. In the example we begin in the present and end more than forty years earlier."
+      },
+      {
+        "title": "Write the action between the frames",
+        "body": "Describe the transition in Prompt. Here the sail passes in front of the camera so the change happens out of view. Select a duration that gives the action time to finish, check the price and choose Generate. Open the result in Media and inspect the beginning, the middle and the end.",
+        "sample": "Let the red sail fill the frame. As it clears, show the younger sailor at the helm.",
+        "more": "The video shows the controls in a local demo. Wait for the current quote in your workspace before submitting."
+      }
+    ],
+    "example": "Use the two supplied 16:9 photographs as the first and last frames of a sixteen-second live-action love story. Today in the first frame. The first summer they met in the last. The person behind the camera has been in love with this sailor for more than forty years. We will never see that person. Their presence is in the way the woman looks just to the side of the glass, and in one answer.\n\nThe very particular view out of this little wooden sailing boat is our memory. Preserve the sailor on the right, one ringed hand on a dark varnished tiller, weather-beaten yellow oilskins, a navy jumper with thin ecru stripes, a small gold hoop. The mast just left of centre. Low white lighthouse in the haze at far left. Patched, rust-red sail across the upper left corner. Late side sun on the curls and the water. Use a normal lens sitting down at the height of her chest, handheld by someone braced against the other seat. Let the boat roll under both people. The mast belongs to the boat and the lighthouse to the distant horizon.\n\n0.0–4.0 / Today\nStart on the exact grey-haired woman in the first photograph. She is in her early seventies, strong, in charge of the boat and amused at being filmed yet again. She nudges the wooden tiller with the heel of her palm to meet a small swell. Her eyes follow the patch in the sail, then come back just beside the lens. One familiar lifted eyebrow. She says in natural, conversational French, almost laughing, “Tu me filmes encore ?” Her mouth and breath finish the question before she looks away. The person filming makes a tiny involuntary correction to the frame with the next wave.\n\n4.0–7.0 / The answer\nLeave a beat of real sea. From immediately behind the camera an older, tender, slightly hoarse voice replies in French, “C'est la première fois.” She gives the lens a look of affectionate disbelief, then begins to laugh through her nose. Her thumb strokes the worn spot in the same piece of wood. The sound of canvas losing its tension grows close. A gust gets under the loose lower edge of the rusty red sail. It billows from the upper left toward the seated camera.\n\n7.0–9.0 / The seam\nThe canvas passes within centimetres of the lens. Give it real volume and backlight. For a brief, unmistakable interval the entire picture, corner to corner, is nothing but deep translucent sailcloth, the silhouette of a stitched patch and one diagonal seam passing all the way across. The sailor, sky, hand, lighthouse and water disappear completely. Hide a single hard match cut to the other summer under this full red occlusion. No face is ever seen changing age. Keep her laugh running right across the seam with no break in rhythm, and the same small wave slapping the hull.\n\n9.0–13.0 / The first summer\nThe fabric catches the wind and lifts away, revealing the young adult woman of the supplied end frame, already completely young the first instant any part of her becomes visible. Chestnut curls whipping back, same lifted eyebrow, sunlight on the same small hoop, same hand on the same tiller. She is in the middle of exactly the laugh that began before the sail crossed us. Give the laugh a little more air now. A curl catches at her mouth. She shakes it clear without taking her hand off the wood. Resist any change to the stock, colour, place or weather.\n\n13.0–16.0 / Seen\nShe looks forward to check her course and then back beside the lens. For just a second there is the shyness of being seen by somebody new. Let the boat settle into the precise composition, expression and angle of the supplied last photograph, her smile still in motion. End with the faint creak of the tiller and a thread of wind breathing into the microphone.\n\nRetain real tanned skin, the pile of the wool and amber varnish. Let water stay bright enough to sting. All sound comes from this boat. No music, announced date, film-burn transition, dissolve, digital face blend, additional passenger in frame or writing.",
+    "caution": "The full take used Seedance 2.6 at 16:9, 720p and 16 seconds with sound. If the hand or tiller jumps, align the subjects more closely in the source photos or choose a simpler transition.",
+    "cta": "Set both frames",
+    "href": "/app",
+    "related": [
+      "10",
+      "16"
+    ],
+    "exampleType": "prompt",
+    "shortTitle": "Create a transition between two photos",
+    "aliases": [
+      "start and end images",
+      "video between two stills",
+      "first and last frame",
+      "animate two keyframes",
+      "start image",
+      "end image",
+      "Seedance 2.6",
+      "sailor with a red sail"
+    ]
+  },
+  {
+    "id": "12",
+    "group": "video",
+    "slug": "reference-image",
+    "title": "How to animate a photo with AI",
+    "searchQuestion": "Can I keep the dessert photo as a visual guide without locking the first frame?",
+    "summary": "In MaxVideoAI, open Video and choose Create. Add your photo under References and describe the movement. Use First frame to set the opening shot or Images to let the model choose the framing.",
+    "needs": "An account, a photo you have permission to use and enough balance to cover the price shown before generation.",
+    "steps": [
+      {
+        "title": "Choose the right mode",
+        "body": "Sign in and open Video. Select Create in the upper right corner of the prompt box. The right mode depends on what you’re starting with.",
+        "choices": [
+          [
+            "Create",
+            "Make a new clip from a photo or text."
+          ],
+          [
+            "Modify",
+            "Change something in a video you already have."
+          ],
+          [
+            "Extend",
+            "Continue a video beyond its last frame."
+          ]
+        ]
+      },
+      {
+        "title": "Choose a compatible model",
+        "body": "Below the prompt, click the model name. Click the “i” next to a model and check Supported operations. Look for Image → Video to set the opening frame, or Reference → Video to guide the look.",
+        "more": "Select the model and open References. If a field is missing, check another model’s supported operations."
+      },
+      {
+        "title": "Add your photo",
+        "body": "Under References, decide how to use the photo. Click Upload to add a file or Choose from Media to pick a picture from your library. Check the thumbnail.",
+        "choices": [
+          [
+            "First frame / Start image",
+            "Start the video on your photo. Choose this when the opening composition matters."
+          ],
+          [
+            "Images",
+            "Use the photo to guide the subject and lighting. The model can choose a different opening angle."
+          ]
+        ],
+        "more": "For the dessert, we chose Images and left both frame slots empty. The clip opens on a closer view of the dessert."
+      },
+      {
+        "title": "Describe the motion",
+        "body": "In Prompt, describe what stays still, what moves and how the shot ends. Start with one action you can easily check.",
+        "sample": "The plate stays still. A spoon taps the shell once and lifts away. Caramel flows out.",
+        "more": "This short version illustrates the instruction. The original prompt is included below."
+      },
+      {
+        "title": "Check the price and generate",
+        "body": "Choose the duration, resolution, aspect ratio and sound if available. With the photo attached, check the price next to Generate. If the total looks right, click once.",
+        "more": "For this example, we used HappyWan Standard in reference mode with four seconds, 720p, 16:9 and sound on. That take cost $0.64. Your quote depends on the selected model and settings."
+      },
+      {
+        "title": "Find and review your video",
+        "body": "Open Media, choose Videos and select the clip. Compare its first frame with the photo. Play the clip to see if the spoon lifts away and the caramel stays in view.",
+        "more": "To keep a copy, click Download original in the library player."
+      }
+    ],
+    "example": "One gorgeous, genuinely filmed 100mm macro take for a chef's signature dark chocolate and burnt caramel dessert. Use the reference for the dessert, the ivory stoneware and the very warm side light. A moment of anticipation on the entire unbroken dome at plate level. ONE slender silver teaspoon comes from the upper right and cracks the brittle chocolate just once. We can feel how thin it is. A couple of curled, jagged flakes slip to the plate. The spoon lifts clear. The surprise inside is generous, rich, slowly flowing amber salted caramel. It wells out through the ragged front opening and folds over itself on the ivory plate. The broken rim stays sharp. Hold the delicious aftermath. Let a quiet creeping camera and a natural shift of focus from the fracture to the warm caramel draw us into the textures. Fine surface imperfections, warm reflected restaurant light, tactile high-speed live-action food cinematography. One real utensil only. Uninterrupted physical action, no people, no graphics, no other ingredients poured from outside. Sound is close and intimate: one very crisp dry chocolate snap, the delicate fall of two little pieces on ceramic, quiet bistro air. No music, speech or titles.",
+    "caution": "Did the opening composition change? If you want to keep the photo’s framing, remove it from Images, use First frame or Start image and check the new price before trying again.",
+    "cta": "Open the video generator",
+    "href": "/app",
+    "related": [
+      "10",
+      "17"
+    ],
+    "exampleType": "prompt",
+    "shortTitle": "Animate a photo",
+    "aliases": [
+      "image to video AI",
+      "turn a photo into a video",
+      "animate an image",
+      "photo to video",
+      "make a picture move",
+      "reference to video",
+      "HappyWan",
+      "image to video",
+      "image to video ai",
+      "photo to video ai",
+      "animate a photo",
+      "transformer une image en vidéo",
+      "transformer votre photo en vidéo",
+      "animer une photo ia",
+      "imagen a vídeo ia",
+      "chocolate",
+      "How to Animate a Photo with AI — First Frame or Reference?"
+    ]
+  },
+  {
+    "id": "13",
+    "group": "video",
+    "slug": "video-reference",
+    "title": "How to use a video reference for a new shot",
+    "searchQuestion": "Can I use a video to guide a different camera angle?",
+    "summary": "In MaxVideoAI, select Create and attach your clip under References → Videos. Say what the new shot should borrow from the original and what should change.",
+    "needs": "A clip you have permission to reuse and a model that accepts video references. Keep the original open for comparison.",
+    "steps": [
+      {
+        "title": "Choose a model for a new shot",
+        "body": "In Video, select Create. Open the model information and check for reference to video support, then confirm that References contains Videos. Choose Modify instead if you want to change the existing shot itself."
+      },
+      {
+        "title": "Give each file a job",
+        "body": "Under Videos, upload the clip or choose it from Media. If your model accepts both types, add stills under Images. Here the original sixteen-second shot supplies the movement of the boat and the red sail. Two photographs identify the sailor at different ages."
+      },
+      {
+        "title": "Direct the reverse shot",
+        "body": "Ask for the view from the sailor’s seat and explain which movements should carry over. Check duration, format, sound and price before clicking Generate. Play both videos in Media and compare the boat’s motion and the passage of the sail.",
+        "sample": "Show the other side of the boat. Keep the rhythm of the waves and the red sail crossing the lens.",
+        "more": "The video shows the controls in a local demo. Wait for the current quote in your workspace before submitting."
+      }
+    ],
+    "example": "Make a separate ten-second reverse shot for the sailboat love story. The two approved stills identify our sailor in two summers. The source clip supplies the rhythm of the little boat, the red canvas wipe, the natural back-and-forth of the French dialogue and her look toward the person behind the lens. We are about to discover his face. Show the other side of the boat, framed from the sailor's seat. Use her two approved appearances only as near-foreground continuity anchors.\n\n0–4 seconds. At the near right edge a very soft ecru-striped shoulder and a glint of the young sailor's dark chestnut curls from the younger photograph. In focus across the small cockpit, a quiet man of twenty-eight with a long nose, olive skin, unruly dark hair and a navy wool jumper, filming us with a scuffed little Super 8 camera at his right eye. One thumb is braced under its grip. Between his fingers and the leather there is an unexpected nervous tremble. Light now comes from the opposite side of the frame because we are facing the other way along the boat. Keep the same late sun, sea horizon and honey-coloured timber.\n\n4–6 seconds. The loose red cloth of the reference movement passes back very close to the camera in the reverse screen direction, from right to left. Use the same square sewn patch to cover the lens completely for a fraction of a second. Under that practical wipe make the matched jump FORWARD through forty-six summers. Let the mechanical chatter of the little camera continue across it, perfectly continuous.\n\n6–10 seconds. Now the same framing on a seventy-four-year-old man in the same blue wool with exactly the same long nose, silver hair and the little Super 8 camera at his eye. The blurred foreground curls are silver too. He releases the trigger, lowers the camera below his chin and leaves the other eye closed an instant too long. At the familiar laugh from the sailor, his face takes on precisely the shy delight of the young man from the first shot. Hold on him looking at her.\n\nMatch the wave motion and close wood creak to the reference. No new dialogue, visible transformation of skin, additional faces, words, brand labels or dated colour treatment. One physical crossing of the lens is the entire transition.",
+    "caution": "The new shot lasts 10 seconds, shot with Seedance 2.6 in 16:9 at 720p with sound. A reference can guide the action without reproducing the exact time of the crossing. Align the two takes by the sail if you cut them together.",
+    "cta": "Add video references",
+    "href": "/app",
+    "related": [
+      "17",
+      "25"
+    ],
+    "exampleType": "prompt",
+    "shortTitle": "Use a video as a reference",
+    "aliases": [
+      "video reference",
+      "borrow camera movement",
+      "use a clip as inspiration",
+      "new shot from a video",
+      "reference to video",
+      "Seedance 2.6",
+      "sailboat reverse angle"
+    ]
+  },
+  {
+    "id": "14",
+    "group": "video",
+    "slug": "video-sound",
+    "title": "How to generate a video with sound or choose a silent take",
+    "searchQuestion": "How can I generate a video with sound or make a silent video?",
+    "summary": "In Video, select Create and a model with audio support. Switch Audio on for generated sound or off for a silent clip. Describe the sound you want alongside the movement.",
+    "needs": "An account and a video model with an audio setting for your chosen mode.",
+    "steps": [
+      {
+        "title": "Find the audio setting",
+        "body": "Open Video and choose Create. Pick a model that supports sound. Look for the speaker near the duration and resolution. If the switch is missing, check the selected mode and model capabilities."
+      },
+      {
+        "title": "Tie the sound to the action",
+        "body": "Switch Audio to On. In the description, say what makes the sound and when it happens. A heel hitting tile gives the model a clearer cue than “add sound.” Specify whether you want speech, music or just the sound of the room.",
+        "sample": "Each heel lands with a dry click. Leave a short pause between the steps."
+      },
+      {
+        "title": "Choose a take and listen",
+        "body": "Set Audio to Off if you intend to add your own track. Review the current price before clicking Generate. Play the finished take with your player unmuted and check whether each impact lines up with the movement."
+      }
+    ],
+    "example": "A dancer in heeled boots takes two deliberate steps on porcelain tiles. Each heel lands with a dry click. A short pause between the steps, a faint echo from the stone walls. No music or speech.",
+    "caution": "The comparison replays an existing dance clip muted and then unmuted. You can mute playback for free. Generating a new silent take is a separate request and may change the picture.",
+    "cta": "Set video audio",
+    "href": "/app",
+    "related": [
+      "28",
+      "29"
+    ],
+    "exampleType": "prompt",
+    "shortTitle": "Choose whether a video includes sound",
+    "aliases": [
+      "video with sound",
+      "silent video",
+      "turn audio on or off",
+      "generate sound effects with video",
+      "native audio",
+      "muted",
+      "turn sound on",
+      "video without audio",
+      "HappyWan",
+      "heels on tile"
+    ]
+  },
+  {
+    "id": "15",
+    "group": "video",
+    "slug": "vertical-video",
+    "title": "How to create a vertical 9:16 AI video",
+    "searchQuestion": "How do I make a vertical video for Shorts or Reels?",
+    "summary": "In MaxVideoAI, choose a model with a vertical format, select 9:16 under the prompt and describe where the action should stay in the frame.",
+    "needs": "A subject that fits a tall frame. For this example we used two photos as references, with no fixed first or last image.",
+    "steps": [
+      {
+        "title": "Start in Video",
+        "body": "Select Create and choose a model that supports portrait video. Write a prompt or attach references if supported. In the example we used Images for the cleaner and the lift, leaving the framing open."
+      },
+      {
+        "title": "Choose a 9:16 canvas",
+        "body": "Open Format under the prompt. Pick the tall rectangle marked 9:16. The first number is the width and the second is the height. Check the selection again after adding references or changing models."
+      },
+      {
+        "title": "Keep the action in view",
+        "body": "Place the cleaner between the doors and describe what happens when they open. Set duration and resolution, review the price and click Generate. In Media, play through the reveal and check whether either edge cuts into her hands.",
+        "sample": "Frame the cleaner between the lift doors. As they open, reveal a stadium full of lights.",
+        "more": "The video shows the controls in a local demo. Wait for the current quote in your workspace before submitting."
+      }
+    ],
+    "example": "Use the supplied stills as casting and art direction. Take identity, wardrobe and the feel of the location from them. Choose a fresh opening composition and build the transitions through movement and sound. Keep the story beats below. The photographs are free references, never first or last frames.\n\nA twelve-second vertical 9:16 live-action short. The entire stadium knows a song that a night cleaner thought she had invented for herself. Play the impossible event like an inconvenience at the very end of a double shift. Save all the wonder for a change in her face.\n\nOur lead is Rosa, 58, a Portuguese woman with a strong nose, laughter lines, dark hair going grey at the temples, a loose bun held by a bent hairpin and one small gold hoop. Faded petrol-blue housekeeping tunic with thin custard piping over black trousers. One bright yellow rubber gauntlet on her RIGHT hand. Bare left hand. She holds a very ordinary wooden string mop, off-white cotton head on the lift floor, the blunt rounded top of the handle a little above her chin. This object keeps its weight, length and materials. Her trick will consist entirely of treating the top end as a microphone.\n\n00.00–02.70 / Wrong floor\nOpen in motion, already halfway through the sliding apart of two scuffed brushed-steel doors. Camera inside a service lift, close behind Rosa's left shoulder, 23 mm spherical lens. In the first half second see wet mop strings dragging toward us over the sill at the bottom of frame, her yellow glove and, through the widening slit, a white concert follow spot searching a pitch-black stadium. By the end of the first second we can read the entire joke. The lift opens flush onto the thrust stage of a sold-out night concert. Amber bulbs along the apron, a black empty stretch of deck, tier upon tier of phone lights almost to the roof of the portrait frame. The white beam finds this one ordinary woman. She stops with one soft shoe just short of the sill. Her shoulders drop a centimetre. She glances at the button panel in profound administrative disappointment. She is still humming.\n\n02.70–06.90 / An experiment\nCut on that glance to just outside the doors, looking back into the lift on a gentle handheld 58 mm close portrait. Keep the steel lintel and the green fluorescent grid as a low, square little ceiling behind her hair. Warm stage spill on the bottom of her face, a cold silver edge to the loose hairs. Hold the camera just below eye height. Her eyes come up a long way to meet the highest seats. One quick check over her shoulder for the star who ought to be here. The lift behind her is empty. A breath through the nose. A decision too small for a spectator at the back to see.\nShe slides her yellow fist a handspan up the broomstick, leaving the mop head planted, and gently tilts its blunt wooden tip toward her lower lip. She sings the first two small open vowels of the tune she was humming. She deliberately stops before the last, raises one eyebrow and tips the wood toward the crowd. Leave the gap wide enough to wonder if she has made a terrible mistake.\n\n06.90–09.60 / The answer\nStay on her. From far away thousands of ordinary voices finish the tune on the missing high note, a little out of time with one another, as one enormous human chord. The sound arrives BEFORE we see its source. For half a second she forgets to move. A wet little catch of light below one eye. Then the left corner of her mouth goes first, an astonished, magnificent grin she tries unsuccessfully to suppress. She pulls herself one inch taller.\n\n09.60–12.00 / She has another verse\nCut back to the exact first wide position inside the lift. The white phones rise like a wave in response to a little upward flick of her bare left hand. The automatic doors start to close. Without even looking, she shoots out that left palm to interrupt the sensor and they part again. Her right glove NEVER leaves the mop. Cut hard on the breath she takes to start her next verse, as the opening seam passes the same width as frame one. The loop should feel like an encore.\n\nThe musical score grows out of an unremarkable two-note elevator chime, low then up a fourth. Her very first absent-minded hum adds a higher third note. Repeat the first two pitches at the wooden handle. Let the audience supply the third. Air moving through a fan, the wet cotton scrape, one cheap door motor and real stadium tail. No backing track, spoken line, announcer or applause under the pause. The tiny voice at the handle stays intimate and imperfect.\n\nShoot at natural speed, 24 frames per second. Dense cobalt shadows, slightly dirty green steel, small amber bulbs with a trace of halation, honest work-worn hands. Smooth roll-off in the white spotlight. Keep the yellow glove, her face and the pool of light away from the top and bottom interface margins. Three camera setups only. Leave the empty stage entirely hers. No title, caption, microphone, logos or audience cutaways.",
+    "caution": "This 12-second example used Seedance 2.6 at 720 × 1280 with audio. Text and buttons in a Shorts or Reels player can cover the lower edge. Preview the clip with your captions in place.",
+    "cta": "Choose a vertical format",
+    "href": "/app",
+    "related": [
+      "01",
+      "22"
+    ],
+    "exampleType": "prompt",
+    "shortTitle": "Make a vertical 9:16 video",
+    "aliases": [
+      "portrait video",
+      "vertical clip for Reels",
+      "YouTube Shorts format",
+      "phone aspect ratio",
+      "9:16",
+      "9x16",
+      "shorts",
+      "reels",
+      "vertical video",
+      "portrait",
+      "Seedance 2.6",
+      "stadium elevator"
+    ]
+  },
+  {
+    "id": "16",
+    "group": "video",
+    "slug": "extend-video",
+    "title": "How to extend a video with AI",
+    "searchQuestion": "How can I add a few more seconds to the end of my video?",
+    "summary": "Use Extend in MaxVideoAI to continue an existing clip from its last frame. Add the source video, describe what happens next and check the length of the returned file.",
+    "needs": "A source clip with a clear ending and a model that supports video extension. Keep a copy of the original.",
+    "steps": [
+      {
+        "title": "Select Extend",
+        "body": "In Video, choose Extend and open the model picker. Click the information icon to check for Extend Video. To change the action inside an existing shot, use Modify instead.",
+        "choices": [
+          [
+            "Create",
+            "Start a new shot from text, a photo or other references."
+          ],
+          [
+            "Modify",
+            "Change something inside an existing shot."
+          ],
+          [
+            "Extend",
+            "Continue beyond the end of a clip."
+          ]
+        ]
+      },
+      {
+        "title": "Check the source ending",
+        "body": "Select Video to extend. Upload a video or choose one from Media. Make sure the selected passage includes the ending you want to continue. Pause on its final frame. Here the courier has stopped and is facing the kitchen.",
+        "more": "The “Price unavailable” label in this offline demonstration means there is no quote. In the app, wait for the price to appear before you submit."
+      },
+      {
+        "title": "Write the continuation",
+        "body": "Describe the next gesture and something to preserve. Keep the yellow jacket and have a cook offer a pan lid as a medal. Set the duration if available, verify the price and choose Extend video. In Media, check whether you received just the continuation or the combined clip.",
+        "sample": "Keep the yellow jacket. A cook steps forward and gives the courier a medal made from a pan lid."
+      }
+    ],
+    "example": "Continue the supplied courier film from the exact last frame for a new eight-second coda. The kitchen crew who turned an ordinary delivery into a finish line have had thirty seconds and the contents of their kitchen to invent a medal. Have them improvise the most solemn podium ceremony in sports.\n\n0–2 seconds of new material. Honour the energy already in the frame. The yellow-jacketed courier is back on foot at frame right, her hands coming down from applauding the cooks. The cook who has just bowed rises at the same speed. Do not replay the finish or the applause. He takes one delighted step toward her, raising a red ribbon with something large and silver swinging at its end. At last the camera is released from its stationary position and travels two paces forward with him to a close two-shot, staying on the same side of the curb. Keep the blue arch and the yellow kitchen door in their original places.\n\n2–5 seconds. She sees the improvised medal and, with immediate and total seriousness, bows her head in the fastened black helmet. He sets the wide loop of red ribbon over it and lets the weight settle against her raincoat. Let an absurdly large, perfectly ordinary aluminium pan lid with one black central knob come to rest level with her heart. Hands come clear before the next gesture. The ribbon is visibly the same scarlet paper used to mark her finish. The lid's only engraving is years of kitchen scratches.\n\n5–8 seconds. She lifts the near rim with both hands, turns to the cook as if to check permission, then puts the rim to her lips for a champion's ceremonial kiss. The pan lid gives the faintest tinny note. The cook tries to keep a straight face and breaks first. Stay on the two of them laughing. Cut before the others join in.\n\nContinue the same rain and amber light, wet eyelashes, close paper rustle, the last echo of the overhead train. Let one cook attempt a tiny improvised trumpet fanfare through pursed lips, disappearing into laughter on the final note. No podium appears, no other medal, new uniforms, montage, title or logos.",
+    "caution": "Our 14-second source produced a separate eight-second continuation with Seedance 2.6, 720p, 16:9 and sound. Check both files before placing them together so you don’t repeat the ending.",
+    "cta": "Extend a clip",
+    "href": "/app",
+    "related": [
+      "11",
+      "35"
+    ],
+    "exampleType": "prompt",
+    "shortTitle": "Extend a video past its last frame",
+    "aliases": [
+      "make a video longer",
+      "continue a clip",
+      "add seconds at the end",
+      "extend the last shot",
+      "ai video extender",
+      "extend video ai",
+      "video extension",
+      "Extend",
+      "Seedance 2.6",
+      "extend video",
+      "prolonger une vidéo",
+      "rallonger une vidéo",
+      "alargar un vídeo",
+      "courier medal"
+    ]
+  },
+  {
+    "id": "17",
+    "group": "edit",
+    "slug": "modify-video",
+    "title": "How to edit part of a video with AI",
+    "searchQuestion": "How do I transform a video with AI while keeping the original movement?",
+    "summary": "In MaxVideoAI, choose Modify in Video, add the source clip and describe the area to change. Name the details that should stay in place, then compare the same moment in both videos.",
+    "needs": "A clip you have permission to edit and a model that supports video editing. Keep the original file for comparison.",
+    "steps": [
+      {
+        "title": "Choose a model for editing",
+        "body": "Open Video and select Modify. Click the model name below the prompt, then the information icon. Check for Modify Video under Supported operations. Create starts a new shot, while Extend adds footage after a clip.",
+        "choices": [
+          [
+            "Create",
+            "Start a new shot from text, a photo or other references."
+          ],
+          [
+            "Modify",
+            "Change something inside an existing shot."
+          ],
+          [
+            "Extend",
+            "Continue beyond the end of a clip."
+          ]
+        ]
+      },
+      {
+        "title": "Add the original video",
+        "body": "Select Video to modify. Add the clip in the source video field. Choose a file from Media or upload it. Check the preview and the accepted duration before writing the prompt. In the example we used the full 14-second ride.",
+        "more": "The “Price unavailable” label in this offline demonstration means there is no quote. In the app, wait for the price to appear before you submit."
+      },
+      {
+        "title": "Describe the change and compare",
+        "body": "Ask for the shadows of a group of cyclists on the wall behind the courier. Keep one cyclist on the road and preserve the camera movement. Check the price, click Modify video and open the result in Media. The example used Seedance 2.6 at 720p, 16:9 with audio.",
+        "sample": "Add shadows of racing cyclists on the wall. Keep the real cyclist, the rain and the camera movement."
+      }
+    ],
+    "example": "Use the entire approved night ride as the edit source, from its original first frame to its original last. Give our courier the competitors she deserves. Only work on the light falling on the tiled wall of the railway arches behind her and the corresponding dim, broken reflection of that light in the wet street. Preserve the runner, the real bike, camera movement, rain, chain, red ribbon, cooks and soundtrack in their exact original positions and timing.\n\nDuring the tracking part, make a passing road lamp reach into the first arch, skimming every little ridge of indigo brick with a long band of dirty amber. On that band reveal the leading edge of a bicycle peloton in racing formation as enormous projected shadows only. Low rounded backs, elbows out, a crowd of circles under them, profiles moving left to right with the courier. The leading shadow is just behind her real rear tyre. It is the street's secret image of what this ride feels like. Keep the actual street empty except for the one cyclist it already contains.\n\nAs she gains speed let the shadows close some of the distance and fall back again, legs and spokes beating at slightly different rates, compressing over each change of surface. The hard pillar between arches interrupts the light completely for a moment. Every silhouette is cut by the edges of that light and follows the perspective and curvature of the wet tiled wall. Preserve the ceramic texture even where the shadows overlap. The water below picks up a little of the interrupted ochre pattern, no literal extra riders reflected in it.\n\nAt the exact frame where the front tyre enters the puddle and the original camera comes to rest, lose the last of the moving pool of light behind the leftmost pillar. The finish happens in the unaltered world again. Only the real cooks can applaud her. Retain the full original pause and her return of the applause, with exactly the original sound bed. No new cuts, added racers on the road, type or racing graphics.",
+    "caution": "At 3.5 seconds, look at the wall and the bike wheels. An edit can also change the rider, timing or sound. Compare by elapsed time if the frame rates differ.",
+    "cta": "Modify a source clip",
+    "href": "/app",
+    "related": [
+      "13",
+      "18"
+    ],
+    "exampleType": "prompt",
+    "shortTitle": "Edit a video with AI",
+    "aliases": [
+      "video to video ai",
+      "Modify",
+      "edit a video",
+      "ai video editor",
+      "change part of a video",
+      "Seedance 2.6",
+      "video to video",
+      "transformer votre vidéo",
+      "modifier une vidéo",
+      "transformar un video",
+      "edit an existing video",
+      "modify an existing clip",
+      "how do I edit an existing video",
+      "cyclist shadows"
+    ]
+  },
+  {
+    "id": "18",
+    "group": "edit",
+    "slug": "video-background",
+    "title": "How to replace the background behind a speaker in a video",
+    "searchQuestion": "How can I change my video background and keep the original voice?",
+    "summary": "In MaxVideoAI, choose a video model with Modify, add your clip and describe the new setting. Say which parts of the performance should stay, then compare the same moments in both takes.",
+    "needs": "One source video. Choose a clip with dialogue or a gesture you can recognize.",
+    "steps": [
+      {
+        "title": "Choose Modify",
+        "body": "Open Video, choose a model that supports editing and select Modify. In this example we replace the room behind the speaker with a cockpit. The clip stays six seconds long."
+      },
+      {
+        "title": "Add the video and pick a cue",
+        "body": "Open Video to modify and select your clip. Check the Source video thumbnail. Play the original and choose a cue, such as a hand gesture or the beginning of a word. Use it to compare the timing after the edit."
+      },
+      {
+        "title": "Describe the change and compare",
+        "body": "Write the new setting in Prompt. Ask to preserve the face, clothing, voice, gestures and framing. For the illustrated take we used 16:9 and 720p. Review the quote before choosing Modify video. Compare the edges around the face and listen to both voices.",
+        "sample": "Replace the room with a spaceship cockpit. Keep his voice, expression, hand gestures and timing."
+      }
+    ],
+    "example": "Edit the supplied six-second source clip. Keep exactly the same man: his facial structure, age, short brown hairstyle, clean-shaven face, skin texture and body proportions. Preserve the original seated position, framing, camera, expression, mouth movements, hand gesture and performance timing. Keep the original spoken English line and voice in sync; add no words, music or other voices. Keep him slightly left of center, with uncluttered space on the right for a graphic added later. Replace the home interior with the spectacular flight deck of an orbital spacecraft. A huge panoramic window behind him reveals Earth's luminous curved horizon, blue oceans and white cloud systems against deep black space. Strong architectural depth, brushed metal ribs and restrained amber console lights make this unmistakably a real spaceship, not a normal office. Earth drifts very slowly beyond the window while the camera remains as in the source. Keep his original gray T-shirt unchanged. Natural readable face lighting; cinematic, photorealistic materials. No helmet, face covering, new people, cuts, captions, readable screens, logos or graphics. The complete orbital environment is already visible in the first frame.",
+    "caution": "A new background can change the light, expression or speech. If the original performance must stay exact, compare the takes carefully or use a cutout and a separate background layer.",
+    "cta": "Replace a setting",
+    "href": "/app",
+    "related": [
+      "17",
+      "19"
+    ],
+    "exampleType": "prompt",
+    "shortTitle": "Replace the background behind a speaker",
+    "aliases": [
+      "change a video background",
+      "replace the room",
+      "keep the original voice",
+      "new setting for a talking head",
+      "change video background",
+      "replace video background",
+      "change a room",
+      "Modify",
+      "Wan 3",
+      "speaker in orbit"
+    ]
+  },
+  {
+    "id": "19",
+    "group": "edit",
+    "slug": "video-cutout",
+    "title": "Remove a video background and keep transparency",
+    "searchQuestion": "Can I export a video with a transparent background without a green screen?",
+    "summary": "In Tools, open Remove background, import your clip and set Background to Transparent. Choose WebM VP9 with alpha to keep the cutout transparent in your edit.",
+    "needs": "An MP4, MOV or WebM clip up to 60 seconds long and an editor that supports transparency in WebM files.",
+    "steps": [
+      {
+        "title": "Choose the original clip",
+        "body": "Sign in and open Remove background in Tools. Click Import for a file on your device or Choose from Media for one you’ve already saved. Find a moment when the subject moves across the background."
+      },
+      {
+        "title": "Keep the transparent areas",
+        "body": "Set Background to Transparent and expand Options. Under Format, choose WebM VP9 + alpha (web) to store the transparency in the file. Leave Keep audio checked to include the original soundtrack."
+      },
+      {
+        "title": "Inspect the moving edges",
+        "body": "Review the price and click Remove background. When the result is ready, select Result and download the file. Place it above a solid color in your editor and play the section you picked. Watch for traces of the old background between moving fingers."
+      }
+    ],
+    "example": "The hand movement illustrates a cutout prepared in an editor. Test your own result over pale yellow, then dark blue. Watch hair against the light color and look for the darker shade between moving fingers.",
+    "caution": "Some players show transparent areas as black. Check the file in an editor that reads the alpha channel before paying for another pass.",
+    "cta": "Remove a background",
+    "href": "/app/tools/background-removal",
+    "related": [
+      "08",
+      "18"
+    ],
+    "exampleType": "example",
+    "shortTitle": "Remove the background from a video",
+    "aliases": [
+      "transparent video",
+      "cut out a person",
+      "remove video background without green screen",
+      "export an alpha channel",
+      "video background remover",
+      "remove video background",
+      "webm with alpha",
+      "hand cutout"
+    ]
+  },
+  {
+    "id": "20",
+    "group": "edit",
+    "slug": "video-upscale",
+    "title": "Upscale a 720p video to 1080p",
+    "searchQuestion": "Can I convert a 720p video to 1080p?",
+    "summary": "In Tools, open Upscale video, import your clip and choose 1080p under Size. Check the output format and price before you click Upscale.",
+    "needs": "The highest quality copy of your video and the resolution your edit needs.",
+    "steps": [
+      {
+        "title": "Check the source dimensions",
+        "body": "Sign in and open Upscale video in Tools. Select Import for a local file or Choose from Media for a saved video. Read the Source badge on the preview to see whether you need to enlarge the clip."
+      },
+      {
+        "title": "Set the output to 1080p",
+        "body": "Choose 1080p under Size. In Options, check that the processing method supports a target resolution. The example uses SeedVR2 Video Upscale in Target mode and MP4 as the output format."
+      },
+      {
+        "title": "Compare moving details",
+        "body": "Check the quoted price and click Upscale. When processing finishes, switch between Original and Result to compare the same passage. Download the result and play it at full size. Follow one moving edge and watch for shimmer."
+      }
+    ],
+    "example": "Going from 1280 × 720 to 1920 × 1080 enlarges each side by half. In the Soundcheck source, follow the rings of the red speaker as it moves. Check whether the spaces between the rings stay even in your upscale.",
+    "caution": "An upscale can magnify compression artifacts. Start with the camera file if you have it, especially when the other copy came through a messaging app.",
+    "cta": "Upscale a video",
+    "href": "/app/tools/upscale?kind=video",
+    "related": [
+      "09",
+      "21"
+    ],
+    "exampleType": "example",
+    "shortTitle": "Upscale a video to 1080p",
+    "aliases": [
+      "increase video resolution",
+      "convert 720p to 1080p",
+      "full HD export",
+      "enlarge a video",
+      "video upscaler",
+      "upscale video",
+      "720p to 1080p",
+      "red speaker Soundcheck"
+    ]
+  },
+  {
+    "id": "21",
+    "group": "edit",
+    "slug": "video-focus",
+    "title": "Correct soft focus in part of a video",
+    "searchQuestion": "How can I sharpen a few seconds of blurry video?",
+    "summary": "In Tools, open Fix Focus, select Video and upload the clip. Use Choose section to isolate the soft passage and try Normal correction first.",
+    "needs": "The original video and a moment when the subject looks sharp enough to serve as a reference.",
+    "steps": [
+      {
+        "title": "Find where focus changes",
+        "body": "Sign in and open Fix Focus in Tools. Select Video, click Upload a video and load the take. Follow one detail, such as an eye, to spot when it softens and when the sharpness returns."
+      },
+      {
+        "title": "Select one to thirty seconds",
+        "body": "Click Choose section and mark the start and end. Play the selection to check the transition and click Use this section. To adjust the range later, click Edit passage."
+      },
+      {
+        "title": "Check the strength and duration",
+        "body": "Set Correction strength to Normal and click See price. Check that the quote covers the selected passage before choosing Confirm price and create. Download the result and play it alongside the original. Check the eyes, skin texture and edges of any lettering."
+      }
+    ],
+    "example": "In the Soundcheck example, the selection runs from second four to second seven. This is a three-second test window. Look at the eyes near the laptop, then check whether the lettering on the screen develops harsh outlines.",
+    "caution": "A stronger correction can leave halos around edges. Detail lost to fast motion may still be missing.",
+    "cta": "Open Fix Focus",
+    "href": "/app/tools/video-focus-fix",
+    "related": [
+      "20",
+      "17"
+    ],
+    "exampleType": "example",
+    "shortTitle": "Correct soft focus in a video clip",
+    "aliases": [
+      "video out of focus",
+      "sharpen a blurry face",
+      "refocus a clip",
+      "fix a blurry section",
+      "fix blurry video",
+      "fix focus",
+      "select a section",
+      "Soundcheck laptop"
+    ]
+  },
+  {
+    "id": "22",
+    "group": "edit",
+    "slug": "subtitles",
+    "title": "Create editable subtitles and download an SRT file",
+    "searchQuestion": "How do I add subtitles to a video and export an SRT or VTT file?",
+    "summary": "In Tools, open Subtitles and import your recording. After transcription, edit the words and timing, save the changes and select Download SRT.",
+    "needs": "A video or audio file with speech and the correct spelling of any unusual names.",
+    "steps": [
+      {
+        "title": "Transcribe the speech",
+        "body": "Sign in and open Subtitles in Tools. Choose Video or Audio, then upload your recording or select one from Media. Check the spoken language and click See price. Review the amount before you confirm the transcription."
+      },
+      {
+        "title": "Edit each line against the recording",
+        "body": "Play the clip and correct the words and punctuation in Caption text. Set Start and End in seconds for each line. If a question runs into the answer, move its end time back and listen again. Click Save changes and wait for Saved."
+      },
+      {
+        "title": "Download a separate track",
+        "body": "Select Download SRT for a text file with timings, or Download VTT if your player requires it. Open the video in your player and load the subtitle file as a separate track. Check the opening and closing lines for a delay."
+      }
+    ],
+    "example": "In the original Soundcheck subtitles, “That screen outside?” runs from 0.066 to 1.209 seconds. “No sound.” starts at 1.500 seconds. Play the gap to check that the first speaker’s question clears before the reply.",
+    "caution": "An SRT file leaves the picture unchanged. For subtitles that always appear on screen, start with a video and use Prepare MP4 export.",
+    "cta": "Create subtitles",
+    "href": "/app/tools/subtitles",
+    "related": [
+      "35",
+      "15"
+    ],
+    "exampleType": "example",
+    "shortTitle": "Create an SRT subtitle file",
+    "aliases": [
+      "automatic captions",
+      "transcribe a video",
+      "edit subtitle timing",
+      "download subtitles",
+      "add subtitles",
+      "caption generator",
+      "SRT",
+      "WebVTT",
+      "CC",
+      "Soundcheck dialogue"
+    ]
+  },
+  {
+    "id": "23",
+    "group": "character",
+    "slug": "create-character",
+    "title": "Create and save an AI character for another scene",
+    "searchQuestion": "How do I create and save an AI character for several scenes?",
+    "summary": "In Character Studio, describe the character and generate a portrait. Use Save character to give the character a name you can find in My characters.",
+    "needs": "A few recognizable features for an original character. You can start with words alone.",
+    "steps": [
+      {
+        "title": "Start a new character",
+        "body": "Sign in and open Character Studio in Tools. In the Character tab, choose Start from scratch if it appears under the gallery. You can leave the optional photo empty when you’re designing a new face."
+      },
+      {
+        "title": "Choose features and a view",
+        "body": "In Imagine your character, describe the face, hair and clothing. Your description replaces the selected character type, and compatible traits still apply. Choose Portrait for a single reference or Character sheet for four views and four close-ups."
+      },
+      {
+        "title": "Save the character by name",
+        "body": "Review the price for the selected format and click Generate character. Check the face, hairline and clothing on the image you want to keep. Click Save character, enter a name and click Save. Open My characters and confirm that the portrait is there."
+      }
+    ],
+    "example": "A young adult drummer with long dark braids, a sleeveless red plaid vest and a black top. Warm backlight on a rooftop at dusk.",
+    "caution": "Save to My media keeps an image file. To reuse a named character or add a new look later, choose Save character.",
+    "cta": "Open Character Studio",
+    "href": "/app/tools/character-builder",
+    "related": [
+      "24",
+      "05"
+    ],
+    "exampleType": "prompt",
+    "shortTitle": "Save a character for future scenes",
+    "aliases": [
+      "reuse the same face",
+      "save a character profile",
+      "consistent character",
+      "create an avatar",
+      "character builder",
+      "character studio",
+      "consistent AI characters",
+      "Nia",
+      "same character across shots",
+      "keep one character across scenes",
+      "Nia the drummer"
+    ]
+  },
+  {
+    "id": "24",
+    "group": "character",
+    "slug": "use-character",
+    "title": "Animate a saved character from a photo",
+    "searchQuestion": "Can I reuse the same character in a new video?",
+    "summary": "In Media, open Characters, pick a saved image and select Animate this image. Check the start frame in Video and describe one movement.",
+    "needs": "A saved character and an image of the pose and outfit you want at the start of the shot.",
+    "steps": [
+      {
+        "title": "Find your character in Media",
+        "body": "Sign in and open the Characters tab in Media. Find the character by name and check the original portrait. If you have other saved looks, choose the one that matches this scene."
+      },
+      {
+        "title": "Send the picture to Video",
+        "body": "Open the image and check the pose, clothing and framing. Click Animate this image to open Video with that picture. For a matching opening, choose a model that accepts a start frame and check the thumbnail in that slot."
+      },
+      {
+        "title": "Describe the movement and play it back",
+        "body": "In the prompt, describe one movement and say whether the camera moves. Pick a short duration, wait for the price and review it before clicking Generate. Open the finished clip in Media. Compare the first frame with the portrait, then watch the face and clothing in motion."
+      }
+    ],
+    "example": "The drummer looks up from the kit and turns slightly toward the light. Keep the warm copper rim light on her long dark braids. Keep her black tank top and burgundy vest visible. The camera stays in place.",
+    "caution": "An image used as a visual reference can guide the character’s appearance without fixing the opening pose. Check the image role before generating.",
+    "cta": "Find a saved character",
+    "href": "/app/library?section=characters",
+    "related": [
+      "23",
+      "26"
+    ],
+    "exampleType": "prompt",
+    "shortTitle": "Animate a saved character",
+    "aliases": [
+      "bring a character to life",
+      "animate a saved portrait",
+      "use a character in a video",
+      "reuse an outfit",
+      "same face",
+      "consistent character",
+      "animate this image",
+      "Nia",
+      "drummer portrait"
+    ]
+  },
+  {
+    "id": "25",
+    "group": "character",
+    "slug": "motion-transfer",
+    "title": "Transfer a dance from a video to a character",
+    "searchQuestion": "How do I make a character copy a dance from a video?",
+    "summary": "In Tools, open Motion Transfer and add a character photo and a dance video. Select a passage and choose Video inspiration to guide the movement.",
+    "needs": "One full-length image and a dance clip you can use. For the Wan 3 reference example, use video at 16 fps or more and select 2 to 15 whole seconds.",
+    "steps": [
+      {
+        "title": "Pair the photo with the video",
+        "body": "Sign in and open Motion Transfer in Tools. Under Your character photo, upload a single image showing the whole body. Under Movement video, add a clip in which you can follow the dancer’s hands and feet."
+      },
+      {
+        "title": "Select a complete movement",
+        "body": "Check Choose a passage and set the start and end in seconds. Leave room for the first step and the final pose. Click Play passage to check the timing. The example runs from zero to eight seconds."
+      },
+      {
+        "title": "Guide the dance and compare",
+        "body": "In Advanced options, choose Video inspiration for a loose interpretation of the reference. If Motion control is available, you can try it for closer guidance and check its own limits. Click See price, review the duration and total, then select Confirm price and create. Download the result and compare the timing of the arms and knees in both clips."
+      }
+    ],
+    "example": "In this eight-second Wan 3 reference example, a dancer in white guides a character in cobalt blue. Pause both clips at 1.25 seconds to compare the outstretched arms, then at 4 seconds to compare the bent knees. The hands take slightly different paths.",
+    "caution": "A hand or foot that leaves the frame is hard to follow. Choose a clearer passage if another person crosses in front of the dancer.",
+    "cta": "Open Motion Transfer",
+    "href": "/app/tools/motion-transfer",
+    "related": [
+      "23",
+      "13"
+    ],
+    "exampleType": "example",
+    "shortTitle": "Transfer a movement to a character",
+    "aliases": [
+      "copy a dance",
+      "animate a character from a video",
+      "transfer a pose",
+      "follow a performance",
+      "AI motion transfer",
+      "video inspiration",
+      "transfer a dance",
+      "Wan 3",
+      "dancer in blue"
+    ]
+  },
+  {
+    "id": "26",
+    "group": "character",
+    "slug": "lip-sync",
+    "title": "Make a photo talk with a voice recording",
+    "searchQuestion": "How do I make a photo talk with my voice?",
+    "summary": "Open Lip Sync in Tools, choose Photo and upload a portrait. Add 2 to 15 seconds of speech and check the duration and price before confirming.",
+    "needs": "A face and voice you have permission to use. For the Wan 3 portrait workflow, use an MP3 or WAV recording up to 15 MB.",
+    "steps": [
+      {
+        "title": "Choose a face",
+        "body": "Sign in and open Lip Sync in Tools. Select Photo and upload a portrait with a clear view of the mouth. If you have footage, choose Video when available and make sure the lips remain visible throughout the line."
+      },
+      {
+        "title": "Fit the voice to the shot",
+        "body": "Click Upload audio under Voice recording and listen to the file. If you need a shorter line, use Choose a passage and select 2 to 15 seconds. In Video mode, match the length of the video passage to the selected audio. Listen again to make sure the final syllable is intact."
+      },
+      {
+        "title": "Check timing and download",
+        "body": "Check Selected duration, then click See price. Review the total and select Confirm price and create. Download the result and listen to the beginning and end of the line. Play it again on mute to spot any extra mouth movement."
+      }
+    ],
+    "example": "The portrait example pairs one still with 10.37 seconds of recorded voice. Wan 3 returned eleven seconds of picture. MaxVideoAI trimmed the extra tail and kept the selected recording. Listen to the final word to check it is complete.",
+    "caution": "If you accept a suggested common duration for video and audio, check both endings. The shorter range can cut off a word or a gesture.",
+    "cta": "Open Lip Sync",
+    "href": "/app/tools/lip-sync",
+    "related": [
+      "27",
+      "22"
+    ],
+    "exampleType": "example",
+    "shortTitle": "Sync a face to a voice recording",
+    "aliases": [
+      "make a photo talk",
+      "match lips to audio",
+      "talking portrait",
+      "lip sync a video",
+      "talking photo",
+      "photo to talking video",
+      "lip sync AI",
+      "last train"
+    ]
+  },
+  {
+    "id": "27",
+    "group": "audio",
+    "slug": "voice-over",
+    "title": "Create a voice-over from a script",
+    "searchQuestion": "How do I turn a script into a spoken voice-over?",
+    "summary": "In Audio, choose Voice over, paste the spoken text into Your script and select a voice and language. Check the full price, generate the read and download the original.",
+    "needs": "The words to be spoken and the length of the shot they need to fit. The sample line refers to the cost of a specific shot in By the Shot.",
+    "steps": [
+      {
+        "title": "Prepare a line for the shot",
+        "body": "Open Audio and choose Voice over. Pick a model with a suitable voice and language. Read the line aloud while watching the shot to find a natural place for the pause."
+      },
+      {
+        "title": "Choose the voice and language",
+        "body": "Paste only the spoken words into Your script and set the punctuation. Select the speaker under Voice and match Language to the script. The example uses Eleven v4 with Brian speaking English."
+      },
+      {
+        "title": "Hear the sample and generate",
+        "body": "Use Preview voice to check the tone, then sign in if prompted. Review the price for the full text and click Generate. Play the result under Listen and check names, numbers and pauses. Choose Download original and check that the final word fits before the cut in your editor.",
+        "more": "The sample line comes from an existing recording. The 64 cents refer to the four-second video, not to the voice recording."
+      }
+    ],
+    "example": "That four-second shot cost us 64 cents to generate.",
+    "caution": "Preview voice plays a sample. The 64 cents in the example are part of the narration about the video shot. Check the current voice-over price separately.",
+    "cta": "Create a voice-over",
+    "href": "/app/audio?intent=voice",
+    "related": [
+      "26",
+      "29"
+    ],
+    "exampleType": "prompt",
+    "shortTitle": "Turn a script into a voice-over",
+    "aliases": [
+      "text to speech",
+      "AI narrator",
+      "read text aloud",
+      "record a voice-over",
+      "AI voiceover",
+      "voice over",
+      "Eleven v4",
+      "Brian",
+      "64 cents"
+    ]
+  },
+  {
+    "id": "28",
+    "group": "audio",
+    "slug": "sound-effects",
+    "title": "Create a sound effect and sync it to a video",
+    "searchQuestion": "How do I time a sound effect to a specific frame of video?",
+    "summary": "In Audio, select Sound effects, describe the sound and choose its duration. Download the effect and match the impact to the action in your video editor.",
+    "needs": "A shot with a clear moment of contact and a video editor that shows the audio waveform. The chocolate scene uses sound designed in the edit. The prompt below is a recipe for your own version.",
+    "steps": [
+      {
+        "title": "Find the frame that needs sound",
+        "body": "Open Audio and choose Sound effects for a short, distinct event. In your edit, find the first frame where the action happens. With a spoon and a chocolate shell, look for the first crack in the surface."
+      },
+      {
+        "title": "Describe the impact and its surroundings",
+        "body": "In Describe the sound, use up to 450 characters to name the materials, distance and echo. Say what happens after the impact, such as two small flakes landing on a plate. Ask for no speech, singing or music if you want to mix the sound on its own."
+      },
+      {
+        "title": "Generate and line up the effect",
+        "body": "Set Duration to leave room for any quieter sounds after the impact. Sign in if prompted, check the price and click Generate. Listen to the result and choose Download original. In your editor, line up the first sharp peak in the waveform with the frame you marked and play through the cut.",
+        "more": "The first crack in our dessert shot appears at 1.17 s. We aligned a studio sound effect with it. Zoom in on the waveform to adjust your own clip."
+      }
+    ],
+    "example": "One crisp, close snap as a thin chocolate shell breaks under a teaspoon. Two tiny flakes tick against a porcelain plate, then silence. Dry studio recording. No music, speech or singing.",
+    "caution": "The file may start with silence. If you hear two cracks, mute the camera sound briefly to check whether the impact is already on that track.",
+    "cta": "Create a sound effect",
+    "href": "/app/audio?intent=sfx",
+    "related": [
+      "12",
+      "14"
+    ],
+    "exampleType": "prompt",
+    "shortTitle": "Create a sound effect for a video",
+    "aliases": [
+      "make a sound effect",
+      "SFX from text",
+      "sync a sound to a hit",
+      "foley",
+      "AI sound effects",
+      "SFX",
+      "match the sound",
+      "spoon",
+      "chocolate"
+    ]
+  },
+  {
+    "id": "29",
+    "group": "audio",
+    "slug": "music",
+    "title": "Make background music for a voice-over",
+    "searchQuestion": "How do I make background music for a voice-over?",
+    "summary": "In Audio, select Instrumental and describe a quiet opening in Musical direction. Set the duration and tempo, generate the track and mix it under the voice in your editor.",
+    "needs": "A recorded line of speech and the length of the scene. The listening example uses the series’ own score to demonstrate the balance.",
+    "steps": [
+      {
+        "title": "Choose the track length",
+        "body": "Open Audio and select Instrumental. Check the duration of the voice-over against your picture. Lyria 3 Clip offers 30 seconds, while Lyria 3 Pro has additional lengths up to 3 minutes and 4 seconds."
+      },
+      {
+        "title": "Leave space around the first words",
+        "body": "In Musical direction, describe the instruments and how they enter. Try brushed drums and upright bass with a quiet first bar. Ask for a short guitar part halfway through and a final note that rings out. Specify that you want no vocals."
+      },
+      {
+        "title": "Test the music with your voice",
+        "body": "Check Duration and pick a pulse under Tempo, such as 90 beats per minute. Sign in if prompted, review the price and click Generate. Listen to the result, select Download original and place it under the narration in your editor. Lower the music until the softest words are clear.",
+        "more": "Listen twice at the end of the tutorial. The voice stays at the same level. On the second pass we lowered our original instrumental by 9 dB. Adjust by ear for your own mix."
+      }
+    ],
+    "example": "Quiet instrumental opening with brushed drums and warm upright bass. Leave the first bar sparse. Introduce a short muted guitar figure halfway through, then let the final note ring out. No vocals.",
+    "caution": "Tempo sets a pulse. To put an accent on a specific cut, find that beat in the downloaded track and align it with the picture in your editor.",
+    "cta": "Make an instrumental",
+    "href": "/app/audio?intent=music",
+    "related": [
+      "27",
+      "30"
+    ],
+    "exampleType": "prompt",
+    "shortTitle": "Make background music for narration",
+    "aliases": [
+      "music without vocals",
+      "background track for speech",
+      "instrumental soundtrack",
+      "music under a voice-over",
+      "instrumental music",
+      "Lyria 3 Clip",
+      "lower the music",
+      "background music",
+      "quieter music 9 dB"
+    ]
+  },
+  {
+    "id": "30",
+    "group": "audio",
+    "slug": "song",
+    "title": "Turn your lyrics into a song",
+    "searchQuestion": "How do I turn my lyrics into a song with AI?",
+    "summary": "In Audio, select Song, describe the music in Musical direction and paste the words into Lyrics. Review the price and generate the song to hear the chorus.",
+    "needs": "Lyrics you wrote or have permission to use. The exercise uses a short version of the Airwalk brief and an excerpt of the original lyrics.",
+    "steps": [
+      {
+        "title": "Separate the music from the words",
+        "body": "Open Audio and choose Song. Use Musical direction for the arrangement and Lyrics for the lines to sing. Read the chorus aloud and mark the word that should land on the strongest beat."
+      },
+      {
+        "title": "Describe the sound of the song",
+        "body": "Write at least 10 characters in Musical direction. Name the genre, instruments, tempo and vocal style. For a dance lesson, try dance pop at 130 beats per minute with springy bass, piano, claps and a rhythmic male vocal.",
+        "sample": "Bouncy dance pop at 130 BPM. A springy bass line, piano, claps and a rhythmic male vocal."
+      },
+      {
+        "title": "Add the lyrics and listen back",
+        "body": "Paste up to 3,500 characters into Lyrics and separate the verses from the chorus with line breaks. The example uses two short hooks followed by a chorus. Sign in if prompted, check the price and click Generate. Play the chorus, check the emphasis on “Airwalk” and select Download original to test the timing against your picture.",
+        "more": "The example pairs a new edit of the chorus from Airwalk with existing dance footage. The text below is a short exercise."
+      }
+    ],
+    "example": "[Hook]\nTwo! Step, step, follow my feet.\n\n[Hook]\nThree! Put it together with me.\n\n[Chorus]\nAirwalk! We're walking on air!\nAirwalk! Now do it with me!",
+    "caution": "The lyrics affect the length. The full Airwalk brief aimed for 25.6 seconds and the song ran about 40.8 seconds. Leave room to edit the version you get from this shorter exercise.",
+    "cta": "Create a song",
+    "href": "/app/audio?intent=song",
+    "related": [
+      "29",
+      "22"
+    ],
+    "exampleType": "example",
+    "shortTitle": "Turn your lyrics into a song",
+    "aliases": [
+      "make a song with my own words",
+      "sing my lyrics",
+      "AI vocals",
+      "verse and chorus",
+      "lyrics to song",
+      "lyrics to music",
+      "AI song generator",
+      "MiniMax Music",
+      "Airwalk",
+      "Airwalk chorus"
+    ]
+  },
+  {
+    "id": "31",
+    "group": "studio",
+    "slug": "milo-prompt",
+    "title": "How to let Milo write a video prompt from your idea",
+    "searchQuestion": "Can Milo write my video prompt if I only have an idea?",
+    "summary": "Ask a question in the AI assistant tab in Create. Milo writes the prompt for the selected model. You can ask for changes in everyday language and decide when to use the draft.",
+    "needs": "An idea and an account. A sentence or a question is enough.",
+    "steps": [
+      {
+        "title": "Find Milo in the video generator",
+        "body": "Open Create, choose Video and select AI assistant above the text box. The Prompt tab is for writing the text yourself. The assistant tab lets you ask Milo to do it."
+      },
+      {
+        "title": "Tell Milo what you have in mind",
+        "body": "In Message Milo, ask Milo about Grandma playing the drums and send the message with the arrow. Read the scene Milo suggests. If the drummer gets lost in the background, ask to see her face first. Milo can rewrite the text for you."
+      },
+      {
+        "title": "Use the version you like",
+        "body": "Choose View prompt to read the suggestion, then Use prompt to put it in your draft. You can still change your mind. Check the duration and current price before pressing Generate."
+      }
+    ],
+    "example": "What if Grandma played drums in my band?",
+    "caution": "Use prompt only fills in the draft. Generation is a separate action. The final clip comes from Keep It Down and illustrates the idea.",
+    "cta": "Open Create",
+    "href": "/app",
+    "related": [
+      "01",
+      "32"
+    ],
+    "exampleType": "example",
+    "shortTitle": "Let Milo write the prompt",
+    "aliases": [
+      "AI assistant",
+      "let Milo write",
+      "without writing prompts",
+      "from idea to video",
+      "write my prompt",
+      "Use prompt",
+      "Grandma on drums",
+      "How to Turn an Idea into a Video Prompt with Milo"
+    ],
+    "exchange": {
+      "reply": "Grandma grins behind a red drum kit. She drives the beat with both sticks as her grandson dances beside her.",
+      "followup": "Can we see her face first?"
+    }
+  },
+  {
+    "id": "32",
+    "group": "studio",
+    "slug": "studio-brief",
+    "title": "How to start a film with a simple idea in Studio",
+    "searchQuestion": "How do I turn an idea into a film in Studio?",
+    "summary": "Tell Milo what you have in mind. He can develop the story, write the prompts and help you edit the clips in Studio. Start with a sentence and build the film together.",
+    "needs": "A MaxVideoAI account. You can start with words alone and add files later.",
+    "steps": [
+      {
+        "title": "Start a conversation in Studio",
+        "body": "Open Studio and type a sentence in Message Milo. You can start with an idea, a question or a feeling. For example, two friends are stuck in a flying taxi. Can Milo turn that into a comedy?"
+      },
+      {
+        "title": "Choose what happens next",
+        "body": "Send your idea with the arrow. Milo might suggest that the driver throws the passengers out in midair. Give him your reaction in the same conversation. Ask for a different ending, a shorter story or a version for children. Milo writes the prompts."
+      },
+      {
+        "title": "Make a shot and build your edit",
+        "body": "Ask to see the story first. Once you like it, say “Let’s make the first shot.” Review the proposed settings and price before confirming. With two clips ready, ask Milo to put the fall first and the landing second. Play the edit in Studio to see if the joke works."
+      }
+    ],
+    "example": "Two friends are stuck in a flying taxi. Can we make it funny?",
+    "caution": "The film excerpt is from Every Floor. The example conversation illustrates one way to develop its premise. Creating a clip has its own price, separate from the conversation.",
+    "cta": "Talk to Milo in Studio",
+    "href": "/app/studio",
+    "related": [
+      "33",
+      "48"
+    ],
+    "exampleType": "example",
+    "shortTitle": "Start a film with Milo",
+    "aliases": [
+      "Studio",
+      "idea to video",
+      "chat",
+      "how to use Milo",
+      "make a film",
+      "video without a prompt",
+      "creative assistant",
+      "Every Floor",
+      "do I need a prompt for Milo",
+      "an idea for Milo",
+      "flying taxi"
+    ],
+    "exchange": {
+      "reply": "What if they can’t pay and the driver kicks them out in midair?",
+      "followup": "What if they land in another car?"
+    }
+  },
+  {
+    "id": "33",
+    "group": "studio",
+    "slug": "storyboard",
+    "title": "How to turn a product idea into a storyboard with Milo",
+    "searchQuestion": "How can Milo turn my product idea into a storyboard?",
+    "summary": "Tell Milo what you want to advertise. In Studio, Milo can propose a story, divide it into shots and write the prompts. You can change the order by asking a question.",
+    "needs": "A product idea. A photo is helpful if you already have one. Give a duration only if you know it.",
+    "steps": [
+      {
+        "title": "Describe the ad in a sentence",
+        "body": "Tell Milo what you are selling and where you want to show the ad. The Studio example starts with a request for a 14-second bottle ad. When Milo asks for pictures or music, share what you already have."
+      },
+      {
+        "title": "Read the scenes Milo suggests",
+        "body": "Ask to see the story in writing. In the demo, the first seven seconds show the bottle up close. The next seven show someone carrying it in a park. That sequence of planned shots is a storyboard."
+      },
+      {
+        "title": "Change the story before generating",
+        "body": "Check the order. The second block starts at 00:07. If the park would make a better opening, say so. Milo can update the plan and prepare the prompts. Review the price before confirming each generation. Once the clips exist, you can ask Milo to put them together."
+      }
+    ],
+    "example": "I’d like to make a 14-second video ad for my insulated water bottle.",
+    "caution": "The timeline in this example is a proposed sequence. To create your own version, start a project in Studio. The written plan alone does not create the video.",
+    "cta": "Plan an ad with Milo",
+    "href": "/app/studio",
+    "related": [
+      "46",
+      "35"
+    ],
+    "exampleType": "example",
+    "shortTitle": "Plan a product ad",
+    "aliases": [
+      "storyboard generator",
+      "plan an ad",
+      "shot list",
+      "product video ad",
+      "video script",
+      "Milo",
+      "product photo",
+      "water bottle"
+    ],
+    "exchange": {
+      "reply": "Let’s show the bottle first. Then we’ll see someone take it to the park.",
+      "followup": "Can we start in the park?"
+    }
+  },
+  {
+    "id": "34",
+    "group": "studio",
+    "slug": "studio-references",
+    "title": "How to show Milo your photos in Studio",
+    "searchQuestion": "How do I share photos with Milo in Studio?",
+    "summary": "Attach photos and ask a simple question about them. Milo can suggest a scene, write the prompt and help you choose which pictures to use for the shot.",
+    "needs": "One or more photos you can use. The example uses two character pictures and a photo of a car from Every Floor.",
+    "steps": [
+      {
+        "title": "Choose your pictures",
+        "body": "Open Studio and click + beside Message Milo. Pick the pictures from your library. If they already appear beside your conversation, select one to see its controls. In this example we start with the person in the blue jacket."
+      },
+      {
+        "title": "Include the pictures in the next message",
+        "body": "Choose Include in next message on the first picture. Look for the check mark. Repeat with the friend in orange and the car. Check that each image you want to send is attached."
+      },
+      {
+        "title": "Ask for the scene in your own words",
+        "body": "Ask “Can these two land in this car?” Milo can develop the scene and write the prompt. React to the suggestion. For example, ask who should drive. Before you confirm, check which references will be used and the price. You can add the finished shot to your edit in Studio."
+      }
+    ],
+    "example": "Can these two land in this car?",
+    "caution": "A photo attached to the chat can help Milo understand the idea. Which photos actually go into the generation depends on the selected model. The film excerpt is from Every Floor.",
+    "cta": "Choose photos in Studio",
+    "href": "/app/studio",
+    "related": [
+      "12",
+      "35"
+    ],
+    "exampleType": "example",
+    "shortTitle": "Show Milo your photos",
+    "aliases": [
+      "photo reference",
+      "show Milo an image",
+      "images",
+      "include in next message",
+      "attach files",
+      "characters",
+      "Every Floor",
+      "Every Floor car"
+    ],
+    "exchange": {
+      "reply": "They fall through the roof opening and land side by side in the front seats.",
+      "followup": "Can she drive?"
+    }
+  },
+  {
+    "id": "35",
+    "group": "studio",
+    "slug": "timeline",
+    "title": "How to edit two clips by talking to Milo in Studio",
+    "searchQuestion": "Can I ask Milo to edit two clips and trim one of them?",
+    "summary": "Attach two videos, tell Milo which one comes first and play the edit. To change one clip, select it on the timeline and say what to cut. You can do all of this in the conversation.",
+    "needs": "Two clips and a Studio project with editing available. For this example the summer clip already ends in midair.",
+    "steps": [
+      {
+        "title": "Put the two clips in order",
+        "body": "Click + beside Message Milo and attach both videos. Tell Milo “Put the skateboard first, then the snowboard.” Send the message. Once the clips appear on the timeline, press Play. If the edit is hidden, open Tools and choose Show edit."
+      },
+      {
+        "title": "Select the clip you want to shorten",
+        "body": "The snowboarder starts a second jump. Pause and click the second clip in the timeline. Check that Shot 2 appears above your message, then say “Cut the first two seconds.” Send your request. The label matters because playing a scene alone does not select it."
+      },
+      {
+        "title": "Watch the cut again",
+        "body": "Play from just before the cut. In our edit, the snowboarder is already airborne when winter begins. If you also want to lower the sound, select that shot again and ask Milo to turn it down. Check the mix in playback."
+      }
+    ],
+    "example": "Put the skateboard first, then the snowboard.",
+    "caution": "The two seconds apply to this example. Leave at least one second of the clip. This local demonstration uses Studio’s editing controls and two existing FIZZ clips.",
+    "cta": "Edit in Studio",
+    "href": "/app/studio",
+    "related": [
+      "16",
+      "04"
+    ],
+    "exampleType": "example",
+    "shortTitle": "Edit by talking to Milo",
+    "aliases": [
+      "ai video editing",
+      "assemble clips",
+      "cut a video",
+      "trim with Milo",
+      "edit by chat",
+      "combine two videos",
+      "timeline",
+      "play film",
+      "select a shot",
+      "skateboard",
+      "snowboard",
+      "FIZZ",
+      "skateboard snowboard"
+    ],
+    "exchange": {
+      "reply": "The skateboard comes first, followed by the snowboard. Play it once to check the jump.",
+      "followup": "Cut the first two seconds."
+    }
+  },
+  {
+    "id": "36",
+    "group": "connect",
+    "slug": "chatgpt",
+    "title": "Connect MaxVideoAI to ChatGPT",
+    "searchQuestion": "How do I install MaxVideoAI in ChatGPT and check the connection?",
+    "summary": "Install the MaxVideoAI plugin in ChatGPT and connect the account that holds your media. Select @MaxVideoAI in a chat and request the available models to test the connection.",
+    "needs": "A ChatGPT workspace that allows the plugin and the MaxVideoAI account you want to connect.",
+    "steps": [
+      {
+        "title": "Install the plugin",
+        "body": "Open the ChatGPT guide on MaxVideoAI and choose Install the plugin. On the ChatGPT listing, check the name MaxVideoAI and choose Install plugin. If it is installed already, go straight to the connection."
+      },
+      {
+        "title": "Authorize the right account",
+        "body": "Choose Connect when prompted, which may happen on first use. Sign in on MaxVideoAI and check that this is the account with the media and credits you want to use. Read the access request and approve it if it matches your choice. Return to ChatGPT."
+      },
+      {
+        "title": "Ask a question through the plugin",
+        "body": "Open the + menu and choose MaxVideoAI, or type @MaxVideoAI and select it. Check the name beside the logo before asking for two models that accept a starting photo. Request options only. Check that the reply shows that ChatGPT used MaxVideoAI.",
+        "sample": "Which two video models accept a photo as the first frame? Show the options only."
+      }
+    ],
+    "example": "Use MaxVideoAI to list two video models that accept a starting photo. Compare their available durations and audio options. Show me the options only. Do not generate any media.",
+    "caution": "If MaxVideoAI is missing, check the current workspace and its plugin permissions. Enter passwords and codes only on the sign-in page.",
+    "cta": "Read the ChatGPT setup guide",
+    "href": "/integrations/chatgpt",
+    "related": [
+      "37",
+      "38"
+    ],
+    "exampleType": "prompt",
+    "shortTitle": "Connect MaxVideoAI to ChatGPT",
+    "aliases": [
+      "install the ChatGPT plugin",
+      "link my MaxVideoAI account",
+      "add MaxVideoAI to ChatGPT",
+      "find MaxVideoAI in chat",
+      "chatgpt plugin",
+      "ChatGPT app",
+      "connect account",
+      "Install the plugin"
+    ]
+  },
+  {
+    "id": "37",
+    "group": "connect",
+    "slug": "chatgpt-photo",
+    "title": "Request a product video in ChatGPT",
+    "searchQuestion": "How do I make a product video from a photo in ChatGPT?",
+    "summary": "In ChatGPT, select MaxVideoAI, attach the product photo and specify what the camera should do. Ask for the exact price of a single take and check the proposed starting image before approving.",
+    "needs": "MaxVideoAI connected to ChatGPT and one product photo you have permission to use. Pick an image with sharp lettering and clear edges.",
+    "steps": [
+      {
+        "title": "Identify the photo",
+        "body": "Select @MaxVideoAI in ChatGPT and attach the image if your chat supports files. If the private upload form opens, use Choose files, check the selection and click Add to MaxVideoAI when available. Wait for the upload to finish. You can also identify an existing photo in Media."
+      },
+      {
+        "title": "Describe a single take",
+        "body": "Specify the photo as the first frame if the video must start on that composition. Ask for a slow five-second move toward the can with the label in focus. Request a compatible model, resolution, audio setting and exact price for one output. Ask the assistant to wait for approval.",
+        "sample": "Start on this photo. Move slowly toward the can for five seconds. Keep the label readable."
+      },
+      {
+        "title": "Review the quote and inspect the label",
+        "body": "Check which file was selected and whether the quote uses it as the first frame. If the settings and total are right, approve just that take. Open the finished video and pause halfway through to check the lettering. The skater in the existing FIZZ ad illustrates this check."
+      }
+    ],
+    "example": "Use this product photo as the first frame. Move slowly toward the can for five seconds and keep the label readable. Show me the model, resolution and exact price for one silent video. Wait for my approval.",
+    "caution": "An appearance reference can allow a different opening. If the image has the wrong role, correct it and request an updated quote.",
+    "cta": "Open the ChatGPT guide",
+    "href": "/integrations/chatgpt",
+    "related": [
+      "36",
+      "12"
+    ],
+    "exampleType": "prompt",
+    "shortTitle": "Make a product video in ChatGPT",
+    "aliases": [
+      "animate a product photo",
+      "product ad from a picture",
+      "upload an image in ChatGPT",
+      "make a product demo",
+      "product video ai",
+      "ChatGPT video generator",
+      "image to video ChatGPT",
+      "quote",
+      "FIZZ",
+      "FIZZ red can"
+    ]
+  },
+  {
+    "id": "38",
+    "group": "connect",
+    "slug": "claude",
+    "title": "Connect MaxVideoAI to Claude",
+    "searchQuestion": "How can I add MaxVideoAI as a custom connector to Claude?",
+    "summary": "In Claude, add MaxVideoAI as a custom connector using the server address from the setup guide. Sign in, approve the connection and enable it in the conversation where you want to use it.",
+    "needs": "A MaxVideoAI account and permission to add a connector in Claude. On a team, an owner may need to add it first.",
+    "steps": [
+      {
+        "title": "Create the connector",
+        "body": "Keep the MaxVideoAI guide for Claude open. In a personal Claude account, open Customize → Connectors → Your connectors. Select Add, choose Add custom connector and enter MaxVideoAI as the name."
+      },
+      {
+        "title": "Use the official server address",
+        "body": "In the guide, click Copy server address. Paste https://api.maxvideoai.com/mcp into the server URL field in Claude and select Continue. Review the connection details, keep Connect now selected and choose Add. When prompted, select Connect, sign in on MaxVideoAI and review the access before approving."
+      },
+      {
+        "title": "Enable and test it",
+        "body": "In the conversation, open + → Connectors and enable MaxVideoAI. Ask Claude to use MaxVideoAI to compare two models that can animate a product photo. Request only a comparison and check that the reply used the connector.",
+        "sample": "Use MaxVideoAI to find two models that can animate a product photo. Just compare the options."
+      }
+    ],
+    "example": "Use MaxVideoAI to compare two models that can start a video from a product photo. Which supports an end frame as well? Give me the options without generating a video.",
+    "caution": "A saved connector can be inactive in the current chat. If Claude cannot use it, check this chat’s Connectors menu and finish authorization for the intended account.",
+    "cta": "Read the Claude setup guide",
+    "href": "/integrations/claude",
+    "related": [
+      "39",
+      "40"
+    ],
+    "exampleType": "prompt",
+    "shortTitle": "Connect MaxVideoAI to Claude",
+    "aliases": [
+      "Claude MCP server",
+      "add a custom connector",
+      "MaxVideoAI server URL",
+      "enable MaxVideoAI in Claude",
+      "Claude connector",
+      "Claude MCP",
+      "copy server address"
+    ]
+  },
+  {
+    "id": "39",
+    "group": "connect",
+    "slug": "codex",
+    "title": "Plan a launch video in Codex",
+    "searchQuestion": "Can Codex plan a product launch video using a file from my project?",
+    "summary": "In a supported Codex task, select MaxVideoAI and point to the project file that describes your launch. Request a shot plan and an estimate before deciding whether to generate anything.",
+    "needs": "A Codex project containing a brief or shot list, access to the MaxVideoAI plugin and a product reference if available.",
+    "steps": [
+      {
+        "title": "Install MaxVideoAI",
+        "body": "Open the Codex guide on MaxVideoAI and choose Install the plugin. Check the listing and install MaxVideoAI if needed. If you already have the plugin, go directly to the project."
+      },
+      {
+        "title": "Choose the project and file",
+        "body": "Start a supported Codex task in the project containing your brief. Open Sources → Use plugins → MaxVideoAI and connect your account when asked. Give Codex the path to the specific brief or shot list. If the file cannot be found, check the project and path before continuing."
+      },
+      {
+        "title": "Compare two ways to open",
+        "body": "Ask for two model options, a proposed reference and an estimated cost for a five-second product reveal. Tell Codex to stop at the plan. Check that the proposal identifies the blue FIZZ Winter can from the brief. Compare the estimates at the same duration, resolution and audio setting.",
+        "sample": "Read my brief. Plan a five-second reveal of the blue FIZZ Winter can. Compare two models and their estimated costs. Plan only."
+      }
+    ],
+    "example": "Read the launch brief at the path I provided. Use MaxVideoAI to plan a five-second reveal of the blue FIZZ Winter can. Identify the reference file and compare two models at the same settings. Estimate the cost for each and stop at the plan.",
+    "caution": "An estimate can change when files and settings are fixed. To proceed, ask for the exact price of one take and review it before approving.",
+    "cta": "Read the Codex setup guide",
+    "href": "/integrations/codex",
+    "related": [
+      "38",
+      "40"
+    ],
+    "exampleType": "prompt",
+    "shortTitle": "Plan a launch video in Codex",
+    "aliases": [
+      "Codex video plugin",
+      "use a project brief",
+      "plan a product launch",
+      "estimate video costs in Codex",
+      "Codex plugin",
+      "launch brief",
+      "video planning",
+      "compare models",
+      "estimate",
+      "Use plugins",
+      "FIZZ blue can"
+    ]
+  },
+  {
+    "id": "40",
+    "group": "connect",
+    "slug": "mcp-quote",
+    "title": "Find a missing generation in chat",
+    "searchQuestion": "What if my chat stops responding after I approve a video?",
+    "summary": "Ask the connected assistant to check the MaxVideoAI job ID or list recent generations from the same account. Open the existing result when it is complete.",
+    "needs": "An assistant connected to the MaxVideoAI account used for the request. The job ID helps if you still have it.",
+    "steps": [
+      {
+        "title": "Distinguish a quote from a job",
+        "body": "Check the last confirmed step in your chat. A quote from prepare_generation includes an exact price and an expiry, but it does not start a video. After you explicitly approve that quote, the assistant can submit it once with confirm_generation. Look for the job ID in the submission reply."
+      },
+      {
+        "title": "Check the job you already have",
+        "body": "Ask the assistant to call get_generation_status with the job ID. If the state is accepted or running, wait before checking again. If it failed, review any failure and refund information. If it is completed, open the result."
+      },
+      {
+        "title": "Recover a missing ID",
+        "body": "Ask the assistant for list_recent_generations on the same account, filtered to video. Compare the returned job IDs and statuses, then check the likely job with get_generation_status. For a completed video, ask the assistant to show it with present_generation if available. Otherwise, follow the returned result link or open the connected library.",
+        "sample": "List my recent videos with their job IDs and statuses. Don’t start a new generation."
+      }
+    ],
+    "example": "List my recent MaxVideoAI video jobs on this account. Show each job ID and status. If several could match, let me choose which to open. Do not start or retry a generation.",
+    "caution": "A quote ID identifies the offer. If the reply vanished after approval, look for the submitted job before considering a new quote or another attempt.",
+    "cta": "Read the MCP documentation",
+    "href": "/docs/mcp",
+    "related": [
+      "36",
+      "04"
+    ],
+    "exampleType": "prompt",
+    "shortTitle": "Find a missing generation in chat",
+    "aliases": [
+      "recover a video",
+      "find my job ID",
+      "check generation status",
+      "lost the assistant reply",
+      "lost job ID",
+      "quote ID",
+      "missing video",
+      "check status",
+      "find generation",
+      "MCP",
+      "dragon clip"
+    ]
+  },
+  {
+    "id": "41",
+    "slug": "top-up",
+    "group": "account",
+    "related": [
+      "42",
+      "45"
+    ],
+    "shortTitle": "Top up your wallet",
+    "searchQuestion": "How can I top up my MaxVideoAI wallet without a subscription?",
+    "aliases": [
+      "top up",
+      "topup",
+      "top-up",
+      "add money",
+      "add credits",
+      "Stripe",
+      "add funds",
+      "wallet",
+      "pay as you go",
+      "one time payment",
+      "how to pay"
+    ],
+    "exampleType": "example",
+    "href": "/billing",
+    "cta": "Open Billing",
+    "title": "How to top up your MaxVideoAI wallet",
+    "summary": "Open Billing, select a one-time amount, check the payment currency and review the total in Stripe. Once the payment is confirmed, refresh your wallet balance. No subscription is required.",
+    "needs": "Use the MaxVideoAI account you plan to create with. Check the current quote for one generation before deciding how much to add.",
+    "steps": [
+      {
+        "title": "Check the balance in Billing",
+        "body": "Sign in and open Billing. Read Current balance and use Refresh balance if needed. If the available amount already covers the quote, you can return to your draft without topping up."
+      },
+      {
+        "title": "Choose the amount to add",
+        "body": "Under Choose wallet credits, select a preset or choose Other and set the amount. The minimum displayed in this example is $10. This is the size of the top-up. A single video can cost less."
+      },
+      {
+        "title": "Review the payment and check the return",
+        "body": "Under Review payment, compare Pay in, Amount before tax and Credits received. Use Continue to Stripe and verify the final total before you confirm. On return, refresh your balance and open Receipts & invoices, then Documents."
+      }
+    ],
+    "caution": "If you see Verifying your payment, allow the check to finish. Use Check again when offered and inspect the payment history before starting another checkout.",
+    "example": "For example, if the wallet starts at zero and the confirmed top-up adds $10, the available wallet balance is $10. A successful $0.64 generation would leave $9.36, assuming no other activity. The screens use example data."
+  },
+  {
+    "id": "42",
+    "slug": "wallet-activity",
+    "group": "account",
+    "related": [
+      "43",
+      "44"
+    ],
+    "shortTitle": "Check balance and refunds",
+    "searchQuestion": "Where do I see my balance and refunds after a failed generation?",
+    "aliases": [
+      "wallet activity",
+      "check balance",
+      "wallet balance",
+      "refund",
+      "failed generation",
+      "transaction history",
+      "export CSV",
+      "credits",
+      "charges"
+    ],
+    "exampleType": "example",
+    "href": "/billing",
+    "cta": "Open Billing",
+    "title": "How to check your balance, charges and wallet refunds",
+    "summary": "In Billing, open Receipts & invoices and select Wallet activity. Expand a row to check a charge or a refund. Use Refresh balance to see the current balance.",
+    "needs": "The account that ran the job, the approximate date and, if available, the job ID.",
+    "steps": [
+      {
+        "title": "Refresh the available balance",
+        "body": "Open Billing and read Current balance. Click Refresh balance after a recent transaction. Compare the updated amount with the price of your next take."
+      },
+      {
+        "title": "Read the wallet history",
+        "body": "Open Receipts & invoices, then Wallet activity. Top-up adds money. Charge records spending. Refund shows money returned to the wallet. Click Show to expand the list and Load more to retrieve older entries."
+      },
+      {
+        "title": "Reconcile an individual job",
+        "body": "Open the row and compare the date, amount and job ID when shown. If a generation failed technically, check for a corresponding credit. To keep a record, expand the activity and load the entries you need before using Export CSV. Keep the file private."
+      }
+    ],
+    "caution": "A wallet credit restores funds for later use. A card refund requires a separate review. If the job is marked failed and a charge remains unexplained, keep the job ID and request a review before retrying.",
+    "example": "A $10.00 balance minus a $0.64 charge gives $9.36. A later $0.64 credit restores the balance to $10.00. These are sample entries. Two matching amounts alone do not identify a job."
+  },
+  {
+    "id": "43",
+    "slug": "milo-credits",
+    "group": "account",
+    "related": [
+      "31",
+      "41"
+    ],
+    "shortTitle": "Milo credits and media credits",
+    "searchQuestion": "Do Milo credits pay for a video generation?",
+    "aliases": [
+      "Milo credits",
+      "assistance credits",
+      "monthly credits",
+      "media credits",
+      "Lite",
+      "Standard",
+      "Max",
+      "packs",
+      "purchased balance",
+      "renewal"
+    ],
+    "exampleType": "example",
+    "href": "/app/studio",
+    "cta": "Open Studio",
+    "title": "What is the difference between Milo credits and my wallet balance?",
+    "summary": "Milo credits cover assistance in Standard and Max. The MaxVideoAI wallet pays for media generation and any Milo packs you confirm. A video has its own quote.",
+    "needs": "Sign in to the same account in Create and Studio. These screenshots use a sample account without a promotional allowance.",
+    "steps": [
+      {
+        "title": "Open Milo settings in Studio",
+        "body": "Open Studio and choose Milo in the header. Lite uses no Milo credits, subject to availability and request limits. Standard and Max share one assistance balance in Create and Studio. Changing the selected mode does not buy a pack."
+      },
+      {
+        "title": "Read the two balances",
+        "body": "Open Standard or Max. Look for Included this month and the renewal date. The standard allowance is 500 credits per UTC calendar month. Unused included credits do not roll over. Check Purchased balance separately if you have bought a pack. A temporary offer may change the display."
+      },
+      {
+        "title": "Review before buying a pack",
+        "body": "Choose a pack if you want to inspect it. Read the amount added and the deduction from your wallet. Use Back to assistance to leave without buying. Confirm purchase completes the purchase. Packs accumulate without automatic refill. Check the separate media quote before generating."
+      }
+    ],
+    "caution": "An assistance credit count is not a number of videos or a guaranteed number of replies. Costs depend on the request. Media generation and any separately quoted analysis require their own review.",
+    "example": "The sample panel shows no included credits left and 1,600 purchased credits remaining. Those credits can fund eligible Milo assistance. To decide whether you can generate a video, compare its quote with the money available in Billing."
+  },
+  {
+    "id": "44",
+    "slug": "receipts-invoices",
+    "group": "account",
+    "related": [
+      "41",
+      "42"
+    ],
+    "shortTitle": "Find a receipt or invoice",
+    "searchQuestion": "Where can I download a receipt or an invoice?",
+    "aliases": [
+      "receipt",
+      "invoice",
+      "documents",
+      "proof of payment",
+      "billing documents",
+      "Stripe receipts",
+      "download invoice",
+      "download my invoice"
+    ],
+    "exampleType": "example",
+    "href": "/billing",
+    "cta": "Open Billing",
+    "title": "Where can I find a receipt or invoice for a top-up?",
+    "summary": "Open Billing, select Receipts & invoices, then Documents. Expand a top-up and open the available receipt or invoice. Wallet activity lists individual transactions.",
+    "needs": "Use the account that made the payment and have the approximate date and amount ready.",
+    "steps": [
+      {
+        "title": "Open Receipts & invoices",
+        "body": "Sign in and go to Billing. Choose Receipts & invoices beside the current balance to jump to the billing documents section."
+      },
+      {
+        "title": "Find the right payment",
+        "body": "Select Documents. Identify the top-up by date and amount, using Load more if needed. Click its row. Use Wallet activity for the cost of a specific generation."
+      },
+      {
+        "title": "Open and save the document",
+        "body": "Check Amount paid (including tax) and Wallet movement. Select View receipt or View invoice, depending on which document is linked. Use the download or print option on the page that opens if you need a saved copy."
+      }
+    ],
+    "caution": "An invoice is not available for every payment. If the document link is missing, use the support option on the row. Send the payment details through a private channel and avoid sharing a document link publicly.",
+    "example": "The sample row shows $10.00 credited and $10.00 paid with a receipt available. Your total can differ from the wallet movement, for example when tax applies or the payment uses another currency."
+  },
+  {
+    "id": "45",
+    "slug": "pending-top-up",
+    "group": "account",
+    "related": [
+      "44",
+      "42"
+    ],
+    "shortTitle": "Check a pending payment",
+    "searchQuestion": "I paid but my credits are missing. What should I check?",
+    "aliases": [
+      "pending top up",
+      "missing credits",
+      "payment pending",
+      "check again",
+      "charged but no credits",
+      "wallet not updated"
+    ],
+    "exampleType": "example",
+    "href": "/billing",
+    "cta": "Open Billing",
+    "title": "Why hasn’t my wallet balance changed after a top-up?",
+    "summary": "Check the message on Billing. If payment verification is still running, wait and use Check again when available. Compare the balance and payment records before you consider another checkout.",
+    "needs": "The account used for the top-up, the amount, the payment currency and any receipt or transaction reference you have.",
+    "steps": [
+      {
+        "title": "Read the payment status",
+        "body": "On return to Billing, read the status above the payment history. Verifying your payment means the result has not yet been confirmed on this page. A cancelled checkout and a confirmed credit have different messages."
+      },
+      {
+        "title": "Check the same payment",
+        "body": "Use Check again if it appears. Refresh balance updates the displayed wallet amount. Make sure the signed-in account matches the one used for payment. New top-up starts a separate checkout."
+      },
+      {
+        "title": "Compare Documents with Wallet activity",
+        "body": "Open Receipts & invoices. Check Documents for a receipt, then Wallet activity for the credit. If the balance still looks wrong, send support your account email, date, amount, currency and payment reference privately. Explain which entry is missing."
+      }
+    ],
+    "caution": "Avoid a second payment while the first one is unresolved. Never send a password, a full card number, a security code or a sign-in code. A payment return page alone is not proof of a charge.",
+    "example": "The example shows Verifying your payment and an empty Documents tab. This is a point to check again. It does not establish that the bank charged the payment or that the wallet was credited."
+  },
+  {
+    "id": "46",
+    "group": "studio",
+    "slug": "product-page-to-video",
+    "related": [
+      "34",
+      "28"
+    ],
+    "shortTitle": "Make an ad from a link",
+    "searchQuestion": "Can I turn a product page into a video ad with Milo?",
+    "aliases": [
+      "website to video AI",
+      "URL to video",
+      "product page to video",
+      "make a product video from a link",
+      "AI product video generator",
+      "Milo",
+      "Studio",
+      "Let Them Hear It",
+      "chocolate"
+    ],
+    "exampleType": "example",
+    "href": "/app/studio",
+    "cta": "Plan an ad with Milo",
+    "title": "How to make a product video ad from a website link",
+    "summary": "Paste a public product link into Studio and tell Milo who should see the ad. Milo can use the description to write a script and prepare the prompts. A product photo helps him keep the right look.",
+    "needs": "A public page you can share, a MaxVideoAI account and an optional product photo.",
+    "steps": [
+      {
+        "title": "Paste the product link",
+        "body": "Open Studio and start a conversation. Paste your product URL in Message Milo. Ask for a short ad, name your audience and send it with the arrow. If Milo cannot access the page, paste the relevant product details."
+      },
+      {
+        "title": "Choose a moment worth filming",
+        "body": "Read the suggested script. Check the product name and any claims. Here the spoon breaking the chocolate shell is the point of the ad. Use + to add your photo and ask Milo to keep the dessert’s shape and color."
+      },
+      {
+        "title": "Ask for one shot with sound",
+        "body": "Tell Milo what should be heard and when. Review the price and make sure sound is included before approving the shot. During playback, listen for the crack before you see the filling."
+      }
+    ],
+    "caution": "Use a page that opens without a login. Leave private links and customer details out of the conversation. The film shows an existing ad, Let Them Hear It.",
+    "example": "Can you turn this page into a short ad for people who love chocolate?",
+    "exchange": {
+      "reply": "Let’s start with a spoon just above the chocolate. Then it breaks the shell.",
+      "followup": "Can we hear the shell crack before the caramel comes out?"
+    }
+  },
+  {
+    "id": "47",
+    "group": "studio",
+    "slug": "music-video",
+    "related": [
+      "30",
+      "35"
+    ],
+    "shortTitle": "Make a music video",
+    "searchQuestion": "How can I make a music video from my song with Milo?",
+    "aliases": [
+      "AI music video generator",
+      "how to make an AI music video",
+      "song to video",
+      "lyrics to video",
+      "chorus",
+      "cut to the beat",
+      "Keep It Down",
+      "Milo",
+      "Studio"
+    ],
+    "exampleType": "example",
+    "href": "/app/studio",
+    "cta": "Plan my music video",
+    "title": "How to make a music video from a song with Milo in Studio",
+    "summary": "Start with the words of the chorus or a short recording. Ask Milo for a scene, change one idea you want to improve and let him prepare the prompts. You can also ask Milo to put the clips together over your track.",
+    "needs": "Your own lyrics or a recording you can use. An artist photo is helpful if the same person appears in several shots.",
+    "steps": [
+      {
+        "title": "Give Milo the chorus",
+        "body": "Open Studio. Paste the chorus into Message Milo and ask for an idea. To share the beat, use + to add your song and select up to 30 seconds for analysis. You can start with the lyrics alone."
+      },
+      {
+        "title": "Choose two images for the chorus",
+        "body": "Read the idea and tell Milo how you want the next moment to look. In this example the singer starts upside down and the next shot takes him down a staircase of piano keys. Reuse an artist photo to guide both shots. Review each new take’s price before approving."
+      },
+      {
+        "title": "Adjust the cut over the song",
+        "body": "Use the song as your music track. Ask Milo to place the two clips in order over it. Play the chorus on the timeline. If the stairs appear late, select that shot and ask Milo to start it earlier. Play the transition again."
+      }
+    ],
+    "caution": "The 30-second limit here applies to the portion selected for analysis. The example is an excerpt from our existing music video Keep It Down.",
+    "example": "“Keep it down, down, down, down.” Can you turn this chorus into a music video?",
+    "exchange": {
+      "reply": "Let’s start with the singer upside down, surrounded by brass instruments.",
+      "followup": "Can he dance down a staircase made of piano keys?"
+    }
+  },
+  {
+    "id": "48",
+    "group": "studio",
+    "slug": "long-youtube-video",
+    "related": [
+      "35",
+      "47"
+    ],
+    "shortTitle": "Plan a longer YouTube video",
+    "searchQuestion": "How many clips do I need for a three-minute YouTube video?",
+    "aliases": [
+      "how to make long AI videos",
+      "AI long form video generator",
+      "AI YouTube video generator",
+      "AI videos longer than 10 seconds",
+      "film",
+      "chapters",
+      "3 minutes",
+      "shot calculator",
+      "Forty",
+      "Milo",
+      "Studio",
+      "Forty lamp hotel"
+    ],
+    "exampleType": "example",
+    "href": "/app/studio",
+    "cta": "Plan my film in Studio",
+    "title": "How to make a longer AI video for YouTube in Studio",
+    "summary": "Give Milo Standard a subject and a target length. He can suggest chapters, write the prompts and help you estimate the cost. Make a few shots at a time and ask Milo to edit them together on the timeline.",
+    "needs": "A MaxVideoAI account, an idea and the approximate length of your video. Existing footage can save you shots.",
+    "steps": [
+      {
+        "title": "Ask Milo to plan the story",
+        "body": "Open Studio, choose Milo Standard and tell Milo about the designer and the hotel lamp. Ask for chapters with an approximate length for each one. If you have a script, you can paste it too. Read the outline and tell Milo what to change."
+      },
+      {
+        "title": "Count what you still need",
+        "body": "For three minutes, plan for 180 seconds of usable footage. At six usable seconds per shot, that’s 30 shots. With one minute of your own footage, 120 seconds remain, or 20 shots at that pace. Ask Milo for a written storyboard and an estimate for the first chapter."
+      },
+      {
+        "title": "Make and edit a chapter",
+        "body": "Ask for the exact price of the first shot. Check the duration and price before approving it. Watch the result, reuse the same product photo and continue with the next shot. Ask Milo to assemble the chapter. Play it on the timeline and select a shot if you want to change it."
+      }
+    ],
+    "caution": "This is a planning example. Each model has its own clip length. Extra takes and shorter usable sections change the budget. The tutorial uses an excerpt from our short film Forty.",
+    "example": "A designer makes a lamp for a hotel. Can you plan a three-minute YouTube video about it?",
+    "exchange": {
+      "reply": "We could show the hotel’s request, the sketch, the finished room and the order.",
+      "followup": "Can we open with the lamp turning on?"
+    }
+  }
+]

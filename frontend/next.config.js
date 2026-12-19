@@ -130,6 +130,8 @@ const nextConfig = {
     minimumCacheTTL: 604800,
     localPatterns: [
       { pathname: '/assets/**' },
+      { pathname: '/academy-media/*/poster.webp', search: '' },
+      { pathname: '/academy-media/*/reference.png', search: '' },
       { pathname: '/brand/**' },
       { pathname: '/examples/**' },
       { pathname: '/hero/**' },

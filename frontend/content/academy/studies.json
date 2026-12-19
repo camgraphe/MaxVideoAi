@@ -1,0 +1,355 @@
+{
+  "02": {
+    "model": "HappyWan",
+    "film": "Soft Capture",
+    "path": "/video/happywan-soft-capture",
+    "en": {
+      "title": "Can two characters stay recognizable for 45 seconds?",
+      "body": "HappyWan delivered Soft Capture as one 45-second file with several cuts. At 8, 22 and 42 seconds, look for the woman in gray and her crewmate in yellow in the same cockpit.",
+      "tip": "Read your scene aloud and time the pauses. A 45-second clip can fit the dialogue and still contain cuts. If you need a single take, check the camera movement all the way through.",
+      "captions": [
+        "8s · The two crewmates",
+        "22s · Face to face",
+        "42s · Back at the window"
+      ]
+    },
+    "fr": {
+      "title": "Peut-on garder deux personnages pendant 45 secondes ?",
+      "body": "Dans Soft Capture, HappyWan a produit un fichier de 45 secondes avec plusieurs changements de plan. À 8, 22 et 42 secondes, on retrouve la femme en gris et son équipier en jaune dans le même cockpit.",
+      "tip": "Chronométrez votre scène avec les silences. Une durée de 45 secondes peut couvrir tout le dialogue, avec des coupes dans la vidéo. Si vous voulez un plan sans coupe, vérifiez aussi les mouvements de caméra.",
+      "captions": [
+        "8 s · Les deux équipiers",
+        "22 s · Face à face",
+        "42 s · Retour au hublot"
+      ]
+    },
+    "es": {
+      "title": "¿Se puede reconocer a dos personajes durante 45 segundos?",
+      "body": "HappyWan generó Soft Capture en un archivo de 45 segundos con varios cortes. A los 8, 22 y 42 segundos se reconoce a la mujer de gris y a su compañero de amarillo en la misma cabina.",
+      "tip": "Lee la escena en voz alta y mide las pausas. Un clip de 45 segundos puede incluir todo el diálogo y varios cortes. Si buscas un plano secuencia, revisa el movimiento de cámara de principio a fin.",
+      "captions": [
+        "8 s · La tripulación",
+        "22 s · Frente a frente",
+        "42 s · De vuelta a la ventana"
+      ]
+    }
+  },
+  "13": {
+    "model": "MAGI-2",
+    "film": "La boutonnière",
+    "path": "/video/magi-2-boutonniere-vesper",
+    "en": {
+      "title": "What if only the driver needs to change?",
+      "body": "This chase needed the same framing, so we used Modify with MAGI-2. At 9 seconds a mantis in a pink jacket is driving. Use the windshield and mirror as landmarks to compare the two frames.",
+      "tip": "For a new angle, create a shot using the video as a reference. To replace a character inside the existing frame, start with the clip in Modify.",
+      "captions": [
+        "9s · Original driver",
+        "9s · Vesper at the wheel"
+      ]
+    },
+    "fr": {
+      "title": "Et si seul le conducteur doit changer ?",
+      "body": "Pour cette course, le cadre devait rester le même. Nous avons choisi Modifier avec MAGI-2. À 9 secondes, une mante en veste rose a pris le volant. Le pare-brise et le rétroviseur fournissent deux repères pour comparer les images.",
+      "tip": "Pour obtenir un autre angle, créez un plan avec la vidéo comme référence. Pour remplacer un personnage à l’intérieur du même cadre, partez du clip à modifier.",
+      "captions": [
+        "9 s · Le conducteur",
+        "9 s · Vesper au volant"
+      ]
+    },
+    "es": {
+      "title": "¿Y si solo quieres cambiar al conductor?",
+      "body": "Queríamos conservar el encuadre de la persecución. Usamos Modificar con MAGI-2. A los 9 segundos conduce una mantis con chaqueta rosa. Compara el parabrisas y el retrovisor para ver qué se ha mantenido.",
+      "tip": "Para obtener otro ángulo, crea un plano con el vídeo como referencia. Para sustituir a un personaje dentro del mismo encuadre, abre el clip en Modificar.",
+      "captions": [
+        "9 s · Conductor original",
+        "9 s · Vesper al volante"
+      ]
+    }
+  },
+  "16": {
+    "model": "HappyWan",
+    "film": "Tower Seven",
+    "path": "/models/happywan#capability-extend",
+    "en": {
+      "title": "Does an extension include the original clip?",
+      "body": "For Tower Seven, HappyWan returned an 18-second continuation of a 14-second source clip. Placing the two files end to end gives about 32 seconds before trimming. The red taillights mark the cut in the dust.",
+      "tip": "Put the continuation right after the source. Step through the cut one frame at a time. If the truck seems to pause, trim any repeated frames.",
+      "captions": [
+        "Source ends · 14s",
+        "New clip starts · 0s",
+        "New clip · 2s"
+      ]
+    },
+    "fr": {
+      "title": "Quand on prolonge un clip, que contient le nouveau fichier ?",
+      "body": "Dans Tower Seven, HappyWan a fourni une suite de 18 secondes pour une source de 14 secondes. Les deux fichiers placés bout à bout donnent environ 32 secondes avant les coupes. Les feux rouges permettent de retrouver le point de raccord dans la poussière.",
+      "tip": "Placez la suite juste après la source. Avancez image par image autour du raccord et retirez les images répétées si le véhicule semble s’arrêter.",
+      "captions": [
+        "Fin de la source · 14 s",
+        "Début de la suite · 0 s",
+        "Suite · 2 s"
+      ]
+    },
+    "es": {
+      "title": "¿El archivo de la extensión incluye el vídeo original?",
+      "body": "En Tower Seven, HappyWan devolvió una continuación de 18 segundos a partir de un vídeo de 14. Los dos archivos seguidos duran unos 32 segundos antes del recorte. Las luces rojas permiten encontrar el punto de unión entre el polvo.",
+      "tip": "Coloca la continuación al final del original. Avanza fotograma a fotograma por la unión. Si la camioneta parece pararse, recorta los fotogramas repetidos.",
+      "captions": [
+        "Final del original · 14 s",
+        "Inicio del nuevo clip · 0 s",
+        "Nuevo clip · 2 s"
+      ]
+    }
+  },
+  "17": {
+    "model": "HappyWan",
+    "film": "No Fixed Address",
+    "path": "/video/happywan-no-fixed-address-terracotta-edit",
+    "en": {
+      "title": "The color changed. What about the texture?",
+      "body": "At 15 seconds the envelope reaches the window in both clips. HappyWan changed the blue paint to terracotta. Look to the left of the window. Short shingles have also replaced the long boards.",
+      "tip": "If the surface matters, try “Keep the long horizontal boards and the seams between them. Change only the paint color.” Check several frames for drift.",
+      "captions": [
+        "15s · Blue boards",
+        "15s · Terracotta shingles"
+      ]
+    },
+    "fr": {
+      "title": "La couleur a changé. Et la texture ?",
+      "body": "À 15 secondes, l’enveloppe arrive à la fenêtre au même moment dans les deux prises. HappyWan a bien remplacé le bleu par du terracotta. À gauche de la fenêtre, les longues planches ont aussi laissé place à de petits bardeaux.",
+      "tip": "Si la matière compte, essayez « Garde les longues planches horizontales et leurs joints. Change uniquement la couleur de la peinture. » Vérifiez les détails sur plusieurs images.",
+      "captions": [
+        "15 s · Planches bleues",
+        "15 s · Bardeaux terracotta"
+      ]
+    },
+    "es": {
+      "title": "Cambió el color. ¿Y la textura?",
+      "body": "En el segundo 15 el sobre llega a la ventana en las dos tomas. HappyWan cambió el azul por terracota. A la izquierda de la ventana también sustituyó las tablas largas por pequeñas tejas de madera.",
+      "tip": "Si importa el acabado, prueba con «Conserva las tablas horizontales largas y sus juntas. Cambia solo el color de la pintura». Revisa varios fotogramas.",
+      "captions": [
+        "15 s · Tablas azules",
+        "15 s · Tejas de color terracota"
+      ]
+    }
+  },
+  "18": {
+    "model": "HappyWan Prime",
+    "film": "Half the Frame",
+    "path": "/models/happywan-prime#capability-modify",
+    "en": {
+      "title": "How do you check the edges of a new backdrop?",
+      "body": "At 19 seconds the blue backdrop turns coral with a pale disk. The window stays on the left and the couple stays seated. The disk passes behind the hair, making that edge easy to inspect.",
+      "tip": "Check the camera outline in the foreground too. If the dialogue must stay identical, keep the original audio track in the edit and check lip sync on every line.",
+      "captions": [
+        "19s · Blue backdrop",
+        "19s · Coral backdrop"
+      ]
+    },
+    "fr": {
+      "title": "Comment vérifier que le décor a changé au bon endroit ?",
+      "body": "À 19 secondes, le fond bleu devient corail avec un disque pâle. La fenêtre reste visible à gauche et le couple reste assis. Le disque passe derrière les cheveux. C’est là que la transition est la plus facile à examiner.",
+      "tip": "Regardez aussi les contours de l’appareil au premier plan. Si vous devez conserver exactement le dialogue, gardez la piste source au montage et vérifiez les lèvres à chaque réplique.",
+      "captions": [
+        "19 s · Fond bleu",
+        "19 s · Fond corail"
+      ]
+    },
+    "es": {
+      "title": "¿Cómo se revisan los bordes de un fondo nuevo?",
+      "body": "En el segundo 19, el fondo azul pasa a ser coral con un disco claro. La ventana sigue a la izquierda y la pareja permanece sentada. El disco queda detrás del pelo y facilita la revisión del contorno.",
+      "tip": "Revisa también la silueta de la cámara en primer plano. Si necesitas el diálogo exacto, conserva la pista original al montar y verifica la sincronización de los labios en cada frase.",
+      "captions": [
+        "19 s · Fondo azul",
+        "19 s · Fondo coral"
+      ]
+    }
+  },
+  "23": {
+    "model": "HappyWan",
+    "film": "One Hand Free",
+    "path": "/video/happywan-one-hand-free",
+    "en": {
+      "title": "How do you track one character in a scene with three people?",
+      "body": "In One Hand Free, all three characters appear in one reference photo. The girl’s lilac jacket is visible at 4 and 33 seconds. The orange ball from the photo reappears near the end of the 34-second film.",
+      "tip": "Pick a detail that will still be visible in a close-up. Check the face and the outfit separately whenever the framing changes.",
+      "captions": [
+        "Reference photo",
+        "4s · Lilac jacket",
+        "33s · Orange ball"
+      ]
+    },
+    "fr": {
+      "title": "Comment retrouver un personnage dans une scène à trois ?",
+      "body": "Dans One Hand Free, une photo réunit les trois personnages. Le blouson lilas de la fillette reste visible aux secondes 4 et 33. La balle orange de la photo réapparaît à la fin du film de 34 secondes.",
+      "tip": "Choisissez un détail visible même en gros plan. Si vous voulez conserver le visage et la tenue, vérifiez les deux séparément à chaque changement de cadre.",
+      "captions": [
+        "Photo de référence",
+        "4 s · Le blouson lilas",
+        "33 s · La balle orange"
+      ]
+    },
+    "es": {
+      "title": "¿Cómo seguir a un personaje en una escena de tres personas?",
+      "body": "En One Hand Free, la foto de referencia reúne a los tres personajes. La chaqueta lila de la niña se ve en los segundos 4 y 33. La pelota naranja de la foto reaparece al final del vídeo de 34 segundos.",
+      "tip": "Elige un detalle que se vea incluso en primer plano. Comprueba el rostro y el vestuario por separado cada vez que cambie el encuadre.",
+      "captions": [
+        "Foto de referencia",
+        "4 s · Chaqueta lila",
+        "33 s · Pelota naranja"
+      ]
+    }
+  },
+  "24": {
+    "model": "HappyWan Prime",
+    "film": "Strictly Live",
+    "path": "/video/happywan-strictly-live",
+    "en": {
+      "title": "How do you check prop continuity across sets?",
+      "body": "In Strictly Live, the presenter leaves his table and walks across the studio. Look for his cup and saucer at 2, 12 and 24 seconds. The dark suit makes him easy to follow as the sets change throughout the 31-second film.",
+      "tip": "Watch again, focusing on his hands. Check the position of the cup immediately before and after each cut.",
+      "captions": [
+        "2s · At the table",
+        "12s · Passing the clouds",
+        "24s · Facing the camera"
+      ]
+    },
+    "fr": {
+      "title": "Comment vérifier la continuité d’un accessoire ?",
+      "body": "Dans Strictly Live, le présentateur quitte la table et traverse le studio. À 2, 12 et 24 secondes, repérez sa tasse et sa soucoupe. Le costume sombre aide à suivre le personnage sur les différents plateaux du film de 31 secondes.",
+      "tip": "Faites un second passage en ne regardant que ses mains. Vérifiez la position de la tasse juste avant et juste après chaque coupe.",
+      "captions": [
+        "2 s · À table",
+        "12 s · Devant les nuages",
+        "24 s · Face à la caméra"
+      ]
+    },
+    "es": {
+      "title": "¿Cómo comprobar la continuidad de un objeto entre decorados?",
+      "body": "En Strictly Live, el presentador se levanta de la mesa y cruza el estudio. Busca la taza y el platillo en los segundos 2, 12 y 24. El traje oscuro ayuda a seguir al personaje en los distintos platós de la película de 31 segundos.",
+      "tip": "Vuelve a ver la escena fijándote solo en las manos. Comprueba la posición de la taza justo antes y después de cada corte.",
+      "captions": [
+        "2 s · En la mesa",
+        "12 s · Frente a las nubes",
+        "24 s · Ante la cámara"
+      ]
+    }
+  },
+  "35": {
+    "model": "MAGI-2",
+    "film": "Santa Cruz",
+    "path": "/video/magi-2-santa-cruz",
+    "en": {
+      "title": "How much time does a detail need compared with a reaction?",
+      "body": "The original Santa Cruz file contains five shots in 21.20 seconds at 25 frames per second. The cuts land at 4.48s, 7.20s, 12.40s and 14.16s. The close-up of the gift lasts 1.76 seconds. The final shot lasts 7.04 seconds.",
+      "tip": "To try this rhythm in Studio, tell Milo “Show the gift briefly, then hold on the hug.” Play the cut back and allow more time if you miss the gift.",
+      "captions": [
+        "2s · Arrival",
+        "5s · The group",
+        "10s · The handoff",
+        "13s · The gift",
+        "18s · The hug"
+      ]
+    },
+    "fr": {
+      "title": "Combien de temps laisser à un détail et à une réaction ?",
+      "body": "Dans le fichier original de Santa Cruz, cinq plans occupent 21,20 secondes à 25 images par seconde. Les coupes tombent à 4,48 s, 7,20 s, 12,40 s et 14,16 s. Le gros plan sur le cadeau dure 1,76 s et le dernier plan dure 7,04 s.",
+      "tip": "Pour essayer ce rythme dans Studio, dites à Milo « Montre le cadeau brièvement, puis laisse durer l’étreinte. » Relisez le raccord et ajustez la durée si on manque le cadeau.",
+      "captions": [
+        "2 s · Arrivée",
+        "5 s · Le groupe",
+        "10 s · L’échange",
+        "13 s · Le cadeau",
+        "18 s · L’étreinte"
+      ]
+    },
+    "es": {
+      "title": "¿Cuánto tiempo dedicar a un detalle y a una reacción?",
+      "body": "El archivo original de Santa Cruz tiene cinco planos en 21,20 segundos a 25 fotogramas por segundo. Los cortes están en 4,48 s, 7,20 s, 12,40 s y 14,16 s. El detalle del regalo dura 1,76 s y el último plano, 7,04 s.",
+      "tip": "Para probar este ritmo en Studio, dile a Milo «Muestra el regalo un instante y luego mantén el abrazo». Reproduce el corte y dale más tiempo al regalo si pasa desapercibido.",
+      "captions": [
+        "2 s · Llegada",
+        "5 s · El grupo",
+        "10 s · La entrega",
+        "13 s · El regalo",
+        "18 s · El abrazo"
+      ]
+    }
+  },
+  "14": {
+    "model": "Seedance 2.6",
+    "film": "The Drowned Heir",
+    "path": "/video/seedance-2-6-the-drowned-heir",
+    "en": {
+      "title": "How do you split dialogue between two characters?",
+      "body": "Listen to the last nine seconds. The woman addresses her brother as she stands over him. He answers from the ground. The camera returns to her for the final line. These three frames help identify the speaker.",
+      "tip": "Give each speaker a name. Put each line after the name and say who listens. Leave a pause between replies. On playback, check whose lips move.",
+      "captions": [
+        "21.75s · Sister",
+        "24.75s · Brother",
+        "28.50s · Sister"
+      ]
+    },
+    "fr": {
+      "title": "Comment répartir le dialogue entre deux personnages ?",
+      "body": "Écoutez les neuf dernières secondes. Debout, la sœur s’adresse à son frère au sol. Il répond. La caméra revient sur elle pour la dernière réplique. Les trois images servent à identifier la personne qui parle.",
+      "tip": "Pour deux voix, donnez un nom à chacun. Placez la réplique après son nom et précisez qui écoute. Laissez une pause entre les réponses. À la lecture, vérifiez qui remue les lèvres.",
+      "captions": [
+        "21,75 s · La sœur",
+        "24,75 s · Le frère",
+        "28,50 s · La sœur"
+      ]
+    },
+    "es": {
+      "title": "¿Cómo repartir el diálogo entre dos personajes?",
+      "body": "Escucha los últimos nueve segundos. La mujer habla de pie ante su hermano. Él responde desde el suelo. La cámara vuelve a ella para la última frase. Estas tres imágenes sirven para identificar a quien habla.",
+      "tip": "Pon un nombre a cada personaje, escribe la frase después del nombre e indica quién escucha. Deja una pausa entre respuestas. Comprueba quién mueve los labios al reproducir el vídeo.",
+      "captions": [
+        "21,75 s · Hermana",
+        "24,75 s · Hermano",
+        "28,50 s · Hermana"
+      ]
+    }
+  },
+  "34": {
+    "model": "Seedance 2.6",
+    "film": "Every Floor",
+    "path": "/video/seedance-2-6-every-floor",
+    "en": {
+      "title": "What can four reference images do for one video?",
+      "body": "The tutorial shows three photos attached to a message for Milo. The 20-second chase used a fourth image of the city alongside the two portraits and the car design. At 16 seconds the red cap, orange top and cockpit appear together in one shot.",
+      "tip": "With your own pictures, try telling Milo “She’s driving. He just jumped into the car. Imagine a chase through this city.” Milo can suggest the shots and write the prompts.",
+      "captions": [
+        "Sol’s portrait",
+        "Nova’s portrait",
+        "The city",
+        "The car",
+        "16s · In the car"
+      ]
+    },
+    "fr": {
+      "title": "À quoi servent quatre images de référence dans une vidéo ?",
+      "body": "Dans le tutoriel, on joint trois photos au message pour Milo. La poursuite de 20 secondes a été réalisée avec une quatrième image, celle de la ville, en plus des deux portraits et de la voiture. À 16 secondes, la casquette rouge, le haut orange et l’habitacle se retrouvent dans le même plan.",
+      "tip": "Avec vos propres photos, dites par exemple à Milo « Elle conduit. Il vient de sauter dans la voiture. Imagine une poursuite dans cette ville. » Milo peut proposer le découpage et écrire les prompts.",
+      "captions": [
+        "Portrait de Sol",
+        "Portrait de Nova",
+        "La ville",
+        "La voiture",
+        "16 s · Dans la voiture"
+      ]
+    },
+    "es": {
+      "title": "¿Para qué sirven cuatro imágenes de referencia en un vídeo?",
+      "body": "En el tutorial se adjuntan tres fotos al mensaje para Milo. Para crear la persecución de 20 segundos se añadió una cuarta imagen, la ciudad, a los dos retratos y al coche. En el segundo 16 vemos la gorra roja, la camiseta naranja y el interior del coche en el mismo plano.",
+      "tip": "Con tus propias fotos, prueba a decirle a Milo «Ella conduce. Él acaba de saltar al coche. Imagina una persecución por esta ciudad». Milo puede proponer los planos y escribir los prompts.",
+      "captions": [
+        "Retrato de Sol",
+        "Retrato de Nova",
+        "La ciudad",
+        "El coche",
+        "16 s · Dentro del coche"
+      ]
+    }
+  }
+}

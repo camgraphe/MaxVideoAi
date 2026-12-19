@@ -121,17 +121,22 @@ export function usePublicVideoControls(src: string, surface: PublicVideoPlayback
     return () => { observer?.disconnect(); document.removeEventListener('visibilitychange', sync); };
   }, [setContext, src, stop, visibilityTargetRef, visible]);
 
-  const togglePlayback = () => {
-    const node = videoRef.current;
-    if (!node) return;
-    if (intentRef.current && !terminalRef.current) { stop(); return; }
-    // Scrolling can reveal the Play control before the intersection observer reports it.
+  // A chapter link or the Play control can reveal the player in the same gesture.
+  // Native play may fire before the next intersection update. Keep play synchronous.
+  const visibleForPlay = (node: HTMLVideoElement) => {
     if (!inViewRef.current) {
       const box = (visibilityTargetRef?.current ?? node).getBoundingClientRect();
       inViewRef.current = box.width > 0 && box.height > 0 && box.right > 0 && box.bottom > 0 &&
         box.left < window.innerWidth && box.top < window.innerHeight;
     }
-    if (!visible()) return;
+    return visible();
+  };
+
+  const togglePlayback = () => {
+    const node = videoRef.current;
+    if (!node) return;
+    if (intentRef.current && !terminalRef.current) { stop(); return; }
+    if (!visibleForPlay(node)) return;
     if (!activeRef.current || terminalRef.current) prepare(qualityRef.current);
     intentRef.current = true;
     setContext({ intended: true, visible: true });
@@ -165,7 +170,7 @@ export function usePublicVideoControls(src: string, surface: PublicVideoPlayback
   const events = {
     onPlay: (event: React.SyntheticEvent<HTMLVideoElement>) => {
       if (!isCurrentNode(event.currentTarget)) return;
-      if (!visible()) { stop(); return; }
+      if (!visibleForPlay(event.currentTarget)) { stop(); return; }
       intentRef.current = true;
       setContext({ intended: true, visible: true });
       if (!programmaticPlayRef.current) restartMeasurement('user');

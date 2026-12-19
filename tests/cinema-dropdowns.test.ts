@@ -68,7 +68,8 @@ for (const locale of ['en', 'fr', 'es'] as const) {
     const [create, , resources] = tools!.panel!.columns;
     assert.deepEqual(create.items.slice(0, 4).map(item => item.href), ['/app', '/app/image', '/app/audio', '/app/studio']);
     assert.ok(create.items.some(i => i.href === '/ai-video-prompt-generator'));
-    assert.deepEqual(resources.items.map(item => item.key), ['get-started', 'blog']);
+    assert.deepEqual(resources.items.map(item => item.key), ['get-started', 'academy', 'blog']);
+    assert.equal(resources.items[1].href, '/academy');
     const client = getMcpClientActionConfig('chatgpt');
     assert.equal(connect!.panel!.install?.href, client.deepLinkEnabled ? client.deepLink : undefined);
   });

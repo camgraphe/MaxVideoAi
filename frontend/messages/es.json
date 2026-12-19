@@ -128,6 +128,7 @@
           "resources": {
             "items": {
               "blog": "Blog",
+              "academy": "Guía de uso",
               "get-started": "Primeros pasos"
             }
           }
@@ -250,6 +251,7 @@
           "resources": {
             "items": {
               "blog": "Blog",
+              "academy": "Guía de uso",
               "get-started": "Primeros pasos"
             }
           }

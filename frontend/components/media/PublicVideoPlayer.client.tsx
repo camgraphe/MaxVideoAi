@@ -10,18 +10,20 @@ const labels = {
   es: { error: 'Vídeo no disponible.', retry: 'Reintentar' },
 };
 
-/** Native comparison player: original fidelity remains the default. */
-export function PublicVideoPlayer({ src, poster, title, className, locale = 'en', deferPoster = false, children }: {
+/** Comparisons start at original fidelity. Guides use the responsive playback profile. */
+export function PublicVideoPlayer({ src, poster, title, className, locale = 'en', deferPoster = false, crossOrigin, surface = 'comparison', children }: {
   src: string;
   poster?: string | null;
   title: string;
   className?: string;
   locale?: string;
   deferPoster?: boolean;
+  crossOrigin?: 'anonymous';
+  surface?: 'comparison' | 'academy';
   children?: ReactNode;
 }) {
   const { videoRef, events, quality, changeQuality, hasQualityChoice, terminalError, togglePlayback } =
-    usePublicVideoControls(src, 'comparison', 'original');
+    usePublicVideoControls(src, surface, surface === 'academy' ? 'auto' : 'original');
   const copy = labels[locale as keyof typeof labels] ?? labels.en;
   const deferred = deferPoster && Boolean(poster);
   const posterIdentity = JSON.stringify([src, poster]);
@@ -46,15 +48,15 @@ export function PublicVideoPlayer({ src, poster, title, className, locale = 'en'
   }, [deferred, posterIdentity, videoRef]);
   return (
     <>
-      <video key={src} ref={videoRef} src={src} data-deferred-poster={deferred ? '' : undefined}
+      <video key={src} ref={videoRef} crossOrigin={crossOrigin} src={src} data-deferred-poster={deferred ? '' : undefined}
         poster={!deferred || visiblePoster === posterIdentity ? poster ?? undefined : undefined} controls preload="none"
         playsInline aria-label={title} className={className} {...events}>{children}</video>
       {deferred ? <noscript>
         <style>{'[data-deferred-poster] { display: none; }'}</style>
-        <video src={src} poster={poster ?? undefined} controls preload="none" playsInline aria-label={title} className={className}>{children}</video>
+        <video crossOrigin={crossOrigin} src={src} poster={poster ?? undefined} controls preload="none" playsInline aria-label={title} className={className}>{children}</video>
       </noscript> : null}
       {hasQualityChoice ? (
-        <div className="absolute right-2 top-2 z-10">
+        <div className={surface === 'academy' ? 'academy-quality' : 'absolute right-2 top-2 z-10'}>
           <PublicVideoQualitySelect value={quality} onChange={changeQuality} title={title} locale={locale} />
         </div>
       ) : null}

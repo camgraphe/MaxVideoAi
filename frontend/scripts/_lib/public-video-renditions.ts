@@ -327,9 +327,19 @@ function buildCadenceProbe(framesInput: unknown, frameRate: Rational, includeKey
   };
 }
 
+// Only released guide paths use the longer probe budget and the caption-enabled CDN prefix.
+function guideMediaDirectory(originalUrl?: string): string | undefined {
+  return originalUrl?.match(/^https:\/\/media\.maxvideoai\.com\/(academy-media\/[a-z0-9][a-z0-9-]{0,62}\/\d{2})\/film\.mp4$/)?.[1];
+}
+
+export function renditionPrefix(originalUrl: string) {
+  const guide = guideMediaDirectory(originalUrl);
+  return guide ? `${guide}/renditions` : 'marketing/video-renditions';
+}
+
 export function parseFfprobeJson(
   input: string | unknown,
-  options: { audioPacketPayloadSha256?: string | null; includeKeyframes?: boolean } = {}
+  options: { audioPacketPayloadSha256?: string | null; includeKeyframes?: boolean; originalUrl?: string } = {}
 ): MediaProbe {
   let parsed: { streams?: unknown; format?: unknown; frames?: unknown };
   try {
@@ -385,7 +395,8 @@ export function parseFfprobeJson(
     };
   }
   const durationSeconds = parseFinitePositive(video.duration, 'video stream duration');
-  if (durationSeconds > 60) throw new Error('Video duration exceeds the 60-second measurement limit');
+  const maxDuration = guideMediaDirectory(options.originalUrl) ? 120 : 60;
+  if (durationSeconds > maxDuration) throw new Error(`Video duration exceeds the ${maxDuration}-second measurement limit`);
   return {
     width,
     height,
@@ -718,7 +729,7 @@ export async function publishPreparedCheckpoints(
       signal: AbortSignal;
     }) => Promise<{ key: string; url: string }>;
     readRemote: (url: string, maximumBytes: number) => Promise<Buffer>;
-    measureFile: (filePath: string, includeKeyframes?: boolean) => Promise<MediaProbe>;
+    measureFile: (filePath: string, includeKeyframes?: boolean, originalUrl?: string) => Promise<MediaProbe>;
     now?: () => Date;
     uploadTimeoutMs?: number;
   }
@@ -744,7 +755,7 @@ export async function publishPreparedCheckpoints(
     assertProbeShape(checkpoint.original.probe, 'original');
     await verifyMeasuredFile(
       checkpoint.original.path, checkpoint.original.bytes, checkpoint.original.sha256,
-      checkpoint.original.probe, `${checkpoint.assetId} source`, dependencies.measureFile
+      checkpoint.original.probe, `${checkpoint.assetId} source`, file => dependencies.measureFile(file, false, checkpoint.original.url)
     );
     for (const profile of ['desktop', 'mobile'] as const) {
       const prepared = checkpoint.renditions[profile];
@@ -756,7 +767,7 @@ export async function publishPreparedCheckpoints(
       assertProbeShape(prepared.probe);
       await verifyMeasuredFile(
         prepared.path, prepared.bytes, prepared.sha256, prepared.probe,
-        `${checkpoint.assetId} ${profile}`, file => dependencies.measureFile(file, Boolean(chapters))
+        `${checkpoint.assetId} ${profile}`, file => dependencies.measureFile(file, Boolean(chapters), checkpoint.original.url)
       );
       validatePreparedRendition({
         sourceBytes: checkpoint.original.bytes,
@@ -791,7 +802,8 @@ export async function publishPreparedCheckpoints(
       if (data.byteLength !== prepared.bytes || actualHash !== prepared.sha256) {
         throw new Error(`Prepared ${checkpoint.assetId} ${profile} file differs from checkpoint`);
       }
-      const key = `marketing/video-renditions/${checkpoint.original.sha256}/${prepared.profileVersion}/${profile}/${prepared.sha256}.mp4`;
+      const prefix = renditionPrefix(checkpoint.original.url);
+      const key = `${prefix}/${checkpoint.original.sha256}/${prepared.profileVersion}/${profile}/${prepared.sha256}.mp4`;
       const url = `https://media.maxvideoai.com/${key}`;
       const controller = new AbortController();
       const timeoutMs = Math.min(dependencies.uploadTimeoutMs ?? 120_000, 180_000);

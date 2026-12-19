@@ -7,6 +7,8 @@ For authenticated organization, collection, Trash and identity ownership, read
 
 For sharing generated videos or public examples, also read `docs/engineering/video-sharing.md`.
 
+For Academy lesson posters, screenshots, captions and manual playback, see [academy.md](academy.md).
+
 ## Public link previews
 
 Open Graph and Twitter use the same image selected by the route metadata.

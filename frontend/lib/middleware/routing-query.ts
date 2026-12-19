@@ -1,5 +1,6 @@
 import type { NextRequest } from 'next/server';
 import { NextResponse } from 'next/server';
+import { chapterTime } from '../academy/time-link';
 import { splitLocaleFromPath } from './routing-locale';
 
 const QUERY_PARAM_STRIP_PREFIXES = [
@@ -14,6 +15,7 @@ const QUERY_PARAM_STRIP_PREFIXES = [
   '/blog',
   '/legal',
   '/docs',
+  '/academy',
   '/workflows',
   '/studio',
   '/status',
@@ -139,10 +141,12 @@ export function normalizePublicQueryParams(req: NextRequest, pathname: string): 
     return null;
   }
   const allowlist = resolveQueryAllowlist(pathWithoutLocale);
+  // The reader checks the actual duration. Never keep a timestamp on the index.
+  const lessonTime = /^\/academy\/[^/]+\/?$/.test(pathWithoutLocale) && chapterTime(params) !== null;
   let changed = false;
   const cleanedParams = new URLSearchParams();
   params.forEach((value, key) => {
-    if ((allowlist && allowlist.has(key)) || isTrackingParam(key)) {
+    if ((lessonTime && key === 't') || (allowlist && allowlist.has(key)) || isTrackingParam(key)) {
       cleanedParams.append(key, value);
     } else {
       changed = true;

@@ -179,6 +179,7 @@
  .marketing-site .model-cinematic-page .cinema-capability-proof{order:3}
  .marketing-site .model-cinematic-page .cinema-capability-panel--visual .cinema-capability-actions{order:4;margin:0;gap:14px 18px}
  .marketing-site .model-cinematic-page .cinema-capability-panel--visual .cinema-video-prompt--button{order:5;margin:0;align-self:flex-start}
+ .marketing-site .model-cinematic-page .cinema-capability-copy .cinema-study-link{order:6;margin-top:0;font-size:14px;line-height:1.5}
  .marketing-site .model-cinematic-page .cinema-capability-more{order:6;padding-top:10px}
  .marketing-site .model-cinematic-page .cinema-capability-proof>figcaption{font-size:11px}
  .marketing-site .model-cinematic-page .cinema-capability-reference-scene{grid-template-columns:1fr 2.2fr;gap:7px}

@@ -7,6 +7,7 @@ import {
   type AnalyticsTouch,
   type PreparedAnalyticsEvent,
 } from './journey-contract';
+import { academyCampaignFor, academyEntry, academyVideoTouch, hasAcademyFields } from './academy';
 import { getPublicVideoRenditionAssetIds } from '@/lib/public-video-renditions';
 import { getMcpDirectoryGuidePaths, getMcpPublicIntegrationPaths } from '@/lib/mcp-integration-registry';
 
@@ -131,6 +132,10 @@ export function projectAnalyticsLandingSurface(
   value: unknown,
 ): string | undefined {
   if (typeof value !== 'string') return undefined;
+  if (routeFamily === 'marketing') {
+    const entry = academyEntry(value);
+    if (entry) return entry.surface;
+  }
   const normalized = analyticsPrimitive(value);
   if (typeof normalized !== 'string') return undefined;
   if (routeFamily === 'marketing') return safeMarketingLandingSurface(normalized);
@@ -284,6 +289,16 @@ export function projectAnalyticsTouch(value: unknown): AnalyticsTouch | null {
     return null;
   }
 
+  // A stored Academy campaign must still belong to this exact public lesson.
+  // Never recover a different identifier by trimming or normalizing its case.
+  if (hasAcademyFields(medium, campaign, content)) {
+    const expected = academyCampaignFor(landingSurfaceInput, localeInput);
+    if (!expected || landingRouteFamily !== expected.landingRouteFamily || referrerHost !== undefined
+      || sourceInput !== expected.source || mediumInput !== expected.medium
+      || campaignInput !== expected.campaign || contentInput !== expected.content) return null;
+    return expected;
+  }
+
   const isDirect = source === 'direct' && medium === 'none'
     && campaign === undefined && content === undefined && referrerHost === undefined;
   const isApprovedCampaign = referrerHost === undefined && isApprovedUtmTouch({
@@ -310,6 +325,8 @@ export function projectAnalyticsTouch(value: unknown): AnalyticsTouch | null {
 
 export function resolveAnalyticsTouch(input: AnalyticsTouchInput): AnalyticsTouch {
   const pageUrl = safeUrl(input.href);
+  const videoTouch = pageUrl && academyVideoTouch(pageUrl, input);
+  if (videoTouch) return videoTouch;
   const source = pageUrl && sanitizeAttributionFieldValue(pageUrl.searchParams.get('utm_source'), { lowercase: true });
   const medium = pageUrl && sanitizeAttributionFieldValue(pageUrl.searchParams.get('utm_medium'), { lowercase: true });
 
@@ -619,7 +636,7 @@ const CTA_NAMES = new Set([
   'choose_model', 'copy_prompt', 'copy_specs', 'download_specs',
   'milo_try', 'home_milo', 'studio_open', 'mcp_setup_guide', 'mcp_choose_integration',
   'reuse_example', 'view_example_details',
-  'pricing_scenario',
+  'pricing_scenario', 'academy_download_markdown',
   'higgsfield_price_project', 'higgsfield_download_comparison',
   'openart_price_shot', 'project_cost_configure', 'platform_guide_configure', 'higgsfield_character_studio',
   'marketing_nav_login', 'marketing_nav_start_app', 'homepage_ai_video_plugin', 'all_comparisons',
@@ -634,7 +651,7 @@ const CTA_LOCATIONS = new Set([
   'creator_tool_hero', 'creator_tool_final', 'creator_tools_hub',
   'milo_hero', 'milo_closing', 'milo_examples', 'home_conversation', 'studio_hero', 'studio_closing', 'integration_hero', 'mcp_hero',
   'examples_hero', 'examples_gallery', 'example_reader', 'watch_hero', 'watch_sidebar',
-  'pricing_hero',
+  'pricing_hero', 'academy_lesson', 'academy_directory',
   'marketing_nav_mobile', 'marketing_nav_desktop', 'home_assistant_workflow', 'comparison_intro',
   'comparison_hero', 'comparison_footer', 'comparison_share',
   'openart_hero', 'openart_footer', 'project_cost_article', 'project_cost_scenario', 'platform_guide_budget', 'comparison_character_proof',
@@ -682,7 +699,7 @@ const EXACT_STRING_VALUES: Readonly<Record<string, ReadonlySet<string>>> = {
   error_code: new Set(['generation_request_failed', 'INSUFFICIENT_WALLET_FUNDS', 'INSUFFICIENT_FUNDS', 'auth_required', 'UNAUTHORIZED']),
   asset_id: new Set(getPublicVideoRenditionAssetIds()),
   playback_profile: new Set(['original', 'mobile', 'desktop']),
-  playback_surface: new Set(['home', 'model', 'examples', 'watch', 'comparison', 'examples-card', 'workspace-preview']),
+  playback_surface: new Set(['home', 'model', 'examples', 'watch', 'comparison', 'academy', 'examples-card', 'workspace-preview']),
   playback_trigger: new Set(['user', 'automatic']),
   measurement_method: new Set(['video_frame_callback', 'playing_fallback']),
 };

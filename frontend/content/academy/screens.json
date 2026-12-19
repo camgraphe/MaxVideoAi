@@ -1,0 +1,1972 @@
+{
+  "10": [
+    {
+      "source": "local product demo",
+      "label": "References",
+      "width": 1920,
+      "height": 1303,
+      "focus": [
+        29.8214,
+        29.0789,
+        8.4524,
+        5.7895
+      ],
+      "inline": true
+    },
+    {
+      "source": "local product demo",
+      "label": "Start image",
+      "width": 1920,
+      "height": 1303,
+      "focus": [
+        24.1964,
+        38.1579,
+        16.8452,
+        6.8421
+      ],
+      "inline": true
+    },
+    {
+      "source": "local product demo",
+      "label": "Prompt",
+      "width": 1920,
+      "height": 909,
+      "focus": [
+        8.6607,
+        23.5849,
+        62.5,
+        8.3019
+      ]
+    }
+  ],
+  "11": [
+    {
+      "source": "local product demo",
+      "label": "References",
+      "width": 1920,
+      "height": 1303,
+      "focus": [
+        29.8214,
+        29.0789,
+        8.4524,
+        5.7895
+      ],
+      "inline": true
+    },
+    {
+      "source": "local product demo",
+      "label": "Start image",
+      "width": 1920,
+      "height": 1303,
+      "focus": [
+        24.1964,
+        38.1579,
+        16.8452,
+        6.8421
+      ],
+      "inline": true
+    },
+    {
+      "source": "local product demo",
+      "label": "Prompt",
+      "width": 1920,
+      "height": 909,
+      "focus": [
+        8.6607,
+        23.5849,
+        62.5,
+        8.3019
+      ]
+    }
+  ],
+  "12": [
+    {
+      "source": "public UI",
+      "label": "Create",
+      "width": 1920,
+      "height": 1260,
+      "focus": [
+        61.6667,
+        29.7619,
+        4.2448,
+        4.7619
+      ],
+      "inline": true
+    },
+    {
+      "source": "local product demo",
+      "label": "Model information",
+      "width": 1920,
+      "height": 1611,
+      "focus": [
+        74.1071,
+        48.0496,
+        3.9286,
+        4.6809
+      ],
+      "inline": true
+    },
+    {
+      "source": "public UI",
+      "label": "Images",
+      "width": 1920,
+      "height": 1260,
+      "focus": [
+        27.4219,
+        28.0556,
+        14.7396,
+        6.1905
+      ],
+      "inline": true
+    },
+    {
+      "source": "local product demo",
+      "label": "Prompt",
+      "width": 1920,
+      "height": 909,
+      "focus": [
+        8.6607,
+        47.1698,
+        82.6786,
+        18.1132
+      ]
+    },
+    {
+      "source": "public UI",
+      "label": "Generate",
+      "width": 1920,
+      "height": 1260,
+      "focus": [
+        60,
+        57.5,
+        16.25,
+        5.2381
+      ],
+      "inline": true
+    },
+    {
+      "source": "local product demo",
+      "label": "Videos",
+      "width": 1920,
+      "height": 1302,
+      "focus": [
+        9.2683,
+        14.1487,
+        10.4065,
+        11.5108
+      ],
+      "inline": true
+    }
+  ],
+  "13": [
+    {
+      "source": "local product demo",
+      "label": "References",
+      "width": 1920,
+      "height": 1303,
+      "focus": [
+        29.8214,
+        29.0789,
+        8.4524,
+        5.7895
+      ],
+      "inline": true
+    },
+    {
+      "source": "local product demo",
+      "label": "Videos",
+      "width": 1920,
+      "height": 1303,
+      "focus": [
+        41.5774,
+        27.6316,
+        16.8452,
+        6.8421
+      ],
+      "inline": true
+    },
+    {
+      "source": "local product demo",
+      "label": "Prompt",
+      "width": 1920,
+      "height": 909,
+      "focus": [
+        8.6607,
+        23.5849,
+        62.5,
+        8.3019
+      ]
+    }
+  ],
+  "14": [
+    {
+      "source": "public UI",
+      "label": "HappyWan Prime",
+      "width": 1920,
+      "height": 1260,
+      "focus": [
+        9.7656,
+        50.119,
+        12.3958,
+        4.2857
+      ]
+    },
+    {
+      "source": "public UI",
+      "label": "On",
+      "width": 1920,
+      "height": 1260,
+      "focus": [
+        27.1615,
+        45,
+        9.2188,
+        5.2381
+      ],
+      "inline": true
+    },
+    {
+      "source": "public UI",
+      "label": "Off",
+      "width": 1920,
+      "height": 1260,
+      "focus": [
+        26.7708,
+        57.5,
+        5.1302,
+        5.2381
+      ],
+      "inline": true
+    }
+  ],
+  "15": [
+    {
+      "source": "local product demo",
+      "label": "Create",
+      "width": 1920,
+      "height": 1303,
+      "focus": [
+        74.7619,
+        7.1053,
+        4.8512,
+        5.2632
+      ],
+      "inline": true
+    },
+    {
+      "source": "local product demo",
+      "label": "Format",
+      "width": 1920,
+      "height": 1200,
+      "focus": [
+        22.7381,
+        41,
+        6.3095,
+        6.2857
+      ],
+      "inline": true
+    },
+    {
+      "source": "local product demo",
+      "label": "Prompt",
+      "width": 1920,
+      "height": 1200,
+      "focus": [
+        8.6607,
+        17.8571,
+        62.5,
+        6.2857
+      ]
+    }
+  ],
+  "16": [
+    {
+      "source": "local product demo",
+      "label": "Extend",
+      "width": 1920,
+      "height": 857,
+      "focus": [
+        84.9107,
+        10.8,
+        5,
+        8
+      ],
+      "inline": true
+    },
+    {
+      "source": "local product demo",
+      "label": "Upload",
+      "width": 1920,
+      "height": 857,
+      "focus": [
+        24.1964,
+        49.7333,
+        25.4464,
+        13.6
+      ],
+      "inline": true
+    },
+    {
+      "source": "local product demo",
+      "label": "Prompt",
+      "width": 1920,
+      "height": 857,
+      "focus": [
+        8.6607,
+        25,
+        61.4286,
+        8.4
+      ]
+    }
+  ],
+  "17": [
+    {
+      "source": "local product demo",
+      "label": "Modify",
+      "width": 1920,
+      "height": 857,
+      "focus": [
+        79.7917,
+        10.8,
+        4.9405,
+        8
+      ],
+      "inline": true
+    },
+    {
+      "source": "local product demo",
+      "label": "Upload",
+      "width": 1920,
+      "height": 857,
+      "focus": [
+        24.1964,
+        49.7333,
+        25.4464,
+        13.6
+      ],
+      "inline": true
+    },
+    {
+      "source": "local product demo",
+      "label": "Prompt",
+      "width": 1920,
+      "height": 857,
+      "focus": [
+        8.6607,
+        25,
+        61.4286,
+        8.4
+      ]
+    }
+  ],
+  "18": [
+    {
+      "source": "public UI",
+      "label": "Modify",
+      "width": 1920,
+      "height": 1260,
+      "focus": [
+        66.0677,
+        29.7619,
+        4.3229,
+        4.7619
+      ],
+      "inline": true
+    },
+    {
+      "source": "local product demo",
+      "label": "Source video",
+      "width": 1920,
+      "height": 909,
+      "focus": [
+        8.9286,
+        26.0377,
+        12.1429,
+        8.3019
+      ],
+      "inline": true
+    },
+    {
+      "source": "local product demo",
+      "label": "Prompt",
+      "width": 1920,
+      "height": 909,
+      "focus": [
+        8.6607,
+        47.1698,
+        56.25,
+        14.3396
+      ]
+    }
+  ],
+  "19": [
+    {
+      "source": "public UI",
+      "label": "Import",
+      "width": 1920,
+      "height": 1458,
+      "focus": [
+        8.9844,
+        26.3374,
+        10.8594,
+        5.6241
+      ],
+      "inline": true
+    },
+    {
+      "source": "public UI",
+      "label": "WebM VP9 + alpha (web)",
+      "width": 1920,
+      "height": 1458,
+      "focus": [
+        8.9063,
+        54.6982,
+        22.6563,
+        4.5267
+      ],
+      "inline": true
+    },
+    {
+      "source": "public UI",
+      "label": "Remove background",
+      "width": 1920,
+      "height": 1458,
+      "focus": [
+        8.9063,
+        65.8093,
+        22.6563,
+        4.5267
+      ]
+    }
+  ],
+  "20": [
+    {
+      "source": "local product demo",
+      "label": "Import",
+      "width": 1920,
+      "height": 1347,
+      "focus": [
+        2.2481,
+        19.6685,
+        10.7752,
+        6.0405
+      ],
+      "inline": true
+    },
+    {
+      "source": "local product demo",
+      "label": "1080p",
+      "width": 1920,
+      "height": 1347,
+      "focus": [
+        2.1705,
+        39.116,
+        22.4806,
+        4.8619
+      ],
+      "inline": true
+    },
+    {
+      "source": "local product demo",
+      "label": "Upscale",
+      "width": 1920,
+      "height": 1347,
+      "focus": [
+        2.1705,
+        77.0166,
+        22.4806,
+        4.8619
+      ]
+    }
+  ],
+  "21": [
+    {
+      "source": "local product demo",
+      "label": "Upload a video",
+      "width": 1920,
+      "height": 1327,
+      "focus": [
+        2.4265,
+        23.9007,
+        10.1471,
+        5.1064
+      ],
+      "inline": true
+    },
+    {
+      "source": "local product demo",
+      "label": "Use this section",
+      "width": 1920,
+      "height": 1327,
+      "focus": [
+        65.2941,
+        89.539,
+        9.3382,
+        4.6809
+      ],
+      "inline": true
+    },
+    {
+      "source": "local product demo",
+      "label": "See price",
+      "width": 1920,
+      "height": 1327,
+      "focus": [
+        2.0588,
+        60.4255,
+        21.3235,
+        4.6809
+      ]
+    }
+  ],
+  "22": [
+    {
+      "source": "local product demo",
+      "label": "Upload a video",
+      "width": 1920,
+      "height": 1327,
+      "focus": [
+        4.4118,
+        45.9929,
+        19.5588,
+        7.4468
+      ],
+      "inline": true
+    },
+    {
+      "source": "local product demo",
+      "label": "That screen outside?",
+      "width": 1920,
+      "height": 1327,
+      "focus": [
+        35.3676,
+        65.6383,
+        15.5882,
+        6.0638
+      ],
+      "inline": true
+    },
+    {
+      "source": "local product demo",
+      "label": "Download SRT",
+      "width": 1920,
+      "height": 1327,
+      "focus": [
+        29.1912,
+        66.8794,
+        10.1716,
+        4.6809
+      ],
+      "inline": true
+    }
+  ],
+  "23": [
+    {
+      "source": "public UI",
+      "label": "Start from scratch",
+      "width": 1920,
+      "height": 1404,
+      "focus": [
+        88.5821,
+        94.1497,
+        8.6567,
+        2.0408
+      ],
+      "inline": true
+    },
+    {
+      "source": "public UI",
+      "label": "Portrait",
+      "width": 1920,
+      "height": 1404,
+      "focus": [
+        8.9552,
+        82.483,
+        10.0746,
+        1.6327
+      ],
+      "inline": true
+    },
+    {
+      "source": "public UI",
+      "label": "Generate character",
+      "width": 1920,
+      "height": 1404,
+      "focus": [
+        8.2836,
+        92.551,
+        23.4328,
+        4.898
+      ],
+      "inline": true
+    }
+  ],
+  "24": [
+    {
+      "source": "local product demo",
+      "label": "Characters",
+      "width": 1920,
+      "height": 1155,
+      "focus": [
+        30.8401,
+        2.7027,
+        8.0488,
+        4.0541
+      ],
+      "inline": true
+    },
+    {
+      "source": "local product demo",
+      "label": "Animate this image",
+      "width": 1920,
+      "height": 1155,
+      "focus": [
+        71.7073,
+        16.8018,
+        21.1382,
+        5.9459
+      ],
+      "inline": true
+    },
+    {
+      "source": "local product demo",
+      "label": "Prompt",
+      "width": 1920,
+      "height": 909,
+      "focus": [
+        8.6607,
+        36.2264,
+        57.1429,
+        12.0755
+      ]
+    }
+  ],
+  "25": [
+    {
+      "source": "local product demo",
+      "label": "Upload a photo",
+      "width": 1920,
+      "height": 1327,
+      "focus": [
+        3.8235,
+        32.3759,
+        10.2206,
+        5.1064
+      ],
+      "inline": true
+    },
+    {
+      "source": "local product demo",
+      "label": "Choose a passage",
+      "width": 1920,
+      "height": 1327,
+      "focus": [
+        3.4559,
+        48.0496,
+        21.4706,
+        3.8298
+      ],
+      "inline": true
+    },
+    {
+      "source": "local product demo",
+      "label": "Video inspiration",
+      "width": 1920,
+      "height": 1327,
+      "focus": [
+        3.4559,
+        38.5461,
+        21.4706,
+        4.6809
+      ],
+      "inline": true
+    }
+  ],
+  "26": [
+    {
+      "source": "local product demo",
+      "label": "Photo",
+      "width": 1920,
+      "height": 1327,
+      "focus": [
+        3.75,
+        26.2411,
+        10.3431,
+        4.6809
+      ],
+      "inline": true
+    },
+    {
+      "source": "local product demo",
+      "label": "Upload audio",
+      "width": 1920,
+      "height": 1327,
+      "focus": [
+        3.8235,
+        62.8369,
+        10.2206,
+        5.1064
+      ],
+      "inline": true
+    },
+    {
+      "source": "local product demo",
+      "label": "See price",
+      "width": 1920,
+      "height": 1652,
+      "focus": [
+        3.4559,
+        88.661,
+        21.4706,
+        3.7607
+      ]
+    }
+  ],
+  "27": [
+    {
+      "source": "public UI",
+      "label": "Eleven v4",
+      "width": 1920,
+      "height": 1515,
+      "focus": [
+        9.7135,
+        48.7789,
+        16.4063,
+        4.3564
+      ],
+      "inline": true
+    },
+    {
+      "source": "public UI",
+      "label": "Brian",
+      "width": 1920,
+      "height": 1515,
+      "focus": [
+        27.0573,
+        47.7888,
+        16.4063,
+        4.3564
+      ],
+      "inline": true
+    },
+    {
+      "source": "public UI",
+      "label": "Sign in to generate",
+      "width": 1920,
+      "height": 1515,
+      "focus": [
+        47.4219,
+        68.8779,
+        13.4115,
+        4.7525
+      ]
+    }
+  ],
+  "28": [
+    {
+      "source": "public UI",
+      "label": "Sound effects",
+      "width": 1920,
+      "height": 1515,
+      "focus": [
+        62.6563,
+        20.495,
+        16.7188,
+        18.8119
+      ],
+      "inline": true
+    },
+    {
+      "source": "public UI",
+      "label": "Describe the sound",
+      "width": 1920,
+      "height": 1515,
+      "focus": [
+        11.0156,
+        43.6634,
+        40.4688,
+        9.505
+      ]
+    },
+    {
+      "source": "public UI",
+      "label": "3 s",
+      "width": 1920,
+      "height": 1515,
+      "focus": [
+        9.7135,
+        47.7888,
+        51.0938,
+        4.3564
+      ],
+      "inline": true
+    }
+  ],
+  "29": [
+    {
+      "source": "public UI",
+      "label": "Lyria 3 Clip",
+      "width": 1920,
+      "height": 1515,
+      "focus": [
+        48.4115,
+        44.3564,
+        6.0156,
+        4.3564
+      ],
+      "inline": true
+    },
+    {
+      "source": "public UI",
+      "label": "Musical direction",
+      "width": 1920,
+      "height": 1515,
+      "focus": [
+        11.0156,
+        43.5644,
+        40.4688,
+        9.505
+      ]
+    },
+    {
+      "source": "public UI",
+      "label": "90 BPM",
+      "width": 1920,
+      "height": 1515,
+      "focus": [
+        35.7292,
+        47.8218,
+        25.0781,
+        4.3564
+      ],
+      "inline": true
+    }
+  ],
+  "30": [
+    {
+      "source": "public UI",
+      "label": "Song",
+      "width": 1920,
+      "height": 1515,
+      "focus": [
+        45,
+        20.495,
+        16.7188,
+        18.8119
+      ],
+      "inline": true
+    },
+    {
+      "source": "public UI",
+      "label": "Musical direction",
+      "width": 1920,
+      "height": 1515,
+      "focus": [
+        11.0156,
+        43.6634,
+        40.4688,
+        5.7426
+      ]
+    },
+    {
+      "source": "public UI",
+      "label": "Lyrics",
+      "width": 1920,
+      "height": 1515,
+      "focus": [
+        11.0156,
+        46.5347,
+        30.0781,
+        12.8713
+      ]
+    }
+  ],
+  "31": [
+    {
+      "source": "public UI",
+      "label": "AI assistant",
+      "width": 1920,
+      "height": 1260,
+      "focus": [
+        15.2344,
+        29.5238,
+        5.5208,
+        5.2381
+      ],
+      "inline": true
+    },
+    {
+      "source": "local product demo",
+      "label": "Message Milo",
+      "width": 1920,
+      "height": 1260,
+      "focus": [
+        15.625,
+        21.8651,
+        68.75,
+        7.8175
+      ]
+    },
+    {
+      "source": "local product demo",
+      "label": "Use prompt",
+      "width": 1920,
+      "height": 1260,
+      "focus": [
+        77.8385,
+        40.4762,
+        6.6927,
+        4.5238
+      ],
+      "inline": true
+    }
+  ],
+  "32": [
+    {
+      "source": "local product demo",
+      "label": "Message Milo",
+      "width": 1920,
+      "height": 1057,
+      "focus": [
+        32.7132,
+        55.0704,
+        30.2326,
+        6.338
+      ],
+      "inline": true
+    },
+    {
+      "source": "local product demo",
+      "label": "Message Milo",
+      "width": 1920,
+      "height": 1057,
+      "focus": [
+        32.7132,
+        50.9859,
+        30.2326,
+        6.338
+      ]
+    },
+    {
+      "source": "local product demo",
+      "label": "Send to Milo",
+      "width": 1920,
+      "height": 1057,
+      "focus": [
+        68.2171,
+        51.0329,
+        3.4109,
+        6.1972
+      ],
+      "inline": true
+    }
+  ],
+  "33": [
+    {
+      "source": "public UI",
+      "label": "14-second video ad",
+      "width": 1920,
+      "height": 1260,
+      "focus": [
+        36.4063,
+        19.2857,
+        35.9375,
+        6.1905
+      ],
+      "inline": true
+    },
+    {
+      "source": "public UI",
+      "label": "The product in everyday life",
+      "width": 1920,
+      "height": 1260,
+      "focus": [
+        31.25,
+        53.8095,
+        41.3281,
+        5.5952
+      ]
+    },
+    {
+      "source": "public UI",
+      "label": "00:07 The product in everyday life",
+      "width": 1920,
+      "height": 1260,
+      "focus": [
+        53.4896,
+        59.127,
+        20.9896,
+        6.627
+      ],
+      "inline": true
+    }
+  ],
+  "34": [
+    {
+      "source": "local product demo",
+      "label": "Open library",
+      "width": 1920,
+      "height": 1057,
+      "focus": [
+        28.3721,
+        55.1174,
+        3.4109,
+        6.1972
+      ],
+      "inline": true
+    },
+    {
+      "source": "local product demo",
+      "label": "Include in next message",
+      "width": 1920,
+      "height": 1057,
+      "focus": [
+        21.4987,
+        36.5258,
+        2.584,
+        5.2582
+      ],
+      "inline": true
+    },
+    {
+      "source": "local product demo",
+      "label": "Message Milo",
+      "width": 1920,
+      "height": 1057,
+      "focus": [
+        32.7132,
+        50.9859,
+        30.2326,
+        6.338
+      ],
+      "inline": true
+    }
+  ],
+  "35": [
+    {
+      "source": "local product demo",
+      "label": "Message Milo",
+      "width": 1920,
+      "height": 1057,
+      "focus": [
+        3.2558,
+        47.8404,
+        35.478,
+        6.7606
+      ],
+      "inline": true
+    },
+    {
+      "source": "local product demo",
+      "label": "Cut the first two seconds.",
+      "width": 1920,
+      "height": 1057,
+      "focus": [
+        3.2558,
+        50.5634,
+        35.478,
+        6.7606
+      ],
+      "inline": true
+    },
+    {
+      "source": "local product demo",
+      "label": "Play film",
+      "width": 1920,
+      "height": 1057,
+      "focus": [
+        47.1318,
+        66.0094,
+        2.7907,
+        5.0704
+      ],
+      "inline": true
+    }
+  ],
+  "36": [
+    {
+      "source": "public guide",
+      "label": "Install the plugin",
+      "width": 1920,
+      "height": 1280,
+      "focus": [
+        85.4233,
+        19.9206,
+        12.037,
+        5
+      ],
+      "inline": true
+    },
+    {
+      "source": "public guide",
+      "label": "Connect your MaxVideoAI account",
+      "width": 1920,
+      "height": 1280,
+      "focus": [
+        35.0794,
+        28.0952,
+        26.1111,
+        3.4524
+      ],
+      "inline": true
+    },
+    {
+      "source": "archive",
+      "label": "MaxVideoAI",
+      "width": 928,
+      "height": 178,
+      "focus": [
+        1.7241,
+        6.7416,
+        23.7069,
+        22.4719
+      ],
+      "inline": true
+    }
+  ],
+  "37": [
+    {
+      "source": "local product demo",
+      "label": "1 file(s) selected",
+      "width": 1920,
+      "height": 907,
+      "focus": [
+        4.0278,
+        26.1765,
+        91.9444,
+        28.2353
+      ],
+      "inline": true
+    },
+    {
+      "source": "public guide",
+      "label": "Turn this product photo into a cinematic video.",
+      "width": 1920,
+      "height": 1280,
+      "focus": [
+        54.0212,
+        31.9841,
+        37.9365,
+        5.2381
+      ],
+      "inline": true
+    },
+    {
+      "source": "public guide",
+      "label": "exact account price",
+      "width": 1920,
+      "height": 1280,
+      "focus": [
+        28.4921,
+        43.3333,
+        12.1429,
+        2.8571
+      ]
+    }
+  ],
+  "38": [
+    {
+      "source": "public guide",
+      "label": "Add a custom connector",
+      "width": 1920,
+      "height": 1280,
+      "focus": [
+        2.381,
+        30,
+        18.5714,
+        3.4524
+      ],
+      "inline": true
+    },
+    {
+      "source": "public guide",
+      "label": "Copy server address",
+      "width": 1920,
+      "height": 1440,
+      "focus": [
+        75.6463,
+        54.4218,
+        19.1497,
+        4.898
+      ],
+      "inline": true
+    },
+    {
+      "source": "public guide",
+      "label": "Enable it in your chat",
+      "width": 1920,
+      "height": 1280,
+      "focus": [
+        67.7778,
+        17.8571,
+        15.7143,
+        3.4524
+      ],
+      "inline": true
+    }
+  ],
+  "39": [
+    {
+      "source": "public guide",
+      "label": "Install the plugin",
+      "width": 1920,
+      "height": 1280,
+      "focus": [
+        2.5397,
+        50.873,
+        13.8889,
+        5.3571
+      ],
+      "inline": true
+    },
+    {
+      "source": "public guide",
+      "label": "Use plugins",
+      "width": 1920,
+      "height": 1280,
+      "focus": [
+        87.381,
+        38.2143,
+        6.4286,
+        2.5
+      ],
+      "inline": true
+    },
+    {
+      "source": "public guide",
+      "label": "Read my shot list",
+      "width": 1920,
+      "height": 1322,
+      "focus": [
+        48.2653,
+        64,
+        16.9388,
+        4.4444
+      ],
+      "inline": true
+    }
+  ],
+  "40": [
+    {
+      "source": "public guide",
+      "label": "prepare_generation",
+      "width": 1920,
+      "height": 1280,
+      "focus": [
+        29.0476,
+        41.9048,
+        10.873,
+        2.1429
+      ]
+    },
+    {
+      "source": "public guide",
+      "label": "get_generation_status",
+      "width": 1920,
+      "height": 1280,
+      "focus": [
+        29.0476,
+        36.5476,
+        12.619,
+        2.1429
+      ]
+    },
+    {
+      "source": "public guide",
+      "label": "list_recent_generations",
+      "width": 1920,
+      "height": 1280,
+      "focus": [
+        29.127,
+        39.0476,
+        15.7143,
+        2.381
+      ]
+    }
+  ],
+  "41": [
+    {
+      "source": "local product demo",
+      "label": "Current balance",
+      "width": 1920,
+      "height": 1401,
+      "focus": [
+        53.0896,
+        10.373,
+        11.2245,
+        3.38
+      ],
+      "inline": true
+    },
+    {
+      "source": "local product demo",
+      "label": "Choose wallet credits",
+      "width": 1920,
+      "height": 1401,
+      "focus": [
+        4.4218,
+        28.7879,
+        13.0952,
+        7.6923
+      ],
+      "inline": true
+    },
+    {
+      "source": "local product demo",
+      "label": "Continue to Stripe",
+      "width": 1920,
+      "height": 1401,
+      "focus": [
+        4.3367,
+        63.5198,
+        65.6463,
+        5.5944
+      ],
+      "inline": true
+    }
+  ],
+  "42": [
+    {
+      "source": "local product demo",
+      "label": "Refresh balance",
+      "width": 1920,
+      "height": 1401,
+      "focus": [
+        65.3345,
+        8.7024,
+        13.7472,
+        5.1282
+      ],
+      "inline": true
+    },
+    {
+      "source": "local product demo",
+      "label": "Wallet activity",
+      "width": 1920,
+      "height": 1401,
+      "focus": [
+        14.7676,
+        34.6154,
+        11.0544,
+        4.4289
+      ],
+      "inline": true
+    },
+    {
+      "source": "local product demo",
+      "label": "Charge",
+      "width": 1920,
+      "height": 1401,
+      "focus": [
+        16.0431,
+        50.5439,
+        8.2766,
+        4.7786
+      ],
+      "inline": true
+    }
+  ],
+  "43": [
+    {
+      "source": "local product demo",
+      "label": "Milo settings and credits",
+      "width": 1920,
+      "height": 1829,
+      "focus": [
+        42.673,
+        13.7624,
+        14.6855,
+        4.3564
+      ],
+      "inline": true
+    },
+    {
+      "source": "local product demo",
+      "label": "Included this month",
+      "width": 1920,
+      "height": 1829,
+      "focus": [
+        26.4151,
+        37.6238,
+        9.0566,
+        1.6502
+      ],
+      "inline": true
+    },
+    {
+      "source": "local product demo",
+      "label": "Milo pack price",
+      "width": 1920,
+      "height": 1829,
+      "focus": [
+        26.4151,
+        55.6766,
+        47.1698,
+        5.5116
+      ]
+    }
+  ],
+  "44": [
+    {
+      "source": "local product demo",
+      "label": "Receipts & invoices",
+      "width": 1920,
+      "height": 1401,
+      "focus": [
+        80.102,
+        8.7024,
+        15.7313,
+        5.1282
+      ],
+      "inline": true
+    },
+    {
+      "source": "local product demo",
+      "label": "Documents",
+      "width": 1920,
+      "height": 1401,
+      "focus": [
+        4.7619,
+        34.6154,
+        9.6655,
+        4.4289
+      ],
+      "inline": true
+    },
+    {
+      "source": "local product demo",
+      "label": "View receipt",
+      "width": 1920,
+      "height": 1401,
+      "focus": [
+        80.3005,
+        56.488,
+        11.1961,
+        5.1282
+      ],
+      "inline": true
+    }
+  ],
+  "45": [
+    {
+      "source": "local product demo",
+      "label": "Verifying your payment…",
+      "width": 1920,
+      "height": 1401,
+      "focus": [
+        5.8673,
+        21.2121,
+        20.5782,
+        3.6131
+      ],
+      "inline": true
+    },
+    {
+      "source": "local product demo",
+      "label": "Check again",
+      "width": 1920,
+      "height": 1401,
+      "focus": [
+        78.1463,
+        21.5618,
+        8.1066,
+        5.1282
+      ],
+      "inline": true
+    },
+    {
+      "source": "local product demo",
+      "label": "Documents",
+      "width": 1920,
+      "height": 1401,
+      "focus": [
+        4.7619,
+        44.8718,
+        9.6655,
+        4.4289
+      ],
+      "inline": true
+    }
+  ],
+  "46": [
+    {
+      "source": "local product demo",
+      "label": "Message Milo",
+      "width": 1920,
+      "height": 1057,
+      "focus": [
+        32.7132,
+        48.0282,
+        30.2326,
+        12.2535
+      ]
+    },
+    {
+      "source": "local product demo",
+      "label": "Open library",
+      "width": 1920,
+      "height": 1057,
+      "focus": [
+        28.3721,
+        51.0329,
+        3.4109,
+        6.1972
+      ],
+      "inline": true
+    },
+    {
+      "source": "local product demo",
+      "label": "Message Milo",
+      "width": 1920,
+      "height": 1057,
+      "focus": [
+        32.7132,
+        50.9859,
+        30.2326,
+        6.338
+      ]
+    }
+  ],
+  "47": [
+    {
+      "source": "local product demo",
+      "label": "Message Milo",
+      "width": 1920,
+      "height": 1057,
+      "focus": [
+        32.7132,
+        49.4836,
+        30.2326,
+        9.2958
+      ]
+    },
+    {
+      "source": "local product demo",
+      "label": "Message Milo",
+      "width": 1920,
+      "height": 1057,
+      "focus": [
+        32.7132,
+        50.9859,
+        30.2326,
+        6.338
+      ],
+      "inline": true
+    },
+    {
+      "source": "local product demo",
+      "label": "Message Milo",
+      "width": 1920,
+      "height": 1057,
+      "focus": [
+        32.7132,
+        49.4836,
+        30.2326,
+        9.2958
+      ],
+      "inline": true
+    }
+  ],
+  "48": [
+    {
+      "source": "local product demo",
+      "label": "Message Milo",
+      "width": 1920,
+      "height": 1057,
+      "focus": [
+        32.7132,
+        49.4836,
+        30.2326,
+        9.2958
+      ]
+    },
+    {
+      "source": "local product demo",
+      "label": "Message Milo",
+      "width": 1920,
+      "height": 1057,
+      "focus": [
+        32.7132,
+        50.9859,
+        30.2326,
+        6.338
+      ],
+      "inline": true
+    },
+    {
+      "source": "local product demo",
+      "label": "Message Milo",
+      "width": 1920,
+      "height": 1057,
+      "focus": [
+        32.7132,
+        49.4836,
+        30.2326,
+        9.2958
+      ],
+      "inline": true
+    }
+  ],
+  "01": [
+    {
+      "source": "local product demo",
+      "label": "Create",
+      "width": 1920,
+      "height": 857,
+      "focus": [
+        74.7619,
+        10.8,
+        4.8512,
+        8
+      ],
+      "inline": true
+    },
+    {
+      "source": "local product demo",
+      "label": "Prompt",
+      "width": 1920,
+      "height": 857,
+      "focus": [
+        8.6607,
+        25,
+        61.4286,
+        8.4
+      ]
+    },
+    {
+      "source": "local product demo",
+      "label": "Generate",
+      "width": 1920,
+      "height": 857,
+      "focus": [
+        72.8571,
+        57.4,
+        18.5714,
+        8.8
+      ]
+    }
+  ],
+  "02": [
+    {
+      "source": "local product demo",
+      "label": "Change model",
+      "width": 1920,
+      "height": 857,
+      "focus": [
+        9.9107,
+        45,
+        12.381,
+        7.2
+      ]
+    },
+    {
+      "source": "local product demo",
+      "label": "About Seedance 2.6",
+      "width": 1920,
+      "height": 1303,
+      "focus": [
+        74.1071,
+        40.6579,
+        3.9286,
+        5.7895
+      ],
+      "inline": true
+    },
+    {
+      "source": "local product demo",
+      "label": "Supported operations",
+      "width": 1920,
+      "height": 1303,
+      "focus": [
+        21.5179,
+        42.5877,
+        11.1012,
+        2.5877
+      ],
+      "inline": true
+    }
+  ],
+  "03": [
+    {
+      "source": "public UI",
+      "label": "Compare video prices",
+      "width": 1920,
+      "height": 1320,
+      "focus": [
+        2.5,
+        52.6515,
+        13.4375,
+        5
+      ],
+      "inline": true
+    },
+    {
+      "source": "public UI",
+      "label": "Resolution",
+      "width": 1920,
+      "height": 1260,
+      "focus": [
+        14.0365,
+        57.5,
+        5.9635,
+        5.2381
+      ],
+      "inline": true
+    },
+    {
+      "source": "public UI",
+      "label": "Generate",
+      "width": 1920,
+      "height": 1260,
+      "focus": [
+        60,
+        57.5,
+        16.25,
+        5.2381
+      ],
+      "inline": true
+    }
+  ],
+  "04": [
+    {
+      "source": "local product demo",
+      "label": "Media",
+      "width": 1920,
+      "height": 1302,
+      "focus": [
+        0.4878,
+        11.1511,
+        5.935,
+        7.7938
+      ],
+      "inline": true
+    },
+    {
+      "source": "local product demo",
+      "label": "Videos",
+      "width": 1920,
+      "height": 1302,
+      "focus": [
+        18.3198,
+        2.3981,
+        6.2602,
+        3.5971
+      ],
+      "inline": true
+    },
+    {
+      "source": "local product demo",
+      "label": "Download original",
+      "width": 1920,
+      "height": 1302,
+      "focus": [
+        6.5041,
+        85.9712,
+        12.439,
+        5.2758
+      ],
+      "inline": true
+    }
+  ],
+  "05": [
+    {
+      "source": "local product demo",
+      "label": "Nano Banana 3",
+      "width": 1920,
+      "height": 1029,
+      "focus": [
+        9.9107,
+        57.8333,
+        13.1548,
+        6
+      ],
+      "inline": true
+    },
+    {
+      "source": "local product demo",
+      "label": "Prompt",
+      "width": 1920,
+      "height": 1029,
+      "focus": [
+        8.6607,
+        41.1667,
+        62.5,
+        7
+      ]
+    },
+    {
+      "source": "local product demo",
+      "label": "Portrait 4:5",
+      "width": 1920,
+      "height": 1029,
+      "focus": [
+        8.5714,
+        68.1667,
+        9.7619,
+        7.3333
+      ],
+      "inline": true
+    }
+  ],
+  "06": [
+    {
+      "source": "local product demo",
+      "label": "References",
+      "width": 1920,
+      "height": 1029,
+      "focus": [
+        23.6012,
+        57.1667,
+        8.4524,
+        7.3333
+      ],
+      "inline": true
+    },
+    {
+      "source": "local product demo",
+      "label": "Upload",
+      "width": 1920,
+      "height": 1029,
+      "focus": [
+        24.1964,
+        53.5,
+        25.4464,
+        11.3333
+      ],
+      "inline": true
+    },
+    {
+      "source": "local product demo",
+      "label": "Prompt",
+      "width": 1920,
+      "height": 1029,
+      "focus": [
+        8.6607,
+        41.1667,
+        62.5,
+        7
+      ]
+    }
+  ],
+  "07": [
+    {
+      "source": "local product demo",
+      "label": "Replace",
+      "width": 1920,
+      "height": 1275,
+      "focus": [
+        19.6094,
+        36.5882,
+        7.4479,
+        4.2353
+      ],
+      "inline": true
+    },
+    {
+      "source": "local product demo",
+      "label": "Rotation: 45°",
+      "width": 1920,
+      "height": 1275,
+      "focus": [
+        50.3385,
+        57.6471,
+        5.4688,
+        1.8824
+      ],
+      "inline": true
+    },
+    {
+      "source": "local product demo",
+      "label": "Estimated cost per run",
+      "width": 1920,
+      "height": 1275,
+      "focus": [
+        18.2813,
+        76.4706,
+        15.625,
+        6.1176
+      ],
+      "inline": true
+    }
+  ],
+  "08": [
+    {
+      "source": "public UI",
+      "label": "References",
+      "width": 1920,
+      "height": 1458,
+      "focus": [
+        29.8958,
+        47.7366,
+        7.3958,
+        4.5267
+      ],
+      "inline": true
+    },
+    {
+      "source": "local product demo",
+      "label": "Transparent",
+      "width": 1920,
+      "height": 1245,
+      "focus": [
+        51.6379,
+        89.1844,
+        5.7759,
+        2.1277
+      ],
+      "inline": true
+    },
+    {
+      "source": "local product demo",
+      "label": "PNG",
+      "width": 1920,
+      "height": 1245,
+      "focus": [
+        27.4713,
+        71.1436,
+        6.2356,
+        5.8511
+      ],
+      "inline": true
+    }
+  ],
+  "09": [
+    {
+      "source": "public UI",
+      "label": "Upscale image",
+      "width": 1920,
+      "height": 1458,
+      "focus": [
+        9.5313,
+        57.716,
+        20.8854,
+        2.0576
+      ],
+      "inline": true
+    },
+    {
+      "source": "local product demo",
+      "label": "2×",
+      "width": 1920,
+      "height": 1347,
+      "focus": [
+        2.1705,
+        39.116,
+        22.4806,
+        4.8619
+      ],
+      "inline": true
+    },
+    {
+      "source": "local product demo",
+      "label": "Upscale",
+      "width": 1920,
+      "height": 1347,
+      "focus": [
+        2.1705,
+        51.4917,
+        22.4806,
+        4.8619
+      ]
+    }
+  ]
+}

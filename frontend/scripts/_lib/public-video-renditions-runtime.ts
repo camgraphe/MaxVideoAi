@@ -180,9 +180,10 @@ async function runExecutableBuffer(
   });
 }
 
-export async function probeMediaFile(filePath: string, includeKeyframes = false): Promise<MediaProbe> {
+export async function probeMediaFile(filePath: string, includeKeyframes = false, originalUrl?: string): Promise<MediaProbe> {
   const probeResult = await runExecutable(ffprobe.path, [
-    '-v', 'error', '-print_format', 'json', '-show_format', '-show_streams', '-show_frames', filePath,
+    '-v', 'error', '-print_format', 'json', '-show_format', '-show_streams', '-show_frames',
+    '-show_entries', 'format:stream:frame=media_type,key_frame,best_effort_timestamp_time,pts_time,pkt_dts_time', filePath,
   ]);
   const rawProbe = JSON.parse(probeResult.stdout) as { streams?: Array<{ codec_type?: unknown }> };
   const hasAudio = rawProbe.streams?.some((stream) => stream.codec_type === 'audio') === true;
@@ -193,7 +194,7 @@ export async function probeMediaFile(filePath: string, includeKeyframes = false)
         '-map', '0:a:0', '-c:a', 'copy', '-f', 'adts', 'pipe:1',
       ]))
     : null;
-  const parsed = parseFfprobeJson(probeResult.stdout, { audioPacketPayloadSha256, includeKeyframes });
+  const parsed = parseFfprobeJson(probeResult.stdout, { audioPacketPayloadSha256, includeKeyframes, originalUrl });
   const bytes = await readFile(filePath);
   const fastStart = inspectMp4TopLevelBoxes(bytes).fastStart;
   await runExecutable(ffmpegPath, [
@@ -260,7 +261,7 @@ export async function preparePublicVideoRenditions(
       sourceHash = downloaded.sha256;
     }
     if (sourceHash !== source.sha256) throw new Error(`Source hash mismatch for ${source.assetId}`);
-    const sourceProbe = await probe(sourcePath);
+    const sourceProbe = await probe(sourcePath, false, source.url);
     let checkpoint: PreparedCheckpoint = {
       schemaVersion: 1,
       assetId: source.assetId,
@@ -290,7 +291,7 @@ export async function preparePublicVideoRenditions(
       const outputPath = path.join(assetDir, `${profile}.mp4`);
       const chapters = profile === 'mobile' ? source.mobileReelFrames : undefined;
       const profileVersion = chapters ? MOBILE_REEL_PROFILE_VERSION : PUBLIC_VIDEO_PROFILE_VERSION;
-      const probeOutput = (file: string) => probe(file, Boolean(chapters));
+      const probeOutput = (file: string) => probe(file, Boolean(chapters), source.url);
       const prior = checkpoint.renditions[profile];
       if (prior?.profileVersion === profileVersion && await verifyPreparedOutputForResume({
         outputPath,
