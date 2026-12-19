@@ -117,7 +117,14 @@ for (const locale of locales) {
     const markdown = buildAcademyMarkdown(locale, lessons);
     const guide = markdown.split('### ')[0];
     questions.forEach(({ question, answer, path }, index) => {
-      assert.equal(entries[index].querySelector('summary')?.textContent, question);
+      const title = entries[index].querySelector('summary')?.textContent;
+      if (locale === 'fr') {
+        assert.ok(title && title.endsWith('\u202f?'));
+        assert.equal(title.replace('\u202f?', ' ?'), question);
+        assert.ok(!guide.includes(title), 'Keep the original plain-text punctuation in the download');
+      } else {
+        assert.equal(title, question);
+      }
       assert.equal(entries[index].querySelector('p')?.textContent, answer);
       assert.ok(guide.includes(question) && guide.includes(answer));
       const links = Array.from(entries[index].querySelectorAll('a'), el => el.getAttribute('href'));

@@ -89,6 +89,7 @@
   object-fit: cover;
 }
 .academy-feature .academy-still {
+  width: 100%;
   aspect-ratio: 2.4 / 1;
   min-height: 246px;
   border-radius: 13px;

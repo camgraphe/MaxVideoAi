@@ -13,7 +13,10 @@ export function CommonQuestions({ locale, questions: available }: Props) {
       <div>
         {available.map(item => (
           <details key={item.question}>
-            <summary>{item.question}<ChevronDown size={18} aria-hidden /></summary>
+            <summary>
+              {locale === 'fr' ? item.question.replace(/ \?$/, '\u202f?') : item.question}
+              <ChevronDown size={18} aria-hidden />
+            </summary>
             <p>{item.answer}</p>
             <ul>{item.path.map(lesson => (
               <li key={lesson.id}>
