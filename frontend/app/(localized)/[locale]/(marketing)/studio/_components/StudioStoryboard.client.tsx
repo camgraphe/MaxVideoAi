@@ -79,7 +79,7 @@ export function StudioStoryboard({ locale }: { locale: IdeaLocale }) {
       <div className={css.grid} hidden={open}>
         {scenes.map(({frame, title, time}, i) => <button key={frame} type="button"
           aria-label={`${t('Play scene', 'Voir la scène', 'Ver escena')} ${i+1}, ${title}, ${time}`} onClick={e => start(e, i)}>
-          <Image unoptimized loading="lazy" src={root + '-' + (i+1) + '.webp'} width={672} height={378} alt=""/>
+          <Image unoptimized loading="lazy" src={root + '-' + (i+1) + '.webp'} width={672} height={378} alt="" aria-hidden="true" />
           <span className={css.number}>0{i+1}</span>
           <span className={css.time}><Play size={11} fill="currentColor"/>{time}</span>
         </button>)}

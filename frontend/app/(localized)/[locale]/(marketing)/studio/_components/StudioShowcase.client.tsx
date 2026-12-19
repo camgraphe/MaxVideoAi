@@ -82,7 +82,7 @@ export function StudioShortFilm({ file, locale }: { file: keyof typeof shorts; l
   return <figure className={styles.media}>
     <button className={styles.filmCover} type="button" onClick={openFilm} aria-haspopup="dialog"
       aria-label={t(`Play ${title} with sound, ${duration}`, `Voir ${title} avec le son, ${duration}`, `Ver ${title} con sonido, ${duration}`)}>
-      <Image unoptimized src={`${root}/${file}.webp`} loading="lazy" width={1088} height={612} alt=""/>
+      <Image unoptimized src={`${root}/${file}.webp`} loading="lazy" width={1088} height={612} alt="" aria-hidden="true" />
       <span className={styles.filmBar}>
         <span className={styles.filmPlay}><Play size={16} fill="currentColor" aria-hidden/></span>
         <span>{title}</span><span>{duration}</span>
@@ -188,7 +188,7 @@ export function StudioShowcase({ locale }: { locale: IdeaLocale }) {
             preview.current?.pause();
             setPicked(picked === index ? null : index);
           }}>
-          <Image unoptimized loading="eager" width={800} height={450} alt="" src={`${root}/${name}.webp`} />
+          <Image unoptimized loading="eager" width={800} height={450} alt="" aria-hidden="true" src={`${root}/${name}.webp`} />
         </button>)}
       </div>
     </figcaption>
