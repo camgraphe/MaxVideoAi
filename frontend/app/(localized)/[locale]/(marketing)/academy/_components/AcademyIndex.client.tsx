@@ -24,6 +24,13 @@ export function AcademyIndex({ locale, lessons, featuredId, questionsLabel }: Pr
   useEffect(() => {
     function restoreTopic() {
       const current = window.location.hash.slice(1);
+      // Jump within the current results. Resetting the filter here inserts cards
+      // above the fragment after the browser has already scrolled to it.
+      if (current === 'questions') {
+        // A reload can restore the old scroll offset from a much shorter list.
+        document.getElementById(current)?.scrollIntoView({ block: 'start' });
+        return;
+      }
       const active = lessons.some(lesson => lesson.group === current) ? current : '';
       setTopic(active);
       if (active) document.querySelector<HTMLElement>(`.academy-topics a[href="#${active}"]`)?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
