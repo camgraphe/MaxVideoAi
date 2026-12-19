@@ -1,5 +1,5 @@
 import type { AppLocale } from '@/i18n/locales';
-import { localizePathFromEnglish } from '@/lib/i18n/paths';
+import { localizeMarketingHref } from '@/lib/i18n/marketing-locale-switch';
 import studies from '@/content/academy/studies.json';
 
 type Description = { title: string; body: string; tip: string; captions: string[] };
@@ -19,7 +19,7 @@ export function filmStudy(id: string, locale: AppLocale) {
   const ui = labels[locale];
   const watch = path.startsWith('/video/');
   const [base, anchor] = path.split('#');
-  const source = watch ? path : localizePathFromEnglish(locale, base) + (anchor ? '#' + anchor : '');
+  const source = watch ? path : localizeMarketingHref(base, locale) + (anchor ? '#' + anchor : '');
   const sourceLabel = (watch ? ui.watch : ui.settings) + ' · ' + (watch ? film : model);
   const frames = copy.captions.map((caption, index) => ({
     caption, src: '/academy-media/' + id + '/study-' + (index + 1) + '.webp',

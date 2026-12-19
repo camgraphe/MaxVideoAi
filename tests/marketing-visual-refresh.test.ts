@@ -246,7 +246,8 @@ test('Studio keeps editable handoffs and presents its references, storyboard, co
       assert.doesNotMatch(doc.querySelector('#workflow')?.textContent ?? '', /ChatGPT|Blender/);
       assert.equal(doc.querySelector('#workflow a[data-analytics-cta-name="studio_idea_board"]')?.getAttribute('href'), base + '&starter=idea-board');
       assert.deepEqual(Array.from(doc.querySelectorAll('#change-a-shot a'),a=>a.getAttribute('href')),
-        [base + '&starter=idea-edit', base + '&starter=idea-modify']);
+        [base + '&starter=idea-edit', base + '&starter=idea-modify', localizePathFromEnglish(locale, '/academy/timeline')]);
+      assert.equal(doc.querySelector('#change-a-shot [data-academy-guides="studio"] a')?.hasAttribute('data-analytics-event'), false);
       const comparison = doc.querySelector('#change-a-shot');
       assert.ok(comparison?.querySelector('input[type="range"]'));
       assert.ok(comparison?.querySelector('button[aria-label*="original"]'));

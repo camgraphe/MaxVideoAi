@@ -1,4 +1,4 @@
-import { localizePathFromEnglish } from '@/lib/i18n/paths';
+import { localizeMarketingHref } from '@/lib/i18n/marketing-locale-switch';
 import type { AppLocale } from '@/i18n/locales';
 import { isCreatorPublicPathAvailable } from '@/lib/toolbox/creator-availability';
 import mcpPublication from '@/config/mcp-publication.json';
@@ -76,5 +76,5 @@ export function isAcademyWorkspaceAction(href: string) {
 }
 
 export function academyAction(locale: AppLocale, href: string) {
-  return href === '/billing' || isAcademyWorkspaceAction(href) ? href : localizePathFromEnglish(locale, href);
+  return href === '/billing' || isAcademyWorkspaceAction(href) ? href : localizeMarketingHref(href, locale);
 }
