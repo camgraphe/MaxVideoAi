@@ -66,16 +66,16 @@
   {
     "engineId": "seedance-2-6",
     "level": "reference",
-    "rationale": "A strong choice for a sequence with continuity across cuts, dialogue and separate character or location references. Match the mode to the source material.",
+    "rationale": "Preferred Seedance version for cinematic, multi-shot sequences with dialogue and continuity across cuts. It supports 4K. For cost-sensitive work, compare live quotes at the same resolution before choosing.",
     "review": {
-      "version": "2026-12-19.1",
+      "version": "2026-12-19.2",
       "reviewedAt": "2026-12-19",
       "provenance": [{
         "kind": "product_decision",
         "source": "MaxVideoAI Seedance 2.6 film and benchmark review",
         "sourceVersion": null,
         "reviewedAt": "2026-12-19",
-        "summary": "Editorial review of the Seedance 2.6 multi-shot examples and workflows for directing, editing and extending a scene."
+        "summary": "For cinematic stories and multi-shot creation, prefer 2.6 over 2.5 when both fit. Keep explicit choices, budget comparisons, edits and other workflows unchanged."
       }]
     }
   },
@@ -151,9 +151,9 @@
       }
     }
   ],
-  "workspaceSelection": {
+  "assistantSelection": {
     "reviewedAt": "2026-12-09",
-    "source": "HappyWan leads compatible Create and Modify recommendations. HappyWan Prime joins the Modify quality choices. Wan 3 remains an alternative. Mini leads compatible Create budget options. Nano Banana 3 leads compatible image creation and edits.",
+    "source": "Keep the general Create suggestions for Studio and connected assistants. Task-specific recommendations, explicit model choices and budget constraints retain their own rules.",
     "create": [
       {
         "group": "quality",
@@ -168,6 +168,34 @@
         "ids": [
           "wan-3",
           "flux-3-max"
+        ]
+      },
+      {
+        "group": "budget",
+        "ids": [
+          "seedance-2-0-mini",
+          "minimax-h3"
+        ]
+      }
+    ]
+  },
+  "workspaceSelection": {
+    "reviewedAt": "2026-12-19",
+    "source": "Seedance 2.6 leads Quality first in Create, followed by HappyWan and Kling 4. MAGI-2 joins Wan 3 in Good balance. Small budget, Modify and image choices stay unchanged.",
+    "create": [
+      {
+        "group": "quality",
+        "ids": [
+          "seedance-2-6",
+          "happywan",
+          "kling-v4"
+        ]
+      },
+      {
+        "group": "balanced",
+        "ids": [
+          "wan-3",
+          "magi-2"
         ]
       },
       {

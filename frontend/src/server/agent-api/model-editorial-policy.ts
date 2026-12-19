@@ -34,6 +34,11 @@ const policySchema = reviewSchema.extend({
     rationale: text,
     review: reviewSchema.optional(),
   }).strict()).min(1),
+  assistantSelection: z.object({
+    reviewedAt: reviewDate,
+    source: text,
+    create: workspaceGroups,
+  }).strict().optional(),
   workspaceSelection: z.object({
     reviewedAt: reviewDate,
     source: text,
@@ -70,6 +75,7 @@ export function parseAgentModelEditorialPolicy(value: unknown,knownEngineIds: Re
     ids.add(entry.engineId);
   }
   for (const [groups, limit] of [
+    [parsed.assistantSelection?.create, 7],
     [parsed.workspaceSelection?.create, 7],
     [parsed.workspaceSelection?.modify, 6],
     [parsed.workspaceSelection?.image, 6],
