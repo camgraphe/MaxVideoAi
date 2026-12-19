@@ -95,6 +95,16 @@ test('director sends creative purpose, current help and live quote rules with it
       assert.match(instructions,/Once fulfilled, stop without a follow-up/);
       assert.match(instructions,/reviewStatus/);
       assert.match(instructions,/Vary.*shot.*subject.*continuity/);
+      assert.match(instructions,/approved music-video track\/excerpt.*no truncation\/substitute/i);
+      assert.match(instructions,/exact beats need measured timings/i);
+      if (enabled) {
+        assert.match(instructions,/sung takes.*keep each take’s audio with its picture/i);
+        assert.match(instructions,/never double vocals.*guide/i);
+        assert.match(instructions,/honor the chosen recording.*only if unclear/i);
+        assert.match(instructions,/background music.*preserving voice/i);
+      } else {
+        assert.doesNotMatch(instructions,/sung takes|free audio lane|available audio lane/i);
+      }
       assert.match(instructions,/MaxVideoAI.*quote/i);
       const audioTool = params.tools?.find((tool) => tool.type === 'function' && tool.name === 'audio_prepare');
       if (enabled) {

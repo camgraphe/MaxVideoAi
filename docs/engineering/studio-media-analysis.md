@@ -168,6 +168,14 @@ arbitrary logo overlays, composed exact-text cards, independent sequence variant
 precise beats and rendered-film review require further qualified contracts.
 New media/export preserve their existing quote confirmations and flags.
 
+For a filmed vocal performance, keep the picture and embedded voice together
+through trims and moves. A song attached as a guide can have different phrasing
+from the generated take. Mixing the guide over the same sung line doubles the
+voice. When the client chooses the original recording, respect that choice and
+preserve its duration. Ask which recording to keep only if the choice is unclear.
+A separate instrumental bed can still occupy a free lane. This guidance neither
+claims lip synchronization nor starts analysis, a paid generation or an edit.
+
 ## Verification
 
 Use disposable PostgreSQL 17 for financial/revision tests. Focused suites cover
