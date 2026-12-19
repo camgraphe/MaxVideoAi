@@ -150,6 +150,7 @@ test('Studio trial joins the native chat and persisted timeline on desktop and p
       await field.fill('Keep this idea while I choose Milo');
       const beforeOpen=requests.length;
       const shortcut=page.locator('button[data-new-chat]');
+      await expect(shortcut).toHaveAccessibleName('New conversation');
       await expect(shortcut).toBeInViewport();
       await shortcut.click();
       await button('Keep writing').click();
@@ -796,7 +797,10 @@ test('Studio trial joins the native chat and persisted timeline on desktop and p
       await page.setViewportSize({width:1063,height:900});
       await button('Projects').click();
       const savedProjects=page.getByRole('navigation',{name:'Saved projects'});
-      const newConversation=button('New conversation');
+      // The header shortcut remains behind this modal. Exercise the dialog
+      // action specifically while the project list is still loading.
+      const newConversation=page.getByRole('dialog',{name:'Your projects',exact:true})
+        .getByRole('button',{name:'New conversation',exact:true});
       await expect(savedProjects).toHaveAttribute('aria-busy','true');
       await expect(newConversation).toBeInViewport({ratio:0.99});
       await save('12-opening-projects');
