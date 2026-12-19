@@ -1,0 +1,1402 @@
+{
+  "01": {
+    "duration": 36.25,
+    "width": 1920,
+    "height": 1080,
+    "chapters": [
+      0.0,
+      4.667,
+      12.25,
+      20.458,
+      27.375
+    ],
+    "transcripts": {
+      "en": [
+        "Here’s how to turn a few lines of text into a scene on a tilting ship.",
+        "In MaxVideoAI, open Video, choose HappyWan, and stay in Create. Leave References empty.",
+        "Write the action in order. The ship tips. Two passengers climb the stairs. One reaches back for the other.",
+        "Set seven seconds, widescreen, and audio on. Review the price next to Generate before you click.",
+        "Play the ending first. Did their hands actually meet?  [Audio excerpt]  Give me your hand."
+      ],
+      "fr": [
+        "Quelques lignes de texte suffisent pour ce plan sur un navire qui bascule.",
+        "Dans MaxVideoAI, ouvrez Video, choisissez HappyWan et restez dans Create. Laissez References vide.",
+        "Décrivez les gestes dans l’ordre. Le navire penche. Deux passagers montent l’escalier. L’un tend la main à l’autre.",
+        "Choisissez 7 secondes, un format large et le son activé. Vérifiez le prix à côté de Generate avant de cliquer.",
+        "Regardez d’abord la fin. Les mains se rejoignent-elles vraiment ?  [Extrait audio]  Donne-moi la main."
+      ],
+      "es": [
+        "De unas líneas de texto a una escena en un barco que se inclina.",
+        "En MaxVideoAI, abre Video, elige HappyWan y sigue en Create. Deja References vacío.",
+        "Describe la acción en orden. El barco se inclina. Dos pasajeros suben la escalera. Uno le tiende la mano al otro.",
+        "Elige 7 segundos, formato horizontal y audio activado. Revisa el precio junto a Generate antes de pulsar.",
+        "Mira primero el final. ¿Se llegan a tocar las manos?  [Fragmento de audio]  Dame la mano."
+      ]
+    }
+  },
+  "02": {
+    "duration": 36.667,
+    "width": 1920,
+    "height": 1080,
+    "chapters": [
+      0.0,
+      6.583,
+      12.833,
+      21.042,
+      29.875
+    ],
+    "transcripts": {
+      "en": [
+        "Two models, one prompt. Here’s how to pick the one that frames your scene the way you want.",
+        "Open Compare on MaxVideoAI and choose Seedance 2.0 and its Fast version.",
+        "Scroll to Same prompt, two renders. In the weather scene, pause both clips just after four seconds.",
+        "One camera moves in on the reaction. The other keeps the porch in view. Compare prices at the same resolution and duration.",
+        "Choose the framing your story needs, then check the live quote."
+      ],
+      "fr": [
+        "Deux modèles, un prompt. Voici comment choisir celui qui cadre la scène comme vous le souhaitez.",
+        "Ouvrez Compare dans MaxVideoAI et choisissez Seedance 2.0 et sa version Fast.",
+        "Descendez jusqu’à Same prompt, two renders. Dans la scène sous la pluie, arrêtez les deux vidéos juste après 4 secondes.",
+        "Une caméra se rapproche du visage. L’autre garde le porche dans le cadre. Comparez les prix à résolution et durée égales.",
+        "Choisissez le cadrage qui sert la scène, puis vérifiez le prix actuel."
+      ],
+      "es": [
+        "Dos modelos, un prompt. Así puedes elegir el que encuadra la escena como tú quieres.",
+        "Abre Compare en MaxVideoAI y elige Seedance 2.0 y su versión Fast.",
+        "Baja hasta Same prompt, two renders. En la escena de lluvia, pausa ambos vídeos justo después de los 4 segundos.",
+        "Una cámara se acerca a la reacción. La otra mantiene el porche a la vista. Compara los precios con la misma resolución y duración.",
+        "Elige el encuadre que pide tu historia y comprueba el precio actual."
+      ]
+    }
+  },
+  "03": {
+    "duration": 34.792,
+    "width": 1920,
+    "height": 1080,
+    "chapters": [
+      0.0,
+      5.833,
+      11.042,
+      19.458,
+      25.458
+    ],
+    "transcripts": {
+      "en": [
+        "How much will your next video cost? You can check before generating anything.",
+        "On MaxVideoAI, open Pricing and choose Compare video prices.",
+        "Find your model and read the settings at the top of the column. A five-second clip and a ten-second clip are different quotes.",
+        "Open the app and match your duration, resolution, audio and number of outputs.",
+        "Use the amount beside Generate for your decision. Change one setting and wait for the price to refresh."
+      ],
+      "fr": [
+        "Combien coûtera votre prochaine vidéo ? Vous pouvez le savoir avant de générer.",
+        "Dans MaxVideoAI, ouvrez Pricing puis Compare video prices.",
+        "Trouvez votre modèle et lisez les réglages en haut de la colonne. Le prix pour 5 secondes diffère de celui pour 10 secondes.",
+        "Ouvrez l’application et réglez la durée, la résolution, le son et le nombre de résultats.",
+        "Fiez-vous au montant à côté de Generate. Changez un réglage et attendez la mise à jour du prix."
+      ],
+      "es": [
+        "¿Cuánto costará tu próximo vídeo? Puedes comprobarlo antes de generar nada.",
+        "En MaxVideoAI, abre Pricing y elige Compare video prices.",
+        "Busca tu modelo y lee los ajustes de la cabecera. Un vídeo de 5 segundos tiene un precio distinto al de uno de 10.",
+        "Abre la aplicación y ajusta la duración, la resolución, el audio y el número de resultados.",
+        "Decide según el importe junto a Generate. Cambia un ajuste y espera a que se actualice el precio."
+      ]
+    }
+  },
+  "04": {
+    "duration": 32.625,
+    "width": 1920,
+    "height": 1080,
+    "chapters": [
+      0.0,
+      5.208,
+      11.625,
+      18.042,
+      24.5
+    ],
+    "transcripts": {
+      "en": [
+        "Need the original file from an earlier generation? Here’s where to find it.",
+        "Sign in to the MaxVideoAI account you used to create the clip, then open Media.",
+        "Filter for videos and look through your generated items. Open the preview to check the ending.",
+        "Choose Download original from the file’s actions. Play the saved file on your device.",
+        "If the clip is missing, check Activity for a job still in progress before starting another one."
+      ],
+      "fr": [
+        "Vous cherchez le fichier original d’une ancienne vidéo ? Voici où le retrouver.",
+        "Connectez-vous au compte MaxVideoAI utilisé pour créer la vidéo, puis ouvrez Media.",
+        "Filtrez les vidéos et parcourez vos créations. Ouvrez l’aperçu pour vérifier la fin.",
+        "Choisissez Download original dans les actions du fichier. Ouvrez la vidéo téléchargée sur votre appareil.",
+        "Vidéo introuvable ? Avant de relancer, vérifiez dans Activity si la prise est en cours."
+      ],
+      "es": [
+        "¿Necesitas el archivo original de un vídeo que ya generaste? Aquí lo tienes.",
+        "Entra en la cuenta de MaxVideoAI que usaste para crear el vídeo y abre Media.",
+        "Filtra por vídeos y revisa tus creaciones. Abre la vista previa para comprobar el final.",
+        "Elige Download original en las acciones del archivo. Reproduce el vídeo guardado en tu dispositivo.",
+        "Si no aparece, mira en Activity si se sigue procesando antes de iniciar otro."
+      ]
+    }
+  },
+  "05": {
+    "duration": 34.708,
+    "width": 1920,
+    "height": 1080,
+    "chapters": [
+      0.0,
+      5.292,
+      12.75,
+      20.875,
+      27.542
+    ],
+    "transcripts": {
+      "en": [
+        "Here’s how to make a rooftop portrait for a video, starting with just a description.",
+        "Open Image in MaxVideoAI and choose an image model. Leave References empty for a new picture.",
+        "Describe the drummer, the rooftop at dusk and a warm light behind her. Ask for both drumsticks in frame.",
+        "Choose a wide format and one image. Check the price, then select Generate.",
+        "Open the full preview. Can you see both hands and the drums they’ll hit?"
+      ],
+      "fr": [
+        "Créez un portrait sur un toit pour votre vidéo à partir d’une simple description.",
+        "Dans MaxVideoAI, ouvrez Image et choisissez un modèle. Pour partir de zéro, laissez References vide.",
+        "Décrivez la batteuse sur le toit au crépuscule et la lumière chaude derrière elle. Gardez les deux baguettes dans le cadre.",
+        "Choisissez un format large et une seule image. Vérifiez le prix, puis cliquez sur Generate.",
+        "Ouvrez l’aperçu en grand. Voyez-vous les deux mains et les tambours ?"
+      ],
+      "es": [
+        "Así puedes crear un retrato en una azotea para tu vídeo a partir de una descripción.",
+        "En MaxVideoAI, abre Image y elige un modelo de imagen. Para empezar de cero, deja References vacío.",
+        "Describe a la chica con su batería en la azotea al atardecer y una luz cálida detrás. Pide ver las dos baquetas.",
+        "Elige un formato horizontal y una sola imagen. Revisa el precio y pulsa Generate.",
+        "Abre la vista previa en grande. ¿Se ven las dos manos y los tambores?"
+      ]
+    }
+  },
+  "06": {
+    "duration": 32.417,
+    "width": 1920,
+    "height": 1080,
+    "chapters": [
+      0.0,
+      4.792,
+      9.75,
+      17.292,
+      25.0
+    ],
+    "transcripts": {
+      "en": [
+        "Turn a plain sneaker photo into an ad by changing the setting around it.",
+        "In MaxVideoAI, open Image and choose a model that supports editing.",
+        "Open References and add the sneaker photo. Ask for a cobalt blue set with yellow light under the shoe.",
+        "Specify what needs to stay put, including the laces and the shape of the sole. Check the price before you generate.",
+        "Compare the two shoes up close before you use the edit."
+      ],
+      "fr": [
+        "Transformez une simple photo de basket en publicité en changeant le décor.",
+        "Dans MaxVideoAI, ouvrez Image et choisissez un modèle qui accepte la retouche.",
+        "Ouvrez References et ajoutez la photo. Demandez un décor bleu cobalt et une lumière jaune sous la basket.",
+        "Précisez ce qui doit rester intact, comme les lacets et la forme de la semelle. Vérifiez le prix avant de générer.",
+        "Comparez les chaussures de près avant d’utiliser la retouche."
+      ],
+      "es": [
+        "Convierte una foto de una zapatilla en un anuncio cambiando el entorno.",
+        "En MaxVideoAI, abre Image y elige un modelo que permita editar.",
+        "Abre References y añade la foto. Pide un fondo azul cobalto con luz amarilla bajo la zapatilla.",
+        "Indica qué se debe conservar, como los cordones y la forma de la suela. Revisa el precio antes de generar.",
+        "Compara las zapatillas de cerca antes de usar la imagen."
+      ]
+    }
+  },
+  "07": {
+    "duration": 36.375,
+    "width": 1920,
+    "height": 1080,
+    "chapters": [
+      0.0,
+      4.667,
+      12.875,
+      21.583,
+      26.875
+    ],
+    "transcripts": {
+      "en": [
+        "Here’s how to get a three-quarter view from one product photo.",
+        "In MaxVideoAI, open Tools and choose Change Camera Angle. Sign in, then replace the sample with your own photo.",
+        "Drag the camera around the subject until Rotation reads 45°. Set tilt to 3° and zoom to 1.2.",
+        "Check the selected engine and the cost per run, then choose Generate.",
+        "Compare the edges and any lettering with the original. If the details drift, try a smaller turn."
+      ],
+      "fr": [
+        "Voici comment passer d’une photo de produit à une vue de trois quarts.",
+        "Dans MaxVideoAI, ouvrez Tools puis Change Camera Angle. Connectez-vous et remplacez l’exemple par votre photo.",
+        "Déplacez la caméra autour du sujet jusqu’à lire 45° dans Rotation. Réglez Tilt à 3° et Zoom à 1,2.",
+        "Vérifiez le moteur choisi et le coût par essai, puis cliquez sur Generate.",
+        "Comparez les contours et les inscriptions à l’original. Si les détails changent, essayez un angle plus faible."
+      ],
+      "es": [
+        "Así consigues una vista de tres cuartos con una sola foto de producto.",
+        "En MaxVideoAI, abre Tools y elige Change Camera Angle. Inicia sesión y sustituye el ejemplo por tu foto.",
+        "Mueve la cámara alrededor del objeto hasta que Rotation marque 45°. Ajusta Tilt a 3° y Zoom a 1,2.",
+        "Comprueba el motor elegido y el coste por intento. Luego pulsa Generate.",
+        "Compara los bordes y las letras con el original. Si cambian los detalles, prueba un giro menor."
+      ]
+    }
+  },
+  "08": {
+    "duration": 36.042,
+    "width": 1920,
+    "height": 1080,
+    "chapters": [
+      0.0,
+      6.708,
+      14.583,
+      21.208,
+      26.667
+    ],
+    "transcripts": {
+      "en": [
+        "Need to put this product photo over a different background? Make a transparent image first.",
+        "Open Image in MaxVideoAI, select GPT Image 2.6 Flare, and add your photo under References.",
+        "Ask it to keep the person and the bottle together. In the settings, choose Transparent for the background.",
+        "Set the file format to PNG, check the price and generate the edit.",
+        "Place the downloaded image over a dark color, then a light one. Inspect the hair and the bottle cap."
+      ],
+      "fr": [
+        "Vous voulez placer cette photo de produit sur un autre fond ? Créez d’abord une image transparente.",
+        "Dans MaxVideoAI, ouvrez Image, choisissez GPT Image 2.6 Flare et ajoutez la photo dans References.",
+        "Demandez de garder la personne et le flacon ensemble. Dans les réglages, choisissez Transparent pour le fond.",
+        "Choisissez le format PNG, vérifiez le prix et lancez la retouche.",
+        "Posez l’image téléchargée sur un fond sombre, puis clair. Examinez les cheveux et le bouchon du flacon."
+      ],
+      "es": [
+        "¿Quieres colocar esta foto de producto sobre otro fondo? Crea primero una imagen transparente.",
+        "En MaxVideoAI, abre Image, elige GPT Image 2.6 Flare y añade la foto en References.",
+        "Pide que mantenga juntos a la persona y el frasco. En los ajustes, elige Transparent para el fondo.",
+        "Elige PNG como formato de archivo, revisa el precio y genera la edición.",
+        "Coloca la imagen descargada sobre un fondo oscuro y luego sobre uno claro. Examina el pelo y el tapón."
+      ]
+    }
+  },
+  "09": {
+    "duration": 33.25,
+    "width": 1920,
+    "height": 1080,
+    "chapters": [
+      0.0,
+      4.917,
+      9.75,
+      16.25,
+      25.625
+    ],
+    "transcripts": {
+      "en": [
+        "Here’s how to enlarge a small photo and check what happened to the fine detail.",
+        "In MaxVideoAI, open Tools and choose Upscale image.",
+        "Import the original file, or pick it from Media. Under Size, start with two times.",
+        "Check the price for that image, then choose Upscale. When the result is ready, compare the same patch of skin in both versions.",
+        "Zoom in on the eyes. Keep the version that looks natural at the size you’ll use."
+      ],
+      "fr": [
+        "Agrandissez une petite photo et vérifiez ce que deviennent les détails.",
+        "Dans MaxVideoAI, ouvrez Tools puis Upscale image.",
+        "Importez l’original ou choisissez-le dans Media. Dans Size, commencez par 2×.",
+        "Vérifiez le prix pour cette photo, puis cliquez sur Upscale. Comparez ensuite la même zone de peau sur les deux versions.",
+        "Zoomez sur les yeux. Gardez la version la plus naturelle à la taille prévue."
+      ],
+      "es": [
+        "Así puedes ampliar una foto pequeña y comprobar cómo quedan los detalles.",
+        "En MaxVideoAI, abre Tools y elige Upscale image.",
+        "Importa el original o elígelo en Media. En Size, empieza por 2×.",
+        "Revisa el precio para esa foto y pulsa Upscale. Cuando esté lista, compara la misma zona de piel en las dos versiones.",
+        "Amplía los ojos. Quédate con la versión que se vea natural al tamaño que vas a usar."
+      ]
+    }
+  },
+  "10": {
+    "duration": 34.667,
+    "width": 1920,
+    "height": 1080,
+    "chapters": [
+      0.0,
+      4.917,
+      11.583,
+      20.167,
+      26.833
+    ],
+    "transcripts": {
+      "en": [
+        "Start with a still of a drummer and make the first strike land on camera.",
+        "In MaxVideoAI, open Video and select Seedance 2.5 Flash in Create.",
+        "Open References, choose Start image, and add your still. The raised stick gives the motion a clear starting point.",
+        "Ask for two drum hits and a cymbal strike. Set six seconds and check the price before choosing Generate.",
+        "Watch the tip of the stick. It should hit the drum and bounce back."
+      ],
+      "fr": [
+        "Partez d’une photo de batteuse et montrez le premier coup à l’image.",
+        "Dans MaxVideoAI, ouvrez Video et sélectionnez Seedance 2.5 Flash en mode Create.",
+        "Ouvrez References, choisissez Start image et ajoutez la photo. La baguette levée donne un point de départ au mouvement.",
+        "Deux coups sur la caisse et un sur la cymbale. Choisissez 6 secondes et vérifiez le prix avant Generate.",
+        "Suivez la pointe de la baguette. Elle doit frapper la caisse et rebondir."
+      ],
+      "es": [
+        "Parte de una foto de una chica a la batería y haz que se vea el primer golpe.",
+        "En MaxVideoAI, abre Video y selecciona Seedance 2.5 Flash en Create.",
+        "Abre References, elige Start image y añade la foto. La baqueta levantada marca el inicio del movimiento.",
+        "Pide dos golpes en la caja y uno en el plato. Elige 6 segundos y revisa el precio antes de pulsar Generate.",
+        "Fíjate en la punta de la baqueta. Debe golpear la caja y rebotar."
+      ]
+    }
+  },
+  "11": {
+    "duration": 32.333,
+    "width": 1920,
+    "height": 1080,
+    "chapters": [
+      0.0,
+      4.958,
+      11.375,
+      18.333,
+      25.833
+    ],
+    "transcripts": {
+      "en": [
+        "Two stills can guide both ends of a shot. Here’s how to connect them.",
+        "In Video on MaxVideoAI, choose HappyWan, stay in Create and open References.",
+        "Add the dancer facing us under First frame. Put the picture of her turning away under Last frame.",
+        "Describe the turn and the wave of rising tiles in between. Set three seconds, check the price and generate.",
+        "Look at the middle of the turn. Do her feet follow the same circle?"
+      ],
+      "fr": [
+        "Deux photos pour le début et la fin d’un plan. Voici comment les relier.",
+        "Dans Video sur MaxVideoAI, choisissez HappyWan, restez dans Create et ouvrez References.",
+        "Dans First frame, placez la danseuse de face. Dans Last frame, ajoutez la photo où elle se détourne.",
+        "Décrivez le tour et la vague de dalles qui se soulèvent entre les deux. Choisissez 3 secondes, vérifiez le prix et générez.",
+        "Regardez au milieu du tour. Ses pieds suivent-ils le même cercle ?"
+      ],
+      "es": [
+        "Dos fotos pueden guiar el inicio y el final de una toma. Así puedes unirlas.",
+        "En Video de MaxVideoAI, elige HappyWan, sigue en Create y abre References.",
+        "En First frame, pon la foto de la bailarina de frente. En Last frame, la que muestra cómo se gira.",
+        "Describe el giro y la ola de baldosas que se levantan entre ambas poses. Elige 3 segundos, revisa el precio y genera.",
+        "Fíjate en la mitad del giro. ¿Siguen sus pies el mismo círculo?"
+      ]
+    }
+  },
+  "12": {
+    "duration": 35.167,
+    "width": 1920,
+    "height": 1080,
+    "chapters": [
+      0.0,
+      5.542,
+      11.333,
+      17.083,
+      27.833
+    ],
+    "transcripts": {
+      "en": [
+        "This chocolate shell started as one photo. Here’s how we got the spoon to crack it.",
+        "In MaxVideoAI, open Video, choose HappyWan, and start in Create.",
+        "Add the photo as a reference. That guides the look while leaving the opening frame up to the model.",
+        "Describe one tap, then the caramel flowing out. We used four seconds at 720p, with audio on. Check the price before you generate.",
+        "Watch the spoon lift clear. That gives the caramel the last beat."
+      ],
+      "fr": [
+        "Tout part d’une photo. Voici comment la cuillère a fait craquer ce dôme en chocolat.",
+        "Dans MaxVideoAI, ouvrez Video, choisissez HappyWan et passez en mode Create.",
+        "Ajoutez la photo en référence. Elle guide le rendu et le modèle choisit le premier cadre.",
+        "Décrivez un seul coup de cuillère, puis le caramel qui coule. Ici, 4 secondes en 720p, son activé. Vérifiez le prix avant de générer.",
+        "Regardez la cuillère se relever. Elle laisse le dernier instant au caramel."
+      ],
+      "es": [
+        "Todo empezó con una foto. Así hicimos que la cuchara rompiera el chocolate.",
+        "En MaxVideoAI, abre Video, elige HappyWan y entra en Create.",
+        "Añade la foto como referencia. Guía el aspecto y deja al modelo elegir el primer encuadre.",
+        "Describe un solo golpe y cómo sale el caramelo. Usamos 4 segundos a 720p con audio. Comprueba el precio antes de generar.",
+        "Fíjate en cómo se levanta la cuchara. El último instante es para el caramelo."
+      ]
+    }
+  },
+  "13": {
+    "duration": 36.667,
+    "width": 1920,
+    "height": 1080,
+    "chapters": [
+      0.0,
+      4.667,
+      14.458,
+      21.625,
+      28.167
+    ],
+    "transcripts": {
+      "en": [
+        "Use a clip to guide a new camera angle on the same dance.",
+        "In MaxVideoAI, open Video, choose HappyWan and select Create. Under References, add the movement clip to Videos.",
+        "Add a still under Images for the dancer’s look. In this example, a short audio reference sets the rhythm.",
+        "Ask for a low tracking shot along the tiles. Review the references and price before you generate.",
+        "Now compare the angles. The movement guides a fresh shot, so the steps can vary."
+      ],
+      "fr": [
+        "Utilisez un plan pour filmer la même danse sous un autre angle.",
+        "Dans MaxVideoAI, ouvrez Video, choisissez HappyWan puis Create. Dans References, ajoutez la vidéo du mouvement sous Videos.",
+        "Dans Images, ajoutez une photo pour l’apparence de la danseuse. Ici, un court extrait audio donne le rythme.",
+        "Demandez un travelling au ras des dalles. Vérifiez les références et le prix avant de générer.",
+        "Comparez les angles. Le mouvement guide une nouvelle prise, les pas peuvent donc varier."
+      ],
+      "es": [
+        "Usa un vídeo como guía para ver el mismo baile desde otro ángulo.",
+        "En MaxVideoAI, abre Video, elige HappyWan y selecciona Create. En References, añade el movimiento en Videos.",
+        "Añade una foto en Images para el aspecto de la bailarina. En este ejemplo, un audio breve marca el ritmo.",
+        "Pide un travelling a ras de las baldosas. Revisa las referencias y el precio antes de generar.",
+        "Compara los ángulos. El movimiento guía una toma nueva, así que los pasos pueden variar."
+      ]
+    }
+  },
+  "14": {
+    "duration": 38.708,
+    "width": 1920,
+    "height": 1080,
+    "chapters": [
+      0.0,
+      4.792,
+      12.0,
+      20.667,
+      28.208
+    ],
+    "transcripts": {
+      "en": [
+        "Want sound in your AI video? Here’s where to ask for it.",
+        "In MaxVideoAI, open Video and select a model with an audio switch, like HappyWan.",
+        "In Create, turn Audio on. Describe what you want to hear alongside the action, like heels clicking on ceramic tiles.",
+        "For a silent take, switch Audio off. Review the selected setting and price before you generate.",
+        "Play the clip with the sound up. Do the clicks land when the shoes do?  [Audio excerpt]  [Heels strike the tiles]"
+      ],
+      "fr": [
+        "Vous voulez du son dans votre vidéo IA ? Voici où le demander.",
+        "Dans MaxVideoAI, ouvrez Video et choisissez un modèle avec un réglage audio, comme HappyWan.",
+        "Dans Create, passez Audio sur On. Décrivez le son qui accompagne le geste, comme des talons qui claquent sur le carrelage.",
+        "Pour une prise muette, passez Audio sur Off. Vérifiez le réglage et le prix avant de générer.",
+        "Regardez le plan avec le son. Les claquements coïncident-ils avec les pas ?  [Extrait audio]  [Claquement des talons sur les dalles]"
+      ],
+      "es": [
+        "¿Quieres sonido en tu vídeo con IA? Aquí puedes pedirlo.",
+        "En MaxVideoAI, abre Video y elige un modelo con control de audio, como HappyWan.",
+        "En Create, pon Audio en On. Describe el sonido que acompaña al gesto, como unos tacones golpeando las baldosas.",
+        "Para una toma muda, pon Audio en Off. Revisa el ajuste y el precio antes de generar.",
+        "Reproduce el vídeo con sonido. ¿Coinciden los golpes con las pisadas?  [Fragmento de audio]  [Tacones sobre las baldosas]"
+      ]
+    }
+  },
+  "15": {
+    "duration": 34.292,
+    "width": 1920,
+    "height": 1080,
+    "chapters": [
+      0.0,
+      5.083,
+      10.958,
+      18.083,
+      26.542
+    ],
+    "transcripts": {
+      "en": [
+        "Here’s how to frame a vertical video from the start, using just a prompt.",
+        "Open Video in MaxVideoAI. Choose HappyWan and stay in Create.",
+        "Open Format and pick 9:16. Describe how the subject moves through that tall frame.",
+        "If you need to see the whole body, ask for room above the head and below the feet. Check the price, then generate.",
+        "Play it on your phone. Does anything important disappear along the sides?"
+      ],
+      "fr": [
+        "Voici comment cadrer une vidéo en vertical dès le départ, avec un simple prompt.",
+        "Dans MaxVideoAI, ouvrez Video. Choisissez HappyWan et restez dans Create.",
+        "Ouvrez Format et choisissez 9:16. Décrivez le déplacement du sujet dans ce cadre vertical.",
+        "Pour un plan en pied, demandez de l’espace au-dessus de la tête et sous les pieds. Vérifiez le prix et générez.",
+        "Regardez sur votre téléphone. Un détail important disparaît-il sur les côtés ?"
+      ],
+      "es": [
+        "Así puedes encuadrar un vídeo vertical desde el principio con un simple prompt.",
+        "Abre Video en MaxVideoAI. Elige HappyWan y sigue en Create.",
+        "Abre Format y elige 9:16. Describe cómo se mueve el sujeto dentro de ese encuadre vertical.",
+        "Para ver el cuerpo entero, pide espacio sobre la cabeza y bajo los pies. Comprueba el precio y genera.",
+        "Míralo en el móvil. ¿Desaparece algo importante por los lados?"
+      ]
+    }
+  },
+  "16": {
+    "duration": 38.5,
+    "width": 1920,
+    "height": 1080,
+    "chapters": [
+      0.0,
+      5.542,
+      11.167,
+      16.917,
+      25.292
+    ],
+    "transcripts": {
+      "en": [
+        "Need three more seconds at the end of a clip? Here’s how to continue the movement.",
+        "In MaxVideoAI, open Video, choose HappyWan and switch to Extend.",
+        "Open Video to extend. Add the source clip and wait for its duration to be checked.",
+        "Ask the dancer to finish the turn as the camera rises. Choose three more seconds, review the price and select Extend video.",
+        "This take returns the continuation. Place it after the original and play across the join."
+      ],
+      "fr": [
+        "Il vous manque 3 secondes à la fin du plan ? Voici comment prolonger le mouvement.",
+        "Dans MaxVideoAI, ouvrez Video, choisissez HappyWan et passez en mode Extend.",
+        "Ouvrez Video to extend. Ajoutez la vidéo source et attendez la vérification de sa durée.",
+        "Demandez que la danseuse finisse son tour pendant que la caméra monte. Ajoutez 3 secondes, vérifiez le prix puis cliquez sur Extend video.",
+        "Ici, on obtient la suite du plan. Placez-la après l’original et regardez le raccord."
+      ],
+      "es": [
+        "¿Te faltan 3 segundos al final de la toma? Así puedes continuar el movimiento.",
+        "En MaxVideoAI, abre Video, elige HappyWan y pasa a Extend.",
+        "Abre Video to extend. Añade el vídeo de origen y espera a que se compruebe su duración.",
+        "Pide que la bailarina termine el giro mientras sube la cámara. Elige 3 segundos más, revisa el precio y pulsa Extend video.",
+        "Aquí recibes la continuación. Colócala tras el original y reproduce la unión."
+      ]
+    }
+  },
+  "17": {
+    "duration": 35.208,
+    "width": 1920,
+    "height": 1080,
+    "chapters": [
+      0.0,
+      4.833,
+      10.375,
+      17.167,
+      27.208
+    ],
+    "transcripts": {
+      "en": [
+        "Turn these ivory tiles blue while keeping the dancer’s movement as your guide.",
+        "In MaxVideoAI, open Video, choose HappyWan and switch to Modify.",
+        "Select Video to modify and add the dance clip. Wait for MaxVideoAI to read the source.",
+        "Ask for cobalt tiles and keep the choreography, jacket and camera movement in the prompt. Check the quoted price, then select Modify video.",
+        "Compare the feet against the tile seams. That’s where a change in timing is easy to spot."
+      ],
+      "fr": [
+        "Passez les dalles ivoire au bleu en suivant les gestes de la danseuse.",
+        "Dans MaxVideoAI, ouvrez Video, choisissez HappyWan et passez en mode Modify.",
+        "Choisissez Video to modify et ajoutez le plan de danse. Attendez que MaxVideoAI lise le fichier.",
+        "Demandez des dalles bleu cobalt. Précisez de garder la chorégraphie, la veste et le mouvement de caméra. Vérifiez le prix puis cliquez sur Modify video.",
+        "Comparez les pieds aux joints entre les dalles. C’est là qu’un décalage se voit le mieux."
+      ],
+      "es": [
+        "Pasa las baldosas de marfil a azul siguiendo los pasos de la bailarina.",
+        "En MaxVideoAI, abre Video, elige HappyWan y pasa a Modify.",
+        "Elige Video to modify y añade el baile. Espera a que MaxVideoAI lea el archivo.",
+        "Pide baldosas azul cobalto y que se conserven la coreografía, la chaqueta y el movimiento de cámara. Revisa el precio y pulsa Modify video.",
+        "Compara los pies con las juntas de las baldosas. Ahí se nota enseguida un cambio de ritmo."
+      ]
+    }
+  },
+  "18": {
+    "duration": 38.833,
+    "width": 1920,
+    "height": 1080,
+    "chapters": [
+      0.0,
+      5.0,
+      11.125,
+      15.833,
+      25.5
+    ],
+    "transcripts": {
+      "en": [
+        "Here’s how to put someone in a cockpit using a clip you already have.",
+        "Choose Wan 3 Prime in MaxVideoAI’s video generator and select Modify.",
+        "Under Video to modify, upload your take or choose it from Media.",
+        "Describe the cockpit and how the light falls on the speaker. Ask to keep their words and gestures. Check the price before choosing Modify video.",
+        "Play both versions with sound. The line can stay the same even when the voice changes.  [Audio excerpt]  Here are three simple steps Here are three simple steps"
+      ],
+      "fr": [
+        "Placez quelqu’un dans un cockpit à partir d’une vidéo que vous avez déjà.",
+        "Dans le générateur vidéo de MaxVideoAI, choisissez Wan 3 Prime puis Modify.",
+        "Dans Video to modify, importez la prise ou choisissez-la dans Media.",
+        "Décrivez le cockpit et la lumière sur le visage. Demandez de garder les mots et les gestes. Vérifiez le prix avant de choisir Modify video.",
+        "Écoutez les deux versions. Les mots peuvent rester les mêmes alors que la voix change.  [Extrait audio]  Voici trois étapes simples Voici trois étapes simples"
+      ],
+      "es": [
+        "Así puedes poner a alguien en una cabina de pilotaje con un vídeo que ya tienes.",
+        "En el generador de vídeo de MaxVideoAI, elige Wan 3 Prime y selecciona Modify.",
+        "En Video to modify, sube tu toma o elígela en Media.",
+        "Describe la cabina y la luz sobre la cara de quien habla. Pide que conserve las palabras y los gestos. Revisa el precio antes de pulsar Modify video.",
+        "Reproduce ambas versiones con sonido. Las palabras pueden ser las mismas aunque cambie la voz.  [Fragmento de audio]  Estos son tres pasos sencillos Estos son tres pasos sencillos"
+      ]
+    }
+  },
+  "19": {
+    "duration": 35.542,
+    "width": 1920,
+    "height": 1080,
+    "chapters": [
+      0.0,
+      4.667,
+      12.542,
+      20.125,
+      26.792
+    ],
+    "transcripts": {
+      "en": [
+        "Cut someone out of a video and keep the area around them transparent.",
+        "In MaxVideoAI, open Tools and choose Remove background. Import a short clip or select one from Media.",
+        "Choose Transparent. Under Options, pick WebM with alpha and decide whether to keep the audio.",
+        "Check the price for the clip, then select Remove background. Download the result when it’s ready.",
+        "Try it over a bright background and watch the edges as the person moves."
+      ],
+      "fr": [
+        "Détourez une personne dans une vidéo en gardant le fond transparent.",
+        "Dans MaxVideoAI, ouvrez Tools puis Remove background. Importez un plan court ou choisissez-le dans Media.",
+        "Choisissez Transparent. Dans Options, sélectionnez WebM avec canal alpha et décidez si vous gardez le son.",
+        "Vérifiez le prix du plan puis cliquez sur Remove background. Téléchargez le résultat dès qu’il est prêt.",
+        "Essayez un fond clair et observez les contours quand la personne bouge."
+      ],
+      "es": [
+        "Recorta a una persona en un vídeo y deja transparente el fondo.",
+        "En MaxVideoAI, abre Tools y elige Remove background. Importa una toma corta o elígela en Media.",
+        "Elige Transparent. En Options, selecciona WebM con canal alfa y decide si quieres conservar el audio.",
+        "Revisa el precio del vídeo y pulsa Remove background. Descarga el resultado cuando esté listo.",
+        "Pruébalo sobre un fondo claro y observa los bordes cuando la persona se mueva."
+      ]
+    }
+  },
+  "20": {
+    "duration": 34.25,
+    "width": 1920,
+    "height": 1080,
+    "chapters": [
+      0.0,
+      5.292,
+      11.542,
+      18.583,
+      25.292
+    ],
+    "transcripts": {
+      "en": [
+        "Have a small video that needs to fill a larger screen? Here’s how to upscale it.",
+        "Open Tools in MaxVideoAI, choose Upscale video and import the original clip.",
+        "Under Size, choose 1080p. Open Options to check the processing method and file format.",
+        "For an MP4, select that format and review the price for your clip before choosing Upscale.",
+        "Play a moving section at full size. Fine patterns can shimmer even when a paused frame looks sharp."
+      ],
+      "fr": [
+        "Une petite vidéo à montrer sur grand écran ? Voici comment l’agrandir.",
+        "Dans MaxVideoAI, ouvrez Tools, choisissez Upscale video et importez l’original.",
+        "Dans Size, choisissez 1080p. Ouvrez Options pour vérifier la méthode et le format du fichier.",
+        "Pour un MP4, sélectionnez ce format et vérifiez le prix du plan avant de cliquer sur Upscale.",
+        "Regardez le mouvement en taille réelle. Les motifs fins peuvent scintiller malgré une image nette à l’arrêt."
+      ],
+      "es": [
+        "¿Quieres mostrar un vídeo pequeño en una pantalla mayor? Así puedes ampliarlo.",
+        "En MaxVideoAI, abre Tools, elige Upscale video e importa el original.",
+        "En Size, elige 1080p. Abre Options para comprobar el método de procesamiento y el tipo de archivo.",
+        "Si quieres un MP4, elige ese formato y revisa el precio del vídeo antes de pulsar Upscale.",
+        "Mira el movimiento a tamaño completo. Los detalles finos pueden parpadear aunque en pausa se vean nítidos."
+      ]
+    }
+  },
+  "21": {
+    "duration": 35.333,
+    "width": 1920,
+    "height": 1080,
+    "chapters": [
+      0.0,
+      5.167,
+      13.333,
+      20.875,
+      25.75
+    ],
+    "transcripts": {
+      "en": [
+        "If the focus slipped during a take, try correcting just the soft part.",
+        "Open Tools in MaxVideoAI, choose Fix Focus, and select Video. Upload your camera original.",
+        "Pick the passage that needs work. Start with Normal correction strength to see how much detail it brings back.",
+        "Select See price and check the duration before you confirm the correction.",
+        "Compare the eyes and hair in motion. If the edges look harsh, stronger correction could make them worse."
+      ],
+      "fr": [
+        "Si la caméra a perdu le point, essayez de corriger seulement le passage flou.",
+        "Dans MaxVideoAI, ouvrez Tools, choisissez Fix Focus puis Video. Importez l’original de la caméra.",
+        "Sélectionnez le passage à corriger. Commencez par l’intensité Normal pour voir quels détails reviennent.",
+        "Choisissez See price et vérifiez la durée avant de confirmer la correction.",
+        "Comparez les yeux et les cheveux en mouvement. Si les contours sont durs, plus de correction peut aggraver le défaut."
+      ],
+      "es": [
+        "Si la cámara perdió el enfoque, prueba a corregir solo la parte borrosa.",
+        "En MaxVideoAI, abre Tools, elige Fix Focus y selecciona Video. Sube el original de cámara.",
+        "Elige el fragmento que quieres corregir. Empieza por la intensidad Normal y fíjate en el detalle que recuperas.",
+        "Pulsa See price y comprueba la duración antes de confirmar la corrección.",
+        "Compara los ojos y el pelo en movimiento. Si los bordes se ven duros, más intensidad puede empeorarlos."
+      ]
+    }
+  },
+  "22": {
+    "duration": 36.292,
+    "width": 1920,
+    "height": 1080,
+    "chapters": [
+      0.0,
+      4.667,
+      11.417,
+      19.708,
+      25.542
+    ],
+    "transcripts": {
+      "en": [
+        "Turn a spoken video into captions you can edit and upload to YouTube.",
+        "In MaxVideoAI, open Tools, choose Subtitles and import the clip with its original sound.",
+        "Check the transcription price and confirm when you’re ready. Once the words appear, correct names and adjust the timing.",
+        "Save your changes, then download the SRT file for a separate caption track.",
+        "Play the video with captions on. Check the first line and the last for timing drift.  [Audio excerpt]  That screen outside? No sound."
+      ],
+      "fr": [
+        "Créez des sous-titres modifiables pour votre vidéo sur YouTube.",
+        "Dans MaxVideoAI, ouvrez Tools, choisissez Subtitles et importez la vidéo avec le son d’origine.",
+        "Vérifiez le prix de la transcription et confirmez. Dès que le texte apparaît, corrigez les noms et ajustez le minutage.",
+        "Enregistrez les modifications puis téléchargez le fichier SRT pour une piste séparée.",
+        "Activez les sous-titres. Vérifiez la première et la dernière ligne pour repérer un décalage.  [Extrait audio]  L’écran dehors ? Pas de son."
+      ],
+      "es": [
+        "Crea subtítulos que puedas editar y subir a YouTube a partir de un vídeo.",
+        "En MaxVideoAI, abre Tools, elige Subtitles e importa el vídeo con su sonido original.",
+        "Revisa el precio de la transcripción y confirma cuando quieras. Cuando aparezca el texto, corrige los nombres y ajusta los tiempos.",
+        "Guarda los cambios y descarga el archivo SRT para tener una pista separada de subtítulos.",
+        "Activa los subtítulos. Comprueba la primera y la última línea por si hay desfase.  [Fragmento de audio]  ¿La pantalla de fuera? Sin sonido."
+      ]
+    }
+  },
+  "23": {
+    "duration": 34.833,
+    "width": 1920,
+    "height": 1080,
+    "chapters": [
+      0.0,
+      4.667,
+      12.375,
+      19.708,
+      28.458
+    ],
+    "transcripts": {
+      "en": [
+        "Build a character once, then save the face for your next scene.",
+        "In MaxVideoAI, open Tools and choose Character Studio. Pick a character type or describe your own.",
+        "Set a few recognizable features, like the hair and clothing. Choose Portrait for a single reference.",
+        "Check the estimated price and select Generate character. Review the face, then save the character under a name you’ll remember.",
+        "Open My characters to make sure you can find that identity again."
+      ],
+      "fr": [
+        "Créez un personnage et gardez son visage pour la scène suivante.",
+        "Dans MaxVideoAI, ouvrez Tools puis Character Studio. Choisissez un type de personnage ou décrivez le vôtre.",
+        "Précisez quelques traits reconnaissables, comme la coiffure et la tenue. Choisissez Portrait pour une seule référence.",
+        "Vérifiez le prix estimé et cliquez sur Generate character. Examinez le visage, puis enregistrez le personnage sous un nom facile à retenir.",
+        "Ouvrez My characters pour vous assurer de retrouver cette identité."
+      ],
+      "es": [
+        "Crea un personaje y guarda su rostro para la siguiente escena.",
+        "En MaxVideoAI, abre Tools y elige Character Studio. Selecciona un tipo de personaje o describe el tuyo.",
+        "Define algunos rasgos reconocibles, como el pelo y la ropa. Elige Portrait para una sola referencia.",
+        "Revisa el precio estimado y pulsa Generate character. Examina la cara y guarda el personaje con un nombre fácil de recordar.",
+        "Abre My characters y comprueba que encuentras esa identidad."
+      ]
+    }
+  },
+  "24": {
+    "duration": 34.125,
+    "width": 1920,
+    "height": 1080,
+    "chapters": [
+      0.0,
+      4.75,
+      11.417,
+      18.0,
+      26.167
+    ],
+    "transcripts": {
+      "en": [
+        "Here’s how to bring a character you’ve already saved into a new video.",
+        "In MaxVideoAI, open Media and choose Characters. Select the person you want to use.",
+        "Open the original identity or pick a saved look for this scene. Select Animate this image.",
+        "Check where the picture landed in the video generator. Describe one movement and review the model and price before generating.",
+        "Play through the turn of the head. Watch for changes in hair, eyes and clothing."
+      ],
+      "fr": [
+        "Reprenez un personnage déjà enregistré pour une nouvelle vidéo.",
+        "Dans MaxVideoAI, ouvrez Media puis Characters. Sélectionnez la personne à utiliser.",
+        "Ouvrez l’identité d’origine ou une tenue enregistrée pour la scène. Cliquez sur Animate this image.",
+        "Vérifiez où apparaît l’image dans le générateur vidéo. Décrivez un geste et vérifiez le modèle et le prix avant de générer.",
+        "Regardez la tête tourner. Les cheveux, les yeux ou la tenue changent-ils ?"
+      ],
+      "es": [
+        "Así puedes usar un personaje que ya has guardado en un vídeo nuevo.",
+        "En MaxVideoAI, abre Media y elige Characters. Selecciona a la persona que quieres usar.",
+        "Abre la identidad original o elige un aspecto guardado para esta escena. Pulsa Animate this image.",
+        "Comprueba dónde aparece la foto en el generador de vídeo. Describe un gesto y revisa el modelo y el precio antes de generar.",
+        "Mira cómo gira la cabeza. Fíjate en posibles cambios en el pelo, los ojos o la ropa."
+      ]
+    }
+  },
+  "25": {
+    "duration": 33.5,
+    "width": 1920,
+    "height": 1080,
+    "chapters": [
+      0.0,
+      4.667,
+      12.5,
+      18.667,
+      27.167
+    ],
+    "transcripts": {
+      "en": [
+        "Make a character from a still image follow a movement you filmed.",
+        "In MaxVideoAI, open Tools and choose Motion Transfer. Add a single picture that shows the character’s pose.",
+        "Import your movement video. Pick a passage where the performer stays in frame throughout the gesture.",
+        "Choose Motion control for a movement guide, or Video inspiration for a looser reference. Check the price before confirming.",
+        "Watch the hands and feet as the performer takes the first step."
+      ],
+      "fr": [
+        "Faites reproduire un mouvement filmé à un personnage en photo.",
+        "Dans MaxVideoAI, ouvrez Tools puis Motion Transfer. Ajoutez une seule image où l’on voit la pose du personnage.",
+        "Importez la vidéo du geste. Choisissez un passage où la personne reste dans le cadre tout du long.",
+        "Choisissez Motion control pour guider le geste ou Video inspiration pour plus de liberté. Vérifiez le prix avant de confirmer.",
+        "Regardez les mains et les pieds au premier pas."
+      ],
+      "es": [
+        "Haz que el personaje de una foto siga un movimiento que has grabado.",
+        "En MaxVideoAI, abre Tools y elige Motion Transfer. Añade una sola foto que muestre la postura del personaje.",
+        "Importa el vídeo. Elige un fragmento con la persona en plano durante todo el movimiento.",
+        "Elige Motion control para guiar el movimiento o Video inspiration para una versión más libre. Revisa el precio antes de confirmar.",
+        "Observa las manos y los pies en el primer paso."
+      ]
+    }
+  },
+  "26": {
+    "duration": 42.75,
+    "width": 1920,
+    "height": 1080,
+    "chapters": [
+      0.0,
+      4.667,
+      12.625,
+      19.083,
+      25.958
+    ],
+    "transcripts": {
+      "en": [
+        "Match a face on camera to a new line of dialogue.",
+        "In MaxVideoAI, open Tools and choose Lip Sync. Pick Photo for a portrait or Video for a moving face.",
+        "Add your voice recording. In Video mode, select passages of the same length for picture and sound.",
+        "Play the chosen section and check that the mouth stays visible. Review the price before you confirm.",
+        "Watch the first and last words, especially where the lips close.  [Audio excerpt]  I was going to take the last train tonight. Then you walked in, smiling like nothing had happened. And suddenly, leaving didn’t feel like such a good idea."
+      ],
+      "fr": [
+        "Synchronisez un visage avec une nouvelle réplique.",
+        "Dans MaxVideoAI, ouvrez Tools puis Lip Sync. Choisissez Photo pour un portrait ou Video pour un visage en mouvement.",
+        "Ajoutez la voix. En mode Video, choisissez des extraits de même durée pour l’image et le son.",
+        "Regardez le passage choisi et vérifiez que la bouche reste visible. Consultez le prix avant de confirmer.",
+        "Au début et à la fin, observez quand les lèvres se ferment.  [Extrait audio]  Je devais prendre le dernier train ce soir. Puis tu es entré, avec ce sourire, comme si de rien n’était. Et soudain, partir ne me semblait plus une si bonne idée."
+      ],
+      "es": [
+        "Sincroniza un rostro con una nueva frase de diálogo.",
+        "En MaxVideoAI, abre Tools y elige Lip Sync. Selecciona Photo para un retrato o Video para un rostro en movimiento.",
+        "Añade la voz. En el modo Video, elige fragmentos de igual duración para la imagen y el sonido.",
+        "Reproduce el fragmento y comprueba que la boca sigue a la vista. Revisa el precio antes de confirmar.",
+        "Mira cómo se cierran los labios en la primera y última palabra.  [Fragmento de audio]  Iba a tomar el último tren esta noche. Entonces entraste, sonriendo como si no hubiera pasado nada. Y de pronto, irme ya no parecía tan buena idea."
+      ]
+    }
+  },
+  "27": {
+    "duration": 37.792,
+    "width": 1920,
+    "height": 1080,
+    "chapters": [
+      0.0,
+      4.667,
+      12.375,
+      20.417,
+      25.0
+    ],
+    "transcripts": {
+      "en": [
+        "Here’s how to record narration from a script without a microphone.",
+        "Open Audio in MaxVideoAI and choose Voice over. Select Eleven v4 to follow this example.",
+        "Paste only the words you want spoken. Choose Brian, set the language to English and play the voice preview.",
+        "Check the current price for your script, then choose Generate.",
+        "Listen for names and pauses in the finished read. Download the original audio for your edit.  [Audio excerpt]  That four-second shot cost us 64 cents to generate."
+      ],
+      "fr": [
+        "Voici comment enregistrer une voix off sans micro à partir du texte.",
+        "Dans MaxVideoAI, ouvrez Audio puis Voice over. Choisissez Eleven v4 pour suivre cet exemple.",
+        "Collez uniquement les mots à prononcer. Choisissez Brian, réglez la langue sur English et écoutez l’aperçu de la voix.",
+        "Vérifiez le prix actuel pour votre script, puis cliquez sur Generate.",
+        "Écoutez les noms et les pauses dans la prise finale. Téléchargez le fichier audio original pour le montage.  [Extrait audio]  Ce plan de quatre secondes nous a coûté 64 cents."
+      ],
+      "es": [
+        "Así puedes grabar una narración a partir de un guion sin micrófono.",
+        "Abre Audio en MaxVideoAI y elige Voice over. Selecciona Eleven v4 para seguir el ejemplo.",
+        "Pega solo las palabras que quieres oír. Elige Brian, selecciona English como idioma y escucha la muestra de voz.",
+        "Comprueba el precio actual de tu guion y pulsa Generate.",
+        "Fíjate en los nombres y las pausas de la toma terminada. Descarga el audio original para el montaje.  [Fragmento de audio]  Ese plano de cuatro segundos costó 64 centavos."
+      ]
+    }
+  },
+  "28": {
+    "duration": 35.25,
+    "width": 1920,
+    "height": 1080,
+    "chapters": [
+      0.0,
+      5.625,
+      10.333,
+      18.917,
+      23.792
+    ],
+    "transcripts": {
+      "en": [
+        "A single sound can sell the moment a spoon hits chocolate. Here’s how to make one.",
+        "Open Audio in MaxVideoAI and choose Sound effects.",
+        "Describe one close, dry snap followed by two little flakes hitting a plate. Ask for no music or speech.",
+        "Pick a short duration, review the price and generate the sound.",
+        "In your editor, line up the sharpest part of the snap with the first crack in the shell.  [Audio excerpt]  [A sharp crack, then two light taps]"
+      ],
+      "fr": [
+        "Un son rend crédible le choc de la cuillère sur le chocolat. Voici comment le créer.",
+        "Dans MaxVideoAI, ouvrez Audio puis Sound effects.",
+        "Décrivez un craquement sec, tout proche, suivi de deux petits éclats qui tombent sur l’assiette. Demandez un son sans musique ni voix.",
+        "Choisissez une durée courte, vérifiez le prix et générez le bruitage.",
+        "Au montage, calez le pic du craquement sur la première fissure de la coque.  [Extrait audio]  [Un craquement sec, puis deux petits coups]"
+      ],
+      "es": [
+        "Un sonido da realismo al golpe de la cuchara en el chocolate. Así puedes crearlo.",
+        "En MaxVideoAI, abre Audio y elige Sound effects.",
+        "Describe un crujido seco y cercano, seguido de dos trocitos que caen en un plato. Pídelo sin música ni voces.",
+        "Elige una duración corta, revisa el precio y genera el sonido.",
+        "En tu editor, alinea el pico del crujido con la primera grieta del chocolate.  [Fragmento de audio]  [Un crujido seco y dos golpecitos]"
+      ]
+    }
+  },
+  "29": {
+    "duration": 34.417,
+    "width": 1920,
+    "height": 1080,
+    "chapters": [
+      0.0,
+      4.667,
+      13.417,
+      20.167,
+      24.667
+    ],
+    "transcripts": {
+      "en": [
+        "Make a short instrumental track that leaves room for a voice.",
+        "In MaxVideoAI, open Audio and choose Instrumental. Select Lyria 3 Clip for thirty seconds of music.",
+        "Under Musical direction, ask for a soft bass line, brushed drums and a quiet opening.",
+        "Choose a tempo, review the price and generate the track.",
+        "Play it under a spoken line in your editor. If words get lost, lower the music before changing the arrangement."
+      ],
+      "fr": [
+        "Créez un court morceau instrumental qui laisse de la place à la voix.",
+        "Dans MaxVideoAI, ouvrez Audio puis Instrumental. Choisissez Lyria 3 Clip pour 30 secondes de musique.",
+        "Dans Musical direction, demandez une basse douce, une batterie aux balais et un début discret.",
+        "Choisissez le tempo, vérifiez le prix et générez la piste.",
+        "Placez la musique sous la voix. Si des mots se perdent, baissez la musique avant de changer l’arrangement."
+      ],
+      "es": [
+        "Crea una pista instrumental breve que deje espacio a la voz.",
+        "En MaxVideoAI, abre Audio y elige Instrumental. Selecciona Lyria 3 Clip para 30 segundos de música.",
+        "En Musical direction, pide un bajo suave, batería con escobillas y un inicio tranquilo.",
+        "Elige el tempo, revisa el precio y genera la pista.",
+        "Ponla bajo una frase hablada en tu editor. Si se pierden palabras, baja la música antes de cambiar el arreglo."
+      ]
+    }
+  },
+  "30": {
+    "duration": 41.792,
+    "width": 1920,
+    "height": 1080,
+    "chapters": [
+      0.0,
+      4.833,
+      9.25,
+      19.042,
+      26.208
+    ],
+    "transcripts": {
+      "en": [
+        "Turn your own lyrics into a song by keeping the musical instructions separate.",
+        "Open Audio in MaxVideoAI and select Song.",
+        "In Musical direction, describe the genre, instruments and singing style. Try dance pop with a bouncy bass line and a rhythmic male vocal.",
+        "Put the words to sing in Lyrics, with the chorus on its own lines. Review the price before generating.",
+        "Listen to the chorus first. Does the singer put the emphasis where you meant it?  [Audio excerpt]  ♪ Airwalk! ♪ ♪ We’re walking on air! ♪ ♪ Airwalk! ♪ ♪ Now do it with me! ♪"
+      ],
+      "fr": [
+        "Pour créer une chanson avec vos paroles, séparez-les des consignes musicales.",
+        "Dans MaxVideoAI, ouvrez Audio puis Song.",
+        "Dans Musical direction, décrivez le genre, les instruments et le chant. Essayez une dance-pop avec une basse rebondissante et une voix masculine rythmée.",
+        "Placez les paroles dans Lyrics et réservez des lignes au refrain. Vérifiez le prix avant de générer.",
+        "Écoutez d’abord le refrain. Le chanteur met-il l’accent là où vous le souhaitiez ?  [Extrait audio]  ♪ Airwalk ! ♪ ♪ On marche dans les airs ! ♪ ♪ Airwalk ! ♪ ♪ Maintenant, fais-le avec moi ! ♪"
+      ],
+      "es": [
+        "Para convertir tu letra en una canción, sepárala de las indicaciones musicales.",
+        "En MaxVideoAI, abre Audio y elige Song.",
+        "En Musical direction, describe el género, los instrumentos y el canto. Prueba pop bailable con un bajo elástico y una voz masculina rítmica.",
+        "Pon la letra en Lyrics y reserva líneas aparte para el estribillo. Revisa el precio antes de generar.",
+        "Escucha primero el estribillo. ¿Pone el cantante el énfasis donde querías?  [Fragmento de audio]  ♪ ¡Airwalk! ♪ ♪ ¡Caminamos por el aire! ♪ ♪ ¡Airwalk! ♪ ♪ ¡Ahora hazlo conmigo! ♪"
+      ]
+    }
+  },
+  "31": {
+    "duration": 34.458,
+    "width": 1920,
+    "height": 1080,
+    "chapters": [
+      0.0,
+      4.667,
+      11.083,
+      20.917,
+      26.792
+    ],
+    "transcripts": {
+      "en": [
+        "Here’s how to turn a rough idea into a video prompt with Milo.",
+        "Open Video in MaxVideoAI, pick your model, then open the AI assistant.",
+        "Give Milo a subject, an action and a limit. A drummer on a rooftop. Two clear beats. Keep the camera still.",
+        "Read the suggestion, then choose Use prompt to put the text in your draft.",
+        "You can still change every word. Check the settings and price before you generate."
+      ],
+      "fr": [
+        "Voici comment transformer une idée en prompt vidéo avec Milo.",
+        "Dans MaxVideoAI, ouvrez Video, choisissez le modèle, puis l’onglet AI assistant.",
+        "Donnez à Milo un sujet, une action et une contrainte. Une batteuse sur un toit. Deux coups distincts. Caméra fixe.",
+        "Lisez la proposition, puis cliquez sur Use prompt pour placer le texte dans votre brouillon.",
+        "Vous pouvez encore tout modifier. Vérifiez les réglages et le prix avant de générer."
+      ],
+      "es": [
+        "Así puedes convertir una idea en un prompt de vídeo con Milo.",
+        "En MaxVideoAI, abre Video, elige el modelo y entra en AI assistant.",
+        "Dale a Milo un sujeto, una acción y un límite. Una chica toca la batería en una azotea. Dos golpes claros. Cámara fija.",
+        "Lee la propuesta y pulsa Use prompt para pasar el texto a tu borrador.",
+        "Aún puedes cambiar cada palabra. Comprueba los ajustes y el precio antes de generar."
+      ]
+    }
+  },
+  "32": {
+    "duration": 33.167,
+    "width": 1920,
+    "height": 1080,
+    "chapters": [
+      0.0,
+      4.917,
+      10.75,
+      18.417,
+      25.25
+    ],
+    "transcripts": {
+      "en": [
+        "Start a video project with one sentence, even if you haven’t picked a model.",
+        "Open Studio in MaxVideoAI and tell Milo what you’re making and who it’s for.",
+        "Describe the first thing we see and the action that ends the scene. Ask for a plan before creating any media.",
+        "Read the proposed shots. Change one detail, then request the price for just the first shot.",
+        "Check the model, references and settings before approving that specific generation."
+      ],
+      "fr": [
+        "Lancez un projet vidéo en une phrase, même sans avoir choisi de modèle.",
+        "Ouvrez Studio dans MaxVideoAI et dites à Milo ce que vous préparez et pour qui.",
+        "Décrivez la première image et le geste qui clôt la scène. Demandez un découpage avant de créer des médias.",
+        "Relisez les plans proposés. Changez un détail, puis demandez le prix du premier plan seul.",
+        "Vérifiez le modèle, les références et les réglages avant d’approuver cette prise précise."
+      ],
+      "es": [
+        "Empieza un proyecto de vídeo con una frase, aunque aún no hayas elegido modelo.",
+        "Abre Studio en MaxVideoAI y cuéntale a Milo qué estás preparando y para quién.",
+        "Describe la primera imagen y la acción que cierra la escena. Pide un plan antes de crear archivos.",
+        "Lee los planos propuestos. Cambia un detalle y pide el precio solo del primer plano.",
+        "Revisa el modelo, las referencias y los ajustes antes de aprobar esa toma concreta."
+      ]
+    }
+  },
+  "33": {
+    "duration": 33.5,
+    "width": 1920,
+    "height": 1080,
+    "chapters": [
+      0.0,
+      6.083,
+      13.083,
+      19.208,
+      25.25
+    ],
+    "transcripts": {
+      "en": [
+        "Here’s how to plan two connected shots for a product ad before generating either one.",
+        "In MaxVideoAI Studio, ask Milo for a written storyboard for a fourteen-second bottle ad.",
+        "Start with seven seconds on the bottle. Give the next seven to a person taking it outside.",
+        "Ask Milo to carry the same bottle into both shots and mark the cut on a beat.",
+        "Check the timing on paper first. Each generation will have its own price to review."
+      ],
+      "fr": [
+        "Voici comment préparer deux plans qui se raccordent pour une publicité, avant de les générer.",
+        "Dans MaxVideoAI Studio, demandez à Milo un storyboard écrit pour une publicité de 14 secondes sur une gourde.",
+        "D’abord, 7 secondes sur la gourde. Les 7 suivantes, montrez la personne qui l’emporte dehors.",
+        "Demandez à Milo de garder la même gourde dans les deux plans et de couper sur un temps fort.",
+        "Vérifiez le minutage sur le papier. Chaque prise aura son propre prix à vérifier."
+      ],
+      "es": [
+        "Así puedes planificar dos planos enlazados para un anuncio antes de generarlos.",
+        "En MaxVideoAI Studio, pide a Milo un storyboard escrito para un anuncio de 14 segundos sobre una botella.",
+        "Dedica 7 segundos a la botella. En los 7 siguientes, muestra a una persona que sale con ella.",
+        "Pide a Milo que mantenga la misma botella en ambos planos y marque el corte al ritmo de la música.",
+        "Comprueba primero los tiempos sobre el papel. Cada toma tendrá su propio precio."
+      ]
+    }
+  },
+  "34": {
+    "duration": 33.542,
+    "width": 1920,
+    "height": 1080,
+    "chapters": [
+      0.0,
+      4.917,
+      10.75,
+      18.333,
+      26.75
+    ],
+    "transcripts": {
+      "en": [
+        "Give Milo two photos and tell it exactly what each one is for.",
+        "In MaxVideoAI Studio, add a product image and a portrait to your conversation.",
+        "Select each reference and include it in your next message. Use the labels shown in your project to identify them.",
+        "Tell Milo which photo supplies the product and which one supplies the person. Ask it to check the model supports both.",
+        "Review those two references in the proposal before you approve a price."
+      ],
+      "fr": [
+        "Donnez deux photos à Milo et précisez à quoi sert chacune.",
+        "Dans MaxVideoAI Studio, ajoutez une photo de produit et un portrait à la conversation.",
+        "Sélectionnez chaque référence et joignez-la au prochain message. Reprenez les libellés de votre projet pour les identifier.",
+        "Dites à Milo quelle photo fournit le produit et laquelle fournit la personne. Demandez si le modèle accepte les deux.",
+        "Vérifiez ces deux références dans la proposition avant d’approuver le prix."
+      ],
+      "es": [
+        "Dale dos fotos a Milo y explica para qué sirve cada una.",
+        "En MaxVideoAI Studio, añade una foto del producto y un retrato a la conversación.",
+        "Selecciona cada referencia e inclúyela en el próximo mensaje. Usa los nombres que veas en el proyecto.",
+        "Dile a Milo qué foto aporta el producto y cuál aporta la persona. Pídele que compruebe si el modelo admite ambas.",
+        "Revisa las dos referencias en la propuesta antes de aprobar el precio."
+      ]
+    }
+  },
+  "35": {
+    "duration": 35.042,
+    "width": 1920,
+    "height": 1080,
+    "chapters": [
+      0.0,
+      5.042,
+      12.167,
+      20.333,
+      26.875
+    ],
+    "transcripts": {
+      "en": [
+        "Turn two finished clips into a sequence and test the cut in Studio.",
+        "In your MaxVideoAI Studio conversation, select a ready video and choose Add to timeline.",
+        "Add the second clip, then open the timeline and check the order. Drag the second shot into place if needed.",
+        "Select the clip, choose Trim, drag the edge past the pause and click Apply.",
+        "Play across the cut. Keep the original files in Media for any later edits."
+      ],
+      "fr": [
+        "Assemblez deux plans terminés et testez leur raccord dans Studio.",
+        "Dans votre conversation MaxVideoAI Studio, sélectionnez une vidéo prête puis Add to timeline.",
+        "Ajoutez le second plan, ouvrez la timeline et vérifiez l’ordre. Si besoin, faites glisser le second plan à sa place.",
+        "Sélectionnez le plan puis Trim. Faites glisser le bord après la pause et cliquez sur Apply.",
+        "Regardez le raccord. Gardez les originaux dans Media pour vos prochains montages."
+      ],
+      "es": [
+        "Une dos tomas terminadas en una secuencia y prueba el corte en Studio.",
+        "En la conversación de MaxVideoAI Studio, selecciona un vídeo listo y elige Add to timeline.",
+        "Añade la segunda toma, abre la línea de tiempo y comprueba el orden. Si hace falta, arrastra la segunda a su sitio.",
+        "Elige la toma y pulsa Trim. Arrastra el borde hasta pasar la pausa y pulsa Apply.",
+        "Reproduce el corte. Conserva los originales en Media para futuras ediciones."
+      ]
+    }
+  },
+  "36": {
+    "duration": 37.375,
+    "width": 1920,
+    "height": 1080,
+    "chapters": [
+      0.0,
+      5.625,
+      13.625,
+      21.042,
+      29.0
+    ],
+    "transcripts": {
+      "en": [
+        "Here’s how to connect MaxVideoAI to ChatGPT and check that it works.",
+        "From the MaxVideoAI guide for ChatGPT, open the official plugin listing and choose Install plugin.",
+        "Choose Connect when prompted. Sign in on MaxVideoAI and review the access you’re granting.",
+        "Back in ChatGPT, choose MaxVideoAI from the plus menu, or type the at sign and its name.",
+        "Ask which video models are available. You can check the connection without generating a clip."
+      ],
+      "fr": [
+        "Voici comment connecter MaxVideoAI à ChatGPT et vérifier la connexion.",
+        "Depuis le guide MaxVideoAI pour ChatGPT, ouvrez la fiche officielle du plugin et cliquez sur Install plugin.",
+        "Choisissez Connect quand le bouton apparaît. Connectez-vous sur MaxVideoAI et vérifiez les accès accordés.",
+        "Dans ChatGPT, choisissez MaxVideoAI dans le menu + ou tapez @MaxVideoAI.",
+        "Demandez quels modèles vidéo sont disponibles. Vous pouvez tester la connexion sans générer de vidéo."
+      ],
+      "es": [
+        "Así puedes conectar MaxVideoAI a ChatGPT y comprobar que funciona.",
+        "Desde la guía de MaxVideoAI para ChatGPT, abre la ficha oficial del plugin y elige Install plugin.",
+        "Pulsa Connect cuando se te pida. Inicia sesión en MaxVideoAI y revisa los permisos que concedes.",
+        "En ChatGPT, elige MaxVideoAI desde el menú + o escribe @MaxVideoAI.",
+        "Pregunta qué modelos de vídeo hay disponibles. Así puedes probar la conexión sin generar ningún vídeo."
+      ]
+    }
+  },
+  "37": {
+    "duration": 34.583,
+    "width": 1920,
+    "height": 1080,
+    "chapters": [
+      0.0,
+      5.792,
+      13.708,
+      21.958,
+      27.792
+    ],
+    "transcripts": {
+      "en": [
+        "Turn a product photo into a video request without leaving your ChatGPT conversation.",
+        "Select MaxVideoAI and attach a photo you can use. If prompted, complete the private upload.",
+        "Ask for one short camera move that keeps the label visible. Request the model, duration and exact price first.",
+        "Check that the right photo is attached. Approve only that take if the price works for you.",
+        "Open the completed clip and check the label as the camera moves."
+      ],
+      "fr": [
+        "Demandez une vidéo à partir d’une photo de produit dans votre conversation ChatGPT.",
+        "Sélectionnez MaxVideoAI et joignez une photo que vous pouvez utiliser. Si nécessaire, terminez l’import privé.",
+        "Demandez un court mouvement de caméra qui laisse l’étiquette visible. Faites d’abord préciser le modèle, la durée et le prix exact.",
+        "Vérifiez la photo jointe. Si le prix vous convient, approuvez cette prise uniquement.",
+        "Ouvrez le plan et suivez l’étiquette quand la caméra bouge."
+      ],
+      "es": [
+        "Pide un vídeo a partir de una foto de producto sin salir de tu chat de ChatGPT.",
+        "Selecciona MaxVideoAI y adjunta una foto que puedas usar. Si se te pide, completa la subida privada.",
+        "Pide un movimiento de cámara breve con la etiqueta a la vista. Solicita primero el modelo, la duración y el precio exacto.",
+        "Comprueba la foto adjunta. Si el precio te parece bien, aprueba solo esa toma.",
+        "Abre el vídeo y revisa la etiqueta mientras se mueve la cámara."
+      ]
+    }
+  },
+  "38": {
+    "duration": 34.75,
+    "width": 1920,
+    "height": 1080,
+    "chapters": [
+      0.0,
+      5.208,
+      13.625,
+      21.083,
+      25.875
+    ],
+    "transcripts": {
+      "en": [
+        "Connect Claude to your MaxVideoAI account so you can plan a shot together.",
+        "In Claude, open Customize, then Connectors. Add a custom connector named MaxVideoAI.",
+        "Copy the production server address from the MaxVideoAI guide for Claude. Sign in and review the access request.",
+        "Return to Claude and enable the connector in the conversation’s plus menu.",
+        "Ask which models can animate a photo. That checks the connection before you spend anything on a video."
+      ],
+      "fr": [
+        "Connectez Claude à votre compte MaxVideoAI pour préparer un plan ensemble.",
+        "Dans Claude, ouvrez Customize puis Connectors. Ajoutez un connecteur personnalisé nommé MaxVideoAI.",
+        "Dans le guide MaxVideoAI pour Claude, copiez l’adresse du serveur de production. Connectez-vous et vérifiez les accès.",
+        "Dans Claude, activez le connecteur depuis le menu + de la conversation.",
+        "Demandez quels modèles peuvent animer une photo. Vous testez ainsi la connexion avant de payer une vidéo."
+      ],
+      "es": [
+        "Conecta Claude a tu cuenta de MaxVideoAI para planificar juntos una toma.",
+        "En Claude, abre Customize y luego Connectors. Añade un conector personalizado llamado MaxVideoAI.",
+        "Copia la dirección del servidor de producción de la guía de MaxVideoAI para Claude. Inicia sesión y revisa los permisos.",
+        "Vuelve a Claude y activa el conector en el menú + de la conversación.",
+        "Pregunta qué modelos permiten animar una foto. Así pruebas la conexión antes de gastar en un vídeo."
+      ]
+    }
+  },
+  "39": {
+    "duration": 34.917,
+    "width": 1920,
+    "height": 1080,
+    "chapters": [
+      0.0,
+      5.958,
+      12.208,
+      21.333,
+      27.417
+    ],
+    "transcripts": {
+      "en": [
+        "Use a project brief in Codex to plan a launch video with MaxVideoAI.",
+        "Open the plugin listing from the MaxVideoAI guide for Codex and install it if needed.",
+        "In a supported task, open Sources, choose Use plugins and select MaxVideoAI. Sign in when prompted.",
+        "Point Codex to your brief and ask for a five-second shot plan with a price estimate.",
+        "Ask for an exact quote separately before approving any generation."
+      ],
+      "fr": [
+        "Dans Codex, préparez une vidéo de lancement avec MaxVideoAI et votre note de projet.",
+        "Depuis le guide MaxVideoAI pour Codex, ouvrez la fiche du plugin et installez-le si besoin.",
+        "Dans une tâche compatible, ouvrez Sources, choisissez Use plugins puis MaxVideoAI. Connectez-vous si nécessaire.",
+        "Indiquez à Codex où trouver la note et demandez un plan de 5 secondes avec une estimation du prix.",
+        "Demandez ensuite le prix exact avant d’approuver une génération."
+      ],
+      "es": [
+        "Usa el documento del proyecto en Codex para planificar un vídeo de lanzamiento con MaxVideoAI.",
+        "Desde la guía de MaxVideoAI para Codex, abre la ficha del plugin e instálalo si hace falta.",
+        "En una tarea compatible, abre Sources, elige Use plugins y selecciona MaxVideoAI. Inicia sesión si se te pide.",
+        "Indica a Codex dónde está el documento y pide un plano de 5 segundos con una estimación del coste.",
+        "Pide el precio exacto por separado antes de aprobar una generación."
+      ]
+    }
+  },
+  "40": {
+    "duration": 37.583,
+    "width": 1920,
+    "height": 1080,
+    "chapters": [
+      0.0,
+      6.333,
+      13.417,
+      21.667,
+      29.917
+    ],
+    "transcripts": {
+      "en": [
+        "What if your chat stops responding after you approve a video? Check the existing job first.",
+        "With MaxVideoAI connected, review the exact price and settings before you approve one attempt.",
+        "After approval, keep the job identifier if it’s shown. Give it to the assistant and ask for the current status.",
+        "Missing the identifier? Ask for recent generations and match the time, model and prompt before choosing the result.",
+        "Open the completed video. A lost reply is no reason to submit twice."
+      ],
+      "fr": [
+        "Le chat ne répond plus après votre accord pour une vidéo ? Vérifiez d’abord la demande en cours.",
+        "Une fois MaxVideoAI connecté, vérifiez le prix exact et les réglages avant d’approuver un seul essai.",
+        "Après votre accord, notez l’identifiant s’il apparaît. Donnez-le à l’assistant pour connaître l’état de la demande.",
+        "Pas d’identifiant ? Demandez les dernières générations et comparez l’heure, le modèle et le prompt avant de choisir.",
+        "Ouvrez la vidéo terminée. Une réponse perdue ne justifie pas une deuxième demande."
+      ],
+      "es": [
+        "¿El chat deja de responder tras aprobar un vídeo? Comprueba primero la solicitud existente.",
+        "Con MaxVideoAI conectado, revisa el precio exacto y los ajustes antes de aprobar un solo intento.",
+        "Tras aprobarlo, guarda el identificador si aparece. Dáselo al asistente y pregunta por el estado actual.",
+        "¿Falta el identificador? Pide las últimas generaciones y compara la hora, el modelo y el prompt antes de elegir.",
+        "Abre el vídeo terminado. Si se pierde una respuesta, no envíes la solicitud dos veces."
+      ]
+    }
+  }
+}
