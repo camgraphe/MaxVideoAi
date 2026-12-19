@@ -1,3 +1,4 @@
+import { academyCopy } from '@/lib/academy/copy';
 import Link from 'next/link';
 import { Suspense } from 'react';
 import { academyStudyLink } from '@/lib/academy/entry-links';
@@ -85,7 +86,7 @@ export async function VideoWatchContent({ page, quoteContext, deferRelated = fal
       <ExampleReaderContent detail={{...detail,posterUrl:playbackPoster}} copy={readerCopy(locale)} locale={locale} headingLevel="h1"/>
     </article>
     {study && <p className="mt-5 px-5 text-sm leading-6 sm:px-0" data-academy-guides="film">
-      <span className="text-text-secondary">MaxVideoAI Academy · </span>
+      <span className="text-text-secondary">{academyCopy[locale].guide} · </span>
       <Link href={study.href} prefetch={false} className="font-medium underline underline-offset-4 hover:text-brand">{study.title}</Link>
     </p>}
     {page && (deferRelated ? <Suspense fallback={null}><DeferredVideoWatchRelatedExamples page={page} locale={locale}/></Suspense>

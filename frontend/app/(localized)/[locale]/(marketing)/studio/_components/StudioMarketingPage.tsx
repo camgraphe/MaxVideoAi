@@ -1,3 +1,4 @@
+import { academyCopy } from '@/lib/academy/copy';
 import Image from 'next/image';
 import { studioGuide } from '@/lib/academy/entry-links';
 import NextLink from 'next/link';
@@ -68,7 +69,7 @@ export function StudioMarketingPage({ copy, locale }: { copy: StudioMarketingCop
       {(['32', '35', '48'] as const).map(id => {
         const lesson = studioGuide(locale, id);
         return lesson && <div key={id} data-academy-guides="studio">
-          <NextLink href={lesson.href} className={styles.secondary} prefetch={false}>Academy · {lesson.title}</NextLink>
+          <NextLink href={lesson.href} className={styles.secondary} prefetch={false}>{academyCopy[locale].lesson} · {lesson.title}</NextLink>
         </div>;
       })}
     </div></section>

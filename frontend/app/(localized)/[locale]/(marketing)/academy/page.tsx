@@ -10,6 +10,9 @@ import { AcademyIndex } from './_components/AcademyIndex.client';
 import { CommonQuestions } from './_components/CommonQuestions';
 import { Schemas } from './_components/Schemas';
 import './academy.css';
+import './reader.css';
+import './navigation.css';
+import './directory.css';
 
 type Props = { params: Promise<{ locale: string }> };
 export const revalidate = 3600;
@@ -31,7 +34,7 @@ export default async function AcademyPage({ params }: Props) {
   const copy = academyCopy[locale];
   const questions = academyQuestions(locale, lessons);
   return (
-    <div className="container-page academy">
+    <div className="container-page academy reader-page">
       <AcademyIndex
         key={locale}
         locale={locale}
@@ -39,9 +42,10 @@ export default async function AcademyPage({ params }: Props) {
         featuredId={featured.id}
         questionsLabel={questions.length ? questionHeadings[locale] : undefined}
         questions={questions.map(({ question, answer, path }) => ({ question, answer, ids: path.map(item => item.id) }))}
-      />
-      <CommonQuestions locale={locale} questions={questions} />
-      <p className="academy-docs">{copy.help} <Link href="/docs" currentLocale={locale} prefetch={false}>{copy.helpLink}</Link></p>
+      >
+        <CommonQuestions locale={locale} questions={questions} />
+        <p className="academy-docs">{copy.help} <Link href="/docs" currentLocale={locale} prefetch={false}>{copy.helpLink}</Link></p>
+      </AcademyIndex>
       <Schemas items={directorySchemas(locale, lessons)} />
     </div>
   );

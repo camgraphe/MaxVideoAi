@@ -7,6 +7,7 @@ import { Lesson } from '../_components/Lesson';
 import { Schemas } from '../_components/Schemas';
 import '../academy.css';
 import '../reader.css';
+import '../navigation.css';
 
 type Props = { params: Promise<{ locale: string; slug: string }> };
 export const dynamicParams = false;

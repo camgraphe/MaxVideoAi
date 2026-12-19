@@ -1,4 +1,4 @@
-# MaxVideoAI Academy
+# MaxVideoAI user guide
 
 The directory at `/academy`, `/fr/academy` and `/es/academy` groups product tutorials by task. Each lesson has a permanent slug and plain HTML instructions that work independently of the film. The existing `/docs` pages own the broader product, account and operating guides.
 
@@ -9,6 +9,8 @@ The directory at `/academy`, `/fr/academy` and `/es/academy` groups product tuto
 - Supply a reviewed 1280 × 720 WebP poster as `frontend/public/academy-media/<id>/poster.webp`. The same image supplies the Open Graph preview. A source image intended for reuse must link to the original.
 - Update `academyReviewed` in `frontend/lib/academy/catalog.ts` after reviewing the collection. This date appears in the lesson footer, article metadata and sitemap. If review dates diverge, store them per lesson before updating individual dates.
 - The catalog requires all three translations and respects the existing tool and MCP visibility controls. It feeds the localized routes, English wrappers and sitemap. Keep the listing, related links, visible questions and JSON-LD synchronized with that catalog.
+
+The public labels are User guide, Mode d’emploi and Guía de uso. Keep the existing `/academy` paths for links and indexing. The directory and each article share `LessonNavigator`. Its native chapter disclosures and localized links are present in the server HTML before JavaScript loads. Supply a matching `GuideMark` icon when adding a topic. The first example describes lesson 12 and must stay specific to that lesson.
 
 The implementation lives in `frontend/app/(localized)/[locale]/(marketing)/academy`. Route-local helpers build metadata, select a film and project the compact browser search index. The directory uses hash links so topics remain navigable without JavaScript. Search input stays in the browser. The public directory links in `/llms.txt` are maintained in `frontend/lib/seo/llms-text.ts`.
 

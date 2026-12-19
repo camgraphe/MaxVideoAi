@@ -6,6 +6,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import records from '../frontend/content/academy/media.json';
 import { locales } from '../frontend/i18n/locales';
 import { academyLessons, academyPath } from '../frontend/lib/academy/catalog';
+import { academyCopy } from '../frontend/lib/academy/copy';
 import { localizePathFromEnglish } from '../frontend/lib/i18n/paths';
 import { academyQuestions, questionHeadings } from '../frontend/lib/academy/questions';
 import { academyReferences } from '../frontend/lib/academy/references';
@@ -42,6 +43,25 @@ for (const locale of locales) {
     assert.equal(page.querySelector('a.academy-feature')?.getAttribute('href'), localize(academyPath(lesson)));
     assert.equal(page.querySelector('video'), null);
     assert.equal(page.querySelector('.academy-feature img')?.hasAttribute('loading'), false);
+  });
+
+  test(`${locale} the user guide starts with the same navigable chapters as the articles`, () => {
+    const page = render(React.createElement(AcademyIndex, { locale, lessons: lessons.map(lessonCard), featuredId: lesson.id }));
+    const sidebar = page.querySelector('nav.academy-sidebar')!;
+    assert.equal(page.querySelector('h1')?.textContent, academyCopy[locale].heading);
+    assert.equal(page.querySelector('.academy-toggle')?.getAttribute('aria-controls'), sidebar.id);
+    assert.equal(sidebar.querySelector('[aria-current="page"]')?.getAttribute('href'), '#academy-results');
+    assert.equal(sidebar.querySelectorAll('details[open]').length, 1);
+    assert.ok(sidebar.querySelector('details[open] summary [data-mark="start"]'));
+    const topics = [...new Set(lessons.map(item => item.group))];
+    assert.deepEqual(Array.from(sidebar.querySelectorAll('summary .guide-mark'), mark => mark.getAttribute('data-mark')), topics);
+    for (const topic of topics) {
+      const chapter = sidebar.querySelector(`a[href="#${topic}"]`)?.closest('details');
+      assert.ok(chapter && page.getElementById(topic));
+      assert.equal(chapter.querySelector('summary')?.textContent, academyCopy[locale].groups[topic]);
+      assert.deepEqual(Array.from(chapter.querySelectorAll('li a'), a => a.getAttribute('href')),
+        lessons.filter(item => item.group === topic).map(item => localize(academyPath(item))));
+    }
   });
 
   test(`${locale} articles are useful without hydration or published media`, () => {

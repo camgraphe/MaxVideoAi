@@ -226,7 +226,7 @@ ${promptStudyLinks('en').map(({ href, label }) => '* [' + label + '](https://max
 * [MaxVideoAI benchmarks](https://maxvideoai.com/benchmarks): Scoring method, model specifications and delivery metrics. Scores marked as editorial estimates are provisional judgments with limited evidence, not controlled tests or measured latency. Preserve that qualification when citing them.
 * [Best AI video model by use case](https://maxvideoai.com/ai-video-engines/best-for): Model recommendations by production need.
 * [MaxVideoAI blog](https://maxvideoai.com/blog): Editorial guides for AI video workflows and model access.
-* [MaxVideoAI Academy — practical tutorials and examples for image, video and audio tools](https://maxvideoai.com/academy)
+* [How to use MaxVideoAI — step-by-step guides for images, video, audio and credits](https://maxvideoai.com/academy)
 * [Animating a photo](https://maxvideoai.com/academy/reference-image)
 * [Choosing the first frame](https://maxvideoai.com/academy/animate-photo)
 * [Edit part of a clip](https://maxvideoai.com/academy/modify-video)
@@ -234,10 +234,10 @@ ${promptStudyLinks('en').map(({ href, label }) => '* [' + label + '](https://max
 * [Edit clips with Milo](https://maxvideoai.com/academy/timeline)
 * [Plan the shots for a longer video](https://maxvideoai.com/academy/long-youtube-video)
 * [Milo credits and wallet balance](https://maxvideoai.com/academy/milo-credits)
-* [All Academy tutorials in English, Markdown](https://maxvideoai.com/academy/download/en.md)
+* [MaxVideoAI user guide in English, Markdown](https://maxvideoai.com/academy/download/en.md)
 * [MaxVideoAI documentation](https://maxvideoai.com/docs): Product documentation and operating guides.
 
-## Academy film studies
+## MaxVideoAI film studies
 
 * [Check character continuity at three points in a 45-second film](https://maxvideoai.com/academy/choose-model#case-study)
 * [Video reference or edit? Compare the driver at nine seconds](https://maxvideoai.com/academy/video-reference#case-study)
@@ -253,13 +253,13 @@ ${promptStudyLinks('en').map(({ href, label }) => '* [' + label + '](https://max
 const GUIDES_AND_POLICIES_SECTION = `## French and Spanish resources
 
 * [MaxVideoAI en français](https://maxvideoai.com/fr)
-* [Tutoriels MaxVideoAI](https://maxvideoai.com/fr/academy)
-* [Tous les tutoriels en français, Markdown](https://maxvideoai.com/academy/download/fr.md)
+* [Mode d’emploi de MaxVideoAI](https://maxvideoai.com/fr/academy)
+* [Tous les guides en français, Markdown](https://maxvideoai.com/academy/download/fr.md)
 * [Exemples de vidéos IA et prompts](https://maxvideoai.com/fr/galerie)
 * [Comparatif des modèles vidéo IA](https://maxvideoai.com/fr/comparatif)
 * [MaxVideoAI en español](https://maxvideoai.com/es)
-* [Tutoriales de MaxVideoAI](https://maxvideoai.com/es/academy)
-* [Todos los tutoriales en español, Markdown](https://maxvideoai.com/academy/download/es.md)
+* [Guía de uso de MaxVideoAI](https://maxvideoai.com/es/academy)
+* [Todas las guías en español, Markdown](https://maxvideoai.com/academy/download/es.md)
 * [Ejemplos de videos con IA y sus prompts](https://maxvideoai.com/es/galeria)
 * [Comparativa de modelos de video con IA](https://maxvideoai.com/es/comparativa)
 

@@ -28,9 +28,9 @@ export function buildAcademyMarkdown(locale: AppLocale, lessons: AcademyLesson[]
   const link = (lesson: AcademyLesson) => `[${lesson.id}. ${label(lesson.title)}](${localized(academyPath(lesson))})`;
   const byId = new Map(lessons.map(lesson => [lesson.id, lesson]));
   const blocks = [
-    `# MaxVideoAI Academy · ${localeLabels[locale]}`,
+    `# ${copy.guideName} · ${localeLabels[locale]}`,
     `${copy.reviewed} ${academyReviewed} · ${copy.all} (${lessons.length})`,
-    `[MaxVideoAI Academy](${localized(academyPath())}) · [${copy.docs}](${localized('/docs')})`,
+    `[${copy.guideName}](${localized(academyPath())}) · [${copy.docs}](${localized('/docs')})`,
     copy.intro,
   ];
 

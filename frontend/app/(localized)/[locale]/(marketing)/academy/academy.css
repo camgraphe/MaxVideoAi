@@ -18,33 +18,6 @@
 .academy a { text-underline-offset: .23em; }
 .academy :is(.academy-block, .academy-steps > li, #watch, #academy-results) { scroll-margin-top: 85px; }
 
-/* Directory */
-.academy-header {
-  display: grid;
-  grid-template-columns: minmax(0, .68fr) minmax(0, 1fr);
-  align-items: center;
-  gap: var(--academy-gap);
-  padding-block: clamp(24px, 2.8vw, 42px) 20px;
-}
-.academy-welcome h1 {
-  font-size: clamp(46px, 4.65vw, 66px);
-  font-weight: 560;
-  line-height: 1;
-  letter-spacing: -.055em;
-}
-.academy-welcome h1 em {
-  display: block;
-  margin-left: -.035em;
-  font-size: 1.26em;
-  line-height: .96;
-  letter-spacing: -.06em;
-}
-.academy-welcome p {
-  margin-block: 20px 24px;
-  max-width: 46ch;
-  font-size: clamp(16px, 1.23vw, 18px);
-  color: var(--text-secondary);
-}
 .academy-search {
   display: flex;
   align-items: center;
@@ -71,7 +44,6 @@
 .academy-search input::placeholder { color: var(--text-muted); }
 .academy-search input::-webkit-search-cancel-button { display: none; }
 .academy-search button { display: grid; place-items: center; width: 44px; height: 44px; }
-.academy-quick-links { display: flex; flex-wrap: wrap; column-gap: 22px; }
 .academy-download, .academy-jump { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; color: var(--brand); font-size: 14px; }
 .academy-download:hover, .academy-jump:hover { text-decoration: underline; }
 .academy-feature, .academy-card { display: block; }
@@ -87,12 +59,6 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-}
-.academy-feature .academy-still {
-  width: 100%;
-  aspect-ratio: 2.4 / 1;
-  min-height: 246px;
-  border-radius: 13px;
 }
 .academy-play {
   display: grid;
@@ -121,55 +87,7 @@
   background: #131211d9;
   border-radius: 5px;
 }
-.academy-film-label {
-  display: grid;
-  grid-template-columns: auto 1fr auto;
-  align-items: center;
-  gap: 18px;
-  line-height: 1.4;
-  padding: 10px 2px 0;
-  font-size: 16px;
-  font-weight: 500;
-  letter-spacing: -.016em;
-}
-.academy-film-label small {
-  color: var(--text-secondary);
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: .12em;
-  text-transform: uppercase;
-}
-.academy-topics {
-  position: relative;
-  display: flex;
-  gap: clamp(14px, 2.2vw, 32px);
-  align-items: stretch;
-  overflow-x: auto;
-  scrollbar-width: thin;
-  scrollbar-color: var(--border) transparent;
-  border-bottom: var(--academy-rule);
-}
-.academy-topics a {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 14px 5px 12px;
-  color: var(--text-secondary);
-  white-space: nowrap;
-  font-size: 15px;
-  font-weight: 480;
-  border-bottom: 3px solid transparent;
-}
-.academy-topics a:focus-visible { outline-offset: -3px; }
-.academy-topics a[aria-current] {
-  color: var(--text-primary);
-  border-bottom-color: var(--brand);
-  font-weight: 650;
-}
-.academy-topics span { color: var(--text-secondary); font-size: 13px; font-weight: 500; }
-.academy-block { margin-top: clamp(26px, 2.2vw, 34px); }
-.academy-block + .academy-block { margin-top: 36px; }
-.academy-block h2, .academy-related h2 {
+.academy-related h2 {
   font-size: clamp(26px, 2.3vw, 34px);
   line-height: 1.12;
   margin-bottom: 17px;
@@ -463,20 +381,7 @@ html:has(.academy-dialog[open]) { overflow: hidden; }
 }
 @media (max-width: 760px) {
   .academy { --academy-gap: 15px; }
-  .academy-header { grid-template-columns: minmax(0, 1fr); padding-bottom: 9px; gap: 10px; }
-  .academy-header[data-searching] .academy-feature { display: none; }
-  .academy-welcome p { margin-block: 15px 19px; }
-  .academy-welcome h1 { font-size: clamp(42px, 11vw, 52px); }
   .academy-search { min-height: 48px; }
-  .academy-feature .academy-still { min-height: 0; aspect-ratio: 16 / 9; border-radius: 9px; }
-  .academy-play { width: 50px; height: 50px; }
-  .academy-film-label { grid-template-columns: 1fr auto; gap: 3px 14px; padding-top: 10px; }
-  .academy-film-label small { grid-column: 1 / -1; font-size: 11px; }
-  .academy-topics {
-    margin-right: -15px;
-    padding-right: 24px;
-    mask-image: linear-gradient(to left, transparent, black 20px);
-  }
   .academy-shelf { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 21px 14px; }
   .academy-card-label, .academy-related .academy-card-label { font-size: 14px; gap: 4px; }
   .academy-duration { font-size: 12px; right: 5px; bottom: 5px; }

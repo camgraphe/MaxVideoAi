@@ -33,8 +33,8 @@ export function Lesson({ lesson, lessons, locale, video }: Props) {
     <div className="academy-reader">
       <LessonNavigator locale={locale} active={lesson.id} items={lessons.map(lessonCard)} />
       <div className="academy-overview">
-        <nav className="academy-trail" aria-label="MaxVideoAI Academy">
-          <Link prefetch={false} currentLocale={locale} href="/academy">Academy</Link>
+        <nav className="academy-trail" aria-label={copy.guideName}>
+          <Link prefetch={false} currentLocale={locale} href="/academy">{copy.guide}</Link>
           <ChevronRight size={13} aria-hidden />
           <Link prefetch={false} currentLocale={locale} href={{ pathname: '/academy', hash: lesson.group }}>{copy.groups[lesson.group]}</Link>
           <ChevronRight size={13} aria-hidden />

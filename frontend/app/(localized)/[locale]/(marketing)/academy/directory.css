@@ -1,0 +1,82 @@
+.guide-directory {
+  display: grid;
+  grid-template-columns: var(--guide-column) minmax(0, 1fr);
+  grid-template-areas: 'nav body';
+  column-gap: clamp(32px, 4vw, 72px);
+  align-items: start;
+}
+.guide-body { grid-area: body; max-width: 1030px; width: 100%; min-width: 0; }
+.guide-directory .academy-header { padding-top: 25px; scroll-margin-top: var(--reader-top); }
+.guide-directory h1 { font-size: clamp(33px,3.04vw,46px); line-height: 1.14; letter-spacing: -.042em; text-wrap: balance; }
+.guide-directory .academy-header p { color: var(--text-secondary); max-width: 78ch; line-height: 1.58; margin-top: 12px; }
+.guide-directory .academy-header .academy-search { font-size: 16px; margin-top: 20px; min-height: 50px; border-radius: 9px; }
+.guide-start {
+  display: grid;
+  grid-template-columns: 1.45fr 1fr;
+  gap: clamp(20px, 2.4vw, 40px);
+  align-items: center;
+  margin-top: 30px;
+  padding-bottom: 27px;
+  border-bottom: var(--academy-rule);
+}
+.guide-directory :is(.guide-start,.guide-results-title) h2 { font-size: clamp(23px, 1.94vw, 29px); line-height: 1.26; letter-spacing: -.035em; }
+.guide-start ol { list-style: none; padding: 0; margin: 13px 0 6px; counter-reset: step; }
+.guide-start li {
+  display: flex; align-items: baseline; gap: 11px; color: var(--text-secondary);
+  line-height: 1.46; font-size: 15px; counter-increment: step;
+}
+.guide-start li + li { margin-top: 8px; }
+.guide-start li::before {
+  content: counter(step); color: var(--brand); flex: 0 0 22px; background: var(--muted-wash);
+  border-radius: 50%; text-align: center; font-size: 13px; font-weight: 590; line-height: 22px;
+}
+.guide-start-link { color: var(--brand); display: inline-flex; gap: 8px; align-items: center; min-height: 36px; font-size: 15px; font-weight: 570; }
+.guide-start-link:hover { text-decoration: underline; }
+.guide-start .academy-still { border-radius: 10px; }
+.guide-start .academy-play { height: 45px; width: 45px; }
+.guide-results-title { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 9px; margin: 27px 0 21px; }
+.guide-results-title span { margin-left: 11px; font-size: 15px; letter-spacing: 0; color: var(--text-secondary); font-weight: 480; }
+.guide-results-title button { font-size: 14px; display: inline-flex; align-items: center; gap: 7px; color: var(--brand); min-height: 36px; }
+.guide-directory #academy-results[data-overview=true] {
+  display: grid;
+  align-items: start;
+  grid-template-columns: repeat(2, minmax(0,1fr));
+  column-gap: clamp(30px, 4vw, 62px);
+  row-gap: 28px;
+}
+.guide-directory [data-overview=true] .guide-results-title { grid-column: 1 / -1; margin-bottom: -9px; }
+.guide-directory .academy-block h3 {
+  display: flex; gap: 10px; align-items: center; padding-bottom: 10px; font-size: 18px; letter-spacing: -.02em;
+}
+.guide-directory .academy-shelf { display: block; padding: 0; list-style: none; }
+.guide-directory .academy-shelf li { border-top: var(--academy-rule); }
+.guide-directory .academy-shelf .academy-card {
+  display: flex; align-items: center; justify-content: space-between; gap: 14px;
+  min-height: 44px; padding-block: 10px; font-size: 15px; line-height: 1.42; font-weight: 470;
+}
+.guide-directory .academy-card small {
+  display: inline-flex; flex: none; white-space: nowrap; gap: 6px; align-items: center; color: var(--text-secondary);
+  font-size: 13px; font-weight: 430; font-variant-numeric: tabular-nums;
+}
+.guide-directory .academy-card:hover small { color: inherit; }
+.guide-directory .academy-questions { grid-template-columns: minmax(0,1fr); gap: 10px; }
+@media (max-width: 1060px) {
+  .guide-directory { column-gap: 26px; }
+  .guide-directory #academy-results[data-overview=true] { grid-template-columns: minmax(0, 1fr); }
+  .guide-start { grid-template-columns: 1.25fr 1fr; }
+}
+@media (min-width: 741px) and (max-width: 970px) {
+  .guide-start { grid-template-columns: minmax(0,1fr) minmax(155px,36%); gap: 16px; }
+  .guide-start li { font-size: 14px; gap: 7px; }
+}
+@media (max-width: 740px) {
+  .guide-start { grid-template-columns: minmax(0,1fr); gap: 11px; }
+}
+@media (max-width: 740px) {
+  .guide-directory { display: block; }
+  .guide-directory .academy-header { scroll-margin-top: 115px; padding-top: 21px; }
+  .guide-directory .academy-header p { font-size: 15px; }
+  .guide-directory .academy-header .academy-search { margin-top: 16px; padding-left: 12px; gap: 10px; }
+  .guide-start { margin-top: 24px; padding-bottom: 24px; }
+  .guide-directory .academy-card span { font-size: 16px; }
+}

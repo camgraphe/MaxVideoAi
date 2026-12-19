@@ -13,7 +13,6 @@ import { chapterLink } from './time-link';
 import { readerCopy } from './reader-copy';
 import type { LessonVideo } from './media';
 
-const name = 'MaxVideoAI Academy';
 const publisher = buildSiteOrganizationReference();
 
 export function academyMetadata(locale: AppLocale, featured: AcademyLesson, detail = false) {
@@ -37,7 +36,7 @@ export function academyMetadata(locale: AppLocale, featured: AcademyLesson, deta
 function trail(locale: AppLocale, lesson?: AcademyLesson) {
   const links = [
     { name: 'MaxVideoAI', item: getLocalizedUrl(locale, '/') },
-    { name, item: getLocalizedUrl(locale, academyPath()) },
+    { name: academyCopy[locale].guideName, item: getLocalizedUrl(locale, academyPath()) },
     ...(lesson ? [{ name: lesson.title, item: getLocalizedUrl(locale, academyPath(lesson)) }] : []),
   ];
   return {
@@ -52,7 +51,7 @@ export function directorySchemas(locale: AppLocale, lessons: AcademyLesson[]) {
   return [trail(locale), {
     '@context': 'https://schema.org',
     '@type': 'CollectionPage', '@id': url,
-    name,
+    name: academyCopy[locale].guideName,
     description: academyCopy[locale].intro,
     inLanguage: locale,
     url, publisher,
@@ -130,7 +129,7 @@ export function lessonSchemas(locale: AppLocale, lesson: AcademyLesson, video: L
     headline: lesson.title, description: lesson.summary, inLanguage: locale, image,
     url, articleSection: academyCopy[locale].groups[lesson.group],
     mainEntityOfPage: { '@type': 'WebPage', '@id': url, url, inLanguage: locale, relatedLink },
-    isPartOf: { '@type': 'CollectionPage', name, '@id': directory, url: directory },
+    isPartOf: { '@type': 'CollectionPage', name: academyCopy[locale].guideName, '@id': directory, url: directory },
     hasPart: study ? [...steps, {
       '@type': 'WebPageElement', '@id': studyUrl, url: studyUrl, name: study.title,
       inLanguage: locale, text: study.text, image: study.frames.map(frame => SITE_BASE_URL + frame.src),

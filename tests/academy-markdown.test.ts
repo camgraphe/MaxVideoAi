@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { locales, localeLabels } from '../frontend/i18n/locales';
 import { academyAction, academyLessons, academyPath, academyReviewed } from '../frontend/lib/academy/catalog';
+import { academyCopy } from '../frontend/lib/academy/copy';
 import { buildAcademyMarkdown } from '../frontend/lib/academy/markdown';
 import { CANONICAL_PRODUCTION_ORIGIN } from '../frontend/lib/siteOrigin';
 import { localizePathFromEnglish } from '../frontend/lib/i18n/paths';
@@ -25,7 +26,7 @@ for (const locale of locales) {
 
     const text = await response.text();
     const lessons = academyLessons(locale);
-    assert.ok(text.startsWith('# MaxVideoAI Academy · ' + localeLabels[locale]));
+    assert.ok(text.startsWith('# ' + academyCopy[locale].guideName + ' · ' + localeLabels[locale]));
     assert.ok(text.includes(academyReviewed));
     assert.equal((text.match(/^### /gm) ?? []).length, lessons.length);
     assert.doesNotMatch(text, /file:\/|http:\/\/|localhost|127\.0\.0\.1|\/Users\/|\.mp4\b|\.vtt\b/i);

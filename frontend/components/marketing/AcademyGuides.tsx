@@ -3,6 +3,7 @@ import { ArrowRight } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
 import type { AppLocale } from '@/i18n/locales';
 import { academyLessons, lessonPoster } from '@/lib/academy/catalog';
+import { academyCopy } from '@/lib/academy/copy';
 import { articleGuides } from '@/lib/academy/reading';
 
 const routes = {
@@ -58,7 +59,7 @@ export function AcademyGuides(props: Props) {
       <div className={docs ? 'space-y-3' : 'flex flex-wrap items-baseline justify-between gap-x-6 gap-y-3'}>
         <div>
           <Link className="text-sm font-medium text-brand hover:underline" currentLocale={locale} prefetch={false} href="/academy">
-            MaxVideoAI Academy
+            {academyCopy[locale].guideName}
           </Link>
           <h2 className="mt-1 text-xl font-semibold tracking-tight text-text-primary">{headings[locale][source]}</h2>
         </div>

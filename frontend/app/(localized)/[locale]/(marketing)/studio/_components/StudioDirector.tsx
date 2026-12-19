@@ -1,3 +1,4 @@
+import { academyCopy } from '@/lib/academy/copy';
 import NextLink from 'next/link';
 import { studioGuide } from '@/lib/academy/entry-links';
 import { ArrowDown, ArrowRight, AudioLines, Plus } from 'lucide-react';
@@ -22,7 +23,7 @@ export function StudioDirector({ copy, entryHref, locale }: Props) {
   function guide(id: Parameters<typeof studioGuide>[1]) {
     const lesson = studioGuide(locale, id);
     return lesson && <div className={styles.guide} data-academy-guides="studio">
-      <NextLink href={lesson.href} prefetch={false}>Academy · {lesson.title}</NextLink>
+      <NextLink href={lesson.href} prefetch={false}>{academyCopy[locale].lesson} · {lesson.title}</NextLink>
     </div>;
   }
 

@@ -68,7 +68,7 @@ export function ModelCinematicCapabilities({ copy, ui, standalone = false, study
             note={item.demonstration.caption} creation={item.demonstration.creation} imageDetailsLabel={ui.prompt} ui={ui} triggerLabel={ui.prompt} /> : null}
         </> : null}
         {study?.mode === item.id && <a className="cinema-source-link cinema-study-link" data-academy-guides="demo" href={study.href}>
-          <span>Academy · {study.title}</span><CinematicArrow />
+          <span>{copy.locale === 'es' ? 'Guía' : 'Guide'} · {study.title}</span><CinematicArrow />
         </a>}
       </div>
       {item.demonstration ? selected === item.id && ui ? <ModelCinematicCapabilityDemo mode={item.id} demo={item.demonstration} ui={ui} locale={copy.locale} /> : null
