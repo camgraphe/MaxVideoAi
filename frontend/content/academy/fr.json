@@ -98,7 +98,8 @@
       "quelle ia vidéo",
       "Supported operations",
       "Seedance 2.6",
-      "danseuse"
+      "danseuse",
+      "quel modèle choisir pour mon film"
     ]
   },
   {
@@ -191,7 +192,8 @@
       "download original",
       "save video",
       "library",
-      "dragon doré"
+      "dragon doré",
+      "récupérer le fichier original du film"
     ]
   },
   {
@@ -234,7 +236,8 @@
       "générer une image ia",
       "text to image",
       "Nano Banana 3",
-      "affiche Night Signal"
+      "affiche Night Signal",
+      "dessiner une image avec une phrase"
     ]
   },
   {
@@ -278,7 +281,8 @@
       "traduire une affiche",
       "image to image",
       "Nano Banana 3",
-      "affiche Signal nocturne"
+      "affiche Signal nocturne",
+      "corriger une faute de frappe sur une affiche"
     ]
   },
   {
@@ -322,7 +326,8 @@
       "autre angle de vue",
       "rotation du produit",
       "angle caméra",
-      "basket bleue chaussure"
+      "basket bleue chaussure",
+      "voir le même produit de côté"
     ]
   },
   {
@@ -412,7 +417,8 @@
       "upscale image",
       "2x",
       "améliorer la définition",
-      "interrupteur de la lampe"
+      "interrupteur de la lampe",
+      "passer une photo en x2"
     ]
   },
   {
@@ -459,7 +465,8 @@
       "Seedance 2.6",
       "commencer la vidéo sur ma photo exacte",
       "première image identique",
-      "danseuse en jupe safran"
+      "danseuse en jupe safran",
+      "le film commence exactement sur ma photo"
     ]
   },
   {
@@ -600,7 +607,8 @@
       "transformer votre photo en vidéo",
       "animer une photo ia",
       "imagen a vídeo ia",
-      "chocolat"
+      "chocolat",
+      "faire bouger ma photo"
     ]
   },
   {
@@ -740,7 +748,8 @@
       "vertical video",
       "portrait",
       "Seedance 2.6",
-      "ascenseur stade"
+      "ascenseur stade",
+      "passer en vertical pour un Short"
     ]
   },
   {
@@ -870,7 +879,8 @@
       "transformar un video",
       "modifier une vidéo existante",
       "retoucher un clip existant",
-      "cycliste et ombres du peloton"
+      "cycliste et ombres du peloton",
+      "retoucher juste un bout du film"
     ]
   },
   {
@@ -1002,7 +1012,8 @@
       "upscale vidéo",
       "augmenter la définition",
       "720p en 1080p",
-      "enceinte rouge Soundcheck"
+      "enceinte rouge Soundcheck",
+      "passer un clip en 1080p"
     ]
   },
   {
@@ -1355,7 +1366,8 @@
       "effet sonore",
       "caler le son",
       "bruit de cuillère",
-      "chocolat"
+      "chocolat",
+      "caler un bruitage sur un plan"
     ]
   },
   {
@@ -1457,7 +1469,7 @@
     "slug": "milo-prompt",
     "title": "Comment laisser Milo écrire le prompt vidéo à partir d’une idée",
     "searchQuestion": "Est-ce que Milo peut écrire mon prompt vidéo si j’ai juste une idée ?",
-    "summary": "Posez une question dans l’onglet Assistant IA de Créer. Milo écrit le prompt pour le modèle choisi. Vous pouvez lui demander des changements avec vos mots et décider quand utiliser sa proposition.",
+    "summary": "Dans Créer, ouvrez Vidéo puis Assistant IA. Décrivez votre idée à Milo en une phrase. Il rédige le prompt pour le modèle choisi. Vous pouvez lui demander de le modifier avant de l’utiliser.",
     "needs": "Un compte et une idée. Une phrase ou une question suffit.",
     "steps": [
       {
@@ -1490,7 +1502,9 @@
       "j’ai une idée",
       "aide au prompt",
       "Utiliser le prompt",
-      "grand-mère à la batterie"
+      "grand-mère à la batterie",
+      "je ne sais pas écrire de prompt",
+      "écrire un prompt à ma place"
     ],
     "exchange": {
       "reply": "Mamie sourit derrière une batterie rouge. Elle marque le rythme avec ses baguettes pendant que son petit-fils danse à côté d’elle.",
@@ -1515,8 +1529,9 @@
         "body": "Envoyez votre idée avec la flèche. Milo pourrait proposer que le chauffeur mette les passagers dehors en plein vol. Réagissez dans la même conversation. Demandez une autre fin, une histoire plus courte ou une version pour enfants. Milo écrit les prompts."
       },
       {
-        "title": "Créer un premier plan puis monter les suivants",
-        "body": "Demandez à lire l’histoire. Quand elle vous plaît, dites « On fait le premier plan ? » Vérifiez les réglages proposés et le prix avant de confirmer. Une fois les deux vidéos prêtes, demandez à Milo de mettre la chute puis l’atterrissage. Lancez la lecture du montage dans Studio pour voir si le gag fonctionne."
+        "title": "Créer et monter deux plans",
+        "body": "Quand l’histoire vous plaît, demandez à Milo de préparer le premier plan, la chute. Vérifiez les réglages et le prix avant de confirmer. Regardez le résultat. Puis demandez le deuxième plan, l’atterrissage dans une autre voiture. Vérifiez à nouveau le prix et les réglages avant de valider.",
+        "more": "Une fois les deux vidéos prêtes, dites à Milo « Mets la chute en premier, puis l’atterrissage. » Lancez la lecture du montage dans Studio pour voir si le gag fonctionne."
       }
     ],
     "example": "Deux amis sont coincés dans un taxi volant. On peut en faire quelque chose de drôle ?",
@@ -1541,7 +1556,10 @@
       "Every Floor",
       "faut-il un prompt pour Milo",
       "une idée pour Milo",
-      "taxi volant"
+      "taxi volant",
+      "j’ai juste une idée",
+      "partir d’une idée de film",
+      "faire un film avec une idée"
     ],
     "exchange": {
       "reply": "Et si, faute de pouvoir payer, le chauffeur les mettait dehors en plein vol ?",
@@ -1636,7 +1654,8 @@
       "joindre un fichier",
       "personnages",
       "Every Floor",
-      "voiture Every Floor"
+      "voiture Every Floor",
+      "fournir ses propres photos à Milo"
     ],
     "exchange": {
       "reply": "Ils tombent par le toit ouvert et atterrissent côte à côte sur les sièges avant.",
@@ -1689,7 +1708,9 @@
       "skate",
       "snowboard",
       "FIZZ",
-      "skate et snowboard"
+      "skate et snowboard",
+      "coller deux vidéos",
+      "assembler deux clips"
     ],
     "exchange": {
       "reply": "Le skate passe en premier, suivi du snowboard. Regardons ce que donne le saut.",
@@ -1737,7 +1758,9 @@
       "connecter le compte",
       "installer le plugin",
       "extension ChatGPT",
-      "application ChatGPT"
+      "application ChatGPT",
+      "brancher MaxVideoAI sur ChatGPT",
+      "activer le plugin dans ChatGPT"
     ]
   },
   {
@@ -1755,8 +1778,8 @@
       },
       {
         "title": "Décrire une seule prise",
-        "body": "Demandez que la photo serve de première image si le film doit commencer sur ce cadrage. Décrivez un travelling avant de cinq secondes sur la canette en gardant l’étiquette nette. Demandez un modèle compatible, la résolution, le réglage audio et le prix exact d’une seule vidéo. Précisez qu’il faut attendre votre accord.",
-        "sample": "Commence par cette photo. Avance lentement vers la canette pendant cinq secondes. Garde l’étiquette lisible."
+        "body": "Pour démarrer sur le cadrage de votre photo, demandez à ChatGPT de l’utiliser comme première image. Indiquez ce qui doit bouger et ce qui doit rester lisible. Dans l’exemple, la caméra s’approche de la canette pendant cinq secondes et l’étiquette reste nette.",
+        "sample": "Utilise cette photo comme première image. Approche lentement la caméra du produit pendant cinq secondes. Garde l’étiquette lisible. Montre-moi le modèle, la résolution, le réglage audio et le prix exact d’une seule vidéo. Attends mon accord."
       },
       {
         "title": "Vérifier le devis et l’étiquette",
@@ -1836,8 +1859,8 @@
     "group": "connect",
     "slug": "codex",
     "title": "Préparer une vidéo de lancement dans Codex",
-    "searchQuestion": "Comment planifier le lancement d’un produit à partir d’un fichier dans Codex ?",
-    "summary": "Dans une tâche Codex compatible, sélectionnez MaxVideoAI et indiquez le fichier qui décrit le lancement. Demandez une proposition de plan et une estimation avant de décider de générer la vidéo.",
+    "searchQuestion": "Comment préparer une vidéo de lancement à partir d’un fichier dans Codex ?",
+    "summary": "Ouvrez le projet dans Codex et sélectionnez MaxVideoAI. Indiquez le fichier qui décrit votre produit. Vous pouvez demander à Codex de proposer un premier plan et de comparer les coûts de deux modèles avant de lancer une vidéo.",
     "needs": "Un projet Codex contenant un brief ou un découpage, un accès au plugin MaxVideoAI et, si possible, une référence du produit.",
     "steps": [
       {
@@ -1846,12 +1869,13 @@
       },
       {
         "title": "Choisir le projet et le fichier",
-        "body": "Ouvrez une tâche Codex compatible dans le projet qui contient le brief. Sélectionnez Sources → Use plugins → MaxVideoAI et connectez le compte à la demande. Donnez à Codex le chemin du brief ou du découpage à utiliser. Si le fichier est introuvable, vérifiez le projet et le chemin."
+        "body": "Ouvrez une tâche dans le projet qui contient votre brief. Dans Sources → Use plugins, choisissez MaxVideoAI. Connectez votre compte si Codex vous le demande. Indiquez le nom ou le chemin du fichier, par exemple lancement.md.",
+        "more": "Demandez à Codex quel produit il a repéré et quelle photo il compte utiliser. S’il se trompe, indiquez le bon fichier avant de continuer."
       },
       {
-        "title": "Comparer deux propositions de début",
-        "body": "Demandez deux modèles, une image de référence et un coût estimé pour dévoiler le produit en cinq secondes. Précisez à Codex de s’arrêter à la proposition. Vérifiez que celle-ci désigne la bonne version du produit, ici la canette bleue FIZZ Winter. Comparez les estimations à durée, résolution et son identiques.",
-        "sample": "Lis mon brief. Prépare un plan de cinq secondes sur la canette bleue FIZZ Winter. Compare deux modèles et leurs coûts estimés. Arrête-toi là."
+        "title": "Comparer deux modèles pour le même plan",
+        "body": "Dans le tutoriel, le produit est la canette bleue FIZZ Winter. Pour votre projet, remplacez le nom du fichier dans la demande ci-dessous. Vérifiez que les deux estimations portent sur la même durée, la même résolution et le même réglage audio.",
+        "sample": "Lis lancement.md. Avec MaxVideoAI, propose un plan de cinq secondes pour présenter le produit. Compare le coût estimé de deux modèles à réglages identiques. Arrête-toi à la proposition, sans générer de média."
       }
     ],
     "example": "Lis le brief de lancement au chemin indiqué. Avec MaxVideoAI, propose un plan de cinq secondes pour dévoiler la canette bleue FIZZ Winter. Identifie le fichier de référence et compare deux modèles à réglages identiques. Estime le coût de chacun et arrête-toi à la proposition.",
@@ -1874,34 +1898,36 @@
       "estimer le prix",
       "brief de lancement",
       "planifier",
-      "canette bleue FIZZ"
+      "canette bleue FIZZ",
+      "faire une vidéo avec Codex",
+      "utiliser Codex pour créer une vidéo"
     ]
   },
   {
     "id": "40",
     "group": "connect",
     "slug": "mcp-quote",
-    "title": "Retrouver une génération dans le chat",
+    "title": "Comment retrouver ma vidéo si le chat se bloque ?",
     "searchQuestion": "Comment retrouver ma vidéo si le chat se bloque après mon accord ?",
-    "summary": "Si le chat se coupe, demandez à l’assistant de retrouver vos dernières vidéos MaxVideoAI avant de relancer la création. Si la vidéo est prête, ouvrez le résultat existant.",
-    "needs": "Un assistant connecté au compte MaxVideoAI qui a servi à la demande. L’identifiant de la tâche est utile si vous l’avez conservé.",
+    "summary": "Si le chat se coupe après votre accord, demandez à l’assistant de vérifier vos dernières vidéos MaxVideoAI. Une vidéo peut être en cours même sans réponse du chat. Attendez de connaître son état avant de décider de la suite.",
+    "needs": "Utilisez le compte MaxVideoAI de la demande initiale. Un numéro de tâche peut aider. Les noms techniques sur les captures servent de repères et vous pouvez écrire à l’assistant avec vos mots.",
     "steps": [
       {
-        "title": "Distinguer devis et tâche",
-        "body": "Repérez la dernière étape confirmée dans le chat. Le devis de prepare_generation indique un prix exact et une échéance, sans lancer la vidéo. Après votre accord explicite, l’assistant peut transmettre ce devis une seule fois avec confirm_generation. Cherchez l’identifiant de la tâche dans la réponse à cet envoi."
+        "title": "Vérifier si vous aviez donné votre accord",
+        "body": "Le devis indique un prix et une date limite. À lui seul, il ne lance aucune vidéo et ne débite rien. Si vous avez donné votre accord, cherchez le numéro de tâche dans la réponse de l’assistant. Si vous ne le trouvez pas, passez à l’étape 3."
       },
       {
-        "title": "Vérifier la tâche connue",
-        "body": "Demandez à l’assistant d’appeler get_generation_status avec l’identifiant de la tâche. Si l’état vaut accepted ou running, attendez avant de vérifier de nouveau. En cas d’échec (failed), consultez les informations disponibles sur l’erreur et le remboursement. Si l’état vaut completed, ouvrez le résultat."
+        "title": "Si vous avez le numéro de tâche",
+        "body": "Envoyez le numéro à l’assistant et demandez « Où en est cette vidéo ? Vérifie seulement son état. » Si la tâche est acceptée ou en cours, attendez. Si elle est terminée, ouvrez le résultat. En cas d’échec, vérifiez le motif et si un remboursement est indiqué."
       },
       {
-        "title": "Retrouver l’identifiant manquant",
-        "body": "Demandez à l’assistant d’appeler list_recent_generations sur le même compte en filtrant par vidéo. Comparez les identifiants et les états, puis vérifiez la tâche retenue avec get_generation_status. Pour une vidéo terminée, demandez son affichage avec present_generation si disponible. Sinon, ouvrez le lien du résultat ou la bibliothèque du compte connecté.",
-        "sample": "Liste mes vidéos récentes avec leurs identifiants de tâche et leur état. Ne relance aucune génération."
+        "title": "Si vous avez perdu la réponse du chat",
+        "body": "Dans une conversation connectée à MaxVideoAI, demandez la liste de vos dernières vidéos. Si plusieurs correspondent, choisissez celle à vérifier. Quand elle est prête, ouvrez le résultat dans le chat ou retrouvez-le dans votre bibliothèque MaxVideoAI.",
+        "sample": "Retrouve mes dernières vidéos MaxVideoAI et indique où en est chacune. Laisse-moi choisir celle à ouvrir. Ne lance ni ne relance rien."
       }
     ],
     "example": "Liste les générations vidéo récentes de ce compte MaxVideoAI. Indique l’identifiant de chaque tâche et son état. Si plusieurs peuvent correspondre, laisse-moi choisir celle à ouvrir. Ne lance ni ne relance de génération.",
-    "caution": "L’identifiant du devis désigne l’offre. Si la réponse a disparu après votre accord, cherchez d’abord la tâche envoyée avant d’envisager un nouveau devis ou un autre essai.",
+    "caution": "Si la vidéo reste introuvable, vérifiez que le compte connecté est le bon. Une coupure du chat ne suffit pas à conclure que la génération a échoué. Une nouvelle tentative peut entraîner un nouveau débit.",
     "cta": "Lire la documentation MCP",
     "href": "/docs/mcp",
     "related": [
@@ -1909,7 +1935,7 @@
       "04"
     ],
     "exampleType": "prompt",
-    "shortTitle": "Retrouver une génération dans le chat",
+    "shortTitle": "Retrouver ma vidéo après une coupure du chat",
     "aliases": [
       "récupérer une vidéo",
       "retrouver mon identifiant de tâche",
@@ -1923,7 +1949,13 @@
       "job ID",
       "chat bloqué",
       "MCP",
-      "vidéo dragon"
+      "vidéo dragon",
+      "retrouver une génération dans le chat",
+      "où est ma vidéo dans ChatGPT",
+      "j’ai validé mais le chat s’est bloqué",
+      "vidéo perdue dans Claude",
+      "après validation",
+      "numéro de tâche"
     ]
   },
   {
@@ -1947,7 +1979,9 @@
       "portefeuille",
       "wallet",
       "Stripe",
-      "paiement à l’usage"
+      "paiement à l’usage",
+      "ajouter de l’argent",
+      "mettre de l’argent sur mon compte"
     ],
     "exampleType": "example",
     "href": "/billing",
@@ -1992,7 +2026,8 @@
       "échec de génération",
       "crédits remboursés",
       "historique des dépenses",
-      "export CSV"
+      "export CSV",
+      "montant débité ou remboursé"
     ],
     "exampleType": "example",
     "href": "/billing",
@@ -2037,7 +2072,8 @@
       "packs",
       "Lite",
       "Standard",
-      "Max"
+      "Max",
+      "générer un clip avec les crédits Milo"
     ],
     "exampleType": "example",
     "href": "/app/studio",
@@ -2124,7 +2160,8 @@
       "crédits manquants",
       "débité sans crédits",
       "crédits non reçus",
-      "vérifier à nouveau"
+      "vérifier à nouveau",
+      "recharge non reçue"
     ],
     "exampleType": "example",
     "href": "/billing",

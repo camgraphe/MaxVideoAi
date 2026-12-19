@@ -116,3 +116,28 @@ test('viewers can find the specific lesson by its localized title or what they r
   assert.equal(directory('en').search('How to Edit Part of a Video with AI').lessons[0]?.id, '17');
   assert.equal(directory('es').search('sombras del pelotón').lessons[0]?.id, '17');
 });
+
+test('everyday searches distinguish planning, making a shot and recovering a missing result', () => {
+  const cases = [
+    ['02', 'Quel modèle choisir pour mon film ?', 'Which model to pick for a film?', 'Qué modelo elegir para mi película'],
+    ['12', 'Faire bouger ma photo', 'Make my photo move', 'Hacer que mi foto se mueva'],
+    ['31', 'Je ne sais pas écrire un prompt', "I don't know how to write a prompt", 'No sé escribir un prompt'],
+    ['32', 'J’ai juste une idée de film', 'I only have a film idea', 'Solo tengo una idea para un vídeo'],
+    ['35', 'Assembler deux clips', 'How do I join two clips?', 'Unir dos vídeos'],
+    ['37', 'Animer une photo dans ChatGPT', 'Animate a photo in ChatGPT', 'Animar una foto en ChatGPT'],
+    ['39', 'Faire une vidéo avec Codex', 'Make a video with Codex', 'Hacer un vídeo con Codex'],
+    ['40', 'Où est ma vidéo dans ChatGPT ?', 'Where is my video in ChatGPT?', '¿Dónde está mi vídeo en ChatGPT?'],
+    ['40', 'J’ai validé mais le chat s’est bloqué', 'I approved and the chat froze', 'Aprobé y el chat se bloqueó'],
+    ['41', 'Ajouter de l’argent au portefeuille', 'Add money to my wallet', 'Añadir dinero al monedero'],
+    ['43', 'Je peux générer un clip avec mes crédits Milo ?', 'Generate a clip with Milo credits', 'Generar un clip con créditos de Milo'],
+    ['45', 'Recharge non reçue', 'I paid but my balance didn’t change', 'No veo mi recarga'],
+  ];
+  for (const [id, fr, en, es] of cases) {
+    for (const locale of locales) {
+      const { search, cards } = directory(locale);
+      if (!cards.some(card => card.id === id)) continue;
+      const query = { fr, en, es }[locale];
+      assert.equal(search(query).lessons[0]?.id, id, query);
+    }
+  }
+});

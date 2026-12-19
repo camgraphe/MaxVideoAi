@@ -97,7 +97,8 @@
       "choose a model",
       "model menu",
       "Seedance 2.6",
-      "dancer"
+      "dancer",
+      "which model to pick for a film"
     ]
   },
   {
@@ -190,7 +191,8 @@
       "download original",
       "save video",
       "library",
-      "gold dragon"
+      "gold dragon",
+      "get my original video file"
     ]
   },
   {
@@ -232,7 +234,8 @@
       "make a poster",
       "generate image from text",
       "Nano Banana 3",
-      "Night Signal"
+      "Night Signal",
+      "make an image from a sentence"
     ]
   },
   {
@@ -276,7 +279,8 @@
       "image to image",
       "Nano Banana 3",
       "Night Signal poster",
-      "How to Change Text in an Image with AI and Keep the Layout"
+      "How to Change Text in an Image with AI and Keep the Layout",
+      "fix a typo on a poster"
     ]
   },
   {
@@ -320,7 +324,8 @@
       "rotate an image",
       "change perspective",
       "product photo",
-      "blue sneaker"
+      "blue sneaker",
+      "side view of the same product"
     ]
   },
   {
@@ -409,7 +414,8 @@
       "upscale image",
       "2x",
       "resize a photo",
-      "lamp switch"
+      "lamp switch",
+      "enlarge a photo x2"
     ]
   },
   {
@@ -456,7 +462,8 @@
       "Seedance 2.6",
       "exact starting photo",
       "use the exact photo as the first frame",
-      "dancer in a saffron skirt"
+      "dancer in a saffron skirt",
+      "start on my exact photo"
     ]
   },
   {
@@ -595,7 +602,8 @@
       "animer une photo ia",
       "imagen a vídeo ia",
       "chocolate",
-      "How to Animate a Photo with AI — First Frame or Reference?"
+      "How to Animate a Photo with AI — First Frame or Reference?",
+      "make my photo move"
     ]
   },
   {
@@ -734,7 +742,8 @@
       "vertical video",
       "portrait",
       "Seedance 2.6",
-      "stadium elevator"
+      "stadium elevator",
+      "go vertical for a Short"
     ]
   },
   {
@@ -864,7 +873,8 @@
       "edit an existing video",
       "modify an existing clip",
       "how do I edit an existing video",
-      "cyclist shadows"
+      "cyclist shadows",
+      "edit just one part of a clip"
     ]
   },
   {
@@ -996,7 +1006,8 @@
       "video upscaler",
       "upscale video",
       "720p to 1080p",
-      "red speaker Soundcheck"
+      "red speaker Soundcheck",
+      "upscale my clip to 1080p"
     ]
   },
   {
@@ -1351,7 +1362,8 @@
       "SFX",
       "match the sound",
       "spoon",
-      "chocolate"
+      "chocolate",
+      "sync a sound effect to a shot"
     ]
   },
   {
@@ -1452,7 +1464,7 @@
     "slug": "milo-prompt",
     "title": "How to let Milo write a video prompt from your idea",
     "searchQuestion": "Can Milo write my video prompt if I only have an idea?",
-    "summary": "Ask a question in the AI assistant tab in Create. Milo writes the prompt for the selected model. You can ask for changes in everyday language and decide when to use the draft.",
+    "summary": "In Create, choose Video and open AI assistant. Tell Milo your idea in one sentence. Milo writes the prompt for your selected model. Ask for changes until the draft matches what you had in mind.",
     "needs": "An idea and an account. A sentence or a question is enough.",
     "steps": [
       {
@@ -1486,7 +1498,9 @@
       "write my prompt",
       "Use prompt",
       "Grandma on drums",
-      "How to Turn an Idea into a Video Prompt with Milo"
+      "How to Turn an Idea into a Video Prompt with Milo",
+      "I don’t know how to write prompts",
+      "write a prompt for me"
     ],
     "exchange": {
       "reply": "Grandma grins behind a red drum kit. She drives the beat with both sticks as her grandson dances beside her.",
@@ -1511,8 +1525,9 @@
         "body": "Send your idea with the arrow. Milo might suggest that the driver throws the passengers out in midair. Give him your reaction in the same conversation. Ask for a different ending, a shorter story or a version for children. Milo writes the prompts."
       },
       {
-        "title": "Make a shot and build your edit",
-        "body": "Ask to see the story first. Once you like it, say “Let’s make the first shot.” Review the proposed settings and price before confirming. With two clips ready, ask Milo to put the fall first and the landing second. Play the edit in Studio to see if the joke works."
+        "title": "Make and edit two shots",
+        "body": "Once you like the story, ask Milo to prepare the first shot of the friends falling. Check the settings and price before you confirm. Watch the result. Then ask for a second shot of them landing in another car. Review the settings and price for this shot before approving it.",
+        "more": "Once both clips are ready, tell Milo “Put the fall first, then the landing.” Play the edit in Studio to see if the joke works."
       }
     ],
     "example": "Two friends are stuck in a flying taxi. Can we make it funny?",
@@ -1536,7 +1551,9 @@
       "Every Floor",
       "do I need a prompt for Milo",
       "an idea for Milo",
-      "flying taxi"
+      "flying taxi",
+      "I only have an idea",
+      "turn a film idea into a story"
     ],
     "exchange": {
       "reply": "What if they can’t pay and the driver kicks them out in midair?",
@@ -1630,7 +1647,8 @@
       "attach files",
       "characters",
       "Every Floor",
-      "Every Floor car"
+      "Every Floor car",
+      "show Milo my own photos"
     ],
     "exchange": {
       "reply": "They fall through the roof opening and land side by side in the front seats.",
@@ -1682,7 +1700,9 @@
       "skateboard",
       "snowboard",
       "FIZZ",
-      "skateboard snowboard"
+      "skateboard snowboard",
+      "join two clips",
+      "put two videos together"
     ],
     "exchange": {
       "reply": "The skateboard comes first, followed by the snowboard. Play it once to check the jump.",
@@ -1730,7 +1750,8 @@
       "chatgpt plugin",
       "ChatGPT app",
       "connect account",
-      "Install the plugin"
+      "Install the plugin",
+      "enable the plugin in ChatGPT"
     ]
   },
   {
@@ -1748,8 +1769,8 @@
       },
       {
         "title": "Describe a single take",
-        "body": "Specify the photo as the first frame if the video must start on that composition. Ask for a slow five-second move toward the can with the label in focus. Request a compatible model, resolution, audio setting and exact price for one output. Ask the assistant to wait for approval.",
-        "sample": "Start on this photo. Move slowly toward the can for five seconds. Keep the label readable."
+        "body": "To open on the same framing as your photo, ask ChatGPT to use it as the first frame. Describe what should move and what needs to stay clear. In the example, the camera moves toward the can for five seconds while the label stays sharp.",
+        "sample": "Use this photo as the first frame. Move the camera slowly toward the product for five seconds. Keep the label readable. Show me the model, resolution, audio setting and exact price for one video. Wait for my approval."
       },
       {
         "title": "Review the quote and inspect the label",
@@ -1828,7 +1849,7 @@
     "slug": "codex",
     "title": "Plan a launch video in Codex",
     "searchQuestion": "Can Codex plan a product launch video using a file from my project?",
-    "summary": "In a supported Codex task, select MaxVideoAI and point to the project file that describes your launch. Request a shot plan and an estimate before deciding whether to generate anything.",
+    "summary": "Open your project in Codex and select MaxVideoAI. Tell Codex which file describes your product. You can ask for an opening shot and compare cost estimates for two models before generating a video.",
     "needs": "A Codex project containing a brief or shot list, access to the MaxVideoAI plugin and a product reference if available.",
     "steps": [
       {
@@ -1837,12 +1858,13 @@
       },
       {
         "title": "Choose the project and file",
-        "body": "Start a supported Codex task in the project containing your brief. Open Sources → Use plugins → MaxVideoAI and connect your account when asked. Give Codex the path to the specific brief or shot list. If the file cannot be found, check the project and path before continuing."
+        "body": "Start a task in the project that contains your brief. Open Sources → Use plugins and select MaxVideoAI. Connect your account if asked. Give Codex the name or path of your file, such as launch.md.",
+        "more": "Ask Codex which product it found and which photo it would use. If either is wrong, point it to the correct file before continuing."
       },
       {
-        "title": "Compare two ways to open",
-        "body": "Ask for two model options, a proposed reference and an estimated cost for a five-second product reveal. Tell Codex to stop at the plan. Check that the proposal identifies the blue FIZZ Winter can from the brief. Compare the estimates at the same duration, resolution and audio setting.",
-        "sample": "Read my brief. Plan a five-second reveal of the blue FIZZ Winter can. Compare two models and their estimated costs. Plan only."
+        "title": "Compare two models for the same shot",
+        "body": "The tutorial uses a blue FIZZ Winter can. For your own product, replace the filename below with your brief’s filename. Check that the two estimates use the same duration, resolution and audio setting.",
+        "sample": "Read launch.md. Use MaxVideoAI to plan a five-second shot introducing the product. Compare the estimated cost of two models with the same settings. Stop at the plan. Don’t generate any media."
       }
     ],
     "example": "Read the launch brief at the path I provided. Use MaxVideoAI to plan a five-second reveal of the blue FIZZ Winter can. Identify the reference file and compare two models at the same settings. Estimate the cost for each and stop at the plan.",
@@ -1866,34 +1888,36 @@
       "compare models",
       "estimate",
       "Use plugins",
-      "FIZZ blue can"
+      "FIZZ blue can",
+      "make a video with Codex",
+      "use Codex to create a video"
     ]
   },
   {
     "id": "40",
     "group": "connect",
     "slug": "mcp-quote",
-    "title": "Find a missing generation in chat",
+    "title": "How to find your video if the chat stops responding",
     "searchQuestion": "What if my chat stops responding after I approve a video?",
-    "summary": "Ask the connected assistant to check the MaxVideoAI job ID or list recent generations from the same account. Open the existing result when it is complete.",
-    "needs": "An assistant connected to the MaxVideoAI account used for the request. The job ID helps if you still have it.",
+    "summary": "If the chat stops responding after you approve a video, ask the assistant to check recent MaxVideoAI videos on the same account. Your video may still be in progress. Check its status before deciding what to do next.",
+    "needs": "Use the MaxVideoAI account you used for the video. A job ID helps if you have one. The screenshots show tool names for reference. You can ask the assistant in plain language.",
     "steps": [
       {
-        "title": "Distinguish a quote from a job",
-        "body": "Check the last confirmed step in your chat. A quote from prepare_generation includes an exact price and an expiry, but it does not start a video. After you explicitly approve that quote, the assistant can submit it once with confirm_generation. Look for the job ID in the submission reply."
+        "title": "Check whether you approved the video",
+        "body": "A quote shows a price and an expiry time. The quote alone starts no video and costs you nothing. If you approved it, look for a job ID in the assistant’s reply. If you can’t find one, go to step 3."
       },
       {
-        "title": "Check the job you already have",
-        "body": "Ask the assistant to call get_generation_status with the job ID. If the state is accepted or running, wait before checking again. If it failed, review any failure and refund information. If it is completed, open the result."
+        "title": "If you have the job ID",
+        "body": "Send the ID to the assistant and ask “How far along is this video? Just check its status.” If the job is accepted or running, wait. If it’s complete, open the result. If it failed, check the reason and whether a refund is shown."
       },
       {
-        "title": "Recover a missing ID",
-        "body": "Ask the assistant for list_recent_generations on the same account, filtered to video. Compare the returned job IDs and statuses, then check the likely job with get_generation_status. For a completed video, ask the assistant to show it with present_generation if available. Otherwise, follow the returned result link or open the connected library.",
-        "sample": "List my recent videos with their job IDs and statuses. Don’t start a new generation."
+        "title": "If the reply disappeared",
+        "body": "In a chat connected to MaxVideoAI, ask for your recent videos. If several could match, choose which one to check. Once it’s ready, open the result in chat or find it in your MaxVideoAI library.",
+        "sample": "Find my recent MaxVideoAI videos and show the status of each one. Let me choose which to open. Don’t start or retry anything."
       }
     ],
     "example": "List my recent MaxVideoAI video jobs on this account. Show each job ID and status. If several could match, let me choose which to open. Do not start or retry a generation.",
-    "caution": "A quote ID identifies the offer. If the reply vanished after approval, look for the submitted job before considering a new quote or another attempt.",
+    "caution": "If the video is still missing, check which account is connected. A lost reply doesn’t mean the video failed. Starting another attempt could lead to a second charge.",
     "cta": "Read the MCP documentation",
     "href": "/docs/mcp",
     "related": [
@@ -1901,7 +1925,7 @@
       "04"
     ],
     "exampleType": "prompt",
-    "shortTitle": "Find a missing generation in chat",
+    "shortTitle": "Find my video after a chat interruption",
     "aliases": [
       "recover a video",
       "find my job ID",
@@ -1913,7 +1937,12 @@
       "check status",
       "find generation",
       "MCP",
-      "dragon clip"
+      "dragon clip",
+      "find a missing generation in chat",
+      "where is my video in ChatGPT",
+      "chat froze after I approved",
+      "missing Claude video",
+      "approved and lost the reply"
     ]
   },
   {
@@ -1937,7 +1966,8 @@
       "wallet",
       "pay as you go",
       "one time payment",
-      "how to pay"
+      "how to pay",
+      "add funds to my wallet"
     ],
     "exampleType": "example",
     "href": "/billing",
@@ -1981,7 +2011,8 @@
       "transaction history",
       "export CSV",
       "credits",
-      "charges"
+      "charges",
+      "amount charged or refunded"
     ],
     "exampleType": "example",
     "href": "/billing",
@@ -2026,7 +2057,8 @@
       "Max",
       "packs",
       "purchased balance",
-      "renewal"
+      "renewal",
+      "generate a clip with Milo credits"
     ],
     "exampleType": "example",
     "href": "/app/studio",
