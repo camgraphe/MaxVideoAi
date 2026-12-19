@@ -38,6 +38,7 @@ export default async function AcademyPage({ params }: Props) {
         lessons={lessons.map(lessonCard)}
         featuredId={featured.id}
         questionsLabel={questions.length ? questionHeadings[locale] : undefined}
+        questions={questions.map(({ question, answer, path }) => ({ question, answer, ids: path.map(item => item.id) }))}
       />
       <CommonQuestions locale={locale} questions={questions} />
       <p className="academy-docs">{copy.help} <Link href="/docs" currentLocale={locale} prefetch={false}>{copy.helpLink}</Link></p>

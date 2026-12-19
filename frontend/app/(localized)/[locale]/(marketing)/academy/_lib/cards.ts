@@ -8,13 +8,13 @@ export function featuredLesson(lessons: AcademyLesson[]) {
 }
 
 /** No full prompt, transcript or private path belongs in the searchable client index. */
-export function lessonCard({ id, group, title, slug, steps, summary }: AcademyLesson) {
+export function lessonCard({ id, group, title, slug, steps, summary, searchQuestion }: AcademyLesson) {
   // Model and control names often appear only in the depicted selector.
   const controls = (screens as ScreenIndex)[id]?.map(screen => screen.label).filter(Boolean) ?? [];
   return {
     id, group, title, slug, poster: lessonPoster(id),
     duration: lessonVideo(id)?.duration,
-    keywords: [summary, ...steps.map(step => step.title), ...controls].join(' '),
+    keywords: [summary, ...steps.map(step => step.title), ...controls, searchQuestion].join(' '),
   };
 }
 

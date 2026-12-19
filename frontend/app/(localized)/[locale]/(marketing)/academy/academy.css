@@ -189,6 +189,7 @@
   letter-spacing: -.016em;
 }
 .academy-card-label > span { white-space: nowrap; flex-shrink: 0; color: var(--text-secondary); font-weight: 400; }
+.academy-answer { max-width: 76ch; margin-block: 0 22px; color: var(--text-secondary); }
 .academy-empty { padding-block: 48px; }
 .academy-empty button, .academy-docs a, .academy-end a { color: var(--brand); text-decoration: underline; }
 .academy-docs, .academy-end {

@@ -7,19 +7,28 @@ import { Link } from '@/i18n/navigation';
 import type { AppLocale } from '@/i18n/locales';
 import { academyCopy } from '@/lib/academy/copy';
 import type { LessonCard } from '../_lib/cards';
-import { searchLessons } from '../_lib/search';
+import { findLessons, type DirectoryQuestion } from '../_lib/search';
 import { Card } from './Card';
 
-type Props = { locale: AppLocale; lessons: LessonCard[]; featuredId: string; questionsLabel?: string };
+type Props = {
+  locale: AppLocale;
+  lessons: LessonCard[];
+  featuredId: string;
+  questionsLabel?: string;
+  questions?: DirectoryQuestion[];
+};
 
-export function AcademyIndex({ locale, lessons, featuredId, questionsLabel }: Props) {
+export function AcademyIndex({ locale, lessons, featuredId, questionsLabel, questions = [] }: Props) {
   const copy = academyCopy[locale];
   const featured = lessons.find(lesson => lesson.id === featuredId) ?? lessons[0];
   const topics = [...new Set(lessons.map(lesson => lesson.group))];
   const field = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState('');
   const [topic, setTopic] = useState('');
-  const matches = searchLessons(lessons, query, topic, copy.groups);
+  const { lessons: matches, question, suggested } = findLessons(lessons, query, topic, copy.groups, questions);
+  const heading = question
+    ? (locale === 'fr' ? question.question.replace(/ \?$/, '\u202f?') : question.question)
+    : suggested ? copy.suggestions : '';
 
   useEffect(() => {
     function restoreTopic() {
@@ -104,14 +113,22 @@ export function AcademyIndex({ locale, lessons, featuredId, questionsLabel }: Pr
           onClick={event => filter(event, group)}>{copy.groups[group]}</a>)}
       </nav>
       <div id="academy-results">
-        <span className="sr-only" role="status">{copy.results} · {matches.length}</span>
+        <span className="sr-only" role="status">{heading || copy.results} · {matches.length}</span>
         {!matches.length ? (
           <div className="academy-empty">
             <p>{copy.empty}</p>
             <button type="button" onClick={() => { select(''); setQuery(''); field.current?.focus(); }}>{copy.reset}</button>
           </div>
         ) : null}
-        {topics.map(group => {
+        {heading ? (
+          <section className="academy-block" aria-labelledby="academy-match">
+            <h2 id="academy-match">{heading}</h2>
+            {question && <p className="academy-answer">{question.answer}</p>}
+            <ol className="academy-shelf">
+              {matches.map(item => <li key={item.id}><Card item={item} locale={locale} /></li>)}
+            </ol>
+          </section>
+        ) : topics.map(group => {
           const entries = matches.filter(lesson => lesson.group === group);
           return entries.length ? (
             <section id={group} key={group} className="academy-block" aria-labelledby={`topic-${group}`}>

@@ -3,6 +3,7 @@ import type { AcademyTopic } from '@/lib/academy/catalog';
 
 export const academyCopy = {
   en: {
+    suggestions: 'Suggested lessons',
     title: 'MaxVideoAI Academy | AI video, image and audio tutorials',
     intro: 'From a product photo to a moving shot. Find a tool, follow the steps and try it with your own footage.',
     search: 'Search lessons', clear: 'Clear search', all: 'All lessons', topics: 'Browse by topic', results: 'Results', reset: 'Clear filters',
@@ -18,6 +19,7 @@ export const academyCopy = {
     reference: 'View the source image', referenceAlt: 'Intact chocolate dome on an ivory plate',
   },
   fr: {
+    suggestions: 'Tutoriels suggérés',
     title: 'MaxVideoAI Academy | Tutoriels vidéo, image et audio IA',
     intro: 'De la photo produit au plan animé. Choisissez un outil, suivez les étapes et essayez avec vos propres images.',
     search: 'Rechercher un tutoriel', clear: 'Effacer la recherche', all: 'Tous les tutoriels', topics: 'Parcourir par thème', results: 'Résultats', reset: 'Effacer les filtres',
@@ -33,6 +35,7 @@ export const academyCopy = {
     reference: 'Voir l’image source', referenceAlt: 'Dôme en chocolat intact sur une assiette ivoire',
   },
   es: {
+    suggestions: 'Tutoriales sugeridos',
     title: 'MaxVideoAI Academy | Tutoriales de vídeo, imagen y audio con IA',
     intro: 'De la foto de un producto a un plano en movimiento. Elige una herramienta, sigue los pasos y prueba con tus propias imágenes.',
     search: 'Buscar tutoriales', clear: 'Borrar búsqueda', all: 'Todos los tutoriales', topics: 'Explorar por tema', results: 'Resultados', reset: 'Borrar filtros',

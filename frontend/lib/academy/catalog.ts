@@ -15,6 +15,7 @@ export type AcademyLesson = {
   group: AcademyTopic;
   slug: string;
   title: string;
+  searchQuestion: string;
   summary: string;
   needs: string;
   steps: Array<{ title: string; body: string }>;

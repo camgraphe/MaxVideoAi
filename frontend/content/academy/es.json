@@ -4,6 +4,7 @@
     "group": "start",
     "slug": "first-video",
     "title": "Crear tu primer vídeo a partir de un texto",
+    "searchQuestion": "¿Cómo genero la escena del barco solo con texto, sin imagen inicial?",
     "summary": "En MaxVideoAI puedes describir el escenario, dirigir la acción e indicar los sonidos en un solo prompt. En esta escena de siete segundos, HappyWan muestra a dos pasajeros que intentan darse la mano mientras el barco se inclina.",
     "needs": "Una cuenta con saldo suficiente para el importe indicado. Puedes hacerlo sin fotos ni vídeos de partida. Debajo tienes el prompt original completo en inglés.",
     "steps": [
@@ -35,6 +36,7 @@
     "group": "start",
     "slug": "choose-model",
     "title": "Comparar dos modelos de vídeo con la misma escena",
+    "searchQuestion": "¿Cómo comparo dos motores en paralelo con la escena de lluvia?",
     "summary": "Para elegir un modelo en MaxVideoAI, compara los archivos que admite, el encuadre y el precio con los mismos ajustes. La comparativa de Seedance 2.0 y Fast incluye dos tomas hechas con un prompt idéntico.",
     "needs": "Un criterio que puedas comprobar en pantalla. En este caso interesa ver la reacción de un personaje y reconocer el lugar a la vez.",
     "steps": [
@@ -66,6 +68,7 @@
     "group": "start",
     "slug": "check-price",
     "title": "Saber cuánto cuesta un vídeo antes de generarlo",
+    "searchQuestion": "¿Dónde compruebo el precio antes de cambiar de 720p a 1080p?",
     "summary": "En Precios puedes comparar varias configuraciones de vídeo habituales. Abre después el generador de MaxVideoAI para consultar el total actualizado con tu modelo, archivos y ajustes.",
     "needs": "Un modelo o una tarea que quieras probar, una duración y una resolución. Para editar un vídeo, ten a mano el archivo original.",
     "steps": [
@@ -97,6 +100,7 @@
     "group": "start",
     "slug": "find-download",
     "title": "Encontrar y descargar el vídeo original",
+    "searchQuestion": "¿Dónde están mis vídeos terminados y cómo guardo el archivo de máxima calidad?",
     "summary": "Entra en Medios con la cuenta de MaxVideoAI que creó el vídeo y elige Descargar original para guardar el archivo. Si la solicitud sigue en curso, consulta Actividad.",
     "needs": "Acceso a la misma cuenta que usaste al pedir el vídeo, incluso si lo hiciste desde un asistente conectado.",
     "steps": [
@@ -128,6 +132,7 @@
     "group": "image",
     "slug": "text-to-image",
     "title": "Crear una imagen horizontal a partir de un texto",
+    "searchQuestion": "¿Cómo creo una foto horizontal de la chica que toca la batería en la azotea al atardecer?",
     "summary": "Para preparar una imagen que luego puedas animar, describe el sujeto, el entorno y la luz en Imagen de MaxVideoAI. Deja espacio en el encuadre para el movimiento que tengas previsto.",
     "needs": "Una idea y un formato de salida. Debajo tienes el prompt original de la chica a la batería en inglés. Esta misma foto abre el vídeo de Seedance 2.5 Flash en la lección de animación de fotos.",
     "steps": [
@@ -159,6 +164,7 @@
     "group": "image",
     "slug": "image-edit",
     "title": "Cambiar el entorno de una foto de producto con un prompt",
+    "searchQuestion": "¿Cómo sustituyo el fondo de la foto de la zapatilla por un fondo azul?",
     "summary": "Adjunta una foto en Imagen para modificar el entorno del producto. Indica qué partes del objeto quieres conservar y compara la nueva versión con el original.",
     "needs": "Una foto que tengas permiso para editar, con bordes definidos y detalles visibles. El prompt en inglés es el que usamos al editar la zapatilla con Nano Banana 2.",
     "steps": [
@@ -190,6 +196,7 @@
     "group": "image",
     "slug": "camera-angle",
     "title": "Cambiar el ángulo de una foto de producto",
+    "searchQuestion": "¿Cómo giro la zapatilla 45 grados de perfil a tres cuartos?",
     "summary": "La herramienta de ángulo de cámara de MaxVideoAI genera una vista nueva a partir de una imagen fija. Para pasar del perfil a tres cuartos, prueba una rotación de 45°.",
     "needs": "Una imagen JPG, PNG o WebP que tengas permiso para usar, con el producto entero dentro del encuadre.",
     "steps": [
@@ -221,6 +228,7 @@
     "group": "image",
     "slug": "remove-image-background",
     "title": "Quitar el fondo de una foto y descargar un PNG transparente",
+    "searchQuestion": "¿Cómo quito el fondo de una imagen y recorto el pelo con transparencia?",
     "summary": "Para recortar una imagen en MaxVideoAI, elige un modelo de edición que admita fondos transparentes. Con GPT Image 2.6 Flare hay que ajustar tanto el fondo como el formato de archivo.",
     "needs": "Una foto que puedas editar. Identifica todo lo que debe conservarse, incluidos los objetos que la persona tiene en las manos.",
     "steps": [
@@ -252,6 +260,7 @@
     "group": "image",
     "slug": "upscale-image",
     "title": "Ampliar una foto pequeña y comprobar los detalles",
+    "searchQuestion": "¿Cómo ampliar una imagen paso a paso sin perder de vista la textura de la piel?",
     "summary": "La herramienta de ampliación de MaxVideoAI aumenta las dimensiones en píxeles de una imagen fija. Compara el mismo detalle en la foto original y en la ampliada antes de elegir una versión.",
     "needs": "El original de mayor calidad que tengas y el tamaño al que se mostrará. El retrato dividido señala los detalles que debes examinar en tu resultado.",
     "steps": [
@@ -283,6 +292,7 @@
     "group": "video",
     "slug": "animate-photo",
     "title": "Animar una foto desde el primer fotograma",
+    "searchQuestion": "¿Dónde pongo la foto para que el vídeo empiece con la misma postura?",
     "summary": "En MaxVideoAI, añade la foto como Imagen inicial para abrir el vídeo con esa composición. Con la intérprete ya sentada ante la batería, el prompt puede centrarse en cómo golpea la caja y rebota la baqueta.",
     "needs": "Una foto nítida con espacio para el movimiento. En el ejemplo se ven la baqueta levantada, el parche de la caja y el plato. El prompt en inglés es el original de la página de Seedance 2.5 Flash.",
     "steps": [
@@ -314,6 +324,7 @@
     "group": "video",
     "slug": "first-last-frame",
     "title": "Fijar el primer y el último fotograma de un vídeo",
+    "searchQuestion": "¿Cómo fijo la pose inicial y la final de la bailarina?",
     "summary": "En MaxVideoAI, HappyWan puede usar dos fotos para guiar el inicio y el final de una toma. Describe la trayectoria entre las dos posturas para orientar el movimiento.",
     "needs": "Dos imágenes con las mismas proporciones y una iluminación y un entorno coherentes. Debajo tienes el prompt original de la escena de baile en inglés.",
     "steps": [
@@ -345,6 +356,7 @@
     "group": "video",
     "slug": "reference-image",
     "title": "Guiar un vídeo con una imagen de referencia",
+    "searchQuestion": "¿Cómo puedo conservar el aspecto del postre sin fijar el primer fotograma de la toma?",
     "summary": "En MaxVideoAI, una imagen de referencia orienta el aspecto del vídeo y deja al modelo elegir el encuadre inicial. Para esta cúpula de chocolate, HappyWan tomó de una sola foto el postre, el plato y la luz.",
     "needs": "Una foto del motivo que tengas permiso para usar. Debajo tienes el prompt original completo en inglés.",
     "steps": [
@@ -376,6 +388,7 @@
     "group": "video",
     "slug": "video-reference",
     "title": "Usar un vídeo de referencia para dirigir una nueva toma",
+    "searchQuestion": "¿Cómo imito el movimiento de cámara de otro clip en un plano de seguimiento?",
     "summary": "Con HappyWan, un vídeo de referencia puede guiar el movimiento mientras cambias el punto de vista. En esta toma de MaxVideoAI, un vídeo aportó los pasos, una foto definió el aspecto de la bailarina y un audio marcó el ritmo.",
     "needs": "Un vídeo de movimiento, una foto nítida y un audio que puedas usar. En HappyWan cada vídeo de referencia debe durar entre 2 y 45 segundos, con un máximo de 45 segundos en total. Debajo tienes el prompt original en inglés.",
     "steps": [
@@ -407,6 +420,7 @@
     "group": "video",
     "slug": "video-sound",
     "title": "Generar un vídeo con sonido o una toma muda",
+    "searchQuestion": "¿Cómo genero un vídeo sin sonido o activo el audio para escuchar los pasos?",
     "summary": "En modelos como HappyWan, el ajuste Audio de MaxVideoAI permite pedir sonido al generar el vídeo. Describe juntos el sonido y el gesto que lo provoca para indicar cuándo debe oírse.",
     "needs": "Un modelo con control de audio. El prompt original de la toma de 18 segundos con HappyWan Prime pedía «Hear the hard ceramics and shoe rhythm in precise sync». En el ejercicio de abajo se aíslan los tacones.",
     "steps": [
@@ -438,6 +452,7 @@
     "group": "video",
     "slug": "vertical-video",
     "title": "Crear un vídeo vertical en 9:16 a partir de un texto",
+    "searchQuestion": "¿Cómo preparo un vídeo vertical para Reels y Shorts en el móvil?",
     "summary": "En MaxVideoAI, selecciona el formato 9:16 antes de generar un vídeo vertical. Describe un movimiento adaptado al encuadre estrecho para que el sujeto siga a la vista en el móvil.",
     "needs": "Una idea y un modelo que admita el formato vertical. La guía de encuadre usa una ventana vertical sobre un plano horizontal existente para mostrar qué bordes debes vigilar.",
     "steps": [
@@ -469,6 +484,7 @@
     "group": "video",
     "slug": "extend-video",
     "title": "Prolongar un vídeo tres segundos",
+    "searchQuestion": "¿Cómo prolongo el último movimiento de mi clip y añado tres segundos?",
     "summary": "El modo Extender de MaxVideoAI permite continuar un plano más allá del último fotograma. En esta escena de baile, HappyWan entregó tres segundos nuevos para montar a continuación del original.",
     "needs": "El vídeo original y una idea clara de cómo sigue el gesto. El prompt en inglés que aparece debajo es el que usamos para esta continuación.",
     "steps": [
@@ -500,6 +516,7 @@
     "group": "edit",
     "slug": "modify-video",
     "title": "Cambiar el aspecto de un objeto en un vídeo",
+    "searchQuestion": "¿Cómo cambio solo las baldosas del suelo y mantengo a la bailarina?",
     "summary": "El modo Modificar de MaxVideoAI permite pedir un cambio dentro de una toma existente. En este ejemplo, pedimos a HappyWan que cambie las baldosas de marfil a azul cobalto y conserve los pasos y el movimiento de cámara.",
     "needs": "Un vídeo en el que se distinga bien la superficie que quieres editar. Debajo tienes el prompt original en inglés.",
     "steps": [
@@ -531,6 +548,7 @@
     "group": "edit",
     "slug": "video-background",
     "title": "Sustituir el fondo detrás de una persona que habla",
+    "searchQuestion": "¿Cómo cambio el fondo de una persona que habla y compruebo el diálogo?",
     "summary": "En MaxVideoAI, Wan 3 Prime permite recrear un vídeo en otro entorno. Describe el nuevo fondo y la luz que proyecta e indica qué partes de la interpretación quieres conservar.",
     "needs": "Un vídeo breve que puedas editar, con la voz clara y el rostro visible. Debajo tienes el prompt original en inglés de la toma de seis segundos en la cabina.",
     "steps": [
@@ -562,6 +580,7 @@
     "group": "edit",
     "slug": "video-cutout",
     "title": "Quitar el fondo de un vídeo y mantener la transparencia",
+    "searchQuestion": "¿Cómo elimino el fondo de un vídeo y conservo la transparencia para editarlo?",
     "summary": "Para colocar a una persona sobre otro fondo, elige un fondo transparente en MaxVideoAI y descarga un formato con canal alfa. Este canal indica al editor qué zonas dejan ver la capa inferior.",
     "needs": "Un archivo MP4, MOV o WebM de hasta 60 segundos y un editor compatible con el formato de transparencia elegido.",
     "steps": [
@@ -593,6 +612,7 @@
     "group": "edit",
     "slug": "video-upscale",
     "title": "Ampliar un vídeo a 1080p",
+    "searchQuestion": "¿Cómo subo la resolución de un clip a Full HD y compruebo los detalles?",
     "summary": "La herramienta de ampliación de MaxVideoAI prepara un vídeo de baja resolución para una pantalla mayor. Elige el tamaño y el formato de salida y revisa los detalles en movimiento al tamaño de reproducción.",
     "needs": "El mejor original disponible y la resolución que necesita tu montaje. Evita las copias ya comprimidas por una aplicación de mensajería.",
     "steps": [
@@ -624,6 +644,7 @@
     "group": "edit",
     "slug": "video-focus",
     "title": "Corregir el enfoque de un fragmento de vídeo",
+    "searchQuestion": "¿Cómo mejoro la nitidez de un fragmento desenfocado sin retocar todo el vídeo?",
     "summary": "En MaxVideoAI puedes seleccionar la parte desenfocada y decidir la intensidad de la corrección. Empieza por Normal para valorar el detalle en un rostro en movimiento antes de probar una intensidad mayor.",
     "needs": "El archivo original de cámara con una parte desenfocada. Busca un instante nítido justo antes o después para comparar.",
     "steps": [
@@ -655,6 +676,7 @@
     "group": "edit",
     "slug": "subtitles",
     "title": "Crear subtítulos editables y descargar un archivo SRT",
+    "searchQuestion": "¿Cómo ajusto el tiempo de los subtítulos para exportar y descargar el archivo SRT?",
     "summary": "Con Subtítulos de MaxVideoAI puedes transcribir la voz y corregir el texto y los tiempos. Descarga un archivo SRT para subir a YouTube una pista de subtítulos separada del vídeo.",
     "needs": "El vídeo con su sonido original y la ortografía de los nombres propios. Para una pista de texto independiente también sirve un archivo de voz.",
     "steps": [
@@ -686,6 +708,7 @@
     "group": "character",
     "slug": "create-character",
     "title": "Crear y guardar un personaje reutilizable",
+    "searchQuestion": "¿Cómo guardo al mismo personaje para mantener el vestuario en varias escenas?",
     "summary": "Character Studio de MaxVideoAI te permite diseñar una cara y recuperarla para otra escena. Guarda la identidad con un nombre que puedas localizar en Mis personajes.",
     "needs": "Algunos rasgos reconocibles para un personaje original. La foto de partida es opcional en el modo de creación con IA.",
     "steps": [
@@ -717,6 +740,7 @@
     "group": "character",
     "slug": "use-character",
     "title": "Animar un personaje guardado en Medios",
+    "searchQuestion": "¿Cómo vuelvo a usar la cara que guardé para el siguiente plano?",
     "summary": "En MaxVideoAI, abre Personajes dentro de Medios para reutilizar una identidad o una apariencia concreta. La opción Animar esta imagen lleva tu selección al generador de vídeo.",
     "needs": "Un personaje guardado y al menos una imagen en la que se aprecien los rasgos que necesitas conservar.",
     "steps": [
@@ -748,6 +772,7 @@
     "group": "character",
     "slug": "motion-transfer",
     "title": "Transferir el movimiento de un vídeo a un personaje",
+    "searchQuestion": "¿Cómo hago que mi personaje camine como el intérprete de la referencia?",
     "summary": "Motion Transfer combina una foto del personaje con un vídeo de una actuación. En MaxVideoAI, elige Control de movimiento para seguir los gestos de cerca o Inspiración en video para una versión más libre.",
     "needs": "Una imagen del personaje y un vídeo que puedas usar. Para una referencia con Wan 3, selecciona de 2 a 15 segundos enteros a 16 fps o más. Comprueba que las manos y los pies quedan a la vista.",
     "steps": [
@@ -779,6 +804,7 @@
     "group": "character",
     "slug": "lip-sync",
     "title": "Sincronizar un rostro con una grabación de voz",
+    "searchQuestion": "¿Cómo hago hablar a un retrato y sincronizo los labios con una grabación?",
     "summary": "Lip Sync de MaxVideoAI utiliza una grabación para animar un retrato o ajustar los labios en una toma. En el modo Vídeo, selecciona fragmentos de imagen y sonido de la misma duración.",
     "needs": "Un rostro visible y una pista de voz aislada. Para un retrato con Wan 3, prepara entre 2 y 15 segundos en MP3 o WAV de hasta 15 MB. Usa tu propia actuación o pide permiso para usar la imagen y la voz.",
     "steps": [
@@ -810,6 +836,7 @@
     "group": "audio",
     "slug": "voice-over",
     "title": "Generar una voz en off a partir de un guion",
+    "searchQuestion": "¿Cómo convierto un texto en voz para narrar el vídeo?",
     "summary": "Pega las palabras que quieres oír en Voz en off de MaxVideoAI y elige una voz y un idioma. Escuchar voz te permite oír una muestra antes de generar tu guion.",
     "needs": "Un texto breve con puntuación para las pausas. La frase en inglés procede de la voz de Brian en By the Shot. El importe citado corresponde a esa toma concreta de vídeo. Comprueba el precio actual de tu proyecto.",
     "steps": [
@@ -841,6 +868,7 @@
     "group": "audio",
     "slug": "sound-effects",
     "title": "Crear un efecto de sonido para un momento preciso",
+    "searchQuestion": "¿Cómo sincronizo el crujido de la cubierta de chocolate con la cuchara?",
     "summary": "En MaxVideoAI, Efectos sonoros crea un archivo independiente que puedes colocar en el montaje. Describe el impacto inicial, los sonidos que le siguen y cuánto tardan en apagarse.",
     "needs": "Una acción visible que quieras sonorizar. El crujido del chocolate del ejemplo se diseñó en el montaje. El prompt de abajo es un ejercicio para crear tu propio efecto.",
     "steps": [
@@ -872,6 +900,7 @@
     "group": "audio",
     "slug": "music",
     "title": "Crear música instrumental para una voz en off",
+    "searchQuestion": "¿Cómo bajo la música de fondo para que se entienda la voz?",
     "summary": "En MaxVideoAI, elige Instrumental y Lyria 3 Clip para crear treinta segundos de música. Usa Dirección musical para dejar sitio a la narración y Tempo para marcar el pulso.",
     "needs": "Una duración prevista y una frase grabada para probar con la música en tu editor. El ejemplo de mezcla utiliza la música de la serie para ilustrar el equilibrio de volúmenes.",
     "steps": [
@@ -903,6 +932,7 @@
     "group": "audio",
     "slug": "song",
     "title": "Crear una canción con tu propia letra",
+    "searchQuestion": "¿Cómo pongo música a mi letra y hago que se cante el estribillo?",
     "summary": "En el modo Canción de MaxVideoAI, MiniMax Music 2.6 ofrece dos campos distintos. Describe cómo debe sonar el grupo en Dirección musical y escribe las palabras que se cantarán en Letra.",
     "needs": "Una letra original o que tengas permiso para usar. Este ejercicio adapta las indicaciones de la clase de baile Airwalk. Los dos [Hook] y el estribillo son extractos de la letra original en inglés.",
     "steps": [
@@ -934,6 +964,7 @@
     "group": "studio",
     "slug": "milo-prompt",
     "title": "Convertir una idea en un prompt de vídeo con Milo",
+    "searchQuestion": "¿Cómo le pido al asistente un borrador antes de generar?",
     "summary": "En el generador de vídeo de MaxVideoAI, Milo te ayuda a redactar un prompt para el modelo elegido. El botón Usar prompt pasa su propuesta a tu borrador. Tú decides cuándo generar el vídeo.",
     "needs": "Una cuenta con la sesión iniciada y una idea de plano. La petición sobre la chica que toca la batería es un ejercicio de redacción. La toma de la galería se hizo aparte con un ligero movimiento de cámara.",
     "steps": [
@@ -965,6 +996,7 @@
     "group": "studio",
     "slug": "studio-brief",
     "title": "Empezar un proyecto en Studio con una idea de escena",
+    "searchQuestion": "¿Cómo divido la idea de un cortometraje en escenas para un avance de jazz?",
     "summary": "Abre Studio en MaxVideoAI y cuéntale a Milo qué quieres que vea y oiga el público. Puedes pedir un plan escrito, cambiar un detalle y consultar el precio de una sola toma antes de crear archivos.",
     "needs": "Una cuenta de MaxVideoAI con la sesión iniciada y una idea para la escena. Puedes elegir el modelo más adelante.",
     "steps": [
@@ -996,6 +1028,7 @@
     "group": "studio",
     "slug": "storyboard",
     "title": "Planificar un storyboard de dos planos con Milo",
+    "searchQuestion": "¿Cómo divido un anuncio de producto de catorce segundos en dos planos con un solo corte?",
     "summary": "Pide a Milo en MaxVideoAI Studio un storyboard escrito con la duración, la acción y el corte de cada plano. Un anuncio de catorce segundos puede empezar con dos planos de siete segundos.",
     "needs": "Un producto, un público y una duración prevista. Una foto y una pista musical te ayudarán a decidir cómo unir las tomas.",
     "steps": [
@@ -1027,6 +1060,7 @@
     "group": "studio",
     "slug": "studio-references",
     "title": "Asignar una función a cada imagen y al audio en Studio",
+    "searchQuestion": "¿Qué foto sirve para el reparto y cuál define el aspecto del producto?",
     "summary": "En MaxVideoAI Studio, incluye en el próximo mensaje las referencias que quieras que use Milo. Utiliza el nombre de cada tarjeta para indicar qué archivo define el producto, la persona o el ritmo.",
     "needs": "Una foto clara del producto y un retrato que tengas permiso para usar. Añade música si el corte debe coincidir con un golpe concreto.",
     "steps": [
@@ -1058,6 +1092,7 @@
     "group": "studio",
     "slug": "timeline",
     "title": "Ordenar y recortar vídeos en la línea de tiempo de Studio",
+    "searchQuestion": "¿Cómo uno dos clips y corto la pausa antes del salto?",
     "summary": "Añade vídeos terminados a la línea de tiempo desde una conversación de MaxVideoAI Studio. Arrástralos para ordenarlos y recorta un borde para ajustar el corte. Reproduce la unión para comprobar el ritmo.",
     "needs": "Dos vídeos listos en el mismo proyecto. Conserva los originales en Medios por si quieres probar otra versión.",
     "steps": [
@@ -1089,6 +1124,7 @@
     "group": "connect",
     "slug": "chatgpt",
     "title": "Conectar MaxVideoAI a ChatGPT",
+    "searchQuestion": "¿Cómo vinculo mi cuenta a la aplicación de ChatGPT y compruebo el acceso?",
     "summary": "Instala el plugin de MaxVideoAI en un espacio de ChatGPT compatible y conecta tu cuenta. Pide la lista de modelos para probar el acceso sin iniciar ninguna generación.",
     "needs": "Una cuenta de MaxVideoAI y un espacio de ChatGPT que permita el plugin. Los ajustes del espacio pueden cambiar las opciones que ves.",
     "steps": [
@@ -1120,6 +1156,7 @@
     "group": "connect",
     "slug": "chatgpt-photo",
     "title": "Pedir un vídeo de producto a partir de una foto en ChatGPT",
+    "searchQuestion": "¿Cómo pido un presupuesto en ChatGPT antes de animar la foto del producto con su etiqueta?",
     "summary": "Con MaxVideoAI conectado a ChatGPT, adjunta la foto del producto y pide un movimiento de cámara. Comprueba el archivo, el modelo y el precio exacto antes de aprobar la toma.",
     "needs": "Una cuenta de MaxVideoAI conectada y una foto que puedas usar. La lata FIZZ Summer y el patinador ilustran cómo comprobar las letras en movimiento. El ejemplo utiliza un vídeo existente.",
     "steps": [
@@ -1151,6 +1188,7 @@
     "group": "connect",
     "slug": "claude",
     "title": "Conectar Claude a MaxVideoAI con un conector personalizado",
+    "searchQuestion": "¿Dónde pego la dirección del servidor MCP para configurar Claude?",
     "summary": "En un espacio de Claude compatible, añade MaxVideoAI como conector MCP personalizado, autoriza la cuenta y actívalo en la conversación. Puedes comprobar la conexión consultando los modelos.",
     "needs": "Una cuenta de Claude con acceso a conectores personalizados y una cuenta de MaxVideoAI. Puede que el administrador de tu espacio tenga que habilitar esta opción.",
     "steps": [
@@ -1182,6 +1220,7 @@
     "group": "connect",
     "slug": "codex",
     "title": "Planificar un vídeo de lanzamiento en Codex con MaxVideoAI",
+    "searchQuestion": "¿Cómo uso el complemento de Codex para preparar un vídeo de lanzamiento antes de pagar una toma?",
     "summary": "Instala el plugin de MaxVideoAI y actívalo en una tarea de Codex compatible. Indica dónde está el documento del proyecto y pide un plan y una estimación antes de solicitar el precio exacto.",
     "needs": "Un espacio de Codex que permita plugins, una cuenta de MaxVideoAI y un documento que la tarea activa pueda leer.",
     "steps": [
@@ -1213,6 +1252,7 @@
     "group": "connect",
     "slug": "mcp-quote",
     "title": "Comprobar un precio y recuperar una generación de MaxVideoAI en el chat",
+    "searchQuestion": "ChatGPT no responde tras aceptar el plano. ¿Dónde consulto el estado de la tarea?",
     "summary": "Si el chat deja de responder tras tu aprobación, consulta la solicitud existente antes de enviar otra. MaxVideoAI permite buscar por identificador o consultar las últimas generaciones de la cuenta.",
     "needs": "Una cuenta de MaxVideoAI conectada y, si lo tienes, el identificador de la generación. Si falta, anota la hora aproximada, el modelo y unas palabras distintivas del prompt.",
     "steps": [
