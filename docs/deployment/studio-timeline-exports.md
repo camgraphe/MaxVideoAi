@@ -75,6 +75,28 @@ binaries. Verify the first 25 ms after each cut, the end of the last word,
 the frame count and audio duration. Do not apply a second offset if the
 renderer starts preserving priming metadata itself.
 
+### Cutover qualified on 2026-12-19
+
+Use `maxvideoai-timeline-export-worker:10` for the sound fix from
+[`c99cf20da`](https://github.com/camgraphe/MaxVideoAi/commit/c99cf20daf599f2a2836c621d337aa5de7599b17)
+with image digest
+`sha256:127a16ad0246c7a05d24b6f4db1c1d024a6f8539884665d146c5414df3ac4d5e`.
+Only the image and source revision differ from revision 9. Both revisions use
+the same task roles, secret references, CPU, memory and networking.
+
+On Fargate, six synthetic shots at 30 fps rendered 182 frames. All twelve
+25 ms audio checks around the five cuts and both ends passed. The silent
+render contained no audio track. The candidate read two private test inputs,
+wrote and removed its own thumbnail, then exited on an unqueued target ID.
+The temporary build permissions and all test objects were removed.
+
+Change only the production `TIMELINE_EXPORT_ECS_TASK_DEFINITION` revision
+through the release procedure below. To roll back, restore revision 9 on the
+same ARN and deploy through the same Git checks. Leave existing exports alone.
+Check the site and API deployment, both MCP endpoints and the Studio export
+status before retrying any request. Never reconfirm a prior export to test a
+rollback.
+
 ## Vercel configuration and activation
 
 Production needs `TIMELINE_EXPORT_ECS_CLUSTER`,
