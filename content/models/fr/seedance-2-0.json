@@ -381,10 +381,10 @@
     ],
     "decisionCards": [
       {
-        "title": "Découvrir le nouveau Seedance 2.5",
-        "body": "Comparez Seedance 2.5 à Seedance 2.0 pour la vidéo cinématique de 30 secondes, les workflows image et références, les publicités multi-plans, les vidéos produit et l’UGC. Gardez Seedance 2.0 pour la livraison 4K.",
+        "title": "Essayer le mode Draft de Seedance 2.5",
+        "body": "Vérifiez le rythme et le cadrage sur un brouillon en 480p avant de finaliser le plan. Seedance 2.5 permet aussi de retoucher ou de prolonger une vidéo.",
         "cta": {
-          "label": "Découvrir le nouveau Seedance 2.5",
+          "label": "Découvrir Seedance 2.5",
           "href": "/fr/modeles/seedance-2-5"
         }
       },

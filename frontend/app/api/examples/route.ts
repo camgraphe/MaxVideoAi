@@ -12,7 +12,7 @@ import { localePathnames, type AppLocale } from '@/i18n/locales';
 import { getExampleFamilyDescriptor, getExampleFamilyPrimaryModelSlug } from '@/lib/model-families';
 import { quoteCurrentExamplePrices, type CurrentExamplePrice } from '@/server/current-example-price';
 import { formatCurrentExamplePrice } from '@/lib/current-example-price-display';
-import { getPublicWatchIdentity } from '@/lib/public-watch-identities';
+import { galleryCaptionTitle } from '@/lib/public-watch-identities';
 import { galleryWatchPath } from '@/lib/examples/gallery-watch-path';
 
 export const dynamic = 'force-dynamic';
@@ -129,19 +129,20 @@ function toExampleCard(video: GalleryVideo, locale: AppLocale, currentPrice?: Cu
   const engineMeta = engineKey ? ENGINE_META.get(engineKey) ?? null : null;
   const descriptor = canonicalEngineId ? resolveFilterDescriptor(canonicalEngineId, engineMeta) : null;
   const priceLabel = formatCurrentExamplePrice(currentPrice, locale);
+  const sourcePromptExcerpt = formatPromptExcerpt(video.promptExcerpt?.trim() || video.prompt?.trim() || '') || null;
   const promptDisplay = formatPromptExcerpt(video.promptExcerpt || video.prompt || 'MaxVideoAI render');
   const modelSlug = engineMeta?.modelSlug ?? (descriptor ? getExampleFamilyPrimaryModelSlug(descriptor.id) : null);
   const modelHref = modelSlug ? buildModelHref(locale, modelSlug) : null;
   return {
     id: video.id,
     href: video.previewReviewHref ?? galleryWatchPath(video.id),
-    title: getPublicWatchIdentity(video.id)?.title,
+    title: galleryCaptionTitle(video.id, sourcePromptExcerpt),
     engineLabel: (video.engineLabel || engineMeta?.label) ?? 'Engine',
     engineIconId: engineMeta?.id ?? canonicalEngineId ?? video.engineId ?? 'engine',
     engineBrandId: engineMeta?.brandId,
     priceLabel,
     prompt: promptDisplay,
-    sourcePromptExcerpt: formatPromptExcerpt(video.promptExcerpt?.trim() || video.prompt?.trim() || '') || null,
+    sourcePromptExcerpt,
     promptFull: video.prompt ?? null,
     aspectRatio: video.aspectRatio ?? null,
     durationSec: video.durationSec,

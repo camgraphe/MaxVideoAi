@@ -35,6 +35,7 @@ test('official prompting sources are reviewed, model-scoped, immutable, and free
     'byteplus-seedream-5-5-prompting': '2026-11-13',
     'byteplus-seedream-5-0-flash-prompting': '2026-11-13',
     'google-nano-banana-3-prompting': '2026-12-09',
+    'byteplus-seedance-2-6-prompting': '2026-12-19',
   };
 
   assert.ok(records.length >= 9);
@@ -66,6 +67,11 @@ test('official prompting sources are reviewed, model-scoped, immutable, and free
   assert.equal(new URL(nanoBanana3.url).hostname, 'docs.cloud.google.com');
   assert.ok(records.some((record) => record.modelIds.includes('seedance-2-0')));
   assert.ok(records.some((record) => record.modelIds.includes('seedance-2-5')));
+  const seedance26 = records.find((record) => record.id === 'byteplus-seedance-2-6-prompting');
+  assert.ok(seedance26);
+  assert.deepEqual(seedance26.modelIds, ['seedance-2-6']);
+  assert.deepEqual(seedance26.modes, ['t2v', 'i2v', 'ref2v', 'v2v', 'extend']);
+  assert.equal(seedance26.url, 'https://docs.byteplus.com/en/docs/modelark/seedance-2-6');
   assert.ok(records.some((record) => record.modelIds.includes('veo-3-1')));
   assert.ok(records.some((record) => record.modelIds.includes('wan-3') && new URL(record.url).hostname === 'docs.modelstudio.console.alibabacloud.com'));
   assert.ok(records.some((record) => record.modelIds.includes('grok-imagine-video-1-5') && new URL(record.url).hostname === 'docs.x.ai'));

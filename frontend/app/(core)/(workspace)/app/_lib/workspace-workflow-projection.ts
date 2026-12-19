@@ -1,4 +1,5 @@
 import {videoDurationPolicy} from '@/lib/video-workflow-capabilities';
+import { isSeedance26EngineId } from '@/lib/seedance-model-variants';
 import { isHappyWanEngineId } from '@/lib/happywan';
 import type { MultiPromptScene } from '@/components/Composer';
 import { buildMultiPromptSummary, MULTI_PROMPT_MIN_SEC, MULTI_PROMPT_MAX_SEC } from './workspace-input-helpers';
@@ -52,7 +53,8 @@ import {
 } from './workspace-engine-helpers';
 
 /** Pure live/candidate workflow facts. Null inputs retain the live hydration fallback. */
-export function resolveWorkspaceWorkflow({ engine: selectedEngine, capabilityEngine = selectedEngine, form, inputAssets, klingElements }: {
+export function resolveWorkspaceWorkflow({ engine: selectedEngine, capabilityEngine = selectedEngine, form, inputAssets, klingElements, requestedMode }: {
+  requestedMode?: Mode | null;
   engine: EngineCaps | null;
   capabilityEngine?: EngineCaps | null;
   form: FormState | null;
@@ -125,7 +127,13 @@ export function resolveWorkspaceWorkflow({ engine: selectedEngine, capabilityEng
     if (!selectedEngine) return form?.mode ?? 't2v';
     if (supportsKlingV4Controls || selectedEngine.id === 'kling-v4-flash') return resolveKlingV4CreateMode(inputAssets, klingElements);
     if (isUnifiedSeedance) {
-      return getUnifiedSeedanceMode(inputAssets);
+      const inferred = getUnifiedSeedanceMode(inputAssets);
+      // A linked 2.6 recipe intentionally carries no example media. Wait for
+      // the owner's file before inferring a different mode or quoting text.
+      if (isSeedance26EngineId(selectedEngine.id) && inferred === 't2v'
+        && (requestedMode === 'i2v' || requestedMode === 'ref2v') && form?.mode === requestedMode
+        && isWorkspaceModeAvailable(selectedEngine, requestedMode)) return requestedMode;
+      return inferred;
     }
     if (isUnifiedKlingO3) {
       return resolveKlingO3UnifiedMode({

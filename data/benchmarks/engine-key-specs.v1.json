@@ -1,6 +1,6 @@
 {
   "version": "v1",
-  "last_updated": "2026-12-12",
+  "last_updated": "2026-12-18",
   "specs": [
     {
       "modelSlug": "sora-2",
@@ -2274,6 +2274,105 @@
         "lipSync": "Prompt-directed native dialogue",
         "cameraMotionControls": "Prompt-based only",
         "releaseDate": "Dec 2026"
+      }
+    },
+    {
+      "modelSlug": "seedance-2-6",
+      "sources": [
+        "https://ai.byteplus.com/ark/region%3Aap-southeast-1/model/detail?Id=dreamina-seedance-2-6",
+        "https://ai.byteplus.com/ark/region%3Aap-southeast-1/docs/seedance-2-5-and-2-6",
+        "https://ai.byteplus.com/ark/region%3Aap-southeast-1/docs/model-pricing?lang=en",
+        "https://ai.byteplus.com/ark/region%3Aap-southeast-1/docs/create-video-generation-task-api"
+      ],
+      "provenance": {
+        "basis": "maxvideoai-release-candidate-contract",
+        "reviewedAt": "2026-12-18",
+        "note": "The MaxVideoAI adapter for dreamina-seedance-2-6-261215 offers six workflows in 16:9 and 9:16. BytePlus documents up to 30 seconds, 720p, 1080p and 4K. The application exposes a subset of provider aspect ratios and outputs MP4."
+      },
+      "keySpecs": {
+        "textToVideo": "Supported",
+        "imageToVideo": "Supported",
+        "referenceToVideo": "Supported",
+        "videoToVideo": "Supported",
+        "extension": "Supported",
+        "firstLastFrame": "Supported (start image + optional end image)",
+        "workflows": [
+          "Text-to-video",
+          "Image-to-video",
+          "First and last frames",
+          "Reference-to-video",
+          "Video editing",
+          "Extension"
+        ],
+        "referenceImageStyle": "Supported",
+        "referenceVideo": "Supported",
+        "referenceAudio": "Supported",
+        "maxResolution": "720p / 1080p / 4K",
+        "maxDuration": "4-30s",
+        "aspectRatios": [
+          "16:9",
+          "9:16"
+        ],
+        "fpsOptions": [
+          "24 fps"
+        ],
+        "outputFormats": [
+          "MP4"
+        ],
+        "audioOutput": "Optional generated audio",
+        "nativeAudioGeneration": "Optional",
+        "lipSync": "No separate lip-sync control",
+        "cameraMotionControls": "Prompt-based only",
+        "watermark": "No (MaxVideoAI)"
+      }
+    },
+    {
+      "modelSlug": "seedance-2-6-flash",
+      "sources": [
+        "https://ai.byteplus.com/ark/region%3Aap-southeast-1/model/detail?Id=dreamina-seedance-2-6-flash",
+        "https://docs.byteplus.com/en/docs/modelark/model-pricing?redirect=1",
+        "https://ai.byteplus.com/ark/region%3Aap-southeast-1/docs/create-video-generation-task-api"
+      ],
+      "provenance": {
+        "basis": "maxvideoai-release-candidate-contract",
+        "reviewedAt": "2026-12-17",
+        "note": "The MaxVideoAI adapter for dreamina-seedance-2-6-flash-261215 covers text, one or two key images, mixed references, a single edit source and a single extension source. The catalog GET lists all three task types. Validate submissions, source limits and receipts per mode before release."
+      },
+      "keySpecs": {
+        "textToVideo": "Supported",
+        "imageToVideo": "Supported",
+        "referenceToVideo": "Supported",
+        "videoToVideo": "Supported",
+        "extension": "Supported",
+        "firstLastFrame": "Supported (start image + optional end image)",
+        "workflows": [
+          "Text-to-video",
+          "Image-to-video",
+          "First and last frames",
+          "Reference-to-video",
+          "Video editing",
+          "Extension"
+        ],
+        "referenceImageStyle": "Supported",
+        "referenceVideo": "Supported",
+        "referenceAudio": "Supported",
+        "maxResolution": "720p / 1080p",
+        "maxDuration": "4-30s",
+        "aspectRatios": [
+          "16:9",
+          "9:16"
+        ],
+        "fpsOptions": [
+          "24 fps"
+        ],
+        "outputFormats": [
+          "MP4"
+        ],
+        "audioOutput": "Optional generated audio",
+        "nativeAudioGeneration": "Optional",
+        "lipSync": "No separate lip-sync control",
+        "cameraMotionControls": "Prompt-based only",
+        "watermark": "No (MaxVideoAI)"
       }
     },
     {

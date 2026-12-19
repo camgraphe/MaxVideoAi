@@ -1,4 +1,4 @@
-import { isSeedance25EngineId } from '@/lib/seedance-model-variants';
+import { isSeedance25EngineId, seedance26RequiresOwnedMedia } from '@/lib/seedance-model-variants';
 import type { EngineCaps, Mode, PreflightResponse } from '@/types/engines';
 import { getLocalizedModeLabel } from '@/lib/ltx-localization';
 
@@ -7,6 +7,7 @@ export function isEngineModeRuntimeAvailable(engine: EngineCaps, mode: Mode): bo
 }
 
 export function isEngineModeQuoteReady(engine: EngineCaps, mode: Mode, preflight: Pick<PreflightResponse, 'ok'> | null | undefined): boolean {
+  if (seedance26RequiresOwnedMedia(engine.id, mode)) return preflight?.ok === true;
   return !isSeedance25EngineId(engine.id) || mode !== 'v2v' || preflight?.ok === true;
 }
 

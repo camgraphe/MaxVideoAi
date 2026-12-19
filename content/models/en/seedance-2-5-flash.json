@@ -138,6 +138,10 @@
         {
           "label": "Seedance examples",
           "href": "/examples/seedance"
+        },
+        {
+          "label": "Use the same references in Seedance 2.6 for up to 4K",
+          "href": "/models/seedance-2-6"
         }
       ]
     },

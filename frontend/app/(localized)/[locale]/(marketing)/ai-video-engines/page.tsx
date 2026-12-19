@@ -1,3 +1,4 @@
+import { SeedanceLaunchLink } from '@/components/marketing/SeedanceLaunchLink';
 import './comparison-opening.css';
 import { pageSocialImage } from '@/lib/seo/social-preview-images';
 import type { Metadata } from 'next';
@@ -270,6 +271,7 @@ export default async function AiVideoEnginesPage() {
         <section className="stack-gap">
           <h2 className="text-2xl font-semibold text-text-primary sm:text-3xl">{copy.sections.enginesTitle}</h2>
           <p className="text-sm text-text-secondary">{copy.sections.enginesIntro}</p>
+          <SeedanceLaunchLink locale={locale} placement="compare" />
           <details className="group rounded-2xl border border-hairline bg-surface p-4 shadow-card">
             <summary className="flex cursor-pointer list-none items-center justify-between rounded-xl border border-hairline bg-bg px-4 py-3 text-left transition hover:border-text-muted">
               <span className="min-w-0">

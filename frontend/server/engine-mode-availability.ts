@@ -1,4 +1,4 @@
-import { isSeedance25EngineId } from '@/lib/seedance-model-variants';
+import { isSeedance25Or26EngineId } from '@/lib/seedance-model-variants';
 import type { EngineCaps, EngineModeAvailability, Mode } from '@/types/engines';
 import {
   resolveAgentGenerationModeExecutability,
@@ -8,12 +8,12 @@ import { getBytePlusSeedanceModeResolutions } from '@/lib/byteplus-mode-capabili
 import { resolveBytePlusTransport } from '@/server/video-providers/byteplus-modelark-transport';
 
 /** Runtime readiness supplements the authored capabilities; it never changes identity. */
-export function resolveSeedance25ModeAvailability(
+export function resolveSeedanceModeAvailability(
   engine: EngineCaps,
   mode: Mode,
   environment?: AgentGenerationExecutabilityEnvironment,
 ): EngineModeAvailability | null {
-  if (!isSeedance25EngineId(engine.id)) return null;
+  if (!isSeedance25Or26EngineId(engine.id)) return null;
   if (!engine.modes.includes(mode)) return { available: false, reason: 'profile_invalid' };
   const decision = resolveAgentGenerationModeExecutability(engine, mode, environment);
   let inheritsSourceVideo = false;
@@ -22,11 +22,11 @@ export function resolveSeedance25ModeAvailability(
     ...(inheritsSourceVideo ? { inheritsSourceVideo: true } : {}) };
 }
 
-export function projectSeedance25ModeAvailability(engine: EngineCaps, environment?: AgentGenerationExecutabilityEnvironment): EngineCaps {
-  if (!isSeedance25EngineId(engine.id)) return engine;
+export function projectSeedanceModeAvailability(engine: EngineCaps, environment?: AgentGenerationExecutabilityEnvironment): EngineCaps {
+  if (!isSeedance25Or26EngineId(engine.id)) return engine;
   return {
     ...engine,
-    modeAvailability: Object.fromEntries(engine.modes.map((mode) => [mode, resolveSeedance25ModeAvailability(engine, mode, environment)])),
+    modeAvailability: Object.fromEntries(engine.modes.map((mode) => [mode, resolveSeedanceModeAvailability(engine, mode, environment)])),
     modeCaps: engine.modeCaps ? Object.fromEntries(Object.entries(engine.modeCaps).map(([mode, caps]) => [mode, caps ? {
       ...caps,
       ...(mode==='v2v' ? {durationPolicy:resolveBytePlusTransport(engine.id,mode)==='modelark' ? 'source_video' as const : 'requested' as const} : {}),
@@ -35,3 +35,9 @@ export function projectSeedance25ModeAvailability(engine: EngineCaps, environmen
     } : caps])) : undefined,
   };
 }
+
+// Compatibility for the existing 2.5 quote, preflight and assistant callers.
+export {
+  resolveSeedanceModeAvailability as resolveSeedance25ModeAvailability,
+  projectSeedanceModeAvailability as projectSeedance25ModeAvailability,
+};

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { seedance26PricingIds } from './helpers/seedance-26-launch-presets';
 import { MAGI_2_ID } from '../frontend/lib/magi-2';
 import { collectInitialCustomerTariffCoverage } from '../frontend/server/pricing/customer-tariff-initialization-baseline';
 import { buildCustomerTariffSeed } from '../frontend/server/pricing/customer-tariff-seed.ts';
@@ -13,7 +14,7 @@ const baseline = { at: '2026-09-29T12:00:00.000Z', registryHash: 'reviewed-regis
     currency: 'USD', policySource: 'database', ruleId: 'default' })) };
 
 test('historical seed coverage preserves existing scenarios and excludes separate launch tariffs', () => {
-  const launchModels = new Set(['happywan', 'happywan-prime', MAGI_2_ID]);
+  const launchModels = new Set(['happywan', 'happywan-prime', MAGI_2_ID, ...seedance26PricingIds]);
   const hasHistoricalBaseline = ({ modelId }: { modelId: string }) => !launchModels.has(modelId);
   const launchScenarios = coverage.scenarios.filter((scenario) => !hasHistoricalBaseline(scenario));
   assert.deepEqual(new Set(launchScenarios.map(({ modelId }) => modelId)), launchModels);

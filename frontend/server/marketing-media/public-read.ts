@@ -3,6 +3,23 @@ import { VIDEO_OPERATIONS } from '@/lib/video-operation';
 
 const PUBLIC_OPERATION_VALUES = VIDEO_OPERATIONS.map((operation) => `'${operation}'`).join(',');
 
+// Adaptive animation can leave the original job's default landscape label on
+// a portrait video. Only override that label when the saved recipe and the
+// measured output agree exactly. Leave personal jobs and stored copies intact.
+const PUBLICATION_FOR_READER = `CASE WHEN m.publication->>'visibility' = 'public'
+        AND (m.publication #>> '{settings_snapshot,inputMode}') = 'i2v'
+        AND m.recreation_snapshot->>'inputMode' = 'i2v'
+        AND m.recreation_snapshot->>'engineId' = m.publication->>'engine_id'
+        AND m.publication->>'aspect_ratio' IN ('16:9', '9:16')
+        AND m.publication->>'aspect_ratio' <> (m.recreation_snapshot #>> '{core,aspectRatio}')
+        AND (m.publication->>'marketing_output_width')::bigint > 0
+        AND CASE m.recreation_snapshot #>> '{core,aspectRatio}'
+          WHEN '9:16' THEN (m.publication->>'marketing_output_width')::bigint * 16 = (m.publication->>'marketing_output_height')::bigint * 9
+          WHEN '16:9' THEN (m.publication->>'marketing_output_width')::bigint * 9 = (m.publication->>'marketing_output_height')::bigint * 16
+          ELSE FALSE END
+      THEN jsonb_set(m.publication, '{aspect_ratio}', m.recreation_snapshot #> '{core,aspectRatio}')
+      ELSE m.publication END`;
+
 /** Opt-in public read boundary. Private job/account readers never use this projection. */
 export function marketingVideoReader(
   db: QueryExecutor,
@@ -28,7 +45,7 @@ export function marketingVideoReader(
           AND m.source_snapshot->>'operation' IN (${PUBLIC_OPERATION_VALUES})
           THEN m.source_snapshot->>'operation' END, m.publication->'hover_preview'
       FROM marketing_media m
-      CROSS JOIN LATERAL jsonb_populate_record(NULL::public.app_jobs,m.publication) publication
+      CROSS JOIN LATERAL jsonb_populate_record(NULL::public.app_jobs,${PUBLICATION_FOR_READER}) publication
       WHERE m.state='ready'
     )`;
       return db.query(

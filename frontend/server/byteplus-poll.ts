@@ -264,7 +264,7 @@ export async function runBytePlusPoll(options: { jobId?: string; deps?: BytePlus
         userId: job.user_id,
         videoUrl: task.videoUrl,
         outputFormat: outputOptions.outputFormat,
-        onVideoMediaFacts: (facts) => { videoMediaFacts = facts; },
+        onVideoMediaFacts: (facts, size) => { videoMediaFacts = size ? { ...facts, ...size } : facts; },
       }).catch(() => null);
       if (!copiedVideoUrl) {
         const nextCopyState = buildNextBytePlusStorageCopyState(job.settings_snapshot, {

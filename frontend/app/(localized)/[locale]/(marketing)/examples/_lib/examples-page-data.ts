@@ -2,7 +2,7 @@ import type { ExampleGalleryVideo } from '@/components/examples/ExamplesGalleryG
 import type { AppLocale } from '@/i18n/locales';
 import type { CurrentExamplePrice } from '@/server/current-example-price';
 import { formatCurrentExamplePrice } from '@/lib/current-example-price-display';
-import { getPublicWatchIdentity } from '@/lib/public-watch-identities';
+import { galleryCaptionTitle } from '@/lib/public-watch-identities';
 import { galleryWatchPath } from '@/lib/examples/gallery-watch-path';
 
 import { buildExamplePosterProjection } from '@/lib/media-helpers';
@@ -273,6 +273,7 @@ function buildClientVideo({
   const descriptor = canonicalEngineId ? resolveFilterDescriptor(canonicalEngineId, engineMeta) : null;
   const modelSlug = engineMeta?.modelSlug ?? (descriptor ? ENGINE_MODEL_LINKS[descriptor.id.toLowerCase()] : null);
   const modelHref = modelSlug ? buildModelHref(locale, modelSlug) : null;
+  const sourcePromptExcerpt = formatPromptExcerpt(video.promptExcerpt?.trim() || video.prompt?.trim() || '') || null;
   const promptDisplay =
     locale === 'en'
       ? formatPromptExcerpt(video.promptExcerpt || video.prompt || 'MaxVideoAI render')
@@ -286,13 +287,13 @@ function buildClientVideo({
   return {
     id: video.id,
     href: video.previewReviewHref ?? galleryWatchPath(video.id),
-    title: getPublicWatchIdentity(video.id)?.title,
+    title: galleryCaptionTitle(video.id, sourcePromptExcerpt),
     engineLabel: (video.engineLabel || engineMeta?.label) ?? 'Engine',
     engineIconId: engineMeta?.id ?? canonicalEngineId ?? video.engineId ?? 'engine',
     engineBrandId: engineMeta?.brandId,
     priceLabel: formatCurrentExamplePrice(currentPrice, locale),
     prompt: promptDisplay,
-    sourcePromptExcerpt: formatPromptExcerpt(video.promptExcerpt?.trim() || video.prompt?.trim() || '') || null,
+    sourcePromptExcerpt,
     promptFull: locale === 'en' ? video.prompt ?? null : null,
     aspectRatio: video.aspectRatio ?? null,
     outputWidth: video.outputWidth,

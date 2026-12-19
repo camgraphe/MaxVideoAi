@@ -6,15 +6,16 @@ import fluxVisuals from '@/config/model-flux-workflow-visuals.json';
 import klingVisuals from '@/config/model-kling-v4-workflow-visuals.json';
 import illustrations from '@/config/model-capability-illustrations.json';
 import { getCapabilityDemoMedia } from './model-page-capability-demo-media';
+import { getSeedanceScene } from '@/lib/video/seedance-26-recipes';
 import { getCinematicIllustration } from './model-page-cinematic-illustrations';
 
 const text = z.string().trim().min(1);
 const illustrationCopy = z.object({
-  layout: z.enum(['stills', 'references', 'reveal']),
+  layout: z.enum(['stills', 'references', 'reveal', 'sequence']),
   frames: z.array(z.object({ id: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/), alt: text }).strict()).min(1).max(3),
   credit: text,
 }).strict()
-  .refine(value => value.layout !== 'reveal' || value.frames.length === 2, 'An image comparison needs two frames')
+  .refine(value => !['reveal', 'sequence'].includes(value.layout) || value.frames.length === 2, 'An image comparison needs two frames')
   .refine(value => value.layout !== 'references' || value.frames.length === 3, 'A reference scene needs two inputs and an intended frame')
   .refine(value => new Set(value.frames.map(frame => frame.id)).size === value.frames.length, 'Each frame needs its own illustration');
 const visualCopy = z.object({
@@ -55,7 +56,7 @@ export const cinematicCapabilitiesSchema = z.object({
       continuation: z.object({ previewLabel: text, resetLabel: text }).strict().optional(),
       copy: z.object({ title: text, body: text, note: text.optional(), uses: z.array(text).length(3).optional() }).strict().optional(),
     }).strict().optional(),
-  }).strict()).min(3).max(5),
+  }).strict()).min(3).max(6),
   controls: z.object({ title: text, body: text }).strict(),
   handoff: z.object({ title: text, body: text, actions: z.array(action).length(2) }).strict().optional(),
 }).strict()
@@ -91,7 +92,7 @@ export function buildCinematicCapabilities(copy: z.infer<typeof cinematicCapabil
       const { frames, layout } = item.visual.illustration;
       const stills = frames.map(({ id }) => getCinematicIllustration(model, id));
       const [before, after] = stills;
-      if (layout === 'reveal' && (before.width !== after.width || before.height !== after.height)) {
+      if ((layout === 'reveal' || layout === 'sequence') && (before.width !== after.width || before.height !== after.height)) {
         throw new Error(`Comparison images must share a frame size: ${model}/${item.id}`);
       }
       visual = { ...item.visual, images: stills.map(still => still.url),
@@ -120,14 +121,26 @@ export function buildCinematicCapabilities(copy: z.infer<typeof cinematicCapabil
     }
     const board = item.id === 'keyframes' && visual?.storyboard ? fluxVisuals.keyframes.recipe : undefined;
     const film = visual?.video && (item.id === 'image' || item.id === 'endpoints') ? fluxVisuals[item.id].recipe : undefined;
-    const recipe = board ?? film;
-    const recipeMode = board ? 'ref2v' : item.id === 'image' ? 'i2v' : 'fl2v';
+    const scene = getSeedanceScene(model, item.id);
+    // Never attach an old example to a replacement film, or borrow another mode’s inputs.
+    const plan = scene && !demo ? scene : undefined;
+    const reviewedHref = demo && scene && 'jobId' in demo
+      ? destination(item.actions[0]).href + '&from=' + encodeURIComponent(demo.jobId) : undefined;
+    const recipe = board ?? film ?? plan;
+    const recipeMode = plan ? item.actions[0].mode : board ? 'ref2v' : item.id === 'image' ? 'i2v' : 'fl2v';
+    if (plan && (plan.mode !== recipeMode || plan.frames.some((frame, i) => frame.id !== item.visual?.illustration?.frames[i]?.id))) {
+      throw new Error('Public recipe does not match the illustrated mode');
+    }
     const recipeHref = recipe ? destination({ label: item.label, mode: recipeMode }).href + `&videoPrompt=${recipe.id}` : undefined;
     const recipeTitle = visual?.storyboard?.title ?? visual?.resultLabel;
     const recipeNote = visual?.storyboard?.promptNote ?? visual?.promptNote;
     return { ...item, ...(demo ? item.demonstration?.copy : undefined), visual: demo ? undefined : visual,
-      actions: item.actions.map(destination),
-      demonstration: item.demonstration && demo ? { ...item.demonstration, ...demo } : undefined,
+      actions: item.actions.map((action, index) => {
+        const link = destination(action);
+        return index === 0 && (reviewedHref || (plan && recipeHref)) ? { ...link, href: reviewedHref ?? recipeHref! } : link;
+      }),
+      demonstration: item.demonstration && demo ? { ...item.demonstration, ...demo,
+        creation: reviewedHref ? { href: reviewedHref, refineHref: reviewedHref + '&assistant=milo&refine=example' } : undefined } : undefined,
       videoRecipe: recipe && recipeHref && recipeTitle && recipeNote ? { title: recipeTitle, note: recipeNote, prompt: recipe.prompt,
         creation: { href: recipeHref, refineHref: `${recipeHref}&assistant=milo&refine=example` } } : undefined,
       proof: item.proof && href ? {

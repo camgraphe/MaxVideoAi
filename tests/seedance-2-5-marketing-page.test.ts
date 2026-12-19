@@ -252,6 +252,7 @@ test('Seedance 2.5 localized marketing content converts in EN, FR, and ES withou
     assert.deepEqual(decision.hero.quickLinks.slice(1).map(({ href }) => href), [
       launchCopy.pricingHref, '#prompting', `${comparePrefix}/seedance-2-5-vs-seedance-2-5-flash`,
       `${comparePrefix}/seedance-2-5-vs-wan-3`,
+      `${locale === 'fr' ? '/fr/modeles' : locale === 'es' ? '/es/modelos' : '/models'}/seedance-2-6`,
     ]);
     assert.equal(decision.referenceWorkflows.length, 4);
     const workflowCopy = decision.referenceWorkflows.map(({ title, body }) => `${title} ${body}`).join(' ');

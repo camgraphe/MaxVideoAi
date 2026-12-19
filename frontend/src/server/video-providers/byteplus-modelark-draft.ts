@@ -3,6 +3,7 @@ import {
   BYTEPLUS_SEEDANCE_2_5_MODES,
 } from './byteplus-modelark-constants';
 import { BytePlusModelArkError } from './byteplus-modelark-error';
+import { getSeedance26ProfileForModel } from './byteplus-modelark-profiles';
 import {
   buildBytePlusSeedancePayload,
   type BytePlusSeedancePayload,
@@ -56,7 +57,7 @@ export function buildSeedance25FinalRequest(input: {
   }
   const model = input.modelId.trim();
   const draftProviderTaskId = input.draftProviderTaskId.trim();
-  if (!model || !draftProviderTaskId || draftProviderTaskId.length > 255 || /\s/u.test(draftProviderTaskId)
+  if (!model || getSeedance26ProfileForModel(model) || !draftProviderTaskId || draftProviderTaskId.length > 255 || /\s/u.test(draftProviderTaskId)
     || (input.outputFormat !== undefined && !['mp4', 'mov'].includes(input.outputFormat))
     || (input.returnLastFrame !== undefined && typeof input.returnLastFrame !== 'boolean')
     || (input.watermark !== undefined && typeof input.watermark !== 'boolean')) {

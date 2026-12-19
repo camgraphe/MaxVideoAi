@@ -10,9 +10,8 @@ import { ensureExecutableFfmpegPath } from './ffmpeg-runtime';
 import { uploadFileBuffer, uploadFilePath } from './storage';
 import { createOwnedMediaReadUrl } from './owned-media-read-access';
 import { createBoundedMediaDownloader } from '@/server/agent-api/reference-file-download';
-import { probeGeneratedVideoFile } from './media/generated-video-facts';
+import { probeGeneratedVideoFile, type GeneratedVideoFactsCallback } from './media/generated-video-facts';
 import { copyProviderVideoOriginal } from './provider-video-original-copy';
-import type { GeneratedVideoFacts } from '@/lib/generated-video-media-facts';
 import { bytePlusRequestedOutputOptions, getBytePlusLasDurableOutput, persistBytePlusLasOutputBeforeCompletion } from './byteplus-output-persistence';
 
 export type BytePlusLastFrame = { url: string; mimeType: 'image/jpeg'; sha256: string;
@@ -40,7 +39,7 @@ export async function copyBytePlusLastFrame(input: { jobId: string; userId?: str
 
 export async function copyBytePlusVideoOriginal(input: { jobId: string; userId?: string | null; videoUrl: string;
   outputFormat?: 'mp4' | 'mov';
-  onVideoMediaFacts?: (facts: GeneratedVideoFacts) => void }, deps: { fetch?: typeof fetch } = {}): Promise<string> {
+  onVideoMediaFacts?: GeneratedVideoFactsCallback }, deps: { fetch?: typeof fetch } = {}): Promise<string> {
   const response = await (deps.fetch ?? fetch)(input.videoUrl, { cache: 'no-store', redirect: 'error', signal: AbortSignal.timeout(120_000) });
   if (!response.ok) throw new Error('Provider MOV could not be downloaded.');
   return copyProviderVideoOriginal(response, { ...input, outputFormat: input.outputFormat ?? 'mp4' },
@@ -48,7 +47,7 @@ export async function copyBytePlusVideoOriginal(input: { jobId: string; userId?:
 }
 
 /** Full-duration browser rendition for MOV and HEVC. The original is never edited or replaced. */
-export async function ensureBytePlusCompatiblePlayback(input: { jobId: string; userId?: string | null; videoUrl: string },
+export async function ensureBytePlusCompatiblePlayback(input: { jobId: string; userId?: string | null; videoUrl: string; limitUhdPlayback?: boolean },
   deps: { fetch?: typeof fetch; createReadUrl?: typeof createOwnedMediaReadUrl; upload?: typeof uploadFilePath; maxPlaybackBytes?: number } = {}): Promise<string> {
   const maxPlaybackBytes = Number.isSafeInteger(deps.maxPlaybackBytes) && deps.maxPlaybackBytes! > 0
     ? Math.min(deps.maxPlaybackBytes!, MAX_PLAYBACK_BYTES) : MAX_PLAYBACK_BYTES;
@@ -65,10 +64,15 @@ export async function ensureBytePlusCompatiblePlayback(input: { jobId: string; u
         const measured = await probeGeneratedVideoFile(source.path);
         const duration = Number(measured?.format?.duration);
         if (!Number.isFinite(duration) || duration <= 0 || duration > 30.25) throw new Error('MOV playback duration exceeds the supported 30-second bound.');
+        // Bound only the UHD browser copy. Leave the download, reusable original and its facts untouched.
+        const scale = input.limitUhdPlayback
+          ? "scale='if(gte(iw,ih),min(iw,1920),-2)':'if(gt(ih,iw),min(ih,1920),-2)'"
+          : 'scale=trunc(iw/2)*2:trunc(ih/2)*2';
         const binary = await ensureExecutableFfmpegPath(ffmpeg.path);
         await execute(binary, ['-y', '-v', 'error', '-protocol_whitelist', 'file,pipe', '-i', source.path,
-          '-map', '0:v:0', '-map', '0:a:0?', '-vf', 'scale=trunc(iw/2)*2:trunc(ih/2)*2',
+          '-map', '0:v:0', '-map', '0:a:0?', '-vf', scale,
           '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '18', '-pix_fmt', 'yuv420p',
+          ...(input.limitUhdPlayback ? ['-maxrate', '22M', '-bufsize', '8M'] : []),
           '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', '-fs', String(maxPlaybackBytes), outputPath],
         { timeout: 90_000, maxBuffer: 1024 * 1024 });
         const sizeBytes = (await stat(outputPath)).size;
@@ -101,7 +105,8 @@ export async function persistBytePlusRequiredArtifacts(input: Parameters<typeof 
   if (!await checkpoint()) return false;
   if (options.requiresCompatiblePlayback && !playbackVideoUrl) {
     playbackVideoUrl = await (deps.ensurePlayback ?? ensureBytePlusCompatiblePlayback)({
-      jobId: input.job.job_id, userId: input.job.user_id, videoUrl: input.videoUrl });
+      jobId: input.job.job_id, userId: input.job.user_id, videoUrl: input.videoUrl,
+      limitUhdPlayback: options.limitUhdPlayback });
     if (!await checkpoint()) return false;
   }
   if (options.returnLastFrame && !lastFrame) {

@@ -184,6 +184,8 @@ test('a late recent promotion is cancelled when the selection intent changes', a
     await fixture.click('Recent creations');await fixture.settle();
     await React.act(async()=>fixture.dom.window.document.querySelector<HTMLButtonElement>('.compact-media-check input')!.click());
     await fixture.click('Add to conversation');
+    // Selection validation is asynchronous. Close only once the promotion is in flight.
+    await React.act(async () => { await expect.poll(() => promotionSignal?.aborted).toBe(false); });
     await fixture.unmount();
     assert.equal(promotionSignal?.aborted,true);
     await React.act(async()=>finish(response({ok:true,asset:{url:image.url}})));

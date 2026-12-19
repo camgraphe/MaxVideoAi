@@ -1,4 +1,4 @@
-import { isSeedance25EngineId } from '@/lib/seedance-model-variants';
+import { isSeedance25Or26EngineId } from '@/lib/seedance-model-variants';
 import { isKlingV4FalQueueEngineId } from '@/lib/kling-v4-family';
 import { getWorkspaceKlingV4ActiveAssets, getWorkspaceKlingV4MediaError } from './workspace-kling-v4-media';
 import { getWorkspaceMultiPromptState } from './workspace-multi-prompt-state';
@@ -257,7 +257,7 @@ export function prepareGenerationInputs(options: PrepareGenerationInputsOptions)
   }
   const schemaFields = [...(options.inputSchema?.required ?? []), ...(options.inputSchema?.optional ?? [])];
   if (((!isUnifiedSeedanceEngineId(options.selectedEngineId) && hasMultimodalReferenceFields(schemaFields))
-      || (isSeedance25EngineId(options.selectedEngineId) && options.submissionMode === 'v2v'))
+      || (isSeedance25Or26EngineId(options.selectedEngineId) && options.submissionMode === 'v2v'))
     && !workspaceAssetsSupportMode(schemaFields, options.inputAssets, options.submissionMode)) {
     return { ok: false, message: 'Remove incompatible media before running this mode.' };
   }

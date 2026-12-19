@@ -1,10 +1,12 @@
 import { MAGI_2_ID } from '@/lib/magi-2';
+import { isSeedance26EngineId } from '@/lib/seedance-model-variants';
 import { isHappyWanEngineId } from '@/lib/happywan';
 import { isPurchaseRoutingEngine } from './video-purchase-decision';
 import type { EngineCaps } from '@/types/engines';
 
 export function usesCustomerVideoProjection(engineId: unknown): boolean {
-  return engineId === MAGI_2_ID || isPurchaseRoutingEngine(engineId) || isHappyWanEngineId(engineId);
+  return engineId === MAGI_2_ID || isPurchaseRoutingEngine(engineId) || isHappyWanEngineId(engineId)
+    || (typeof engineId === 'string' && isSeedance26EngineId(engineId));
 }
 
 /** Workspace controls use model capabilities. The customer price comes from the quote. */

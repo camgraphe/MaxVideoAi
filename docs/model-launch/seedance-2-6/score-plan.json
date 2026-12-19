@@ -1,0 +1,143 @@
+{
+  "version": 1,
+  "methodologyVersion": "1.1.0",
+  "shots": [
+    {
+      "id": "hands-object",
+      "mode": "t2v",
+      "aspectRatio": "16:9",
+      "resolution": "720p",
+      "durationSec": 5,
+      "generateAudio": true,
+      "experimental": false,
+      "review": "Vérifier la prise de la tasse bleue, le passage entre les mains, le bord et la pose près de l’outil. Suivre la forme des doigts et de la tasse en continu.",
+      "criteria": [
+        "anatomy",
+        "fidelity",
+        "motion",
+        "consistency",
+        "speedStability",
+        "pricing"
+      ]
+    },
+    {
+      "id": "two-character-continuity",
+      "mode": "t2v",
+      "aspectRatio": "16:9",
+      "resolution": "720p",
+      "durationSec": 5,
+      "generateAudio": true,
+      "experimental": false,
+      "review": "Suivre les lunettes, les tenues, l’échange de la carte et la direction indiquée. Repérer toute confusion entre les personnages ou leurs mains.",
+      "criteria": [
+        "consistency",
+        "fidelity",
+        "anatomy",
+        "speedStability",
+        "pricing"
+      ]
+    },
+    {
+      "id": "fast-motion-camera",
+      "mode": "t2v",
+      "aspectRatio": "16:9",
+      "resolution": "720p",
+      "durationSec": 5,
+      "generateAudio": true,
+      "experimental": false,
+      "review": "Suivre la trajectoire, l’arc de caméra, le contact des roues au sol, les reflets et les projections d’eau au passage de l’abri.",
+      "criteria": [
+        "motion",
+        "consistency",
+        "controllability",
+        "speedStability",
+        "pricing"
+      ]
+    },
+    {
+      "id": "product-text",
+      "mode": "t2v",
+      "aspectRatio": "16:9",
+      "resolution": "720p",
+      "durationSec": 5,
+      "generateAudio": true,
+      "experimental": false,
+      "review": "Transcrire les deux lignes visibles pendant la rotation. Vérifier MAX NORTH en blanc et COLD BREW en lettres dorées plus petites, puis la stabilité de la surface.",
+      "criteria": [
+        "textRendering",
+        "visualQuality",
+        "fidelity",
+        "speedStability",
+        "pricing"
+      ]
+    },
+    {
+      "id": "cinematic-materials",
+      "mode": "t2v",
+      "aspectRatio": "16:9",
+      "resolution": "720p",
+      "durationSec": 5,
+      "generateAudio": true,
+      "experimental": false,
+      "review": "Comparer la texture de la céramique, les reflets métalliques, la vapeur et la pluie pendant le travelling, puis relever toute rupture de lumière.",
+      "criteria": [
+        "visualQuality",
+        "motion",
+        "consistency",
+        "speedStability",
+        "pricing"
+      ]
+    },
+    {
+      "id": "camera-control",
+      "mode": "t2v",
+      "aspectRatio": "16:9",
+      "resolution": "720p",
+      "durationSec": 5,
+      "generateAudio": true,
+      "experimental": false,
+      "review": "Chronométrer les deux premières secondes fixes puis le travelling droit. Relever les déviations, le zoom et la position du fauteuil rouge.",
+      "criteria": [
+        "controllability",
+        "motion",
+        "fidelity",
+        "speedStability",
+        "pricing"
+      ]
+    },
+    {
+      "id": "dialogue-lipsync",
+      "mode": "t2v",
+      "aspectRatio": "16:9",
+      "resolution": "720p",
+      "durationSec": 5,
+      "generateAudio": true,
+      "experimental": true,
+      "review": "Essai au prompt sans commande dédiée de synchronisation. Écouter chaque mot, vérifier les lèvres, les silences, le visage et toute musique ou tout sous-titre ajouté.",
+      "criteria": [
+        "lipsyncQuality",
+        "anatomy",
+        "fidelity",
+        "speedStability",
+        "pricing"
+      ]
+    },
+    {
+      "id": "three-shot-sequence",
+      "mode": "t2v",
+      "aspectRatio": "16:9",
+      "resolution": "720p",
+      "durationSec": 5,
+      "generateAudio": true,
+      "experimental": true,
+      "review": "Essai au prompt sans commande de découpage. Chronométrer les coupes, vérifier les trois cadrages dans l’ordre et la continuité de l’imperméable jaune, de l’appareil argenté et du cerf.",
+      "criteria": [
+        "sequencingQuality",
+        "consistency",
+        "fidelity",
+        "speedStability",
+        "pricing"
+      ]
+    }
+  ]
+}

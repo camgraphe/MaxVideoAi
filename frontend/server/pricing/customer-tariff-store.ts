@@ -3,6 +3,7 @@ import { isValidManualTariffPrice, type ManualTariffCell, type ManualTariffSelec
 import versionedDocument from '@/config/customer-tariffs.json';
 import klingLaunchTariffs from '@/config/kling-v4-customer-tariffs.json';
 import { happyWanCustomerTariffs } from '@/config/happywan-customer-tariffs';
+import { seedance26CustomerTariffs } from '@/config/seedance-26-customer-tariffs';
 import { magi2CustomerTariffs } from '@/config/magi-2-customer-tariffs';
 import { continuousInputTariffSelector } from '@/lib/pricing-manual-scenario';
 import { createQueryExecutor, getDb, isTransactionQueryExecutor, type QueryExecutor, type TransactionQueryExecutor } from '@/lib/db';
@@ -188,7 +189,7 @@ async function readState(executor: QueryExecutor, selector?: ManualTariffSelecto
 
 function projectSelectedState(state: RawState, selectors: ManualTariffSelector[] | null,
   versions: RawCell[], rows: RawCell[]): EffectiveCustomerTariffState {
-  const keys = selectors?.map(selectorKey);
+  const selected = selectors?.map(selector => ({ selector, key: selectorKey(selector) }));
   if (versionedDocument.schemaVersion !== 1 || !Array.isArray(versionedDocument.cells)) return { status: 'unavailable' };
   return {
     status: 'loaded', revision: integer(state.revision), active: state.active && customerTariffsEnabledByCode(),
@@ -197,8 +198,13 @@ function projectSelectedState(state: RawState, selectors: ManualTariffSelector[]
       ...klingLaunchTariffs as unknown as ManualTariffCell[],
       ...happyWanCustomerTariffs,
       ...magi2CustomerTariffs,
+      ...seedance26CustomerTariffs,
     ]
-      .filter((cell) => !selectors || keys?.includes(selectorKey(cell.selector))),
+      // Avoid serializing the entire authored catalogue on every quote. Keep
+      // exact key equality, authoring order, duplicates and all SQL reads intact.
+      .filter(({ selector }) => !selected || selected.some(target =>
+        target.selector.engineId === selector.engineId && target.selector.mode === selector.mode
+        && target.selector.resolution === selector.resolution && target.key === selectorKey(selector))),
     databaseCells: [...versions, ...rows].map(mapCell),
   };
 }

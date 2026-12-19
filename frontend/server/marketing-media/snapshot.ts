@@ -9,6 +9,7 @@ import { normalizeMediaUrl } from '@/lib/media';
 import { sanitizePublicRecreationSnapshot } from './public-recreation';
 import { sanitizePublicVideoPricingSnapshot } from './public-pricing';
 import { canonicalRecipe, type ReferenceAsset } from './canonical-recipe';
+import { measuredEditRuntime } from './measured-edit-runtime';
 
 type RecordValue = Record<string, unknown>;
 export const MARKETING_PUBLICATION_IMPORT_SCHEMA = 'maxvideoai-marketing-publication/v1';
@@ -209,6 +210,8 @@ export function prepareMarketingSnapshot(
   visit(job.keyframe_urls, 'keyframes');
   visit(recreationSnapshot.refs, 'refs');
   visit(record(recreationSnapshot.advanced).extraInputValues, 'advanced.extraInputValues');
+  const runtime = measuredEditRuntime(source);
+  if (runtime !== undefined) publication.duration_sec = runtime;
   publication.settings_snapshot = recreationSnapshot;
   publication.marketing_output_width = source.output?.width ?? null;
   publication.marketing_output_height = source.output?.height ?? null;

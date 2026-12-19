@@ -63,6 +63,15 @@
     "reviewedAt": "2026-08-28"
   },
   {
+    "id": "byteplus-seedance-2-6-prompting",
+    "provider": "BytePlus",
+    "title": "Dreamina Seedance 2.6 and 2.5 series tutorial",
+    "url": "https://docs.byteplus.com/en/docs/modelark/seedance-2-6",
+    "modelIds": ["seedance-2-6"],
+    "modes": ["t2v", "i2v", "ref2v", "v2v", "extend"],
+    "reviewedAt": "2026-12-19"
+  },
+  {
     "id": "byteplus-seedance-2-5-prompting",
     "provider": "BytePlus",
     "title": "Dreamina Seedance 2.5 prompt guide",

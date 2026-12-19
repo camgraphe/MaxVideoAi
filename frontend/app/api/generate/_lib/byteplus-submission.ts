@@ -1,4 +1,4 @@
-import { isSeedance25EngineId } from '@/lib/seedance-model-variants';
+import { isSeedance25EngineId, isSeedance26EngineId } from '@/lib/seedance-model-variants';
 import type { EngineInputSchema, Mode, PricingSnapshot } from '@/types/engines';
 import { query } from '@/lib/db';
 import {
@@ -14,6 +14,8 @@ import {
   BytePlusModelArkError,
   getBytePlusArkConfig,
   getBytePlusModelArkClient,
+  getBytePlusSeedanceAllowedModes,
+  isBytePlusModelArkEnabled,
   getBytePlusSeedanceDurationOptions,
   getBytePlusSeedanceAllowedResolutions,
   getBytePlusTaskFailureCode,
@@ -157,6 +159,13 @@ export async function submitBytePlusGenerateTask(params: {
       }
     }
     assertBytePlusSeedanceSubmissionEnabled(params.engineId);
+    // Validate before toBytePlusMode can turn an unknown operation into a paid text task.
+    if (isSeedance26EngineId(params.engineId) && (!isBytePlusModelArkEnabled()
+      || !getBytePlusSeedanceAllowedModes(params.engineId).includes(params.mode))) {
+      throw new BytePlusModelArkError('Seedance 2.6 generation is disabled for this mode.', {
+        status: 404, code: 'BYTEPLUS_ENGINE_DISABLED',
+      });
+    }
     submissionTransport = params.seedanceWorkflow ? 'modelark' : resolveBytePlusTransport(params.engineId, params.mode);
     if (reliableLasSubmission && submissionTransport === 'modelark') {
       assertBytePlusTransportConfigured(params.engineId, params.seedanceWorkflow ? 't2v' : params.mode);

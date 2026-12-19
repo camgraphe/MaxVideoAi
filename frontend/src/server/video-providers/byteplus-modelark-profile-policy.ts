@@ -1,4 +1,4 @@
-import { isSeedance25EngineId } from '@/lib/seedance-model-variants';
+import { isSeedance25EngineId, isSeedance26EngineId, seedance26UsesSourceFraming } from '@/lib/seedance-model-variants';
 import { ENV } from '@/lib/env';
 import { getBytePlusSeedanceModeResolutions } from '@/lib/byteplus-mode-capabilities';
 import { resolveBytePlusTransport } from './byteplus-modelark-transport';
@@ -19,6 +19,7 @@ import {
 import { BytePlusModelArkError } from './byteplus-modelark-error';
 import {
   getBytePlusSeedanceProfile,
+  getSeedance26ProfileForModel,
   requireBytePlusSeedanceProfile,
   type BytePlusSeedanceProfile,
 } from './byteplus-modelark-profiles';
@@ -92,6 +93,10 @@ function readProviderOverride(
     case 'SEEDANCE_2_5_PROVIDER':
       raw = ENV.SEEDANCE_2_5_PROVIDER;
       break;
+    case 'SEEDANCE_2_6_PROVIDER':
+    case 'SEEDANCE_2_6_FLASH_PROVIDER':
+      raw = ENV[key];
+      break;
     case null:
       raw = undefined;
       break;
@@ -114,6 +119,9 @@ function readEnabled(profile: BytePlusSeedanceProfile): boolean {
       return envFlagEnabled(ENV.SEEDANCE_2_5_FLASH_BYTEPLUS_ENABLED ?? 'false');
     case 'SEEDANCE_2_5_BYTEPLUS_ENABLED':
       return envFlagEnabled(ENV.SEEDANCE_2_5_BYTEPLUS_ENABLED ?? 'false');
+    case 'SEEDANCE_2_6_BYTEPLUS_ENABLED':
+    case 'SEEDANCE_2_6_FLASH_BYTEPLUS_ENABLED':
+      return envFlagEnabled(ENV[profile.routing.enabledKey]);
     default:
       return assertNever(profile.routing.enabledKey);
   }
@@ -148,6 +156,9 @@ function readAdminOnly(profile: BytePlusSeedanceProfile): boolean {
       raw = ENV.SEEDANCE_2_5_BYTEPLUS_ADMIN_ONLY;
       defaultValue = true;
       break;
+    case 'SEEDANCE_2_6_BYTEPLUS_ADMIN_ONLY':
+    case 'SEEDANCE_2_6_FLASH_BYTEPLUS_ADMIN_ONLY':
+      return adminOnlyFlagEnabled(ENV[key], true);
     default:
       return assertNever(key);
   }
@@ -176,6 +187,11 @@ function readAllowedModes(profile: BytePlusSeedanceProfile): Mode[] {
     case 'SEEDANCE_2_5_BYTEPLUS_MODES':
       raw = ENV.SEEDANCE_2_5_BYTEPLUS_MODES;
       break;
+    case 'SEEDANCE_2_6_BYTEPLUS_MODES':
+    case 'SEEDANCE_2_6_FLASH_BYTEPLUS_MODES': {
+      const configured = splitCsvEnv(ENV[key]);
+      return profile.supportedModes.filter(mode => configured.includes(mode));
+    }
     default:
       return assertNever(key);
   }
@@ -214,11 +230,11 @@ function filterInputFieldsForModes(
   const resolutions = [...profile.resolutions];
   const aspectRatios = [...profile.aspectRatios];
   const durationOptions = profile.durationOptions;
-  const sourceFields = options?.includeBytePlusVideoSourceFields
+  const sourceFields = options?.includeBytePlusVideoSourceFields && !isSeedance26EngineId(profile.engineId)
     ? withBytePlusVideoSourceFields(fields)
     : fields;
   return sourceFields
-    .map(expandBytePlusFieldModes)
+    .map(field => isSeedance26EngineId(profile.engineId) ? field : expandBytePlusFieldModes(field))
     .filter((field) => profile.engineId !== SEEDANCE_1_5_ENGINE_ID || field.id !== 'enable_safety_checker')
     .filter((field) => !field.modes?.length || field.modes.some((mode) => allowedModes.includes(mode)))
     .map((field) => {
@@ -239,7 +255,7 @@ function filterInputFieldsForModes(
       if (field.id === 'duration' && field.type === 'enum') {
         return {
           ...field,
-          values: [...(isUnifiedSeedanceEngineId(profile.engineId) ? ['auto'] : []), ...durationOptions.map(String)],
+          values: [...(isUnifiedSeedanceEngineId(profile.engineId) && !isSeedance26EngineId(profile.engineId) ? ['auto'] : []), ...durationOptions.map(String)],
           default: String(profile.defaultDurationSec),
           min: durationOptions[0] ?? 5,
           max: durationOptions[durationOptions.length - 1],
@@ -258,7 +274,8 @@ export function requiresBytePlusSeedanceEarlyGate(
 ): boolean {
   return engineId === SEEDANCE_1_5_ENGINE_ID
     || engineId === BYTEPLUS_SEEDANCE_FAST_ENGINE_ID
-    || isSeedance25EngineId(engineId);
+    || isSeedance25EngineId(engineId)
+    || isSeedance26EngineId(engineId);
 }
 
 export function isBytePlusSeedanceHiddenEngine(engineId: string | null | undefined): boolean {
@@ -271,7 +288,7 @@ export function isBytePlusSeedanceSubmissionEnabled(
   const profile = getBytePlusSeedanceProfile(engineId);
   if (!profile || !readEnabled(profile)) return false;
   const key = profile.routing.providerOverrideKey;
-  if (key === 'SEEDANCE_1_5_PROVIDER' || key === 'SEEDANCE_2_5_PROVIDER' || key === 'SEEDANCE_2_5_FLASH_PROVIDER') {
+  if (profile.routing.enabledKey !== null) {
     return readProviderOverride(key) === BYTEPLUS_MODELARK_PROVIDER;
   }
   return true;
@@ -429,6 +446,12 @@ export function resolveBytePlusSeedanceModelId(
       code: 'BYTEPLUS_MODEL_ID_MISSING',
     });
   }
+  if (isSeedance26EngineId(profile.engineId) && getSeedance26ProfileForModel(modelId)?.engineId !== profile.engineId) {
+    throw new BytePlusModelArkError('Unexpected Seedance 2.6 model ID for the requested variant.', {
+      status: 503,
+      code: 'BYTEPLUS_MODEL_ID_MISMATCH',
+    });
+  }
   return modelId;
 }
 
@@ -469,23 +492,23 @@ export function applyBytePlusSeedanceRuntimeOptions(
             baseModeCaps.i2v ??
             baseModeCaps.t2v;
           const transport = resolveBytePlusTransport(engine.id, mode);
-          const seedance25Edit = isSeedance25EngineId(engine.id) && mode === 'v2v';
-          const inheritsSourceVideo = seedance25Edit && transport === 'modelark';
+          const sourceEdit = (isSeedance25EngineId(engine.id) || isSeedance26EngineId(engine.id)) && mode === 'v2v';
+          const inheritsSourceVideo = sourceEdit && transport === 'modelark';
           return [
             mode,
             caps
               ? {
                   ...caps,
                   modes: [mode],
-                  ...(seedance25Edit ? { durationPolicy: inheritsSourceVideo ? 'source_video' : 'requested' } : {}),
+                  ...(sourceEdit ? { durationPolicy: inheritsSourceVideo ? 'source_video' : 'requested' } : {}),
                   resolution: [...getBytePlusSeedanceModeResolutions(engine.id, mode, resolutions, transport)],
                   resolutionLocked: false,
                   aspectRatio:
-                    inheritsSourceVideo || (isSeedance25EngineId(engine.id) && mode === 'i2v')
+                    inheritsSourceVideo || seedance26UsesSourceFraming(engine.id, mode) || (isSeedance25EngineId(engine.id) && mode === 'i2v')
                       ? undefined
                       : aspectRatios,
                   duration: {
-                    options: [...(isUnifiedSeedanceEngineId(engine.id) && !(isSeedance25EngineId(engine.id) && mode === 'v2v') ? ['auto'] : []), ...durationOptions],
+                    options: [...(isUnifiedSeedanceEngineId(engine.id) && !isSeedance26EngineId(engine.id) && !sourceEdit ? ['auto'] : []), ...durationOptions],
                     default: profile.defaultDurationSec,
                   },
                   audioToggle: profile.generatedAudio,

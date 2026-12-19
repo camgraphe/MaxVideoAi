@@ -1,3 +1,4 @@
+import { isSeedance26EngineId, SEEDANCE_26_MODES } from '@/lib/seedance-model-variants';
 import { isHappyWanEngineId } from '@/lib/happywan';
 import { MAGI_2_ID, isMagi2Mode } from '@/lib/magi-2';
 import type {
@@ -124,6 +125,7 @@ const CONVERSATION_AUDIO_TUPLES = new Set([
 ]);
 
 export function isStudioConversationVideoModeCertified(modelId: string, mode: string): boolean {
+  if (isSeedance26EngineId(modelId)) return SEEDANCE_26_MODES.some(supported => supported === mode);
   if (isHappyWanEngineId(modelId)) return ['t2v', 'i2v', 'ref2v', 'v2v', 'extend'].includes(mode);
   if (modelId === MAGI_2_ID) return isMagi2Mode(mode);
   switch (mode) {

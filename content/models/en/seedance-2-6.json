@@ -1,0 +1,852 @@
+{
+  "marketingName": "Seedance 2.6",
+  "versionLabel": "2.6",
+  "seo": {
+    "title": "Seedance 2.6 | Multi-Shot AI Video Generator up to 4K",
+    "description": "Create a multi-shot video with Seedance 2.6. Use your references, direct the camera and generate up to 30 seconds in 4K with dialogue and sound effects."
+  },
+  "overview": "Describe the camera moves and dialogue. Add reference images or videos to guide the look of a character, product or location. Seedance 2.6 generates 4 to 30 seconds of video with audio at up to 4K.",
+  "hero": {
+    "title": "Seedance 2.6",
+    "intro": "Describe the camera moves and dialogue. Add reference images or videos to guide the look of a character, product or location. Seedance 2.6 generates 4 to 30 seconds of video with audio at up to 4K.",
+    "badge": "720p / 1080p / 4K · 4–30 s",
+    "ctaPrimary": {
+      "label": "Create with Seedance 2.6",
+      "href": "/app?engine=seedance-2-6"
+    },
+    "secondaryLinks": [
+      {
+        "label": "Browse Seedance examples",
+        "href": "/examples/seedance"
+      },
+      {
+        "label": "Seedance 2.5 for native Draft",
+        "href": "/models/seedance-2-5"
+      }
+    ]
+  },
+  "technicalOverviewTitle": "Settings",
+  "technicalOverview": [
+    {
+      "label": "Duration",
+      "body": "4–30 seconds"
+    },
+    {
+      "label": "Resolution",
+      "body": "720p, 1080p or 4K"
+    },
+    {
+      "label": "Frame rate",
+      "body": "24 fps"
+    },
+    {
+      "label": "Format",
+      "body": "MP4 · 16:9 or 9:16"
+    },
+    {
+      "label": "Video input",
+      "body": "Text, images or video"
+    },
+    {
+      "label": "Sound",
+      "body": "Optional native audio"
+    }
+  ],
+  "faqs": [
+    {
+      "q": "How do I use Seedance 2.6 on MaxVideoAI?",
+      "a": "Select Create with Seedance 2.6, then choose the mode for the files you have. Write your prompt and set the aspect ratio, duration and resolution. Review the price before generating."
+    },
+    {
+      "q": "Should I choose Seedance 2.6 or Seedance 2.5?",
+      "a": "Use Seedance 2.6 to direct a multi-shot sequence from text, reference images or video. Choose Seedance 2.5 if you want to review a native 480p Draft before finalizing a take. A 720p generation with 2.6 is a separate video."
+    },
+    {
+      "q": "Can Seedance 2.6 generate 4K video?",
+      "a": "Yes. You can choose 720p, 1080p or 4K. Try 720p to check pacing at a lower cost. A new 4K generation can change the framing and performances."
+    },
+    {
+      "q": "Can I use a reference image without making it the first frame?",
+      "a": "Yes. Choose References and tell the model which detail to take from each image, such as a face, a texture or a location. Choose Animate if the photo itself should open the video."
+    },
+    {
+      "q": "How do I fit multiple shots into 30 seconds?",
+      "a": "Write your shots in order. At each cut, say what changes in the frame and what carries over, such as a gesture or a voice. Set a total length of 4 to 30 seconds. Time cues in the prompt are approximate."
+    },
+    {
+      "q": "How do I add dialogue and sound effects?",
+      "a": "Enable audio. Name the speaker and write the line in quotation marks in the language you want to hear. Tie each sound effect to a specific action."
+    },
+    {
+      "q": "How do I keep a character or product consistent across shots?",
+      "a": "Attach a portrait or a clear product image as a reference. Pick two distinctive details to keep when the angle changes. Check faces, proportions and colors after each cut."
+    },
+    {
+      "q": "How much does a 720p Seedance 2.6 video cost?",
+      "a": "Without video input, a 720p generation costs $2.53 for 5 seconds or $15.17 for 30 seconds. If you attach a video, its duration also affects the price. Check your quote before generating."
+    },
+    {
+      "q": "What is the difference between Modify and Extend?",
+      "a": "Choose Modify to change a setting or the appearance of a product in a video. To add a continuation, choose Extend and describe the action that picks up from the final frame."
+    }
+  ],
+  "decision": {
+    "modelSlug": "seedance-2-6",
+    "hero": {
+      "eyebrow": "BYTEDANCE · 720p / 1080p / 4K · 4–30 s",
+      "title": "Seedance 2.6",
+      "subtitle": "Direct a multi-shot film with one prompt.",
+      "subtitleHighlights": [
+        "Direct a multi-shot film with one prompt."
+      ],
+      "paragraph": "Describe the camera moves and dialogue. Add reference images or videos to guide the look of a character, product or location. Seedance 2.6 generates 4 to 30 seconds of video with audio at up to 4K.",
+      "primaryCta": {
+        "label": "Create with Seedance 2.6",
+        "href": "/app?engine=seedance-2-6"
+      },
+      "secondaryCta": {
+        "label": "Browse Seedance examples",
+        "href": "/examples/seedance"
+      },
+      "quickLinks": [
+        {
+          "label": "Open prompts",
+          "href": "#prompting"
+        },
+        {
+          "label": "See all six modes",
+          "href": "#capabilities"
+        },
+        {
+          "label": "See settings",
+          "href": "#specs"
+        },
+        {
+          "label": "Seedance 2.5 for native Draft",
+          "href": "/models/seedance-2-5"
+        },
+        {
+          "label": "Seedance 2.6 editorial score",
+          "href": "/benchmarks#review-seedance-2-6"
+        }
+      ]
+    },
+    "media": {
+      "caption": "Create a video from references",
+      "description": "Describe the camera moves and dialogue. Add reference images or videos to guide the look of a character, product or location. Seedance 2.6 generates 4 to 30 seconds of video with audio at up to 4K.",
+      "renderLabel": "View example",
+      "badges": [
+        "720p / 1080p / 4K",
+        "4–30 s"
+      ],
+      "altContext": "Seedance 2.6 · Video generation with references and sound"
+    },
+    "features": [
+      {
+        "title": "4 to 30 seconds",
+        "body": "Allow time for each shot and for the speaker to finish each line.",
+        "tone": "duration"
+      },
+      {
+        "title": "720p to 4K",
+        "body": "Test your timing at 720p. Select 4K when generating for a larger screen.",
+        "tone": "quality"
+      },
+      {
+        "title": "References or keyframes",
+        "body": "Use references to guide the look of a subject. Set a first frame when you need an exact opening composition.",
+        "tone": "reference"
+      },
+      {
+        "title": "Native audio",
+        "body": "Write the dialogue and specify which sounds should carry over from one shot to the next.",
+        "tone": "audio"
+      }
+    ],
+    "decisionCards": [
+      {
+        "title": "Write a multi-shot prompt",
+        "body": "Describe your subject, the camera move and the moment to cut. Adapt an example to your own project.",
+        "cta": {
+          "label": "Open prompts",
+          "href": "#prompting"
+        }
+      },
+      {
+        "title": "Finalize a native draft",
+        "body": "Seedance 2.5 offers a 480p Draft mode so you can select a take before the final render.",
+        "cta": {
+          "label": "Seedance 2.5 for native Draft",
+          "href": "/models/seedance-2-5"
+        }
+      }
+    ],
+    "referenceWorkflows": [
+      {
+        "title": "Guide the look",
+        "body": "Attach one reference for each element that matters and describe its role in the prompt."
+      },
+      {
+        "title": "Set the opening frame",
+        "body": "Use a first frame when you need a specific composition at the start."
+      },
+      {
+        "title": "Define the ending",
+        "body": "Add a final image and describe how the camera and subject move between the two frames."
+      }
+    ],
+    "pricingCopy": {
+      "title": "How much does a Seedance 2.6 video cost?",
+      "subtitle": "Choose a duration and resolution. If you attach a video, include its length as well.",
+      "footnote": "You can review a new quote before confirming each generation.",
+      "ctaLabel": "See full pricing",
+      "ctaHref": "/pricing#seedance-2-6-pricing"
+    },
+    "meta": {
+      "title": "Seedance 2.6 | Multi-Shot AI Video Generator up to 4K",
+      "description": "Create a multi-shot video with Seedance 2.6. Use your references, direct the camera and generate up to 30 seconds in 4K with dialogue and sound effects."
+    }
+  },
+  "cinematic": {
+    "modelSlug": "seedance-2-6",
+    "variant": "video",
+    "heroAssetId": null,
+    "titleLines": [
+      "Seedance 2.6"
+    ],
+    "subtitle": "Direct a multi-shot film with one prompt.",
+    "primaryLabel": "Create with Seedance 2.6",
+    "byline": "ByteDance · AI video",
+    "overviewLabel": "Overview",
+    "detailsLabel": "Settings",
+    "promptingLabel": "Prompts",
+    "intro": "Describe the camera moves and dialogue. Add reference images or videos to guide the look of a character, product or location. Seedance 2.6 generates 4 to 30 seconds of video with audio at up to 4K.",
+    "caption": "Video generated with image references",
+    "proofLabel": "What you can direct",
+    "examplesLabel": "Creation modes",
+    "pricingLabel": "Pricing",
+    "facts": [
+      {
+        "label": "Duration",
+        "value": "4–30 s"
+      },
+      {
+        "label": "Resolution",
+        "value": "720p / 1080p / 4K"
+      },
+      {
+        "label": "Frame rate",
+        "value": "24 fps"
+      },
+      {
+        "label": "Format",
+        "value": "MP4 · 16:9 / 9:16"
+      }
+    ],
+    "providerCapabilities": {
+      "title": "How can you use your files with Seedance 2.6?",
+      "intro": "Choose a mode based on what the final video should keep from your source material.",
+      "items": [
+        {
+          "title": "Start with text or images",
+          "body": "Use text alone to let the model frame each shot. Add references to guide the subject or keyframes to set the start and end."
+        },
+        {
+          "title": "Start with a video",
+          "body": "Use the clip as a motion reference for a new sequence, change one detail in the existing edit or extend the final action."
+        }
+      ],
+      "source": {
+        "label": "BytePlus guide to generating, editing and extending video",
+        "href": "https://ai.byteplus.com/ark/region%3Aap-southeast-1/docs/seedance-2-5-and-2-6"
+      }
+    },
+    "promptAssistant": {
+      "title": "Plan your shots with Milo",
+      "body": "Give Milo your running time, references and creative goal. Ask for a prompt with framing, transitions and sound cues.",
+      "action": "Open Milo"
+    },
+    "alternatives": {
+      "title": "Which video model should you use?",
+      "models": [
+        {
+          "slug": "seedance-2-5",
+          "reason": "Review a 480p Draft, then finish the chosen take in 1080p or 4K."
+        },
+        {
+          "slug": "seedance-2-5-flash",
+          "reason": "Revisit the original settings of an existing Seedance 2.5 Flash project in 480p or 720p."
+        },
+        {
+          "slug": "happywan",
+          "reason": "For a longer film, HappyWan can generate up to 45 seconds."
+        }
+      ]
+    },
+    "capabilities": {
+      "title": "Six ways to create with Seedance 2.6",
+      "intro": "Start with text, a photo or a video. Open any example prompt to adapt the directions to your project.",
+      "diagramLabel": "Method and uses",
+      "items": [
+        {
+          "id": "create",
+          "label": "Create",
+          "title": "Create a video from text",
+          "body": "Describe the subject’s movement and the camera move in separate sentences. To change shots, name the action that triggers the cut and specify the next framing.",
+          "stages": [
+            "Set the action",
+            "Direct the camera",
+            "Time the sound"
+          ],
+          "uses": [
+            "Text to video",
+            "Tracking shot",
+            "Multi-shot video"
+          ],
+          "note": "For a continuous take, say when the camera stops and what keeps moving in the frame.",
+          "actions": [
+            {
+              "mode": "t2v",
+              "label": "Try the text prompt"
+            }
+          ],
+          "visual": {
+            "labels": [
+              "Opening composition",
+              "End of the move"
+            ],
+            "caption": "Give the subject and the camera separate paths.",
+            "resultLabel": "Text to video",
+            "promptNote": "14 s · 16:9 · 720p · Audio on. Use a visible landmark to mark where the tracking shot ends.",
+            "illustration": {
+              "layout": "sequence",
+              "frames": [
+                {
+                  "id": "tracking-in",
+                  "alt": "A bike courier in yellow riding under blue railway arches in the rain."
+                },
+                {
+                  "id": "tracking-out",
+                  "alt": "Cooks cheer as the courier passes a red finish ribbon in front of their kitchen."
+                }
+              ],
+              "credit": "Framing study created by MaxVideoAI with ImageGen."
+            }
+          },
+          "demonstration": {
+            "sourceLabels": [],
+            "resultLabel": "Video generated from text",
+            "caption": "To adjust the pace, start by changing the length of the camera move in your prompt."
+          }
+        },
+        {
+          "id": "image",
+          "label": "Animate",
+          "title": "Animate a starting image",
+          "body": "Upload the photo that should open your video. Describe the first gesture, its speed and what should stay still in the frame.",
+          "stages": [
+            "Upload the image",
+            "Describe the gesture",
+            "Set the pace"
+          ],
+          "uses": [
+            "Image to video",
+            "Portrait animation",
+            "Locked camera"
+          ],
+          "note": "Choose a starting image with space in the direction of motion.",
+          "actions": [
+            {
+              "mode": "i2v",
+              "label": "Animate a photo"
+            }
+          ],
+          "visual": {
+            "labels": [
+              "First frame",
+              "Planned motion"
+            ],
+            "caption": "The starting image sets the composition of the opening shot.",
+            "resultLabel": "Image to video",
+            "promptNote": "12 s · 9:16 · 720p · Audio on. Ask for a locked camera to keep the framing steady.",
+            "illustration": {
+              "layout": "sequence",
+              "frames": [
+                {
+                  "id": "saffron-in",
+                  "alt": "A dancer in a pleated saffron skirt stands at the bottom of an empty tiled pool."
+                },
+                {
+                  "id": "saffron-out",
+                  "alt": "The dancer leaps in the sunlight as a line of dancing shadows stretches up the pool."
+                }
+              ],
+              "credit": "Motion study created by MaxVideoAI with ImageGen."
+            }
+          },
+          "demonstration": {
+            "sourceLabels": [
+              "Starting image"
+            ],
+            "resultLabel": "Generated animation",
+            "caption": "If only your subject should move, identify the background elements that should remain still."
+          }
+        },
+        {
+          "id": "frames",
+          "label": "First and last frames",
+          "title": "Connect a first and last frame",
+          "body": "Upload the two images in order. Describe the movement from one to the other and when the transition should happen.",
+          "stages": [
+            "Set the start",
+            "Describe the transition",
+            "Set the ending"
+          ],
+          "uses": [
+            "Keyframes",
+            "Transition",
+            "Match on action"
+          ],
+          "note": "Keep a common anchor in both images, such as the horizon or the position of the subject, to smooth the transition.",
+          "actions": [
+            {
+              "mode": "i2v",
+              "label": "Use two frames"
+            }
+          ],
+          "visual": {
+            "labels": [
+              "First frame",
+              "Last frame"
+            ],
+            "caption": "The prompt describes what happens between the two keyframes.",
+            "resultLabel": "Generated transition",
+            "promptNote": "16 s · 16:9 · 720p · Audio on. Describe the path between the images and the sound that links them.",
+            "illustration": {
+              "layout": "sequence",
+              "frames": [
+                {
+                  "id": "sail-in",
+                  "alt": "A grey-haired sailor in yellow oilskins smiles beside the red sail of a wooden boat."
+                },
+                {
+                  "id": "sail-out",
+                  "alt": "The same sailor as a young adult with chestnut curls, one hand in the same place on the tiller."
+                }
+              ],
+              "credit": "Transition study created by MaxVideoAI with ImageGen."
+            }
+          },
+          "demonstration": {
+            "sourceLabels": [
+              "First frame",
+              "Last frame"
+            ],
+            "resultLabel": "Video between frames",
+            "caption": "One continuous sound can connect two shots even when the time or location changes."
+          }
+        },
+        {
+          "id": "references",
+          "label": "References",
+          "title": "Generate video with references",
+          "body": "Give each file a role in the prompt. One image can define the product, another the location and a video the camera move. The model can still compose the opening frame.",
+          "stages": [
+            "Attach files",
+            "Assign roles",
+            "Describe the shots"
+          ],
+          "uses": [
+            "Character consistency",
+            "Product ads",
+            "Motion reference"
+          ],
+          "note": "To reproduce a specific face, include a portrait. If a person is described only in text, the model invents their features.",
+          "actions": [
+            {
+              "mode": "ref2v",
+              "label": "Combine my references"
+            }
+          ],
+          "visual": {
+            "labels": [
+              "Reference 1",
+              "Reference 2",
+              "Proposed framing"
+            ],
+            "caption": "Specify which details to take from each file.",
+            "resultLabel": "Video with references",
+            "promptNote": "Describe the visual details to keep and the movement to borrow from the source video.",
+            "illustration": {
+              "layout": "references",
+              "frames": [
+                {
+                  "id": "sail-in",
+                  "alt": "A grey-haired sailor in yellow oilskins smiles beside the red sail of a wooden boat."
+                },
+                {
+                  "id": "sail-out",
+                  "alt": "The same sailor as a young adult with chestnut curls, one hand in the same place on the tiller."
+                },
+                {
+                  "id": "sail-insert-option",
+                  "alt": "A grey-haired man lowers a small film camera on a sailboat, facing a striped shoulder."
+                }
+              ],
+              "credit": "Framing study created by MaxVideoAI with ImageGen."
+            }
+          },
+          "demonstration": {
+            "sourceLabels": [
+              "Image 1 · Appearance",
+              "Image 2 · Variation",
+              "Video · Motion"
+            ],
+            "resultLabel": "Video generated with references",
+            "caption": "To change the viewpoint, describe the new camera position relative to the subject."
+          }
+        },
+        {
+          "id": "modify",
+          "label": "Modify",
+          "title": "Modify an existing video",
+          "body": "Upload the video and describe the edit. Specify which shots should change and what to preserve about the timing, motion and sound.",
+          "stages": [
+            "Upload your video",
+            "Target one change",
+            "Compare versions"
+          ],
+          "uses": [
+            "Video to video",
+            "Location changes",
+            "Product edits"
+          ],
+          "note": "Start with a single change. Compare both versions at the same instant to check movement and continuity.",
+          "actions": [
+            {
+              "mode": "v2v",
+              "label": "Modify my video"
+            }
+          ],
+          "visual": {
+            "labels": [
+              "Source video",
+              "Intended edit"
+            ],
+            "caption": "Indicate where the change should begin and end.",
+            "resultLabel": "Edited version",
+            "promptNote": "Describe the area to change and the details to preserve in the original.",
+            "illustration": {
+              "layout": "reveal",
+              "frames": [
+                {
+                  "id": "tracking-in",
+                  "alt": "A bike courier in yellow riding under blue railway arches in the rain."
+                },
+                {
+                  "id": "peloton-option",
+                  "alt": "Shadows of racing cyclists sweep across the golden bricks behind the courier in yellow."
+                }
+              ],
+              "credit": "Editing study created by MaxVideoAI with ImageGen."
+            }
+          },
+          "demonstration": {
+            "sourceLabels": [
+              "Original video"
+            ],
+            "resultLabel": "Edited video",
+            "caption": "Play both versions together to check that the gestures stay in sync."
+          }
+        },
+        {
+          "id": "extend",
+          "label": "Extend",
+          "title": "Extend a video",
+          "body": "Upload the video and choose how much time to add. Describe the first action of the continuation in the same direction as the movement at the end of the source.",
+          "stages": [
+            "Attach the video",
+            "Continue the motion",
+            "Write what happens next"
+          ],
+          "uses": [
+            "Video extension",
+            "Sound bridge",
+            "New ending"
+          ],
+          "note": "For a smoother audio transition, specify which ambient sounds should continue into the new footage.",
+          "actions": [
+            {
+              "mode": "extend",
+              "label": "Extend my video"
+            }
+          ],
+          "visual": {
+            "labels": [
+              "Final frame",
+              "Planned continuation"
+            ],
+            "caption": "Pick up from the position of the subject in the final frame.",
+            "resultLabel": "Generated continuation",
+            "promptNote": "Start your prompt at the instant the source video ends.",
+            "illustration": {
+              "layout": "sequence",
+              "frames": [
+                {
+                  "id": "tracking-out",
+                  "alt": "Cooks cheer as the courier passes a red finish ribbon in front of their kitchen."
+                },
+                {
+                  "id": "medal-option",
+                  "alt": "The courier laughs as the chef awards her a saucepan lid on a ribbon."
+                }
+              ],
+              "credit": "Continuity study created by MaxVideoAI with ImageGen."
+            }
+          },
+          "demonstration": {
+            "sourceLabels": [
+              "End of source video"
+            ],
+            "resultLabel": "Generated continuation",
+            "caption": "Replay the transition to check the direction of movement and the sound level.",
+            "continuation": {
+              "previewLabel": "Preview the continuation",
+              "resetLabel": "Replay the ending"
+            }
+          }
+        }
+      ],
+      "controls": {
+        "title": "Which resolution should I use?",
+        "body": "Try your shot sequence at 720p. Select 1080p or 4K for more detail. Each generation can produce a different take."
+      }
+    },
+    "watchWithSoundLabel": "Watch the film with sound",
+    "benchmarkSource": {
+      "label": "BytePlus model card",
+      "href": "https://ai.byteplus.com/ark/region%3Aap-southeast-1/model/detail?Id=dreamina-seedance-2-6"
+    },
+    "specsReviewedAt": "2026-12-18"
+  },
+  "prompting": {
+    "modelSlug": "seedance-2-6",
+    "section": {
+      "title": "How do you write a Seedance 2.6 prompt?",
+      "intro": "Give each reference a role, then write the shots in viewing order. At each cut, say what changes and what carries over, such as a movement or a voice.",
+      "tip": "To compare two takes, keep the same references and change a single direction, such as the camera position.",
+      "guide": null,
+      "referencesTitle": "Build a multi-shot prompt",
+      "showPromptLibrary": true
+    },
+    "tabs": [
+      {
+        "id": "tracking",
+        "label": "Tracking shot",
+        "title": "After hours",
+        "description": "14 s · 16:9 · 720p · Audio on. Say where the tracking shot ends and what keeps moving.",
+        "copy": "A fourteen-second horizontal 16:9 night ride in a single unbroken tracking shot. Photograph the last delivery of an exhausted bicycle courier with the extravagant respect normally afforded to the winner of a cycling classic. Let the moving camera hand the story to the people standing still.\n\nSouth London after midnight in heavy summer rain. A long row of dark indigo tiled railway arches with small pools of amber light. Under the third arch the open service door of a late restaurant, warm as the inside of an oven. No signs. Our rider is a wiry young woman in a battered marigold waterproof with reflective cuff, matte black helmet fastened, black square delivery backpack and dark trousers. Black single-speed bicycle with silver spokes. Damp hair stuck to her jaw. Her face carries the very specific concentration of getting to the end of one last shift.\n\n0–3 seconds / A one-person peloton\nEnter at full riding speed. A low electric tracking vehicle is already moving parallel to her LEFT TO RIGHT. Use a 30 mm spherical lens, axle and full helmet both comfortably in, both tyres touching the ground, the bicycle in clean profile against the tiled arches. Hold her almost motionless in our composition while the first arch slides off to the left behind her. See the labour in each pedal stroke and the small backwards brush of rain off the rear tyre. A train overhead rattles over a rail joint at every second turn of the cranks.\n\n3–6 seconds / Hear them first\nLift the camera smoothly to hip height, keeping exactly the same pace. She comes out of the saddle for two hard strokes. A harsh metallic rhythm comes from somewhere ahead, rapidly multiplying like the sound of people pounding the hoardings of a stadium. Let her eyes lift before the rest of her face changes. A long puddle of amber light appears along the bottom of frame. We are approaching that open kitchen. Keep its occupants soft enough that we cannot yet see what they are doing.\n\n6–9 seconds / The line\nThe instant her FRONT tyre breaks the golden reflection, finish braking the camera to a complete stop. Fix on the masonry of the third arch. From here on there is no pan, follow or zoom. The cyclist continues past us to the right, a low fan of spray peeling off behind her. Pull focus from that spray to six extraordinary night cooks packed into the open kitchen entrance in stained whites. Two are holding the featherweight red paper halves of a finish ribbon, already split in the middle. They whisk them away to either side as her shoulders draw level. The red streamers fly backwards like tails of flame well above and clear of the wheels. Our rider lets out a disbelieving laugh on the way out of the right edge. Let the momentum carry her completely out of frame.\n\n9–14 seconds / Return the favour\nThe camera stays where she left it. The cooks are cheering as if a home favourite has just taken the stage. One is playing a saucepan with a wooden spoon, two are slapping the metal door, one immaculate pastry cook has both arms raised. We hear the freewheel slow, then a soft brake squeak off right. A beat of empty foreground. Our wet yellow sleeve and helmet come back just into the extreme right edge on foot, the bicycle outside the picture. She raises her hands and applauds the crew right back. Let the loudest cook suddenly go quite bashful and bow in his apron with one wet red streamer still in his hand. Hold the bow until the train passes and all we hear is rain.\n\nOne spatially coherent move, early speed made by actual parallax, honest spoke blur, abrupt quiet framing for the final exchange. Preserve the modest scale of that doorway. Cobalt night, yellow rider, red paper and a single square of tungsten overexposed just at the edges. Close breath becomes distant after the camera stops. No music, on-screen graphics, readable logos, extra races or slow-motion inserts.",
+        "language": "en",
+        "triggerLabel": "Stop a tracking shot"
+      },
+      {
+        "id": "downbeat",
+        "label": "Fixed camera",
+        "title": "Mom, I’m working.",
+        "description": "14 s · 9:16 · 720p · English dialogue. With a locked camera, use gestures and pauses to set the rhythm.",
+        "copy": "A fourteen-second vertical 9:16 live-action absurdist opera. An orchestral conductor can hold the Atlantic Ocean on a fermata, but she still has to take a call from her mother. One camera, locked to a tripod for the entire film. The audience must be able to check for itself that time is still running.\n\nA high stone terrace above a coastal breakwater on a rough winter morning. Set the camera well inland, 65 mm glass, at about the height of the conductor's sternum. Compress the distance to a second, lower sea wall so that the wave behind it will tower above our lead. She stands securely on the dry upper terrace, slightly left of centre, whole figure from her polished black shoes to well above the highest point of a thin WHITE baton. Her body in three-quarter profile toward screen right, mouth easy to see. Her early sixties, silver curls nearly escaping their pins, an imperious nose, a crisp standing collar, immaculate scarlet concert tails and black trousers. The tails blow hard to screen left. Grey sky, bottle-green water, one luminous strip of pale sun from far right picking out individual drops.\n\n0.0–3.3 / Upbeat\nBegin on her great intake of breath. Both arms are rising already. Baton in her RIGHT hand. The bare left palm slowly gathers an unseen string section and the swell behind the lower wall grows in direct response to the height of her hands. She gives the tiniest preparatory nod, flicks her right wrist and the first white fan of water erupts behind her shoulders. The rumble builds to the very edge of a crash.\n\n3.3–5.3 / Hold it\nAn absurdly commonplace two-tone mobile ringtone chirps from inside her coat. She checks the downbeat with a razor-sharp horizontal stop of the baton at chest height. At this EXACT point arrest the great plume behind her at its most sculptural height, unfinished, backlit droplets hanging in space. Keep the rest of the world running. The tails crack in the wind. A loose curl blows across her eye. A thin trickle on the near stones continues downhill. The suspended sea loses the bottom end of its roar. The phone rings a second time.\n\n5.3–10.5 / An ordinary daughter\nKeeping the right wrist and the baton absolutely level, she slips her LEFT hand inside the left side of the coat, takes out a slim black phone and puts it to her left ear. Give the suspended water the entire upper third of frame. Listen with her for one beat. She glances up at the enormous waiting wave with an apologetic look due a hundred professional musicians. She speaks one line in natural American English, lips precisely matching, in a daughter’s slightly embarrassed low voice. “Mom, I’m working.” Put the smallest pause between the two parts. It should sound like the hundredth time she has had this conversation. Her right arm is beginning to tire.\n\n10.5–14 / Release\nPhone still at her left ear, she lets the point of the baton descend just five centimetres. The whole suspended mass drops in the very same direction with an immense delayed crash behind the lower wall. Her shoes stay planted. She instinctively shields the phone with her cheek, then waits for the voice on the line. In the last second a single little spout of foam pops up late. Without looking she silences it with a minute reproachful jab of the stick. Cut on the wind catching her red tails again.\n\nUse the large dynamic distance between a cloth snap and a collapsing ocean. Keep the far end of the phone call inaudible. Give the little late spout its own tiny wet hiccup. No instrumental score. Real time, real texture to the sea on either side of the impossible pause, one unchanging exposure. No global freeze, camera movement, cutaways, view of the phone screen, captions or typography.",
+        "language": "en",
+        "triggerLabel": "Pace a locked shot"
+      },
+      {
+        "id": "two-frames",
+        "label": "First and last frames",
+        "title": "The first summer",
+        "description": "16 s · 16:9 · 720p · Audio on. Attach the first and last frames, then describe the transition.",
+        "copy": "Use the two supplied 16:9 photographs as the first and last frames of a sixteen-second live-action love story. Today in the first frame. The first summer they met in the last. The person behind the camera has been in love with this sailor for more than forty years. We will never see that person. Their presence is in the way the woman looks just to the side of the glass, and in one answer.\n\nThe very particular view out of this little wooden sailing boat is our memory. Preserve the sailor on the right, one ringed hand on a dark varnished tiller, weather-beaten yellow oilskins, a navy jumper with thin ecru stripes, a small gold hoop. The mast just left of centre. Low white lighthouse in the haze at far left. Patched, rust-red sail across the upper left corner. Late side sun on the curls and the water. Use a normal lens sitting down at the height of her chest, handheld by someone braced against the other seat. Let the boat roll under both people. The mast belongs to the boat and the lighthouse to the distant horizon.\n\n0.0–4.0 / Today\nStart on the exact grey-haired woman in the first photograph. She is in her early seventies, strong, in charge of the boat and amused at being filmed yet again. She nudges the wooden tiller with the heel of her palm to meet a small swell. Her eyes follow the patch in the sail, then come back just beside the lens. One familiar lifted eyebrow. She says in natural, conversational French, almost laughing, “Tu me filmes encore ?” Her mouth and breath finish the question before she looks away. The person filming makes a tiny involuntary correction to the frame with the next wave.\n\n4.0–7.0 / The answer\nLeave a beat of real sea. From immediately behind the camera an older, tender, slightly hoarse voice replies in French, “C'est la première fois.” She gives the lens a look of affectionate disbelief, then begins to laugh through her nose. Her thumb strokes the worn spot in the same piece of wood. The sound of canvas losing its tension grows close. A gust gets under the loose lower edge of the rusty red sail. It billows from the upper left toward the seated camera.\n\n7.0–9.0 / The seam\nThe canvas passes within centimetres of the lens. Give it real volume and backlight. For a brief, unmistakable interval the entire picture, corner to corner, is nothing but deep translucent sailcloth, the silhouette of a stitched patch and one diagonal seam passing all the way across. The sailor, sky, hand, lighthouse and water disappear completely. Hide a single hard match cut to the other summer under this full red occlusion. No face is ever seen changing age. Keep her laugh running right across the seam with no break in rhythm, and the same small wave slapping the hull.\n\n9.0–13.0 / The first summer\nThe fabric catches the wind and lifts away, revealing the young adult woman of the supplied end frame, already completely young the first instant any part of her becomes visible. Chestnut curls whipping back, same lifted eyebrow, sunlight on the same small hoop, same hand on the same tiller. She is in the middle of exactly the laugh that began before the sail crossed us. Give the laugh a little more air now. A curl catches at her mouth. She shakes it clear without taking her hand off the wood. Resist any change to the stock, colour, place or weather.\n\n13.0–16.0 / Seen\nShe looks forward to check her course and then back beside the lens. For just a second there is the shyness of being seen by somebody new. Let the boat settle into the precise composition, expression and angle of the supplied last photograph, her smile still in motion. End with the faint creak of the tiller and a thread of wind breathing into the microphone.\n\nRetain real tanned skin, the pile of the wool and amber varnish. Let water stay bright enough to sting. All sound comes from this boat. No music, announced date, film-burn transition, dissolve, digital face blend, additional passenger in frame or writing.",
+        "language": "en",
+        "triggerLabel": "Connect two keyframes"
+      }
+    ],
+    "tabNotes": [
+      {
+        "tabId": "tracking",
+        "body": "If the camera follows the subject too far, give it a visible stopping point in the location."
+      },
+      {
+        "tabId": "downbeat",
+        "body": "Set the length of the pause before the line to direct the performance without moving the camera."
+      },
+      {
+        "tabId": "two-frames",
+        "body": "Keep the horizon level and say what should carry through the transition."
+      }
+    ],
+    "globalPrinciples": [
+      "For dialogue, name each speaker and put their line in quotation marks.",
+      "Time cues in the prompt guide pacing. Set the total running time in the generator.",
+      "For a transition between two images, choose an element that stays in the same position."
+    ],
+    "engineWhy": [
+      "Describe the subject’s movement and the camera move in separate sentences."
+    ],
+    "demo": {
+      "title": "After hours",
+      "promptLabel": "Starting prompt",
+      "prompt": "A fourteen-second horizontal 16:9 night ride in a single unbroken tracking shot. Photograph the last delivery of an exhausted bicycle courier with the extravagant respect normally afforded to the winner of a cycling classic. Let the moving camera hand the story to the people standing still.\n\nSouth London after midnight in heavy summer rain. A long row of dark indigo tiled railway arches with small pools of amber light. Under the third arch the open service door of a late restaurant, warm as the inside of an oven. No signs. Our rider is a wiry young woman in a battered marigold waterproof with reflective cuff, matte black helmet fastened, black square delivery backpack and dark trousers. Black single-speed bicycle with silver spokes. Damp hair stuck to her jaw. Her face carries the very specific concentration of getting to the end of one last shift.\n\n0–3 seconds / A one-person peloton\nEnter at full riding speed. A low electric tracking vehicle is already moving parallel to her LEFT TO RIGHT. Use a 30 mm spherical lens, axle and full helmet both comfortably in, both tyres touching the ground, the bicycle in clean profile against the tiled arches. Hold her almost motionless in our composition while the first arch slides off to the left behind her. See the labour in each pedal stroke and the small backwards brush of rain off the rear tyre. A train overhead rattles over a rail joint at every second turn of the cranks.\n\n3–6 seconds / Hear them first\nLift the camera smoothly to hip height, keeping exactly the same pace. She comes out of the saddle for two hard strokes. A harsh metallic rhythm comes from somewhere ahead, rapidly multiplying like the sound of people pounding the hoardings of a stadium. Let her eyes lift before the rest of her face changes. A long puddle of amber light appears along the bottom of frame. We are approaching that open kitchen. Keep its occupants soft enough that we cannot yet see what they are doing.\n\n6–9 seconds / The line\nThe instant her FRONT tyre breaks the golden reflection, finish braking the camera to a complete stop. Fix on the masonry of the third arch. From here on there is no pan, follow or zoom. The cyclist continues past us to the right, a low fan of spray peeling off behind her. Pull focus from that spray to six extraordinary night cooks packed into the open kitchen entrance in stained whites. Two are holding the featherweight red paper halves of a finish ribbon, already split in the middle. They whisk them away to either side as her shoulders draw level. The red streamers fly backwards like tails of flame well above and clear of the wheels. Our rider lets out a disbelieving laugh on the way out of the right edge. Let the momentum carry her completely out of frame.\n\n9–14 seconds / Return the favour\nThe camera stays where she left it. The cooks are cheering as if a home favourite has just taken the stage. One is playing a saucepan with a wooden spoon, two are slapping the metal door, one immaculate pastry cook has both arms raised. We hear the freewheel slow, then a soft brake squeak off right. A beat of empty foreground. Our wet yellow sleeve and helmet come back just into the extreme right edge on foot, the bicycle outside the picture. She raises her hands and applauds the crew right back. Let the loudest cook suddenly go quite bashful and bow in his apron with one wet red streamer still in his hand. Hold the bow until the train passes and all we hear is rain.\n\nOne spatially coherent move, early speed made by actual parallax, honest spoke blur, abrupt quiet framing for the final exchange. Preserve the modest scale of that doorway. Cobalt night, yellow rider, red paper and a single square of tungsten overexposed just at the edges. Close breath becomes distant after the camera stops. No music, on-screen graphics, readable logos, extra races or slow-motion inserts.",
+      "notes": [
+        "14 s · 16:9 · 720p · Audio on. Say where the tracking shot ends and what keeps moving.",
+        "To shorten the tracking shot, choose a closer stopping point."
+      ],
+      "summary": {
+        "subject": "A moving subject",
+        "action": "Keep moving after the camera stops",
+        "camera": "Lateral tracking shot into a locked frame",
+        "style": "Warm and cool color contrast",
+        "output": "14 s · 16:9 · 720p"
+      },
+      "presentationOverrides": {
+        "modeLabel": "Text to video",
+        "outputLabel": "14 s · 16:9 · 720p",
+        "duration": "14 s",
+        "aspectRatio": "16:9",
+        "audioChipMode": "supported",
+        "audioChipLabel": null,
+        "altContext": "Seedance 2.6 prompt for directing a tracking shot and its stopping point."
+      }
+    },
+    "imageExamples": null,
+    "recipe": {
+      "label": "A prompt template to adapt",
+      "excerpt": "Wide shot of [subject] trying to [goal]. The camera follows [movement]. Cut on [gesture]. Close-up of [reaction]. Let [sound] continue across the cut.",
+      "note": "Replace the text in brackets. If you add a reference, explain its role in the first sentence.",
+      "factors": [
+        {
+          "icon": "framing",
+          "title": "Give the subject a goal",
+          "body": "Describe what the character is trying to do. In an ad, show how the product helps them do it."
+        },
+        {
+          "icon": "motion",
+          "title": "Choose where to cut",
+          "body": "Describe the gesture that starts in one shot and specify how it finishes in the next."
+        },
+        {
+          "icon": "sound",
+          "title": "Connect shots with sound",
+          "body": "Name the sound that bridges the cut. Place the line of dialogue where the character’s reaction becomes visible."
+        }
+      ]
+    },
+    "reviewedFilm": {
+      "title": "The Drowned Heir",
+      "prompt": "A 30-second live-action medieval epic. A king enters a tournament expecting a public victory. He is about to meet the one person he thought could never tell the truth about him. Use Image 1 for the king in wine red, with a thin gold circlet fitted over his steel helmet. Image 2 is his adult sister in blackened armor. Her face is a secret until the joust is over. Keep her visor closed throughout the charge. Image 3 gives the arena its scale and materials. A mountain fortress looks down over a city of tents, steep timber galleries crowded to the rafters and one enormous crimson royal canopy. Thousands of spectators have come to see their king win. Let the geography and the actors determine the shots.\n\nFrom the black knight's world of breath and iron, a tiny gold ring seems to come straight at us. It's the crown above the king's eyes. Two horses thunder toward each other on separate sides of the rail, the king on a chestnut and the black knight on a grey. The crowd rises in a wave that travels the length of the stands with the horses. Drums thunder under the tiers. Pennants snap. A page standing on tiptoe strains to see between two soldiers. The king looks almost bored with how easy this is going to be.\n\nAt the pass his pale wooden lance bursts against her shield as her own lance takes him squarely out of the saddle. Stretch the collision into exquisite slow motion. Sunlit wood peels into pale fibers like a flower opening. For one instant the crowd sounds far away, as if heard underwater. A single trapped bubble of air. The arena itself stays blindingly dry.\n\nThe gold circlet comes loose and rings against the salt. The drums stop. Thousands of people go still in the middle of a cheer. A banner rope knocks softly against a mast. Let that sound carry us past the chaos. The horses are clear. The king is bareheaded on his knees. Black boots stop beside his crown. His opponent stands there with her helmet under her arm, a streak of white in her dark hair. She looks at him with the exhausted familiarity of someone who grew up in the same room. “Yield, brother.”\n\nHis hand stops just short of the gold. He recognizes her. Almost under his breath, “I watched you drown.” Give her time to remember the boy she loved before he became this man. Very gently, “You taught me to swim.” Behind her the royal banner sinks. One snap of cloth.\n\nMake the silence between them as powerful as the charge. Worn practical armor and cloth, hard reflected daylight, restrained adult performances. Three lines of natural English only, clear and intimate. No visual flashback, supernatural imagery, blood, harmed animals, titles or subtitles.",
+      "metadataLabel": "30 s · 720p · 3 reference images · English audio",
+      "recipe": {
+        "label": "A structure to adapt",
+        "excerpt": "Images 1 and 2 define [A] and [B]. Image 3 sets [location]. Open from [A]’s point of view. Cut wide as [movement begins]. At [impact], slow down [gesture] and muffle [sound]. Leave a beat before [B] answers.",
+        "note": "Name the speaker before each line. Keep performance directions outside quotation marks.",
+        "factors": [
+          {
+            "icon": "framing",
+            "title": "Choose what to hold back",
+            "body": "Say whose eyes we see through. If the scene builds to a reveal, specify which face to keep hidden and when the audience should see it."
+          },
+          {
+            "icon": "subject",
+            "title": "Give each reference a role",
+            "body": "Number the portraits and the setting in upload order. For the wide shot, specify who approaches from each side and what separates their paths."
+          },
+          {
+            "icon": "motion",
+            "title": "Build slow motion around a gesture",
+            "body": "Name the movement to slow down, the detail to follow and the sound that recedes. Pick a short, sharp sound to bring us back to real time."
+          },
+          {
+            "icon": "sound",
+            "title": "Leave room for the reply",
+            "body": "Assign each line to a speaker. Between lines, give the listener a look or a hesitation to play. Write that pause into the prompt."
+          }
+        ]
+      }
+    }
+  },
+  "examples": {
+    "modelSlug": "seedance-2-6",
+    "showWhenEmpty": false,
+    "section": {
+      "title": "Seedance gallery",
+      "intro": "Open an example to find the prompt, duration and resolution. Check which Seedance version was used before reusing the settings.",
+      "defaultCtaLabel": "Browse Seedance examples",
+      "recreateLabel": null
+    },
+    "filters": [
+      {
+        "id": "all",
+        "label": "All"
+      },
+      {
+        "id": "action",
+        "label": "Action"
+      },
+      {
+        "id": "cinematic",
+        "label": "Cinematic"
+      }
+    ],
+    "proofItems": [
+      {
+        "id": "opening",
+        "icon": "image",
+        "title": "Starting point",
+        "body": "Identify the role of the text, images or source video."
+      },
+      {
+        "id": "movement",
+        "icon": "zap",
+        "title": "Camera",
+        "body": "Look for directions that specify the angle, motion and changes of shot."
+      },
+      {
+        "id": "contact",
+        "icon": "sparkles",
+        "title": "Continuity",
+        "body": "Check which details should stay consistent across a cut."
+      },
+      {
+        "id": "sound",
+        "icon": "audio",
+        "title": "Sound",
+        "body": "Tie each sound or line of dialogue to a gesture or pause."
+      },
+      {
+        "id": "ending",
+        "icon": "maximize",
+        "title": "Final frame",
+        "body": "Plan the final composition if you want to extend your video."
+      }
+    ],
+    "fallbackItems": null,
+    "cinematic": {
+      "gallery": {
+        "navLabel": "Seedance family",
+        "title": "Seedance films and prompts",
+        "intro": "Open an example to find the prompt, duration and resolution. Check which Seedance version was used before reusing the settings.",
+        "linkLabel": "Explore Seedance films and prompts"
+      },
+      "provenance": "This gallery brings together several Seedance versions. The model shown on each film identifies the version used.",
+      "panels": []
+    }
+  },
+  "custom": {
+    "faqTitle": "Seedance 2.6 FAQ",
+    "boundaries": [
+      "Time cues in the prompt guide pacing. Set the total running time in the generator.",
+      "For a transition between two images, choose an element that stays in the same position."
+    ],
+    "troubleshootingItems": [
+      "If the subject changes appearance, simplify your references and name the details to preserve in every shot.",
+      "If the action is hard to follow, lock the camera or reduce the number of simultaneous moves."
+    ]
+  }
+}

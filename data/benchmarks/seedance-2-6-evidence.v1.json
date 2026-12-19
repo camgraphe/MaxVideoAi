@@ -1,0 +1,256 @@
+{
+  "version": "v1",
+  "modelSlug": "seedance-2-6",
+  "modelVersion": "dreamina-seedance-2-6-261215",
+  "reviewedAt": "2026-12-19",
+  "reviewStatus": "editorial-estimated",
+  "methodologyFile": "benchmark-methodology.v1.json",
+  "scoreFile": "engine-scores.v1.json",
+  "editorialReview": {
+    "basis": "Review of first-party original clips, their prompts, recorded output settings and customer charges.",
+    "ownedCompletedSamples": 9,
+    "ownedQualityScoredSamples": 9,
+    "standardSamples": 5,
+    "filmSamples": 4,
+    "controlledBenchmark": false,
+    "independentReviewCompleted": false,
+    "promptPackCompleted": false,
+    "promptPackVersion": "1.1.0",
+    "overall": 9.2,
+    "overallBasis": "MaxVideoAI editorial direction assigned the launch grade of 9.2, one tenth above the 9.1 published for Seedance 2.5 at launch. The individual criteria retain the December 18 assessments.",
+    "technicalMean": 8.6,
+    "overallFields": [
+      "fidelity",
+      "motion",
+      "consistency"
+    ]
+  },
+  "sources": [
+    {
+      "id": "hands-object",
+      "kind": "original-and-job-receipt",
+      "sha256": "806dc23d22caf879dfb02160cfff25803fdd1f6de3dbf90a4508f76084a61a2b",
+      "durationSec": 5,
+      "mode": "t2v",
+      "resolution": "720p",
+      "customerCents": 253
+    },
+    {
+      "id": "two-character-continuity",
+      "kind": "original-and-job-receipt",
+      "sha256": "1f890b20211855567253dfd57a147c8f40c5c821e0e2e9298e9aaf57b6a67a93",
+      "durationSec": 5,
+      "mode": "t2v",
+      "resolution": "720p",
+      "customerCents": 253
+    },
+    {
+      "id": "fast-motion-camera",
+      "kind": "original-and-job-receipt",
+      "sha256": "ed8ad39879322eef47b2c30a146200de574b7671807b0142f5d6ef967d6c1804",
+      "durationSec": 5,
+      "mode": "t2v",
+      "resolution": "720p",
+      "customerCents": 253
+    },
+    {
+      "id": "cinematic-materials",
+      "kind": "original-and-job-receipt",
+      "sha256": "06a7d0015a5a7071a4fb4d41d1c2352a7bd613aaba0ba279cd117ea22e31d2d6",
+      "durationSec": 5,
+      "mode": "t2v",
+      "resolution": "720p",
+      "customerCents": 253
+    },
+    {
+      "id": "camera-control",
+      "kind": "original-and-job-receipt",
+      "sha256": "5edb2d58c8089801853ff7f2e47102765deff3e0fd89dbd483ceefa2e43310ba",
+      "durationSec": 5,
+      "mode": "t2v",
+      "resolution": "720p",
+      "customerCents": 253
+    },
+    {
+      "id": "on-three",
+      "kind": "original-and-job-receipt",
+      "sha256": "6e880b77b503c26ad5c3553a2e15044b541b30bd4d08957b2b7d4146907b561c",
+      "durationSec": 26,
+      "mode": "ref2v",
+      "resolution": "720p",
+      "customerCents": 1315
+    },
+    {
+      "id": "every-floor",
+      "kind": "original-and-job-receipt",
+      "sha256": "c835b52ef117eaa97e5c25a0cab65650fc40989f471603fc0291c303a886cac4",
+      "durationSec": 20,
+      "mode": "ref2v",
+      "resolution": "720p",
+      "customerCents": 1011
+    },
+    {
+      "id": "the-drowned-heir",
+      "kind": "original-and-job-receipt",
+      "sha256": "0c60793914d436d1c13814e7fdfa8d7e45b2dc9aa23589dcbb581ee18d91024a",
+      "durationSec": 30,
+      "mode": "ref2v",
+      "resolution": "720p",
+      "customerCents": 1517
+    },
+    {
+      "id": "hold-that-smile",
+      "kind": "original-and-job-receipt",
+      "sha256": "d8e8042d87e602a1ebf9f2a8f211d824751f9537a96888a94f37bae17f036fb5",
+      "durationSec": 24,
+      "mode": "ref2v",
+      "resolution": "720p",
+      "customerCents": 1214
+    },
+    {
+      "id": "retail",
+      "kind": "customer-tariff",
+      "file": "frontend/config/seedance-26-customer-tariffs.ts"
+    },
+    {
+      "id": "trial-times",
+      "kind": "recorded-job-intervals",
+      "seconds": [
+        187,
+        206,
+        175,
+        179,
+        175
+      ],
+      "additionalAudioRejections": 2,
+      "refunds": 2
+    }
+  ],
+  "criterionAssessments": {
+    "fidelity": {
+      "score": 8.4,
+      "confidence": "medium",
+      "sourceIds": [
+        "hands-object",
+        "two-character-continuity",
+        "fast-motion-camera",
+        "every-floor",
+        "hold-that-smile"
+      ],
+      "rationale": "The exchange, chase, rescue and photographic payoff read clearly. The pointing direction, camera arc and one spoken beat drift from the prompt."
+    },
+    "visualQuality": {
+      "score": 9.2,
+      "confidence": "medium",
+      "sourceIds": [
+        "cinematic-materials",
+        "the-drowned-heir",
+        "every-floor"
+      ],
+      "rationale": "Wet steel, skin and steam keep their own textures. The crowd, cloth, armor, light and long vertical backgrounds retain convincing depth."
+    },
+    "motion": {
+      "score": 8.9,
+      "confidence": "medium",
+      "sourceIds": [
+        "hands-object",
+        "fast-motion-camera",
+        "camera-control",
+        "every-floor",
+        "hold-that-smile"
+      ],
+      "rationale": "The bicycle stays grounded, the dolly keeps its axis and the fall cuts into the catch. One fight is abbreviated and the slow-down in the car holds much longer than requested."
+    },
+    "consistency": {
+      "score": 8.5,
+      "confidence": "medium",
+      "sourceIds": [
+        "two-character-continuity",
+        "camera-control",
+        "every-floor",
+        "the-drowned-heir"
+      ],
+      "rationale": "Cast, wardrobe and the train-station prop remain identifiable. At the tournament impact a headpiece changes scale and a rider appears mounted again."
+    },
+    "anatomy": {
+      "score": 8.5,
+      "confidence": "medium",
+      "sourceIds": [
+        "hands-object",
+        "two-character-continuity",
+        "cinematic-materials",
+        "the-drowned-heir"
+      ],
+      "rationale": "Grip and handoff read clearly in three short tests. Fingers and faces hold during the final exchange, with shorter exposure to contact during action."
+    },
+    "textRendering": {
+      "score": 7.4,
+      "confidence": "low",
+      "sourceIds": [
+        "two-character-continuity"
+      ],
+      "rationale": "PLATFORM 7 is legible and remains aligned before occlusion. This is a short sign in context. The two-line rotating product label has no delivered output."
+    },
+    "lipsyncQuality": {
+      "score": 8.7,
+      "confidence": "low",
+      "sourceIds": [
+        "the-drowned-heir",
+        "hold-that-smile",
+        "every-floor",
+        "on-three"
+      ],
+      "rationale": "The three English lines alternate with the visible speakers in the joust, including the pause before the reply. The action scene preserves four lines. One phrase is missing in the chase and an extra voice is audible in the animation."
+    },
+    "sequencingQuality": {
+      "score": 9,
+      "confidence": "medium",
+      "sourceIds": [
+        "the-drowned-heir",
+        "hold-that-smile",
+        "every-floor"
+      ],
+      "rationale": "Visor, stadium, broken lance and dialogue form a single sequence. Flash, black and white insert and final joke arrive in order. The middle of the joust has a continuity slip."
+    },
+    "controllability": {
+      "score": 8.7,
+      "confidence": "medium",
+      "sourceIds": [
+        "camera-control",
+        "fast-motion-camera",
+        "every-floor",
+        "the-drowned-heir"
+      ],
+      "rationale": "A symmetrical opening holds before the requested dolly. The station and free-reference casts stay identifiable across changes in scale. The full cycling arc is missed."
+    },
+    "speedStability": {
+      "score": 6.9,
+      "confidence": "low",
+      "sourceIds": [
+        "trial-times"
+      ],
+      "rationale": "Five 5-second outputs took about 175 to 206 seconds each from submission to stored output. Two audio rejections in a separate lettering task affected completion. These observations cannot establish service latency."
+    },
+    "pricing": {
+      "score": 7,
+      "confidence": "medium",
+      "sourceIds": [
+        "retail",
+        "trial-times",
+        "every-floor",
+        "the-drowned-heir"
+      ],
+      "rationale": "Five-second 720p generations cost $2.53 each. The 20 and 30 second 720p reference films cost $10.11 and $15.17. The range favors finished sequences over repeated short experiments."
+    }
+  },
+  "publicCopy": {
+    "en": "Seedance 2.6 stands out for camera movement, dialogue and editing across shots.",
+    "fr": "Seedance 2.6 se distingue par ses mouvements de caméra, ses dialogues et son découpage en plusieurs plans.",
+    "es": "Seedance 2.6 destaca por los movimientos de cámara, los diálogos y el montaje entre planos."
+  },
+  "limitations": [
+    "Mixed scenes and durations. No paired model ranking or independent second review.",
+    "Three standard exercises have no completed take. Signage and dialogue in existing scenes provide additional editorial evidence.",
+    "The animation is graded on its original audio. No edited version contributes to the score."
+  ]
+}

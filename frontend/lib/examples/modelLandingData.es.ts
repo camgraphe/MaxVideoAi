@@ -1,6 +1,39 @@
 import { getEvergreenExampleFamilyCopy } from './family-overview';
 import type { CanonicalExampleModelSlug, LocalizedModelDescriptor } from '@/lib/examples/modelLandingTypes';
 
+function seedanceFaq(starter = {
+  question: '¿Con qué modelo Seedance debería empezar para ejemplos y pruebas de prompt?',
+  answer:
+    'Elige Seedance 2.5 para el modo Draft y las referencias mixtas. Seedance 2.0 también ofrece 4K. Usa Fast para probar variantes y Mini para trabajar en serie.',
+}) {
+  return [
+    {
+      question: '¿Todos los ejemplos de Seedance de esta página se generaron con Seedance 2.5?',
+      answer:
+        'No. La galería conserva las etiquetas exactas de los renders Seedance 2.5, Seedance 2.0, Fast, Mini y los antiguos renders 1.5 Pro para comparar el modelo utilizado. Las nuevas generaciones 1.5 están cerradas.',
+    },
+    starter,
+    {
+      question: '¿Qué ajustes afectan más al precio de un video Seedance?',
+      answer:
+        'La duración, el audio generado y el uso de un video fuente son los factores que más influyen en el precio. Mantén estos ajustes alineados al comparar rutas.',
+    },
+  ];
+}
+
+export const ES_SEEDANCE_26 = {
+  standard: 'Seedance 2.6 ofrece 720p, 1080p y 4K.',
+  flash: 'Seedance 2.6 Flash ofrece 720p y 1080p.',
+  promptPatterns: 'Una boxeadora entra entre aplausos. En lugar de la campana suena una pelota de ping-pong. Saca su abuela. Oculta la red hasta el primer bote.',
+  strengthsLimits: 'Con la gama 2.6 puedes crear un plano de 4 a 30 segundos en 16:9 o 9:16, con o sin sonido. Parte de un texto, anima una imagen o fija también el último fotograma. Combina referencias visuales y sonoras, edita un plano o prolóngalo. El modo borrador y la resolución 480p no están disponibles.',
+  flash25Summary: 'Seedance 2.5 Flash ofrece 480p y 720p. La versión estándar de 2.5 también admite el modo borrador.',
+  flash25Limits: 'Seedance 2.5 Flash admite hasta 10 imágenes, 5 videos y 5 referencias de audio, incluso audio solo. Permite exportar en MP4 o MOV.',
+  faq: seedanceFaq({
+    question: '¿Cómo probar el tiempo de reacción con la gama 2.6?',
+    answer: 'Repite el mismo prompt con 14 segundos en 16:9 y 1080p con sonido. Compara el primer bote, el golpe de la abuela y la mirada de la boxeadora.',
+  }),
+};
+
 export const ES_SEEDANCE_FLASH_ADDITION = {
   summary: 'Seedance 2.5 Flash crea videos de 4 a 30 segundos en 480p o 720p. Para usar 1080p o pasar del borrador al video final con Draft, elige la versión estándar de 2.5.',
   promptPatterns: 'Con Flash, define la función de cada imagen, video o audio de referencia. Describe las acciones en orden, luego el movimiento de cámara y el sonido. Si editas o extiendes un video, indica cuál es el original.',
@@ -213,29 +246,13 @@ export const ES_MODEL_DATA: Partial<Record<CanonicalExampleModelSlug, LocalizedM
   },
   seedance: {
     ...getEvergreenExampleFamilyCopy('es', 'Seedance'),
-    summary: "Seedance 2.5 permite crear videos de 4 a 30 segundos hasta 1080p, con audio generado, referencias, edición y extensión. Seedance 2.0 sigue disponible en 4K. Usa Fast para probar variantes y Mini para producir una serie a menor costo. Aún puedes ver los ejemplos de 1.5 Pro, aunque ya no se pueden crear videos con esa versión.",
+    summary: "Seedance 2.5 permite crear videos de 4 a 30 segundos hasta 4K, con audio generado, referencias, edición y extensión. Seedance 2.0 sigue disponible en 4K. Usa Fast para probar variantes y Mini para producir una serie a menor costo. Aún puedes ver los ejemplos de 1.5 Pro, aunque ya no se pueden crear videos con esa versión.",
     promptPatterns:
       'Para Seedance 2.5, define una acción principal, la dirección de cámara y el papel de cada referencia antes de añadir detalles de escena. Mantén la misma estructura de prompt al comparar 2.5 con Seedance 2.0, Fast o Mini.',
     strengthsLimits:
-      'Usa Seedance 2.5 cuando importen una mayor duración, el audio generado, las referencias mixtas, la edición o la extensión. En MaxVideoAI, este modelo admite salida horizontal, cuadrada y vertical en 480p, 720p o 1080p; conserva Seedance 2.0 cuando necesites 4K.',
+      'Seedance 2.5 admite referencias mixtas, edición y extensión. Según el modo, elige 480p, 720p, 1080p o 4K. Usa el modo Draft para comprobar el ritmo antes del render final.',
     pricingNotes: "La duración, el audio y los archivos que uses pueden cambiar el precio. Consulta el precio actual estimado en la ficha cuando esté disponible. Después, revisa la cotización para tus ajustes en el estudio.",
-    faq: [
-      {
-        question: '¿Todos los ejemplos de Seedance de esta página se generaron con Seedance 2.5?',
-        answer:
-          'No. La galería conserva las etiquetas exactas de los renders Seedance 2.5, Seedance 2.0, Fast, Mini y los antiguos renders 1.5 Pro para comparar el modelo utilizado. Las nuevas generaciones 1.5 están cerradas.',
-      },
-      {
-        question: '¿Con qué modelo Seedance debería empezar para ejemplos y pruebas de prompt?',
-        answer:
-          'Empieza con Seedance 2.5 para el modelo principal actual hasta 1080p. Usa Seedance 2.0 para necesidades de 4K, Fast para borradores más rápidos y Mini para variantes repetibles por lotes.',
-      },
-      {
-        question: '¿Qué ajustes afectan más al precio de un video Seedance?',
-        answer:
-          'La duración, el audio generado y el uso de un video fuente son los factores que más influyen en el precio. Mantén estos ajustes alineados al comparar rutas.',
-      },
-    ],
+    faq: seedanceFaq(),
   },
   ltx: {
     ...getEvergreenExampleFamilyCopy('es', 'LTX'),

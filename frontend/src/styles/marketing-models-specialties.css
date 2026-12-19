@@ -388,6 +388,31 @@
 .cinema-film-anchors-list strong { margin-top: 5px; font-variant-numeric: tabular-nums; }
 
 .cinema-mode-visual { margin: 0; min-width: 0; align-self: center; }
+/* Six workflow tabs must all be discoverable without a horizontal gesture. */
+.marketing-site .model-cinematic-page .cinema-capability-tabs[data-count="6"] {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+.marketing-site .model-cinematic-page .cinema-capability-tabs[data-count="6"] button {
+  white-space: normal;
+  min-width: 0;
+  padding-inline: 8px;
+  line-height: 1.25;
+}
+.marketing-site .model-cinematic-page .cinema-capability-tabs[data-count="6"] svg { flex-shrink: 0; }
+.marketing-site .model-cinematic-page .cinema-capability-reveal[data-portrait] {
+  width: min(100%, 290px);
+  aspect-ratio: 9/16;
+  margin-inline: auto;
+  clip-path: none;
+  border-radius: 6px;
+}
+@media (max-width: 1040px) {
+  .marketing-site .model-cinematic-page .cinema-capability-tabs[data-count="6"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) {
+  .marketing-site .model-cinematic-page .cinema-capability-tabs[data-count="6"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 .cinema-mode-stills { display: flex; gap: 8px; }
 .cinema-mode-stills figure { position: relative; flex: 1; min-width: 0; margin: 0; }
 .cinema-mode-stills img { width: 100%; height: auto; border-radius: 5px; }
@@ -422,6 +447,11 @@
   .cinema-mode-comparison--illustrated .cinema-mode-inputs figure { width: auto; flex: 1 1 0; }
 }
 .cinema-mode-stills figcaption { position: absolute; bottom: 8px; left: 8px; background: #152332e6; color: #fff; border-radius: 4px; padding: 3px 8px; font-size: 12px; }
+.cinema-mode-stills[data-sequence] figcaption { position: static; color: var(--cinema-muted); background: transparent; padding: 5px 0 0; line-height: 1.35; }
+@media (max-width: 639px) {
+  .cinema-mode-stills[data-sequence="landscape"] { flex-direction: column; gap: 12px; }
+  .cinema-mode-stills[data-sequence="landscape"] figure { flex: auto; }
+}
 .cinema-mode-visual > figcaption { margin-top: 10px; font-size: 13px; line-height: 1.5; color: var(--cinema-muted); }
 .cinema-mode-visual-credit { display: block; margin-top: 4px; font-size: 11px; }
 @media (max-width: 767px) { .cinema-mode-visual { order: 3; } }

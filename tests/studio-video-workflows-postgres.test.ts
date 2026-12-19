@@ -44,6 +44,7 @@ import {prepareContinuousInputTariffChange} from '../frontend/server/pricing-adm
 import {resolveGenerationReferencesForActor} from '../frontend/src/server/agent-api/resolve-generation-references';
 import {resolveOwnedReferenceAssetForActor} from '../frontend/src/server/agent-api/reference-assets';
 import {prepareSeedance25CommercialTariffs} from '../frontend/server/pricing/seedance25-commercial-tariffs';
+import {isSeedance26EngineId} from '../frontend/lib/seedance-model-variants';
 import {isHappyWanEngineId} from '../frontend/lib/happywan';
 import {MAGI_2_ID,MAGI_2_MIN_DURATION,MAGI_2_MODES} from '../frontend/lib/magi-2';
 
@@ -54,6 +55,10 @@ test('all certified video tuples share MCP exact price, owned payload and one-at
     SEEDANCE_2_5_BYTEPLUS_ADMIN_ONLY:'false',SEEDANCE_2_5_BYTEPLUS_MODES:'t2v,i2v,ref2v,v2v,extend',
     SEEDANCE_2_5_FLASH_BYTEPLUS_ENABLED:'true',SEEDANCE_2_5_FLASH_PROVIDER:'byteplus_modelark',
     SEEDANCE_2_5_FLASH_BYTEPLUS_ADMIN_ONLY:'false',SEEDANCE_2_5_FLASH_BYTEPLUS_MODES:'t2v,i2v,ref2v,v2v,extend',
+    SEEDANCE_2_6_BYTEPLUS_ENABLED:'true',SEEDANCE_2_6_PROVIDER:'byteplus_modelark',
+    SEEDANCE_2_6_BYTEPLUS_ADMIN_ONLY:'false',SEEDANCE_2_6_BYTEPLUS_MODES:'t2v,i2v,ref2v,v2v,extend',
+    SEEDANCE_2_6_FLASH_BYTEPLUS_ENABLED:'true',SEEDANCE_2_6_FLASH_PROVIDER:'byteplus_modelark',
+    SEEDANCE_2_6_FLASH_BYTEPLUS_ADMIN_ONLY:'false',SEEDANCE_2_6_FLASH_BYTEPLUS_MODES:'t2v,i2v,ref2v,v2v,extend',
     SEEDANCE_2_5_LAS_ENABLED:'true',BYTEPLUS_LAS_API_KEY:'fixture-las'};
   const previousReadiness=Object.fromEntries(Object.keys(readiness).map(key=>[key,ENV[key as keyof typeof ENV]]));
   Object.assign(ENV,readiness);
@@ -172,7 +177,7 @@ test('all certified video tuples share MCP exact price, owned payload and one-at
       const [raw]=await deps.executor.query<{active:boolean}>('SELECT active FROM app_customer_tariff_state WHERE singleton=TRUE');
       return computeCanonicalBillingSnapshot(context,{...options,loadCustomerTariffState:async()=>({...state,active:raw.active})});
     }});
-  const hasReviewedTariff=(request:CanonicalGenerationRequest)=>isHappyWanEngineId(request.engineId)||[MAGI_2_ID,'kling-v4','kling-v4-flash','seedance-2-5-flash'].includes(request.engineId)||Boolean(videoOperationTariffIdentity(request.engineId,request.mode,request.operation))||(request.engineId==='veo-3-1'&&request.mode==='i2v'&&[4,6].includes(Number(request.settings.durationSec)))||(request.engineId==='seedance-2-5'&&request.mode==='v2v');
+  const hasReviewedTariff=(request:CanonicalGenerationRequest)=>isSeedance26EngineId(request.engineId)||isHappyWanEngineId(request.engineId)||[MAGI_2_ID,'kling-v4','kling-v4-flash','seedance-2-5-flash'].includes(request.engineId)||Boolean(videoOperationTariffIdentity(request.engineId,request.mode,request.operation))||(request.engineId==='veo-3-1'&&request.mode==='i2v'&&[4,6].includes(Number(request.settings.durationSec)))||(request.engineId==='seedance-2-5'&&request.mode==='v2v');
   const preparePrice:PrepareGenerationDependencies['priceGeneration']=async(request,tier,refs)=>hasReviewedTariff(request)
     ?withDbTransaction(executor=>lasPricing(request,tier,{executor,candidate:catalog.find(c=>c.engine.id===request.engineId)!,resolvedReferences:refs.resolvedReferences,fluxDraftSource:refs.fluxDraftSource}))
     :priceCanonicalGeneration(request,tier,undefined,refs);
@@ -219,6 +224,8 @@ test('all certified video tuples share MCP exact price, owned payload and one-at
     await assert.rejects(createStudioVideoGenerationService({...workflowActor,projectId:'other'},options).confirm({quoteId:quote.quoteId,confirmed:true}),{code:'QUOTE_EXPIRED'});
     await assert.rejects(createStudioVideoGenerationService({...workflowActor,userId:'foreign'},options).confirm({quoteId:quote.quoteId,confirmed:true}),{code:'QUOTE_EXPIRED'});
     await service.confirm({quoteId:quote.quoteId,confirmed:true});await service.confirm({quoteId:quote.quoteId,confirmed:true});
+    if(isSeedance26EngineId(candidate.engine.id)) assert.equal((await pg.pool.query<{provider:string}>(
+      'SELECT provider FROM app_jobs WHERE job_id=$1',[quote.quoteId])).rows[0].provider,'byteplus_modelark');
     if(candidate.engine.id===MAGI_2_ID)assert.equal((await pg.pool.query<{provider:string}>(
       'SELECT provider FROM app_jobs WHERE job_id=$1',[quote.quoteId])).rows[0].provider,'sand_ai_direct');
     if(candidate.engine.id==='seedance-2-5'&&mode==='v2v')assert.equal((await pg.pool.query<{provider:string}>(

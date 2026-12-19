@@ -1,0 +1,808 @@
+{
+  "marketingName": "Seedance 2.6 Flash",
+  "versionLabel": "2.6 Flash",
+  "seo": {
+    "title": "Seedance 2.6 Flash | Video vertical con IA en 1080p | MaxVideoAI",
+    "description": "Crea, edita o prolonga un video vertical con Seedance 2.6 Flash. Prueba dos inicios en 9:16 y compara los precios en 720p y 1080p."
+  },
+  "overview": "Crea un video vertical en 720p o 1080p con Seedance 2.6 Flash. Retrasa la apertura del paraguas de los 0,8 a los 2,8 segundos y prolonga el plano para descubrir a quién retrata la fotógrafa.",
+  "hero": {
+    "title": "Seedance 2.6 Flash",
+    "intro": "Crea un video vertical en 720p o 1080p con Seedance 2.6 Flash. Retrasa la apertura del paraguas de los 0,8 a los 2,8 segundos y prolonga el plano para descubrir a quién retrata la fotógrafa.",
+    "badge": "720p / 1080p · 4–30 s",
+    "ctaPrimary": {
+      "label": "Crear con Flash",
+      "href": "/app?engine=seedance-2-6-flash"
+    },
+    "secondaryLinks": [
+      {
+        "label": "Ver ejemplos de Seedance",
+        "href": "/es/galeria/seedance"
+      },
+      {
+        "label": "Ver los seis modos",
+        "href": "#capabilities"
+      }
+    ]
+  },
+  "technicalOverviewTitle": "Ajustes",
+  "technicalOverview": [
+    {
+      "label": "Duración",
+      "body": "De 4 a 30 segundos"
+    },
+    {
+      "label": "Resolución",
+      "body": "720p o 1080p"
+    },
+    {
+      "label": "Fotogramas por segundo",
+      "body": "24 fps"
+    },
+    {
+      "label": "Formato",
+      "body": "MP4 · 16:9 o 9:16"
+    },
+    {
+      "label": "Punto de partida",
+      "body": "Texto, imagen inicial, primer y último fotograma, referencias visuales o de audio y vídeo para modificar o extender."
+    },
+    {
+      "label": "Sonido",
+      "body": "Audio nativo"
+    }
+  ],
+  "faqs": [
+    {
+      "q": "¿Cómo accedo a Seedance 2.6 Flash?",
+      "a": "Inicia sesión en MaxVideoAI y selecciona Seedance 2.6 Flash en Crear. Escribe el prompt, elige la duración y la resolución y revisa el precio antes de generar el video."
+    },
+    {
+      "q": "¿Cuándo conviene elegir Seedance 2.6 Flash?",
+      "a": "Elige Seedance 2.6 Flash para probar distintos arranques en 720p o 1080p. Al cabo de un segundo, ¿se ve a la pareja o el paraguas amarillo? Elige el momento de la sorpresa."
+    },
+    {
+      "q": "¿Cómo comparo Seedance 2.6 Flash con la versión estándar de Seedance 2.6?",
+      "a": "Prueba el primer prompt de la boda con ambos modelos en 1080p, 9:16 y diez segundos. Compara el chasquido, el borde del paraguas y el tacón rojo. Consulta ambos precios antes de empezar."
+    },
+    {
+      "q": "¿Qué diferencia hay entre Seedance 2.6 Flash y Seedance 2.5 Flash?",
+      "a": "Seedance 2.6 Flash admite 1080p además de 720p. Seedance 2.5 Flash llega hasta 720p. Si retomas un proyecto anterior, revisa el modelo y los ajustes originales antes de cambiar de versión."
+    },
+    {
+      "q": "¿Puedo usar una foto como primer fotograma?",
+      "a": "Sí. Sube la imagen y describe cómo se mueve el sujeto. Para terminar el video con un encuadre concreto, añade también una imagen final."
+    },
+    {
+      "q": "¿Qué ajustes elijo para un video vertical?",
+      "a": "Elige 9:16 y mantén la acción principal cerca del centro. Flash genera videos de 4 a 30 segundos a 24 fotogramas por segundo en formato MP4. Para una toma horizontal, elige 16:9."
+    },
+    {
+      "q": "¿Puedo probar el inicio sin sonido?",
+      "a": "Sí. Desactiva la generación de audio para crear una versión muda o silencia la reproducción para evaluar la misma toma. Para añadir una señal sonora, activa el audio nativo y describe qué quieres oír."
+    },
+    {
+      "q": "¿Cómo comparo dos inicios de video en 9:16?",
+      "a": "Usa la misma imagen inicial, duración, resolución y configuración de audio. Cambia solo el primer gesto en el prompt. Mira ambas tomas sin sonido y luego escucha la señal que acompaña el movimiento."
+    },
+    {
+      "q": "¿Cuánto cuestan dos variantes en 1080p?",
+      "a": "Consulta el precio de cada toma en 1080p en Crear. Cada generación tiene su propio precio. Suma ambos importes para calcular el presupuesto de las dos variantes."
+    },
+    {
+      "q": "¿Cómo puedo cambiar el final de un vídeo vertical con Seedance 2.6 Flash?",
+      "a": "Elige Extender para retomar el último gesto. En la boda, el tacón toca el suelo y la fotógrafa se gira. Si solo quieres cambiar la luz del paraguas, elige Modificar. Añade el vídeo de origen para ver el precio."
+    }
+  ],
+  "decision": {
+    "modelSlug": "seedance-2-6-flash",
+    "hero": {
+      "eyebrow": "BYTEDANCE · 720p / 1080p · 4–30 s",
+      "title": "Seedance 2.6 Flash",
+      "subtitle": "Dos segundos cambian la historia.",
+      "subtitleHighlights": [
+        "Dos segundos cambian la historia."
+      ],
+      "paragraph": "Dirige una comedia de boda de diez segundos en 9:16. Retrasa el primer gesto dos segundos y compara el presupuesto de 720p y 1080p.",
+      "primaryCta": {
+        "label": "Crear con Flash",
+        "href": "/app?engine=seedance-2-6-flash"
+      },
+      "secondaryCta": {
+        "label": "Ver ejemplos de Seedance",
+        "href": "/es/galeria/seedance"
+      },
+      "quickLinks": [
+        {
+          "label": "Ver los prompts",
+          "href": "#prompting"
+        },
+        {
+          "label": "Ver ajustes",
+          "href": "#specs"
+        },
+        {
+          "label": "Ver los seis modos",
+          "href": "#capabilities"
+        }
+      ]
+    },
+    "media": {
+      "caption": "Dos inicios para un video vertical",
+      "description": "Dirige una comedia de boda de diez segundos en 9:16. Retrasa el primer gesto dos segundos y compara el presupuesto de 720p y 1080p.",
+      "renderLabel": "Ver ejemplo",
+      "badges": [
+        "720p / 1080p",
+        "4–30 s"
+      ],
+      "altContext": "Seedance 2.6 Flash · Dos inicios para un video vertical"
+    },
+    "features": [
+      {
+        "title": "De 4 a 30 segundos",
+        "body": "Prueba el inicio con una toma corta o dale tiempo al sujeto para que aparezca en pantalla.",
+        "tone": "duration"
+      },
+      {
+        "title": "720p o 1080p",
+        "body": "Mantén la misma resolución para comparar los primeros fotogramas al mismo tamaño.",
+        "tone": "quality"
+      },
+      {
+        "title": "Anima una foto",
+        "body": "Usa la misma imagen en cada variante para mantener el encuadre inicial.",
+        "tone": "reference"
+      },
+      {
+        "title": "Una señal sonora",
+        "body": "Describe un sonido breve y claro para el momento en que se mueve el sujeto.",
+        "tone": "audio"
+      }
+    ],
+    "decisionCards": [
+      {
+        "title": "Compara dos inicios",
+        "body": "Prueba la apertura a los 0,8 s y a los 2,8 s. En ambas tomas mantén a la vista los zapatos y oculta el beso.",
+        "cta": {
+          "label": "Ver los prompts",
+          "href": "#prompting"
+        }
+      },
+      {
+        "title": "¿Ya tienes una toma?",
+        "body": "Importa la escena de la boda y anima las sombras sobre la tela. Conserva el resto de la toma.",
+        "cta": {
+          "label": "Modificar un vídeo",
+          "href": "#capability-modify"
+        }
+      }
+    ],
+    "referenceWorkflows": [
+      {
+        "title": "Usa el mismo primer fotograma",
+        "body": "Encuadra los dos pares de zapatos, el paraguas cerrado y algunos móviles en primer plano."
+      },
+      {
+        "title": "Prueba los dos ritmos",
+        "body": "Conserva la imagen inicial, la duración y la resolución. Cambia la frase que indica cuándo se abre el paraguas."
+      },
+      {
+        "title": "Compara los últimos fotogramas",
+        "body": "Comprueba que la tela siga formando un círculo. Para un cierre preciso, añade una última imagen con el paraguas abierto."
+      }
+    ],
+    "pricingCopy": {
+      "title": "Consulta el precio de tu toma",
+      "subtitle": "Elige la duración y la resolución en Crear para ver el precio antes de generar el video.",
+      "footnote": "Cada variante es una nueva generación. Revisa el precio al cambiar los ajustes.",
+      "ctaLabel": "Ver todos los precios",
+      "ctaHref": "/es/precios#seedance-2-6-flash-pricing"
+    },
+    "meta": {
+      "title": "Seedance 2.6 Flash | Video vertical con IA en 1080p | MaxVideoAI",
+      "description": "Crea, edita o prolonga un video vertical con Seedance 2.6 Flash. Prueba dos inicios en 9:16 y compara los precios en 720p y 1080p."
+    }
+  },
+  "cinematic": {
+    "modelSlug": "seedance-2-6-flash",
+    "variant": "video",
+    "heroAssetId": null,
+    "titleLines": [
+      "Seedance 2.6",
+      "Flash"
+    ],
+    "subtitle": "Dos segundos cambian la historia.",
+    "primaryLabel": "Crear con Flash",
+    "byline": "ByteDance · Video con IA",
+    "overviewLabel": "Resumen",
+    "detailsLabel": "Ajustes",
+    "promptingLabel": "Prompts",
+    "intro": "Crea un video vertical en 720p o 1080p con Seedance 2.6 Flash. Retrasa la apertura del paraguas de los 0,8 a los 2,8 segundos y prolonga el plano para descubrir a quién retrata la fotógrafa.",
+    "caption": "Dos inicios para un video vertical",
+    "proofLabel": "Planificación de la toma",
+    "examplesLabel": "Modos de creación",
+    "pricingLabel": "Precios",
+    "facts": [
+      {
+        "label": "Duración",
+        "value": "4–30 s"
+      },
+      {
+        "label": "Resolución",
+        "value": "720p / 1080p"
+      },
+      {
+        "label": "Fotogramas por segundo",
+        "value": "24 fps"
+      },
+      {
+        "label": "Formato",
+        "value": "MP4 · 16:9 / 9:16"
+      }
+    ],
+    "providerCapabilities": {
+      "title": "Compara dos inicios con el mismo encuadre",
+      "intro": "Crea una toma y cambia el momento de un solo gesto. Mira las dos versiones sin sonido para saber cuál se entiende antes.",
+      "items": [
+        {
+          "title": "Texto o imágenes",
+          "body": "Describe la trayectoria del sujeto. Si tienes una imagen inicial, súbela como primer fotograma. Una segunda imagen puede guiar el encuadre final."
+        },
+        {
+          "title": "Video existente",
+          "body": "Para crear otro plano, asigna una función a cada referencia. Para retocar una toma, indica qué debe quedar intacto. Para extenderla, describe el primer gesto después del corte."
+        }
+      ],
+      "source": {
+        "label": "BytePlus · Ficha del modelo · Seedance 2.6 Flash",
+        "href": "https://ai.byteplus.com/ark/region%3Aap-southeast-1/model/detail?Id=dreamina-seedance-2-6-flash"
+      }
+    },
+    "promptAssistant": {
+      "title": "Escribe un tercer inicio con Milo",
+      "body": "Pídele a Milo un tercer inicio para los diez segundos de la boda. El tacón rojo sigue siendo la única pista del beso.",
+      "action": "Abrir Milo"
+    },
+    "alternatives": {
+      "title": "¿Qué modelo te conviene para esta toma?",
+      "models": [
+        {
+          "slug": "seedance-2-5-flash",
+          "reason": "Recupera los ajustes de un proyecto anterior de Seedance 2.5 Flash en 480p o 720p."
+        },
+        {
+          "slug": "seedance-2-5",
+          "reason": "Usa el borrador nativo para comparar varias tomas y finalizar la que elijas en 1080p."
+        },
+        {
+          "slug": "happywan",
+          "reason": "Si 30 segundos se quedan cortos para toda la acción, dale a la escena hasta 45 segundos."
+        }
+      ]
+    },
+    "capabilities": {
+      "title": "Cómo ajustar el inicio de un plano",
+      "intro": "En la boda, cambia el instante en que se abre el paraguas. En el metro, deja que el reflejo tome la iniciativa. Explora seis maneras de cambiar el sentido de un gesto.",
+      "diagramLabel": "Encuadre y usos",
+      "items": [
+        {
+          "id": "create",
+          "label": "Crear",
+          "title": "El beso que nadie va a grabar",
+          "body": "En la escalinata del ayuntamiento una fotógrafa abre un paraguas amarillo para que los novios tengan su primer beso en privado. Mira los zapatos rojos bajo el borde.",
+          "stages": [
+            "Suben los móviles",
+            "Se abre el paraguas",
+            "Se levanta un tacón"
+          ],
+          "uses": [
+            "Comedia vertical",
+            "Inicio de video",
+            "Humor visual"
+          ],
+          "note": "Mantén los zapatos rojos a la vista bajo el paraguas. Una llovizna basta para distinguir la silueta del paraguas entre los móviles.",
+          "actions": [
+            {
+              "mode": "t2v",
+              "label": "Probar el prompt"
+            }
+          ],
+          "visual": {
+            "labels": [
+              "La señal",
+              "El secreto"
+            ],
+            "caption": "La pantalla se llena de amarillo. Un tacón rojo delata el beso.",
+            "resultLabel": "El beso que nadie va a grabar",
+            "promptNote": "10 s · 9:16 · 1080p · con sonido. Cambia solo el momento de abrir el paraguas.",
+            "illustration": {
+              "layout": "sequence",
+              "frames": [
+                {
+                  "id": "opening-in",
+                  "alt": "Una fotógrafa levanta la mano bajo la lluvia mientras los invitados graban a los novios."
+                },
+                {
+                  "id": "opening-out",
+                  "alt": "Un paraguas amarillo oculta a la pareja. Un zapato rojo se eleva frente a unos zapatos negros."
+                }
+              ],
+              "credit": "Imágenes de concepto creadas por MaxVideoAI con ImageGen. La escena está pendiente de producción con Seedance."
+            }
+          },
+          "demonstration": {
+            "sourceLabels": [],
+            "resultLabel": "Resultado en vídeo",
+            "caption": "La pantalla se llena de amarillo. Un tacón rojo delata el beso."
+          }
+        },
+        {
+          "id": "image",
+          "label": "Animar",
+          "title": "El reflejo que se va de fiesta",
+          "body": "Una pasajera agotada se duerme en el último metro. Su reflejo empieza a bailar mientras ella sigue con la sien pegada a la ventanilla.",
+          "stages": [
+            "Un reflejo fiel",
+            "Un golpe de más",
+            "Baile en el cristal"
+          ],
+          "uses": [
+            "Videoclip",
+            "Retrato",
+            "Reflejos"
+          ],
+          "note": "Parte de un reflejo creíble. Mantén los arañazos delante de la bailarina para que se siga percibiendo el cristal.",
+          "actions": [
+            {
+              "mode": "i2v",
+              "label": "Animar una foto"
+            }
+          ],
+          "visual": {
+            "labels": [
+              "Vuelta del trabajo",
+              "La fiesta perdida"
+            ],
+            "caption": "El reflejo baila y la pasajera apenas se mueve.",
+            "resultLabel": "El reflejo que se va de fiesta",
+            "promptNote": "14 s · 16:9 · 1080p · con sonido. Deja espacio en el cristal para levantar un brazo.",
+            "illustration": {
+              "layout": "sequence",
+              "frames": [
+                {
+                  "id": "metro-in",
+                  "alt": "Una pasajera apoya la sien en la ventanilla del metro junto a su reflejo."
+                },
+                {
+                  "id": "metro-out",
+                  "alt": "La pasajera duerme mientras su reflejo levanta un brazo en una franja de luz rosa."
+                }
+              ],
+              "credit": "Imágenes de concepto creadas por MaxVideoAI con ImageGen. La escena está pendiente de producción con Seedance."
+            }
+          },
+          "demonstration": {
+            "sourceLabels": [
+              "Imagen inicial"
+            ],
+            "resultLabel": "Resultado en vídeo",
+            "caption": "El reflejo baila y la pasajera apenas se mueve."
+          }
+        },
+        {
+          "id": "frames",
+          "label": "Inicio y final",
+          "title": "Una ovación para dos",
+          "body": "Un payaso saluda entre aplausos. Rodea al artista con la cámara hasta ver la sala. Su hija acaba de salir del trabajo y es todo su público.",
+          "stages": [
+            "La reverencia",
+            "El semicírculo",
+            "La respuesta"
+          ],
+          "uses": [
+            "Movimiento circular",
+            "Perspectiva sonora",
+            "Contraplano"
+          ],
+          "note": "El artista permanece en su sitio. El sonido y la cámara revelan cuántas personas aplauden.",
+          "actions": [
+            {
+              "mode": "i2v",
+              "label": "Usar dos imágenes"
+            }
+          ],
+          "visual": {
+            "labels": [
+              "Desde el patio de butacas",
+              "Desde el escenario"
+            ],
+            "caption": "Un saludo de dos dedos une los dos puntos de vista.",
+            "resultLabel": "Una ovación para dos",
+            "promptNote": "15 s · 16:9 · 1080p · con sonido. Usa dos vistas desde lados opuestos del artista.",
+            "illustration": {
+              "layout": "sequence",
+              "frames": [
+                {
+                  "id": "curtain-in",
+                  "alt": "Un payaso vestido de frac se inclina frente al terciopelo rojo con dos dedos en la sien."
+                },
+                {
+                  "id": "curtain-out",
+                  "alt": "Por encima del hombro vemos a una sanitaria devolverle el saludo en una sala vacía."
+                }
+              ],
+              "credit": "Imágenes de concepto creadas por MaxVideoAI con ImageGen. La escena está pendiente de producción con Seedance."
+            }
+          },
+          "demonstration": {
+            "sourceLabels": [
+              "Imagen inicial",
+              "Imagen final"
+            ],
+            "resultLabel": "Resultado en vídeo",
+            "caption": "Un saludo de dos dedos une los dos puntos de vista."
+          }
+        },
+        {
+          "id": "references",
+          "label": "Referencias",
+          "title": "Una parada más",
+          "body": "Recupera el retrato de la pasajera y el vídeo de su reflejo bailando. Acerca la cámara a la ventanilla. Esta vez el reflejo inicia un gesto y la pasajera responde justo antes de llegar al andén.",
+          "stages": [
+            "Fijar el rostro",
+            "Retomar el ritmo",
+            "Cambiar quién guía"
+          ],
+          "uses": [
+            "Dúo",
+            "Reflejo",
+            "Final alternativo"
+          ],
+          "note": "Mantén cada mano a su lado del cristal. Basta con un pequeño desfase para contar el encuentro.",
+          "actions": [
+            {
+              "mode": "ref2v",
+              "label": "Combinar mis referencias"
+            }
+          ],
+          "visual": {
+            "labels": [
+              "Retrato",
+              "Movimiento",
+              "Final previsto"
+            ],
+            "caption": "Solo tienen una parada para ponerse de acuerdo.",
+            "resultLabel": "Una parada más",
+            "promptNote": "Añade el retrato y el vídeo del metro. Prepara un nuevo plano de 9 s. El vídeo marca el ritmo.",
+            "illustration": {
+              "layout": "references",
+              "frames": [
+                {
+                  "id": "metro-in",
+                  "alt": "Una pasajera apoya la sien en la ventanilla del metro junto a su reflejo."
+                },
+                {
+                  "id": "metro-out",
+                  "alt": "La pasajera duerme mientras su reflejo levanta un brazo en una franja de luz rosa."
+                },
+                {
+                  "id": "duet-option",
+                  "alt": "La pasajera y su reflejo se sonríen con un dedo levantado junto al cristal del metro."
+                }
+              ],
+              "credit": "Imágenes de concepto creadas por MaxVideoAI con ImageGen. La escena está pendiente de producción con Seedance."
+            }
+          },
+          "demonstration": {
+            "sourceLabels": [
+              "Retrato",
+              "Vídeo del metro"
+            ],
+            "resultLabel": "Resultado en vídeo",
+            "caption": "Solo tienen una parada para ponerse de acuerdo."
+          }
+        },
+        {
+          "id": "modify",
+          "label": "Modificar",
+          "title": "Su primer baile",
+          "body": "El paraguas amarillo acaba de ocultar el beso. Dos sombras empiezan a bailar en la tela. Los invitados descubren el primer baile de los novios, cincuenta años atrás.",
+          "stages": [
+            "Conservar la apertura",
+            "Iluminar la tela",
+            "Animar las sombras"
+          ],
+          "uses": [
+            "Teatro de sombras",
+            "Vídeo de boda",
+            "Recuerdo"
+          ],
+          "note": "Espera al clic del paraguas antes de mostrar las siluetas. Sigue las varillas y conserva el resto de la toma.",
+          "actions": [
+            {
+              "mode": "v2v",
+              "label": "Modificar mi vídeo"
+            }
+          ],
+          "visual": {
+            "labels": [
+              "Origen",
+              "Propuesta"
+            ],
+            "caption": "El beso queda en privado. Su primer baile es para todos.",
+            "resultLabel": "Su primer baile",
+            "promptNote": "Adjunta el plano vertical de la boda. Cambia solo la luz del paraguas y conserva la duración y el encuadre.",
+            "illustration": {
+              "layout": "reveal",
+              "frames": [
+                {
+                  "id": "opening-out",
+                  "alt": "Un paraguas amarillo oculta a la pareja. Un zapato rojo se eleva frente a unos zapatos negros."
+                },
+                {
+                  "id": "eclipse-option",
+                  "alt": "Dos siluetas bailan sobre la tela del paraguas amarillo que oculta a los recién casados."
+                }
+              ],
+              "credit": "Imágenes de concepto creadas por MaxVideoAI con ImageGen. La escena está pendiente de producción con Seedance."
+            }
+          },
+          "demonstration": {
+            "sourceLabels": [
+              "Plano original"
+            ],
+            "resultLabel": "Resultado en vídeo",
+            "caption": "El beso queda en privado. Su primer baile es para todos."
+          }
+        },
+        {
+          "id": "extend",
+          "label": "Extender",
+          "title": "Daos la vuelta",
+          "body": "El beso queda a cubierto. La novia recoge el paraguas. La fotógrafa baja un escalón y apunta a los invitados que acaban de guardar el móvil.",
+          "stages": [
+            "Retomar el gesto",
+            "Bajar un escalón",
+            "Disparar"
+          ],
+          "uses": [
+            "Remate cómico",
+            "Contraplano sugerido",
+            "Vídeo vertical"
+          ],
+          "note": "Mantén el paraguas abierto y el mismo sonido ambiente. Un solo destello basta para entender a quién ha fotografiado.",
+          "actions": [
+            {
+              "mode": "extend",
+              "label": "Extender mi vídeo"
+            }
+          ],
+          "visual": {
+            "labels": [
+              "Último fotograma",
+              "Continuación prevista"
+            ],
+            "caption": "La foto de la boda es la de quienes dejaron de grabar.",
+            "resultLabel": "Daos la vuelta",
+            "promptNote": "Adjunta el vídeo de la boda y pide 7 s más. Enlaza la acción cuando el tacón rojo toque el suelo.",
+            "illustration": {
+              "layout": "sequence",
+              "frames": [
+                {
+                  "id": "opening-out",
+                  "alt": "Un paraguas amarillo oculta a la pareja. Un zapato rojo se eleva frente a unos zapatos negros."
+                },
+                {
+                  "id": "photographer-option",
+                  "alt": "La fotógrafa apunta a los invitados con el paraguas amarillo aún abierto a su espalda."
+                }
+              ],
+              "credit": "Imágenes de concepto creadas por MaxVideoAI con ImageGen. La escena está pendiente de producción con Seedance."
+            }
+          },
+          "demonstration": {
+            "sourceLabels": [
+              "Final del plano original"
+            ],
+            "resultLabel": "Resultado en vídeo",
+            "caption": "La foto de la boda es la de quienes dejaron de grabar.",
+            "continuation": {
+              "previewLabel": "Ver la continuación",
+              "resetLabel": "Repetir el final"
+            }
+          }
+        }
+      ],
+      "controls": {
+        "title": "Compara un solo gesto cada vez",
+        "body": "Mantén el encuadre y el sonido. Retrasa un gesto, compara los dos inicios y revisa el precio en Crear."
+      }
+    },
+    "watchWithSoundLabel": "Ver el video con sonido"
+  },
+  "prompting": {
+    "modelSlug": "seedance-2-6-flash",
+    "section": {
+      "title": "Dos prompts para el inicio de una misma escena",
+      "intro": "Una fotógrafa tiene que proteger el primer beso de todos los móviles. Compara dos tomas de diez segundos cambiando solo el momento en que se abre el paraguas amarillo.",
+      "tip": "Coloca ambas tomas lado a lado y páusalas al cabo de un segundo. ¿Qué imagen te cuenta más?",
+      "guide": null,
+      "referencesTitle": "El beso que nadie va a grabar",
+      "showPromptLibrary": true
+    },
+    "tabs": [
+      {
+        "id": "opening",
+        "label": "Toma A",
+        "title": "Fuera de plano · A",
+        "description": "10 s · 9:16 · 1080p · con sonido. Abrir a los 0,8 segundos.",
+        "copy": "Una comedia de 10 segundos en 9:16 sobre la única foto que una profesional de bodas ha cobrado por impedir. Toda la familia tiene el móvil preparado. Los novios se han regalado un primer beso para ellos solos. Que el público descubra el pacto con la fotógrafa gracias a un disco amarillo y un zapato rojo.\n\nColocar al espectador entre los invitados, al pie de las escaleras mojadas del ayuntamiento. Objetivo de 38 mm, ligero contrapicado, cámara fija centrada en los novios. Columnas de piedra gris, puerta oscura y lluvia plateada a contraluz. Cuatro móviles en manos desenfocadas en los márgenes de abajo. Un escalón libre. Luego la pareja en el mismo peldaño. Ella, 68 años, rizos blancos y velo corto, pantalón marfil y unos llamativos zapatos de charol rojo. Él, 71 años, barba blanca cuidada, esmoquin azul y zapatos negros. Perfiles muy próximos, aún separados. Se han tomado su tiempo para llegar hasta aquí.\n\nA la derecha, un escalón más cerca de la cámara, una fotógrafa negra de unos treinta años, pelo rapado, aro dorado, traje negro empapado, dos cámaras sin usar en bandolera. La concentración de una portera ante un penalti. Contra la cadera lleva un paraguas amarillo canario bien plegado.\n\nSeñal de salida\nEn el primer fotograma levanta una palma hacia los móviles. La novia le hace un gesto de complicidad con la cabeza. La fotógrafa apunta el paraguas cerrado hacia nosotros. Activar la apertura a los 0,8 segundos. Mantener los rostros separados hasta ocultarlos.\n\nAl oír el clic\nLas varillas se abren a la vez y lanzan una corona de gotas. Aparece un disco amarillo opaco entre el objetivo y la pareja, parte exterior de la tela hacia nosotros y punta en el centro. Una cámara oscila contra la cadera de la fotógrafa. El borde superior supera las cabezas y el inferior llega a media pantorrilla. Desaparecen pelo, caras y manos. Quedan cuatro zapatos en el mismo peldaño de granito. Las pantallas del primer plano se vuelven rectángulos amarillos borrosos.\n\nHasta el segundo seis\nMantener la posición. Algunos brazos se desplazan a los lados intentando ver algo. La fotógrafa corrige el ángulo dos centímetros con absoluta seriedad. Dejar a los novios un momento largo sin que nadie los vea.\n\n6–10 s · La prueba\nCámara inmóvil. Los zapatos rojos se acercan a los negros. La novia se pone de puntillas y el tacón más alejado se levanta del suelo durante un tiempo entero. El agua cae del borde de la tela. Los móviles bajan uno a uno. El tacón vuelve a la piedra con un pequeño golpe seco. La fotógrafa se permite una sonrisa de lado. Cortar con el círculo aún en su sitio.\n\nAl principio, ráfaga de falsos disparos, golpe sordo del resorte, lluvia sobre la tela, crujido de una suela y sonido seco del tacón. Nunca enseñar el beso. Sin música, diálogo, letras ni interfaces visibles.",
+        "language": "es"
+      },
+      {
+        "id": "variation",
+        "label": "Toma B",
+        "title": "Fuera de plano · B",
+        "description": "10 s · 9:16 · 1080p · con sonido. Retrasar la apertura dos segundos.",
+        "copy": "Una comedia de 10 segundos en 9:16 sobre la única foto que una profesional de bodas ha cobrado por impedir. Toda la familia tiene el móvil preparado. Los novios se han regalado un primer beso para ellos solos. Que el público descubra el pacto con la fotógrafa gracias a un disco amarillo y un zapato rojo.\n\nColocar al espectador entre los invitados, al pie de las escaleras mojadas del ayuntamiento. Objetivo de 38 mm, ligero contrapicado, cámara fija centrada en los novios. Columnas de piedra gris, puerta oscura y lluvia plateada a contraluz. Cuatro móviles en manos desenfocadas en los márgenes de abajo. Un escalón libre. Luego la pareja en el mismo peldaño. Ella, 68 años, rizos blancos y velo corto, pantalón marfil y unos llamativos zapatos de charol rojo. Él, 71 años, barba blanca cuidada, esmoquin azul y zapatos negros. Perfiles muy próximos, aún separados. Se han tomado su tiempo para llegar hasta aquí.\n\nA la derecha, un escalón más cerca de la cámara, una fotógrafa negra de unos treinta años, pelo rapado, aro dorado, traje negro empapado, dos cámaras sin usar en bandolera. La concentración de una portera ante un penalti. Contra la cadera lleva un paraguas amarillo canario bien plegado.\n\nSeñal de salida\nEn el primer fotograma levanta una palma hacia los móviles. La novia le hace un gesto de complicidad con la cabeza. La fotógrafa apunta el paraguas cerrado hacia nosotros. Activar la apertura a los 2,8 segundos. Mantener los rostros separados hasta ocultarlos.\n\nAl oír el clic\nLas varillas se abren a la vez y lanzan una corona de gotas. Aparece un disco amarillo opaco entre el objetivo y la pareja, parte exterior de la tela hacia nosotros y punta en el centro. Una cámara oscila contra la cadera de la fotógrafa. El borde superior supera las cabezas y el inferior llega a media pantorrilla. Desaparecen pelo, caras y manos. Quedan cuatro zapatos en el mismo peldaño de granito. Las pantallas del primer plano se vuelven rectángulos amarillos borrosos.\n\nHasta el segundo seis\nMantener la posición. Algunos brazos se desplazan a los lados intentando ver algo. La fotógrafa corrige el ángulo dos centímetros con absoluta seriedad. Dejar a los novios un momento largo sin que nadie los vea.\n\n6–10 s · La prueba\nCámara inmóvil. Los zapatos rojos se acercan a los negros. La novia se pone de puntillas y el tacón más alejado se levanta del suelo durante un tiempo entero. El agua cae del borde de la tela. Los móviles bajan uno a uno. El tacón vuelve a la piedra con un pequeño golpe seco. La fotógrafa se permite una sonrisa de lado. Cortar con el círculo aún en su sitio.\n\nAl principio, ráfaga de falsos disparos, golpe sordo del resorte, lluvia sobre la tela, crujido de una suela y sonido seco del tacón. Nunca enseñar el beso. Sin música, diálogo, letras ni interfaces visibles.",
+        "language": "es"
+      },
+      {
+        "id": "first-frame",
+        "label": "Desde una foto",
+        "title": "El último tren",
+        "description": "14 s · 16:9 · 1080p · con sonido. Deja espacio en el cristal para levantar un brazo.",
+        "copy": "Animar la foto en una sola toma de 14 segundos en 16:9. Una mujer se ha perdido la fiesta para la que se había vestido. En el último metro su reflejo decide ir sin ella. Solo la imagen dentro del cristal puede desobedecer las leyes de la física. A la izquierda, el peso de un documental nocturno. A la derecha, la energía íntima de un videoclip.\n\nPartir de la foto. La joven adulta del moño bajo deshecho y el flequillo húmedo sigue sentada a la izquierda, con la sien en la ventanilla. Americana gris, un triángulo de lentejuelas plateadas en el cuello y un dedo en la rodilla levantada. En el cristal de la derecha el mismo rostro algo más oscuro, cruzado por el reflejo verde de un fluorescente. Óptica normal a la altura del asiento, cámara sujeta al vagón. Las luces pasan por fuera. Los arañazos del vidrio permanecen en el mismo sitio durante toda la toma.\n\n0–3 s · Un reflejo fiel\nLas dos frentes casi se tocan. Los párpados terminan de cerrarse. El índice da dos golpecitos en la rodilla al ritmo de las juntas de la vía. El reflejo los reproduce con exactitud. El dedo real se queda quieto. Un tercer golpe más leve se produce solo en el cristal. Dejar que se vea por el rabillo del ojo. El sonido tiene algo más de graves de lo que permite una uña.\n\n3–6 s · Alguien sigue despierta\nEl tren entra en un túnel oscuro. En el cristal la mujer abre los ojos y mira a la que duerme. Despega la sien despacio. Un hombro gira atrás y la solapa se abre sobre un campo de lentejuelas. A la izquierda apenas se mueve la americana al respirar. Una luz cálida atraviesa el reflejo. Seguimos mirando un cristal.\n\n6–10,5 s · Una frase de baile\nA la derecha el reflejo se levanta lo justo para echar la barbilla hacia una franja magenta. El gesto nace en el índice, atraviesa la muñeca suelta, levanta un codo y dibuja un arco con el antebrazo por encima de los ojos como al protegerse del sol. El pecho sigue un tiempo más tarde. Una sonrisa abierta con los ojos cerrados. Un acento del hombro enciende las lentejuelas. El rostro sigue reconocible y translúcido, dentro de la junta de goma. El tubo y los arañazos pasan por delante. La mujer real sigue con la cabeza apoyada.\n\n10,5–14 s · Algo ha cruzado\nUna columna clara del andén barre el cristal de derecha a izquierda. Al pasar la luz el reflejo vuelve a su sitio. Las dos sienes se tocan de nuevo en el vidrio verde grisáceo. Unos fotogramas de un viaje corriente. Entonces el índice real dibuja en la rodilla una versión diminuta del arco de la bailarina y marca el tercer tiempo. Sus ojos siguen cerrados. Cortar ahí.\n\nConvertir el ritmo de los raíles en bombo y el motor en una línea de bajo dentro del túnel. En la estación el bajo desaparece con un suspiro neumático. La uña da el último golpe. Grano de película en los negros. Sin cortes, segunda pasajera física, división de pantalla, letra ni subtítulos.",
+        "language": "es"
+      }
+    ],
+    "tabNotes": [
+      {
+        "tabId": "opening",
+        "body": "¿Has visto la señal antes de abrir el paraguas?"
+      },
+      {
+        "tabId": "variation",
+        "body": "¿Desvela el chiste la pausa adicional?"
+      },
+      {
+        "tabId": "first-frame",
+        "body": "Parte de un reflejo creíble. Mantén los arañazos delante de la bailarina para que se siga percibiendo el cristal."
+      }
+    ],
+    "globalPrinciples": [
+      "Coloca ambas tomas lado a lado y páusalas al cabo de un segundo. ¿Qué imagen te cuenta más?",
+      "Las marcas de tiempo del prompt orientan el movimiento. Configura la duración real del video en Crear.",
+      "Si usas dos imágenes, conserva la escala del sujeto y la dirección de la luz, salvo que quieras mostrar un cambio."
+    ],
+    "engineWhy": [
+      "La pantalla se llena de amarillo. Un tacón rojo delata el beso."
+    ],
+    "demo": {
+      "title": "Fuera de plano · A",
+      "promptLabel": "Prompt para probar",
+      "prompt": "Una comedia de 10 segundos en 9:16 sobre la única foto que una profesional de bodas ha cobrado por impedir. Toda la familia tiene el móvil preparado. Los novios se han regalado un primer beso para ellos solos. Que el público descubra el pacto con la fotógrafa gracias a un disco amarillo y un zapato rojo.\n\nColocar al espectador entre los invitados, al pie de las escaleras mojadas del ayuntamiento. Objetivo de 38 mm, ligero contrapicado, cámara fija centrada en los novios. Columnas de piedra gris, puerta oscura y lluvia plateada a contraluz. Cuatro móviles en manos desenfocadas en los márgenes de abajo. Un escalón libre. Luego la pareja en el mismo peldaño. Ella, 68 años, rizos blancos y velo corto, pantalón marfil y unos llamativos zapatos de charol rojo. Él, 71 años, barba blanca cuidada, esmoquin azul y zapatos negros. Perfiles muy próximos, aún separados. Se han tomado su tiempo para llegar hasta aquí.\n\nA la derecha, un escalón más cerca de la cámara, una fotógrafa negra de unos treinta años, pelo rapado, aro dorado, traje negro empapado, dos cámaras sin usar en bandolera. La concentración de una portera ante un penalti. Contra la cadera lleva un paraguas amarillo canario bien plegado.\n\nSeñal de salida\nEn el primer fotograma levanta una palma hacia los móviles. La novia le hace un gesto de complicidad con la cabeza. La fotógrafa apunta el paraguas cerrado hacia nosotros. Activar la apertura a los 0,8 segundos. Mantener los rostros separados hasta ocultarlos.\n\nAl oír el clic\nLas varillas se abren a la vez y lanzan una corona de gotas. Aparece un disco amarillo opaco entre el objetivo y la pareja, parte exterior de la tela hacia nosotros y punta en el centro. Una cámara oscila contra la cadera de la fotógrafa. El borde superior supera las cabezas y el inferior llega a media pantorrilla. Desaparecen pelo, caras y manos. Quedan cuatro zapatos en el mismo peldaño de granito. Las pantallas del primer plano se vuelven rectángulos amarillos borrosos.\n\nHasta el segundo seis\nMantener la posición. Algunos brazos se desplazan a los lados intentando ver algo. La fotógrafa corrige el ángulo dos centímetros con absoluta seriedad. Dejar a los novios un momento largo sin que nadie los vea.\n\n6–10 s · La prueba\nCámara inmóvil. Los zapatos rojos se acercan a los negros. La novia se pone de puntillas y el tacón más alejado se levanta del suelo durante un tiempo entero. El agua cae del borde de la tela. Los móviles bajan uno a uno. El tacón vuelve a la piedra con un pequeño golpe seco. La fotógrafa se permite una sonrisa de lado. Cortar con el círculo aún en su sitio.\n\nAl principio, ráfaga de falsos disparos, golpe sordo del resorte, lluvia sobre la tela, crujido de una suela y sonido seco del tacón. Nunca enseñar el beso. Sin música, diálogo, letras ni interfaces visibles.",
+      "notes": [
+        "10 s · 9:16 · 1080p · con sonido. Abrir a los 0,8 segundos.",
+        "¿Has visto la señal antes de abrir el paraguas?"
+      ],
+      "summary": {
+        "subject": "Los novios y la fotógrafa",
+        "action": "Ocultar el primer beso",
+        "camera": "Vista de un invitado desde los escalones",
+        "style": "Lluvia gris, tela amarilla y zapatos rojos",
+        "output": "10 s · 9:16 · 1080p"
+      },
+      "presentationOverrides": {
+        "modeLabel": "De texto a video",
+        "outputLabel": "10 s · 9:16 · 1080p",
+        "duration": "10 s",
+        "aspectRatio": "9:16",
+        "audioChipMode": "supported",
+        "audioChipLabel": null,
+        "altContext": "En la escalinata del ayuntamiento una fotógrafa abre un paraguas amarillo para que los novios tengan su primer beso en privado. Mira los zapatos rojos bajo el borde."
+      }
+    },
+    "imageExamples": null,
+    "recipe": {
+      "label": "El beso que nadie va a grabar",
+      "excerpt": "En la escalinata del ayuntamiento una fotógrafa abre un paraguas amarillo para que los novios tengan su primer beso en privado. Mira los zapatos rojos bajo el borde.",
+      "note": "La pantalla se llena de amarillo. Un tacón rojo delata el beso.",
+      "factors": [
+        {
+          "icon": "framing",
+          "title": "Mantener los zapatos a la vista",
+          "body": "Reserva el cuarto inferior para ambos pares de zapatos y los móviles."
+        },
+        {
+          "icon": "motion",
+          "title": "Desplazar una sola señal",
+          "body": "El paraguas se abre a los 0,8 segundos en la toma A y a los 2,8 segundos en la B."
+        },
+        {
+          "icon": "sound",
+          "title": "Escuchar el tacón",
+          "body": "Separa el resorte del paraguas del golpe final del tacón sobre el granito."
+        }
+      ]
+    }
+  },
+  "examples": {
+    "modelSlug": "seedance-2-6-flash",
+    "showWhenEmpty": false,
+    "section": {
+      "title": "Galería de Seedance",
+      "intro": "Mira el primer segundo de un video de Seedance sin sonido. ¿Qué te llama la atención? Abre la ficha del video para ver el modelo, los ajustes y el prompt original.",
+      "defaultCtaLabel": "Ver ejemplos de Seedance",
+      "recreateLabel": null
+    },
+    "filters": [
+      {
+        "id": "all",
+        "label": "Todos"
+      },
+      {
+        "id": "action",
+        "label": "Acción"
+      },
+      {
+        "id": "cinematic",
+        "label": "Cine"
+      }
+    ],
+    "proofItems": [
+      {
+        "id": "opening",
+        "icon": "image",
+        "title": "Primer fotograma",
+        "body": "Fíjate en lo que se reconoce antes del primer movimiento."
+      },
+      {
+        "id": "movement",
+        "icon": "zap",
+        "title": "Movimiento",
+        "body": "Sigue al sujeto de un extremo al otro del encuadre."
+      },
+      {
+        "id": "contact",
+        "icon": "sparkles",
+        "title": "Contacto",
+        "body": "Observa el instante en que se tocan dos superficies."
+      },
+      {
+        "id": "sound",
+        "icon": "audio",
+        "title": "Sonido",
+        "body": "Escucha la señal que marca el inicio de la acción."
+      },
+      {
+        "id": "ending",
+        "icon": "maximize",
+        "title": "Cierre",
+        "body": "Pausa el último fotograma para evaluar el corte."
+      }
+    ],
+    "fallbackItems": null,
+    "cinematic": {
+      "gallery": {
+        "navLabel": "Familia Seedance",
+        "title": "Videos y prompts de Seedance",
+        "intro": "Mira el primer segundo de un video de Seedance sin sonido. ¿Qué te llama la atención? Abre la ficha del video para ver el modelo, los ajustes y el prompt original.",
+        "linkLabel": "Explorar videos y prompts de Seedance"
+      },
+      "provenance": "Esta galería reúne varias versiones de Seedance. Cada video indica con qué modelo se generó.",
+      "panels": []
+    }
+  },
+  "custom": {
+    "faqTitle": "Preguntas sobre Seedance 2.6 Flash",
+    "boundaries": [
+      "Las marcas de tiempo del prompt orientan el movimiento. Configura la duración real del video en Crear.",
+      "Si usas dos imágenes, conserva la escala del sujeto y la dirección de la luz, salvo que quieras mostrar un cambio."
+    ],
+    "troubleshootingItems": [
+      "Si el paraguas sale del cuadro al abrirse, deja más espacio a cada lado en la imagen inicial.",
+      "Si las dos tomas se parecen demasiado, retrasa el primer movimiento en el segundo prompt sin cambiar la duración total."
+    ]
+  }
+}

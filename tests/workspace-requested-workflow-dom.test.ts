@@ -1,3 +1,4 @@
+import launchRecipes from '../frontend/config/seedance-26-public-recipes.json';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { JSDOM } from 'jsdom';
@@ -319,3 +320,30 @@ for(const [id,mode,operation]of [['minimax-h3-max','v2v','h3-recast'],['flux-3',
  try{await view.navigate(`engine=${id}&mode=${mode}`);assert.equal(view.route.form?.engineId,id);assert.equal(view.route.form?.operation,operation);assert.equal(view.workflow.submissionMode,mode);}
  finally{await view.close();}
 });
+for (const scene of launchRecipes) {
+  test(`Seedance handoff keeps the exact preset and requested mode until the owner adds media · ${scene.model} ${scene.kind}`, async () => {
+    const view = await mount('wan-3');
+    try {
+      await view.navigate(new URLSearchParams({ engine:scene.model, mode:scene.mode, videoPrompt:scene.id }).toString());
+      // Let the lazy preset import settle before exercising a catalog revalidation.
+      for (let attempt = 0; attempt < 30 && view.route.prompt !== scene.prompt; attempt++) {
+        await act(async () => { await new Promise(resolve => setTimeout(resolve, 10)); });
+      }
+      assert.equal(view.route.form?.engineId, scene.model);
+      assert.equal(view.workflow.submissionMode, scene.mode);
+      assert.equal(view.route.prompt?.length, scene.prompt.length);
+      assert.equal(view.route.prompt, scene.prompt);
+      assert.equal(view.route.form?.durationSec, scene.settings.durationSec);
+      assert.equal(view.route.form?.resolution, scene.settings.resolution);
+      await view.refreshCatalog();
+      assert.equal(view.workflow.submissionMode, scene.mode);
+      if (scene.mode === 'ref2v') {
+        await view.source('ready', 'video_urls');
+        assert.equal(view.workflow.submissionMode, 'ref2v');
+      }
+      await view.clearSources();
+      await view.navigate('engine=' + scene.model + '&mode=t2v');
+      assert.equal(view.workflow.submissionMode, 't2v');
+    } finally { await view.close(); }
+  });
+}

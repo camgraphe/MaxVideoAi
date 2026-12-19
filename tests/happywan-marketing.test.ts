@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import test from 'node:test';
+import { listRuntimeModels } from '../frontend/config/model-runtime';
 import { JSDOM } from 'jsdom';
 
 import { ModelCinematicExamples } from '../frontend/app/(localized)/[locale]/(marketing)/models/[slug]/_components/ModelCinematicExamples';
@@ -584,7 +585,12 @@ test('the Models menu links to the default Alibaba variant and preserves its pri
   assert.equal(happywan?.brandId, 'alibaba');
   assert.deepEqual(happywan?.href, { pathname: '/models/[slug]', params: { slug: 'happywan' } });
   const moreModels = MARKETING_NAV_DROPDOWNS.models?.sections?.find(section => section.key === 'moreModels')?.items;
-  assert.equal(moreModels?.length, 7);
+  const publishedReleases = ['seedance-2-6', 'seedance-2-6-flash'].filter(slug => {
+    const policy = listRuntimeModels().find(model => model.slug === slug)?.publication.model;
+    return policy?.published && policy.indexable;
+  });
+  assert.equal(moreModels?.length, 7 + publishedReleases.length);
+  assert.deepEqual(moreModels?.slice(0, publishedReleases.length).map(item => item.key), publishedReleases);
   assert.ok(moreModels?.some(item => item.key === 'kling-3-turbo-pro'));
   assert.deepEqual(moreModels?.find(item => item.key === 'nano-banana-3')?.href, {
     pathname: '/models/[slug]',

@@ -1,3 +1,4 @@
+import { SeedanceLaunchLink } from '@/components/marketing/SeedanceLaunchLink';
 import { homeSocialPreview } from '@/lib/seo/social-preview-images';
 import '@/styles/marketing-cinema.css';
 import '@/styles/marketing-home.css';
@@ -102,6 +103,7 @@ export default async function HomePage(props: { params: Promise<{ locale: string
         currentHeroPricesPending={pendingData.heroPrices}
         locale={locale}
       />}
+      <SeedanceLaunchLink locale={locale} placement="home" />
       <DeferredMarketingContent><HomeCreationSection locale={locale} /></DeferredMarketingContent>
       <DeferredMarketingContent>
         <Suspense fallback={<HomeCharacterStudio locale={locale} />}>

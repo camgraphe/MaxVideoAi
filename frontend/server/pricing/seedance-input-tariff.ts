@@ -1,6 +1,6 @@
 import type { ManualTariffPrice } from '@maxvideoai/pricing';
 import type { PricingContext } from '@/lib/pricing-context';
-import { supportsSeedanceInputTariff, validateSeedanceInputTariffDuration } from '@/lib/seedance-input-tariff';
+import { seedanceInputTariffMinimum, supportsSeedanceInputTariff, validateSeedanceInputTariffDuration } from '@/lib/seedance-input-tariff';
 import { estimateBytePlusBillableTokens } from '@/server/byteplus-accounting';
 import { normalBytePlusSupplierCost } from '@/server/byteplus-normal-cost';
 import { isSeedance25LasInputPricing, quoteSeedance25LasListCost } from '@/server/byteplus-las-tariff';
@@ -23,7 +23,7 @@ export function seedanceInputTariffBasis(context: PricingContext) {
   }
   const estimate = estimateBytePlusBillableTokens({ engineId: context.engine.id,
     durationSec: context.durationSec, resolution: context.resolution, aspectRatio: context.aspectRatio,
-    billingInputType: 'video_input', inputVideoDurationSec: Number.MIN_VALUE });
+    billingInputType: 'video_input', inputVideoDurationSec: seedanceInputTariffMinimum(context.engine.id) });
   if (!estimate) throw new Error('Unsupported published Seedance video-input minimum.');
   const tokensPerSecond = estimate.width * estimate.height * 24 / 1024;
   const minimumBillableSeconds = estimate.minimumTokens / tokensPerSecond;
@@ -39,7 +39,7 @@ export function prepareSeedanceInputTariffPrice(input: {
   const { context, at } = input;
   const basis = seedanceInputTariffBasis(context);
   const minimumCost = normalBytePlusSupplierCost({ ...context, hasVideoInput: true,
-    inputVideoDurationSec: Number.MIN_VALUE }, at);
+    inputVideoDurationSec: seedanceInputTariffMinimum(context.engine.id) }, at);
   if (!minimumCost || minimumCost.amountUsd <= 0 || !Number.isSafeInteger(input.currentCustomerCents)
     || input.currentCustomerCents <= 0) throw new Error('Current supplier and customer amounts are required.');
   let minimumCustomerCents = input.currentCustomerCents;
@@ -98,9 +98,10 @@ export function validateSeedanceInputTariffDomain(input: { context: PricingConte
     return { ...buildBillingPricingFacts(context, context.engine.pricingDetails, 'USD').facts,
       vendorSubtotalExactCents: Number((cost.amountUsd * 100).toFixed(6)) };
   };
-  const facts = factsAt(Number.MIN_VALUE);
+  const minimum = seedanceInputTariffMinimum(input.context.engine.id);
+  const facts = factsAt(minimum);
   const selector = continuousInputTariffSelector(buildManualTariffScenario(input.context, facts).selector);
   if (!selector) throw new Error('Unsupported continuous Seedance input tariff.');
   return validateMonotoneContinuousTariffDomain({ price: input.price, selector, unit: 'input_video_seconds',
-    minimum: Number.MIN_VALUE, maximum: basis.maximum, factsAt });
+    minimum, maximum: basis.maximum, factsAt });
 }

@@ -5,6 +5,8 @@ import { buildCinematicCapabilities, type CinematicCapabilities } from './model-
 import workspacePreviews from '@/config/model-cinematic-workspace-previews.json';
 import draftIllustration from '@/config/model-draft-workflow-illustration.json';
 import magiIllustration from '@/config/model-cinematic-magi-illustration.json';
+import { isSeedance26EngineId } from '@/lib/seedance-model-variants';
+import { seedancePageFilms } from './model-page-seedance-films';
 import { getMagi2Films } from './model-page-magi-2-films';
 import { getPartnerByBrandId } from '@/lib/brand-partners';
 import { locales, type AppLocale } from '@/i18n/locales';
@@ -198,7 +200,9 @@ export function buildCinematicPresentation(content: ModelCinematicContent | null
     illustrative: true, promptLanguage: 'en',
   } : undefined;
   const reviewedFilms = illustration ? getMagi2Films(locale, publicGallery) : undefined;
-  const hero = assets.find(asset => asset.id === content.heroAssetId) ?? reviewedFilms?.hero ?? illustration;
+  const seedanceFilms = hasTextHero && isSeedance26EngineId(content.modelSlug)
+    ? seedancePageFilms(content.modelSlug, locale, publicGallery) : undefined;
+  const hero = assets.find(asset => asset.id === content.heroAssetId) ?? reviewedFilms?.hero ?? seedanceFilms?.hero ?? illustration;
   const { imageBriefs: briefCopy, imageGallery: imageGalleryCopy, panels: authoredPanels } = examples.cinematic;
   if (media && activeReview) {
     for (const asset of activeReview.assets) {
@@ -368,9 +372,9 @@ export function buildCinematicPresentation(content: ModelCinematicContent | null
   return {
     locale, content, capabilities: buildCinematicCapabilities(content.capabilities, content.modelSlug, locale, publicGallery), workspacePreview, draftVisual,
     examples: { ...examples.cinematic, panels, gallery, createBreakdown: createBreakdown?.copy }, assets, hero, previewFilm, createFilm,
-    heroDisplay: reviewedFilms?.heroDisplay, promptFilm: reviewedFilms?.promptFilm,
+    heroDisplay: reviewedFilms?.heroDisplay, promptFilm: reviewedFilms?.promptFilm ?? seedanceFilms?.promptFilm,
     heroBrandMark: illustration ? getPartnerByBrandId('magi')?.compactMark?.dark.src : undefined,
-    inlineFilmIds: reviewedFilms?.inlineFilmIds,
+    inlineFilmIds: reviewedFilms?.inlineFilmIds ?? seedanceFilms?.inlineFilmIds,
     galleryPair: reviewedFilms?.galleryPair,
     createBreakdown, imageBriefs, imageGallery, media: presentedMedia, ui: { ...ui[locale], ...creationUi[locale] },
     assistantHref: assistantEntry.pathname + assistantEntry.search,

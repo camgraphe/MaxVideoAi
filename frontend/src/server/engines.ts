@@ -1,3 +1,4 @@
+import { isSeedance26EngineId } from '@/lib/seedance-model-variants';
 import { isFluxLtxSourceOperation } from '@/lib/flux-ltx-operations';
 import { isHappyWanEngineId, isHappyWanSourceDuration } from '@/lib/happywan';
 import { isH3SourceOperation } from '@/lib/h3-source-operations';
@@ -203,6 +204,20 @@ export async function computeConfiguredPreflight(
     };
   }
 
+  // Never silently downgrade a 2.6 quote (e.g. Flash 4K → 720p).
+  if (isSeedance26EngineId(engine.id) && (
+    !engine.modes.includes(request.mode) || !Number.isInteger(request.durationSec) ||
+    request.durationSec < 4 || request.durationSec > engine.maxDurationSec ||
+    request.durationOption === 'auto' || request.seedanceWorkflow ||
+    (request.hasVideoInput && !['ref2v', 'v2v', 'extend'].includes(request.mode)) ||
+    (request.mode === 'v2v' && !options.trustedMediaPricingFacts?.seedanceEditSource) ||
+    (request.mode === 'extend' && !options.trustedMediaPricingFacts?.seedanceSourceAspectRatio) ||
+    (request.resolution != null && !engine.resolutions.includes(request.resolution)) ||
+    (request.aspectRatio != null && !engine.aspectRatios.includes(request.aspectRatio))
+  )) {
+    return { ok: false, messages: ['Unsupported Seedance 2.6 settings'],
+      error: { code: 'ENGINE_CONSTRAINT', message: 'Unsupported Seedance 2.6 settings' } };
+  }
   const isLumaRay2 = isLumaRay2EngineId(engine.id);
   const pricingEngine = applyEngineVariantPricing(engine, request.mode);
   const capability = getEngineCaps(engine.id, request.mode);
