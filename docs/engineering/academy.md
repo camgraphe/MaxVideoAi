@@ -62,9 +62,13 @@ For a local preview, place or link `film.mp4`, `en.vtt`, `fr.vtt` and `es.vtt` u
 ACADEMY_VIDEO_MODE=local pnpm --dir frontend exec next dev -H 127.0.0.1 -p 4789
 ```
 
-For a future authorized release, use a unique immutable path at `https://media.maxvideoai.com/academy-media/<edition>/<id>/` for the original MP4 and all three VTT files. Check the actual MP4 content type, a byte-range GET returning 206 with the expected total length, `text/vtt` responses and anonymous CORS for playback and captions from the site. Check playback and seeking on mobile and desktop. Preserve earlier editions.
+For each authorized release, use a unique immutable path at `https://media.maxvideoai.com/academy-media/<edition>/<id>/` for the original MP4 and all three VTT files. Check the actual MP4 content type, a byte-range GET returning 206 with the expected total length, `text/vtt` responses and anonymous CORS for playback and captions from the site. Check playback and seeking on mobile and desktop. Preserve earlier editions.
 
 Only after verifying the published files, add the lesson ID to `frontend/content/academy/published.json` with `edition` and `uploadedAt`. The edition starts with a lowercase ASCII letter or digit and contains at most 63 lowercase letters, digits or hyphens. Use the actual UTC upload timestamp with seconds and optional three-digit milliseconds. A missing, invalid or future timestamp keeps the player and video markup off. Enabling the published mode requires an explicit build setting. Local or draft movies never receive a public video schema.
+
+For these public films the shared rendition tool accepts up to 120 seconds on exact, versioned guide URLs. The default 60-second limit is unchanged for other media. Register each 1080p source and its hash in `public-video-sources.json`. Use the usual per-asset prepare, review, publish, HTTP verification and activation steps in the media guide. Keep the two delivery variants below the same edition and lesson path under `renditions/` so anonymous cross-origin reads work for all player sources and text tracks. Verify CORS on cache hits and misses before enabling each edition. The public guide player starts in Auto, with Original available on demand. A page visit without a requested timestamp must not download MP4 bytes. Keep original media URLs in metadata.
+
+Chapter links share a single whole-second `t` parameter between the public query filter, the player and the structured clips. Only individual guide paths preserve it. Check the duration in the reader, keep the canonical URL free of timestamps and never autoplay a shared link.
 
 The directory exposes a `CollectionPage` and an `ItemList`. Each guide has a `TechArticle` and a breadcrumb trail. Only a verified public movie adds an English-language `VideoObject`. Use the [media guide](media-delivery.md) and [delivery workflow](../deployment/github-vercel.md) for future public changes.
 

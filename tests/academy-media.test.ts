@@ -8,6 +8,8 @@ import { screenCaption, screenCopy } from '../frontend/app/(localized)/[locale]/
 import { lessonSchemas } from '../frontend/app/(localized)/[locale]/(marketing)/academy/_lib/seo';
 import english from '../frontend/content/academy/en.json';
 import records from '../frontend/content/academy/media.json';
+import releases from '../frontend/content/academy/published.json';
+import { resolvePublicVideoRendition } from '../frontend/lib/public-video-renditions';
 import screens from '../frontend/content/academy/screens.json';
 
 const media: LessonMedia = {
@@ -102,4 +104,22 @@ test('screen notes distinguish quoted costs, Milo drafts and navigation in the a
   assert.equal(screenCaption('en', '31', 3, shot('31', 3), false), screenCopy.en.draft);
   assert.equal(screenCaption('es', '36', 3, shot('36', 3), true), screenCopy.es.pan);
   assert.equal(screenCaption('fr', '36', 3, shot('36', 3), false), null);
+});
+
+test('every published guide has two active profiles for its exact edition and keeps its original for search', () => {
+  for (const [id, release] of Object.entries(releases)) {
+    const lesson = academyLessons('en').find(item => item.id === id);
+    assert.ok(lesson, id);
+    const video = resolveLessonVideo(id, records[id as keyof typeof records], release, 'published', false, () => false);
+    assert.ok(video, id);
+    const source = video.directory + '/film.mp4';
+    const [, article] = JSON.parse(JSON.stringify(lessonSchemas('en', lesson, video)));
+    assert.equal(article.video.contentUrl, source);
+    for (const profile of ['mobile', 'desktop'] as const) {
+      const delivery = resolvePublicVideoRendition(source, profile);
+      assert.equal(delivery.profile, profile, id);
+      assert.equal(delivery.assetId, 'academy-' + id);
+      assert.ok(delivery.src.startsWith(video.directory + '/renditions/'));
+    }
+  }
 });

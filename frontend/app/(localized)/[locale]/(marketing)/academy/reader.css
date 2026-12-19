@@ -46,6 +46,14 @@
 .academy-resource { padding: 1px 1px 16px; }
 .academy-resource .academy-player { box-shadow: 0 2px 9px #281a0b0d; }
 .academy-resource .academy-player video:not(:fullscreen)::cue { font-size: clamp(12px,1.1vw,17px); }
+/* Keep quality controls off the film, including small interface labels and captions. */
+.academy-player:has(.academy-quality) { overflow: visible; }
+.academy-player:has(.academy-quality) video:not(:fullscreen) { border-radius: inherit; }
+.academy-quality { position: absolute; left: 0; top: 100%; height: 45px; display: flex; align-items: center; z-index: 1; }
+.academy-quality label { padding: 0; background: transparent; color: var(--text-secondary); }
+.academy-quality label > span { display: none; }
+.academy-quality select { color: var(--text-primary); background: var(--muted-wash); width: 75px; font-size: 13px; }
+.academy-resource .academy-player:has(.academy-quality) + .academy-playback-tools summary { padding-left: 83px; }
 .academy-resource .academy-captions { display: none; }
 .academy-resource .academy-transcript { font-size: 13px; margin: 0; }
 .academy-resource .academy-transcript > summary { cursor: pointer; min-height: 45px; }

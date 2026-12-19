@@ -1,6 +1,7 @@
 import type { PublicVideoRenditionProfile, PublicVideoRenditionProjection } from '../../lib/public-video-renditions';
 import {
   assertAllowedPublicMp4Url,
+  renditionPrefix,
   assertProbeShape,
   assertSha256,
   MOBILE_REEL_PROFILE_VERSION,
@@ -32,7 +33,7 @@ function validateRendition(
   if (derivativeUrls.has(rendition.url)) throw new Error(`Duplicate or conflicting derivative URL: ${rendition.url}`);
   derivativeUrls.add(rendition.url);
   assertSha256(rendition.sha256, 'Rendition hash');
-  const expectedKey = `marketing/video-renditions/${manifestEntry.original.sha256}/${rendition.profileVersion}/${profile}/${rendition.sha256}.mp4`;
+  const expectedKey = `${renditionPrefix(source.url)}/${manifestEntry.original.sha256}/${rendition.profileVersion}/${profile}/${rendition.sha256}.mp4`;
   if (rendition.storageKey !== expectedKey || rendition.url !== `https://media.maxvideoai.com/${expectedKey}`) {
     throw new Error('Rendition identity conflicts with immutable storage key');
   }

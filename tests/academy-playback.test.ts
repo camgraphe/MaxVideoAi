@@ -60,3 +60,22 @@ test('a shared timestamp waits for media metadata and never autoplays', async ()
     assert.deepEqual(f.plays, []);
   } finally { await f.cleanup(); }
 });
+
+test('guide playback selects a smaller source without playing it and keeps Original available', async () => {
+  const { resolvePublicVideoRendition } = await import('../frontend/lib/public-video-renditions');
+  const src = 'https://media.maxvideoai.com/renders/301cc489-d689-477f-94c4-0b051deda0bc/10186dec-e084-4141-8249-8d39331b3a23.mp4';
+  for (const [width, saveData, profile] of [[390, false, 'mobile'], [1280, true, 'mobile'], [1280, false, 'desktop']] as const) {
+    const f = await mountPublicMedia(React.createElement(PublicVideoPlayer, {
+      src, title: 'Guide', locale: 'fr', surface: 'academy', crossOrigin: 'anonymous',
+    }), { width, saveData });
+    try {
+      assert.equal(f.source(), resolvePublicVideoRendition(src, profile).src);
+      assert.equal(f.video().preload, 'none');
+      assert.equal(f.video().crossOrigin, 'anonymous');
+      assert.equal(f.container.querySelector('select')?.value, 'auto');
+      await f.selectQuality('original');
+      assert.equal(f.source(), src);
+      assert.deepEqual(f.plays, []);
+    } finally { await f.cleanup(); }
+  }
+});

@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { Check, Copy, Play, Maximize2, Minimize2 } from 'lucide-react';
 import type { AppLocale } from '@/i18n/locales';
-import { chapterLink, chapterTime } from '../_lib/time-link';
+import { chapterLink, chapterTime } from '@/lib/academy/time-link';
 import { exchangeLabels } from '@/lib/academy/conversation';
 import { academyCopy, clock } from '@/lib/academy/copy';
 

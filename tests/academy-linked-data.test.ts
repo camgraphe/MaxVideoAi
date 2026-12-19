@@ -1,5 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { createRequire } from 'node:module';
+import { resolve } from 'node:path';
+import { normalizePublicQueryParams } from '../frontend/lib/middleware/routing-query';
 import { locales } from '../frontend/i18n/locales';
 import { academyLessons, academyPath } from '../frontend/lib/academy/catalog';
 import { academyQuestions } from '../frontend/lib/academy/questions';
@@ -9,7 +12,7 @@ import { lessonReading } from '../frontend/lib/academy/reading';
 import { buildAcademyMarkdown } from '../frontend/lib/academy/markdown';
 import { getLocalizedUrl, SITE_BASE_URL } from '../frontend/lib/metadataUrls';
 import { directorySchemas, lessonSchemas } from '../frontend/app/(localized)/[locale]/(marketing)/academy/_lib/seo';
-import { chapterTime } from '../frontend/app/(localized)/[locale]/(marketing)/academy/_lib/time-link';
+import { chapterTime } from '../frontend/lib/academy/time-link';
 import { resolveLessonVideo, type LessonMedia } from '../frontend/app/(localized)/[locale]/(marketing)/academy/_lib/media';
 import media from '../frontend/content/academy/media.json';
 
@@ -101,4 +104,22 @@ test('invalid or ambiguous chapter links do not start a seek', () => {
   }
   assert.equal(chapterTime('?t=0', 55), 0);
   assert.equal(chapterTime('?source=article&t=54', 55), 54);
+});
+
+test('the public URL cleanup keeps shareable clip times exclusively on individual guides', () => {
+  const { NextRequest } = createRequire(resolve('frontend/package.json'))('next/server') as typeof import('next/server');
+  const origin = 'https://maxvideoai.com';
+  const cleanup = (path: string, query: string) =>
+    normalizePublicQueryParams(new NextRequest(origin + path + query), path)?.headers.get('location');
+  for (const prefix of ['', '/fr', '/es']) {
+    const index = prefix + '/academy';
+    const guide = index + '/first-video';
+    assert.equal(cleanup(guide, '?t=34'), undefined);
+    assert.equal(cleanup(guide, '?junk=x&t=0&utm_source=yt'), origin + guide + '?t=0&utm_source=yt');
+    for (const query of ['?t=-1', '?t=1&t=2', '?t=3.4', '?t=xxx']) {
+      assert.equal(cleanup(guide, query), origin + guide);
+    }
+    assert.equal(cleanup(index, '?t=34'), origin + index);
+    assert.equal(cleanup(prefix + '/docs', '?t=34'), origin + prefix + '/docs');
+  }
 });

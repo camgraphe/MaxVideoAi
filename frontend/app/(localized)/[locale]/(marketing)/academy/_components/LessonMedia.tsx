@@ -25,7 +25,7 @@ export function LessonMedia({ lesson, locale, video }: Props) {
   return (
     <>
       <div className="academy-player" id="watch">
-        <PublicVideoPlayer key={lesson.id + revision} src={`${video.directory}/film.mp4${revision}`} poster={poster} locale={locale}
+        <PublicVideoPlayer surface="academy" key={lesson.id + revision} src={`${video.directory}/film.mp4${revision}`} poster={poster} locale={locale}
           title={lesson.title} crossOrigin={video.uploadedAt ? 'anonymous' : undefined}>
           {locales.map(lang => (
             <track key={lang} kind={lang === 'en' ? 'captions' : 'subtitles'} label={localeLabels[lang]}

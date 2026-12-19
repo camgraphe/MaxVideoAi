@@ -9,7 +9,7 @@ import { lessonReading } from '@/lib/academy/reading';
 import { filmStudy } from '@/lib/academy/studies';
 import { screenPath, type ScreenIndex } from '@/lib/academy/screens';
 import screens from '@/content/academy/screens.json';
-import { chapterLink } from './time-link';
+import { chapterLink } from '@/lib/academy/time-link';
 import { readerCopy } from './reader-copy';
 import type { LessonVideo } from './media';
 
