@@ -32,6 +32,12 @@ for (const locale of locales) {
     const urls = Array.from(page.querySelectorAll('a.academy-card'), link => link.getAttribute('href'));
     assert.equal(urls.length, lessons.length);
     assert.equal(page.querySelector('.academy-download[download]')?.getAttribute('href'), '/academy/download/' + locale + '.md');
+    const tracked = page.querySelectorAll<HTMLElement>('[data-analytics-event]');
+    assert.equal(tracked.length, 1);
+    assert.ok(tracked[0].matches('.academy-download'));
+    assert.deepEqual({ ...tracked[0].dataset }, {
+      analyticsEvent: 'cta_click', analyticsCtaName: 'academy_download_markdown', analyticsCtaLocation: 'academy_directory',
+    });
     assert.deepEqual(urls, lessons.map(item => localize(academyPath(item))));
     assert.equal(page.querySelector('a.academy-feature')?.getAttribute('href'), localize(academyPath(lesson)));
     assert.equal(page.querySelector('video'), null);
@@ -49,6 +55,14 @@ for (const locale of locales) {
       assert.equal(page.querySelector('video, track, .academy-chapter'), null);
       const destination = item.href.startsWith('/app') ? item.href : localize(item.href);
       assert.equal(page.querySelector('.academy-cta')?.getAttribute('href'), destination, item.slug);
+      const tracked = page.querySelectorAll<HTMLElement>('[data-analytics-event]');
+      assert.equal(tracked.length, item.href.startsWith('/app') ? 1 : 0);
+      if (tracked.length) {
+        assert.ok(tracked[0].matches('.academy-cta'));
+        assert.deepEqual({ ...tracked[0].dataset }, {
+          analyticsEvent: 'cta_click', analyticsCtaName: 'open_workspace', analyticsCtaLocation: 'academy_lesson',
+        });
+      }
       assert.equal(page.querySelector('.academy-trail a')?.getAttribute('href'), localize('/academy'));
       assert.equal(page.querySelector('.academy-end a')?.getAttribute('href'), localize('/docs'));
       if (item.id === '10') {

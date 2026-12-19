@@ -62,7 +62,9 @@ export function AcademyIndex({ locale, lessons, featuredId }: Props) {
               <X size={20} aria-hidden />
             </button> : null}
           </div>
-          <a className="academy-download" href={'/academy/download/' + locale + '.md'} type="text/markdown" download>
+          <a className="academy-download" href={'/academy/download/' + locale + '.md'} type="text/markdown" download
+            data-analytics-event="cta_click" data-analytics-cta-name="academy_download_markdown"
+            data-analytics-cta-location="academy_directory">
             <Download size={16} aria-hidden />{copy.download}
           </a>
           <noscript><style>{'.academy-search {display:none!important}'}</style></noscript>

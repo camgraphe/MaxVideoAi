@@ -16,7 +16,7 @@ export function Chapter({ time, locale, title }: { time: number; locale: AppLoca
         event.preventDefault();
         player.currentTime = time;
         player.focus({ preventScroll: true });
-        player.scrollIntoView({ block: 'center', inline: 'nearest' });
+        player.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' });
         // Browsers can deny playback. The native controls remain available.
         void player.play().catch(() => undefined);
       }}>

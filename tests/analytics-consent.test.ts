@@ -229,6 +229,31 @@ test('denied consent prepares no event and stores no journey', () => {
   });
 });
 
+test('Academy actions use consented CTA names without search, lesson or prompt data', () => {
+  for (const [path, name, placement] of [
+    ['/fr/academy', 'academy_download_markdown', 'academy_directory'],
+    ['/es/academy/reference-image', 'open_workspace', 'academy_lesson'],
+  ]) {
+    const href = 'https://maxvideoai.com' + path;
+    const payload = {
+      route_family: 'marketing', cta_name: name, cta_location: placement,
+      search: 'unreleased-search', prompt: 'unreleased-prompt', lesson: 'unreleased-lesson',
+    };
+    withBrowser({ consent: null, href }, () => {
+      assert.deepEqual(prepareBrowserAnalyticsEvents('cta_click', payload), []);
+      assert.equal(readAnalyticsJourney(), null);
+    });
+    withBrowser({ consent: 'granted', href }, () => {
+      const events = prepareBrowserAnalyticsEvents('cta_click', payload);
+      const clicks = events.filter(entry => entry.event === 'cta_click');
+      assert.equal(clicks.length, 1);
+      assert.equal(clicks[0].payload.cta_name, name);
+      assert.equal(clicks[0].payload.cta_location, placement);
+      assert.doesNotMatch(JSON.stringify(events), /unreleased-|reference-image/);
+    });
+  }
+});
+
 test('granted consent creates one entry and one durable journey', () => {
   withBrowser({ consent: 'granted' }, () => {
     assert.deepEqual(

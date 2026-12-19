@@ -55,6 +55,10 @@ export function lessonPoster(id: string) {
   return `/academy-media/${id}/poster.webp`;
 }
 
+export function isAcademyWorkspaceAction(href: string) {
+  return /^\/app(?:[/?]|$)/.test(href);
+}
+
 export function academyAction(locale: AppLocale, href: string) {
-  return /^\/app(?:[/?]|$)/.test(href) ? href : localizePathFromEnglish(locale, href);
+  return isAcademyWorkspaceAction(href) ? href : localizePathFromEnglish(locale, href);
 }

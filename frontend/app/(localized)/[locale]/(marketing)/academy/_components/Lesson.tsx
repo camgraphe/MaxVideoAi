@@ -2,7 +2,7 @@ import { ArrowRight, ArrowUpRight, Info } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
 import type { AppLocale } from '@/i18n/locales';
 import screens from '@/content/academy/screens.json';
-import { academyAction, academyReviewed, type AcademyLesson } from '@/lib/academy/catalog';
+import { academyAction, academyReviewed, isAcademyWorkspaceAction, type AcademyLesson } from '@/lib/academy/catalog';
 import type { ScreenIndex } from '@/lib/academy/screens';
 import { academyCopy } from '@/lib/academy/copy';
 import { lessonCard } from '../_lib/cards';
@@ -17,6 +17,7 @@ type Props = { locale: AppLocale; lesson: AcademyLesson; lessons: AcademyLesson[
 export function Lesson({ lesson, lessons, locale, video }: Props) {
   const copy = academyCopy[locale];
   const action = academyAction(locale, lesson.href);
+  const workspace = isAcademyWorkspaceAction(lesson.href);
   const related = lesson.related.flatMap(id => lessons.filter(item => item.id === id));
   const next = lessons[lessons.indexOf(lesson) + 1];
   const isPrompt = lesson.exampleType === 'prompt';
@@ -37,7 +38,10 @@ export function Lesson({ lesson, lessons, locale, video }: Props) {
           <p>{lesson.summary}</p>
           <h2>{copy.needs}</h2>
           <p>{lesson.needs}</p>
-          <Link className="academy-cta" currentLocale={locale} prefetch={false} href={action}>
+          <Link className="academy-cta" currentLocale={locale} prefetch={false} href={action}
+            data-analytics-event={workspace ? 'cta_click' : undefined}
+            data-analytics-cta-name={workspace ? 'open_workspace' : undefined}
+            data-analytics-cta-location={workspace ? 'academy_lesson' : undefined}>
             {lesson.cta}<ArrowUpRight size={19} aria-hidden />
           </Link>
         </div>

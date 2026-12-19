@@ -52,6 +52,17 @@ Only after verifying the published files, add the lesson ID to `frontend/content
 
 The directory exposes a `CollectionPage` and an `ItemList`. Each guide has a `TechArticle` and a breadcrumb trail. Only a verified public movie adds an English-language `VideoObject`. Use the [media guide](media-delivery.md) and [delivery workflow](../deployment/github-vercel.md) for future public changes.
 
+## Reading consented clicks
+
+The existing GA4 bridge handles two Academy placements with the normal analytics consent and exclusion checks. In a report with event-scoped dimensions, filter on `cta_click` and group by `cta_location` and `cta_name`.
+
+| Location | Name | Action |
+| --- | --- | --- |
+| `academy_lesson` | `open_workspace` | Click on a lesson action leading to `/app` or one of its tools |
+| `academy_directory` | `academy_download_markdown` | Click on the directory download link |
+
+The public comparison, pricing and documentation links stay outside the workspace count. The Academy tags add no lesson ID, search term, prompt, URL or model. They measure clicks only. Successful downloads, workspace use and completed generations require separate evidence. See [analytics report setup](../analytics/ga4-topups.md#report-setup) for limitations.
+
 ## Checks
 
 ```sh
