@@ -40,7 +40,7 @@ export function MiloCreditPacks({locale, disabled, pack, rate, collapsed, onPick
       </button>)}
     </div>
     <button type="button" ref={opener} className={styles.primary} disabled={disabled} onClick={onReview}>
-      {t('Buy '+price(pack)+' Milo pack','Acheter le pack Milo à '+price(pack),'Comprar pack de Milo por '+price(pack))}
+      {t('Review '+price(pack)+' Milo pack','Vérifier le pack Milo à '+price(pack),'Revisar el pack de Milo de '+price(pack))}
       <ArrowRight size={16} aria-hidden/>
     </button>
     <small>{number.format(rate)} {t('credits = $1 · One-time purchase','crédits = 1 $ · Achat ponctuel','créditos = 1 $ · Compra única')}</small>

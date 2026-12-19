@@ -231,7 +231,7 @@ for(const engine of [chromium,webkit])test(`Milo launch journey · references, f
     await expect(dialog).not.toContainText(/Astra|GPT-|Terra|Luna/i);
     await expect(dialog.getByText('Solde acheté',{exact:true})).toHaveCount(0);
     const add=dialog.getByText('Ajouter des crédits',{exact:true});
-    const buy=dialog.getByRole('button',{name:'Acheter le pack Milo à $2',exact:true});
+    const buy=dialog.getByRole('button',{name:'Vérifier le pack Milo à $2',exact:true});
     await expect(add).toBeVisible();
     await expect(buy).toBeHidden();
     await screenshot('credits');

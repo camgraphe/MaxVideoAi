@@ -37,7 +37,7 @@ test('the product dialog reviews cumulative packs before purchase and preserves 
     assert.match(dom.window.document.body.textContent??'',/500 credits/);
     assert.match(dom.window.document.body.textContent??'',/1,280/);
     await act(async()=>button('$10 10,000 credits').click());
-    await act(async()=>button('Buy $10 Milo pack').click());
+    await act(async()=>button('Review $10 Milo pack').click());
     assert.deepEqual(choices,[],'Opening review must not charge or change models');
     assert.match(dom.window.document.body.textContent??'',/11,280/);
     assert.match(dom.window.document.body.textContent??'',/MaxVideoAI balance/);
@@ -49,11 +49,11 @@ test('the product dialog reviews cumulative packs before purchase and preserves 
     await act(async()=>button('Milo settings and credits').click());
     const links=Array.from(dom.window.document.querySelectorAll('a')).filter(link=>link.href.includes('/integrations/'));
     assert.equal(links.length,3);for(const link of links){assert.equal(link.target,'_blank');assert.match(link.href,/#setup$/);}
-    await render({...status,unresolvedCalls:1});assert.equal(button('Buy $2 Milo pack').disabled,true);
+    await render({...status,unresolvedCalls:1});assert.equal(button('Review $2 Milo pack').disabled,true);
     await act(async()=>button('Pause purchased Milo usage').click());
     assert.deepEqual(choices[1],{action:'disable_paid',expectedRevision:3},'Customers can revoke paid usage while an old cost is unresolved');
     await act(async()=>button('Milo settings and credits').click());
-    await render(status,'STALE');assert.equal(button('Buy $2 Milo pack').disabled,true);
+    await render(status,'STALE');assert.equal(button('Review $2 Milo pack').disabled,true);
     await act(async()=>button('Close assistance').click());
     const paused={...status,selectedModel:'gpt-6-luna' as const,mode:'sponsored_luna' as const,paid:{...status.paid,enabled:false}};
     await render(paused);assert.equal(button('Lite').getAttribute('aria-pressed'),'true');await act(async()=>button('Milo settings and credits').click());
@@ -65,7 +65,7 @@ test('the product dialog reviews cumulative packs before purchase and preserves 
     assert.deepEqual(choices[3],{action:'resume_paid',expectedRevision:3,tariffVersion:status.tariff.version});
     await render({...status,sponsoredAvailable:false,canContinue:false,blockedReason:'campaign_exhausted',credits:{...status.credits!,included:{...status.credits!.included,priorReserved:100}}});
     await act(async()=>button('Milo settings and credits').click());
-    assert.equal(button('Buy $2 Milo pack').disabled,true,'Buying cannot unblock a free-first sponsored outage');
+    assert.equal(button('Review $2 Milo pack').disabled,true,'Buying cannot unblock a free-first sponsored outage');
     assert.match(dom.window.document.body.textContent??'',/Buying a pack will not restore free assistance/);
     assert.match(dom.window.document.body.textContent??'',/100 credits from earlier months remain reserved/);
     await act(async()=>button('Close assistance').click());
@@ -111,15 +111,15 @@ test('the product dialog reviews cumulative packs before purchase and preserves 
     const widgets=Array.from(dom.window.document.querySelectorAll('dialog [data-balance] progress'));
     assert.equal(widgets.length,3,'Two balances and one pack stay independent');
     assert.deepEqual(widgets.map(gauge=>[gauge.getAttribute('value'),gauge.getAttribute('max')]),[['360','500'],['1280','2000'],['1280','2000']]);
-    await act(async()=>button('Buy $2 Milo pack').click());
+    await act(async()=>button('Review $2 Milo pack').click());
     assert.match(dom.window.document.body.textContent??'',/Confirming also selects Milo Max/);
     const changedBalance={...status,credits:{...status.credits!,purchased:{...status.credits!.purchased,remaining:300}}};
     await render(changedBalance);
     assert.ok(!button('Confirm purchase · $2'),'Do not confirm an obsolete review even if the revision is unchanged');
     assert.match(dom.window.document.querySelector('[role=alert]')?.textContent??'',/balance or rate changed/);
     await act(async()=>button('Back to assistance').click());
-    assert.equal(dom.window.document.activeElement,button('Buy $2 Milo pack'));
-    await act(async()=>button('Buy $2 Milo pack').click());
+    assert.equal(dom.window.document.activeElement,button('Review $2 Milo pack'));
+    await act(async()=>button('Review $2 Milo pack').click());
     assert.match(dom.window.document.body.textContent??'',/2,300/);
     await render({...changedBalance,revision:7});
     assert.ok(!button('Confirm purchase · $2'));

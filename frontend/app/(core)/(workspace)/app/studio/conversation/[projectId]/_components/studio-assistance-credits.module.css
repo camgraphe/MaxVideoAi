@@ -206,6 +206,7 @@
 .addCredits summary {border-radius:11px; background:var(--ml-contrast); color:var(--ml-on); padding:11px 16px}
 .dialog .addCredits summary>svg {color:inherit}
 .addCredits summary span {display:flex; align-items:center; gap:7px; font-size:14px}
+.dialog .modeSwitch {font-size:13px; margin-bottom:10px; color:var(--ml-fine)}
 .packs h3 {margin-bottom:10px}
 .packOptions {margin:12px 0}
 .dialog .packOptions button {align-items:center; text-align:center; gap:1px; padding:9px}

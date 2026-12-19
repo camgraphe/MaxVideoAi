@@ -171,13 +171,25 @@ test('Tools opens with four direct creation links including Studio on desktop an
       const page = await browser.newPage({ reducedMotion: 'reduce' });
       try {
         fixture.releaseHydration();
-        for (const mobile of [false, true]) {
-          await page.setViewportSize(mobile ? { width: 390, height: 844 } : { width: 1280, height: 800 });
+        for (const width of [1280, 390, 320]) {
+          const mobile = width < 600;
+          await page.setViewportSize({ width, height: width === 320 ? 568 : 800 });
           await page.goto(fixture.url + (locale === 'en' ? '/' : '/' + locale));
           await page.waitForFunction(() => !!(window as any).__fixtureHydrated);
           if (mobile) {
             await page.locator('header .marketing-menu-invoker').click();
             assert.deepEqual(await page.locator('.marketing-menu-create a').evaluateAll(nodes => nodes.map(n => n.getAttribute('href'))), targets);
+            const quick = page.locator('.marketing-menu-create');
+            assert.ok(await quick.locator('a').evaluateAll(nodes => nodes.every(node =>
+              node.scrollWidth <= node.clientWidth + 1 && node.getBoundingClientRect().right <= innerWidth
+            )), locale + ' quick links fit on a ' + width + 'px screen');
+            if (width === 320) {
+              await quick.getByRole('link', {name:'Studio', exact:true}).click();
+              assert.equal(new URL(page.url()).pathname, '/app/studio');
+              await quick.waitFor({state:'hidden'});
+              assert.deepEqual(await page.evaluate(() => (window as any).__fixtureHydrationErrors), []);
+              continue;
+            }
             await page.locator('summary[aria-controls="mobile-tools-panel"]').click();
           } else {
             await page.locator('button[aria-controls="marketing-tools-dropdown"]').press('ArrowDown');

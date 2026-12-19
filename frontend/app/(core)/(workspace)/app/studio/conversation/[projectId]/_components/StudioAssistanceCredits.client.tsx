@@ -55,6 +55,10 @@ export function StudioAssistanceCreditsDialog({
   const stale = !!review && (review.expectedRevision !== status?.revision || review.tariffVersion !== tariff.version ||
     review.remaining !== credits?.purchased.remaining || review.rate !== credits?.creditsPerDollar);
   const noSpend = locked || unavailable || simulated || lite || !credits;
+  // A direct top-up opens the existing wallet, without the introductory
+  // mode examples pushing the selected pack off screen on a phone.
+  const [topUp,setTopUp] = useState(initialTopUp && !simulated && !lite);
+  const selectedMode = useRef<HTMLButtonElement>(null);
   const previousView = useRef(view);
   const reviewOpener = useRef<HTMLButtonElement>(null);
   const [openedReview,setOpenedReview] = useState(false);
@@ -102,6 +106,7 @@ export function StudioAssistanceCreditsDialog({
     <div className={styles.body}>
       <header className={styles.heading}>
         <h2 id={id}>{review ? t('Review purchase','Vérifier l’achat','Revisar la compra') :
+          topUp ? t('Milo credits','Crédits Milo','Créditos de Milo') :
           t('Modes & credits','Modes et crédits','Modos y créditos')}</h2>
         {active && !review && <span className={styles.active}>
           {t('Active','Actif','Activo')} · {MILO_LEVELS[active].label}
@@ -118,13 +123,14 @@ export function StudioAssistanceCreditsDialog({
           action:'purchase_pack', amountCents:review.amountCents, expectedRevision:review.expectedRevision,
           tariffVersion:review.tariffVersion, purchaseKey:review.purchaseKey,
         })} /> : <>
+        {!topUp && <>
         <div className={styles.models} role="group" aria-label={t('Assistant model','Modèle d’assistance','Modelo del asistente')}>
           {levels.map((level,i) => {
             const Icon = icons[level];
             const label = MILO_LEVELS[level].label;
-            return <button type="button" key={level} data-mode={level} aria-label={label} aria-pressed={view === level}
+            return <button type="button" key={level} ref={view === level ? selectedMode : undefined} data-mode={level} aria-label={label} aria-pressed={view === level}
               aria-describedby={id + level} disabled={busy} onClick={() => {setOpenedReview(false); setPreview(level);}}>
-              <span><Icon size={16} aria-hidden/>{label}{view === level && <Check size={14} aria-hidden/>}</span>
+              <span><Icon size={16} aria-hidden/>{label}{active === level && <Check size={14} aria-hidden/>}</span>
               <small id={id + level}>{copy.headings[i]}</small>
             </button>;
           })}
@@ -144,6 +150,7 @@ export function StudioAssistanceCreditsDialog({
           onClick={() => void select({action:modeActions[view],expectedRevision:status.revision})}>
           {t('Continue with ','Continuer avec ','Continuar con ')+selected.label}<ArrowRight size={16} aria-hidden/>
         </button>}
+        </>}
         {status && credits && <>
           <MiloBalance locale={locale} credits={credits} launch={status.launch} paid={status.paid.enabled} simulated={simulated}
             controls={!simulated && (status.paid.enabled ?
@@ -167,17 +174,26 @@ export function StudioAssistanceCreditsDialog({
               {t('Explore Max','Découvrir Max','Ver Max')} <ArrowRight size={14} aria-hidden/>
             </button>
           </div> : !simulated && <>
+            {topUp && active !== view && <p className={styles.modeSwitch}>{t(
+              'Confirming a pack switches you to Milo ',
+              'Confirmer un pack active Milo ',
+              'Confirmar un pack activa Milo '
+            )}{selected.label}.</p>}
             <MiloCreditPacks locale={locale} pack={pack} rate={credits.creditsPerDollar} collapsed={offerCovered}
               disabled={noSpend} onPick={setPack} onReview={startReview} opener={reviewOpener} restore={openedReview}/>
-            {!offerCovered && <button type="button" className={styles.link} onClick={() => setPreview('lite')}>
+            {topUp ? <button type="button" className={styles.link} onClick={() => {
+              setTopUp(false);
+              requestAnimationFrame(() => {dialog.current?.scrollTo?.({top:0}); selectedMode.current?.focus({preventScroll:true});});
+            }}>{t('View Milo modes','Voir les modes de Milo','Ver modos de Milo')} <ArrowRight size={14} aria-hidden/></button>
+            : !offerCovered && <button type="button" className={styles.link} onClick={() => setPreview('lite')}>
               {t('Explore Lite','Découvrir Lite','Ver Lite')} <ArrowRight size={14} aria-hidden/>
             </button>}
           </>}
         </>}
-        <details className={styles.compare}>
+        {!topUp && <details className={styles.compare}>
           <summary>{copy.action}<ChevronDown size={15} aria-hidden/></summary>
           <MiloModeComparison locale={locale} simulated={simulated} selected={selected.label} compact/>
-        </details>
+        </details>}
         {status && credits && !simulated && <MiloCreditTerms locale={locale} mode={selected.label} price={tariff}
           tasksEnabled={tasksEnabled} launch={status.launch} composer={context === 'composer'}/>}
         <p className={styles.footer}>{simulated ?
