@@ -16,7 +16,11 @@ import { getMcpClientActionConfig } from '../frontend/lib/mcp-integration-regist
 import films from '../frontend/components/marketing/mcp/showcase/film-sources.json';
 import { getShowcaseProps } from '../frontend/components/marketing/mcp/showcase/copy';
 import { liveGuide } from '../frontend/components/marketing/mcp/showcase/Showcase';
-import { sourceFor } from '../frontend/components/marketing/mcp/showcase/media';
+import { resolveLessonVideo } from '../frontend/app/(localized)/[locale]/(marketing)/academy/_lib/media';
+import records from '../frontend/content/academy/media.json';
+import releases from '../frontend/content/academy/published.json';
+import { lessonPoster } from '../frontend/lib/academy/catalog';
+import { connectionDuration, posterFor, sourceFor, Tracks } from '../frontend/components/marketing/mcp/showcase/media';
 
 (globalThis as typeof globalThis & { React: typeof React }).React = React;
 const live = {
@@ -111,6 +115,15 @@ for (const locale of locales) {
             assert.equal(main.querySelector('#gala track[default]')?.getAttribute('srclang'), locale);
           } else {
             assert.ok(targets.filter((href) => href === install).length >= 2);
+            const connect = main.querySelector('.play-poster[data-film="36"]');
+            assert.equal(connect?.querySelector('time')?.textContent, connectionDuration);
+            assert.ok(connect?.getAttribute('aria-label')?.endsWith(' · ' + connectionDuration));
+            assert.equal(main.querySelectorAll('#ans-connect [data-film="36"]').length, 2);
+            const posters = main.querySelectorAll('[data-film="36"] img, #question-5 img');
+            assert.equal(posters.length, 3);
+            for (const poster of posters) {
+              assert.ok(decodeURIComponent(poster.getAttribute('src')!).includes(lessonPoster('36')));
+            }
             assert.equal(main.querySelectorAll('.list-prompt').length, 3);
             assert.deepEqual(
               [...main.querySelectorAll('[data-choose]')].map((b) => b.getAttribute('data-path')),
@@ -145,7 +158,26 @@ test('An unavailable service falls back to the existing publication-aware pages'
   }
 });
 
-test('The guide streams only allowlisted media and provides same-origin subtitles', () => {
+test('Connect MaxVideoAI uses the published guide 36 film, duration, poster and subtitles together', () => {
+  const guide = resolveLessonVideo('36', records['36'], releases['36'], 'published', false, () => false);
+  assert.ok(guide);
+  assert.equal(sourceFor('36'), guide.directory + '/film.mp4');
+  assert.equal(posterFor('36'), lessonPoster('36'));
+  assert.equal(connectionDuration, Math.floor(guide.duration / 60) + ':' + String(guide.duration % 60).padStart(2, '0'));
+  assert.equal(sourceFor('37'), films['37']);
+  for (const locale of locales) {
+    const markup = renderToStaticMarkup(React.createElement(Tracks, { id: '36', locale }));
+    const tracks = JSDOM.fragment('<video>' + markup + '</video>').querySelectorAll('track');
+    assert.equal(tracks.length, locales.length);
+    for (const [i, track] of tracks.entries()) {
+      assert.equal(track.getAttribute('srclang'), locales[i]);
+      assert.equal(track.getAttribute('src'), guide.directory + '/' + locales[i] + '.vtt');
+      assert.equal(track.hasAttribute('default'), locale !== 'en' && locale === locales[i]);
+    }
+  }
+});
+
+test('The other showcase films retain their allowlisted media and same-origin subtitles', () => {
   for (const url of Object.values(films))
     assert.match(url, /^https:\/\/media\.maxvideoai\.com\/marketing\/assistant-films\/[a-f0-9]{64}\.mp4$/);
   assert.throws(() => sourceFor('__proto__'));

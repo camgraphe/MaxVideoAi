@@ -55,6 +55,8 @@ export function Guide({
             <PublicVideoPlayer
               key={active.movie}
               src={sourceFor(active.movie)}
+              surface={active.movie === '36' ? 'academy' : 'comparison'}
+              crossOrigin={active.movie === '36' ? 'anonymous' : undefined}
               title={active.title}
               poster={posterFor(active.movie)}
               locale={data.locale}

@@ -2,6 +2,8 @@ import Image from 'next/image';
 import { ArrowUpRight, Copy, Play } from 'lucide-react';
 import { McpDirectoryInstallLink } from '../McpDirectoryInstallLink.client';
 import type { GuideProps } from './copy';
+import { connectionDuration, posterFor } from './media';
+
 export function PluginIntro({ copy, locale, installHref }: GuideProps) {
   return (
     <>
@@ -169,7 +171,7 @@ export function PluginIntro({ copy, locale, installHref }: GuideProps) {
                 data-film="36"
                 className="play-poster"
                 title={copy.setup.connectHint}
-                aria-label={copy.setup.connectLabel}
+                aria-label={`${copy.setup.connectLabel} · ${connectionDuration}`}
               >
                 <span className="posterPic">
                   <Image
@@ -180,12 +182,12 @@ export function PluginIntro({ copy, locale, installHref }: GuideProps) {
                     height="423"
                     alt=""
                     aria-hidden="true"
-                    src="/media/mcp/showcase/print-36.jpg"
+                    src={posterFor('36')}
                   />
                   <i>
                     <Play aria-hidden="true" size={24} strokeWidth={1.65} fill="currentColor" />
                   </i>
-                  <time>0:37</time>
+                  <time>{connectionDuration}</time>
                 </span>
                 <strong>{copy.setup.connectLesson}</strong>
               </button>
