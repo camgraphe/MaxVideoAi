@@ -8,7 +8,7 @@ type Study = { model: string; film: string; path: string } & Record<AppLocale, D
 const labels = {
   en: { example: 'Film study', watch: 'Watch', settings: 'View the example', controls: 'Open full frame' },
   fr: { example: 'Étude de cas', watch: 'Voir le film', settings: 'Voir la démonstration', controls: 'Agrandir l’image' },
-  es: { example: 'Caso práctico', watch: 'Ver el vídeo', settings: 'Ver el ejemplo', controls: 'Ampliar la imagen' },
+  es: { example: 'Caso práctico', watch: 'Ver el video', settings: 'Ver el ejemplo', controls: 'Ampliar la imagen' },
 };
 
 // These are separate productions. An example never sets a lesson's default model.

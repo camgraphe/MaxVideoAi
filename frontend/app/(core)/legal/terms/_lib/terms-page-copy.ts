@@ -15,7 +15,7 @@ export const METADATA_COPY: Record<AppLocale, { title: string; description: stri
   es: {
     title: 'Términos del servicio',
     description:
-      'Términos del servicio de MaxVideoAI que regulan el acceso a la plataforma y a las herramientas de generación de vídeo asistida por IA.',
+      'Términos del servicio de MaxVideoAI que regulan el acceso a la plataforma y a las herramientas de generación de video asistida por IA.',
     imageAlt: 'Documento de Términos del servicio.',
   },
 };

@@ -33,7 +33,7 @@
     },
     {
       "q": "¿Cuánto cuesta Nano Banana 3 en MaxVideoAI?",
-      "a": "La sección de precios muestra el importe por imagen en 1K, 2K y 4K. El espacio de imágenes confirma el precio para tus ajustes antes de generar."
+      "a": "La sección de precios muestra el monto por imagen en 1K, 2K y 4K. El espacio de imágenes confirma el precio para tus ajustes antes de generar."
     },
     {
       "q": "¿Cómo hago un PNG transparente con Nano Banana 3?",
@@ -424,8 +424,8 @@
           "body": "Una máscara suave o binaria permite editar una zona en hasta 2K. Google también ofrece capas ráster y SVG por capas con texto editable."
         },
         {
-          "title": "Vídeo, PDF y búsquedas",
-          "body": "Puedes usar vídeo o PDF como entrada, incorporar resultados de la búsqueda web o de imágenes y recibir texto junto a las imágenes."
+          "title": "Video, PDF y búsquedas",
+          "body": "Puedes usar video o PDF como entrada, incorporar resultados de la búsqueda web o de imágenes y recibir texto junto a las imágenes."
         },
         {
           "title": "Edición en varios pasos y prueba virtual",

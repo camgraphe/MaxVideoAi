@@ -88,16 +88,16 @@
       "description": "Compara Happy Horse 1.1 y Kling O3 Pro por audio nativo, sincronización labial, control con referencias, video a video, calificaciones y mejores usos.",
       "titleBranding": "none"
     },
-    "heroIntro": "Usa Happy Horse 1.1 cuando el brief se centra en audio nativo, dialogo, lip-sync multilingue, personajes de referencia y workflows de texto, imagen o referencia-a-video. Usa Kling O3 Pro cuando el proyecto necesita mas control omni, transformacion desde video fuente, referencias visuales y continuidad estilo Kling. Esta comparacion ayuda a elegir entre un workflow de actor audio-first y una ruta de produccion mas pesada basada en referencias y video-to-video. Kling Omni Standard, Pro y 4K distinguen Reference, que guía un clip nuevo con duración solicitada, de Edit, que hereda duración y encuadre del origen. No ofrecen Extend. Estas operaciones Omni no se transfieren a Kling 3 ni a versiones anteriores; Kling 2.5 Turbo y 2.6 Pro aceptan una imagen final opcional en imagen a video.",
+    "heroIntro": "Usa Happy Horse 1.1 cuando el brief se centra en audio nativo, diálogo, lip-sync multilingue, personajes de referencia y workflows de texto, imagen o referencia-a-video. Usa Kling O3 Pro cuando el proyecto necesita más control omni, transformación desde video fuente, referencias visuales y continuidad estilo Kling. Esta comparación ayuda a elegir entre un workflow de actor audio-first y una ruta de producción más pesada basada en referencias y video-to-video. Kling Omni Standard, Pro y 4K distinguen Reference, que guía un clip nuevo con duración solicitada, de Edit, que hereda duración y encuadre del origen. No ofrecen Extend. Estas operaciones Omni no se transfieren a Kling 3 ni a versiones anteriores; Kling 2.5 Turbo y 2.6 Pro aceptan una imagen final opcional en imagen a video.",
     "primaryLinksTitle": "Siguientes pasos recomendados",
     "primaryLinks": [
       {
         "href": "/models/happy-horse-1-1",
-        "label": "Abrir la pagina del modelo Happy Horse 1.1"
+        "label": "Abrir la página del modelo Happy Horse 1.1"
       },
       {
         "href": "/models/kling-o3-pro",
-        "label": "Abrir la pagina del modelo Kling O3 Pro"
+        "label": "Abrir la página del modelo Kling O3 Pro"
       },
       {
         "href": "/ai-video-engines/happy-horse-1-1-vs-kling-3-pro",
@@ -106,19 +106,19 @@
     ],
     "faq": {
       "title": "FAQ",
-      "subtitle": "Respuestas cortas para elegir entre generacion Alibaba con audio nativo y control de produccion Kling omni.",
+      "subtitle": "Respuestas cortas para elegir entre generación Alibaba con audio nativo y control de producción Kling omni.",
       "items": [
         {
           "question": "Cuando elegir Happy Horse 1.1 en lugar de Kling O3 Pro?",
           "answer": "Elige Happy Horse 1.1 para personajes que hablan, audio sincronizado nativo, pruebas de lip-sync y referencias de imagen cuando el actor y la voz son el centro del output."
         },
         {
-          "question": "Cuando Kling O3 Pro es mejor opcion?",
-          "answer": "Elige Kling O3 Pro cuando necesites mas control sobre video fuente, referencias o transformacion, y el proyecto dependa menos del dialogo nativo."
+          "question": "Cuando Kling O3 Pro es mejor opción?",
+          "answer": "Elige Kling O3 Pro cuando necesites más control sobre video fuente, referencias o transformación, y el proyecto dependa menos del diálogo nativo."
         },
         {
           "question": "Ambos sirven para video con referencias?",
-          "answer": "Si, pero no con el mismo enfoque. Happy Horse 1.1 enfatiza imagenes de referencia y personajes con audio, mientras Kling O3 Pro encaja mejor en control omni y video-to-video."
+          "answer": "Si, pero no con el mismo enfoque. Happy Horse 1.1 enfatiza imágenes de referencia y personajes con audio, mientras Kling O3 Pro encaja mejor en control omni y video-to-video."
         }
       ]
     }

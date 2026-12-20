@@ -1,3 +1,4 @@
+import { currencyLocale } from '@/i18n/currency-locale';
 import type { AssetLibrarySource } from '@/components/library/AssetLibraryBrowser';
 import { authFetch } from '@/lib/authFetch';
 import { uploadVideoFile } from '@/lib/client-video-upload';
@@ -199,7 +200,7 @@ export async function uploadSourceFile(file: File, mediaType: UpscaleMediaType):
 export function formatCurrency(amountCents?: number | null, currency = 'USD', locale?: string): string {
   if (typeof amountCents !== 'number') return '-';
   try {
-    return new Intl.NumberFormat(locale, {
+    return new Intl.NumberFormat(currencyLocale(locale), {
       style: 'currency',
       currency,
     }).format(amountCents / 100);

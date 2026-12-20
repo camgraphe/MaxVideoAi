@@ -22,7 +22,7 @@ export function videoDurationPolicy(
 }
 
 export function videoSourceDurationLabel(locale:string):string {
-  return locale==='fr'?'Durée de la vidéo source':locale==='es'?'Duración del vídeo original':'Source video duration';
+  return locale==='fr'?'Durée de la vidéo source':locale==='es'?'Duración del video original':'Source video duration';
 }
 
 export function videoModifySettingsCopy(locale: string) {
@@ -40,7 +40,7 @@ export function videoWorkflowNotices(engineId:string,mode:string,locale='en'):re
   const message=locale==='fr'
     ? 'Seedance peut refuser les vidéos de référence montrant une personne reconnaissable. Pour modifier ou prolonger une vidéo avec une personne réelle, envisagez un autre modèle compatible.'
     : locale==='es'
-      ? 'Seedance puede rechazar vídeos de referencia con una persona reconocible. Para modificar o ampliar un vídeo con una persona real, considera otro modelo compatible.'
+      ? 'Seedance puede rechazar videos de referencia con una persona reconocible. Para modificar o ampliar un video con una persona real, considera otro modelo compatible.'
       : 'Seedance may reject reference videos showing a recognizable person. To edit or extend a video featuring a real person, consider another compatible model.';
   return [{code:'seedance_recognizable_people',message}];
 }

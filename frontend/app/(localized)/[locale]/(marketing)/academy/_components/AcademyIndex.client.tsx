@@ -15,7 +15,7 @@ import { GuideMark } from './GuideMark';
 const photoWalkthrough = {
   en: ['In Create → Video, choose a model and open References → Images.', 'Add your photos in order. Describe the scene or tell Milo what each photo should guide.', 'Check the price, click Generate and compare the result in Activity.'],
   fr: ['Dans Créer → Vidéo, choisissez un modèle et ouvrez Références → Images.', 'Ajoutez vos photos dans l’ordre. Décrivez la scène ou indiquez à Milo le rôle de chaque photo.', 'Vérifiez le prix, cliquez sur Générer puis comparez le résultat dans Activité.'],
-  es: ['En Crear → Vídeo, elige un modelo y abre Referencias → Imágenes.', 'Añade las fotos en orden. Describe la escena o dile a Milo para qué sirve cada foto.', 'Comprueba el precio, pulsa Generar y compara el resultado en Actividad.'],
+  es: ['En Crear → Video, elige un modelo y abre Referencias → Imágenes.', 'Añade las fotos en orden. Describe la escena o dile a Milo para qué sirve cada foto.', 'Verifica el precio, selecciona Generar y compara el resultado en Actividad.'],
 };
 
 function GuideRow({ item, locale }: { item: LessonCard; locale: AppLocale }) {

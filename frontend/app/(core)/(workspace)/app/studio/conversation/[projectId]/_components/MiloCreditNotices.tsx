@@ -33,7 +33,7 @@ export function MiloCreditNotices({locale,status,busy,error,refresh,lite,unavail
     {!!status?.unresolvedCalls && <p role="status" className={styles.notice}>{t(
       'A previous cost needs verification. Reserved credits stay on hold until settlement or a support release.',
       'Un coût précédent doit être vérifié. Les crédits réservés restent bloqués jusqu’à confirmation ou restitution par le support.',
-      'Hay un coste pendiente de revisión. Los créditos reservados siguen retenidos hasta la liquidación o la intervención del equipo de soporte.'
+      'Hay un costo pendiente de revisión. Los créditos reservados siguen retenidos hasta la liquidación o la intervención del equipo de soporte.'
     )} <a href="/contact" target="_blank" rel="noopener noreferrer">{t('Contact support','Contacter le support','Contactar con soporte')}</a></p>}
     {unavailable && <p role="status" className={styles.notice}>{lite ? t(
       'Lite is temporarily unavailable. Your monthly and purchased credits stay intact.',

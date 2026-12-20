@@ -156,10 +156,10 @@
       "description": "Compara Kling 3 Pro y Seedance 2.5 en control cinematográfico, referencias de personaje, duración, resolución, edición, audio y precio en vivo.",
       "titleBranding": "none"
     },
-    "heroIntro": "Kling 3 Pro y Seedance 2.5 resuelven briefs guiados por referencias muy distintos. Elige Kling 3 Pro para un flujo cinematográfico enfocado en 1080p, construido alrededor de una imagen inicial, un fotograma final opcional, Kling Elements y clips de hasta 15 segundos. Elige Seedance 2.5 cuando importe más una secuencia larga, una mezcla amplia de referencias de imagen, vídeo y audio, o editar y extender un vídeo fuente.",
+    "heroIntro": "Kling 3 Pro y Seedance 2.5 resuelven briefs guiados por referencias muy distintos. Elige Kling 3 Pro para un flujo cinematográfico enfocado en 1080p, construido alrededor de una imagen inicial, un fotograma final opcional, Kling Elements y clips de hasta 15 segundos. Elige Seedance 2.5 cuando importe más una secuencia larga, una mezcla amplia de referencias de imagen, video y audio, o editar y extender un video fuente.",
     "quickVerdict": {
       "title": "Veredicto rápido",
-      "body": "Ambos modelos admiten salida 1080p. Kling 3 Pro es la opción enfocada para el movimiento cinematográfico planificado entre el primer y el último fotograma y la continuidad de personajes o productos guiada por Kling Elements. Seedance 2.5 ofrece un lienzo de producción más amplio: hasta 30 segundos, hasta 50 referencias combinadas, audio generado opcional, edición de vídeo y extensión."
+      "body": "Ambos modelos admiten salida 1080p. Kling 3 Pro es la opción enfocada para el movimiento cinematográfico planificado entre el primer y el último fotograma y la continuidad de personajes o productos guiada por Kling Elements. Seedance 2.5 ofrece un lienzo de producción más amplio: hasta 30 segundos, hasta 50 referencias combinadas, audio generado opcional, edición de video y extensión."
     },
     "topCards": [
       {
@@ -172,7 +172,7 @@
       },
       {
         "title": "Estrategia de referencias",
-        "body": "Kling mantiene una configuración de referencias deliberada y compacta. Seedance admite una combinación mucho mayor de imágenes, vídeos y audios cuando el brief necesita más material fuente."
+        "body": "Kling mantiene una configuración de referencias deliberada y compacta. Seedance admite una combinación mucho mayor de imágenes, videos y audios cuando el brief necesita más material fuente."
       },
       {
         "title": "Comparar el render, no una tarifa fija",
@@ -208,11 +208,11 @@
         },
         {
           "question": "¿Qué modelo conviene para mantener personajes consistentes?",
-          "answer": "Kling 3 Pro encaja en un flujo compacto de personaje basado en una imagen fuente y Kling Elements. Seedance 2.5 encaja en briefs con muchas referencias de personajes, vestuario, objetos, escenas, vídeo o audio."
+          "answer": "Kling 3 Pro encaja en un flujo compacto de personaje basado en una imagen fuente y Kling Elements. Seedance 2.5 encaja en briefs con muchas referencias de personajes, vestuario, objetos, escenas, video o audio."
         },
         {
-          "question": "¿Kling 3 Pro puede editar o extender un vídeo fuente?",
-          "answer": "No en la ruta actual de Kling 3 Pro en MaxVideoAI. Seedance 2.5 admite edición y extensión de vídeo, por lo que es la elección directa cuando la entrada es un clip existente."
+          "question": "¿Kling 3 Pro puede editar o extender un video fuente?",
+          "answer": "No en la ruta actual de Kling 3 Pro en MaxVideoAI. Seedance 2.5 admite edición y extensión de video, por lo que es la elección directa cuando la entrada es un clip existente."
         },
         {
           "question": "¿Qué modelo admite clips más largos?",

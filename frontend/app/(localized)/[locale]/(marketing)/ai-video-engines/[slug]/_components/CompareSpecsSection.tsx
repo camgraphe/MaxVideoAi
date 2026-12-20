@@ -82,7 +82,7 @@ export function CompareSpecsSection({
   const primaryLinks = pageOverride?.primaryLinks ?? [];
   const promptLinks = comparisonPromptLinks(left.modelSlug, right.modelSlug, activeLocale)
     .filter(({ href }) => !primaryLinks.some(item => item.href === href));
-  const promptHeading = { en: 'Videos with original prompts', fr: 'Vidéos et prompts originaux', es: 'Vídeos con sus prompts originales' };
+  const promptHeading = { en: 'Videos with original prompts', fr: 'Vidéos et prompts originaux', es: 'Videos con sus prompts originales' };
   const editorialCopy = getCompareEditorialCopy(activeLocale);
   const actions = getCompareDetailActions(activeLocale);
   const previewRows = [

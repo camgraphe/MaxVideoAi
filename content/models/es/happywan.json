@@ -398,7 +398,7 @@
         {
           "icon": "motion",
           "title": "Ordena la acción",
-          "body": "Deja que Mara dude antes de pulsar el botón y que Ed reaccione antes del último diálogo."
+          "body": "Deja que Mara dude antes de presionar el botón y que Ed reaccione antes del último diálogo."
         },
         {
           "icon": "framing",
@@ -651,7 +651,7 @@
           {
             "id": "soft-04",
             "title": "A los mandos",
-            "detail": "Los dos tripulantes accionan el mando juntos."
+            "detail": "Los dos tripulantes accionan el control remoto al mismo tiempo."
           },
           {
             "id": "soft-05",

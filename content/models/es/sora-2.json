@@ -551,10 +551,10 @@
   "archive": {
     "title": "Sora 2: generación cerrada",
     "intro": "Sora 2 está archivado en MaxVideoAI. Las nuevas generaciones están cerradas. OpenAI anunció el 24 de septiembre de 2026 como fecha de cierre de la API. Compara Seedance 2.5, MiniMax H3 y Wan 3.",
-    "alternativesTitle": "Elige un modelo para tu próximo vídeo",
+    "alternativesTitle": "Elige un modelo para tu próximo video",
     "chooseLabel": "Explorar este modelo",
-    "historyTitle": "Tus vídeos existentes",
-    "historyBody": "Tus vídeos existentes de MaxVideoAI permanecen en tu biblioteca. Puedes ver y descargar los resultados disponibles. Elige otro modelo para crear un nuevo vídeo; sus ajustes y precio se mostrarán antes de generar.",
+    "historyTitle": "Tus videos existentes",
+    "historyBody": "Tus videos existentes de MaxVideoAI permanecen en tu biblioteca. Puedes ver y descargar los resultados disponibles. Elige otro modelo para crear un nuevo video; sus ajustes y precio se mostrarán antes de generar.",
     "historyLabel": "Abrir mi biblioteca",
     "examplesLabel": "Ver ejemplos históricos de Sora",
     "alternatives": [

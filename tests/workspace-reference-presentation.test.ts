@@ -19,7 +19,7 @@ test('known reference roles use localized French and Spanish capacity copy', () 
   assert.equal(resolveWorkspaceReferenceFieldTitle(audio, 'reference', 'fr'), 'Clips audio de référence (jusqu’à 10)');
   assert.equal(resolveWorkspaceReferenceFieldTitle(source, 'generic', 'es'), 'Video fuente');
   assert.equal(resolveWorkspaceReferenceFieldTitle(images, 'reference', 'es'), 'Imágenes de referencia (hasta 30)');
-  assert.equal(resolveWorkspaceReferenceFieldTitle(videos, 'reference', 'es'), 'Clips de vídeo de referencia (hasta 10)');
+  assert.equal(resolveWorkspaceReferenceFieldTitle(videos, 'reference', 'es'), 'Clips de video de referencia (hasta 10)');
   assert.equal(resolveWorkspaceReferenceFieldTitle(audio, 'reference', 'es'), 'Clips de audio de referencia (hasta 10)');
 });
 

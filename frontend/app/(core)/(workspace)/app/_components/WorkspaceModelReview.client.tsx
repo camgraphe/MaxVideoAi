@@ -1,5 +1,6 @@
 'use client';
 
+import { currencyLocale } from '@/i18n/currency-locale';
 import { useEffect, useId, type KeyboardEvent, type ReactNode } from 'react';
 import { AppGlyph } from '@/components/app/AppGlyph';
 import { EngineIcon } from '@/components/ui/EngineIcon';
@@ -113,7 +114,7 @@ function Summary({
         </div>
       ) : null}
       <strong className={styles.price}>
-        {price === null ? '—' : new Intl.NumberFormat(locale, { style: 'currency', currency }).format(price)}
+        {price === null ? '—' : new Intl.NumberFormat(currencyLocale(locale), { style: 'currency', currency }).format(price)}
       </strong>
       {status ? <p className={styles.status}>{status}</p> : null}
     </section>

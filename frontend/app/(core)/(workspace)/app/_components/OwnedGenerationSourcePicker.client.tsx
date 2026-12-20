@@ -13,7 +13,7 @@ export function OwnedGenerationSourcePicker({account,operation,sourceJobId,local
 }) {
   const fr=locale.startsWith('fr'),es=locale.startsWith('es');
   const copy=fr ? {choose:'Choisir une génération dans Médias',empty:'Aucune génération éligible. Les vidéos importées ne peuvent pas servir de source ici.',loading:'Chargement…',more:'Afficher les précédentes',prepare:'Préparer ce Draft pour Enhance',preparing:'Vérification du cache…',unavailable:'Cette source n’est plus éligible. L’original reste dans Médias.',hint:'Choisissez une génération terminée de votre compte. Le prix exact sera calculé avant confirmation.',none:'Sélectionner une vidéo',clear:'Retirer la source',error:'Impossible de charger les sources. Réessayez.'}
-    : es ? {choose:'Elegir una generación de Medios',empty:'No hay generaciones compatibles. Los vídeos importados no pueden usarse aquí.',loading:'Cargando…',more:'Mostrar anteriores',prepare:'Preparar este Draft para Enhance',preparing:'Comprobando caché…',unavailable:'Esta fuente ya no es compatible. El original sigue en Medios.',hint:'Elige una generación completada de tu cuenta. El precio exacto se calculará antes de confirmar.',none:'Seleccionar vídeo',clear:'Quitar fuente',error:'No se pueden cargar las fuentes. Inténtalo de nuevo.'}
+    : es ? {choose:'Elegir una generación de Medios',empty:'No hay generaciones compatibles. Los videos importados no pueden usarse aquí.',loading:'Cargando…',more:'Mostrar anteriores',prepare:'Preparar este Draft para Enhance',preparing:'Comprobando caché…',unavailable:'Esta fuente ya no es compatible. El original sigue en Medios.',hint:'Elige una generación completada de tu cuenta. El precio exacto se calculará antes de confirmar.',none:'Seleccionar video',clear:'Quitar fuente',error:'No se pueden cargar las fuentes. Inténtalo de nuevo.'}
     : {choose:'Choose an owned generation from Media',empty:'No eligible generations. Uploaded videos cannot be used for this operation.',loading:'Loading…',more:'Show older generations',prepare:'Prepare this Draft for Enhance',preparing:'Checking the paired cache…',unavailable:'This source is no longer eligible. The original remains in Media.',hint:'Choose a completed generation from your account. The exact price is calculated before confirmation.',none:'Select a video',clear:'Remove source',error:'Unable to load sources. Try again.'};
   const [sources,setSources]=useState<OwnedGenerationSourceOption[]>([]);
   const [open,setOpen]=useState(false);
@@ -22,10 +22,10 @@ export function OwnedGenerationSourcePicker({account,operation,sourceJobId,local
     : fr?'Draft à améliorer':es?'Draft para mejorar':'Draft to enhance';
   const sourceHint=operation==='luma-extend'
     ? fr?'Luma Extend nécessite une génération Ray 3.2 terminée de votre compte. Les vidéos importées ne sont pas compatibles.'
-      : es?'Luma Extend requiere una generación Ray 3.2 completada de tu cuenta. Los vídeos subidos no son compatibles.'
+      : es?'Luma Extend requiere una generación Ray 3.2 completada de tu cuenta. Los videos subidos no son compatibles.'
       : 'Luma Extend requires a completed Ray 3.2 generation from your account. Uploaded videos are not supported.'
     : copy.hint;
-  const signIn=fr?'Connectez-vous pour choisir une vidéo':es?'Inicia sesión para elegir un vídeo':'Sign in to choose a video';
+  const signIn=fr?'Connectez-vous pour choisir une vidéo':es?'Inicia sesión para elegir un video':'Sign in to choose a video';
   const [cursor,setCursor]=useState<string|null>(null),[busy,setBusy]=useState(false),[error,setError]=useState(false);
   const [candidate,setCandidate]=useState<OwnedGenerationSourceOption|null>(null);
   const epoch=useRef<object>({});

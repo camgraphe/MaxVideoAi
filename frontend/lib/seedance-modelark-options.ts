@@ -66,7 +66,7 @@ export function getSeedanceAutomaticPricingNote(input: {
   const language = input.locale.split('-')[0];
   const durationNote = automaticDuration ? language === 'fr'
     ? `Durée Auto : tarif fixe calculé sur ${max} s, même si la vidéo est plus courte.`
-    : language === 'es' ? `Duración Auto: precio fijo calculado para ${max} s, aunque el vídeo sea más corto.`
+    : language === 'es' ? `Duración Auto: precio fijo calculado para ${max} s, aunque el video sea más corto.`
       : `Auto duration: fixed price calculated for ${max}s, even if the video is shorter.` : null;
   const formatNote = automaticFormat ? language === 'fr'
     ? 'Format Auto : tarif fixe du plus cher des six formats possibles.'

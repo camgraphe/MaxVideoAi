@@ -3,7 +3,7 @@ export const esPayAsYouGoContent = {
   metadata: {
     title: 'Generador de video con IA de pago por uso y precio por adelantado',
     description: "Crea videos IA sin suscripción. Compara FLUX 3 Max, MiniMax H3, Kling 4.0 y Seedance 2.5, prepara el prompt con Milo y consulta el precio antes de generar.",
-    imageAlt: 'Vídeo con IA de pago por uso en MaxVideoAI.',
+    imageAlt: 'Video con IA de pago por uso en MaxVideoAI.',
     keywords: ['generador de video con IA de pago por uso', 'generador de video IA sin suscripción', 'precio de video con IA antes de generar', 'comparar LTX 2.5 Wan 3 Grok Imagine FLUX 3', 'precio de Grok Imagine Video', 'precio de FLUX 3 Video'],
   },
   common: {
@@ -117,7 +117,7 @@ export const esPayAsYouGoContent = {
   subscriptionComparison: {
     higgsfieldLinkLabel: 'Comparar MaxVideoAI y Higgsfield',
     openartLinkLabel: 'Comparar MaxVideoAI y OpenArt',
-    budgetLink: { label: 'Prever el coste de los intentos', slug: 'coste-proyecto-video-ia' },
+    budgetLink: { label: 'Prever el costo de los intentos', slug: 'coste-proyecto-video-ia' },
     header: {
       eyebrow: 'Sin suscripción obligatoria',
       title: 'Pago por uso vs. suscripción',
@@ -235,7 +235,7 @@ export const esPayAsYouGoContent = {
       "items": [
         {
           "title": "Créditos de medios comprados",
-          "body": "Los créditos de medios comprados y no usados permanecen en tu monedero entre proyectos, sin suscripción obligatoria. Nuestras condiciones actuales no especifican un plazo de caducidad ni de inactividad para este saldo. Contacta con soporte antes de comprar si necesitas confirmar un periodo de validez."
+          "body": "Los créditos de medios comprados y no usados permanecen en tu billetera entre proyectos, sin suscripción obligatoria. Nuestras condiciones actuales no especifican un plazo de caducidad ni de inactividad para este saldo. Contacta con soporte antes de comprar si necesitas confirmar un periodo de validez."
         },
         {
           "title": "Créditos promocionales, de bonificación y gratuitos",
@@ -248,7 +248,7 @@ export const esPayAsYouGoContent = {
       ],
       "links": {
         "termsHref": "/es/legal/terms#wallet-credits",
-        "terms": "Condiciones del monedero",
+        "terms": "Condiciones de la billetera",
         "refunds": "Política y solicitud de reembolso (inglés)",
         "support": "Consultar la validez con soporte",
         "studio": "Asistencia de Studio"
@@ -277,10 +277,10 @@ export const esPayAsYouGoContent = {
     },
   },
   refundPolicy: {
-    short: "Un render terminado consume créditos aunque quieras probar otra dirección creativa. Si hay un fallo técnico, los créditos vuelven a tu monedero.", disclosure: "Condiciones de devolución de créditos y reembolsos",
+    short: "Un render terminado consume créditos aunque quieras probar otra dirección creativa. Si hay un fallo técnico, los créditos vuelven a tu billetera.", disclosure: "Condiciones de devolución de créditos y reembolsos",
     header: {
       title: '¿Qué ocurre si falla una generación?',
-      intro: "Cada generación completada consume créditos. Un resultado completado que no cumple tus expectativas creativas es distinto de un fallo técnico. Las generaciones fallidas se abonan automáticamente a tu saldo. Un abono al monedero no es un reembolso a la tarjeta o cuenta bancaria. Para el reembolso de un pago o de un saldo comprado no usado, solicita una revisión según la política de reembolsos. Cada nuevo intento necesita su propia cotización actual.",
+      intro: "Cada generación completada consume créditos. Un resultado completado que no cumple tus expectativas creativas es distinto de un fallo técnico. Las generaciones fallidas se abonan automáticamente a tu saldo. Un abono a la billetera no es un reembolso a la tarjeta o cuenta bancaria. Para el reembolso de un pago o de un saldo comprado no usado, solicita una revisión según la política de reembolsos. Cada nuevo intento necesita su propia cotización actual.",
     },
     bullets: [
       { icon: 'preview', body: 'Revisas el precio antes de iniciar una generación.' },
@@ -295,7 +295,7 @@ export const esPayAsYouGoContent = {
       { question: '¿Puedo ver el precio del video con IA antes de generar?', answer: 'Sí. La app muestra una cotización en tiempo real según el modelo, la duración, la resolución, el audio y el flujo de trabajo.' },
       { question: '¿Qué modelo de video con IA debería probar primero?', answer: "Parte de tu tarea: texto a video, imagen a video o un flujo compatible con video de entrada. Compara modelos adecuados usando ejemplos y los mismos ajustes, y revisa la cotización exacta antes de generar." },
       { question: '¿Qué ocurre si falla un render?', answer: "Cada generación completada consume créditos. Un resultado completado que no cumple tus expectativas creativas es distinto de un fallo técnico. Las generaciones fallidas se abonan automáticamente a tu saldo." },
-      { question: '¿Es lo mismo que la página de precios?', answer: "Esta página te ayuda a preparar tu primera prueba con créditos. En la página de precios puedes comparar los importes según el modelo y los ajustes." },
+      { question: '¿Es lo mismo que la página de precios?', answer: "Esta página te ayuda a preparar tu primera prueba con créditos. En la página de precios puedes comparar los montos según el modelo y los ajustes." },
     ],
   },
   showcase: {

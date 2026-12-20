@@ -36,11 +36,11 @@ export function MiloCreditTerms({locale, mode, price, launch, tasksEnabled, comp
       <p>{launch ? t(
         'Usage is billed at cost and rounded down to whole cents per message. Launch offer ends ',
         'Le coût réel de chaque message est arrondi au centime inférieur. Offre de lancement jusqu’au ',
-        'Se cobra el coste real por mensaje, redondeado al céntimo inferior. Oferta de lanzamiento hasta el '
+        'Se cobra el costo real por mensaje, redondeado al centavo inferior. Oferta de lanzamiento hasta el '
       ) : t(
         'A longer conversation or more references can cost more. We add up the calls for each message and round up to the next cent.',
         'Les longues conversations et les références peuvent coûter davantage. Le total des appels par message est arrondi au centime supérieur.',
-        'Las conversaciones largas y las referencias pueden costar más. Sumamos las llamadas de cada mensaje y redondeamos al céntimo superior.'
+        'Las conversaciones largas y las referencias pueden costar más. Sumamos las llamadas de cada mensaje y redondeamos al centavo superior.'
       )}{launch && <><time dateTime={launch.endsAt}>{end}</time>.</>}</p>
       <p>{mode} · {t('Per million tokens','Par million de jetons','Por millón de tokens')}
         {' · $'}{price.noncachedInputUsdPerMillion} {t('input','entrée','entrada')}

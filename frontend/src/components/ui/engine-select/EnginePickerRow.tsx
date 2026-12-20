@@ -1,3 +1,4 @@
+import { currencyLocale } from '@/i18n/currency-locale';
 import { Check, Info } from 'lucide-react';
 import { EngineIcon } from '@/components/ui/EngineIcon';
 import type { EngineCaps } from '@/types/engines';
@@ -7,7 +8,7 @@ import type { PickerQuoteState } from './useModelPickerEstimates';
 import styles from './model-picker.module.css';
 
 export function pickerPrice(quote: PickerQuoteState['quote'], locale: string) {
-  return quote ? new Intl.NumberFormat(locale, { style: 'currency', currency: quote.currency }).format(quote.amount / 100) : null;
+  return quote ? new Intl.NumberFormat(currencyLocale(locale), { style: 'currency', currency: quote.currency }).format(quote.amount / 100) : null;
 }
 export function EnginePickerRow({ engine, label, option, chosen, current, disabled, quote, showPrice, locale, copy, onChoose, onInspect }: {
   engine: EngineCaps; label: string; option?: EnginePickerOption; chosen: boolean; current: boolean; disabled?: string;

@@ -122,7 +122,7 @@
       "Usa imagen inicial e imagen final solo cuando el objetivo de la transición esté claro; si no, deja Imagen a video con una sola imagen inicial.",
       "Usa Extend cuando la toma ya funciona y solo necesita más entrada o salida.",
       "Usa Retake cuando falla una sola sección pero el resto del clip debe seguir intacto.",
-      "Reserva 4K para las pasadas finales; itera primero con menor coste y luego relanza la configuración aprobada en mayor resolución."
+      "Reserva 4K para las pasadas finales; itera primero con menor costo y luego relanza la configuración aprobada en mayor resolución."
     ]
   },
   "compareLink": {

@@ -122,7 +122,7 @@ const copy: Record<AppLocale, StudioMarketingCopy> = {
       title: 'Crea videos largos con IA | MaxVideoAI Studio',
       description: 'Crea videos para YouTube, videoclips o anuncios a partir de tu web. Genera tomas con tus referencias y ajusta cada escena en el chat con Milo.',
       image: '/assets/studio/directing/studio-share.jpg',
-      imageAlt: 'MaxVideoAI Studio. Los dos protagonistas en el coche de Every Floor.',
+      imageAlt: 'MaxVideoAI Studio. Los dos protagonistas en el auto de Every Floor.',
     },
     eyebrow: 'MaxVideoAI Studio', title: 'Crea, edita, explora.\nSolo pídeselo a Milo.',
     introduction: 'Crea videos, imágenes y audio con IA. Milo se encarga de los prompts y reúne las herramientas en una sola conversación.',

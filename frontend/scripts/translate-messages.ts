@@ -4,6 +4,7 @@ import dotenv from 'dotenv';
 import deepmerge from 'deepmerge';
 import pLimit from 'p-limit';
 import OpenAI from 'openai';
+import { latinAmericanSpanish } from './_lib/translation-language';
 
 const BASE_PATH = process.cwd();
 dotenv.config({ path: path.resolve(BASE_PATH, '.env.local'), override: true });
@@ -122,7 +123,7 @@ function applyGlossary(value: string, locale: Locale) {
 }
 
 function buildMessages(locale: Locale, entries: FlatDictionary): OpenAI.Chat.ChatCompletionMessageParam[] {
-  const localeLabel = locale === 'fr' ? 'French (France)' : 'Spanish (Spain)';
+  const localeLabel = locale === 'fr' ? 'French (France)' : latinAmericanSpanish;
   return [
     {
       role: 'system',

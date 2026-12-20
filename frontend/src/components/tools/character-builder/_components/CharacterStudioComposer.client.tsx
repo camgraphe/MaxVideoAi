@@ -1,4 +1,5 @@
 'use client';
+import { currencyLocale } from '@/i18n/currency-locale';
 import { useState, type Dispatch, type SetStateAction, type ReactNode } from 'react';
 import {
   ChevronDown,
@@ -488,7 +489,7 @@ export function CharacterStudioComposer({
             <span className="sr-only">{labels.imagePrice} · {getCharacterFormatResolution(state.formatMode, state.qualityMode).toUpperCase()} : </span>
             {price == null ? (
               <span className="block max-w-24 whitespace-normal text-xs font-medium">{priceStatus === 'loading' ? labels.priceLoading : labels.priceUnavailable}</span>
-            ) : new Intl.NumberFormat(locale, { style: 'currency', currency: 'USD' }).format(price)}
+            ) : new Intl.NumberFormat(currencyLocale(locale), { style: 'currency', currency: 'USD' }).format(price)}
           </span>
         </button>
       </div>

@@ -1,6 +1,7 @@
 'use client';
 /* eslint-disable @next/next/no-img-element -- Owned private thumbnails must stay outside the public optimizer. */
 
+import { currencyLocale } from '@/i18n/currency-locale';
 import type {ImageConversationTurn} from '@/lib/studio/image-conversation-contract';
 import {useConversationCreatorOperations} from '../_hooks/useConversationCreatorOperations';
 import styles from '../image-conversation.module.css';
@@ -18,7 +19,7 @@ export function ConversationCreatorOperation({turn,projectId,accountKey,locale,b
   const names={subtitles:t('Subtitles','Sous-titres'),'lip-sync':'Lip Sync',
     'product-photo-editor':t('Product Photo Editor','Retouche produit'),
     'product-video-editor':t('Product Video Editor','Vidéo produit'),'motion-transfer':t('Motion Transfer','Transfert de mouvement'),'video-focus-fix':t('Fix Video Focus','Corriger la mise au point')};
-  const amount=quote?new Intl.NumberFormat(locale,{style:'currency',currency:quote.price.currency}).format(quote.price.amountCents/100):null;
+  const amount=quote?new Intl.NumberFormat(currencyLocale(locale),{style:'currency',currency:quote.price.currency}).format(quote.price.amountCents/100):null;
   const includedExport=quote?.toolId==='subtitles'&&quote.kind==='render'&&quote.price.amountCents===0;
   const completed=operation?.state==='completed';
   const active=operation&&['queued','running','finalizing'].includes(operation.state);

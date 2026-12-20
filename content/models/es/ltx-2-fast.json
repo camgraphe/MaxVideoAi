@@ -127,7 +127,7 @@
     },
     {
       "title": "Ejemplo — 8 s cruce peatonal",
-      "prompt": "Una joven cruza una calle concurrida al golden hour, cámara baja en tracking lateral mientras entra al cruce y avanza hacia la acera opuesta. La luz cálida ilumina su rostro, aparecen lens flares suaves en los bordes del frame y los coches pasan al fondo. Audio: ambiente de ciudad suave (coches, pasos, voces lejanas) + un bed musical ligero y upbeat, sin diálogo, sin texto en pantalla."
+      "prompt": "Una joven cruza una calle concurrida al golden hour, cámara baja en tracking lateral mientras entra al cruce y avanza hacia la acera opuesta. La luz cálida ilumina su rostro, aparecen lens flares suaves en los bordes del frame y los autos pasan al fondo. Audio: ambiente de ciudad suave (autos, pasos, voces lejanas) + un bed musical ligero y upbeat, sin diálogo, sin texto en pantalla."
     },
     {
       "title": "Ejemplo — 18–20 s recorrido oficina",
@@ -369,7 +369,7 @@
       },
       {
         "title": "¿Comparas rutas fast de valor?",
-        "body": "Compara LTX 2 Fast con Wan 2.5 al elegir entre loops 16:9 más largos y checks con audio de menor coste.",
+        "body": "Compara LTX 2 Fast con Wan 2.5 al elegir entre loops 16:9 más largos y checks con audio de menor costo.",
         "cta": {
           "label": "Comparar LTX 2 Fast vs Wan 2.5",
           "href": "/es/comparativa/ltx-2-fast-vs-wan-2-5"

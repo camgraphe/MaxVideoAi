@@ -23,7 +23,7 @@
     ]
   },
   "pricingNotes": [
-    "El presupuesto vigente se confirma antes de generar. Los costes del proveedor por texto y razonamiento no cambian el precio acordado de la imagen."
+    "El presupuesto vigente se confirma antes de generar. Los costos del proveedor por texto y razonamiento no cambian el precio acordado de la imagen."
   ],
   "decision": {
     "modelSlug": "nano-banana-2-1",
@@ -109,7 +109,7 @@
     "pricingCopy": {
       "title": "Presupuesto exacto antes de generar",
       "subtitle": "Elige una imagen en 1K, 2K o 4K. El razonamiento y las referencias compatibles no añaden recargos al cliente.",
-      "footnote": "El presupuesto vigente se confirma antes de generar. Los costes del proveedor por texto y razonamiento no cambian el precio acordado de la imagen.",
+      "footnote": "El presupuesto vigente se confirma antes de generar. Los costos del proveedor por texto y razonamiento no cambian el precio acordado de la imagen.",
       "ctaLabel": "Ver precios",
       "ctaHref": "/es/precios",
       "maxDurationNote": "Hasta 4K"

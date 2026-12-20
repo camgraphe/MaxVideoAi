@@ -88,16 +88,16 @@
       "description": "Compara Happy Horse 1.1 y LTX 2.3 Pro por audio nativo, sincronización labial, entrega en 4K, clips largos, controles de edición, calificaciones y mejores usos.",
       "titleBranding": "none"
     },
-    "heroIntro": "Usa Happy Horse 1.1 cuando la historia depende de audio nativo, lip-sync, dialogo y personajes de referencia en escenas cortas de marketing o UGC. Usa LTX 2.3 Pro cuando el proyecto necesita clips mas largos, entrega de mayor resolucion, margen 4K, workflows de extension o retake y mas acabado de produccion. Esta comparacion separa un modelo de actor audio-first de un modelo de produccion y edicion mas flexible.",
+    "heroIntro": "Usa Happy Horse 1.1 cuando la historia depende de audio nativo, lip-sync, diálogo y personajes de referencia en escenas cortas de marketing o UGC. Usa LTX 2.3 Pro cuando el proyecto necesita clips más largos, entrega de mayor resolución, margen 4K, workflows de extensión o retake y más acabado de producción. Esta comparación separa un modelo de actor audio-first de un modelo de producción y edición más flexible.",
     "primaryLinksTitle": "Siguientes pasos recomendados",
     "primaryLinks": [
       {
         "href": "/models/happy-horse-1-1",
-        "label": "Abrir la pagina del modelo Happy Horse 1.1"
+        "label": "Abrir la página del modelo Happy Horse 1.1"
       },
       {
         "href": "/models/ltx-2-3-pro",
-        "label": "Abrir la pagina del modelo LTX 2.3 Pro"
+        "label": "Abrir la página del modelo LTX 2.3 Pro"
       },
       {
         "href": "/ai-video-engines/ltx-2-3-pro-vs-seedance-2-0",
@@ -106,19 +106,19 @@
     ],
     "faq": {
       "title": "FAQ",
-      "subtitle": "Respuestas cortas para elegir entre output de personaje con audio nativo y controles de produccion LTX.",
+      "subtitle": "Respuestas cortas para elegir entre output de personaje con audio nativo y controles de producción LTX.",
       "items": [
         {
           "question": "Cuando elegir Happy Horse 1.1?",
-          "answer": "Elige Happy Horse 1.1 para audio nativo, lip-sync, escenas cortas de dialogo y personajes de referencia cuando la performance es la senal principal."
+          "answer": "Elige Happy Horse 1.1 para audio nativo, lip-sync, escenas cortas de diálogo y personajes de referencia cuando la performance es la senal principal."
         },
         {
           "question": "Cuando elegir LTX 2.3 Pro?",
-          "answer": "Elige LTX 2.3 Pro para clips mas largos, entrega orientada a 4K, workflows de extension o retake y acabado de produccion donde el control visual pesa mas que el lip-sync."
+          "answer": "Elige LTX 2.3 Pro para clips más largos, entrega orientada a 4K, workflows de extensión o retake y acabado de producción donde el control visual pesa más que el lip-sync."
         },
         {
           "question": "Que modelo es mejor para anuncios de producto?",
-          "answer": "Happy Horse 1.1 es mejor para anuncios tipo spokesperson o UGC con dialogo. LTX 2.3 Pro es mejor para movimiento de producto pulido, acabado de alta resolucion y produccion mas editada."
+          "answer": "Happy Horse 1.1 es mejor para anuncios tipo spokesperson o UGC con diálogo. LTX 2.3 Pro es mejor para movimiento de producto pulido, acabado de alta resolución y producción más editada."
         }
       ]
     }

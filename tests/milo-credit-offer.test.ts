@@ -60,7 +60,7 @@ test('The four public credit panels use the approved window, never a permanent b
     assert.deepEqual(prices, locale === 'fr' ? ['2$', '5$', '10$'] : ['$2', '$5', '$10']);
     const min = normalizeWalletTopUpAmountCents(1)! / 100;
     const funding = el.querySelector('ul + p')?.textContent?.replace(/\s/g, ' ') ?? '';
-    const minimum = { en: 'Wallet top-ups start at $' + min, fr: 'Recharge du portefeuille dès ' + min + ' $', es: 'Puedes recargar tu monedero desde $' + min };
+    const minimum = { en: 'Wallet top-ups start at $' + min, fr: 'Recharge du portefeuille dès ' + min + ' $', es: 'Puedes recargar tu billetera desde $' + min };
     assert.ok(funding.includes(minimum[locale]), 'Show the wallet top-up minimum separately from the price of a pack.');
     assert.equal(el.querySelectorAll('button, form').length, 0);
     return el;

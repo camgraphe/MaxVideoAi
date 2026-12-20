@@ -29,7 +29,7 @@ const COPY = {
     locked: 'Se conservan la duración, el formato y el audio para el final 1080p o 4K. Inicia un nuevo Draft para cambiar estos ajustes.',
     lockTitle: 'Ajustes conservados para el final 1080p o 4K',
     selected: 'Draft: una primera versión en 480p. Si te gusta, finalízala en 1080p o 4K con un cargo adicional. Dos generaciones distintas.',
-    inactive: 'Activa Draft para preparar una versión 480p que podrás finalizar en 1080p o 4K. Un vídeo 480p estándar no permite esta finalización.',
+    inactive: 'Activa Draft para preparar una versión 480p que podrás finalizar en 1080p o 4K. Un video 480p estándar no permite esta finalización.',
     prototype: 'Prototipo local · sin generación ni cobros · precios normales de referencia; precios de Draft y final pendientes de validación.',
   },
 } as const;

@@ -220,7 +220,7 @@ test('persisted Studio quote facts stay exact, bounded, isolated and available t
     const savedAudio = turns.find(turn => turn.quote?.quoteId === audioQuote.quoteId)?.quote;
     assert.ok(savedAudio);
     assert.deepEqual(savedAudio.summary, soundtrack);
-    assert.match(conversationQuotePresentation(savedAudio.summary, 'es').operation, /vídeo existente.*conserva sus imágenes/);
+    assert.match(conversationQuotePresentation(savedAudio.summary, 'es').operation, /video existente.*conserva sus imágenes/);
   });
 
   await t.test('custom image dimensions, quality and output count preserve the recorded configuration',async()=>{

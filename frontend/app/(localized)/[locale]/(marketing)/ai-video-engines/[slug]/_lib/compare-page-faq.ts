@@ -195,7 +195,7 @@ export function buildCompareFaqItems({
       answer: [
         `${formatEngineName(left)} — ${comparePriceLines(leftPricingDisplay, activeLocale).join('; ')}.`,
         `${formatEngineName(right)} — ${comparePriceLines(rightPricingDisplay, activeLocale).join('; ')}.`,
-        activeLocale === 'fr' ? 'Comparez à réglages équivalents. Ces montants sont des estimations en USD, pas des devis réservés.' : activeLocale === 'es' ? 'Compara con los mismos ajustes. Estos importes son estimaciones en USD, no presupuestos reservados.' : 'Compare equivalent settings. These are estimates in USD, not reserved quotes.',
+        activeLocale === 'fr' ? 'Comparez à réglages équivalents. Ces montants sont des estimations en USD, pas des devis réservés.' : activeLocale === 'es' ? 'Compara con los mismos ajustes. Estos montos son estimaciones en USD, no presupuestos reservados.' : 'Compare equivalent settings. These are estimates in USD, not reserved quotes.',
       ],
     },
     {

@@ -16,8 +16,8 @@ const copy = {
   es: {
     small: 'La imagen de referencia es demasiado pequeña: {width} x {height} píxeles. Utiliza una imagen con al menos 240 píxeles por lado. Sube una versión más grande o elige otra imagen antes de volver a intentarlo.',
     unverified: 'No hemos podido verificar las dimensiones de esta imagen. Vuelve a subir la imagen original antes de generar. Cada lado debe medir al menos 240 píxeles.',
-    noCharge: 'No se han descontado créditos por la generación de vídeo.',
-    refundUnconfirmed: 'El reembolso de los créditos todavía no se ha confirmado. Consulta tu monedero o contacta con soporte.',
+    noCharge: 'No se han descontado créditos por la generación de video.',
+    refundUnconfirmed: 'El reembolso de los créditos todavía no se ha confirmado. Consulta tu billetera o contacta con soporte.',
   },
 };
 

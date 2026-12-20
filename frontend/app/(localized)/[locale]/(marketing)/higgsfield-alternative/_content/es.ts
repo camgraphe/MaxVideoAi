@@ -32,7 +32,7 @@ export const es: ComparisonCopy = {
         higgsfield: { title: 'Texto sin gastar créditos en modo Free', detail: 'En Supercomputer, generar contenido consume créditos incluso en modo Free. El texto también consume créditos en los modos Smart y Manual. Comprueba el acceso a Free en tu plan.', tone: 'shared' } },
       { id: 'price-first', label: 'Ver el precio antes de generar', sources: ['max-pricing', 'higgs-credits'],
         max: { title: 'Precio en directo, sin iniciar sesión', detail: 'Consulta el precio de tus ajustes antes de crear una cuenta o recargar.', tone: 'shared' },
-        higgsfield: { title: 'Coste en créditos en Generate', detail: 'El botón Generate muestra cuántos créditos gastarás antes de empezar.', tone: 'shared' } },
+        higgsfield: { title: 'Costo en créditos en Generate', detail: 'El botón Generate muestra cuántos créditos gastarás antes de empezar.', tone: 'shared' } },
       { id: 'retry', label: 'Rehacer un render terminado', sources: ['max-pricing', 'higgs-credits', 'higgs-render-billing'],
         max: { title: 'Otro render de pago', detail: 'Un render de pago terminado consume créditos aunque lo descartes. Si hay un fallo técnico, los créditos vuelven a tu saldo.', tone: 'shared' },
         higgsfield: { title: 'Consumo de créditos en modo Credit', detail: 'Los renders terminados consumen créditos aunque los descartes. Si falla una generación, normalmente se devuelven los créditos.', tone: 'shared' } },
@@ -41,14 +41,14 @@ export const es: ComparisonCopy = {
     fairText: 'Con MaxVideoAI, recargas cuando lo necesitas y conservas el saldo para el próximo proyecto. Si produces mucho, compara ese presupuesto con los créditos de Higgsfield que realmente utilizas y los modelos incluidos en las ofertas Unlimited elegibles.',
     fairLink: 'Calcular un proyecto con MaxVideoAI',
     assistantTitle: 'Asistentes de IA\ny acceso MCP.',
-    assistantNote: 'Los costes del asistente externo son independientes. La prueba MCP de Higgsfield para nuevos usuarios de Claude tiene sus propias condiciones de modelos, límites y renovación.',
+    assistantNote: 'Los costos del asistente externo son independientes. La prueba MCP de Higgsfield para nuevos usuarios de Claude tiene sus propias condiciones de modelos, límites y renovación.',
     assistantRows: [
       { id: 'mcp-access', label: 'Conectar un asistente compatible', sources: ['max-mcp', 'higgs-connect', 'higgs-trial'],
         max: { title: 'Sin suscripción a MaxVideoAI', detail: 'Conecta tu cuenta de MaxVideoAI en un asistente compatible. Las funciones dependen del cliente que uses.', tone: 'advantage' },
         higgsfield: { title: 'Suscripción en la configuración estándar', detail: 'Los nuevos usuarios pueden tener acceso a pruebas, incluida una oferta MCP específica para Claude.', tone: 'condition' } },
       { id: 'mcp-generation', label: 'Preparar, aprobar y generar', sources: ['max-mcp-docs', 'higgs-mcp', 'higgs-trial', 'higgs-connect'],
         max: { title: 'Planificación y cotizaciones gratis', detail: 'Tu aprobación es obligatoria antes de enviar cualquier solicitud de generación de pago. La generación consume créditos de tu saldo. Tu asistente puede cobrar por su propio servicio.', tone: 'advantage' },
-        higgsfield: { title: 'Créditos o acceso a una prueba', detail: 'La guía de Higgsfield sugiere pedir al agente que muestre el coste en créditos y espere tu confirmación. Los renders estándar usan créditos. Las pruebas de MCP para Claude tienen sus propias condiciones de acceso.', tone: 'shared' } },
+        higgsfield: { title: 'Créditos o acceso a una prueba', detail: 'La guía de Higgsfield sugiere pedir al agente que muestre el costo en créditos y espere tu confirmación. Los renders estándar usan créditos. Las pruebas de MCP para Claude tienen sus propias condiciones de acceso.', tone: 'shared' } },
     ],
   },
   workflow: {
@@ -60,7 +60,7 @@ export const es: ComparisonCopy = {
     imageAlt: 'Studio de MaxVideoAI con Milo, un reloj de referencia y el campo para describir la idea creativa.',
     imageCaption: 'Interfaz de Studio · ejemplo con una referencia de producto',
     product: 'Imagen de producto · Luma Uni-1 Max', productAlt: 'Frasco blanco de cuidado facial LUMIÈRE, una imagen de producto que aparece en la página de Luma Uni-1 Max.',
-    character: 'Personaje en movimiento · Recast', characterAlt: 'Vesper, una mantis con chaqueta rosa, junto a un coche deportivo cian.',
+    character: 'Personaje en movimiento · Recast', characterAlt: 'Vesper, una mantis con chaqueta rosa, junto a un auto deportivo cian.',
   },
   share: {
     title: 'Comparte la comparación.', description: 'Datos fechados, fuentes públicas y atribución incluida.',
@@ -71,11 +71,11 @@ export const es: ComparisonCopy = {
     attribution: 'Comparación publicada por MaxVideoAI · Fuentes y alcance',
   },
   methodology: {
-    title: 'Compara el coste del proyecto.',
-    intro: 'El valor de un crédito varía según el servicio. Compara los mismos ajustes de salida y separa estos tres importes.',
+    title: 'Compara el costo del proyecto.',
+    intro: 'El valor de un crédito varía según el servicio. Compara los mismos ajustes de salida y separa estos tres montos.',
     items: [
       { title: 'Cuánto pagas hoy', text: 'Suma la suscripción necesaria, la recarga y los impuestos aplicables al pagar, en la misma moneda. Separa el pago anual por adelantado de su equivalente mensual. Indica si ya tienes una suscripción.' },
-      { title: 'Coste de los renders utilizados', text: 'Compara la versión del modelo, el modo, la duración, la resolución, la relación de aspecto, el audio, las referencias y el número de intentos. La duración de un video de referencia puede afectar al precio. Para el plan, multiplica el precio del periodo por los créditos incluidos que uses y divide el resultado entre el total de créditos incluidos en ese mismo periodo. El cálculo supone que utilizas toda la asignación. Calcula los paquetes por separado.' },
+      { title: 'Costo de los renders utilizados', text: 'Compara la versión del modelo, el modo, la duración, la resolución, la relación de aspecto, el audio, las referencias y el número de intentos. La duración de un video de referencia puede afectar al precio. Para el plan, multiplica el precio del periodo por los créditos incluidos que uses y divide el resultado entre el total de créditos incluidos en ese mismo periodo. El cálculo supone que utilizas toda la asignación. Calcula los paquetes por separado.' },
       { title: 'Saldo que conservas', text: 'Indica los créditos sin usar, su caducidad, las restricciones por modelo y las condiciones de renovación. Evalúa por separado las ofertas Unlimited a las que puedes acceder. En cualquiera de los dos servicios, tu primer render de pago puede requerir otro intento.' },
     ],
   },
@@ -85,7 +85,7 @@ export const es: ComparisonCopy = {
       { question: '¿Cómo se comparan los precios de MaxVideoAI y Higgsfield?', answer: 'MaxVideoAI muestra el precio de tus ajustes antes de generar y ofrece recargas desde 10 USD sin suscripción. Para comparar con Higgsfield, iguala modelo, ajustes e intentos y suma la suscripción necesaria y los créditos que realmente utilizas. El total depende de tu producción y las ofertas aplicables.' },
       { question: '¿Qué puedo hacer gratis en MaxVideoAI?', answer: 'Consulta el precio de un video sin iniciar sesión. Tras iniciar sesión, prepara tus ideas con Milo Lite gratis dentro de los límites de uso. La generación se paga con tu saldo, recargable desde 10 USD. Standard y Max comparten un saldo de créditos de Milo.' },
       { question: '¿Higgsfield ofrece pago por uso?', answer: 'Su API para desarrolladores tiene facturación independiente por uso en dólares. Esta página compara los paquetes de créditos de la web para consumidores, que exigen una suscripción activa, y la configuración estándar de MCP. Las pruebas y ofertas Unlimited pueden cambiar la comparación para quienes cumplan los requisitos.' },
-      { question: '¿Qué debo comparar para un video de 20 segundos?', answer: 'Confirma primero que ambos servicios ofrecen la misma versión del modelo y admiten una salida de 20 segundos con el mismo modo, la misma resolución, la misma relación de aspecto, los mismos ajustes de audio y las mismas referencias, incluida la duración de los videos de referencia. Compara por separado la cotización del render, el importe necesario para empezar y el saldo sin usar. Dos clips más cortos pueden dar un resultado distinto de una generación nativa de 20 segundos.' },
+      { question: '¿Qué debo comparar para un video de 20 segundos?', answer: 'Confirma primero que ambos servicios ofrecen la misma versión del modelo y admiten una salida de 20 segundos con el mismo modo, la misma resolución, la misma relación de aspecto, los mismos ajustes de audio y las mismas referencias, incluida la duración de los videos de referencia. Compara por separado la cotización del render, el monto necesario para empezar y el saldo sin usar. Dos clips más cortos pueden dar un resultado distinto de una generación nativa de 20 segundos.' },
       {
         question: '¿Qué ofrecen AI Influencer de Higgsfield y Character Studio?',
         answer: 'Con Character Studio, crea un retrato o una ficha de ocho vistas, guarda los looks del personaje y úsalos en Recast para un nuevo video con su propio precio. AI Influencer de Higgsfield permite crear un personaje desde cero o desde una foto y animarlo con Genjutsu. Las 20 a 80 fotos corresponden al entrenamiento independiente de Soul ID.',

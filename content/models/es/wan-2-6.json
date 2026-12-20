@@ -510,7 +510,7 @@
     ],
     "engineWhy": [
       "La expansión de prompt maneja bien prompts cortos y concretos.",
-      "El modo Referencia funciona mejor cuando especificas lo que debe permanecer constante.",
+      "El modo Referencia funciona mejor cuando específicas lo que debe permanecer constante.",
       "Las cues de audio ayudan al ritmo; mantenlas mínimas."
     ],
     "demo": {

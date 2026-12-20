@@ -69,7 +69,7 @@ export function ImageQuoteCard({
           ? quote.sourceReferenceSummary || presentation.referenceSummary || `${referenceCount} ${t('reference', 'référence', "referencia")}${referenceCount > 1 ? "s" : ""}`
           : t('Original creation', 'Création originale', "Creación original")}
       </p>
-      {quote.recast?.videoRange && <p className={styles.muted}>{t('Video passage','Passage vidéo','Fragmento de vídeo')} · {range(quote.recast.videoRange)}</p>}
+      {quote.recast?.videoRange && <p className={styles.muted}>{t('Video passage','Passage vidéo','Fragmento de video')} · {range(quote.recast.videoRange)}</p>}
       {quote.recast?.audioRange && <p className={styles.muted}>{t('Audio passage','Passage audio','Fragmento de audio')} · {range(quote.recast.audioRange)}</p>}
       {!quote.recast && videoWorkflowNotices(quote.summary.engineId,quote.summary.mode,locale).map(note=><p key={note.code} role="note" className={styles.muted}>{note.message}</p>)}
       {presentation.operation && <p className={styles.muted}>{presentation.operation}</p>}
@@ -139,8 +139,8 @@ export function ImageQuoteCard({
             {walletState === "unavailable"
               ? t('Your balance could not be verified. Refresh before confirming.', 'Le solde n’a pas pu être vérifié. Actualisez-le avant de confirmer.', "No se ha podido verificar tu saldo. Actualízalo antes de confirmar.")
               : localQa
-                ? t('The local test wallet has insufficient funds. Funding the live account does not fund this test.', 'Le wallet local est vide ou insuffisant. Une recharge du compte réel n’alimente pas ce test.', "El monedero local de prueba no tiene fondos suficientes. Recargar la cuenta real no añade fondos a esta prueba.")
-                : t('Insufficient balance. Add funds to your wallet, then refresh this quote.', 'Votre solde est insuffisant. Rechargez votre wallet, puis actualisez ce devis.', "Saldo insuficiente. Añade fondos a tu monedero y actualiza este presupuesto.")}
+                ? t('The local test wallet has insufficient funds. Funding the live account does not fund this test.', 'Le wallet local est vide ou insuffisant. Une recharge du compte réel n’alimente pas ce test.', "La billetera local de prueba no tiene fondos suficientes. Recargar la cuenta real no añade fondos a esta prueba.")
+                : t('Insufficient balance. Add funds to your wallet, then refresh this quote.', 'Votre solde est insuffisant. Rechargez votre wallet, puis actualisez ce devis.', "Saldo insuficiente. Añade fondos a tu billetera y actualiza este presupuesto.")}
           </p>
           <div className={styles.walletActions}>
             {walletState === "insufficient" && (
@@ -149,7 +149,7 @@ export function ImageQuoteCard({
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                {localQa ? t('View live wallet', 'Voir mon wallet réel', "Ver monedero real") : t('Add funds', 'Recharger mon wallet', "Añadir fondos")}
+                {localQa ? t('View live wallet', 'Voir mon wallet réel', "Ver billetera real") : t('Add funds', 'Recharger mon wallet', "Añadir fondos")}
               </a>
             )}
             <button onClick={onRefresh}>{t('Refresh balance', 'Actualiser le solde', "Actualizar saldo")}</button>

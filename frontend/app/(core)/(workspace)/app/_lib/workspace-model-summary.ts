@@ -5,7 +5,7 @@ import { resolveRuntimeEngineInput } from '@/config/model-runtime';
 // rather than shipping the full marketing documents in the workspace bundle.
 const summaries: Record<string, [string, string, string]> = {
   'kling-o3-pro': ['References · shot control', 'Références · contrôle des plans', 'Referencias · control de planos'],
-  'kling-o3-standard': ['References · lower-cost drafts', 'Références · brouillons à coût réduit', 'Referencias · borradores a menor coste'],
+  'kling-o3-standard': ['References · lower-cost drafts', 'Références · brouillons à coût réduit', 'Referencias · borradores a menor costo'],
   'seedance-2-0': ['Multi-shot sequences · native audio', 'Séquences multi-plans · audio natif', 'Secuencias multiplano · audio nativo'],
 };
 
@@ -23,7 +23,7 @@ export function workspaceModelSummary(engine: EngineCaps, locale: string): strin
   const features = [
     multiShot ? (fr ? 'Séquences multi-plans' : es ? 'Secuencias multiplano' : 'Multi-shot sequences') :
       references ? (fr ? 'Références multiples' : es ? 'Referencias múltiples' : 'Multiple references') :
-      edit ? (fr ? 'Transformation vidéo' : es ? 'Transformación de vídeo' : 'Video transformation') :
+      edit ? (fr ? 'Transformation vidéo' : es ? 'Transformación de video' : 'Video transformation') :
       firstLast ? (fr ? 'Images de début et fin' : es ? 'Fotogramas inicial y final' : 'First and last frames') :
       engine.modes.includes('i2v') ? (fr ? 'Animation d’images' : es ? 'Animación de imágenes' : 'Image animation') :
         (fr ? 'Création par texte' : es ? 'Creación desde texto' : 'Text to video'),

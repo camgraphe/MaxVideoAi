@@ -147,8 +147,8 @@
       "title": "Happy Horse 1.1 vs HappyWan | Duración y precios",
       "description": "Compara el límite de 15 segundos de Happy Horse 1.1 con los 45 segundos de HappyWan. Consulta audio, referencias, edición y precios."
     },
-    "heroIntro": "Happy Horse 1.1 crea clips de 3 a 15 segundos con texto, un fotograma inicial o referencias de imagen. HappyWan llega a 45 segundos y permite añadir referencias de vídeo y audio, editar o extender un clip.",
-    "decisionSummary": "Elige Happy Horse 1.1 para una actuación breve guiada por texto o imágenes. Usa HappyWan para una escena de hasta 45 segundos, referencias de vídeo o audio, o para editar o extender un clip.",
+    "heroIntro": "Happy Horse 1.1 crea clips de 3 a 15 segundos con texto, un fotograma inicial o referencias de imagen. HappyWan llega a 45 segundos y permite añadir referencias de video y audio, editar o extender un clip.",
+    "decisionSummary": "Elige Happy Horse 1.1 para una actuación breve guiada por texto o imágenes. Usa HappyWan para una escena de hasta 45 segundos, referencias de video o audio, o para editar o extender un clip.",
     "decisionLinks": [
       {
         "href": "/es/comparativa/happywan-vs-seedance-2-5",
@@ -161,7 +161,7 @@
     ],
     "quickVerdict": {
       "title": "Elegir cómo empieza el plano",
-      "body": "Prueba Happy Horse 1.1 para una actuación breve guiada por un texto o imágenes. Elige HappyWan si necesitas más tiempo, referencias de vídeo o audio, o trabajar sobre un clip existente."
+      "body": "Prueba Happy Horse 1.1 para una actuación breve guiada por un texto o imágenes. Elige HappyWan si necesitas más tiempo, referencias de video o audio, o trabajar sobre un clip existente."
     },
     "topCards": [
       {
@@ -200,7 +200,7 @@
       "items": [
         {
           "question": "¿HappyWan y HappyHorse 1.1 son el mismo modelo?",
-          "answer": "Alibaba Cloud los presenta como modelos distintos. HappyHorse 1.1 crea clips a partir de texto o imágenes. HappyWan también acepta referencias de vídeo y audio y permite editar o extender un clip."
+          "answer": "Alibaba Cloud los presenta como modelos distintos. HappyHorse 1.1 crea clips a partir de texto o imágenes. HappyWan también acepta referencias de video y audio y permite editar o extender un clip."
         },
         {
           "question": "¿Qué modelo admite más de 15 segundos?",

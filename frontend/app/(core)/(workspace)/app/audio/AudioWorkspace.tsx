@@ -313,7 +313,7 @@ export default function AudioWorkspace() {
       ? copy.controls.promptMusicPlaceholder
       : copy.controls.promptCinematicPlaceholder;
   const generationHint = sourceVideoRequired && (sourceVideo?.durationSec ?? 0) > 10
-    ? locale.startsWith('fr') ? 'Vidéo : 10 secondes maximum' : locale.startsWith('es') ? 'Vídeo: máximo 10 segundos' : 'Video: up to 10 seconds'
+    ? locale.startsWith('fr') ? 'Vidéo : 10 secondes maximum' : locale.startsWith('es') ? 'Video: máximo 10 segundos' : 'Video: up to 10 seconds'
     : !showVoiceFields && !prompt.trim().length
     ? copy.pricing.missingPrompt
     : sourceVideoRequired && !sourceVideo?.url

@@ -6,7 +6,7 @@
     "description": "Usa Kling 3.0 Omni Pro para video Kling guiado por imágenes de referencia, storyboard, video fuente V2V, anclas @Image y @Video1, audio nativo y precios actualizados."
   },
   "overview": "Kling 3.0 Omni Pro es la ruta Kling Omni para usar imágenes o un video fuente como guía visual sin convertir automáticamente la primera subida en el frame inicial.",
-  "pricingNotes": "Coste aproximado del proveedor antes del margen MaxVideoAI: $0.168/s con audio y $0.112/s sin audio.",
+  "pricingNotes": "Costo aproximado del proveedor antes del margen MaxVideoAI: $0.168/s con audio y $0.112/s sin audio.",
   "custom": {
     "relatedTitle": "Dónde encaja Kling 3.0 Omni Pro",
     "relatedSubtitle": "Pro es la ruta O3 principal cuando las imágenes de referencia y el video fuente deben guiar el plano sin imponer un frame inicial fijo.",
@@ -165,7 +165,7 @@
       },
       {
         "title": "¿Una nueva escena con referencias?",
-        "body": "Descubre Kling 4.0 para generar de 3 a 30 s, dirigir cada plano y usar referencias en 720p, 1080p o 4K SDR. La edición de vídeo usa un modo independiente.",
+        "body": "Descubre Kling 4.0 para generar de 3 a 30 s, dirigir cada plano y usar referencias en 720p, 1080p o 4K SDR. La edición de video usa un modo independiente.",
         "cta": {
           "label": "Descubrir Kling 4.0",
           "href": "/es/modelos/kling-v4"

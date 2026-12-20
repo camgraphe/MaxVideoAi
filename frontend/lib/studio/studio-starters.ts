@@ -18,8 +18,8 @@ export function studioStarters(locale: IdeaLocale) {
     },
     {
       id: 'modify',
-      title: t('Modify a video', 'Modifier une vidéo', 'Modificar un vídeo'),
-      draft: t('Help me change one detail in my video. Keep the rest of the shot as close to the original as possible.', 'Aide-moi à modifier un détail de ma vidéo. Garde le reste du plan aussi proche que possible de l’original.', 'Ayúdame a cambiar un detalle de mi vídeo. Mantén el resto del plano lo más fiel posible al original.'),
+      title: t('Modify a video', 'Modifier une vidéo', 'Modificar un video'),
+      draft: t('Help me change one detail in my video. Keep the rest of the shot as close to the original as possible.', 'Aide-moi à modifier un détail de ma vidéo. Garde le reste du plan aussi proche que possible de l’original.', 'Ayúdame a cambiar un detalle de mi video. Mantén el resto del plano lo más fiel posible al original.'),
     },
     {
       id: 'youtube',
@@ -29,7 +29,7 @@ export function studioStarters(locale: IdeaLocale) {
     {
       id: 'site',
       title: t('Turn a website into an ad', 'Créer une pub à partir d’un site', 'Crear un anuncio desde una web'),
-      draft: t('Read my product page and pitch a video ad for its audience. Ask me for the link if I haven’t included it.', 'Consulte ma page produit et propose une idée de publicité vidéo pour son public. Demande-moi le lien si je ne l’ai pas joint.', 'Lee mi página de producto y propón un anuncio en vídeo para su público. Pídeme el enlace si falta.'),
+      draft: t('Read my product page and pitch a video ad for its audience. Ask me for the link if I haven’t included it.', 'Consulte ma page produit et propose une idée de publicité vidéo pour son public. Demande-moi le lien si je ne l’ai pas joint.', 'Lee mi página de producto y propón un anuncio en video para su público. Pídeme el enlace si falta.'),
     },
     {
       id: 'music',
@@ -42,7 +42,7 @@ export function studioStarters(locale: IdeaLocale) {
     },
     {
       id: 'photos',
-      title: t('Make a film from photos', 'Faire un film avec mes photos', 'Hacer un vídeo con fotos'),
+      title: t('Make a film from photos', 'Faire un film avec mes photos', 'Hacer un video con fotos'),
       draft: t('Turn my photos into a film. Suggest a story and an order for the images, then show me which moments to animate.', 'Fais un film à partir de mes photos. Propose une histoire et un ordre pour les images, puis indique les moments à animer.', 'Convierte mis fotos en una película. Propón una historia y un orden para las imágenes. Dime qué momentos animarías.'),
     },
     {
@@ -53,7 +53,7 @@ export function studioStarters(locale: IdeaLocale) {
     {
       id: 'sound',
       title: t('Create a soundtrack', 'Créer une bande-son', 'Crear una banda sonora'),
-      draft: t('Create a soundtrack for my video. Suggest where to use music, sound effects or silence so the dialogue stays clear.', 'Crée une bande-son pour ma vidéo. Propose où placer la musique, les bruitages et les silences pour qu’on entende bien les dialogues.', 'Crea una banda sonora para mi vídeo. Sugiere dónde poner música, efectos o silencio para que se entienda el diálogo.'),
+      draft: t('Create a soundtrack for my video. Suggest where to use music, sound effects or silence so the dialogue stays clear.', 'Crée une bande-son pour ma vidéo. Propose où placer la musique, les bruitages et les silences pour qu’on entende bien les dialogues.', 'Crea una banda sonora para mi video. Sugiere dónde poner música, efectos o silencio para que se entienda el diálogo.'),
     },
     {
       id: 'board',
@@ -68,7 +68,7 @@ export function studioStarters(locale: IdeaLocale) {
     {
       id: 'prompt',
       title: t('Write a prompt', 'Écrire un prompt', 'Escribir un prompt'),
-      draft: t('Help me turn my idea into a video prompt with clear action, framing and camera movement.', 'Aide-moi à transformer mon idée en prompt vidéo en précisant l’action, le cadrage et le mouvement de caméra.', 'Ayúdame a convertir mi idea en un prompt de vídeo con la acción, el encuadre y el movimiento de cámara.'),
+      draft: t('Help me turn my idea into a video prompt with clear action, framing and camera movement.', 'Aide-moi à transformer mon idée en prompt vidéo en précisant l’action, le cadrage et le mouvement de caméra.', 'Ayúdame a convertir mi idea en un prompt de video con la acción, el encuadre y el movimiento de cámara.'),
     },
     {
       id: 'references',
@@ -77,8 +77,8 @@ export function studioStarters(locale: IdeaLocale) {
     },
     {
       id: 'estimate',
-      title: t('Estimate the cost', 'Estimer le coût', 'Calcular el coste'),
-      draft: t('Estimate the cost of making my video before generating anything. If I haven’t chosen a length, suggest one and explain what affects the price.', 'Estime le coût de ma vidéo avant de générer quoi que ce soit. Si je n’ai pas fixé la durée, propose-m’en une et explique ce qui fait varier le prix.', 'Estima el coste de mi vídeo antes de generar nada. Si no he elegido la duración, sugiere una y explica qué influye en el precio.'),
+      title: t('Estimate the cost', 'Estimer le coût', 'Calcular el costo'),
+      draft: t('Estimate the cost of making my video before generating anything. If I haven’t chosen a length, suggest one and explain what affects the price.', 'Estime le coût de ma vidéo avant de générer quoi que ce soit. Si je n’ai pas fixé la durée, propose-m’en une et explique ce qui fait varier le prix.', 'Estima el costo de mi video antes de generar nada. Si no he elegido la duración, sugiere una y explica qué influye en el precio.'),
     },
     {
       id: 'idea',

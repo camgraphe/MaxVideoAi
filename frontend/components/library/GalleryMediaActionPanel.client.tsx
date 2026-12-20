@@ -1,4 +1,5 @@
 'use client';
+import { currencyLocale } from '@/i18n/currency-locale';
 import Link from 'next/link';
 import type { GroupMemberSummary } from '@/types/groups';
 import { useState, type Ref } from 'react';
@@ -23,7 +24,7 @@ export function GalleryMediaActionPanel({ assets, members, onClose, menuRef, onR
   return <MediaActionPanel boundaryRef={menuRef} asset={asset} neighbors={assets} onNavigateAsset={selected => setIndex(assets.indexOf(selected))} locale={locale} onClose={onClose} title={member?.engineLabel} details={member ? <>
       {member.prompt ? <p>{member.prompt}</p> : null}
       <dl><div><dt>{locale.startsWith('fr') ? 'Créé le' : locale.startsWith('es') ? 'Creado' : 'Created'}</dt><dd>{new Date(member.createdAt).toLocaleDateString(locale)}</dd></div>
-      {typeof member.priceCents === 'number' ? <div><dt>{locale.startsWith('fr') ? 'Coût' : locale.startsWith('es') ? 'Coste' : 'Cost'}</dt><dd>{new Intl.NumberFormat(locale, { style: 'currency', currency: member.currency || 'USD' }).format(member.priceCents / 100)}</dd></div> : null}</dl>
+      {typeof member.priceCents === 'number' ? <div><dt>{locale.startsWith('fr') ? 'Coût' : locale.startsWith('es') ? 'Costo' : 'Cost'}</dt><dd>{new Intl.NumberFormat(currencyLocale(locale), { style: 'currency', currency: member.currency || 'USD' }).format(member.priceCents / 100)}</dd></div> : null}</dl>
     </> : undefined}>
     {recreateLink ? <Link href={recreateLink.href} prefetch={false} onClick={onClose}>{recreateLink.label}</Link> : null}
     <MediaDestinationActions key={asset.id} asset={asset} sourceEngineId={member?.engineId} userId={user?.id} locale={locale} onNavigate={onClose} />

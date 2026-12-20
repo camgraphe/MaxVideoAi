@@ -23,7 +23,7 @@ const KLING_EDIT_MAX_SOURCE_SIDE = 3840;
 export const KLING_EDIT_SOURCE_DIMENSIONS_MESSAGE = {
   en: `Kling Edit requires verified source dimensions between ${KLING_EDIT_MIN_SOURCE_SIDE} and ${KLING_EDIT_MAX_SOURCE_SIDE} pixels on each side.`,
   fr: `Pour utiliser Kling Edit, choisissez une vidéo source dont la largeur et la hauteur sont comprises entre ${KLING_EDIT_MIN_SOURCE_SIDE} et ${KLING_EDIT_MAX_SOURCE_SIDE} pixels.`,
-  es: `Para usar Kling Edit, elige un vídeo de origen cuyo ancho y alto estén entre ${KLING_EDIT_MIN_SOURCE_SIDE} y ${KLING_EDIT_MAX_SOURCE_SIDE} píxeles.`,
+  es: `Para usar Kling Edit, elige un video de origen cuyo ancho y alto estén entre ${KLING_EDIT_MIN_SOURCE_SIDE} y ${KLING_EDIT_MAX_SOURCE_SIDE} píxeles.`,
 } as const;
 
 /** Omission is intentionally not normalized to Reference: old JSON and receipts stay stable. */

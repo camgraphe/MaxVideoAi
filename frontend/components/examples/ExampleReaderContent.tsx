@@ -1,5 +1,6 @@
 'use client';
 
+import { currencyLocale } from '@/i18n/currency-locale';
 import { PublicVideoAnalytics } from '@/components/analytics/PublicVideoAnalytics.client';
 import { useState } from 'react';
 import { ArrowUpRight, Check, ChevronDown, ChevronLeft, ChevronRight, Copy, Film, Volume2, VolumeX, X } from 'lucide-react';
@@ -48,7 +49,7 @@ export function ExampleReaderContent({ detail, copy, locale, navigation, onClose
   const [expanded, setExpanded] = useState(false);
   const [copyStatus, setCopyStatus] = useState<'idle' | 'copied' | 'error'>('idle');
   const price = (amount: number, currency: string) => {
-    try { return new Intl.NumberFormat(locale, { style: 'currency', currency }).format(amount / 100); }
+    try { return new Intl.NumberFormat(currencyLocale(locale), { style: 'currency', currency }).format(amount / 100); }
     catch { return `${(amount / 100).toFixed(2)} ${currency}`; }
   };
   const copyPrompt = async (button: HTMLButtonElement) => {

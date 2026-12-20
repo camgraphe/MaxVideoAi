@@ -13,7 +13,7 @@ function filmReferences(locale: IdeaLocale) {
     ['02-1-sol', t('Character in a blue jacket', 'Personnage en veste bleue', 'Personaje con chaqueta azul')],
     ['02-2-nova', t('Character in an orange suit', 'Personnage en combinaison orange', 'Personaje con traje naranja')],
     ['02-3-metropole', t('City at night', 'Ville de nuit', 'Ciudad de noche')],
-    ['02-4-coupe', t('Two-seat car', 'Voiture deux places', 'Coche de dos plazas')],
+    ['02-4-coupe', t('Two-seat car', 'Voiture deux places', 'Auto de dos asientos')],
   ] as const;
 }
 

@@ -30,18 +30,18 @@ const fr: Record<ToolFailureCode, string> = {
   JOB_UNAVAILABLE: 'Ce traitement n’est plus disponible. Consultez vos Médias et votre historique de transactions.',
 };
 const es: Record<ToolFailureCode, string> = {
-  UPSCALE_TARGET_NOT_LARGER: 'El vídeo ya alcanza o supera la resolución elegida. Elige una resolución superior o el modo de factor. No se ha realizado ningún cargo.',
-  TOOL_CONTENT_BLOCKED: 'El proveedor bloqueó este vídeo durante los controles de seguridad. Elige otro vídeo de origen.',
-  TOOL_OUTPUT_INVALID: 'El vídeo procesado no conserva las dimensiones, la duración, los fotogramas o el audio solicitados. Elige otro vídeo o método de procesamiento.',
-  TOOL_OUTPUT_SAVE_FAILED: 'El vídeo se procesó, pero no se pudo guardar el resultado. Inténtalo más tarde o contacta con soporte.',
-  TOOL_PROVIDER_FAILED: 'El proveedor no pudo procesar este vídeo. Prueba otro vídeo o método de procesamiento.',
+  UPSCALE_TARGET_NOT_LARGER: 'El video ya alcanza o supera la resolución elegida. Elige una resolución superior o el modo de factor. No se ha realizado ningún cargo.',
+  TOOL_CONTENT_BLOCKED: 'El proveedor bloqueó este video durante los controles de seguridad. Elige otro video de origen.',
+  TOOL_OUTPUT_INVALID: 'El video procesado no conserva las dimensiones, la duración, los fotogramas o el audio solicitados. Elige otro video o método de procesamiento.',
+  TOOL_OUTPUT_SAVE_FAILED: 'El video se procesó, pero no se pudo guardar el resultado. Inténtalo más tarde o contacta con soporte.',
+  TOOL_PROVIDER_FAILED: 'El proveedor no pudo procesar este video. Prueba otro video o método de procesamiento.',
   TOOL_SUBMISSION_INTERRUPTED: 'Se interrumpió la solicitud de procesamiento. Inténtalo más tarde o contacta con soporte.',
-  TOOL_RUN_FAILED: 'No se pudo procesar este vídeo. Prueba otro vídeo o contacta con soporte.',
+  TOOL_RUN_FAILED: 'No se pudo procesar este video. Prueba otro video o contacta con soporte.',
   TOOL_QUALIFICATION_REQUIRED: 'Este método de procesamiento no está disponible temporalmente. Elige otro método.',
   TOOL_STORAGE_UNAVAILABLE: 'No se pueden guardar resultados temporalmente. Inténtalo más tarde. No se ha realizado ningún cargo.',
   QUOTE_CHANGED: 'El precio ha cambiado. Revisa el nuevo precio antes de aplicar la herramienta.',
   INSUFFICIENT_FUNDS: 'Añade fondos para continuar.',
-  SOURCE_UNAVAILABLE: 'Elige un vídeo disponible en Medios o vuelve a subirlo.',
+  SOURCE_UNAVAILABLE: 'Elige un video disponible en Medios o vuelve a subirlo.',
   JOB_UNAVAILABLE: 'Este procesamiento ya no está disponible. Consulta Medios y tu historial de transacciones.',
 };
 export function isToolFailureCode(value: unknown): value is ToolFailureCode {
@@ -50,5 +50,5 @@ export function isToolFailureCode(value: unknown): value is ToolFailureCode {
 export function toolFailureMessage(code: unknown, locale: string, refunded = false): string {
   const messages = locale === 'fr' ? fr : locale === 'es' ? es : en;
   const message = messages[isToolFailureCode(code) ? code : 'TOOL_RUN_FAILED'];
-  return message + (refunded ? locale === 'fr' ? ' Le montant a été recrédité à votre portefeuille.' : locale === 'es' ? ' El importe se ha devuelto a tu monedero.' : ' The charge was refunded to your wallet.' : '');
+  return message + (refunded ? locale === 'fr' ? ' Le montant a été recrédité à votre portefeuille.' : locale === 'es' ? ' El monto se ha devuelto a tu billetera.' : ' The charge was refunded to your wallet.' : '');
 }

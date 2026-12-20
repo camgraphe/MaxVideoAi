@@ -7,7 +7,7 @@ export function MediaVisitorIntro({ locale, nextPath }: { locale: string; nextPa
   const copy = locale === 'fr'
     ? ['Vos créations, prêtes pour la suite', 'Retrouvez vos images, vidéos et sons. Réutilisez-les dans votre prochaine création.', 'Créer une vidéo', 'Se connecter à mes médias', 'Aperçu · exemples de projets']
     : locale === 'es'
-      ? ['Tus creaciones, listas para lo que sigue', 'Reúne imágenes, vídeos y sonidos. Reutilízalos en tu próxima creación.', 'Crear un vídeo', 'Ver mis medios', 'Vista previa · ejemplos de proyectos']
+      ? ['Tus creaciones, listas para lo que sigue', 'Reúne imágenes, videos y sonidos. Reutilízalos en tu próxima creación.', 'Crear un video', 'Ver mis medios', 'Vista previa · ejemplos de proyectos']
       : ['Your creations, ready for what’s next', 'Keep images, videos and sound together. Reuse them in your next creation.', 'Create a video', 'Sign in to my media', 'Preview · example projects'];
   return <section className="mx-auto max-w-3xl py-6 sm:py-12">
     <h1 className="max-w-xl text-3xl font-semibold tracking-tight text-text-primary sm:text-4xl">{copy[0]}</h1>

@@ -549,3 +549,16 @@ test('an exact rendered recipe retains its localized creative title instead of t
     assert.ok(result.viewModel.demo?.alt.startsWith(content.demo!.title));
   }
 });
+
+test('Spanish phone references are localized without editing the original shot list', () => {
+  for (const slug of ['seedance-2-6', 'seedance-2-6-flash']) {
+    const content = deepFreeze(localizedPrompting('es', slug));
+    const { viewModel } = buildLocalizedRouteViewModel('es', content);
+    const original = content.tabs.map(tab => tab.copy).join(' ');
+    const displayed = viewModel.tabs.items.map(tab => tab.copy).join(' ');
+    assert.match(original, /\bmóvil(?:es)?\b/u);
+    assert.doesNotMatch(displayed, /\bmóvil(?:es)?\b/u);
+    assert.match(displayed, /\bcelular(?:es)?\b/u);
+    assert.equal(displayed.includes('inmóvil'), original.includes('inmóvil'));
+  }
+});

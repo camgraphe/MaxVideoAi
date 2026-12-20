@@ -29,7 +29,7 @@ export function formatScoreDate(value: string | null, locale: AppLocale, missing
   if (!value) return missing;
   const date = new Date(`${value}T00:00:00Z`);
   if (Number.isNaN(date.getTime())) return value;
-  const language = { en: 'en-US', fr: 'fr-FR', es: 'es-ES' }[locale];
+  const language = { en: 'en-US', fr: 'fr-FR', es: 'es-419' }[locale];
   return new Intl.DateTimeFormat(language, { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(date);
 }
 

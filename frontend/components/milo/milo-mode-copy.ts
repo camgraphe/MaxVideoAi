@@ -89,7 +89,7 @@ export const miloModes: Record<AppLocale, ModeCopy> = {
     headings: ['Herramientas', 'Guion y montaje', 'Análisis avanzado'],
     studio: [
       { description: 'Milo te ayuda a elegir una herramienta, escribir tu prompt y consultar el precio antes de generar videos, imágenes o audio.', request: 'Anima esta foto y mantén la etiqueta bien definida.' },
-      { description: 'Todo lo de Lite, además de búsqueda web y análisis de vídeo. Crea un storyboard a partir de una referencia y edita los planos en el chat.', request: 'Mira el inicio de este vídeo de YouTube y propón una introducción similar para mi producto.' },
+      { description: 'Todo lo de Lite, además de búsqueda web y análisis de video. Crea un storyboard a partir de una referencia y edita los planos en el chat.', request: 'Mira el inicio de este video de YouTube y propón una introducción similar para mi producto.' },
       { description: 'Max usa las herramientas de Standard y dedica más tiempo a analizar el ritmo, los cortes y la continuidad entre escenas.', request: 'Dame dos finales de seis segundos. Haz que el salto coincida con la última palabra en ambos.' },
     ],
     composer: [
@@ -97,11 +97,11 @@ export const miloModes: Record<AppLocale, ModeCopy> = {
       { description: 'Milo convierte una idea en acciones, encuadre y movimiento para el modelo elegido.', request: 'Usa mi foto para escribir un plano que muestre el producto en movimiento.' },
       { description: 'Combina varios requisitos de dirección en un mismo prompt.', request: 'Conserva la luz del primer plano y haz que el personaje entre por la derecha.' },
     ],
-    purpose: ['Crear con las herramientas de IA', 'Dirigir un vídeo en el chat', 'Afinar un montaje complejo'],
+    purpose: ['Crear con las herramientas de IA', 'Dirigir un video en el chat', 'Afinar un montaje complejo'],
     scope: ['Para el día a día', 'Todo lo de Lite, más', 'Todo lo de Standard, con un análisis más profundo'],
     checklists: [
-      ['Elegir una herramienta de video, imagen o audio', 'Planear cómo animar una foto o modificar un clip', 'Preparar un prompt y estimar el coste', 'Partir del enlace de un producto'],
-      ['Buscar en la web y estudiar clips públicos de YouTube', 'Analizar referencias de vídeo y audio', 'Preparar el storyboard y estimar el coste de los planos', 'Montar clips y pedir cambios en el chat'],
+      ['Elegir una herramienta de video, imagen o audio', 'Planear cómo animar una foto o modificar un clip', 'Preparar un prompt y estimar el costo', 'Partir del enlace de un producto'],
+      ['Buscar en la web y estudiar clips públicos de YouTube', 'Analizar referencias de video y audio', 'Preparar el storyboard y estimar el costo de los planos', 'Montar clips y pedir cambios en el chat'],
       ['Comparar dos formas de abrir una escena', 'Cuidar la continuidad entre capítulos', 'Ajustar cortes al diálogo y a la música', 'Reescribir el final sin superar la duración prevista'],
     ],
     funding: ['Las respuestas de Lite no consumen créditos de Milo.', 'Las respuestas usan primero los créditos incluidos y luego los paquetes que actives.', 'Max comparte el saldo de Standard. Una respuesta puede consumir más créditos de Milo.'],

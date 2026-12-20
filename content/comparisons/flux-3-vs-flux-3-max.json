@@ -47,12 +47,12 @@
   "es": {
     "meta": {
       "title": "FLUX 3 Max vs FLUX 3: audio, controles y precios",
-      "description": "Compara FLUX 3 Max y FLUX 3 estándar: vídeo desde texto o imagen, control de fotogramas, audio, extensión y precios de MaxVideoAI.",
+      "description": "Compara FLUX 3 Max y FLUX 3 estándar: video desde texto o imagen, control de fotogramas, audio, extensión y precios de MaxVideoAI.",
       "titleBranding": "none"
     },
     "quickVerdict": {
       "title": "¿Qué FLUX 3 elegir?",
-      "body": "Elige FLUX 3 Max para crear desde texto o una imagen, con audio generado opcional y clips de 5 a 20 segundos. Es una variante posentrenada del modelo FLUX 3 Video de Black Forest Labs. Mantén FLUX 3 estándar para el flujo de extensión de vídeo descrito en su página. Max genera 720p y 1080p mediante reescalado. Compara duraciones y ajustes idénticos en las tarjetas de precios; la cotización antes de generar es el importe que apruebas. Las cifras publicadas miden la inferencia del modelo. La espera en MaxVideoAI también incluye la cola y el procesamiento. FLUX 3 estándar y Draft también aceptan 1–10 fotogramas indexados. FAST Edit pertenece solo a FLUX 3 estándar a 720p y hereda duración, encuadre y audio del origen. Enhance exige tu propio Draft nativo elegible y una caché emparejada verificada; un MP4 público o un resultado Draft Extend no la aporta. Enhance tiene su cotización separada y no se transfiere a Max."
+      "body": "Elige FLUX 3 Max para crear desde texto o una imagen, con audio generado opcional y clips de 5 a 20 segundos. Es una variante posentrenada del modelo FLUX 3 Video de Black Forest Labs. Mantén FLUX 3 estándar para el flujo de extensión de video descrito en su página. Max genera 720p y 1080p mediante reescalado. Compara duraciones y ajustes idénticos en las tarjetas de precios; la cotización antes de generar es el monto que apruebas. Las cifras publicadas miden la inferencia del modelo. La espera en MaxVideoAI también incluye la cola y el procesamiento. FLUX 3 estándar y Draft también aceptan 1–10 fotogramas indexados. FAST Edit pertenece solo a FLUX 3 estándar a 720p y hereda duración, encuadre y audio del origen. Enhance exige tu propio Draft nativo elegible y una caché emparejada verificada; un MP4 público o un resultado Draft Extend no la aporta. Enhance tiene su cotización separada y no se transfiere a Max."
     },
     "primaryLinksTitle": "Explorar los modelos",
     "primaryLinks": [

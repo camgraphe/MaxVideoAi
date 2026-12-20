@@ -175,7 +175,7 @@
     "heroIntro": "Una escena Flash más larga o los formatos de Veo. Veo 3.1 Fast ofrece escenas cortas de hasta 8 segundos y opciones hasta 4K según el modo. Seedance 2.5 Flash cubre 4–30 segundos a 480p o 720p. Empieza por la duración, el tamaño de salida y el flujo de referencias que necesitas.",
     "quickVerdict": {
       "title": "Elegir según el trabajo",
-      "body": "El modo de referencias de Veo utiliza un pequeño conjunto de imágenes. Seedance Flash admite referencias visuales y sonoras con sus propios límites. Comprueba el modo antes de añadir un vídeo fuente: referencias, nuevas tomas y extensión son operaciones distintas."
+      "body": "El modo de referencias de Veo utiliza un pequeño conjunto de imágenes. Seedance Flash admite referencias visuales y sonoras con sus propios límites. Comprueba el modo antes de añadir un video fuente: referencias, nuevas tomas y extensión son operaciones distintas."
     },
     "topCards": [
       {
@@ -184,11 +184,11 @@
       },
       {
         "title": "Controles de Flash",
-        "body": "Crea escenas de 4 a 30 segundos a 480p o 720p. Flash acepta hasta 10 imágenes, 5 vídeos y 5 referencias de audio; se admiten referencias solo de audio. No incluye 1080p, 4K ni el flujo nativo de Draft a resultado final del modelo estándar."
+        "body": "Crea escenas de 4 a 30 segundos a 480p o 720p. Flash acepta hasta 10 imágenes, 5 videos y 5 referencias de audio; se admiten referencias solo de audio. No incluye 1080p, 4K ni el flujo nativo de Draft a resultado final del modelo estándar."
       },
       {
         "title": "Comparar el presupuesto actual",
-        "body": "Usa la misma duración, resolución, opción de audio y entradas. Un vídeo fuente cambia la duración facturable: una estimación solo de texto no calcula una generación con vídeo de referencia o una edición. El presupuesto actual de MaxVideoAI aparece antes de confirmar."
+        "body": "Usa la misma duración, resolución, opción de audio y entradas. Un video fuente cambia la duración facturable: una estimación solo de texto no calcula una generación con video de referencia o una edición. El presupuesto actual de MaxVideoAI aparece antes de confirmar."
       },
       {
         "title": "Evaluar los clips completos",
@@ -207,7 +207,7 @@
       },
       {
         "href": "/es/galeria/seedance",
-        "label": "Ejemplos de vídeo Seedance"
+        "label": "Ejemplos de video Seedance"
       },
       {
         "href": "/es/comparativa/seedance-2-5-vs-seedance-2-5-flash",
@@ -228,7 +228,7 @@
       "items": [
         {
           "question": "¿Cuál es la diferencia principal?",
-          "answer": "El modo de referencias de Veo utiliza un pequeño conjunto de imágenes. Seedance Flash admite referencias visuales y sonoras con sus propios límites. Comprueba el modo antes de añadir un vídeo fuente: referencias, nuevas tomas y extensión son operaciones distintas."
+          "answer": "El modo de referencias de Veo utiliza un pequeño conjunto de imágenes. Seedance Flash admite referencias visuales y sonoras con sus propios límites. Comprueba el modo antes de añadir un video fuente: referencias, nuevas tomas y extensión son operaciones distintas."
         },
         {
           "question": "¿Seedance 2.5 Flash ofrece 4K?",
@@ -236,7 +236,7 @@
         },
         {
           "question": "¿Cómo comparar precios?",
-          "answer": "Usa la misma duración, resolución, opción de audio y entradas. Un vídeo fuente cambia la duración facturable: una estimación solo de texto no calcula una generación con vídeo de referencia o una edición. El presupuesto actual de MaxVideoAI aparece antes de confirmar."
+          "answer": "Usa la misma duración, resolución, opción de audio y entradas. Un video fuente cambia la duración facturable: una estimación solo de texto no calcula una generación con video de referencia o una edición. El presupuesto actual de MaxVideoAI aparece antes de confirmar."
         },
         {
           "question": "¿Qué modelo es más rápido o mejor?",

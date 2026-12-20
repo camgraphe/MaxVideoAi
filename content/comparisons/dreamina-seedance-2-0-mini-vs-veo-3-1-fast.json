@@ -93,11 +93,11 @@
     "primaryLinks": [
       {
         "href": "/models/dreamina-seedance-2-0-mini",
-        "label": "Abrir la pagina del modelo Seedance 2.0 Mini"
+        "label": "Abrir la página del modelo Seedance 2.0 Mini"
       },
       {
         "href": "/models/veo-3-1-fast",
-        "label": "Abrir la pagina del modelo Veo 3.1 Fast"
+        "label": "Abrir la página del modelo Veo 3.1 Fast"
       },
       {
         "href": "/ai-video-engines/dreamina-seedance-2-0-mini-vs-seedance-2-0",
@@ -106,19 +106,19 @@
     ],
     "faq": {
       "title": "FAQ",
-      "subtitle": "Respuestas cortas para elegir entre valor Seedance Mini y flexibilidad de produccion Veo 3.1 Fast.",
+      "subtitle": "Respuestas cortas para elegir entre valor Seedance Mini y flexibilidad de producción Veo 3.1 Fast.",
       "items": [
         {
-          "question": "Cuando deberia elegir Seedance 2.0 Mini sobre Veo 3.1 Fast?",
-          "answer": "Elige Mini cuando tu objetivo principal sea produccion batch de menor coste: muchas variantes ecommerce, hooks UGC, pruebas de marketing, ediciones de video o extensiones a 480p/720p."
+          "question": "Cuando debería elegir Seedance 2.0 Mini sobre Veo 3.1 Fast?",
+          "answer": "Elige Mini cuando tu objetivo principal sea producción batch de menor costo: muchas variantes ecommerce, hooks UGC, pruebas de marketing, ediciones de video o extensiones a 480p/720p."
         },
         {
           "question": "Cuando encaja mejor Veo 3.1 Fast?",
-          "answer": "Elige Veo 3.1 Fast cuando necesites calidad Veo, salida con audio, mejor pulido de borrador o mayor resolucion en lugar de la ruta de volumen mas barata."
+          "answer": "Elige Veo 3.1 Fast cuando necesites calidad Veo, salida con audio, mejor pulido de borrador o mayor resolución en lugar de la ruta de volumen más barata."
         },
         {
-          "question": "Hay videos comparativos de Mini aqui?",
-          "answer": "No. Esta pagina usa intencionalmente solo scorecards, specs y copy hasta que esten listos los videos Mini lado a lado."
+          "question": "Hay videos comparativos de Mini aquí?",
+          "answer": "No. Esta página usa intencionalmente solo scorecards, specs y copy hasta que esten listos los videos Mini lado a lado."
         }
       ]
     }

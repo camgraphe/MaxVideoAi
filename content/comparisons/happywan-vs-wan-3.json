@@ -157,8 +157,8 @@
     },
     "topCards": [
       {
-        "title": "Referencias de vídeo y audio",
-        "body": "HappyWan acepta hasta 50 imágenes, 10 vídeos y 10 audios en Referencias. Wan 3 acepta hasta 10 imágenes, 5 vídeos y 5 audios. Cada modelo fija sus límites de duración de entrada."
+        "title": "Referencias de video y audio",
+        "body": "HappyWan acepta hasta 50 imágenes, 10 videos y 10 audios en Referencias. Wan 3 acepta hasta 10 imágenes, 5 videos y 5 audios. Cada modelo fija sus límites de duración de entrada."
       },
       {
         "title": "Fotogramas inicial y final",
@@ -192,7 +192,7 @@
       "items": [
         {
           "question": "¿Puedo reutilizar los ajustes de Wan 3 en HappyWan?",
-          "answer": "Comprueba los tipos de archivo y su duración antes de trasladar los ajustes. Wan 3 admite un documento apto o una página pública como contexto. HappyWan ofrece referencias de imagen, vídeo y audio."
+          "answer": "Comprueba los tipos de archivo y su duración antes de trasladar los ajustes. Wan 3 admite un documento apto o una página pública como contexto. HappyWan ofrece referencias de imagen, video y audio."
         },
         {
           "question": "¿Cómo comparo el precio del mismo plano?",

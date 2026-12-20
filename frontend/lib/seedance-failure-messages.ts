@@ -1,3 +1,4 @@
+import { currencyLocale } from '@/i18n/currency-locale';
 import { isSeedance25Or26EngineId } from '@/lib/seedance-model-variants';
 import {
   SEEDANCE_CONTENT_BLOCKED,
@@ -58,17 +59,17 @@ const copy = {
     outputAudio: 'Seedance ha bloqueado el audio generado durante sus controles de seguridad. Cambia el prompt o desactiva el audio generado antes de intentarlo de nuevo.',
     copyright: 'Seedance detuvo este renderizado después de iniciarlo porque sus controles de salida detectaron posible contenido sujeto a restricciones de derechos de autor. Cambia los personajes reconocibles, marcas, logotipos, referencias a franquicias o el contenido fuente antes de volver a intentarlo.',
     image: 'Seedance ha bloqueado una imagen de referencia porque podría contener una persona reconocible o contenido privado. Utiliza otra referencia sin personas identificables antes de intentarlo de nuevo.',
-    video: 'Seedance ha bloqueado un vídeo de referencia porque podría contener una persona reconocible. Sustituye ese vídeo por una referencia sin personas identificables antes de intentarlo de nuevo.',
-    media: 'Seedance ha bloqueado un archivo de referencia durante sus controles de seguridad. Revisa el prompt y las imágenes, los vídeos o el audio antes de intentarlo de nuevo.',
+    video: 'Seedance ha bloqueado un video de referencia porque podría contener una persona reconocible. Sustituye ese video por una referencia sin personas identificables antes de intentarlo de nuevo.',
+    media: 'Seedance ha bloqueado un archivo de referencia durante sus controles de seguridad. Revisa el prompt y las imágenes, los videos o el audio antes de intentarlo de nuevo.',
     unavailable: 'Seedance no ha podido leer un archivo de referencia para este renderizado. Selecciona de nuevo la referencia o sube un archivo nuevo antes de intentarlo de nuevo.',
-    duration: 'La duración total de los vídeos de referencia supera el límite de Seedance de 30 segundos. Recorta o elimina un clip antes de intentarlo de nuevo.',
-    task: 'Seedance no ha podido aplicar la edición o ampliación al vídeo original. Especifica qué debe cambiar o continuar en ese vídeo e inténtalo de nuevo.',
+    duration: 'La duración total de los videos de referencia supera el límite de Seedance de 30 segundos. Recorta o elimina un clip antes de intentarlo de nuevo.',
+    task: 'Seedance no ha podido aplicar la edición o ampliación al video original. Especifica qué debe cambiar o continuar en ese video e inténtalo de nuevo.',
     unsupported: 'Seedance no ha aceptado las referencias o los ajustes seleccionados. Revisa los archivos, la duración, la resolución y la relación de aspecto antes de intentarlo de nuevo.',
-    refunded: 'Tus créditos se han devuelto a tu monedero.',
-    refundAmount: 'Se han devuelto {amount} a tu monedero.',
+    refunded: 'Tus créditos se han devuelto a tu billetera.',
+    refundAmount: 'Se han devuelto {amount} a tu billetera.',
     refund: 'Reembolso',
     measured: 'Duración total medida: {duration} segundos.',
-    unverified: 'No hemos podido verificar la duración de un vídeo de referencia. Vuelve a subirlo antes de generar.',
+    unverified: 'No hemos podido verificar la duración de un video de referencia. Vuelve a subirlo antes de generar.',
     noCharge: 'No se han descontado créditos.',
   },
 } satisfies Record<Locale, Record<string, string>>;
@@ -146,7 +147,7 @@ export function appendConfirmedWalletRefund(message: string, params: {
   const text = copy[locale];
   let confirmation: string = text.refunded;
   if (typeof params.amountCents === 'number' && Number.isFinite(params.amountCents) && params.amountCents > 0 && /^[A-Z]{3}$/i.test(params.currency ?? '')) {
-    const amount = new Intl.NumberFormat(locale, { style: 'currency', currency: params.currency! }).format(params.amountCents / 100);
+    const amount = new Intl.NumberFormat(currencyLocale(locale), { style: 'currency', currency: params.currency! }).format(params.amountCents / 100);
     confirmation = text.refundAmount.replace('{amount}', amount);
   }
   return `${message} ${confirmation}`;

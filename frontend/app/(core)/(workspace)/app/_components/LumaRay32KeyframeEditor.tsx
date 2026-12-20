@@ -379,8 +379,8 @@ export function LumaRay32KeyframeEditor({
         <div>
           <p className="text-sm font-semibold text-text-primary">{isFluxMax ? `${engine.label} · ${keyframesLabel}` : 'Ray 3.2 Modify'}</p>
           <p className="text-xs text-text-muted">{isFluxMax ? `${durationSec}s @ ${fps}fps`
-            : sourceDuration != null ? `${uiLocale === 'fr' ? 'Vidéo source' : uiLocale === 'es' ? 'Vídeo original' : 'Source video'} · ${sourceDuration}s`
-            : uiLocale === 'fr' ? 'Importez une vidéo pour régler les images clés' : uiLocale === 'es' ? 'Importa un vídeo para ajustar los fotogramas clave' : 'Import a video to set keyframes'}</p>
+            : sourceDuration != null ? `${uiLocale === 'fr' ? 'Vidéo source' : uiLocale === 'es' ? 'Video original' : 'Source video'} · ${sourceDuration}s`
+            : uiLocale === 'fr' ? 'Importez une vidéo pour régler les images clés' : uiLocale === 'es' ? 'Importa un video para ajustar los fotogramas clave' : 'Import a video to set keyframes'}</p>
         </div>
         <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-micro text-text-muted">
           <span>{filledKeyframeCount}/{keyframeSlots.length} {isFluxMax ? keyframesLabel : 'modified'}</span>

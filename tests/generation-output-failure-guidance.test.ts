@@ -151,7 +151,7 @@ for (const [locale, prompt, reference, wallet] of [
 }
 
 const observedDiagnostics = [
-  ['Wan 3 Prime', 'Green net check rejected video (output)', /generated video/i, /vidéo générée/i, /vídeo generado/i],
+  ['Wan 3 Prime', 'Green net check rejected video (output)', /generated video/i, /vidéo générée/i, /video generado/i],
   ['MiniMax H3 Max', 'Middle frame time must round strictly between the first and last requested frames at 24 fps.', /middle frame/i, /image intermédiaire/i, /fotograma intermedio/i],
   ['Kling O3', 'Invalid reference index 3 for image. Only 2 images provided.', /reference number/i, /son numéro/i, /su número/i],
   ['Veo', 'First and last frames must be different images', /two different images/i, /deux images différentes/i, /dos imágenes distintas/i],

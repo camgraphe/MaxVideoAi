@@ -154,7 +154,7 @@ const es: typeof en = {
   manageCollections: 'Gestionar colecciones',
   resetFilters: 'Restablecer filtros',
   image: 'Imagen',
-  video: 'Vídeo',
+  video: 'Video',
   audio: 'Audio',
   favorites: 'Favoritos',
   trash: 'Papelera',

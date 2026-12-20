@@ -91,7 +91,7 @@ test('Google image refusal guidance preserves the blocked stage and the confirme
   for (const [locale, image, request, wallet] of [
     ['en', /blocked the generated image/, /stopped image generation/, /returned to your wallet/],
     ['fr', /bloqué l’image générée/, /interrompu la génération/, /recrédité sur votre portefeuille/],
-    ['es', /bloqueó la imagen generada/, /detuvo la generación/, /devuelto a tu monedero/],
+    ['es', /bloqueó la imagen generada/, /detuvo la generación/, /devuelto a tu billetera/],
   ] as const) {
     assert.match(getKnownGenerationFailureMessage({ message: output, locale }) ?? '', image);
     assert.match(getKnownGenerationFailureMessage({ message: generic, locale }) ?? '', request);

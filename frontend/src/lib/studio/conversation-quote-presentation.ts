@@ -33,7 +33,7 @@ export function conversationGoogleSafetyHelp(
     },
     es: {
       label: 'Control de seguridad: ¿qué revisar?',
-      explanation: 'Google puede evaluar las palabras, el significado y el contexto del prompt, además de las imágenes o los vídeos de referencia y el contenido generado. El rechazo no siempre identifica el motivo exacto.',
+      explanation: 'Google puede evaluar las palabras, el significado y el contexto del prompt, además de las imágenes o los videos de referencia y el contenido generado. El rechazo no siempre identifica el motivo exacto.',
       examples: 'En el prompt y las referencias, evita el contenido sexual explícito, la violencia gráfica, el odio o el acoso, la explotación de menores, las instrucciones peligrosas o ilegales y los datos privados de otras personas.',
       next: 'Revisa el prompt y los medios de referencia; después, describe una escena permitida sin los elementos problemáticos. Cambiar unas palabras sin cambiar el sentido puede seguir provocando un rechazo.',
       policy: 'Normas de contenido de Google',
@@ -78,7 +78,7 @@ export function conversationFailurePresentation(
       storage: 'El renderizado ha terminado, pero no se ha podido preparar el resultado para su descarga.',
       noOutput: 'El renderizado ha terminado sin un resultado utilizable. Revisa tu solicitud.',
       review: 'Este renderizado necesita una revisión manual. Contacta con soporte antes de preparar otro intento.',
-      refund: ' El pago se ha reembolsado a tu monedero.', next: ' Un nuevo intento requiere un nuevo presupuesto.',
+      refund: ' El pago se ha reembolsado a tu billetera.', next: ' Un nuevo intento requiere un nuevo presupuesto.',
     },
   }[locale];
   const safeMessage = safeFailureMessage(generation?.message);
@@ -107,7 +107,7 @@ export function conversationQuotePresentation(request: NonNullable<ImageConversa
   const t = (en: string, fr: string, es: string) => locale === 'fr' ? fr : locale === 'es' ? es : en;
   const referenceLabels = (request.references ?? []).map(reference => {
     switch(reference.role) {
-      case 'source_video': return t('source video','vidéo source', "vídeo original");
+      case 'source_video': return t('source video','vidéo source', "video original");
       case 'voice_sample': return t('voice sample','échantillon de voix', "muestra de voz");
       case 'first_frame': return t('start frame','image de départ', "imagen inicial");
       case 'last_frame': return t('end frame','image de fin', "imagen final");
@@ -126,13 +126,13 @@ export function conversationQuotePresentation(request: NonNullable<ImageConversa
     const titles={
       voice_only:t('Voiceover','Voix off', "Voz en off"), music_only:t('Music','Musique', "Música"),
       sfx_only:t('Sound effect','Effet sonore', "Efecto de sonido"), song:t('Song','Chanson', "Canción"), ambience_only:t('Ambience','Ambiance sonore', "Ambiente sonoro"),
-      cinematic:t('Video soundtrack','Bande-son vidéo', "Banda sonora de vídeo"), cinematic_voice:t('Video soundtrack with voice','Bande-son vidéo avec voix', "Banda sonora de vídeo con voz"),
+      cinematic:t('Video soundtrack','Bande-son vidéo', "Banda sonora de video"), cinematic_voice:t('Video soundtrack with voice','Bande-son vidéo avec voix', "Banda sonora de video con voz"),
     };
     const cloned=request.references?.some(reference=>reference.role==='voice_sample');
     return {title: titles[request.mode],operation: soundtrack
       ? t('This quote adds a soundtrack to the existing video while preserving its visuals.',
         'Ce devis ajoute une bande-son à la vidéo existante et conserve ses images.',
-        'Este presupuesto añade una banda sonora al vídeo existente y conserva sus imágenes.') : '',
+        'Este presupuesto añade una banda sonora al video existente y conserva sus imágenes.') : '',
       create: voice ? t('Create voiceover', 'Créer la voix', "Crear voz en off") : request.mode==='music_only' ? t('Create music','Créer la musique', "Crear música")
         : soundtrack ? t('Create soundtrack','Créer la bande-son', "Crear banda sonora") : t('Create audio','Créer le son', "Crear audio"),
       direction: voice ? request.settings.script ?? '' : [request.prompt,
@@ -146,7 +146,7 @@ export function conversationQuotePresentation(request: NonNullable<ImageConversa
   }
   const subjects = request.subjects?.map((subject,index)=>{
     const slots=subject.kind==='video'?[subject.referenceSlot]:[subject.frontalReferenceSlot,...subject.referenceSlots];
-    return `${t('Subject','Sujet', "Sujeto")} ${index+1} · ${subject.kind==='video'?t('video','vidéo', "vídeo"):t('image views','vues image', "vistas de imagen")} · ${t('reference positions','positions des références', "posiciones de referencia")} ${slots.map(slot=>slot+1).join(', ')}`;
+    return `${t('Subject','Sujet', "Sujeto")} ${index+1} · ${subject.kind==='video'?t('video','vidéo', "video"):t('image views','vues image', "vistas de imagen")} · ${t('reference positions','positions des références', "posiciones de referencia")} ${slots.map(slot=>slot+1).join(', ')}`;
   }).join('\n');
   const video = request.surface === 'video';
   let audioSetting = video && request.settings.audio === false ? t('silent', 'sans audio', 'sin audio') : '';
@@ -170,16 +170,16 @@ export function conversationQuotePresentation(request: NonNullable<ImageConversa
     ? `${request.settings.imageWidth} × ${request.settings.imageHeight} px` : '';
   const segment=video&&request.mode==='retake'&&typeof request.settings.startTimeSec==='number'&&typeof request.settings.durationSec==='number'
     ? `${t('segment','passage', "segmento")} ${request.settings.startTimeSec}–${request.settings.startTimeSec+request.settings.durationSec} s` : '';
-  const videoTitle=request.mode==='extend' ? t('Clip extension','Extension du clip', "Extensión del clip") : request.mode==='v2v' ? t('Video edit','Modification vidéo', "Edición de vídeo")
-    : request.mode==='r2v' ? t('Video from clips','Vidéo depuis des clips', "Vídeo a partir de clips") : request.mode==='a2v' ? t('Audio-driven video','Vidéo guidée par le son', "Vídeo guiado por audio")
-      : request.mode==='retake' ? t('Clip retake','Reprise du clip', "Nueva toma del clip") : request.mode==='reframe' ? t('Reframed video','Vidéo recadrée', "Vídeo reencuadrado") : t('Video','Vidéo', "Vídeo");
+  const videoTitle=request.mode==='extend' ? t('Clip extension','Extension du clip', "Extensión del clip") : request.mode==='v2v' ? t('Video edit','Modification vidéo', "Edición de video")
+    : request.mode==='r2v' ? t('Video from clips','Vidéo depuis des clips', "Video a partir de clips") : request.mode==='a2v' ? t('Audio-driven video','Vidéo guidée par le son', "Video guiado por audio")
+      : request.mode==='retake' ? t('Clip retake','Reprise du clip', "Nueva toma del clip") : request.mode==='reframe' ? t('Reframed video','Vidéo recadrée', "Video reencuadrado") : t('Video','Vidéo', "Video");
   const operation=!video?'':request.mode==='extend'
     ? t('This quote generates an extension. If delivered as a separate continuation, it needs assembly with the original to play the full sequence.','Ce devis génère une prolongation. Si elle est livrée dans un clip distinct, elle doit être assemblée avec l’original pour lire la séquence complète.', "Este presupuesto genera una extensión. Si se entrega como una continuación independiente, hay que unirla al original para reproducir la secuencia completa.")
     : request.mode==='v2v'
-      ? t('This quote regenerates visuals using the source video as guidance.','Ce devis régénère les images à partir de la vidéo source.', "Este presupuesto regenera las imágenes utilizando el vídeo original como guía.")
+      ? t('This quote regenerates visuals using the source video as guidance.','Ce devis régénère les images à partir de la vidéo source.', "Este presupuesto regenera las imágenes utilizando el video original como guía.")
       : request.mode==='t2v'
-        ? t('This quote creates a new video from your description.','Ce devis crée une nouvelle vidéo à partir de votre description.', "Este presupuesto crea un vídeo nuevo a partir de tu descripción.") : '';
-  return {title: video ? videoTitle : t('Image', 'Une image', "Imagen"),operation, create: video ? request.mode==='extend' ? t('Extend clip','Prolonger le clip', "Extender clip") : t('Create video', 'Créer la vidéo', "Crear vídeo") : t('Create image', 'Créer l’image', "Crear imagen"),
+        ? t('This quote creates a new video from your description.','Ce devis crée une nouvelle vidéo à partir de votre description.', "Este presupuesto crea un video nuevo a partir de tu descripción.") : '';
+  return {title: video ? videoTitle : t('Image', 'Une image', "Imagen"),operation, create: video ? request.mode==='extend' ? t('Extend clip','Prolonger le clip', "Extender clip") : t('Create video', 'Créer la vidéo', "Crear video") : t('Create image', 'Créer l’image', "Crear imagen"),
     direction: [Array.isArray(request.settings.multiPrompt)
       ? request.settings.multiPrompt.map((shot,index)=>`${t('Shot','Plan', "Plano")} ${index+1} · ${shot.durationSec} s\n${shot.prompt}`).join('\n\n')
       : request.prompt, subjects].filter(Boolean).join('\n\n'),

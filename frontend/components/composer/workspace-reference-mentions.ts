@@ -63,10 +63,10 @@ export function selectedReferenceLabel(engine: EngineCaps, field: EngineInputFie
   if (engine.activeVideoOperation === 'h3-recast' && field.id === 'reference_image_urls') return `${locale === 'es' ? 'Retrato' : 'Portrait'} ${sequence}`;
   if (engine.activeVideoOperation === 'h3-relight' && field.id === 'reference_image_url') return locale === 'fr' ? 'Éclairage' : locale === 'es' ? 'Iluminación' : 'Lighting';
   if (source && !field.description?.includes('@Video1')) {
-    const label = locale === 'fr' ? 'Vidéo source' : locale === 'es' ? 'Vídeo fuente' : 'Source video';
+    const label = locale === 'fr' ? 'Vidéo source' : locale === 'es' ? 'Video fuente' : 'Source video';
     return (field.maxCount ?? 1) > 1 ? `${label} ${sequence}` : label;
   }
-  const label = kind === 'image' ? locale === 'es' ? 'Imagen' : 'Image' : kind === 'video' ? locale === 'fr' ? 'Vidéo' : locale === 'es' ? 'Vídeo' : 'Video' : 'Audio';
+  const label = kind === 'image' ? locale === 'es' ? 'Imagen' : 'Image' : kind === 'video' ? locale === 'fr' ? 'Vidéo' : locale === 'es' ? 'Video' : 'Video' : 'Audio';
   return `${label} ${sequence}`;
 }
 

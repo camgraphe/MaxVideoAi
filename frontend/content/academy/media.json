@@ -28,9 +28,9 @@
       "es": [
         "[Rugido de dinosaurio]",
         "Abre Create y elige Video. Elige un modelo debajo de Prompt. Deja References vacío.",
-        "Escribe o pega aquí tu texto. ¿Necesitas ayuda? Abre AI assistant y cuéntale tu idea a Milo. Cuando quieras, pulsa la flecha para enviar tu idea. Milo redacta un prompt para el modelo y los ajustes que elegiste. Pulsa View prompt para leerlo. Aquí puedes editarlo. Haz clic en Use prompt. Solo se actualiza tu borrador. Ajusta la duración y el formato. Aquí elijo diez segundos con el sonido activado.",
-        "Revisa el precio en Generate. Si te parece bien, pulsa una vez. Me salto la espera. Puedes seguir el progreso a la derecha.",
-        "Tu video aparecerá aquí cuando esté listo. Tus clips aparecen a la derecha, en Activity. Pulsa una miniatura para ver el clip aquí. Este es el clip original. [Rugido de dinosaurio] ¿Eso está incluido? [El dinosaurio eructa] [Crujido] Para descargarlo, pulsa la flecha debajo del reproductor. También lo encontrarás en Media, en la pestaña Videos."
+        "Escribe o pega aquí tu texto. ¿Necesitas ayuda? Abre AI assistant y cuéntale tu idea a Milo. Cuando quieras, haz clic en la flecha para enviar tu idea. Milo redacta un prompt para el modelo y los ajustes que elegiste. Selecciona View prompt para leerlo. Aquí puedes editarlo. Haz clic en Use prompt. Solo se actualiza tu borrador. Ajusta la duración y el formato. Aquí elijo diez segundos con el sonido activado.",
+        "Revisa el precio en Generate. Si te parece bien, haz clic una vez. Voy a adelantar esta parte. Puedes seguir el progreso a la derecha.",
+        "Tu video aparecerá aquí cuando esté listo. Tus clips aparecen a la derecha, en Activity. Haz clic en una miniatura para ver el clip aquí. Este es el clip original. [Rugido de dinosaurio] ¿Eso está incluido? [El dinosaurio eructa] [Crujido] Para descargarlo, haz clic en la flecha debajo del reproductor. También lo encontrarás en Media, en la pestaña Videos."
       ]
     },
     "chapterLabels": {
@@ -49,11 +49,11 @@
         "Voir et télécharger la vidéo"
       ],
       "es": [
-        "Crear un vídeo a partir de texto",
+        "Crear un video a partir de texto",
         "Elegir el modelo y los ajustes",
         "Escribe el texto o pide ayuda a Milo",
         "Comprobar el precio y generar",
-        "Ver y descargar el vídeo"
+        "Ver y descargar el video"
       ]
     },
     "sourceSha256": "919b3306dcc3602665c6e44d8ddfb7f316667ce2cfa4b9a1bca822564d28c258"
@@ -88,12 +88,12 @@
         "Vidéo prête ? Cliquez sur sa vignette dans Activity. Suivez la route en contrebas. [Vent qui siffle] [Bruit du moteur] Téléchargez la vidéo avec la flèche sous le lecteur. Retrouvez la vidéo dans Media, sous Videos."
       ],
       "es": [
-        "Ocho segundos. Busca el coche.",
-        "En Create, elige Video. Pulsa el modelo bajo Prompt. Elige en Our selection o escribe el nombre en Search models. Compara los precios de la derecha y elige una versión.",
+        "Ocho segundos. Busca el auto.",
+        "En Create, elige Video. Abre la lista de modelos debajo de Prompt. Elige en Our selection o escribe el nombre en Search models. Compara los precios de la derecha y elige una versión.",
         "De vuelta al editor. Ha cambiado el nombre. Abre Resolution. Ya puedo elegir 720p. Mantengo el formato vertical y elijo ocho segundos.",
-        "Para añadir una foto o un vídeo, abre References. Las opciones dependen del modelo. Dale tu idea a Milo en AI assistant. Escribe el prompt para el modelo elegido. O escribe tu texto en Prompt. Es lo que hice aquí.",
-        "Comprueba los ajustes. Pulsa Generate una sola vez. Me salto la espera. Sigue el progreso a la derecha.",
-        "Cuando esté listo, pulsa su miniatura en Activity. Fíjate en la carretera de abajo. [Silba el viento] [Ruido de motor] Descárgalo con la flecha bajo el reproductor. Lo encontrarás en Media, en la pestaña Videos."
+        "Para añadir una foto o un video, abre References. Las opciones dependen del modelo. Dale tu idea a Milo en AI assistant. Escribe el prompt para el modelo elegido. O escribe tu texto en Prompt. Es lo que hice aquí.",
+        "Verifica los ajustes. Selecciona Generate una sola vez. Voy a adelantar esta parte. Sigue el progreso a la derecha.",
+        "Cuando esté listo, haz clic en su miniatura en Activity. Fíjate en la carretera de abajo. [Silba el viento] [Ruido de motor] Descárgalo con la flecha bajo el reproductor. Lo encontrarás en Media, en la pestaña Videos."
       ]
     },
     "chapterLabels": {
@@ -114,7 +114,7 @@
         "Vérifier le plan en wingsuit"
       ],
       "es": [
-        "Elegir un modelo de vídeo",
+        "Elegir un modelo de video",
         "Elegir una versión",
         "Ajustar el plano",
         "Adjuntar un archivo o describir el plano",
@@ -152,10 +152,10 @@
       ],
       "es": [
         "¿Cuánto costaría otra toma? Dime que tiene frenos.",
-        "En Create, elige Video. Esta toma ya estaba hecha. Elige el modelo. Escribe el texto o pídeselo a Milo. Son 7 segundos, con sonido y un vídeo.",
-        "Mira Generate sin pulsarlo. El precio de la derecha es el total.",
+        "En Create, elige Video. Esta toma ya estaba hecha. Elige el modelo. Escribe el texto o pídeselo a Milo. Son 7 segundos, con sonido y un video.",
+        "Mira Generate sin presionarlo. El precio de la derecha es el total.",
         "Cambia solo la resolución. Paso de 720p a 480p. El mismo botón. Cuando se actualice el precio, compáralos.",
-        "Vuelvo a 720p. Vuelve el precio anterior. No se creó otro vídeo. Aquí está el original. [Ruido metálico] Dime que tiene frenos."
+        "Vuelvo a 720p. Vuelve el precio anterior. No se creó otro video. Aquí está el original. [Ruido metálico] Dime que tiene frenos."
       ]
     },
     "chapterLabels": {
@@ -174,9 +174,9 @@
         "Retrouver le premier prix"
       ],
       "es": [
-        "Consultar el precio de un vídeo",
+        "Consultar el precio de un video",
         "Preparar el borrador",
-        "Anotar el primer importe",
+        "Anotar el primer monto",
         "Comparar dos resoluciones",
         "Comprobar que vuelve el precio inicial"
       ]
@@ -212,8 +212,8 @@
       "es": [
         "¿Cuál era la toma? Escucha la última palabra.",
         "Abre Media a la izquierda y elige Videos.",
-        "Abre el vídeo desde la miniatura. Si las tomas se parecen, ve al final. Dos.",
-        "Es esta. Pulsa Download original debajo del vídeo.",
+        "Abre el video desde la miniatura. Si las tomas se parecen, ve al final. Dos.",
+        "Es esta. Selecciona Download original debajo del video.",
         "Abre el archivo y vuelve a oír el final. A la de tres. Uno. [Un rugido sacude el valle] [Cae una manzana] Dos."
       ]
     },
@@ -233,7 +233,7 @@
         "Lire le fichier téléchargé"
       ],
       "es": [
-        "Descargar el vídeo original",
+        "Descargar el video original",
         "Buscar la toma",
         "Abrir la versión correcta",
         "Descargar el original",
@@ -273,10 +273,10 @@
       ],
       "es": [
         "Una descripción bastó para esta portada.",
-        "En Create, elige Image. Bajo Prompt, pulsa el nombre del modelo y elige uno de la lista. Deja References vacío. Partimos de un texto.",
+        "En Create, elige Image. Bajo Prompt, haz clic en el nombre del modelo y elige uno de la lista. Deja References vacío. Partimos de un texto.",
         "Para la portada, elijo Portrait 4:5 en Format. Elijo 2K de resolución y una sola imagen.",
         "Dale la idea a Milo en AI assistant. Adaptará el texto a tus ajustes. O escribe en Prompt. Es lo que hice aquí. Dos niños en un barco, una luna de papel y espacio arriba para el título.",
-        "Comprueba el precio y pulsa Generate. Processing indica que se está creando la imagen. Pulsa la nueva miniatura en Activity. Bajo la imagen, pulsa Download original.",
+        "Verifica el precio y selecciona Generate. Processing indica que se está creando la imagen. Haz clic en la nueva miniatura en Activity. Bajo la imagen, selecciona Download original.",
         "¿Ves el hueco sobre la luna? Ahí irá el título."
       ]
     },
@@ -339,10 +339,10 @@
       ],
       "es": [
         "Un cartel en tres idiomas. Fíjate en el título.",
-        "En Create, elige Image. Si ya ves el cartel, pulsa el lápiz que hay debajo. El original aparece en Image 1. ¿Tienes un archivo? Abre References y pulsa Upload.",
+        "En Create, elige Image. Si ya ves el cartel, haz clic en el lápiz que hay debajo. El original aparece en Image 1. ¿Tienes un archivo? Abre References y selecciona Upload.",
         "Conserva el formato original. Este cartel es de 4:5. Elijo 2K de resolución y una sola imagen. En AI assistant, dile a Milo qué palabras cambiar. Adaptará el texto a tus ajustes. O escribe en Prompt. Es lo que hice aquí. Indica el título actual y el nuevo. Marca el salto de línea.",
-        "Comprueba el precio y pulsa Generate.",
-        "Pulsa la nueva miniatura en Activity. En francés, «Signal» pasa a la primera línea. Bajo la imagen, pulsa Download original. Para el español, parto del cartel en inglés.",
+        "Verifica el precio y selecciona Generate.",
+        "Haz clic en la nueva miniatura en Activity. En francés, «Signal» pasa a la primera línea. Bajo la imagen, selecciona Download original. Para el español, parto del cartel en inglés.",
         "Revisa las letras y las tildes. Compara los diseños. Aquí, la onda negra queda alineada."
       ]
     },
@@ -405,10 +405,10 @@
       ],
       "es": [
         "¿Podemos ver los dos lados de la escena con una sola foto?",
-        "Abre Tools y elige Angle. Elige el modelo en Engine. En Source image, pulsa Upload o elige una foto en Media.",
+        "Abre Tools y elige Angle. Elige el modelo en Engine. En Source image, selecciona Upload o elige una foto en Media.",
         "Arrastra la foto de lado en el selector de ángulo. Gira como una tarjeta. Verás la nueva toma al generarla. En Camera controls, afina el ángulo con Rotation. Mantengo Tilt y Zoom. Para una sola vista, deja sin marcar la casilla de cuatro ángulos.",
-        "Comprueba el precio y pulsa Generate.",
-        "En Output, vemos a la mujer de frente. Pulsa Download abajo a la derecha antes de probar otro ángulo. Usa la misma foto. Pasa al lado opuesto con Rotation. Pulsa Generate de nuevo. Es otra generación.",
+        "Verifica el precio y selecciona Generate.",
+        "En Output, vemos a la mujer de frente. Selecciona Download abajo a la derecha antes de probar otro ángulo. Usa la misma foto. Pasa al lado opuesto con Rotation. Selecciona Generate de nuevo. Es otra generación.",
         "Vemos al hombre de frente. ¿Ves a los clientes detrás? El modelo imaginó lo que quedaba fuera."
       ]
     },
@@ -468,9 +468,9 @@
       ],
       "es": [
         "¿Dónde quito el fondo detrás de este bailarín?",
-        "En Create, elige Image. Pulsa References y sube la foto. Respeta el formato de la foto. Esta es vertical. En Prompt, indica qué conservar y qué quitar.",
-        "Abre Options. En Background, elige Transparent. Este modelo guarda en PNG por defecto. Si ves File format, elige PNG. Comprueba el precio y pulsa Generate.",
-        "Para la prueba, uso otra imagen creada a partir de texto. Abre Media, elige Images y pulsa la miniatura. Bajo la imagen, pulsa Download original.",
+        "En Create, elige Image. Selecciona References y sube la foto. Respeta el formato de la foto. Esta es vertical. En Prompt, indica qué conservar y qué quitar.",
+        "Abre Options. En Background, elige Transparent. Este modelo guarda en PNG por defecto. Si ves File format, elige PNG. Verifica el precio y selecciona Generate.",
+        "Para la prueba, uso otra imagen creada a partir de texto. Abre Media, elige Images y haz clic en la miniatura. Bajo la imagen, selecciona Download original.",
         "Mira el centro cuando cambie el color del fondo."
       ]
     },
@@ -527,9 +527,9 @@
       ],
       "es": [
         "¿Qué diferencia hay entre Zoom y Size?",
-        "En Tools, elige Image y baja hasta Upscale image. Pulsa Import y elige una foto. En Original, arriba a la izquierda, verás el ancho y el alto en píxeles. En Zoom, elige 100 % y desplázate hacia arriba. ¿Ves las bombillas de LAST? Solo cambia la vista. Vuelve a Fit.",
+        "En Tools, elige Image y baja hasta Upscale image. Selecciona Import y elige una foto. En Original, arriba a la izquierda, verás el ancho y el alto en píxeles. En Zoom, elige 100 % y desplázate hacia arriba. ¿Ves las bombillas de LAST? Solo cambia la vista. Vuelve a Fit.",
         "En Size, elige 2×. Aquí ya está seleccionado. Se duplican el ancho y el alto.",
-        "Cuando veas el precio, pulsa Upscale. Cuando termine, abre Result y comprueba ambas cifras.",
+        "Cuando veas el precio, selecciona Upscale. Cuando termine, abre Result y verifica ambas cifras.",
         "Compara estas luces al 100 %."
       ]
     },
@@ -589,10 +589,10 @@
       ],
       "es": [
         "Este baile nace de una sola foto.",
-        "En Create, elige Video. Pulsa el modelo bajo Prompt.",
+        "En Create, elige Video. Abre la lista de modelos debajo de Prompt.",
         "Abre References. Fíjate en esto. El campo Images guía el estilo. Para empezar con tu foto, elige Start image. A veces se llama First frame. Sube tu foto o elige una de Media. Mira la miniatura. Dejo el final libre y elijo 12 segundos. La opción Format desaparece. Se usa el formato de tu foto.",
-        "En Prompt, indica qué debe moverse. Aquí, la bailarina y su sombra. O cuéntale tu idea a Milo en AI assistant. Usará los ajustes elegidos. Comprueba los ajustes. Pulsa Generate una sola vez. Me salto la espera. Sigue el progreso a la derecha.",
-        "Cuando esté listo, pulsa su miniatura en Activity. Mira sus pies. Misma baldosa, misma posición inicial.",
+        "En Prompt, indica qué debe moverse. Aquí, la bailarina y su sombra. O cuéntale tu idea a Milo en AI assistant. Usará los ajustes elegidos. Verifica los ajustes. Selecciona Generate una sola vez. Voy a adelantar esta parte. Sigue el progreso a la derecha.",
+        "Cuando esté listo, haz clic en su miniatura en Activity. Mira sus pies. Misma baldosa, misma posición inicial.",
         "[Dos golpes con eco] [Roce de tela] [Golpe seco] [Ella se ríe] Descárgalo con la flecha bajo el reproductor. Lo encontrarás en Media, en la pestaña Videos."
       ]
     },
@@ -614,11 +614,11 @@
         "Regarder le premier pas de la danseuse"
       ],
       "es": [
-        "Animar una foto para crear un vídeo",
+        "Animar una foto para crear un video",
         "Elegir el modelo",
         "Colocar la foto al principio del plano",
         "Indicar el movimiento",
-        "Abrir el vídeo y comprobar el inicio",
+        "Abrir el video y comprobar el inicio",
         "Ver el primer paso de la bailarina"
       ]
     },
@@ -655,10 +655,10 @@
       ],
       "es": [
         "Dos fotos, un solo plano. Fíjate en la vela.",
-        "En Create, elige Video. Pulsa el modelo bajo Prompt. Elige el modelo y abre References.",
-        "Estos dos campos fijan el primer y el último fotograma. Pulsa Start image. Sube la primera foto o elígela en Media. Pulsa End image y añade la segunda foto. Cierra References. Verás las dos miniaturas bajo Prompt.",
-        "Fija la duración del plano. Aquí elijo 16 segundos. En Prompt, describe la transición. Aquí, una vela roja cruza el encuadre. O cuéntale tu idea a Milo en AI assistant. Usará los ajustes elegidos. Comprueba los ajustes. Pulsa Generate una sola vez. Me salto la espera. Sigue el progreso a la derecha.",
-        "Cuando esté listo, pulsa su miniatura en Activity. Compara el inicio y el final del plano con tus dos fotos.",
+        "En Create, elige Video. Abre la lista de modelos debajo de Prompt. Elige el modelo y abre References.",
+        "Estos dos campos fijan el primer y el último fotograma. Selecciona Start image. Sube la primera foto o elígela en Media. Selecciona End image y añade la segunda foto. Cierra References. Verás las dos miniaturas bajo Prompt.",
+        "Fija la duración del plano. Aquí elijo 16 segundos. En Prompt, describe la transición. Aquí, una vela roja cruza el encuadre. O cuéntale tu idea a Milo en AI assistant. Usará los ajustes elegidos. Verifica los ajustes. Selecciona Generate una sola vez. Voy a adelantar esta parte. Sigue el progreso a la derecha.",
+        "Cuando esté listo, haz clic en su miniatura en Activity. Compara el inicio y el final del plano con tus dos fotos.",
         "[Agua contra el casco] ¿Me estás grabando otra vez? Es la primera vez. [Ella se ríe] [La vela bate al viento] [Ella se ríe] [Olas contra el barco] Descárgalo con la flecha bajo el reproductor. Lo encontrarás en Media, en la pestaña Videos."
       ]
     },
@@ -680,7 +680,7 @@
         "Voir la voile traverser le plan"
       ],
       "es": [
-        "Unir dos fotos en un vídeo",
+        "Unir dos fotos en un video",
         "Abrir Referencias",
         "Colocar cada foto",
         "Unir las dos imágenes",
@@ -721,11 +721,11 @@
       ],
       "es": [
         "Cuatro fotos. Una sola fuga.",
-        "En Create, elige Video. Pulsa el modelo bajo Prompt. Elige el modelo y abre References. Usa Images. Tú eliges el encuadre inicial.",
-        "Sube las fotos de una en una o elígelas en Media. Aquí tenemos dos personas, una ciudad y un coche. El contador marca 4. Cierra el panel. ¿Ves el «+1»? Pulsa para ver la cuarta foto.",
-        "Elige duración y formato. Elijo 20 segundos en 16:9. ¿Una ayuda? En AI assistant, dile a Milo quién conduce y a quién recoge. Milo escribe el prompt según tus ajustes. O escribe tu texto en Prompt. Es lo que hice aquí. Comprueba los ajustes. Pulsa Generate una sola vez. Me salto la espera. Sigue el progreso a la derecha.",
-        "Cuando esté listo, pulsa su miniatura en Activity. Fíjate en la gorra roja. Reconoces al pasajero incluso en primer plano.",
-        "¿Y mi cartera? Mira en tu abrigo. ¿Efectivo o tarjeta? ¡Su tarjeta! ¡Fuera! [Grita al caer] [Silba el viento] ¿A qué piso? ¡A todos! [Cae en el coche] ¡Agáchate! ¿Cómo se dice…? ¿Cinturón? Sí. El tuyo. [Ruge el motor] Descárgalo con la flecha bajo el reproductor. Lo encontrarás en Media, en la pestaña Videos."
+        "En Create, elige Video. Abre la lista de modelos debajo de Prompt. Elige el modelo y abre References. Usa Images. Tú eliges el encuadre inicial.",
+        "Sube las fotos de una en una o elígelas en Media. Aquí tenemos dos personas, una ciudad y un auto. El contador marca 4. Cierra el panel. ¿Ves el «+1»? Haz clic para ver la cuarta foto.",
+        "Elige duración y formato. Elijo 20 segundos en 16:9. ¿Una ayuda? En AI assistant, dile a Milo quién conduce y a quién recoge. Milo escribe el prompt según tus ajustes. O escribe tu texto en Prompt. Es lo que hice aquí. Verifica los ajustes. Selecciona Generate una sola vez. Voy a adelantar esta parte. Sigue el progreso a la derecha.",
+        "Cuando esté listo, haz clic en su miniatura en Activity. Fíjate en la gorra roja. Reconoces al pasajero incluso en primer plano.",
+        "¿Y mi cartera? Mira en tu abrigo. ¿Efectivo o tarjeta? ¡Su tarjeta! ¡Fuera! [Grita al caer] [Silba el viento] ¿A qué piso? ¡A todos! [Cae en el auto] ¡Agáchate! ¿Cómo se dice…? ¿Cinturón? Sí. El tuyo. [Ruge el motor] Descárgalo con la flecha bajo el reproductor. Lo encontrarás en Media, en la pestaña Videos."
       ]
     },
     "chapterLabels": {
@@ -746,7 +746,7 @@
         "Reconnaître les références dans la scène"
       ],
       "es": [
-        "Crear un vídeo con varias fotos de referencia",
+        "Crear un video con varias fotos de referencia",
         "Abrir el campo Imágenes",
         "Añadir las fotos",
         "Preparar la escena",
@@ -787,10 +787,10 @@
       ],
       "es": [
         "Un monopatín sin nadie. Ahora mira a la patinadora.",
-        "En Create, elige Video. Pulsa el modelo bajo Prompt. Elige el modelo y abre References. Pulsa Videos. El clip guiará el movimiento.",
-        "Pulsa Upload o elige un vídeo en Media. La tabla salta por encima de una lata. Usaré los tres segundos. En Images, añado dos fotos. La patinadora y luego la lata.",
-        "Cierra el panel. Elige la duración del vídeo. Voy a elegir tres segundos. En AI assistant, dale la idea a Milo. Escribe el prompt con tus ajustes. O escribe tu texto en Prompt. Es lo que hice aquí. Comprueba los ajustes. Pulsa Generate una sola vez. Me salto la espera. Sigue el progreso a la derecha.",
-        "Cuando esté listo, pulsa su miniatura en Activity. La tabla salta la lata. El clip marca el ritmo.",
+        "En Create, elige Video. Abre la lista de modelos debajo de Prompt. Elige el modelo y abre References. Selecciona Videos. El clip guiará el movimiento.",
+        "Selecciona Upload o elige un video en Media. La tabla salta por encima de una lata. Usaré los tres segundos. En Images, añado dos fotos. La patinadora y luego la lata.",
+        "Cierra el panel. Elige la duración del video. Voy a elegir tres segundos. En AI assistant, dale la idea a Milo. Escribe el prompt con tus ajustes. O escribe tu texto en Prompt. Es lo que hice aquí. Verifica los ajustes. Selecciona Generate una sola vez. Voy a adelantar esta parte. Sigue el progreso a la derecha.",
+        "Cuando esté listo, haz clic en su miniatura en Activity. La tabla salta la lata. El clip marca el ritmo.",
         "[Vibran las ruedas] [Golpe en el suelo] Para el invierno usamos una tabla de snowboard. [Crujido de nieve] [La tabla aterriza] Descárgalo con la flecha bajo el reproductor. Lo encontrarás en Media, en la pestaña Videos."
       ]
     },
@@ -812,8 +812,8 @@
         "Comparer les sauts d’été et d’hiver"
       ],
       "es": [
-        "Crear un plano a partir de un vídeo de referencia",
-        "Abrir las referencias de vídeo",
+        "Crear un plano a partir de un video de referencia",
+        "Abrir las referencias de video",
         "Adjuntar el clip y las fotos",
         "Generar el plano",
         "Comparar los dos planos",
@@ -852,11 +852,11 @@
         "[Le moteur rugit] [Le gravier crépite] [Le moteur s’éloigne] Le fichier garde son audio même en mode muet. Téléchargez la vidéo avec la flèche sous le lecteur. Retrouvez la vidéo dans Media, sous Videos."
       ],
       "es": [
-        "Dos coches. Solo uno con sonido.",
+        "Dos autos. Solo uno con sonido.",
         "En Create, elige Video. Mira debajo de Prompt.",
-        "Pulsa el altavoz junto al formato. Está en Off. Así creé el vídeo sin sonido. Para el coche de rally, elijo ocho segundos. Abre el menú de nuevo y elige On. El modelo genera el sonido junto con el vídeo.",
-        "¿Necesitas ayuda? En AI assistant, dile a Milo qué quieres oír. Crea el prompt según tus ajustes. O escribe tu texto en Prompt. Es lo que hice aquí. Comprueba los ajustes. Pulsa Generate una sola vez. Me salto la espera. Sigue el progreso a la derecha.",
-        "Cuando esté listo, pulsa su miniatura en Activity. Hay otro altavoz debajo del reproductor. Pulsa para activar el sonido. Escucha la grava.",
+        "Haz clic en el altavoz junto al formato. Está en Off. Así creé el video sin sonido. Para el auto de rally, elijo ocho segundos. Abre el menú de nuevo y elige On. El modelo genera el sonido junto con el video.",
+        "¿Necesitas ayuda? En AI assistant, dile a Milo qué quieres oír. Crea el prompt según tus ajustes. O escribe tu texto en Prompt. Es lo que hice aquí. Verifica los ajustes. Selecciona Generate una sola vez. Voy a adelantar esta parte. Sigue el progreso a la derecha.",
+        "Cuando esté listo, haz clic en su miniatura en Activity. Hay otro altavoz debajo del reproductor. Haz clic para activar el sonido. Escucha la grava.",
         "[El motor ruge] [Golpes de grava] [El motor se aleja] El archivo conserva el sonido al silenciarlo. Descárgalo con la flecha bajo el reproductor. Lo encontrarás en Media, en la pestaña Videos."
       ]
     },
@@ -878,10 +878,10 @@
         "Écouter le bruit du gravier"
       ],
       "es": [
-        "Generar un vídeo con o sin sonido",
+        "Generar un video con o sin sonido",
         "Elegir el modelo",
-        "Ajustar el sonido del vídeo",
-        "Generar el vídeo",
+        "Ajustar el sonido del video",
+        "Generar el video",
         "Escuchar el resultado",
         "Escuchar el ruido de la gravilla"
       ]
@@ -916,10 +916,10 @@
       ],
       "es": [
         "Un camarero diminuto. Una clienta altísima.",
-        "En Create, elige Video. Pulsa el modelo bajo Prompt. Elige un modelo. Busca el rectángulo junto a la resolución.",
-        "Pulsa el formato. Aquí es 16:9. Desplázate hacia abajo en el menú y elige 9:16. El formato 9:16 te da un vídeo vertical.",
-        "Dejo la duración en diez segundos. Cuéntale tu idea a Milo en AI assistant. Crea el prompt según tus ajustes. O escribe tu texto en Prompt. Es lo que hice aquí. Comprueba los ajustes. Pulsa Generate una sola vez. Me salto la espera. Sigue el progreso a la derecha.",
-        "Cuando esté listo, pulsa su miniatura en Activity. El pingüino sube hasta la cara de la jirafa. [Campanilla] [Giran los engranajes] ¿Café? [¡Din!] Descárgalo con la flecha bajo el reproductor. Lo encontrarás en Media, en la pestaña Videos."
+        "En Create, elige Video. Abre la lista de modelos debajo de Prompt. Elige un modelo. Busca el rectángulo junto a la resolución.",
+        "Haz clic en el formato. Aquí es 16:9. Desplázate hacia abajo en el menú y elige 9:16. El formato 9:16 te da un video vertical.",
+        "Dejo la duración en diez segundos. Cuéntale tu idea a Milo en AI assistant. Crea el prompt según tus ajustes. O escribe tu texto en Prompt. Es lo que hice aquí. Verifica los ajustes. Selecciona Generate una sola vez. Voy a adelantar esta parte. Sigue el progreso a la derecha.",
+        "Cuando esté listo, haz clic en su miniatura en Activity. El pingüino sube hasta la cara de la jirafa. [Campanilla] [Giran los engranajes] ¿Café? [¡Din!] Descárgalo con la flecha bajo el reproductor. Lo encontrarás en Media, en la pestaña Videos."
       ]
     },
     "chapterLabels": {
@@ -938,10 +938,10 @@
         "Suivre la montée de l’ascenseur"
       ],
       "es": [
-        "Crear un vídeo vertical en 9:16",
+        "Crear un video vertical en 9:16",
         "Localizar el formato",
         "Cambiar a 9:16",
-        "Crear y revisar el vídeo",
+        "Crear y revisar el video",
         "Seguir la subida del ascensor"
       ]
     },
@@ -977,11 +977,11 @@
         "Voici le raccord. Regardez ses mains à l’ouverture. [Les portes s’ouvrent] Surprise ! [Bruit sourd] [Grognement] Téléchargez la vidéo avec la flèche sous le lecteur. Retrouvez la vidéo dans Media, sous Videos."
       ],
       "es": [
-        "Mi vídeo acaba aquí. ¿Qué hay tras las puertas?",
-        "En Create, elige Video. Pulsa Extend, junto a Modify.",
-        "Debajo de Prompt, pulsa Video to extend. Pulsa Upload o elige un vídeo en Media. Mi vídeo dura 16 segundos. Lo uso entero y pulso Close.",
-        "Pulsa el número junto al reloj. Añadiré siete segundos. Activo el sonido para la nueva parte.",
-        "En AI assistant, dale la idea a Milo. Escribe el prompt con tus ajustes. O escribe tu texto en Prompt. Es lo que hice aquí. Revisa los ajustes. Luego pulsa Extend video. Me salto la espera. Sigue el progreso a la derecha. Cuando esté listo, pulsa su miniatura en Activity. Este vídeo solo incluye los 7 s extra. Guarda también el original.",
+        "Mi video acaba aquí. ¿Qué hay tras las puertas?",
+        "En Create, elige Video. Selecciona Extend, junto a Modify.",
+        "Debajo de Prompt, selecciona Video to extend. Selecciona Upload o elige un video en Media. Mi video dura 16 segundos. Lo uso entero y pulso Close.",
+        "Haz clic en el número junto al reloj. Añadiré siete segundos. Activo el sonido para la nueva parte.",
+        "En AI assistant, dale la idea a Milo. Escribe el prompt con tus ajustes. O escribe tu texto en Prompt. Es lo que hice aquí. Revisa los ajustes. Luego selecciona Extend video. Voy a adelantar esta parte. Sigue el progreso a la derecha. Cuando esté listo, haz clic en su miniatura en Activity. Este video solo incluye los 7 s extra. Guarda también el original.",
         "Aquí va el corte. Fíjate en las manos al abrir. [Se abren las puertas] ¡Sorpresa! [Golpe sordo] [Gruñido] Descárgalo con la flecha bajo el reproductor. Lo encontrarás en Media, en la pestaña Videos."
       ]
     },
@@ -1003,9 +1003,9 @@
         "Vérifier le raccord à l’ouverture des portes"
       ],
       "es": [
-        "Extender un vídeo",
+        "Extender un video",
         "Activar el modo Extender",
-        "Añadir el vídeo de origen",
+        "Añadir el video de origen",
         "Ajustar la duración y el sonido de la continuación",
         "Generar y comprobar la continuidad",
         "Revisar el corte al abrirse las puertas"
@@ -1044,10 +1044,10 @@
       ],
       "es": [
         "¿Ves la luz en su mano? Ahora es un planeta.",
-        "En Create, elige Video y pulsa Modify.",
-        "Abre Video to modify. Pulsa Upload o elige el vídeo en Media. Abro References y añado una foto en Images. La foto es opcional. Aquí muestra el traje, el planeta y la mano abierta.",
-        "Mi vídeo dura 4 segundos. Mantengo la duración y el formato vertical. Desactivo Generated audio. El vídeo quedará sin sonido. En Prompt, indica qué cambiar y qué mantener. O díselo a Milo en AI assistant. Escribe el prompt según tus ajustes. Cambia la luz por un planeta. Mantén la cara y el ángulo de cámara. Pulsa Modify video una vez. Me salto la espera. Sigue el progreso a la derecha.",
-        "Cuando esté listo, pulsa su miniatura en Activity. Compara su mano en ambas tomas.",
+        "En Create, elige Video y selecciona Modify.",
+        "Abre Video to modify. Selecciona Upload o elige el video en Media. Abro References y añado una foto en Images. La foto es opcional. Aquí muestra el traje, el planeta y la mano abierta.",
+        "Mi video dura 4 segundos. Mantengo la duración y el formato vertical. Desactivo Generated audio. El video quedará sin sonido. En Prompt, indica qué cambiar y qué mantener. O díselo a Milo en AI assistant. Escribe el prompt según tus ajustes. Cambia la luz por un planeta. Mantén la cara y el ángulo de cámara. Selecciona Modify video una vez. Voy a adelantar esta parte. Sigue el progreso a la derecha.",
+        "Cuando esté listo, haz clic en su miniatura en Activity. Compara su mano en ambas tomas.",
         "Mira mi barbilla. ¿Ves cómo la luz azul sigue mi mano? Descárgalo con la flecha bajo el reproductor. Lo encontrarás en Media, en la pestaña Videos."
       ]
     },
@@ -1069,10 +1069,10 @@
         "Vérifier la lumière sur le menton"
       ],
       "es": [
-        "Modificar un vídeo",
+        "Modificar un video",
         "Activar el modo Modificar",
         "Adjuntar el clip de origen",
-        "Ajustar el vídeo y describir el cambio",
+        "Ajustar el video y describir el cambio",
         "Comparar las dos versiones",
         "Revisar la luz en la barbilla"
       ]
@@ -1110,11 +1110,11 @@
       ],
       "es": [
         "Cambiamos el fondo. ¿Cambiaron también las voces?",
-        "En Create, elige Video y pulsa Modify. Abre Video to modify. Pulsa Upload o elige el vídeo en Media. Uso todo el vídeo y pulso Close. Source video duration conserva la duración original.",
+        "En Create, elige Video y selecciona Modify. Abre Video to modify. Selecciona Upload o elige el video en Media. Uso todo el video y pulso Close. Source video duration conserva la duración original.",
         "Dejo Generated audio en On. Habrá sonido, pero las voces pueden cambiar.",
-        "En Prompt, indica qué cambiar y qué mantener. O díselo a Milo en AI assistant. Escribe el prompt según tus ajustes. Cambia el fondo azul a coral y añade un sol pálido. Mantén a la pareja y su diálogo. Revisa los ajustes. Luego pulsa Modify video. Me salto la espera. Sigue el progreso a la derecha.",
-        "Cuando esté listo, pulsa su miniatura en Activity. Mira el pelo sobre el nuevo fondo. Escucha las dos tomas.",
-        "¿Te va bien el domingo? Solo si no tengo que cobrarte. ¿Te va bien el domingo? Solo si no tengo que cobrarte. [Risas y disparo de cámara] Para conservar las voces, usa el audio original al editar. Comprueba la sincronía labial. Descárgalo con la flecha bajo el reproductor. Lo encontrarás en Media, en la pestaña Videos."
+        "En Prompt, indica qué cambiar y qué mantener. O díselo a Milo en AI assistant. Escribe el prompt según tus ajustes. Cambia el fondo azul a coral y añade un sol pálido. Mantén a la pareja y su diálogo. Revisa los ajustes. Luego selecciona Modify video. Voy a adelantar esta parte. Sigue el progreso a la derecha.",
+        "Cuando esté listo, haz clic en su miniatura en Activity. Mira el pelo sobre el nuevo fondo. Escucha las dos tomas.",
+        "¿Te va bien el domingo? Solo si no tengo que cobrarte. ¿Te va bien el domingo? Solo si no tengo que cobrarte. [Risas y disparo de cámara] Para conservar las voces, usa el audio original al editar. Verifica la sincronía labial. Descárgalo con la flecha bajo el reproductor. Lo encontrarás en Media, en la pestaña Videos."
       ]
     },
     "chapterLabels": {
@@ -1135,8 +1135,8 @@
         "Écouter les deux versions de la même réplique"
       ],
       "es": [
-        "Cambiar el escenario de un vídeo",
-        "Añadir el vídeo que quieres modificar",
+        "Cambiar el escenario de un video",
+        "Añadir el video que quieres modificar",
         "Ajustar el sonido",
         "Describir el nuevo escenario",
         "Comparar el movimiento y las voces",
@@ -1173,8 +1173,8 @@
       ],
       "es": [
         "¿Ves los cuadros? Sigue siendo el original.",
-        "Abre Tools y elige el filtro Video. En Quick tools, pulsa Remove background. Importa el vídeo. Puede durar hasta un minuto.",
-        "En Background, elige Transparent y abre Options. Elige el formato WebM con alfa. El canal alfa deja ver la capa inferior. Para conservar el sonido, marca Keep audio. Revisa el precio y pulsa Remove background.",
+        "Abre Tools y elige el filtro Video. En Quick tools, selecciona Remove background. Importa el video. Puede durar hasta un minuto.",
+        "En Background, elige Transparent y abre Options. Elige el formato WebM con alfa. El canal alfa deja ver la capa inferior. Para conservar el sonido, marca Keep audio. Revisa el precio y selecciona Remove background.",
         "Al terminar, elige Result antes de descargar el archivo.",
         "Otro ejemplo con un recorte local. Fíjate en el color entre las manos."
       ]
@@ -1195,7 +1195,7 @@
         "Vérifier les contours sur un détourage local distinct"
       ],
       "es": [
-        "Quitar el fondo de un vídeo y conservar la transparencia",
+        "Quitar el fondo de un video y conservar la transparencia",
         "Importar el plano",
         "Elegir el fondo y el formato",
         "Descargar y revisar el recorte",
@@ -1232,9 +1232,9 @@
       ],
       "es": [
         "Sigue la pajarita entre las astillas.",
-        "Abre Tools y elige el filtro Video. Elige Upscale video e importa el original. En Source, el vídeo está en 720p.",
+        "Abre Tools y elige el filtro Video. Elige Upscale video e importa el original. En Source, el video está en 720p.",
         "En Size, elige 1080p. ¿Ves un multiplicador? Abre Options. En Mode, cambia Factor por Target y revisa Size. En Format, elige el tipo de archivo.",
-        "Espera a ver el precio y revísalo antes de pulsar Upscale. Descarga el resultado.",
+        "Espera a ver el precio y revísalo antes de presionar Upscale. Descarga el resultado.",
         "Revisa sus dimensiones en las propiedades. Compara el nudo en ambas tomas en el mismo instante."
       ]
     },
@@ -1254,7 +1254,7 @@
         "Repérer un contour en mouvement dans l’original"
       ],
       "es": [
-        "Ampliar un vídeo a 1080p",
+        "Ampliar un video a 1080p",
         "Comprobar la resolución inicial",
         "Elegir 1080p",
         "Ampliar y comparar",
@@ -1294,9 +1294,9 @@
       ],
       "es": [
         "El foco pasa del anillo a los ojos.",
-        "Abre Tools y elige el filtro Video. Elige Fix Focus y sube el vídeo.",
-        "Para un fragmento, pulsa Choose section. En In, escribe 22,5 segundos. En Out, escribe 25. Pulsa Play section. Fíjate en cuándo se enfocan los ojos. Pulsa Use this section y revisa el fragmento elegido.",
-        "En Correction strength, elige Normal. Pulsa See price para ver el precio de esos 2,5 segundos. Antes de confirmar, decide si quieres conservar el cambio de foco.",
+        "Abre Tools y elige el filtro Video. Elige Fix Focus y sube el video.",
+        "Para un fragmento, selecciona Choose section. En In, escribe 22,5 segundos. En Out, escribe 25. Selecciona Play section. Fíjate en cuándo se enfocan los ojos. Selecciona Use this section y revisa el fragmento elegido.",
+        "En Correction strength, elige Normal. Selecciona See price para ver el precio de esos 2,5 segundos. Antes de confirmar, decide si quieres conservar el cambio de foco.",
         "¿Vas a corregir el enfoque?",
         "Antes de descargar, busca destellos en los ojos."
       ]
@@ -1319,7 +1319,7 @@
         "Repérer un scintillement autour des yeux"
       ],
       "es": [
-        "Corregir el enfoque de un vídeo",
+        "Corregir el enfoque de un video",
         "Subir el plano",
         "Delimitar el fragmento que quieres corregir",
         "Comprobar el enfoque y el precio",
@@ -1360,10 +1360,10 @@
       ],
       "es": [
         "Escucha la última palabra. ¿Por favor?",
-        "Abre Tools y elige el filtro Video. Baja a Create and edit. Elige Video subtitles. Sube un vídeo con voz.",
-        "En Language, elige el idioma que oyes. Mira el coste en See price. Confirma si te parece bien. Abramos un borrador de esta escena. Abajo, pulsa Your saved subtitles y después Open subtitles.",
+        "Abre Tools y elige el filtro Video. Baja a Create and edit. Elige Video subtitles. Sube un video con voz.",
+        "En Language, elige el idioma que oyes. Mira el costo en See price. Confirma si te parece bien. Abramos un borrador de esta escena. Abajo, selecciona Your saved subtitles y después Open subtitles.",
         "Escucha de nuevo. Haz que sople las velas. ¿Por favor? Lo dice como pregunta. En Edit the words, cambia el punto por un signo de interrogación.",
-        "Revisa el inicio y el final. Pulsa Save changes.",
+        "Revisa el inicio y el final. Selecciona Save changes.",
         "Download SRT guarda el texto y los tiempos en un archivo aparte."
       ]
     },
@@ -1386,7 +1386,7 @@
       ],
       "es": [
         "Descargar subtítulos en SRT",
-        "Subir el vídeo o el audio",
+        "Subir el video o el audio",
         "Iniciar o volver a abrir una transcripción",
         "Revisar y guardar las correcciones",
         "Descargar el SRT",
@@ -1424,8 +1424,8 @@
       "es": [
         "¿Cómo guardo este personaje para otra escena?",
         "En Tools, abre Character Studio. En My images, busca un retrato que ya hayas creado. Haz clic para ver el retrato entero. Cierra la vista previa.",
-        "Las estrellas guardan la imagen en Media. Para reutilizar el personaje, pulsa Save character bajo el retrato.",
-        "Dale un nombre y pulsa Save.",
+        "Las estrellas guardan la imagen en Media. Para reutilizar el personaje, selecciona Save character bajo el retrato.",
+        "Dale un nombre y selecciona Save.",
         "My characters muestra el retrato y su nombre. Para cambiar su ropa, elige New look."
       ]
     },
@@ -1481,11 +1481,11 @@
         "Vérifiez la durée et le prix avant de cliquer sur Generate. Quand le clip est prêt, ouvrez Media puis Videos."
       ],
       "es": [
-        "Inicia un vídeo con un personaje guardado.",
+        "Inicia un video con un personaje guardado.",
         "En Media, haz clic en Characters. Abre tu personaje. Elige Identity para el retrato original o un look que hayas guardado.",
-        "Pulsa Animate this image. En Reference role, elige Start frame. Haz clic en Add. La miniatura Start image indica que el retrato está en su sitio.",
+        "Selecciona Animate this image. En Reference role, elige Start frame. Haz clic en Add. La miniatura Start image indica que el retrato está en su sitio.",
         "Describe el movimiento. Se arregla la chaqueta y gira hacia la cámara.",
-        "Comprueba la duración y el precio antes de pulsar Generate. Cuando esté listo, abre Media y luego Videos."
+        "Verifica la duración y el precio antes de presionar Generate. Cuando esté listo, abre Media y luego Videos."
       ]
     },
     "chapterLabels": {
@@ -1544,10 +1544,10 @@
       ],
       "es": [
         "Mira el brazo del bailarín. Y ahora el de ella.",
-        "En Tools, baja hasta Motion Transfer. Sube primero la foto. Ese será tu personaje. En Movement video, añade el vídeo con el movimiento deseado.",
+        "En Tools, baja hasta Motion Transfer. Sube primero la foto. Ese será tu personaje. En Movement video, añade el video con el movimiento deseado.",
         "Para usar un fragmento, marca Choose a passage. Marca el inicio y el fin, y reproduce el fragmento. Aquí voy a usar los 8 segundos.",
-        "En Advanced options, elige Video inspiration. El vídeo guía el gesto sin copiar cada paso. El vídeo es mudo. Elijo No audio.",
-        "Pulsa See price. Revisa el precio antes de confirmar.",
+        "En Advanced options, elige Video inspiration. El video guía el gesto sin copiar cada paso. El video es mudo. Elijo No audio.",
+        "Selecciona See price. Revisa el precio antes de confirmar.",
         "Ya usamos estos archivos. Este fue el resultado. Mira el giro del brazo y la zancada."
       ]
     },
@@ -1608,8 +1608,8 @@
       "es": [
         "¿Cómo hacer hablar una foto? Iba a tomar el último tren esta noche.",
         "En Tools, baja hasta Lip Sync. Elige Photo y sube un retrato donde se vea bien la boca. En Voice recording, añade un MP3 o un WAV. Usa entre 2 y 15 segundos de voz.",
-        "Para aislar una frase, marca Choose a passage. Marca el inicio y el fin. Pulsa Play passage. Escucha la primera y la última palabra. Entonces entraste, sonriendo como si no hubiera pasado nada. ¿Por qué indica 11 segundos? Es la duración del vídeo antes del corte. La frase queda entera.",
-        "Elige la resolución. Pulsa See price y revisa el precio antes de confirmar.",
+        "Para aislar una frase, marca Choose a passage. Marca el inicio y el fin. Selecciona Play passage. Escucha la primera y la última palabra. Entonces entraste, sonriendo como si no hubiera pasado nada. ¿Por qué indica 11 segundos? Es la duración del video antes del corte. La frase queda entera.",
+        "Elige la resolución. Selecciona See price y revisa el precio antes de confirmar.",
         "Este fue el resultado con esa foto y esa voz. Fíjate en sus labios al decir «tonight». Iba a tomar el último tren esta noche. Entonces entraste, sonriendo como si no hubiera pasado nada. Y de repente, irme ya no parecía tan buena idea."
       ]
     },
@@ -1668,8 +1668,8 @@
         "Convierte unas líneas de texto en una voz en off.",
         "En Create, elige Audio. Elige Voice over. En Your script, elige el modelo y luego la voz. Ajusta Language al idioma del texto. Aquí elijo English.",
         "En AI assistant, dale una idea a Milo. Él te escribirá el texto. O pega en Your script solo lo que deba decir la voz.",
-        "Cuando veas el precio, pulsa Generate. Cuando esté listo el audio, pulsa reproducir en Listen. Fíjate en las pausas entre frases.",
-        "Cada historia nace de una pequeña idea. Un lugar que nunca has visitado. Un personaje que no olvidas. Dale voz y, de repente, el mundo entero cobra vida. Pulsa la flecha bajo el reproductor para descargar el original."
+        "Cuando veas el precio, selecciona Generate. Cuando esté listo el audio, selecciona reproducir en Listen. Fíjate en las pausas entre frases.",
+        "Cada historia nace de una pequeña idea. Un lugar que nunca has visitado. Un personaje que no olvidas. Dale voz y, de repente, el mundo entero cobra vida. Haz clic en la flecha bajo el reproductor para descargar el original."
       ]
     },
     "chapterLabels": {
@@ -1726,7 +1726,7 @@
       "es": [
         "[Clic y burbujeo] Ese clic cambia el plano.",
         "En Create, elige Audio. Elige Sound effects. Ajusta primero Duration. Elijo 3 segundos.",
-        "En AI assistant, cuéntale a Milo en pocas palabras qué necesitas. O escribe en Describe the sound. Busco un clic seco y un breve burbujeo. Cuando veas el precio, pulsa Generate. En Listen, reproduce el sonido para comprobar el ritmo. [Clic de la anilla y burbujas] Pulsa la flecha bajo el reproductor para descargar el original.",
+        "En AI assistant, cuéntale a Milo en pocas palabras qué necesitas. O escribe en Describe the sound. Busco un clic seco y un breve burbujeo. Cuando veas el precio, selecciona Generate. En Listen, reproduce el sonido para comprobar el ritmo. [Clic de la anilla y burbujas] Haz clic en la flecha bajo el reproductor para descargar el original.",
         "Otro ejemplo de uno de nuestros anuncios. Primero, solo se oye el monopatín. [Ruedas]",
         "Escucha el clic al levantar la anilla. [Clic, burbujas y ruedas] Pon el efecto en una pista aparte y hazlo coincidir con la acción."
       ]
@@ -1747,7 +1747,7 @@
         "Caler le clic sur la languette"
       ],
       "es": [
-        "Crear un efecto de sonido para un vídeo",
+        "Crear un efecto de sonido para un video",
         "Elegir la duración del sonido",
         "Describir y generar el efecto",
         "Sincronizar el sonido con el gesto",
@@ -1786,7 +1786,7 @@
         "¿Se entiende cada palabra con la música?",
         "En Create, elige Audio. Elige Instrumental. Para un fragmento corto, deja la opción de 30 segundos. Para otra duración, elige la opción de la derecha. En Duration, elijo 45 segundos.",
         "En Tempo, indica a qué velocidad debe ir la música. En AI assistant, pide a Milo que deje espacio para la voz. O describe el sonido en Musical direction.",
-        "Cuando veas el precio, pulsa Generate. En Listen, pulsa la flecha para descargar la pista. Escuchemos una muestra de la biblioteca. Primero, solo la música. [Música instrumental]",
+        "Cuando veas el precio, selecciona Generate. En Listen, haz clic en la flecha para descargar la pista. Escuchemos una muestra de la biblioteca. Primero, solo la música. [Música instrumental]",
         "Ahora, el mismo tramo con una voz en off. Esta portada nació de una simple descripción. Dos niños en un barco, una luna de papel y espacio arriba para el título. En el editor, baja la música hasta entender cada palabra."
       ]
     },
@@ -1845,8 +1845,8 @@
         "♪ ¡Airwalk! ♪ Convierte tu letra en una canción.",
         "En Create, elige Audio. Elige Song. En Musical direction, describe el estilo y la voz que buscas. Para este tutorial de baile, pedí una voz masculina y un ritmo animado. O elige AI assistant y dile a Milo cómo quieres que suene.",
         "Pega en Lyrics la letra que quieres oír. Separa las líneas del estribillo. Baja para comprobar el final.",
-        "Cuando veas el precio, pulsa Generate. Cuando esté lista, reproduce la canción en Listen.",
-        "♪ ¡Uno! ♪ ♪ Levanta la rodilla ♪ ♪ Hazlo como yo ♪ Lee la letra al escucharla, sobre todo el estribillo. ♪ ¡Airwalk! ♪ ♪ ¡Vamos por el aire! ♪ ♪ ¡Airwalk! ♪ ♪ ¡Ahora, conmigo! ♪ Pulsa la flecha bajo el reproductor para descargar el original."
+        "Cuando veas el precio, selecciona Generate. Cuando esté lista, reproduce la canción en Listen.",
+        "♪ ¡Uno! ♪ ♪ Levanta la rodilla ♪ ♪ Hazlo como yo ♪ Lee la letra al escucharla, sobre todo el estribillo. ♪ ¡Airwalk! ♪ ♪ ¡Vamos por el aire! ♪ ♪ ¡Airwalk! ♪ ♪ ¡Ahora, conmigo! ♪ Haz clic en la flecha bajo el reproductor para descargar el original."
       ]
     },
     "chapterLabels": {
@@ -1904,7 +1904,7 @@
         "¿Cómo le pides a Milo que redacte el prompt?",
         "En Create, abre Video. Elige el modelo bajo Prompt y luego la duración. En seis segundos le da tiempo a beber y brindar.",
         "Abre AI assistant. Milo ya conoce tus ajustes. Cuéntale qué pasa. Una patinadora brinda a cámara con su refresco. Envía tu idea con la flecha.",
-        "Pulsa View prompt para leer o editar el texto. Pulsa Use prompt. El texto pasa a tu borrador. El vídeo aún no se genera. Comprueba el precio y pulsa Generate cuando quieras.",
+        "Selecciona View prompt para leer o editar el texto. Selecciona Use prompt. El texto pasa a tu borrador. El video aún no se genera. Verifica el precio y selecciona Generate cuando quieras.",
         "Una toma anterior con ese texto. [Bebe un sorbo] [Suspira] [Trinan los pájaros]"
       ]
     },
@@ -1924,7 +1924,7 @@
         "Voir une prise antérieure"
       ],
       "es": [
-        "Pedirle a Milo que redacte el prompt de vídeo",
+        "Pedirle a Milo que redacte el prompt de video",
         "Elegir los ajustes",
         "Describir la idea",
         "Revisar y aplicar el texto",
@@ -1964,9 +1964,9 @@
       ],
       "es": [
         "¿Cómo pasas de una idea a tu primera escena?",
-        "Abre Studio en el menú izquierdo. Para empezar de cero, pulsa Projects y luego New conversation. Para varias escenas, usa Milo Standard o Max.",
-        "Basta una idea sencilla. Milo puede escribir los prompts. Una historia de amor sobre patines. Dame dos escenas cortas. Pulsa la flecha. Así podría dividirse la historia. Primero, el regalo. Luego, una última vuelta juntos.",
-        "Pide un presupuesto para la primera escena con audio. Este precio cubre los siete segundos del regalo. Para leer el prompt, pulsa View direction and settings. Revisa los detalles y el precio antes de pulsar Create video.",
+        "Abre Studio en el menú izquierdo. Para empezar de cero, selecciona Projects y luego New conversation. Para varias escenas, usa Milo Standard o Max.",
+        "Basta una idea sencilla. Milo puede escribir los prompts. Una historia de amor sobre patines. Dame dos escenas cortas. Haz clic en la flecha. Así podría dividirse la historia. Primero, el regalo. Luego, una última vuelta juntos.",
+        "Pide un presupuesto para la primera escena con audio. Este precio cubre los siete segundos del regalo. Para leer el prompt, selecciona View direction and settings. Revisa los detalles y el precio antes de presionar Create video.",
         "Reproduce aquí la toma cuando esté lista.",
         "Una toma anterior del regalo. Escucha su respuesta. [Ruedan los patines] [Se ríe bajito] Te acordaste de mi número. Pídele a Milo que planee lo que sigue."
       ]
@@ -2028,9 +2028,9 @@
       "es": [
         "¿Cómo se cambia el orden de los planos en Studio?",
         "Abre Studio y elige Milo Standard o Max. Dile qué vendes y a quién. Un refresco de naranja para skaters. Pide un guion gráfico de tres planos en nueve segundos.",
-        "Pulsa la flecha. La etiqueta sale al final.",
+        "Haz clic en la flecha. La etiqueta sale al final.",
         "Pasémosla al inicio. En el mismo chat, pide a Milo que ponga el plano 3 al principio. Pide la lista revisada y envía el mensaje.",
-        "La lata, un sorbo y, por último, el brindis. Tres segundos cada uno. Siguen siendo nueve en total. [Música y salpicadura] [Da un sorbo] [Suspira] Para ilustrarlo, pulsa Storyboard in images. Se prepara una solicitud de presupuesto. Tú decides si la envías."
+        "La lata, un sorbo y, por último, el brindis. Tres segundos cada uno. Siguen siendo nueve en total. [Música y salpicadura] [Da un sorbo] [Suspira] Para ilustrarlo, selecciona Storyboard in images. Se prepara una solicitud de presupuesto. Tú decides si la envías."
       ]
     },
     "chapterLabels": {
@@ -2086,8 +2086,8 @@
       ],
       "es": [
         "¿Qué fotos recibirá Milo?",
-        "En Studio, pulsa el + debajo del mensaje. Marca el retrato, el avión, la nieve y la playa. Pulsa Add to conversation. Encima del mensaje, cada nombre es un archivo adjunto. Pulsa un nombre para ver la foto. Pulsa la X de Image 4. La playa sigue aquí. Para volver a adjuntarla, pulsa la foto y luego la marca de abajo.",
-        "Dile a Milo qué conservar. Conserva su cara. Sigue la bolsa del avión a la nieve y luego a la playa. Pulsa la flecha. El mensaje lleva cuatro referencias.",
+        "En Studio, haz clic en el + debajo del mensaje. Marca el retrato, el avión, la nieve y la playa. Selecciona Add to conversation. Encima del mensaje, cada nombre es un archivo adjunto. Haz clic en un nombre para ver la foto. Haz clic en la X de Image 4. La playa sigue aquí. Para volver a adjuntarla, haz clic en la foto y luego la marca de abajo.",
+        "Dile a Milo qué conservar. Conserva su cara. Sigue la bolsa del avión a la nieve y luego a la playa. Haz clic en la flecha. El mensaje lleva cuatro referencias.",
         "Pide un presupuesto y revisa qué fotos incluye. La cantidad depende del modelo y los ajustes.",
         "Una toma anterior con estas cuatro fotos y una muestra de voz aparte. Mira cómo cae la bolsa en la arena. Una sola orden para la cámara. ¡Sigue la bolsa! [Grita] [Golpe] ¡Habla durante la acción! [Resopla]"
       ]
@@ -2148,9 +2148,9 @@
       ],
       "es": [
         "¿Cómo se acorta un solo plano en Studio?",
-        "Abre tu proyecto con Milo Standard o Max. Debajo del mensaje, pulsa Tools y luego Show edit. El anuncio dura nueve segundos. La lata gira tres segundos y aparece la skater. [Cantan pájaros] [Da un sorbo]",
-        "En pausa, pulsa la primera miniatura bajo el vídeo. Comprueba el número de plano encima del mensaje. El primer plano muestra la lata.",
-        "Pulsa Shorten by 1 s. Aparece una petición para recortar el final. Para recortar el inicio, indícalo aquí. Lee el mensaje y pulsa la flecha.",
+        "Abre tu proyecto con Milo Standard o Max. Debajo del mensaje, selecciona Tools y luego Show edit. El anuncio dura nueve segundos. La lata gira tres segundos y aparece la skater. [Cantan pájaros] [Da un sorbo]",
+        "En pausa, haz clic en la primera miniatura bajo el video. Verifica el número de plano encima del mensaje. El primer plano muestra la lata.",
+        "Selecciona Shorten by 1 s. Aparece una petición para recortar el final. Para recortar el inicio, indícalo aquí. Lee el mensaje y haz clic en la flecha.",
         "Reproduce desde justo antes del corte y escucha. [Cantan pájaros] [Da un sorbo]",
         "La skater entra a los dos segundos. Los otros planos siguen durando tres segundos cada uno. El anuncio dura ocho segundos."
       ]
@@ -2211,9 +2211,9 @@
       ],
       "es": [
         "¿Usa ChatGPT la cuenta correcta de MaxVideoAI?",
-        "En ChatGPT, abre Plugins y busca MaxVideoAI. Abre su ficha. Pulsa Install plugin o el signo + si aparece. Si ves Connect, púlsalo.",
-        "ChatGPT puede pedirte la conexión al estrenar el plugin. Entra en la cuenta de MaxVideoAI que guarda tus archivos. Lee los permisos antes de aceptar. Si eres mayor y aceptas, marca la casilla y pulsa Approve connection.",
-        "Vuelve a ChatGPT y abre Settings y luego Plugins. Elige MaxVideoAI y comprueba la cuenta vinculada. No necesitas generar nada.",
+        "En ChatGPT, abre Plugins y busca MaxVideoAI. Abre su ficha. Selecciona Install plugin o el signo + si aparece. Si ves Connect, presiónalo.",
+        "ChatGPT puede pedirte la conexión al estrenar el plugin. Entra en la cuenta de MaxVideoAI que guarda tus archivos. Lee los permisos antes de aceptar. Si eres mayor y aceptas, marca la casilla y selecciona Approve connection.",
+        "Vuelve a ChatGPT y abre Settings y luego Plugins. Elige MaxVideoAI y verifica la cuenta vinculada. No necesitas generar nada.",
         "En la ficha, Try in chat abre una conversación. También puedes escribir @ y elegir MaxVideoAI."
       ]
     },
@@ -2273,11 +2273,11 @@
       ],
       "es": [
         "¿Cómo se anima una foto de producto en ChatGPT?",
-        "Elige MaxVideoAI en el chat. Pulsa + y luego Add photos & files. Adjunta la foto de partida. Si se pide importar la foto, comprueba el archivo antes de aceptar. Importar la foto no inicia el vídeo.",
+        "Elige MaxVideoAI en el chat. Selecciona + y luego Add photos & files. Adjunta la foto de partida. Si se pide importar la foto, verifica el archivo antes de aceptar. Importar la foto no inicia el video.",
         "Pide un solo plano que empiece con esa foto exacta. Describe el movimiento y cuánto debe durar.",
-        "Pide un presupuesto antes de generar. Comprueba la imagen inicial, el modelo y los ajustes. Comprueba el precio y la moneda antes de aprobar esa toma.",
+        "Pide un presupuesto antes de generar. Verifica la imagen inicial, el modelo y los ajustes. Verifica el precio y la moneda antes de aprobar esa toma.",
         "Veamos otro ejemplo de nuestro archivo. Animamos el reloj con el mismo plugin en OpenAI Codex.",
-        "Compara el primer fotograma con la foto. El reflejo cruza la esfera según se mueve la cámara. En pausa, comprueba la correa azul y la posición de las agujas."
+        "Compara el primer fotograma con la foto. El reflejo cruza la esfera según se mueve la cámara. En pausa, verifica la correa azul y la posición de las agujas."
       ]
     },
     "chapterLabels": {
@@ -2298,7 +2298,7 @@
         "Vérifier le cadran et le bracelet"
       ],
       "es": [
-        "Crear un vídeo de producto en ChatGPT",
+        "Crear un video de producto en ChatGPT",
         "Adjuntar la foto",
         "Describir el movimiento",
         "Revisar el presupuesto",
@@ -2339,11 +2339,11 @@
       ],
       "es": [
         "¿Cómo se conecta MaxVideoAI a Claude?",
-        "En la guía de Claude, pulsa Copy server address. Arriba, pulsa Open Claude connectors. En Claude, pulsa Add y después Add custom connector. Si aparece Custom, elige Web. En equipo, quizá deba añadirlo antes el propietario.",
-        "Pega la dirección completa y pulsa Continue. Comprueba el nombre y elige OAuth. Si Claude pide un cliente, elige Automatic registration. Pulsa Add.",
-        "Si ves Connect, púlsalo. Entra en la cuenta de MaxVideoAI que guarda tus archivos. Lee los permisos antes de aceptar.",
-        "En el chat, pulsa + y luego Conectores. Activa MaxVideoAI en esta conversación.",
-        "Pide a Claude que enumere dos modelos de vídeo con MaxVideoAI. Comprueba que usó el conector. No hace falta crear un vídeo."
+        "En la guía de Claude, selecciona Copy server address. Arriba, selecciona Open Claude connectors. En Claude, selecciona Add y después Add custom connector. Si aparece Custom, elige Web. En equipo, quizá deba añadirlo antes el propietario.",
+        "Pega la dirección completa y selecciona Continue. Verifica el nombre y elige OAuth. Si Claude pide un cliente, elige Automatic registration. Selecciona Add.",
+        "Si ves Connect, presiónalo. Entra en la cuenta de MaxVideoAI que guarda tus archivos. Lee los permisos antes de aceptar.",
+        "En el chat, selecciona + y luego Conectores. Activa MaxVideoAI en esta conversación.",
+        "Pide a Claude que enumere dos modelos de video con MaxVideoAI. Verifica que usó el conector. No hace falta crear un video."
       ]
     },
     "chapterLabels": {
@@ -2369,7 +2369,7 @@
         "Introducir los datos del servidor",
         "Autorizar la cuenta",
         "Activar y probar el conector en el chat",
-        "Probar el conector sin crear un vídeo"
+        "Probar el conector sin crear un video"
       ]
     },
     "sourceSha256": "f9bf718274ddc7c24c39b673999d36f45ed4bb428bfabea4e5b4f1397d1861df"
@@ -2404,12 +2404,12 @@
         "Vérifiez le prix et la devise avant d’autoriser cette prise."
       ],
       "es": [
-        "¿Cuánto cuesta un plano de vídeo en Codex?",
+        "¿Cuánto cuesta un plano de video en Codex?",
         "Abre la carpeta que contiene la lista de planos. Dile a Codex qué archivo tiene que leer. El plano 3 empieza a los 4 segundos.",
         "La sombra debe aparecer más despacio. Con el plugin instalado, menciona a MaxVideoAI en tu mensaje. Conéctate si te lo pide. Aquí, usa solo texto.",
         "Pregunta cuánto cuesta una toma con dos modelos distintos. Prueba 5 segundos en 16:9, sin sonido. Usa la misma resolución. Si difieren, pide ajustes compatibles con ambos.",
         "Elige un modelo y pide el presupuesto exacto.",
-        "Comprueba precio y moneda antes de aprobar esa toma."
+        "Verifica precio y moneda antes de aprobar esa toma."
       ]
     },
     "chapterLabels": {
@@ -2430,7 +2430,7 @@
         "Vérifier le prix et la devise"
       ],
       "es": [
-        "Estimar el precio de un plano de vídeo en Codex",
+        "Estimar el precio de un plano de video en Codex",
         "Indicar el archivo",
         "Describir el cambio",
         "Comparar las estimaciones",
@@ -2467,11 +2467,11 @@
         "À Completed, cliquez sur la miniature. Lisez la vidéo. Bon, dernier test. Cliquez sur Download original sous la vidéo."
       ],
       "es": [
-        "¿Se cerró el chat mientras se creaba el vídeo?",
-        "Busca la tarea antes de iniciar otra. Tras aceptar, busca el ID de la tarea en la respuesta. El presupuesto no inicia el vídeo.",
-        "Pregunta por el estado de la tarea. Si no tienes el ID, pide tus vídeos recientes, incluidos los que siguen en curso.",
+        "¿Se cerró el chat mientras se creaba el video?",
+        "Busca la tarea antes de iniciar otra. Tras aceptar, busca el ID de la tarea en la respuesta. El presupuesto no inicia el video.",
+        "Pregunta por el estado de la tarea. Si no tienes el ID, pide tus videos recientes, incluidos los que siguen en curso.",
         "También puedes verlo en MaxVideoAI. Abre Activity. En All sources, elige Video. Deja All statuses. Mira la descripción y la fecha. Si sigue en curso, espera.",
-        "Con Completed, pulsa la miniatura. Reprodúcelo. Bien, última prueba. Pulsa Download original bajo el vídeo."
+        "Con Completed, haz clic en la miniatura. Reprodúcelo. Bien, última prueba. Selecciona Download original bajo el video."
       ]
     },
     "chapterLabels": {
@@ -2490,11 +2490,11 @@
         "Lire la vidéo terminée"
       ],
       "es": [
-        "Recuperar un vídeo si se interrumpe el chat",
+        "Recuperar un video si se interrumpe el chat",
         "Buscar el número de la tarea",
-        "Consultar el estado del vídeo",
+        "Consultar el estado del video",
         "Abrir el resultado en MaxVideoAI",
-        "Reproducir el vídeo terminado"
+        "Reproducir el video terminado"
       ]
     },
     "sourceSha256": "aa5489283f5db5c790e80e82a15efec6bce1dd52219f8cf305c88eb856510e51"
@@ -2529,11 +2529,11 @@
         "Si elle manque, vérifiez le paiement avant de réessayer."
       ],
       "es": [
-        "Cómo recargar tu monedero.",
-        "Inicia sesión y pulsa el saldo en la parte superior. Comprueba primero tu saldo.",
-        "En Choose wallet credits, elige un importe en dólares. Para otro importe, pulsa Other. Escribe el importe y pulsa Set amount.",
-        "En Review payment, elige una divisa del menú. Compara el importe sin impuestos con los créditos. Si falta el importe, míralo en el siguiente paso. Pulsa Continue to Stripe. Antes de confirmar, revisa el total con los impuestos.",
-        "De vuelta en MaxVideoAI, comprueba el importe añadido.",
+        "Cómo recargar tu billetera.",
+        "Inicia sesión y haz clic en el saldo en la parte superior. Verifica primero tu saldo.",
+        "En Choose wallet credits, elige un monto en dólares. Para otro monto, selecciona Other. Escribe el monto y selecciona Set amount.",
+        "En Review payment, elige una moneda del menú. Compara el monto sin impuestos con los créditos. Si falta el monto, míralo en el siguiente paso. Selecciona Continue to Stripe. Antes de confirmar, revisa el total con los impuestos.",
+        "De vuelta en MaxVideoAI, verifica el monto agregado.",
         "Si falta, revisa el pago antes de volver a intentarlo."
       ]
     },
@@ -2593,10 +2593,10 @@
       ],
       "es": [
         "¿Quieres comprobar un cargo o un reembolso?",
-        "Inicia sesión y pulsa el saldo en la parte superior. Actualiza tu saldo con Refresh balance. Abre Receipts & invoices. Pulsa Wallet activity. Pulsa Show para desplegar la lista. Pulsa Load more para ver más movimientos.",
-        "Busca el cargo por fecha e importe. Si hay un ID de tarea, busca un reembolso con ese ID.",
+        "Inicia sesión y haz clic en el saldo en la parte superior. Actualiza tu saldo con Refresh balance. Abre Receipts & invoices. Selecciona Wallet activity. Selecciona Show para desplegar la lista. Selecciona Load more para ver más movimientos.",
+        "Busca el cargo por fecha y monto. Si hay un ID de tarea, busca un reembolso con ese ID.",
         "Abre el reembolso y revisa Wallet movement.",
-        "Una cifra positiva indica un abono en tu monedero. Revisa tu método de pago por separado."
+        "Una cifra positiva indica un abono en tu billetera. Revisa tu método de pago por separado."
       ]
     },
     "chapterLabels": {
@@ -2619,7 +2619,7 @@
         "Abrir los movimientos",
         "Localizar la generación",
         "Comprobar la devolución",
-        "Leer el movimiento del monedero"
+        "Leer el movimiento de la billetera"
       ]
     },
     "sourceSha256": "ff8d7b663079a35aa823b614d33c60b77471424e91b57357b7270711f418a94f"
@@ -2651,11 +2651,11 @@
         "Pour sortir sans achat, cliquez sur Back to assistance."
       ],
       "es": [
-        "¿Para qué sirven los créditos de Milo? A la asistencia en Standard y Max. El monedero paga los vídeos, las imágenes y el audio.",
+        "¿Para qué sirven los créditos de Milo? Para usar la asistencia en Standard y Max. Los videos, las imágenes y el audio se pagan con el saldo de tu billetera.",
         "Inicia sesión y abre Milo credits desde la guía. Create y Studio comparten el saldo.",
-        "En Included this month, consulta los créditos que te quedan. La fecha de reinicio está debajo. Pulsa View Milo modes y luego Lite. Las respuestas de Lite no usan créditos de Milo. Actívalo con Continue with Lite.",
-        "Para ver un pack, selecciona Standard o Max. En Add credits, elige un pack y pulsa Review. Compara el precio con los créditos que añade. Al confirmar, se cobra del monedero y se activa el modo indicado.",
-        "Pulsa Back to assistance para salir sin comprar."
+        "En Included this month, consulta los créditos que te quedan. La fecha de reinicio está debajo. Selecciona View Milo modes y luego Lite. Las respuestas de Lite no usan créditos de Milo. Actívalo con Continue with Lite.",
+        "Para ver los paquetes, selecciona Standard o Max. En Add credits, elige un paquete y selecciona Review. Compara el precio y los créditos que incluye. Cuando confirmes, se descontará el monto de tu billetera y se activará el modo indicado.",
+        "Selecciona Back to assistance para salir sin comprar."
       ]
     },
     "chapterLabels": {
@@ -2677,7 +2677,7 @@
         "Distinguir entre los créditos de Milo y la billetera",
         "Abrir el panel de créditos de Milo",
         "Consultar el saldo de asistencia",
-        "Revisar el precio de un pack",
+        "Revisar el precio de un paquete",
         "Volver sin comprar un paquete"
       ]
     },
@@ -2711,10 +2711,10 @@
       ],
       "es": [
         "¿Dónde está el recibo de tu recarga?",
-        "Inicia sesión y pulsa el saldo en la parte superior. Abre Receipts & invoices. Elige Documents. Busca la recarga por fecha e importe. Pulsa Load more para ver más movimientos.",
-        "Pulsa la línea para ver los detalles. Consulta el abono en Wallet movement. Si ves Amount paid, incluye impuestos.",
-        "En Document, pulsa View receipt o View invoice. Se abre otra pestaña.",
-        "Para guardar una copia, busca PDF en el menú de impresión. Si falta el enlace, pulsa Contact support."
+        "Inicia sesión y haz clic en el saldo en la parte superior. Abre Receipts & invoices. Elige Documents. Busca la recarga por fecha y monto. Selecciona Load more para ver más movimientos.",
+        "Haz clic en la línea para ver los detalles. Consulta el abono en Wallet movement. Si ves Amount paid, incluye impuestos.",
+        "En Document, selecciona View receipt o View invoice. Se abre otra pestaña.",
+        "Para guardar una copia, busca PDF en el menú de impresión. Si falta el enlace, selecciona Contact support."
       ]
     },
     "chapterLabels": {
@@ -2736,7 +2736,7 @@
         "Encontrar un recibo o una factura",
         "Localizar la recarga",
         "Comprobar el pago",
-        "Abrir el justificante",
+        "Abrir el comprobante",
         "Cómo guardar una copia en PDF"
       ]
     },
@@ -2771,7 +2771,7 @@
       "es": [
         "¿Has pagado y el saldo sigue igual?",
         "Revisa ese pago antes de repetirlo. Usa la cuenta con la que pagaste. Si ves Verifying your payment, espera. Payment returned no confirma por sí solo el abono.",
-        "Si ves Check again, pulsa para volver a comprobar el pago. New top-up vuelve a abrir el formulario. Actualiza tu saldo con Refresh balance.",
+        "Si ves Check again, haz clic para volver a comprobar el pago. New top-up vuelve a abrir el formulario. Actualiza tu saldo con Refresh balance.",
         "Abre Receipts & invoices. Busca el pago en Documents. Busca la recarga en Wallet activity. Si aparece, revisa los cargos posteriores.",
         "Si aún falta, contacta con soporte antes de volver a pagar."
       ]
@@ -2832,10 +2832,10 @@
       ],
       "es": [
         "Vamos a escribir un anuncio para un editor de fotos.",
-        "Comprueba que la ficha abre sin iniciar sesión. Copia el enlace. Abre Studio y pulsa en el campo del mensaje.",
-        "Pega un solo enlace y dile a Milo a quién va dirigido el anuncio. Escribe un anuncio de 10 s para tiendas. Cita una ventaja de la ficha. Pulsa la flecha para enviar.",
+        "Verifica que la ficha abre sin iniciar sesión. Copia el enlace. Abre Studio y selecciona en el campo del mensaje.",
+        "Pega un solo enlace y dile a Milo a quién va dirigido el anuncio. Escribe un anuncio de 10 s para tiendas. Cita una ventaja de la ficha. Haz clic en la flecha para enviar.",
         "Compara el guion con la ficha. Aquí puedes cambiar la iluminación de una foto de producto. Las fotos se quedan en la web.",
-        "Para usar esta zapatilla, pulsa + en el mensaje siguiente. Elige la foto y pulsa Add to conversation.",
+        "Para usar esta zapatilla, selecciona + en el mensaje siguiente. Elige la foto y selecciona Add to conversation.",
         "Pide un presupuesto para el primer plano. Revisa la imagen y el precio antes de confirmar."
       ]
     },
@@ -2898,8 +2898,8 @@
       ],
       "es": [
         "Fíjate en cuándo entra el plano general. Cara en la portada. Deja el plano abierto. No cortes los bordes.",
-        "En Studio, usa Milo Standard o Max. Pulsa +. Ve a Audio en la biblioteca. Elige la canción y pulsa Add to conversation.",
-        "Pide a Milo que inicie la canción al principio y silencie los dos vídeos. Con los planos en su sitio, abre Tools y elige Show edit.",
+        "En Studio, usa Milo Standard o Max. Selecciona +. Ve a Audio en la biblioteca. Elige la canción y selecciona Add to conversation.",
+        "Pide a Milo que inicie la canción al principio y silencie los dos videos. Con los planos en su sitio, abre Tools y elige Show edit.",
         "Acerca la vista. Reproduce y pausa en la primera palabra del estribillo. Aquí es «Keep». El contador marca tres segundos.",
         "Al elegir el segundo plano, vas a su inicio. Quita la selección para que Milo ajuste ambos planos. Pide el plano general en «Keep», pasados los tres segundos. Deja la canción en su sitio.",
         "Escucha de nuevo. Cara en la portada. Deja el plano abierto. No cortes los bordes."

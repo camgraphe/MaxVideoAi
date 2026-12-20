@@ -19,7 +19,7 @@ test('finishing recovery renders localized safe causes and confirms only settled
     './upscale/_hooks/useUpscaleLibraryAssets': 'export const useUpscaleLibraryAssets=()=>({visibleLibraryAssets:[],librarySourceOptions:[]});',
     './upscale/_components/UpscaleLibraryModal': 'export const UpscaleLibraryModal=()=>null;',
   });
-  for (const [locale, cause, refund] of [['fr', /fournisseur a bloqué/, /recrédité à votre portefeuille/], ['en', /provider blocked/, /refunded to your wallet/], ['es', /proveedor bloqueó/, /devuelto a tu monedero/]] as const) {
+  for (const [locale, cause, refund] of [['fr', /fournisseur a bloqué/, /recrédité à votre portefeuille/], ['en', /provider blocked/, /refunded to your wallet/], ['es', /proveedor bloqueó/, /devuelto a tu billetera/]] as const) {
     for (const refunded of [false, true]) {
       const dom = createClientFlowDom('/app/tools/denoise');
       Object.assign(dom.window, { Response, fixtureLocale: locale, fixtureCode: 'TOOL_CONTENT_BLOCKED', fixtureRefunded: refunded });

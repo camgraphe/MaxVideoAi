@@ -20,9 +20,9 @@ const messages = {
   },
   es: {
     private:'Envía una dirección HTTPS pública sin credenciales ni parámetros privados o pega el texto aquí.',
-    multiple:'¿Qué enlace quieres que revise primero? Envía una sola página o un vídeo cada vez.',
+    multiple:'¿Qué enlace quieres que revise primero? Envía una sola página o un video cada vez.',
     lite:'La búsqueda web y la lectura de YouTube están disponibles en Milo Standard y Max. En Lite puedes pegar el texto o describir la escena aquí.',
-    unavailable:'No he podido consultar esta fuente. Pega el texto o adjunta un fragmento corto de tu vídeo para que pueda trabajar con él.',
+    unavailable:'No he podido consultar esta fuente. Pega el texto o adjunta un fragmento corto de tu video para que pueda trabajar con él.',
     timeout:'La lectura ha tardado demasiado. Envíame el fragmento que te interesa o describe la escena.',
     video:'Fragmento de YouTube',start:'desde',limit:'máximo 15 min',silent:'solo imágenes',sound:'imagen y sonido',
   },

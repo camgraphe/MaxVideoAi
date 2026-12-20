@@ -21,7 +21,7 @@
     "Edición con referencias y diseños con textos breves"
   ],
   "pricingNotes": [
-    "El importe depende del modo, la resolución, el número de imágenes y las referencias. Create indica si hay un presupuesto para tus ajustes antes de confirmar.",
+    "El monto depende del modo, la resolución, el número de imágenes y las referencias. Create indica si hay un presupuesto para tus ajustes antes de confirmar.",
     "Revisa el presupuesto exacto de tus ajustes antes de generar."
   ],
   "faqs": [
@@ -43,11 +43,11 @@
     },
     {
       "q": "¿Cuánto cuesta Kling Image 4.0?",
-      "a": "El importe depende del modo, la resolución, el número de imágenes y las referencias. Create indica si hay un presupuesto para tus ajustes antes de confirmar."
+      "a": "El monto depende del modo, la resolución, el número de imágenes y las referencias. Create indica si hay un presupuesto para tus ajustes antes de confirmar."
     },
     {
-      "q": "¿Puedo utilizar una imagen como fotograma inicial de vídeo?",
-      "a": "Guarda la imagen y elígela como fotograma de apertura de una generación de imagen a vídeo con Kling 4.0. El vídeo tiene sus propios ajustes y presupuesto."
+      "q": "¿Puedo utilizar una imagen como fotograma inicial de video?",
+      "a": "Guarda la imagen y elígela como fotograma de apertura de una generación de imagen a video con Kling 4.0. El video tiene sus propios ajustes y presupuesto."
     }
   ],
   "custom": {
@@ -113,9 +113,9 @@
     "decisionCards": [
       {
         "title": "Anima una imagen terminada",
-        "body": "Guarda la imagen y úsala como fotograma de apertura en una generación de vídeo independiente con Kling 4.0.",
+        "body": "Guarda la imagen y úsala como fotograma de apertura en una generación de video independiente con Kling 4.0.",
         "cta": {
-          "label": "Explorar Kling 4.0 vídeo",
+          "label": "Explorar Kling 4.0 video",
           "href": "/es/modelos/kling-v4"
         }
       },
@@ -144,7 +144,7 @@
     ],
     "pricingCopy": {
       "title": "Precio de Kling Image 4.0",
-      "subtitle": "Consulta el precio actual de una imagen a cada resolución. Create calcula el importe de toda la serie para la cantidad elegida.",
+      "subtitle": "Consulta el precio actual de una imagen a cada resolución. Create calcula el monto de toda la serie para la cantidad elegida.",
       "footnote": "Revisa el presupuesto exacto de tus ajustes antes de generar.",
       "ctaLabel": "Ver precios de imagen",
       "ctaHref": "/es/precios#kling-image-v4-pricing"

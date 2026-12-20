@@ -184,11 +184,11 @@
       },
       {
         "title": "Controles de Flash",
-        "body": "Crea escenas de 4 a 30 segundos a 480p o 720p. Flash acepta hasta 10 imágenes, 5 vídeos y 5 referencias de audio; se admiten referencias solo de audio. No incluye 1080p, 4K ni el flujo nativo de Draft a resultado final del modelo estándar."
+        "body": "Crea escenas de 4 a 30 segundos a 480p o 720p. Flash acepta hasta 10 imágenes, 5 videos y 5 referencias de audio; se admiten referencias solo de audio. No incluye 1080p, 4K ni el flujo nativo de Draft a resultado final del modelo estándar."
       },
       {
         "title": "Comparar el presupuesto actual",
-        "body": "Usa la misma duración, resolución, opción de audio y entradas. Un vídeo fuente cambia la duración facturable: una estimación solo de texto no calcula una generación con vídeo de referencia o una edición. El presupuesto actual de MaxVideoAI aparece antes de confirmar."
+        "body": "Usa la misma duración, resolución, opción de audio y entradas. Un video fuente cambia la duración facturable: una estimación solo de texto no calcula una generación con video de referencia o una edición. El presupuesto actual de MaxVideoAI aparece antes de confirmar."
       },
       {
         "title": "Evaluar los clips completos",
@@ -207,7 +207,7 @@
       },
       {
         "href": "/es/galeria/seedance",
-        "label": "Ejemplos de vídeo Seedance"
+        "label": "Ejemplos de video Seedance"
       },
       {
         "href": "/es/comparativa/seedance-2-5-vs-seedance-2-5-flash",
@@ -236,7 +236,7 @@
         },
         {
           "question": "¿Cómo comparar precios?",
-          "answer": "Usa la misma duración, resolución, opción de audio y entradas. Un vídeo fuente cambia la duración facturable: una estimación solo de texto no calcula una generación con vídeo de referencia o una edición. El presupuesto actual de MaxVideoAI aparece antes de confirmar."
+          "answer": "Usa la misma duración, resolución, opción de audio y entradas. Un video fuente cambia la duración facturable: una estimación solo de texto no calcula una generación con video de referencia o una edición. El presupuesto actual de MaxVideoAI aparece antes de confirmar."
         },
         {
           "question": "¿Qué modelo es más rápido o mejor?",

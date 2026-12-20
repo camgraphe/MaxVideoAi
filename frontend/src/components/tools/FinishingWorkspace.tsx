@@ -1,4 +1,5 @@
 'use client';
+import { currencyLocale } from '@/i18n/currency-locale';
 import { ToolMediaHandoff } from '@/components/library/ToolMediaHandoff.client';
 import { useEffect, useRef, useState, type ChangeEvent } from 'react';
 import { useRequireAuth } from '@/hooks/useRequireAuth';
@@ -148,7 +149,7 @@ export function FinishingSession({ auth, toolId, releasedQualities = [] }: { aut
         {'fps' in settings ? <label className="block text-xs">{labels.fps}<select className={`${controlClass} mt-2`} value={settings.fps} onChange={e => changeSettings({ fps: Number(e.target.value) })}><option value={60}>60 fps</option><option value={120}>120 fps</option></select></label> : null}
       </fieldset>
       {(toolId === 'restore-video' && settings.quality === 'pro') || pricing.quote?.generative ? <p className="mt-3 text-xs text-text-secondary">{labels.reconstruction}</p> : null}
-      <button type="button" className="mt-5 min-h-11 w-full rounded-lg bg-brand px-4 py-3 text-sm font-semibold text-on-brand" disabled={!released || !auth.user || running || busy || !pricing.ready} onClick={() => void run()}>{running ? copy.processing : pricing.loading ? copy.priceLoading : !releasedQualities.includes(settings.quality) ? labels.unavailable : labels.run}{pricing.quote && !running ? ` · ${new Intl.NumberFormat(locale, { style: 'currency', currency: pricing.quote.currency }).format(pricing.quote.totalCents / 100)}` : ''}</button>
+      <button type="button" className="mt-5 min-h-11 w-full rounded-lg bg-brand px-4 py-3 text-sm font-semibold text-on-brand" disabled={!released || !auth.user || running || busy || !pricing.ready} onClick={() => void run()}>{running ? copy.processing : pricing.loading ? copy.priceLoading : !releasedQualities.includes(settings.quality) ? labels.unavailable : labels.run}{pricing.quote && !running ? ` · ${new Intl.NumberFormat(currencyLocale(locale), { style: 'currency', currency: pricing.quote.currency }).format(pricing.quote.totalCents / 100)}` : ''}</button>
       {!releasedQualities.includes(settings.quality) ? <p className="mt-2 text-xs text-text-secondary">{labels.unavailableHint}</p> : null}
       {pricing.error ? <button type="button" className="mt-2 text-xs underline" onClick={pricing.refresh}>{copy.retryPrice}</button> : null}
     </section>}

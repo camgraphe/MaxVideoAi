@@ -1,4 +1,5 @@
 'use client';
+import { currencyLocale } from '@/i18n/currency-locale';
 import type {StudioPreparedExport} from '@/lib/studio/conversation-export-contract';
 import type {TimelineExportJobResponse} from '@/server/timeline-exports/contracts';
 import {usePreparedConversationExport} from '../_hooks/usePreparedConversationExport';
@@ -7,7 +8,7 @@ export function ConversationExportQuote({quote,jobs,busy,locale,onChange,onRenew
   const state=usePreparedConversationExport(quote,jobs,onChange);
   const t=(en:string,fr:string)=>locale==='fr'?fr:en;
   const price=state.job?.billing??quote.price;
-  const amount=price.amountCents===0?t('Free','Gratuit'):new Intl.NumberFormat(locale,{style:'currency',currency:price.currency}).format(price.amountCents/100);
+  const amount=price.amountCents===0?t('Free','Gratuit'):new Intl.NumberFormat(currencyLocale(locale),{style:'currency',currency:price.currency}).format(price.amountCents/100);
   const needsNewQuote=state.error==='QUOTE_EXPIRED'||state.error==='PRICING_REFRESH_REQUIRED'||(state.expired&&!state.uncertain&&!state.job);
   return <div className={styles.quote} aria-label={t('Film export quote','Devis d’export du film')}>
     <strong>{t('Your film','Votre film')} · {amount}</strong>

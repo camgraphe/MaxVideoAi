@@ -3,17 +3,17 @@
     "id": "01",
     "group": "start",
     "slug": "text-to-video",
-    "title": "Crear un vídeo a partir de texto",
-    "searchQuestion": "¿Cómo puedo crear un vídeo solo con texto, sin una imagen inicial?",
-    "answer": "En **Crear → Video**, escribe o pega el texto en **Prompt**. ¿Tienes una idea? Elige primero el modelo y los ajustes del plano. Cuéntasela a Milo en **Asistente de IA**, revisa su propuesta y pulsa **Usar prompt**.",
+    "title": "Crear un video a partir de texto",
+    "searchQuestion": "¿Cómo puedo crear un video solo con texto, sin una imagen inicial?",
+    "answer": "En **Crear → Video**, escribe o pega el texto en **Prompt**. ¿Prefieres que Milo prepare el prompt? Elige primero el modelo y los ajustes del plano. Cuéntale tu idea a Milo en **Asistente de IA**, revisa su propuesta y selecciona **Usar prompt**.",
     "steps": [
       {
         "title": "Elegir el modelo y los ajustes",
-        "body": "Abre **Crear** a la izquierda y elige **Video** en la parte superior. Mantén el modo **Crear**. Pulsa el nombre del modelo debajo de **Prompt** y elige uno de la lista.",
-        "more": "Deja **Referencias** sin archivos. Ajusta la duración, la resolución, el formato y el sonido según las opciones del modelo. Para crear un solo vídeo, deja **1x**.",
+        "body": "Abre **Crear** a la izquierda y elige **Video** en la parte superior. Mantén el modo **Crear**. Haz clic en el nombre del modelo debajo de **Prompt** y elige uno de la lista.",
+        "more": "Deja **Referencias** sin archivos. Ajusta la duración, la resolución, el formato y el sonido según las opciones del modelo. Para crear un solo video, deja **1x**.",
         "link": [
           "/es/academy/choose-model",
-          "Elegir un modelo de vídeo"
+          "Elegir un modelo de video"
         ]
       },
       {
@@ -26,31 +26,31 @@
           ],
           [
             "Asistente de IA",
-            "Abre **Asistente de IA**. Describe tu idea en pocas palabras en **Mensaje a Milo** y pulsa la flecha para enviarla. Milo adapta el texto al modelo y a los ajustes elegidos."
+            "Abre **Asistente de IA**. Describe tu idea en pocas palabras en **Mensaje a Milo** y haz clic en la flecha para enviarla. Milo adapta el texto al modelo y a los ajustes elegidos."
           ]
         ],
-        "more": "Si usas Milo, pulsa **Ver prompt** para revisar o editar su propuesta. **Usar prompt** copia el texto en **Prompt** sin generar el vídeo.",
+        "more": "Si usas Milo, selecciona **Ver prompt** para revisar o editar su propuesta. **Usar prompt** copia el texto en **Prompt** sin generar el video.",
         "link": [
           "/es/academy/milo-prompt",
-          "Usar Milo en el generador de vídeo"
+          "Usar Milo en el generador de video"
         ]
       },
       {
         "title": "Comprobar el precio y generar",
-        "body": "Revisa el texto y los ajustes que aparecen debajo de **Prompt**. Si cambiaste la duración o el formato después de la respuesta de Milo, comprueba que el texto sigue siendo adecuado.",
-        "more": "Espera a que se actualice el precio en **Generar**. Si te parece bien el importe y el botón está activo, pulsa **Generar** una sola vez.",
+        "body": "Revisa el texto y los ajustes que aparecen debajo de **Prompt**. Si cambiaste la duración o el formato después de la respuesta de Milo, verifica que el texto sigue siendo adecuado.",
+        "more": "Espera a que se actualice el precio en **Generar**. Si te parece bien el monto y el botón está activo, selecciona **Generar** una sola vez.",
         "link": [
           "/es/academy/check-price",
           "Consultar el precio antes de generar"
         ]
       },
       {
-        "title": "Ver y descargar el vídeo",
-        "body": "En el ordenador, abre **Actividad** a la derecha, junto a **Recientes**. Haz clic en la miniatura del vídeo terminado para verlo en el reproductor. Usa la flecha hacia abajo para descargarlo.",
-        "more": "Para encontrarlo más tarde, abre **Medios → Videos**, selecciona la miniatura y pulsa **Descargar original** si el archivo está disponible.",
+        "title": "Ver y descargar el video",
+        "body": "En la computadora, abre **Actividad** a la derecha, junto a **Recientes**. Haz clic en la miniatura del video terminado para verlo en el reproductor. Usa la flecha hacia abajo para descargarlo.",
+        "more": "Para encontrarlo más tarde, abre **Medios → Videos**, abre la miniatura y selecciona **Descargar original** si el archivo está disponible.",
         "link": [
           "/es/academy/find-download",
-          "Encontrar un vídeo anterior"
+          "Encontrar un video anterior"
         ]
       }
     ],
@@ -59,30 +59,30 @@
       [
         "attachment",
         "Sigue adjunta una foto anterior",
-        "Abre **Referencias** y pulsa **Quitar** en el archivo que quieres retirar de este borrador."
+        "Abre **Referencias** y selecciona **Quitar** en el archivo que quieres retirar de este borrador."
       ],
       [
         "check",
         "Veo un precio, pero el botón está desactivado",
-        "Comprueba que **Prompt** contiene el texto que quieres usar. En **Asistente de IA**, pulsa **Usar prompt**. Si aparece **Revisar y usar**, revisa los cambios antes de pulsar **Usar con estos ajustes**. Comprueba también si falta algún archivo obligatorio."
+        "Verifica que **Prompt** contenga el texto que quieres usar. En **Asistente de IA**, selecciona **Usar prompt**. Si aparece **Revisar y usar**, revisa los cambios antes de presionar **Usar con estos ajustes**. Verifica también si falta algún archivo obligatorio."
       ],
       [
         "quote",
         "El precio se está calculando o no está disponible",
-        "Espera a que aparezca el importe. Revisa la sesión y los ajustes. Si ya has pulsado **Generar**, comprueba primero **Actividad**."
+        "Espera a que aparezca el monto. Revisa la sesión y los ajustes. Si ya presionaste **Generar**, verifica primero **Actividad**."
       ],
       [
         "credits",
         "¿Qué créditos se utilizan?",
-        "La generación de vídeo se paga con el saldo de tu monedero MaxVideoAI. Las respuestas de Milo consumen créditos de asistencia en los modos Standard y Max. El modo Lite responde sin gastar créditos Milo. [Consultar ambos saldos](/es/academy/milo-credits)"
+        "La generación de video se paga con el saldo de tu billetera de MaxVideoAI. Las respuestas de Milo consumen créditos de asistencia en los modos Standard y Max. El modo Lite responde sin gastar créditos Milo. [Consultar ambos saldos](/es/academy/milo-credits)"
       ],
       [
         "recent",
-        "¿Cómo reutilizo un vídeo sin sustituir el texto?",
+        "¿Cómo reutilizo un video sin sustituir el texto?",
         "Para adjuntarlo al borrador, abre **Recientes → Videos**, selecciona la toma y revisa su función antes de añadirla. Abrir una toma anterior en **Actividad** también puede recuperar su texto y sus ajustes."
       ]
     ],
-    "cta": "Abrir el generador de vídeo",
+    "cta": "Abrir el generador de video",
     "href": "/app",
     "related": [
       "10",
@@ -90,9 +90,9 @@
       "27"
     ],
     "aliases": [
-      "texto a vídeo",
-      "hacer un vídeo con un prompt",
-      "vídeo sin foto",
+      "texto a video",
+      "hacer un video con un prompt",
+      "video sin foto",
       "primer clip con IA",
       "text to video ai",
       "Generate",
@@ -104,25 +104,25 @@
     "id": "02",
     "group": "start",
     "slug": "choose-model",
-    "title": "Elegir un modelo de vídeo",
-    "searchQuestion": "¿Dónde elijo el modelo para crear un vídeo a partir de texto, una foto o un clip?",
-    "answer": "En **Crear** → **Video**, pulsa el nombre del modelo debajo de **Prompt** y elige la fila de la versión que quieras. El editor adapta los ajustes y los campos disponibles.",
+    "title": "Elegir un modelo de video",
+    "searchQuestion": "¿Dónde elijo el modelo para crear un video a partir de texto, una foto o un clip?",
+    "answer": "En **Crear** → **Video**, haz clic en el nombre del modelo debajo de **Prompt** y elige la fila de la versión que quieras. El editor adapta los ajustes y los campos disponibles.",
     "steps": [
       {
         "title": "Elegir una versión",
-        "body": "Explora **Nuestra selección** o escribe un nombre en **Buscar modelos**. Los importes de la derecha son estimaciones. Para compararlos, comprueba que debajo de cada nombre figuren los mismos ajustes. Pulsa la fila de la versión que quieras."
+        "body": "Explora **Nuestra selección** o escribe un nombre en **Buscar modelos**. Los montos de la derecha son estimaciones. Para compararlos, verifica que debajo de cada nombre figuren los mismos ajustes. Haz clic en la fila de la versión que quieras."
       },
       {
         "title": "Ajustar el plano",
-        "body": "La lista se cierra y aparece el nuevo nombre debajo de **Prompt**. Pulsa la resolución actual para ver las opciones. Ajusta la duración y el formato del plano."
+        "body": "La lista se cierra y aparece el nuevo nombre debajo de **Prompt**. Haz clic en la resolución actual para ver las opciones. Ajusta la duración y el formato del plano."
       },
       {
         "title": "Adjuntar un archivo o describir el plano",
-        "body": "Si vas a usar un archivo, adjúntalo antes de describir el plano. En **Referencias**, el campo de inicio fija el primer fotograma. En **Imágenes**, una foto sirve de guía para el sujeto o el estilo. En **Vídeos**, un clip guía el movimiento. Escribe el texto en **Prompt**. También puedes contarle tu idea a Milo en **Asistente de IA**, revisar su propuesta y pulsar **Usar prompt**."
+        "body": "Si vas a usar un archivo, adjúntalo antes de describir el plano. En **Referencias**, el campo de inicio fija el primer fotograma. En **Imágenes**, una foto sirve de guía para el sujeto o el estilo. En **Videos**, un clip guía el movimiento. Escribe el texto en **Prompt**. También puedes contarle tu idea a Milo en **Asistente de IA**, revisar su propuesta y presionar **Usar prompt**."
       },
       {
         "title": "Generar y abrir el resultado",
-        "body": "Comprueba en **Generar** el precio con los ajustes y los archivos elegidos. Si te parece bien, pulsa **Generar** una sola vez. Cuando el plano esté listo, abre su miniatura en **Actividad**."
+        "body": "Verifica en **Generar** el precio con los ajustes y los archivos elegidos. Si te parece bien, selecciona **Generar** una sola vez. Cuando el plano esté listo, abre su miniatura en **Actividad**."
       }
     ],
     "helpTitle": "Si tienes algún problema",
@@ -130,20 +130,20 @@
       [
         "fichier-absent",
         "¿Qué hago si no veo la opción o el campo que busco?",
-        "Pulsa el nombre del modelo debajo de **Prompt** y elige otra versión. Si has adjuntado archivos, el panel **Referencias** indica cuáles ha dejado fuera el editor."
+        "Haz clic en el nombre del modelo debajo de **Prompt** y elige otra versión. Si has adjuntado archivos, el panel **Referencias** indica cuáles ha dejado fuera el editor."
       ],
       [
         "milo-modele",
         "¿Milo tiene en cuenta el modelo elegido?",
-        "Sí. En **Asistente de IA**, el nombre del modelo aparece junto a Milo. Cuéntale tu idea en pocas palabras. Milo prepara el texto para ese modelo con los ajustes del borrador. Revisa su propuesta y pulsa **Usar prompt**."
+        "Sí. En **Asistente de IA**, el nombre del modelo aparece junto a Milo. Cuéntale tu idea en pocas palabras. Milo prepara el texto para ese modelo con los ajustes del borrador. Revisa su propuesta y selecciona **Usar prompt**."
       ],
       [
         "mode-clip",
-        "¿Qué opción elijo para retocar un vídeo o continuarlo?",
-        "Para retocar el propio clip, pulsa [Modificar](/es/academy/modify-video). Para crear la continuación, elige [Extender](/es/academy/extend-video). Estas opciones dependen del modelo elegido."
+        "¿Qué opción elijo para retocar un video o continuarlo?",
+        "Para retocar el propio clip, selecciona [Modificar](/es/academy/modify-video). Para crear la continuación, elige [Extender](/es/academy/extend-video). Estas opciones dependen del modelo elegido."
       ]
     ],
-    "cta": "Abrir el generador de vídeo",
+    "cta": "Abrir el generador de video",
     "href": "/app",
     "related": [
       "10",
@@ -155,7 +155,7 @@
       "cambiar de modelo",
       "comparar modelos",
       "Seedance 2.6",
-      "¿Qué modelo de vídeo te conviene para una foto o un clip?",
+      "¿Qué modelo de video te conviene para una foto o un clip?",
       "qué modelo elegir para mi película",
       "wingsuit rally HappyWan MAGI-2"
     ]
@@ -164,21 +164,21 @@
     "id": "03",
     "group": "start",
     "slug": "check-price",
-    "title": "Consultar el precio de un vídeo",
-    "searchQuestion": "¿Dónde puedo ver el precio de mi vídeo y comparar dos resoluciones antes de generarlo?",
-    "answer": "En **Crear** → **Video**, el importe a la derecha de **Generar** es el total para el número de vídeos elegido. Cambia la resolución para comparar los precios sin generar nada.",
+    "title": "Consultar el precio de un video",
+    "searchQuestion": "¿Dónde puedo ver el precio de mi video y comparar dos resoluciones antes de generarlo?",
+    "answer": "En **Crear** → **Video**, el monto a la derecha de **Generar** es el total para el número de videos elegido. Cambia la resolución para comparar los precios sin generar nada.",
     "steps": [
       {
         "title": "Preparar el borrador",
-        "body": "Pulsa el nombre del modelo debajo de **Prompt** y elige una versión. Si necesitas archivos, adjúntalos. Ajusta la duración, la resolución, el formato y el sonido según las opciones disponibles. Para un solo vídeo, deja **1x**."
+        "body": "Haz clic en el nombre del modelo debajo de **Prompt** y elige una versión. Si necesitas archivos, adjúntalos. Ajusta la duración, la resolución, el formato y el sonido según las opciones disponibles. Para un solo video, deja **1x**."
       },
       {
-        "title": "Anotar el primer importe",
-        "body": "Escribe el texto en **Prompt**. También puedes contarle tu idea a Milo en **Asistente de IA**, revisar su propuesta y pulsar **Usar prompt**. Espera a que termine el cálculo y anota el total que aparece en **Generar** sin pulsar el botón."
+        "title": "Anotar el primer monto",
+        "body": "Escribe el texto en **Prompt**. También puedes contarle tu idea a Milo en **Asistente de IA**, revisar su propuesta y presionar **Usar prompt**. Espera a que termine el cálculo y anota el total que aparece en **Generar** sin presionar el botón."
       },
       {
         "title": "Comparar dos resoluciones",
-        "body": "Pulsa la resolución actual y cambia solo ese valor. Mantén el texto, los archivos y los demás ajustes. Espera a que se actualice el precio en **Generar** y compara los dos totales. Puedes volver a la resolución inicial."
+        "body": "Haz clic en la resolución actual y cambia solo ese valor. Mantén el texto, los archivos y los demás ajustes. Espera a que se actualice el precio en **Generar** y compara los dos totales. Puedes volver a la resolución inicial."
       }
     ],
     "helpTitle": "Si tienes algún problema",
@@ -186,20 +186,20 @@
       [
         "tableau",
         "¿Por qué aparece otro precio en la tabla de tarifas?",
-        "En la página [Precios](/es/precios), **Comparar precios de video** muestra configuraciones predefinidas. Pulsa **Consultar un precio en la app** para ver el precio de tu borrador."
+        "En la página [Precios](/es/precios), **Comparar precios de video** muestra configuraciones predefinidas. Selecciona **Consultar un precio en la app** para ver el precio de tu borrador."
       ],
       [
         "calcul",
         "¿Qué hago si el precio sigue sin aparecer?",
-        "Revisa los archivos obligatorios y los mensajes del generador. Espera a que aparezca el importe del borrador completo antes de hacer el pedido."
+        "Revisa los archivos obligatorios y los mensajes del generador. Espera a que aparezca el monto del borrador completo antes de hacer el pedido."
       ],
       [
         "duree-auto",
         "¿Qué significa Auto junto al reloj?",
-        "El modelo elige la duración del vídeo. Según el modelo, el precio puede calcularse a partir de la duración máxima. Para comparar dos resoluciones con la misma duración, fija el número de segundos antes de anotar los dos importes."
+        "El modelo elige la duración del video. Según el modelo, el precio puede calcularse a partir de la duración máxima. Para comparar dos resoluciones con la misma duración, fija el número de segundos antes de anotar los dos montos."
       ]
     ],
-    "cta": "Abrir el generador de vídeo",
+    "cta": "Abrir el generador de video",
     "href": "/app",
     "related": [
       "02",
@@ -208,7 +208,7 @@
     ],
     "aliases": [
       "HappyWan",
-      "precio de vídeo",
+      "precio de video",
       "cuánto cuesta",
       "pago por uso",
       "tarifas",
@@ -223,21 +223,21 @@
     "id": "04",
     "group": "start",
     "slug": "find-download",
-    "title": "Descargar el vídeo original",
-    "searchQuestion": "¿Dónde descargo el archivo original de un vídeo que ya he creado?",
-    "answer": "En **Medios** → **Videos**, abre la miniatura del vídeo. Si el archivo está disponible, pulsa **Descargar original** debajo del reproductor para guardarlo en tu dispositivo.",
+    "title": "Descargar el video original",
+    "searchQuestion": "¿Dónde descargo el archivo original de un video que ya he creado?",
+    "answer": "En **Medios** → **Videos**, abre la miniatura del video. Si el archivo está disponible, selecciona **Descargar original** debajo del reproductor para guardarlo en tu dispositivo.",
     "steps": [
       {
         "title": "Buscar la toma",
-        "body": "En la barra lateral, pulsa **Medios** y elige **Videos**. Identifica la toma por su miniatura y por la duración, si aparece."
+        "body": "En la barra lateral, selecciona **Medios** y elige **Videos**. Identifica la toma por su miniatura y por la duración, si aparece."
       },
       {
         "title": "Abrir la versión correcta",
-        "body": "Pulsa el centro de la miniatura. Si dos versiones se parecen, avanza en el reproductor hasta el movimiento o la frase que las distingue."
+        "body": "Haz clic en el centro de la miniatura. Si dos versiones se parecen, avanza en el reproductor hasta el movimiento o la frase que las distingue."
       },
       {
         "title": "Descargar el original",
-        "body": "Pulsa **Descargar original** debajo del reproductor. Abre el archivo descargado y busca el mismo fragmento."
+        "body": "Selecciona **Descargar original** debajo del reproductor. Abre el archivo descargado y busca el mismo fragmento."
       }
     ],
     "helpTitle": "Si tienes algún problema",
@@ -245,11 +245,11 @@
       [
         "enregistrer",
         "¿Para qué sirve «Guardar en Medios»?",
-        "**Guardar en Medios** conserva el vídeo en tu biblioteca para que puedas reutilizarlo. Para tener el archivo en tu dispositivo, elige **Descargar original** debajo del vídeo."
+        "**Guardar en Medios** conserva el video en tu biblioteca para que puedas reutilizarlo. Para tener el archivo en tu dispositivo, elige **Descargar original** debajo del video."
       ],
       [
         "video-absente",
-        "Mi vídeo no aparece en Medios. ¿Tengo que volver a generarlo?",
+        "Mi video no aparece en Medios. ¿Tengo que volver a generarlo?",
         "Consulta primero **Actividad**. Si la solicitud está **En curso**, espera a que termine. Si ya ha terminado, borra la búsqueda en **Medios**, abre **Filtros** y elige **Renders recientes** en **Vista de biblioteca**."
       ]
     ],
@@ -260,8 +260,8 @@
       "16"
     ],
     "aliases": [
-      "dónde están mis vídeos",
-      "guardar un vídeo en mi dispositivo",
+      "dónde están mis videos",
+      "guardar un video en mi dispositivo",
       "buscar una generación anterior",
       "archivo original",
       "On Three",
@@ -270,7 +270,7 @@
       "save video",
       "library",
       "dragón dorado",
-      "recuperar el archivo original del vídeo"
+      "recuperar el archivo original del video"
     ]
   },
   {
@@ -279,23 +279,23 @@
     "slug": "text-to-image",
     "title": "Crear una imagen a partir de texto",
     "searchQuestion": "¿Cómo creo una imagen con una simple descripción, sin aportar una foto?",
-    "answer": "En **Crear** → **Imagen**, deja **Referencias** sin archivos. Elige el formato, describe la imagen en **Prompt** y comprueba el precio antes de pulsar **Generar**.",
+    "answer": "En **Crear** → **Imagen**, deja **Referencias** sin archivos. Elige el formato, describe la imagen en **Prompt** y verifica el precio antes de presionar **Generar**.",
     "steps": [
       {
         "title": "Partir solo del texto",
-        "body": "Pulsa el nombre del modelo debajo de **Prompt** y elige la fila que prefieras. Si hay fotos adjuntas, abre **Referencias** y pulsa **Quitar** en cada una."
+        "body": "Haz clic en el nombre del modelo debajo de **Prompt** y elige la fila que prefieras. Si hay fotos adjuntas, abre **Referencias** y selecciona **Quitar** en cada una."
       },
       {
         "title": "Elegir el formato",
-        "body": "Debajo del campo de texto, pulsa el formato actual. Desplázate por la lista y elige las proporciones, por ejemplo, **Portrait 4:5** para una portada. Ajusta la resolución y el número de imágenes si aparecen esas opciones."
+        "body": "Debajo del campo de texto, haz clic en el formato actual. Desplázate por la lista y elige las proporciones, por ejemplo, **Portrait 4:5** para una portada. Ajusta la resolución y el número de imágenes si aparecen esas opciones."
       },
       {
         "title": "Describir la imagen",
-        "body": "Escribe o pega la descripción en **Prompt**. También puedes [contarle tu idea a Milo](/es/academy/milo-prompt) en **Asistente de IA**. Milo redacta un prompt adaptado al modelo y a tus ajustes. Revisa su propuesta y pulsa **Usar prompt**."
+        "body": "Escribe o pega la descripción en **Prompt**. También puedes [contarle tu idea a Milo](/es/academy/milo-prompt) en **Asistente de IA**. Milo redacta un prompt adaptado al modelo y a tus ajustes. Revisa su propuesta y selecciona **Usar prompt**."
       },
       {
         "title": "Generar y descargar",
-        "body": "Comprueba el importe y pulsa **Generar**. Cuando la imagen esté lista, pulsa la nueva miniatura en **Actividad**. Elige **Descargar original** debajo de la imagen para guardarla en tu dispositivo."
+        "body": "Verifica el monto y selecciona **Generar**. Cuando la imagen esté lista, haz clic en la nueva miniatura en **Actividad**. Elige **Descargar original** debajo de la imagen para guardarla en tu dispositivo."
       }
     ],
     "helpTitle": "Si tienes algún problema",
@@ -303,7 +303,7 @@
       [
         "source-demandee",
         "¿Por qué se me pide una imagen de origen?",
-        "Algunos modelos solo sirven para retocar imágenes. Si sigue siendo obligatorio adjuntar una foto, pulsa el nombre del modelo debajo de **Prompt** y elige otra versión."
+        "Algunos modelos solo sirven para retocar imágenes. Si sigue siendo obligatorio adjuntar una foto, haz clic en el nombre del modelo debajo de **Prompt** y elige otra versión."
       ]
     ],
     "cta": "Abrir el generador de imágenes",
@@ -329,11 +329,11 @@
     "slug": "image-edit",
     "title": "Cambiar el texto de una imagen",
     "searchQuestion": "¿Cómo sustituyo el título de una imagen sin alterar la composición?",
-    "answer": "En **Crear** → **Imagen**, pulsa el lápiz **Editar esta imagen** debajo de la vista previa o añade el original a **Referencias**. En **Prompt**, indica qué texto quieres sustituir y qué debe decir en su lugar.",
+    "answer": "En **Crear** → **Imagen**, haz clic en el lápiz **Editar esta imagen** debajo de la vista previa o añade el original a **Referencias**. En **Prompt**, indica qué texto quieres sustituir y qué debe decir en su lugar.",
     "steps": [
       {
         "title": "Adjuntar el original",
-        "body": "Si ya ves la imagen, pulsa el lápiz debajo de la vista previa. Si no, abre **Referencias** y elige **Subir** o **Elegir en Medios**. Deja solo la miniatura del original."
+        "body": "Si ya ves la imagen, haz clic en el lápiz debajo de la vista previa. Si no, abre **Referencias** y elige **Subir** o **Elegir en Medios**. Deja solo la miniatura del original."
       },
       {
         "title": "Ajustar el formato y corregir el texto",
@@ -341,11 +341,11 @@
       },
       {
         "title": "Aplicar el cambio",
-        "body": "Para [pedirle la corrección a Milo](/es/academy/milo-prompt), abre **Asistente de IA**. Dile qué palabras quieres sustituir y por cuáles. Revisa su propuesta y pulsa **Usar prompt**. Comprueba el importe antes de pulsar **Generar**."
+        "body": "Para [pedirle la corrección a Milo](/es/academy/milo-prompt), abre **Asistente de IA**. Dile qué palabras quieres sustituir y por cuáles. Revisa su propuesta y selecciona **Usar prompt**. Verifica el monto antes de presionar **Generar**."
       },
       {
         "title": "Revisar el resultado",
-        "body": "Abre la nueva miniatura en **Actividad**. Revisa las palabras y los acentos. Compara los márgenes y el dibujo con el original. Si te convence el resultado, pulsa **Descargar original**."
+        "body": "Abre la nueva miniatura en **Actividad**. Revisa las palabras y los acentos. Compara los márgenes y el dibujo con el original. Si te convence el resultado, selecciona **Descargar original**."
       }
     ],
     "helpTitle": "Si tienes algún problema",
@@ -353,7 +353,7 @@
       [
         "zones-modifiees",
         "¿Cómo repito la corrección si ha cambiado el dibujo?",
-        "Comprueba que la imagen inicial siga en **Referencias**. Quita las versiones intermedias y especifica qué elementos quieres conservar. La generación también puede modificar detalles alrededor del texto."
+        "Verifica que la imagen inicial siga en **Referencias**. Quita las versiones intermedias y especifica qué elementos quieres conservar. La generación también puede modificar detalles alrededor del texto."
       ]
     ],
     "cta": "Abrir el generador de imágenes",
@@ -378,11 +378,11 @@
     "slug": "camera-angle",
     "title": "Cambiar el ángulo de una foto",
     "searchQuestion": "¿Cómo cambio el punto de vista a partir de una sola foto?",
-    "answer": "En **Herramientas** → **Angle**, sube la foto y gírala en el **Selector 3D de ángulo**. Ajusta la vista y pulsa **Generar**. La nueva imagen aparece en **Salida**.",
+    "answer": "En **Herramientas** → **Angle**, sube la foto y gírala en el **Selector 3D de ángulo**. Ajusta la vista y selecciona **Generar**. La nueva imagen aparece en **Salida**.",
     "steps": [
       {
         "title": "Elegir la foto",
-        "body": "Elige un **Motor**. En **Imagen fuente**, pulsa **Subir** o **Elegir en Medios**. Si ya hay otra imagen, pulsa **Reemplazar**."
+        "body": "Elige un **Motor**. En **Imagen fuente**, selecciona **Subir** o **Elegir en Medios**. Si ya hay otra imagen, selecciona **Reemplazar**."
       },
       {
         "title": "Colocar la cámara",
@@ -390,11 +390,11 @@
       },
       {
         "title": "Generar una vista",
-        "body": "Para obtener el ángulo elegido, deja sin marcar **Generar desde los 4 mejores ángulos**. Comprueba el importe y pulsa **Generar**. Espera a que termine el proceso para ver el resultado en **Salida**."
+        "body": "Para obtener el ángulo elegido, deja sin marcar **Generar desde los 4 mejores ángulos**. Verifica el monto y selecciona **Generar**. Espera a que termine el proceso para ver el resultado en **Salida**."
       },
       {
         "title": "Guardar y cambiar de lado",
-        "body": "Pulsa **Descargar** en la esquina inferior derecha de la imagen nueva. Para obtener el contraplano, conserva la misma **Imagen fuente**, cambia la **Rotación** y genera una segunda imagen."
+        "body": "Selecciona **Descargar** en la esquina inferior derecha de la imagen nueva. Para obtener el contraplano, conserva la misma **Imagen fuente**, cambia la **Rotación** y genera una segunda imagen."
       }
     ],
     "helpTitle": "Si tienes algún problema",
@@ -407,7 +407,7 @@
       [
         "modele-modifie",
         "¿Por qué ha cambiado el modelo?",
-        "Un valor negativo de **Tilt** puede activar otro modelo. Revisa el nombre y el importe antes de pulsar **Generar**."
+        "Un valor negativo de **Tilt** puede activar otro modelo. Revisa el nombre y el monto antes de presionar **Generar**."
       ]
     ],
     "cta": "Abrir Angle",
@@ -438,15 +438,15 @@
     "steps": [
       {
         "title": "Añadir la foto",
-        "body": "Pulsa **Referencias** y elige **Subir** o **Elegir en Medios**. Cuando aparezca la miniatura, cierra la ventana. Elige el mismo formato que la foto. En **Prompt**, indica qué quieres conservar y qué quieres quitar."
+        "body": "Selecciona **Referencias** y elige **Subir** o **Elegir en Medios**. Cuando aparezca la miniatura, cierra la ventana. Elige el mismo formato que la foto. En **Prompt**, indica qué quieres conservar y qué quieres quitar."
       },
       {
         "title": "Activar la transparencia",
-        "body": "Pulsa el icono de los controles deslizantes de **Opciones**. En **Fondo**, elige **Transparent**. Algunos modelos seleccionan PNG automáticamente. Si en la barra de ajustes aparece **Formato de archivo**, elige **PNG**. Comprueba el precio y pulsa **Generar**."
+        "body": "Haz clic en el icono de los controles deslizantes de **Opciones**. En **Fondo**, elige **Transparent**. Algunos modelos seleccionan PNG automáticamente. Si en la barra de ajustes aparece **Formato de archivo**, elige **PNG**. Verifica el precio y selecciona **Generar**."
       },
       {
         "title": "Comprobar el PNG descargado",
-        "body": "En **Medios** → **Imágenes**, abre el resultado y pulsa **Descargar original**. En un editor, coloca el PNG sobre un fondo claro y luego sobre uno oscuro. El color debe cambiar alrededor del sujeto y en los huecos. Para esta prueba usamos **Velarium**, otra imagen creada solo a partir de texto."
+        "body": "En **Medios** → **Imágenes**, abre el resultado y selecciona **Descargar original**. En un editor, coloca el PNG sobre un fondo claro y luego sobre uno oscuro. El color debe cambiar alrededor del sujeto y en los huecos. Para esta prueba usamos **Velarium**, otra imagen creada solo a partir de texto."
       }
     ],
     "helpTitle": "Si tienes algún problema",
@@ -454,12 +454,12 @@
       [
         "fond-blanc",
         "¿Por qué el fondo sigue pareciendo blanco?",
-        "Algunos visores muestran los PNG sobre blanco. Coloca el archivo sobre un fondo oscuro. Si sigues viendo el blanco, comprueba que hayas elegido **Transparent** y descargado el original."
+        "Algunos visores muestran los PNG sobre blanco. Coloca el archivo sobre un fondo oscuro. Si sigues viendo el blanco, verifica que hayas elegido **Transparent** y descargado el original."
       ],
       [
         "format",
         "No veo «Formato de archivo». ¿Qué hago?",
-        "Con algunos modelos basta con elegir **Transparent** para obtener un PNG. Si falta **Fondo** o **Transparent**, pulsa el nombre del modelo debajo de **Prompt** y elige otra versión."
+        "Con algunos modelos basta con elegir **Transparent** para obtener un PNG. Si falta **Fondo** o **Transparent**, haz clic en el nombre del modelo debajo de **Prompt** y elige otra versión."
       ]
     ],
     "cta": "Abrir el generador de imágenes",
@@ -491,15 +491,15 @@
     "steps": [
       {
         "title": "Anotar las dimensiones del original",
-        "body": "En **Herramientas**, pulsa el filtro **Imagen** y luego **Ampliar imagen** en **Herramientas rápidas**. Pulsa **Importar** o **Elegir en Medios**. En **Original**, anota el ancho y el alto en píxeles que aparecen en la esquina superior izquierda de la imagen."
+        "body": "En **Herramientas**, haz clic en el filtro **Imagen** y luego **Ampliar imagen** en **Herramientas rápidas**. Selecciona **Importar** o **Elegir en Medios**. En **Original**, anota el ancho y el alto en píxeles que aparecen en la esquina superior izquierda de la imagen."
       },
       {
         "title": "Elegir el tamaño 2×",
-        "body": "En **Tamaño**, elige **2×** si aún no está seleccionado. Para elegir el tipo de archivo, abre **Opciones** → **Formato**. Cuando aparezca el precio, pulsa **Ampliar** debajo de las opciones."
+        "body": "En **Tamaño**, elige **2×** si aún no está seleccionado. Para elegir el tipo de archivo, abre **Opciones** → **Formato**. Cuando aparezca el precio, selecciona **Ampliar** debajo de las opciones."
       },
       {
         "title": "Comprobar el archivo obtenido",
-        "body": "Cuando termine el proceso, abre **Resultado** y compara sus dimensiones con las del original. Si no aparecen, consulta las propiedades del archivo descargado. Con **2×**, una imagen de 2 816 × 1 584 px debe pasar a 5 632 × 3 168 px. Usa **Comparar** o **Zoom** → **100%** para examinar un detalle y pulsa **Descargar**."
+        "body": "Cuando termine el proceso, abre **Resultado** y compara sus dimensiones con las del original. Si no aparecen, consulta las propiedades del archivo descargado. Con **2×**, una imagen de 2 816 × 1 584 px debe pasar a 5 632 × 3 168 px. Usa **Comparar** o **Zoom** → **100%** para examinar un detalle y selecciona **Descargar**."
       }
     ],
     "helpTitle": "Si tienes algún problema",
@@ -512,7 +512,7 @@
       [
         "devis-incomplet",
         "¿Por qué sigue desactivado el botón Ampliar?",
-        "Comprueba que hayas iniciado sesión y que el archivo se haya cargado del todo. Si aparece un error de precio, pulsa **Actualizar precio**."
+        "Verifica que hayas iniciado sesión y que el archivo se haya cargado del todo. Si aparece un error de precio, selecciona **Actualizar precio**."
       ],
       [
         "zoom",
@@ -543,25 +543,25 @@
     "id": "10",
     "group": "video",
     "slug": "animate-photo",
-    "title": "Animar una foto para crear un vídeo",
-    "searchQuestion": "¿Cómo hago que un vídeo de MaxVideoAI empiece con mi foto?",
+    "title": "Animar una foto para crear un video",
+    "searchQuestion": "¿Cómo hago que un video de MaxVideoAI empiece con mi foto?",
     "answer": "En **Crear** → **Video**, abre **Referencias** y coloca la foto en **Start image** o **First frame**. Así fijas el encuadre inicial. El campo **Imágenes** orienta el plano sin fijar el primer fotograma.",
     "steps": [
       {
         "title": "Elegir el modelo",
-        "body": "En **Crear** → **Video**, pulsa el nombre del modelo debajo de **Prompt**. Elige un modelo de la lista. Su nombre aparecerá debajo del campo."
+        "body": "En **Crear** → **Video**, haz clic en el nombre del modelo debajo de **Prompt**. Elige un modelo de la lista. Su nombre aparecerá debajo del campo."
       },
       {
         "title": "Colocar la foto al principio del plano",
-        "body": "Inicia sesión para subir la foto. En **Referencias**, selecciona el campo de inicio y pulsa **Subir** o **Elegir en Medios**. Comprueba la miniatura. Deja vacío el campo final si es opcional."
+        "body": "Inicia sesión para subir la foto. En **Referencias**, abre el campo de inicio y selecciona **Subir** o **Elegir en Medios**. Verifica la miniatura. Deja vacío el campo final si es opcional."
       },
       {
         "title": "Indicar el movimiento",
-        "body": "Ajusta la duración. Si puedes elegir el formato, usa las proporciones de la foto. Describe el movimiento en **Prompt**. También puedes [contarle tu idea a Milo](/es/academy/milo-prompt) en **Asistente de IA**. Revisa su propuesta y pulsa **Usar prompt**. Comprueba el precio y pulsa **Generar**."
+        "body": "Ajusta la duración. Si puedes elegir el formato, usa las proporciones de la foto. Describe el movimiento en **Prompt**. También puedes [contarle tu idea a Milo](/es/academy/milo-prompt) en **Asistente de IA**. Revisa su propuesta y selecciona **Usar prompt**. Verifica el precio y selecciona **Generar**."
       },
       {
-        "title": "Abrir el vídeo y comprobar el inicio",
-        "body": "Sigue la generación en **Actividad**. Abre la nueva miniatura y reproduce el vídeo desde el principio. Compara la posición del sujeto y los bordes del encuadre con la foto. Encontrarás la toma en **Medios** → **Videos**."
+        "title": "Abrir el video y comprobar el inicio",
+        "body": "Sigue la generación en **Actividad**. Abre la nueva miniatura y reproduce el video desde el principio. Compara la posición del sujeto y los bordes del encuadre con la foto. Encontrarás la toma en **Medios** → **Videos**."
       }
     ],
     "helpTitle": "Si tienes algún problema",
@@ -577,7 +577,7 @@
         "Sí. Algunos modelos usan las proporciones de la imagen inicial. Para cambiar el encuadre, recorta la foto antes de subirla."
       ]
     ],
-    "cta": "Abrir el generador de vídeo",
+    "cta": "Abrir el generador de video",
     "href": "/app",
     "related": [
       "11",
@@ -585,19 +585,19 @@
       "15"
     ],
     "aliases": [
-      "empezar un vídeo con mi foto",
+      "empezar un video con mi foto",
       "fotograma inicial",
       "mantener la postura inicial",
       "first frame",
       "start image",
       "image to video first frame",
       "Seedance 2.6",
-      "empezar el vídeo con mi foto exacta",
+      "empezar el video con mi foto exacta",
       "primer fotograma idéntico",
       "bailarina de falda azafrán",
       "empezar justo con mi foto",
-      "imagen a vídeo",
-      "transformar una foto en vídeo",
+      "imagen a video",
+      "transformar una foto en video",
       "image to video ai",
       "foto en movimiento",
       "animar una imagen",
@@ -609,7 +609,7 @@
       "transformer une image en vidéo",
       "transformer votre photo en vidéo",
       "animer une photo ia",
-      "imagen a vídeo ia",
+      "imagen a video ia",
       "hacer que mi foto se mueva",
       "animar una imagen fija"
     ]
@@ -618,25 +618,25 @@
     "id": "11",
     "group": "video",
     "slug": "first-last-frame",
-    "title": "Unir dos fotos en un vídeo",
-    "searchQuestion": "¿Cómo elijo la primera y la última imagen de un vídeo?",
+    "title": "Unir dos fotos en un video",
+    "searchQuestion": "¿Cómo elijo la primera y la última imagen de un video?",
     "answer": "En **Crear** → **Video**, abre **Referencias**. Coloca la primera foto en **Start image** y la segunda en **End image**. Según el modelo, estos campos pueden llamarse **First frame** y **Last frame**.",
     "steps": [
       {
         "title": "Abrir Referencias",
-        "body": "Debajo de **Prompt**, elige el modelo y pulsa **Referencias**. Usa los dos campos de inicio y fin."
+        "body": "Debajo de **Prompt**, elige el modelo y selecciona **Referencias**. Usa los dos campos de inicio y fin."
       },
       {
         "title": "Colocar cada foto",
-        "body": "En **Start image**, pulsa **Subir** o **Elegir en Medios**. Añade la segunda foto en **End image**. Debe aparecer una miniatura en cada campo."
+        "body": "En **Start image**, selecciona **Subir** o **Elegir en Medios**. Añade la segunda foto en **End image**. Debe aparecer una miniatura en cada campo."
       },
       {
         "title": "Unir las dos imágenes",
-        "body": "Elige la duración y describe en **Prompt** el movimiento entre las dos fotos. ¿Prefieres [contarle tu idea a Milo](/es/academy/milo-prompt)? Abre **Asistente de IA** e indica el movimiento que quieres. Revisa su propuesta y pulsa **Usar prompt**. Comprueba el importe con las dos fotos adjuntas antes de pulsar **Generar**."
+        "body": "Elige la duración y describe en **Prompt** el movimiento entre las dos fotos. ¿Prefieres [contarle tu idea a Milo](/es/academy/milo-prompt)? Abre **Asistente de IA** e indica el movimiento que quieres. Revisa su propuesta y selecciona **Usar prompt**. Verifica el monto con las dos fotos adjuntas antes de presionar **Generar**."
       },
       {
         "title": "Comparar el inicio y el final",
-        "body": "En **Actividad**, abre la nueva miniatura. Compara el primer y el último fotograma del plano con tus fotos y observa la transición entre ambos. Encontrarás el vídeo en **Medios** → **Videos**."
+        "body": "En **Actividad**, abre la nueva miniatura. Compara el primer y el último fotograma del plano con tus fotos y observa la transición entre ambos. Encontrarás el video en **Medios** → **Videos**."
       }
     ],
     "helpTitle": "Si tienes algún problema",
@@ -652,7 +652,7 @@
         "En **Crear** → **Video**, quita las fotos que hayas colocado en **Imágenes**. Si solo aparece el campo de inicio, cambia de modelo debajo de **Prompt** y vuelve a abrir **Referencias**."
       ]
     ],
-    "cta": "Abrir el generador de vídeo",
+    "cta": "Abrir el generador de video",
     "href": "/app",
     "related": [
       "10",
@@ -661,7 +661,7 @@
     ],
     "aliases": [
       "primer y último fotograma",
-      "vídeo entre dos fotos",
+      "video entre dos fotos",
       "dos fotogramas clave",
       "unir dos posturas",
       "start image",
@@ -675,25 +675,25 @@
     "id": "12",
     "group": "video",
     "slug": "reference-image",
-    "title": "Crear un vídeo con varias fotos de referencia",
-    "searchQuestion": "¿Cómo reúno a los personajes y el escenario en un vídeo sin fijar la primera imagen?",
+    "title": "Crear un video con varias fotos de referencia",
+    "searchQuestion": "¿Cómo reúno a los personajes y el escenario en un video sin fijar la primera imagen?",
     "answer": "En **Crear** → **Video**, añade todas las fotos a **Referencias** → **Imágenes**. Sirven de guía para definir el aspecto de los personajes, los objetos y el escenario. El encuadre inicial queda libre.",
     "steps": [
       {
         "title": "Abrir el campo Imágenes",
-        "body": "Debajo de **Prompt**, pulsa el nombre del modelo y elige uno de la lista. Abre **Referencias** y selecciona **Imágenes**. Deja vacíos los campos de inicio y fin."
+        "body": "Debajo de **Prompt**, haz clic en el nombre del modelo y elige uno de la lista. Abre **Referencias** y selecciona **Imágenes**. Deja vacíos los campos de inicio y fin."
       },
       {
         "title": "Añadir las fotos",
-        "body": "Inicia sesión y pulsa **Subir** o **Elegir en Medios**. Añade las fotos de una en una en **Imágenes**. Antes de cerrar el panel, comprueba el contador y el orden de las miniaturas."
+        "body": "Inicia sesión y selecciona **Subir** o **Elegir en Medios**. Añade las fotos de una en una en **Imágenes**. Antes de cerrar el panel, verifica el contador y el orden de las miniaturas."
       },
       {
         "title": "Preparar la escena",
-        "body": "Ajusta la duración y el formato. Describe la escena en **Prompt** o [cuéntale tu idea a Milo](/es/academy/milo-prompt) en **Asistente de IA**. Si usas Milo, indícale para qué sirve cada foto. Revisa su propuesta y pulsa **Usar prompt**. Comprueba el importe antes de pulsar **Generar**."
+        "body": "Ajusta la duración y el formato. Describe la escena en **Prompt** o [cuéntale tu idea a Milo](/es/academy/milo-prompt) en **Asistente de IA**. Si usas Milo, indícale para qué sirve cada foto. Revisa su propuesta y selecciona **Usar prompt**. Verifica el monto antes de presionar **Generar**."
       },
       {
         "title": "Identificar los elementos de las fotos",
-        "body": "En **Actividad**, abre la nueva miniatura. Reproduce el vídeo y compara los personajes y el escenario con tus fotos, aunque cambie el encuadre. Encontrarás el clip en **Medios** → **Videos**."
+        "body": "En **Actividad**, abre la nueva miniatura. Reproduce el video y compara los personajes y el escenario con tus fotos, aunque cambie el encuadre. Encontrarás el clip en **Medios** → **Videos**."
       }
     ],
     "helpTitle": "Si tienes algún problema",
@@ -701,7 +701,7 @@
       [
         "quatrieme-photo",
         "Veo tres miniaturas y «+1». ¿Dónde está mi cuarta foto?",
-        "La cuarta foto está adjunta. Pulsa **+1** para verla en **Referencias**."
+        "La cuarta foto está adjunta. Selecciona **+1** para verla en **Referencias**."
       ],
       [
         "images-indisponible",
@@ -710,11 +710,11 @@
       ],
       [
         "premiere-image",
-        "¿La primera foto fija el inicio del vídeo?",
+        "¿La primera foto fija el inicio del video?",
         "En **Imágenes**, el orden sirve para identificar las fotos. Para elegir el encuadre inicial, quita las fotos de este campo y coloca la que quieras en **Start image** o **First frame**."
       ]
     ],
-    "cta": "Abrir el generador de vídeo",
+    "cta": "Abrir el generador de video",
     "href": "/app",
     "related": [
       "10",
@@ -727,7 +727,7 @@
       "varias fotos de referencia",
       "Every Floor",
       "imágenes de referencia",
-      "varias imágenes en vídeo",
+      "varias imágenes en video",
       "combinar fotos"
     ]
   },
@@ -735,46 +735,46 @@
     "id": "13",
     "group": "video",
     "slug": "video-reference",
-    "title": "Crear un plano a partir de un vídeo de referencia",
-    "searchQuestion": "¿Cómo reproduzco el movimiento de un vídeo en un plano nuevo?",
-    "answer": "En **Crear** → **Video**, abre **Referencias** → **Vídeos**. El clip guía el movimiento del nuevo plano. Para retocar el propio clip, [usa el modo Modificar](/es/academy/modify-video).",
+    "title": "Crear un plano a partir de un video de referencia",
+    "searchQuestion": "¿Cómo reproduzco el movimiento de un video en un plano nuevo?",
+    "answer": "En **Crear** → **Video**, abre **Referencias** → **Videos**. El clip guía el movimiento del nuevo plano. Para retocar el propio clip, [usa el modo Modificar](/es/academy/modify-video).",
     "steps": [
       {
-        "title": "Abrir las referencias de vídeo",
-        "body": "Debajo de **Prompt**, pulsa el nombre del modelo y elige uno de la lista. En el modo **Crear**, abre **Referencias** y luego **Vídeos**."
+        "title": "Abrir las referencias de video",
+        "body": "Debajo de **Prompt**, haz clic en el nombre del modelo y elige uno de la lista. En el modo **Crear**, abre **Referencias** y luego **Videos**."
       },
       {
         "title": "Adjuntar el clip y las fotos",
-        "body": "Pulsa **Subir** para elegir un archivo de tu dispositivo o **Elegir en Medios**. Para conservar el clip completo, deja la duración que aparece. También puedes añadir fotos en **Imágenes**. Pulsa **Cerrar**."
+        "body": "Selecciona **Subir** para elegir un archivo de tu dispositivo o **Elegir en Medios**. Para conservar el clip completo, deja la duración que aparece. También puedes añadir fotos en **Imágenes**. Selecciona **Cerrar**."
       },
       {
         "title": "Generar el plano",
-        "body": "Ajusta la duración y el formato del nuevo plano. En **Prompt**, describe el movimiento que quieres reproducir y qué debe cambiar. También puedes [contarle tu idea a Milo](/es/academy/milo-prompt) en **Asistente de IA**. Revisa su propuesta y pulsa **Usar prompt**. Comprueba el importe antes de pulsar **Generar**."
+        "body": "Ajusta la duración y el formato del nuevo plano. En **Prompt**, describe el movimiento que quieres reproducir y qué debe cambiar. También puedes [contarle tu idea a Milo](/es/academy/milo-prompt) en **Asistente de IA**. Revisa su propuesta y selecciona **Usar prompt**. Verifica el monto antes de presionar **Generar**."
       },
       {
         "title": "Comparar los dos planos",
-        "body": "En **Actividad**, pulsa la nueva miniatura. Fíjate en qué momento pasa el monopatín por encima de la lata en cada vídeo. El plano nuevo queda disponible en **Medios** → **Videos**."
+        "body": "En **Actividad**, haz clic en la nueva miniatura. Fíjate en qué momento pasa el monopatín por encima de la lata en cada video. El plano nuevo queda disponible en **Medios** → **Videos**."
       }
     ],
     "helpTitle": "Si tienes algún problema",
     "help": [
       [
         "passage",
-        "¿Cómo uso solo una parte del vídeo?",
-        "Si debajo del clip aparece **Elegir fragmento**, pulsa esa opción. Arrastra los dos extremos de la selección y pulsa **Reproducir fragmento**. Confirma con **Usar este fragmento** o pulsa **Cancelar** para conservar el clip completo."
+        "¿Cómo uso solo una parte del video?",
+        "Si debajo del clip aparece **Elegir fragmento**, haz clic en esa opción. Arrastra los dos extremos de la selección y selecciona **Reproducir fragmento**. Confirma con **Usar este fragmento** o selecciona **Cancelar** para conservar el clip completo."
       ],
       [
         "images-seules",
-        "No veo Vídeos. ¿Qué hago?",
-        "Vuelve al modo **Crear**. Si has adjuntado una imagen de inicio o de fin, quítala y vuelve a abrir **Referencias**. Si sigue sin aparecer **Vídeos**, cambia de modelo debajo de **Prompt**."
+        "No veo Videos. ¿Qué hago?",
+        "Vuelve al modo **Crear**. Si has adjuntado una imagen de inicio o de fin, quítala y vuelve a abrir **Referencias**. Si sigue sin aparecer **Videos**, cambia de modelo debajo de **Prompt**."
       ],
       [
         "duree",
         "¿La duración del clip determina la del plano nuevo?",
-        "La duración debajo del clip corresponde a la referencia. Para ajustar la duración del resultado, pulsa el número de segundos junto al reloj, debajo de **Prompt**, si está disponible."
+        "La duración debajo del clip corresponde a la referencia. Para ajustar la duración del resultado, haz clic en el número de segundos junto al reloj, debajo de **Prompt**, si está disponible."
       ]
     ],
-    "cta": "Abrir el generador de vídeo",
+    "cta": "Abrir el generador de video",
     "href": "/app",
     "related": [
       "12",
@@ -784,39 +784,39 @@
     "aliases": [
       "clip de referencia",
       "reutilizar un movimiento de cámara",
-      "inspirarse en un vídeo",
+      "inspirarse en un video",
       "nuevo plano desde un clip",
       "reference to video",
       "video reference",
       "Seedance 2.6",
       "FIZZ monopatín lata",
       "FIZZ",
-      "vídeo de referencia"
+      "video de referencia"
     ]
   },
   {
     "id": "14",
     "group": "video",
     "slug": "video-sound",
-    "title": "Generar un vídeo con o sin sonido",
-    "searchQuestion": "¿Cómo activo o desactivo el sonido antes de generar un vídeo?",
-    "answer": "En **Crear** → **Video**, abre el ajuste **Audio** debajo de **Prompt**. Elige **On** para pedir sonido u **Off** para un vídeo sin sonido. El altavoz del reproductor solo controla lo que oyes al reproducirlo.",
+    "title": "Generar un video con o sin sonido",
+    "searchQuestion": "¿Cómo activo o desactivo el sonido antes de generar un video?",
+    "answer": "En **Crear** → **Video**, abre el ajuste **Audio** debajo de **Prompt**. Elige **On** para pedir sonido u **Off** para un video sin sonido. El altavoz del reproductor solo controla lo que oyes al reproducirlo.",
     "steps": [
       {
         "title": "Elegir el modelo",
-        "body": "Debajo de **Prompt**, pulsa el nombre del modelo y elige uno de la lista. Ajusta la duración y el formato."
+        "body": "Debajo de **Prompt**, haz clic en el nombre del modelo y elige uno de la lista. Ajusta la duración y el formato."
       },
       {
-        "title": "Ajustar el sonido del vídeo",
-        "body": "En la barra de ajustes, pulsa el altavoz junto a **On** u **Off**. Selecciona **On** para un vídeo con sonido u **Off** para un vídeo sin sonido. La opción elegida sigue visible debajo de **Prompt**."
+        "title": "Ajustar el sonido del video",
+        "body": "En la barra de ajustes, haz clic en el altavoz junto a **On** u **Off**. Selecciona **On** para un video con sonido u **Off** para un video sin sonido. La opción elegida sigue visible debajo de **Prompt**."
       },
       {
-        "title": "Generar el vídeo",
-        "body": "Describe la escena en **Prompt**. Para [contarle tu idea a Milo](/es/academy/milo-prompt), abre **Asistente de IA** y dile qué quieres oír. Revisa su propuesta y pulsa **Usar prompt**. Comprueba el importe antes de pulsar **Generar**."
+        "title": "Generar el video",
+        "body": "Describe la escena en **Prompt**. Para [contarle tu idea a Milo](/es/academy/milo-prompt), abre **Asistente de IA** y dile qué quieres oír. Revisa su propuesta y selecciona **Usar prompt**. Verifica el monto antes de presionar **Generar**."
       },
       {
         "title": "Escuchar el resultado",
-        "body": "En **Actividad**, abre la nueva miniatura. Si el altavoz debajo del vídeo está tachado, púlsalo para activar el sonido del reproductor. Encontrarás la toma en **Medios** → **Videos**."
+        "body": "En **Actividad**, abre la nueva miniatura. Si el altavoz debajo del video está tachado, presiónalo para activar el sonido del reproductor. Encontrarás la toma en **Medios** → **Videos**."
       }
     ],
     "helpTitle": "Si tienes algún problema",
@@ -824,20 +824,20 @@
       [
         "lecture",
         "He elegido On. ¿Por qué no oigo nada?",
-        "Si el altavoz está tachado, pulsa **Activar sonido** debajo del vídeo. Revisa también el volumen del dispositivo. Este botón no modifica el archivo."
+        "Si el altavoz está tachado, selecciona **Activar sonido** debajo del video. Revisa también el volumen del dispositivo. Este botón no modifica el archivo."
       ],
       [
         "audio-verrouille",
         "¿Por qué no aparece el ajuste Audio o está bloqueado?",
-        "Según el modelo y el modo elegidos, el sonido puede venir incluido o no estar disponible. Para cambiar de modelo, pulsa su nombre debajo de **Prompt**."
+        "Según el modelo y el modo elegidos, el sonido puede venir incluido o no estar disponible. Para cambiar de modelo, haz clic en su nombre debajo de **Prompt**."
       ],
       [
         "son-apres",
-        "¿Puedo activar el sonido de un vídeo creado con Off?",
-        "El botón del reproductor no crea una pista de audio. Puedes [crear un efecto de sonido aparte](/es/academy/sound-effects) o generar otra toma con **On**. La nueva generación tiene un coste y las imágenes pueden cambiar."
+        "¿Puedo activar el sonido de un video creado con Off?",
+        "El botón del reproductor no crea una pista de audio. Puedes [crear un efecto de sonido aparte](/es/academy/sound-effects) o generar otra toma con **On**. La nueva generación tiene un costo y las imágenes pueden cambiar."
       ]
     ],
-    "cta": "Abrir el generador de vídeo",
+    "cta": "Abrir el generador de video",
     "href": "/app",
     "related": [
       "04",
@@ -845,11 +845,11 @@
       "28"
     ],
     "aliases": [
-      "vídeo con sonido",
-      "vídeo mudo",
+      "video con sonido",
+      "video mudo",
       "activar o quitar el audio",
-      "generar vídeo con efectos de sonido",
-      "vídeo sin sonido",
+      "generar video con efectos de sonido",
+      "video sin sonido",
       "voces",
       "activar audio",
       "audio nativo",
@@ -861,21 +861,21 @@
     "id": "15",
     "group": "video",
     "slug": "vertical-video",
-    "title": "Crear un vídeo vertical en 9:16",
-    "searchQuestion": "¿Dónde elijo el formato vertical 9:16 para mi vídeo?",
-    "answer": "En **Crear** → **Video**, pulsa el formato actual debajo de **Prompt** y elige **9:16**. Desplázate por la lista si hace falta.",
+    "title": "Crear un video vertical en 9:16",
+    "searchQuestion": "¿Dónde elijo el formato vertical 9:16 para mi video?",
+    "answer": "En **Crear** → **Video**, haz clic en el formato actual debajo de **Prompt** y elige **9:16**. Desplázate por la lista si hace falta.",
     "steps": [
       {
         "title": "Localizar el formato",
-        "body": "Debajo de **Prompt**, pulsa el nombre del modelo y elige uno. Busca las proporciones que aparecen junto a la resolución en la fila de ajustes, por ejemplo, **16:9**."
+        "body": "Debajo de **Prompt**, haz clic en el nombre del modelo y elige uno. Busca las proporciones que aparecen junto a la resolución en la fila de ajustes, por ejemplo, **16:9**."
       },
       {
         "title": "Cambiar a 9:16",
-        "body": "Pulsa las proporciones. Si aparece **Más opciones ↓**, desplázate hacia abajo. Selecciona **9:16**. El menú se cierra y el botón muestra **9:16**. Ajusta después la duración del plano."
+        "body": "Haz clic en las proporciones. Si aparece **Más opciones ↓**, desplázate hacia abajo. Selecciona **9:16**. El menú se cierra y el botón muestra **9:16**. Ajusta después la duración del plano."
       },
       {
-        "title": "Crear y revisar el vídeo",
-        "body": "Escribe el texto en **Prompt** o [cuéntale una idea a Milo](/es/academy/milo-prompt) en **Asistente de IA**. Si usas Milo, revisa su propuesta y pulsa **Usar prompt**. Comprueba el formato y el precio antes de pulsar **Generar**. En **Actividad**, abre el resultado y comprueba que el sujeto siga visible durante todo el movimiento."
+        "title": "Crear y revisar el video",
+        "body": "Escribe el texto en **Prompt** o [cuéntale una idea a Milo](/es/academy/milo-prompt) en **Asistente de IA**. Si usas Milo, revisa su propuesta y selecciona **Usar prompt**. Verifica el formato y el precio antes de presionar **Generar**. En **Actividad**, abre el resultado y verifica que el sujeto siga visible durante todo el movimiento."
       }
     ],
     "helpTitle": "Si tienes algún problema",
@@ -883,7 +883,7 @@
       [
         "format-absent",
         "No veo 9:16. ¿Qué hago?",
-        "Desplázate hasta el final de la lista. Los formatos dependen del modelo y del modo. Si el vídeo de origen fija el encuadre, el selector puede desaparecer. Para partir de texto, vuelve al modo **Crear** y, si hace falta, elige otro modelo debajo de **Prompt**."
+        "Desplázate hasta el final de la lista. Los formatos dependen del modelo y del modo. Si el video de origen fija el encuadre, el selector puede desaparecer. Para partir de texto, vuelve al modo **Crear** y, si hace falta, elige otro modelo debajo de **Prompt**."
       ],
       [
         "resolution",
@@ -891,17 +891,18 @@
         "**9:16** indica las proporciones del encuadre vertical. **1080p** es la resolución. Abre la toma en **Medios** → **Videos**. Si aparecen las dimensiones debajo del reproductor, **1 080 × 1 920** corresponde al formato vertical 9:16."
       ]
     ],
-    "cta": "Abrir el generador de vídeo",
+    "cta": "Abrir el generador de video",
     "href": "/app",
     "related": [
       "22",
       "02"
     ],
     "aliases": [
-      "vídeo en formato retrato",
+      "video en formato retrato",
       "formato para Reels",
       "formato de YouTube Shorts",
-      "vídeo para móvil",
+      "video para celular",
+      "video para móvil",
       "9:16",
       "9x16",
       "shorts",
@@ -917,25 +918,25 @@
     "id": "16",
     "group": "video",
     "slug": "extend-video",
-    "title": "Extender un vídeo",
-    "searchQuestion": "¿Cómo añado unos segundos al final de un vídeo?",
-    "answer": "En **Crear** → **Video**, elige **Extender**, añade el clip en **Vídeo que prolongar** y ajusta la duración de la continuación. Conserva el original, porque el nuevo archivo puede contener solo los segundos añadidos.",
+    "title": "Extender un video",
+    "searchQuestion": "¿Cómo añado unos segundos al final de un video?",
+    "answer": "En **Crear** → **Video**, elige **Extender**, añade el clip en **Video que prolongar** y ajusta la duración de la continuación. Conserva el original, porque el nuevo archivo puede contener solo los segundos añadidos.",
     "steps": [
       {
         "title": "Activar el modo Extender",
-        "body": "Encima del campo **Prompt**, pulsa **Extender**, a la derecha de **Modificar**. El botón **Vídeo que prolongar** aparece debajo del campo."
+        "body": "Encima del campo **Prompt**, selecciona **Extender**, a la derecha de **Modificar**. El botón **Video que prolongar** aparece debajo del campo."
       },
       {
-        "title": "Añadir el vídeo de origen",
-        "body": "Abre **Vídeo que prolongar**. Pulsa **Subir** o **Elegir en Medios**. Para conservar el clip completo, espera a que aparezcan la miniatura y la duración, y pulsa **Cerrar**."
+        "title": "Añadir el video de origen",
+        "body": "Abre **Video que prolongar**. Selecciona **Subir** o **Elegir en Medios**. Para conservar el clip completo, espera a que aparezcan la miniatura y la duración, y selecciona **Cerrar**."
       },
       {
         "title": "Ajustar la duración y el sonido de la continuación",
-        "body": "Pulsa la duración junto al reloj. Aquí añadimos 7 segundos a un vídeo de 16 segundos. Para pedir sonido, elige **On** en el menú del altavoz si está disponible. Describe la continuación en **Prompt** o [cuéntale tu idea a Milo](/es/academy/milo-prompt) en **Asistente de IA**. Si usas Milo, revisa su propuesta y pulsa **Usar prompt**."
+        "body": "Haz clic en la duración junto al reloj. Aquí añadimos 7 segundos a un video de 16 segundos. Para pedir sonido, elige **On** en el menú del altavoz si está disponible. Describe la continuación en **Prompt** o [cuéntale tu idea a Milo](/es/academy/milo-prompt) en **Asistente de IA**. Si usas Milo, revisa su propuesta y selecciona **Usar prompt**."
       },
       {
         "title": "Generar y comprobar la continuidad",
-        "body": "Comprueba el importe y pulsa **Prolongar vídeo**. Abre la nueva miniatura en **Actividad**. En este caso, el archivo contiene los 7 segundos añadidos. Al montar el vídeo, coloca el archivo justo después del original y comprueba la transición."
+        "body": "Verifica el monto y selecciona **Prolongar video**. Abre la nueva miniatura en **Actividad**. En este caso, el archivo contiene los 7 segundos añadidos. Al montar el video, coloca el archivo justo después del original y verifica la transición."
       }
     ],
     "helpTitle": "Si tienes algún problema",
@@ -943,25 +944,25 @@
       [
         "mode-absent",
         "No veo Extender. ¿Dónde está?",
-        "Pulsa el nombre del modelo debajo de **Prompt** y [elige otro modelo](/es/academy/choose-model). Si está activo el modo **Crear**, pulsa **Extender**."
+        "Haz clic en el nombre del modelo debajo de **Prompt** y [elige otro modelo](/es/academy/choose-model). Si está activo el modo **Crear**, selecciona **Extender**."
       ],
       [
         "source-interdite",
         "¿Por qué no puedo subir mi archivo?",
-        "Algunos modelos solo admiten vídeos generados previamente en tu cuenta. En ese caso, elige una toma de la lista."
+        "Algunos modelos solo admiten videos generados previamente en tu cuenta. En ese caso, elige una toma de la lista."
       ],
       [
         "passage",
         "¿Cómo continúo un clip demasiado largo a partir del final?",
-        "Si aparece **Elegir fragmento**, pulsa esa opción. Mueve el inicio de la selección de forma que el último fotograma siga incluido y pulsa **Usar este fragmento**."
+        "Si aparece **Elegir fragmento**, haz clic en esa opción. Mueve el inicio de la selección de forma que el último fotograma siga incluido y selecciona **Usar este fragmento**."
       ],
       [
         "raccord",
         "¿Tengo que unir los dos archivos?",
-        "Mira el principio del archivo nuevo. Si empieza donde termina el vídeo de origen, coloca los dos archivos uno tras otro. Si ya incluye el clip completo, conserva solo el archivo nuevo."
+        "Mira el principio del archivo nuevo. Si empieza donde termina el video de origen, coloca los dos archivos uno tras otro. Si ya incluye el clip completo, conserva solo el archivo nuevo."
       ]
     ],
-    "cta": "Abrir el generador de vídeo",
+    "cta": "Abrir el generador de video",
     "href": "/app",
     "related": [
       "17",
@@ -969,7 +970,7 @@
     ],
     "aliases": [
       "alargar un clip",
-      "continuar un vídeo",
+      "continuar un video",
       "añadir segundos al final",
       "extender la última toma",
       "ai video extender",
@@ -980,7 +981,7 @@
       "extend video",
       "prolonger une vidéo",
       "rallonger une vidéo",
-      "alargar un vídeo",
+      "alargar un video",
       "gorila puertas azules"
     ]
   },
@@ -988,25 +989,25 @@
     "id": "17",
     "group": "edit",
     "slug": "modify-video",
-    "title": "Modificar un vídeo",
-    "searchQuestion": "¿Cómo retoco un elemento de mi vídeo sin perder el movimiento?",
-    "answer": "En **Crear** → **Video**, pulsa **Modificar**. Abre **Vídeo que modificar** para adjuntar el clip de origen. Describe qué quieres cambiar y qué debe mantenerse en su sitio.",
+    "title": "Modificar un video",
+    "searchQuestion": "¿Cómo retoco un elemento de mi video sin perder el movimiento?",
+    "answer": "En **Crear** → **Video**, selecciona **Modificar**. Abre **Video que modificar** para adjuntar el clip de origen. Describe qué quieres cambiar y qué debe mantenerse en su sitio.",
     "steps": [
       {
         "title": "Activar el modo Modificar",
-        "body": "En el editor, pulsa **Modificar** junto a **Crear**. La opción **Vídeo que modificar** aparece debajo de **Prompt**."
+        "body": "En el editor, selecciona **Modificar** junto a **Crear**. La opción **Video que modificar** aparece debajo de **Prompt**."
       },
       {
         "title": "Adjuntar el clip de origen",
-        "body": "Abre **Vídeo que modificar**. Pulsa **Subir** o **Elegir en Medios**. Cuando aparezcan la miniatura y la duración del clip, pulsa **Cerrar**. Para precisar el resultado, puedes añadir una foto en **Referencias** → **Imágenes** si aparece ese campo."
+        "body": "Abre **Video que modificar**. Selecciona **Subir** o **Elegir en Medios**. Cuando aparezcan la miniatura y la duración del clip, selecciona **Cerrar**. Para precisar el resultado, puedes añadir una foto en **Referencias** → **Imágenes** si aparece ese campo."
       },
       {
-        "title": "Ajustar el vídeo y describir el cambio",
-        "body": "Ajusta la duración, el formato y el sonido si están disponibles. En **Prompt**, indica qué quieres sustituir y qué movimiento debe mantenerse. También puedes contarle tu idea a Milo en **Asistente de IA**, revisar su propuesta y pulsar **Usar prompt**. Comprueba el precio y pulsa una sola vez **Modificar vídeo**."
+        "title": "Ajustar el video y describir el cambio",
+        "body": "Ajusta la duración, el formato y el sonido si están disponibles. En **Prompt**, indica qué quieres sustituir y qué movimiento debe mantenerse. También puedes contarle tu idea a Milo en **Asistente de IA**, revisar su propuesta y presionar **Usar prompt**. Verifica el precio y haz clic una sola vez **Modificar video**."
       },
       {
         "title": "Comparar las dos versiones",
-        "body": "Cuando el resultado esté listo, abre su miniatura en **Actividad**. Compara las dos versiones en el mismo instante. Observa también el movimiento de los elementos cercanos y comprueba el sonido."
+        "body": "Cuando el resultado esté listo, abre su miniatura en **Actividad**. Compara las dos versiones en el mismo instante. Observa también el movimiento de los elementos cercanos y verifica el sonido."
       }
     ],
     "helpTitle": "Si tienes algún problema",
@@ -1014,30 +1015,30 @@
       [
         "mode-absent",
         "No veo Modificar. ¿Dónde está?",
-        "Pulsa el nombre del modelo debajo de **Prompt**, [elige otra versión](/es/academy/choose-model) y pulsa **Modificar**."
+        "Haz clic en el nombre del modelo debajo de **Prompt**, [elige otra versión](/es/academy/choose-model) y selecciona **Modificar**."
       ],
       [
         "source-absente",
-        "¿Por qué no aparece el precio después de añadir el vídeo?",
-        "Comprueba que el clip esté en el campo del vídeo de origen y que su duración respete los límites indicados. Si se te pide un fragmento, termina de seleccionarlo para ver el precio."
+        "¿Por qué no aparece el precio después de añadir el video?",
+        "Verifica que el clip esté en el campo del video de origen y que su duración respete los límites indicados. Si se te pide un fragmento, termina de seleccionarlo para ver el precio."
       ],
       [
         "audio-source",
         "¿Se conservará la voz del clip original?",
-        "No siempre. En esta demostración, **Audio generado** está desactivado y el nuevo vídeo no tiene sonido. Para conservar la voz original, guarda la pista del primer clip y sincronízala al montar el vídeo."
+        "No siempre. En esta demostración, **Audio generado** está desactivado y el nuevo video no tiene sonido. Para conservar la voz original, guarda la pista del primer clip y sincronízala al montar el video."
       ]
     ],
-    "cta": "Abrir el generador de vídeo",
+    "cta": "Abrir el generador de video",
     "href": "/app",
     "related": [
       "13",
       "18"
     ],
     "aliases": [
-      "transformar un vídeo",
-      "editar un vídeo",
-      "modificar un vídeo",
-      "vídeo a vídeo",
+      "transformar un video",
+      "editar un video",
+      "modificar un video",
+      "video a video",
       "video to video ai",
       "Modify",
       "Seedance 2.6",
@@ -1045,36 +1046,36 @@
       "transformer votre vidéo",
       "modifier une vidéo",
       "transformar un video",
-      "modificar un vídeo existente",
+      "modificar un video existente",
       "editar un clip existente",
-      "retocar solo una parte del vídeo",
+      "retocar solo una parte del video",
       "planeta en la mano",
-      "Editar una parte de un vídeo con IA"
+      "Editar una parte de un video con IA"
     ]
   },
   {
     "id": "18",
     "group": "edit",
     "slug": "video-background",
-    "title": "Cambiar el escenario de un vídeo",
-    "searchQuestion": "¿Cómo cambio el fondo de un vídeo sin perder el diálogo?",
-    "answer": "En **Crear** → **Video**, pulsa **Modificar**, adjunta el clip en **Vídeo que modificar** y describe el nuevo escenario en **Prompt**. Para mantener las voces intactas, conserva la pista de audio original en el montaje.",
+    "title": "Cambiar el escenario de un video",
+    "searchQuestion": "¿Cómo cambio el fondo de un video sin perder el diálogo?",
+    "answer": "En **Crear** → **Video**, selecciona **Modificar**, adjunta el clip en **Video que modificar** y describe el nuevo escenario en **Prompt**. Para mantener las voces intactas, conserva la pista de audio original en el montaje.",
     "steps": [
       {
-        "title": "Añadir el vídeo que quieres modificar",
-        "body": "Pulsa **Modificar** junto a **Crear**. Debajo de **Prompt**, abre **Vídeo que modificar**. Pulsa **Subir** o **Elegir en Medios**. Para usar la toma completa, pulsa **Cerrar**."
+        "title": "Añadir el video que quieres modificar",
+        "body": "Selecciona **Modificar** junto a **Crear**. Debajo de **Prompt**, abre **Video que modificar**. Selecciona **Subir** o **Elegir en Medios**. Para usar la toma completa, selecciona **Cerrar**."
       },
       {
         "title": "Ajustar el sonido",
-        "body": "Debajo de **Prompt**, comprueba la duración y la resolución del plano. Si aparece **Audio generado**, actívalo para obtener un vídeo con sonido. Las voces pueden cambiar."
+        "body": "Debajo de **Prompt**, verifica la duración y la resolución del plano. Si aparece **Audio generado**, actívalo para obtener un video con sonido. Las voces pueden cambiar."
       },
       {
         "title": "Describir el nuevo escenario",
-        "body": "En **Prompt**, indica qué debe permanecer en su sitio al cambiar el escenario. También puedes [contarle tu idea a Milo](/es/academy/milo-prompt) en **Asistente de IA**, revisar su propuesta y pulsar **Usar prompt**. Comprueba el importe antes de pulsar **Modificar vídeo**."
+        "body": "En **Prompt**, indica qué debe permanecer en su sitio al cambiar el escenario. También puedes [contarle tu idea a Milo](/es/academy/milo-prompt) en **Asistente de IA**, revisar su propuesta y presionar **Usar prompt**. Verifica el monto antes de presionar **Modificar video**."
       },
       {
         "title": "Comparar el movimiento y las voces",
-        "body": "En **Actividad**, abre la nueva miniatura. Observa el contorno del pelo cuando la persona se mueve delante del fondo. Escucha la misma frase en cada toma y comprueba el movimiento de los labios."
+        "body": "En **Actividad**, abre la nueva miniatura. Observa el contorno del pelo cuando la persona se mueve delante del fondo. Escucha la misma frase en cada toma y verifica el movimiento de los labios."
       }
     ],
     "helpTitle": "Si tienes algún problema",
@@ -1082,12 +1083,12 @@
       [
         "duree",
         "¿Dónde ajusto la duración del retoque?",
-        "Si ves **Duración del vídeo original**, el modelo usa la duración del clip. Para retocar solo un fragmento, abre **Video fuente** y pulsa **Elegir fragmento** si aparece esa opción."
+        "Si ves **Duración del video original**, el modelo usa la duración del clip. Para retocar solo un fragmento, abre **Video fuente** y selecciona **Elegir fragmento** si aparece esa opción."
       ],
       [
         "garder-original",
         "¿Cómo conservo exactamente la voz grabada?",
-        "Al montar el vídeo, silencia la nueva toma y coloca debajo la pista de audio original. Comprueba que los labios y la voz sigan sincronizados, sobre todo después de cada cambio de plano."
+        "Al montar el video, silencia la nueva toma y coloca debajo la pista de audio original. Verifica que los labios y la voz sigan sincronizados, sobre todo después de cada cambio de plano."
       ],
       [
         "sujet",
@@ -1095,7 +1096,7 @@
         "Para conservar a la persona de la toma original en primer plano, [recorta su silueta](/es/academy/video-cutout) y coloca el nuevo escenario en una pista detrás de ella en el montaje."
       ]
     ],
-    "cta": "Abrir el generador de vídeo",
+    "cta": "Abrir el generador de video",
     "href": "/app",
     "related": [
       "17",
@@ -1103,11 +1104,11 @@
       "04"
     ],
     "aliases": [
-      "cambiar el fondo de un vídeo",
+      "cambiar el fondo de un video",
       "sustituir la habitación",
       "conservar la voz original",
       "nuevo decorado para una entrevista",
-      "cambiar el fondo del vídeo",
+      "cambiar el fondo del video",
       "sustituir el fondo",
       "conservar la voz",
       "Modify",
@@ -1119,21 +1120,21 @@
     "id": "19",
     "group": "edit",
     "slug": "video-cutout",
-    "title": "Quitar el fondo de un vídeo y conservar la transparencia",
-    "searchQuestion": "¿Cómo quito el fondo de un vídeo y conservo la transparencia al editarlo?",
+    "title": "Quitar el fondo de un video y conservar la transparencia",
+    "searchQuestion": "¿Cómo quito el fondo de un video y conservo la transparencia al editarlo?",
     "answer": "En **Herramientas** → **Quitar fondo**, importa el clip, elige **Transparent** para el fondo y **WebM VP9 + alpha (web)** como formato. El canal alfa deja ver la pista situada debajo del sujeto en el montaje.",
     "steps": [
       {
         "title": "Importar el plano",
-        "body": "Inicia sesión. En **Herramientas**, filtra por **Video**. En **Herramientas rápidas**, abre **Quitar fondo** y pulsa **Importar** o **Elegir en Medios**. Usa un clip de hasta 60 segundos. En este ejemplo, fíjate en el contorno de los dedos delante de la ventana iluminada."
+        "body": "Inicia sesión. En **Herramientas**, filtra por **Video**. En **Herramientas rápidas**, abre **Quitar fondo** y selecciona **Importar** o **Elegir en Medios**. Usa un clip de hasta 60 segundos. En este ejemplo, fíjate en el contorno de los dedos delante de la ventana iluminada."
       },
       {
         "title": "Elegir el fondo y el formato",
-        "body": "En **Fondo**, elige **Transparent**. Despliega **Opciones** y comprueba que en **Formato** aparezca **WebM VP9 + alpha (web)**. Deja marcada la casilla **Mantener audio** si el clip tiene una pista que quieres conservar. Comprueba el importe de **Quitar fondo** y pulsa ese botón para iniciar el proceso."
+        "body": "En **Fondo**, elige **Transparent**. Despliega **Opciones** y verifica que en **Formato** aparezca **WebM VP9 + alpha (web)**. Deja marcada la casilla **Mantener audio** si el clip tiene una pista que quieres conservar. Verifica el monto de **Quitar fondo** y selecciona ese botón para iniciar el proceso."
       },
       {
         "title": "Descargar y revisar el recorte",
-        "body": "Cuando termine el proceso, elige **Resultado** y pulsa **Descargar**. Si está activo **Original**, descargarás el archivo de origen. En el montaje, coloca el archivo en una pista encima de un fondo de color. Comprueba que el color se vea entre los dedos al moverse. El recorte del ejemplo de comprobación se hizo por separado con Apple Vision."
+        "body": "Cuando termine el proceso, elige **Resultado** y selecciona **Descargar**. Si está activo **Original**, descargarás el archivo de origen. En el montaje, coloca el archivo en una pista encima de un fondo de color. Verifica que el color se vea entre los dedos al moverse. El recorte del ejemplo de comprobación se hizo por separado con Apple Visión."
       }
     ],
     "helpTitle": "Si tienes algún problema",
@@ -1145,8 +1146,8 @@
       ],
       [
         "format",
-        "¿Por qué el vídeo conserva un fondo liso?",
-        "Abre **Opciones** y comprueba el formato. Las opciones MP4 con la indicación **solid background** integran el fondo en la imagen. Para que se vea la pista inferior, elige **Transparent** y **WebM VP9 + alpha (web)** antes de iniciar el proceso."
+        "¿Por qué el video conserva un fondo liso?",
+        "Abre **Opciones** y verifica el formato. Las opciones MP4 con la indicación **solid background** integran el fondo en la imagen. Para que se vea la pista inferior, elige **Transparent** y **WebM VP9 + alpha (web)** antes de iniciar el proceso."
       ]
     ],
     "cta": "Abrir Quitar fondo",
@@ -1156,11 +1157,11 @@
       "08"
     ],
     "aliases": [
-      "vídeo transparente",
+      "video transparente",
       "recortar una persona",
       "eliminar el fondo sin croma",
       "exportar canal alfa",
-      "eliminar el fondo de un vídeo",
+      "eliminar el fondo de un video",
       "quitar fondo sin pantalla verde",
       "WebM",
       "canal alfa",
@@ -1171,13 +1172,13 @@
     "id": "20",
     "group": "edit",
     "slug": "video-upscale",
-    "title": "Ampliar un vídeo a 1080p",
-    "searchQuestion": "¿Cómo paso un vídeo de 720p a 1080p?",
+    "title": "Ampliar un video a 1080p",
+    "searchQuestion": "¿Cómo paso un video de 720p a 1080p?",
     "answer": "En **Herramientas**, filtra por **Video** y abre **Ampliar video**. Importa el clip y elige **1080p** en **Tamaño**. Si solo aparecen multiplicadores, abre **Opciones** y elige **Target** en **Mode**.",
     "steps": [
       {
         "title": "Comprobar la resolución inicial",
-        "body": "Inicia sesión y comprueba que esté seleccionado **Video**. Pulsa **Importar** o **Elegir en Medios**. Mira las dimensiones del original en la vista previa. Aquí el clip mide **1 280 × 720** píxeles. Busca un detalle en movimiento, como la pajarita del novio."
+        "body": "Inicia sesión y verifica que esté seleccionado **Video**. Selecciona **Importar** o **Elegir en Medios**. Mira las dimensiones del original en la vista previa. Aquí el clip mide **1 280 × 720** píxeles. Busca un detalle en movimiento, como la pajarita del novio."
       },
       {
         "title": "Elegir 1080p",
@@ -1185,7 +1186,7 @@
       },
       {
         "title": "Ampliar y comparar",
-        "body": "Comprueba el precio en **Ampliar** y pulsa el botón. Cuando el vídeo esté listo, alterna entre **Original** y **Resultado** en el mismo instante. Observa los bordes de la pajarita al moverse. Selecciona **Resultado**, pulsa **Descargar** y comprueba las dimensiones del archivo."
+        "body": "Verifica el precio en **Ampliar** y haz clic en el botón. Cuando el video esté listo, alterna entre **Original** y **Resultado** en el mismo instante. Observa los bordes de la pajarita al moverse. Abre **Resultado**, selecciona **Descargar** y verifica las dimensiones del archivo."
       }
     ],
     "helpTitle": "Si tienes algún problema",
@@ -1201,17 +1202,17 @@
         "Compara el mismo fragmento del plano al mismo tamaño de visualización. Aquí, sigue el borde oscuro de la pajarita y luego las astillas de madera contra el cielo. Una imagen más grande no garantiza que los contornos sean más estables."
       ]
     ],
-    "cta": "Abrir la ampliación de vídeo",
+    "cta": "Abrir la ampliación de video",
     "href": "/app/tools/upscale?kind=video",
     "related": [
       "21",
       "09"
     ],
     "aliases": [
-      "aumentar la resolución del vídeo",
+      "aumentar la resolución del video",
       "pasar de 720p a 1080p",
       "exportar en Full HD",
-      "escalar un vídeo",
+      "escalar un video",
       "video upscaler",
       "mejorar resolución",
       "720p a 1080p",
@@ -1223,25 +1224,25 @@
     "id": "21",
     "group": "edit",
     "slug": "video-focus",
-    "title": "Corregir el enfoque de un vídeo",
-    "searchQuestion": "¿Cómo corrijo solo el fragmento desenfocado de un vídeo?",
-    "answer": "En **Herramientas**, abre **Corregir el enfoque** y elige **Video**. Sube el plano y pulsa **Elegir fragmento**. Ajusta **Inicio** y **Fin** y pulsa **Reproducir fragmento**. Confirma con **Usar este fragmento**. El botón **Ver precio** te muestra el importe para ese fragmento.",
+    "title": "Corregir el enfoque de un video",
+    "searchQuestion": "¿Cómo corrijo solo el fragmento desenfocado de un video?",
+    "answer": "En **Herramientas**, abre **Corregir el enfoque** y elige **Video**. Sube el plano y selecciona **Elegir fragmento**. Ajusta **Inicio** y **Fin** y selecciona **Reproducir fragmento**. Confirma con **Usar este fragmento**. El botón **Ver precio** te muestra el monto para ese fragmento.",
     "steps": [
       {
         "title": "Subir el plano",
-        "body": "En **Plano que quieres corregir**, pulsa **Subir un video** o **Elegir en Medios**. Para procesar el plano completo, usa un MP4 o MOV de 1 a 60 segundos, con un máximo de 100 MB, 4K UHD y 60 fotogramas por segundo."
+        "body": "En **Plano que quieres corregir**, selecciona **Subir un video** o **Elegir en Medios**. Para procesar el plano completo, usa un MP4 o MOV de 1 a 60 segundos, con un máximo de 100 MB, 4K UHD y 60 fotogramas por segundo."
       },
       {
         "title": "Delimitar el fragmento que quieres corregir",
-        "body": "Pulsa **Elegir fragmento**. En este ejemplo, escribe 22,5 s en **Inicio** y 25 s en **Fin**. Pulsa **Reproducir fragmento** para ver esos 2,5 segundos y luego **Usar este fragmento**. Revisa los tiempos en **Fragmento seleccionado**. Un fragmento puede durar de 1 a 30 segundos. Si el vídeo supera los 60 segundos, debes seleccionar un fragmento."
+        "body": "Selecciona **Elegir fragmento**. En este ejemplo, escribe 22,5 s en **Inicio** y 25 s en **Fin**. Selecciona **Reproducir fragmento** para ver esos 2,5 segundos y luego **Usar este fragmento**. Revisa los tiempos en **Fragmento seleccionado**. Un fragmento puede durar de 1 a 30 segundos. Si el video supera los 60 segundos, debes seleccionar un fragmento."
       },
       {
         "title": "Comprobar el enfoque y el precio",
-        "body": "Empieza con **Normal** en **Intensidad de la corrección**. Pulsa **Ver precio** para consultar el coste del fragmento. En este plano, el enfoque pasa del anillo a los ojos del personaje. Si quieres conservar ese efecto, guarda el original. Si prefieres corregir el fragmento y te parece bien el importe, pulsa **Confirmar el precio y crear**."
+        "body": "Empieza con **Normal** en **Intensidad de la corrección**. Selecciona **Ver precio** para consultar el costo del fragmento. En este plano, el enfoque pasa del anillo a los ojos del personaje. Si quieres conservar ese efecto, guarda el original. Si prefieres corregir el fragmento y te parece bien el monto, selecciona **Confirmar el precio y crear**."
       },
       {
         "title": "Revisar el archivo obtenido",
-        "body": "Si aplicas la corrección, compara el mismo fragmento en movimiento en **Antes / después**. Comprueba que el contorno de los ojos se mantenga estable y pulsa **Descargar**. El archivo contiene el fragmento corregido."
+        "body": "Si aplicas la corrección, compara el mismo fragmento en movimiento en **Antes / después**. Verifica que el contorno de los ojos se mantenga estable y selecciona **Descargar**. El archivo contiene el fragmento corregido."
       }
     ],
     "helpTitle": "Si tienes algún problema",
@@ -1249,7 +1250,7 @@
       [
         "passage",
         "¿Cómo ajusto la selección antes de iniciar la corrección?",
-        "Pulsa **Editar fragmento** para ajustar los límites. Si la duración lo permite, **Usar el video completo** anula la selección. Vuelve a comprobar el precio."
+        "Selecciona **Editar fragmento** para ajustar los límites. Si la duración lo permite, **Usar el video completo** anula la selección. Vuelve a comprobar el precio."
       ],
       [
         "acces",
@@ -1263,7 +1264,7 @@
       "20"
     ],
     "aliases": [
-      "vídeo desenfocado",
+      "video desenfocado",
       "mejorar la nitidez de una cara",
       "reenfocar un clip",
       "corregir un fragmento borroso",
@@ -1277,23 +1278,23 @@
     "slug": "subtitles",
     "title": "Descargar subtítulos en SRT",
     "searchQuestion": "¿Cómo transcribo un archivo y descargo subtítulos que pueda editar?",
-    "answer": "En **Herramientas**, abre **Subtítulos de video** en **Crear y editar**. Sube una grabación, elige el idioma que se habla, revisa el precio y confirma la transcripción. Repasa el texto, guarda los cambios y pulsa **Descargar SRT** para obtener el texto y los tiempos en un archivo aparte.",
+    "answer": "En **Herramientas**, abre **Subtítulos de video** en **Crear y editar**. Sube una grabación, elige el idioma que se habla, revisa el precio y confirma la transcripción. Repasa el texto, guarda los cambios y selecciona **Descargar SRT** para obtener el texto y los tiempos en un archivo aparte.",
     "steps": [
       {
-        "title": "Subir el vídeo o el audio",
-        "body": "Elige **Video** o **Audio** según el archivo. Sube una grabación en la que se oiga hablar a alguien o pulsa **Elegir en Medios**. En **Idioma**, elige el idioma que oyes. Para este diálogo en inglés, selecciona **English**. También puedes dejar **Automático**."
+        "title": "Subir el video o el audio",
+        "body": "Elige **Video** o **Audio** según el archivo. Sube una grabación en la que se oiga hablar a alguien o usa **Elegir en Medios**. En **Idioma**, elige el idioma que oyes. Para este diálogo en inglés, selecciona **English**. También puedes dejar **Automático**."
       },
       {
         "title": "Iniciar o volver a abrir una transcripción",
-        "body": "Para retomar una transcripción, despliega **Tus subtítulos guardados** en la parte inferior de la herramienta y pulsa **Abrir subtítulos**. Para una transcripción nueva, pulsa **Ver precio** y, si te parece bien el importe, **Confirmar el precio y crear**."
+        "body": "Para retomar una transcripción, despliega **Tus subtítulos guardados** en la parte inferior de la herramienta y selecciona **Abrir subtítulos**. Para una transcripción nueva, selecciona **Ver precio** y, si te parece bien el monto, **Confirmar el precio y crear**."
       },
       {
         "title": "Revisar y guardar las correcciones",
-        "body": "En **Edita las palabras**, repasa cada línea mientras escuchas la frase. Aquí, la entonación de la última palabra indica que es una pregunta. Cambia «Please.» por «Please?». Los tiempos de **Inicio** y **Fin** ya coinciden con la voz. Si hace falta, ajústalos en segundos y pulsa **Guardar cambios**."
+        "body": "En **Edita las palabras**, repasa cada línea mientras escuchas la frase. Aquí, la entonación de la última palabra indica que es una pregunta. Cambia «Please.» por «Please?». Los tiempos de **Inicio** y **Fin** ya coinciden con la voz. Si hace falta, ajústalos en segundos y selecciona **Guardar cambios**."
       },
       {
         "title": "Descargar el SRT",
-        "body": "Cuando hayas guardado las correcciones, pulsa **Descargar SRT**. Importa el archivo junto al vídeo en tu reproductor o editor. Comprueba que la última pregunta aparezca en el momento adecuado. El SRT conserva el texto y los tiempos de cada frase."
+        "body": "Cuando hayas guardado las correcciones, selecciona **Descargar SRT**. Importa el archivo junto al video en tu reproductor o editor. Verifica que la última pregunta aparezca en el momento adecuado. El SRT conserva el texto y los tiempos de cada frase."
       }
     ],
     "helpTitle": "Si tienes algún problema",
@@ -1301,12 +1302,12 @@
       [
         "sauvegarde",
         "¿Por qué está desactivada la descarga?",
-        "Guarda los cambios. Si no se guardan, comprueba que cada línea tenga texto, esté dentro de la duración del archivo y no se solape con la siguiente."
+        "Guarda los cambios. Si no se guardan, verifica que cada línea tenga texto, esté dentro de la duración del archivo y no se solape con la siguiente."
       ],
       [
         "export",
         "¿Cómo conservo el estilo de los subtítulos en pantalla?",
-        "Si usas un vídeo, ajusta el aspecto y guarda los cambios. Pulsa **Preparar exportación MP4** y luego **Crear el MP4**. Esta exportación está incluida en la transcripción. Cuando el vídeo esté listo, pulsa **Descargar**. Con un archivo de audio puedes exportar en SRT y VTT."
+        "Si usas un video, ajusta el aspecto y guarda los cambios. Selecciona **Preparar exportación MP4** y luego **Crear el MP4**. Esta exportación está incluida en la transcripción. Cuando el video esté listo, selecciona **Descargar**. Con un archivo de audio puedes exportar en SRT y VTT."
       ]
     ],
     "cta": "Abrir la herramienta de subtítulos",
@@ -1317,11 +1318,11 @@
     ],
     "aliases": [
       "subtítulos automáticos",
-      "transcribir un vídeo",
+      "transcribir un video",
       "ajustar tiempos de subtítulos",
       "descargar subtítulos",
       "poner subtítulos automáticos",
-      "subtitular un vídeo",
+      "subtitular un video",
       "transcripción",
       "SRT",
       "WebVTT"
@@ -1333,19 +1334,19 @@
     "slug": "create-character",
     "title": "Guardar un personaje para reutilizarlo",
     "searchQuestion": "¿Cómo creo un personaje y lo recupero para otra escena?",
-    "answer": "En **Herramientas** → **Character Studio** → **Mis imágenes**, pulsa **Guardar personaje** debajo del retrato. Ponle un nombre para encontrarlo en **Mis personajes**.",
+    "answer": "En **Herramientas** → **Character Studio** → **Mis imágenes**, selecciona **Guardar personaje** debajo del retrato. Ponle un nombre para encontrarlo en **Mis personajes**.",
     "steps": [
       {
         "title": "Buscar el retrato",
-        "body": "En **Character Studio**, pulsa **Mis imágenes** en la parte superior de la galería. Abre la miniatura para ver el retrato completo y cierra la vista previa."
+        "body": "En **Character Studio**, selecciona **Mis imágenes** en la parte superior de la galería. Abre la miniatura para ver el retrato completo y cierra la vista previa."
       },
       {
         "title": "Elegir qué guardar",
-        "body": "Debajo del retrato, pulsa **Guardar personaje**. El icono de destellos, **Guardar en Mis medios**, conserva únicamente el archivo de imagen."
+        "body": "Debajo del retrato, selecciona **Guardar personaje**. El icono de destellos, **Guardar en Mis medios**, conserva únicamente el archivo de imagen."
       },
       {
         "title": "Poner nombre al personaje",
-        "body": "Escribe el nombre del personaje en **Nombre** y pulsa **Guardar**. Se abre **Mis personajes** con el retrato original y su nombre. Elige **Nuevo look** para crearle otro conjunto de ropa."
+        "body": "Escribe el nombre del personaje en **Nombre** y selecciona **Guardar**. Se abre **Mis personajes** con el retrato original y su nombre. Elige **Nuevo look** para crearle otro conjunto de ropa."
       }
     ],
     "helpTitle": "Si tienes algún problema",
@@ -1353,7 +1354,7 @@
       [
         "fichier",
         "La imagen está en Medios. ¿Por qué no aparece el personaje?",
-        "**Guardar en Mis medios** conserva solo la imagen. En **Character Studio**, busca el retrato en **Mis imágenes** y pulsa **Guardar personaje**."
+        "**Guardar en Mis medios** conserva solo la imagen. En **Character Studio**, busca el retrato en **Mis imágenes** y selecciona **Guardar personaje**."
       ],
       [
         "look",
@@ -1363,7 +1364,7 @@
       [
         "portrait",
         "Todavía no tengo un retrato. ¿Cómo lo creo?",
-        "En **Explorar**, elige **Empezar de cero**. Ajusta los rasgos y la ropa. Selecciona **Retrato** para una sola vista. Revisa el precio antes de pulsar **Generar personaje**."
+        "En **Explorar**, elige **Empezar de cero**. Ajusta los rasgos y la ropa. Selecciona **Retrato** para una sola vista. Revisa el precio antes de presionar **Generar personaje**."
       ]
     ],
     "cta": "Abrir Character Studio",
@@ -1389,20 +1390,20 @@
     "group": "character",
     "slug": "use-character",
     "title": "Animar un personaje guardado",
-    "searchQuestion": "¿Cómo uso un personaje guardado como primera imagen de mi vídeo?",
-    "answer": "En **Medios** → **Personajes**, abre el retrato que quieras y pulsa **Animar esta imagen**. El generador de vídeo se abre con ese retrato.",
+    "searchQuestion": "¿Cómo uso un personaje guardado como primera imagen de mi video?",
+    "answer": "En **Medios** → **Personajes**, abre el retrato que quieras y selecciona **Animar esta imagen**. El generador de video se abre con ese retrato.",
     "steps": [
       {
         "title": "Elegir el aspecto",
-        "body": "Pulsa el personaje y elige **Identidad** para ver el retrato original o selecciona uno de los looks guardados. En la vista previa, pulsa **Animar esta imagen**."
+        "body": "Haz clic en el personaje y elige **Identidad** para ver el retrato original o selecciona uno de los looks guardados. En la vista previa, selecciona **Animar esta imagen**."
       },
       {
         "title": "Colocar la imagen al principio",
-        "body": "En **Usar como referencia**, elige **Imagen inicial** en **Rol de la referencia**. Pulsa **Añadir**. Si ya hay una imagen, selecciona la que quieres sustituir en **Posición** y pulsa **Reemplazar**."
+        "body": "En **Usar como referencia**, elige **Imagen inicial** en **Rol de la referencia**. Selecciona **Añadir**. Si ya hay una imagen, elige la que quieres sustituir en **Posición** y selecciona **Reemplazar**."
       },
       {
         "title": "Iniciar la animación",
-        "body": "Comprueba la miniatura debajo de **Prompt** y elige la duración. Describe el movimiento en **Prompt** o cuéntale tu idea a Milo en **Asistente de IA**. Si usas Milo, revisa su propuesta y pulsa **Usar prompt**. Comprueba el precio y pulsa **Generar**. Encontrarás el vídeo terminado en **Medios** → **Videos**."
+        "body": "Verifica la miniatura debajo de **Prompt** y elige la duración. Describe el movimiento en **Prompt** o cuéntale tu idea a Milo en **Asistente de IA**. Si usas Milo, revisa su propuesta y selecciona **Usar prompt**. Verifica el precio y selecciona **Generar**. Encontrarás el video terminado en **Medios** → **Videos**."
       }
     ],
     "helpTitle": "Si tienes algún problema",
@@ -1410,12 +1411,12 @@
       [
         "role",
         "¿Qué hago si no veo «Imagen inicial»?",
-        "Cierra el panel. En **Video**, vuelve a **Crear**, pulsa el nombre del modelo debajo de **Prompt** y elige otra versión. Vuelve a elegir el retrato en **Medios** y asígnale el rol de [imagen inicial](/es/academy/animate-photo) si aparece esa opción."
+        "Cierra el panel. En **Video**, vuelve a **Crear**, haz clic en el nombre del modelo debajo de **Prompt** y elige otra versión. Vuelve a elegir el retrato en **Medios** y asígnale el rol de [imagen inicial](/es/academy/animate-photo) si aparece esa opción."
       ],
       [
         "vide",
         "¿Cómo añado un personaje a la lista?",
-        "Si la lista está vacía, pulsa **Abrir Character Studio** para [guardar una identidad](/es/academy/create-character). La ficha aparece al guardar el personaje."
+        "Si la lista está vacía, selecciona **Abrir Character Studio** para [guardar una identidad](/es/academy/create-character). La ficha aparece al guardar el personaje."
       ]
     ],
     "cta": "Abrir Personajes en Medios",
@@ -1428,7 +1429,7 @@
     "aliases": [
       "dar vida a un personaje",
       "animar un retrato guardado",
-      "usar un personaje en un vídeo",
+      "usar un personaje en un video",
       "mantener la misma ropa",
       "mismo rostro",
       "animar un personaje",
@@ -1441,16 +1442,16 @@
     "group": "character",
     "slug": "motion-transfer",
     "title": "Transferir un movimiento a un personaje",
-    "searchQuestion": "¿Cómo animo a un personaje con el movimiento de un vídeo?",
-    "answer": "En **Herramientas**, baja hasta **Crear y editar** y abre **Motion Transfer**. La foto define el aspecto del personaje y el vídeo guía sus movimientos.",
+    "searchQuestion": "¿Cómo animo a un personaje con el movimiento de un video?",
+    "answer": "En **Herramientas**, baja hasta **Crear y editar** y abre **Motion Transfer**. La foto define el aspecto del personaje y el video guía sus movimientos.",
     "steps": [
       {
         "title": "Añadir el personaje y el movimiento",
-        "body": "En **La foto del personaje**, pulsa **Subir una foto**. En **Video del movimiento**, pulsa **Subir un video**. Si ya tienes el archivo guardado, usa **Elegir en Medios**."
+        "body": "En **La foto del personaje**, selecciona **Subir una foto**. En **Video del movimiento**, selecciona **Subir un video**. Si ya tienes el archivo guardado, usa **Elegir en Medios**."
       },
       {
         "title": "Conservar el clip entero o aislar un gesto",
-        "body": "Para usar el clip completo, deja sin marcar **Elegir un fragmento**. Para aislar un gesto, marca esa casilla y usa **Inicio aquí** y **Fin aquí** para delimitarlo. Con **Inspiración en video**, comprueba que los dos tiempos estén en segundos enteros. Pulsa **Reproducir fragmento** para revisar el gesto."
+        "body": "Para usar el clip completo, deja sin marcar **Elegir un fragmento**. Para aislar un gesto, marca esa casilla y usa **Inicio aquí** y **Fin aquí** para delimitarlo. Con **Inspiración en video**, verifica que los dos tiempos estén en segundos enteros. Selecciona **Reproducir fragmento** para revisar el gesto."
       },
       {
         "title": "Ajustar el movimiento y el sonido",
@@ -1458,7 +1459,7 @@
       },
       {
         "title": "Comparar el gesto con el resultado",
-        "body": "Pulsa **Ver precio**. Si te parece bien el importe, pulsa **Confirmar el precio y crear**. Cuando el vídeo esté listo, abre **Original** para volver a ver el movimiento debajo de la foto y luego **Resultado** para compararlos. Pulsa **Descargar**."
+        "body": "Selecciona **Ver precio**. Si te parece bien el monto, selecciona **Confirmar el precio y crear**. Cuando el video esté listo, abre **Original** para volver a ver el movimiento debajo de la foto y luego **Resultado** para compararlos. Selecciona **Descargar**."
       }
     ],
     "helpTitle": "Si tienes algún problema",
@@ -1466,7 +1467,7 @@
       [
         "limites",
         "¿Qué límites tiene el modo Inspiración en video?",
-        "Elige un fragmento de 2 a 15 segundos con el inicio y el fin en segundos enteros. El vídeo debe tener al menos 16 fotogramas por segundo y ocupar como máximo 100 MB."
+        "Elige un fragmento de 2 a 15 segundos con el inicio y el fin en segundos enteros. El video debe tener al menos 16 fotogramas por segundo y ocupar como máximo 100 MB."
       ],
       [
         "duree",
@@ -1482,7 +1483,7 @@
     ],
     "aliases": [
       "copiar un baile",
-      "animar un personaje con un vídeo",
+      "animar un personaje con un video",
       "imitar un gesto",
       "repetir una coreografía",
       "AI motion transfer",
@@ -1502,15 +1503,15 @@
     "steps": [
       {
         "title": "Añadir el rostro y la voz",
-        "body": "En **El rostro que quieres animar**, pulsa **Subir una foto**. Elige un retrato nítido en el que se vea la boca. En **Grabación de voz**, pulsa **Subir audio** para añadir un MP3 o WAV de hasta 15 MB, o pulsa **Elegir en Medios**."
+        "body": "En **El rostro que quieres animar**, selecciona **Subir una foto**. Elige un retrato nítido en el que se vea la boca. En **Grabación de voz**, selecciona **Subir audio** para añadir un MP3 o WAV de hasta 15 MB, o usa **Elegir en Medios**."
       },
       {
         "title": "Escuchar el fragmento",
-        "body": "Conserva entre 2 y 15 segundos de audio. Para aislar una frase, marca **Elegir un fragmento**, ajusta **Inicio** y **Fin** y pulsa **Reproducir fragmento**. Escucha la primera y la última palabra. Para volver a la grabación completa, desmarca **Elegir un fragmento** si la duración lo permite."
+        "body": "Conserva entre 2 y 15 segundos de audio. Para aislar una frase, marca **Elegir un fragmento**, ajusta **Inicio** y **Fin** y selecciona **Reproducir fragmento**. Escucha la primera y la última palabra. Para volver a la grabación completa, desmarca **Elegir un fragmento** si la duración lo permite."
       },
       {
         "title": "Revisar el resultado",
-        "body": "Elige la **Resolución**. Pulsa **Ver precio** y, si te parece bien el importe, **Confirmar el precio y crear**. Reproduce el **Resultado** con sonido para comparar el movimiento de los labios con la voz. Pulsa **Descargar** o **Abrir Medios**."
+        "body": "Elige la **Resolución**. Selecciona **Ver precio** y, si te parece bien el monto, **Confirmar el precio y crear**. Reproduce el **Resultado** con sonido para comparar el movimiento de los labios con la voz. Selecciona **Descargar** o **Abrir Medios**."
       }
     ],
     "helpTitle": "Si tienes algún problema",
@@ -1518,12 +1519,12 @@
       [
         "duree",
         "¿Por qué aparecen dos duraciones?",
-        "La duración del vídeo que se genera se redondea al segundo superior. La **Duración final prevista** corresponde al fragmento de audio elegido. Solo se recorta la parte que sobra al final del vídeo."
+        "La duración del video que se genera se redondea al segundo superior. La **Duración final prevista** corresponde al fragmento de audio elegido. Solo se recorta la parte que sobra al final del video."
       ],
       [
         "format-archive",
-        "¿Por qué el vídeo de la demostración es más ancho que el retrato?",
-        "Esta toma de archivo se creó en 16:9 a partir de un retrato en 4:3. Hoy la herramienta elige el formato disponible más próximo al de la foto. Comprueba el encuadre del rostro en el resultado."
+        "¿Por qué el video de la demostración es más ancho que el retrato?",
+        "Esta toma de archivo se creó en 16:9 a partir de un retrato en 4:3. Hoy la herramienta elige el formato disponible más próximo al de la foto. Verifica el encuadre del rostro en el resultado."
       ]
     ],
     "cta": "Abrir Lip Sync",
@@ -1536,7 +1537,7 @@
       "hacer hablar una foto",
       "sincronización labial",
       "retrato parlante",
-      "ajustar la voz a un vídeo",
+      "ajustar la voz a un video",
       "foto parlante",
       "animar una cara",
       "lip sync",
@@ -1553,15 +1554,15 @@
     "steps": [
       {
         "title": "Elegir la voz y el idioma",
-        "body": "Debajo de **Tu guion**, elige el **Modelo**, la **Voz** y el **Idioma** del texto. Si aparece **Escuchar voz**, pulsa esa opción para oír una muestra."
+        "body": "Debajo de **Tu guion**, elige el **Modelo**, la **Voz** y el **Idioma** del texto. Si aparece **Escuchar voz**, haz clic en esa opción para oír una muestra."
       },
       {
         "title": "Escribir el texto que se va a leer",
-        "body": "En **Tu guion**, escribe solo las palabras que quieres oír (máximo 5 000 caracteres). También puedes enviarle tu idea a Milo en **Asistente de IA**. Pulsa **Ver texto** para revisarlo y luego **Usar texto**."
+        "body": "En **Tu guion**, escribe solo las palabras que quieres oír (máximo 5 000 caracteres). También puedes enviarle tu idea a Milo en **Asistente de IA**. Selecciona **Ver texto** para revisarlo y luego **Usar texto**."
       },
       {
         "title": "Escuchar y descargar",
-        "body": "Comprueba el importe de **Generar** y pulsa el botón. En **Escuchar**, reproduce el audio para revisar la pronunciación. Pulsa **Descargar original** debajo del reproductor."
+        "body": "Verifica el monto de **Generar** y haz clic en el botón. En **Escuchar**, reproduce el audio para revisar la pronunciación. Selecciona **Descargar original** debajo del reproductor."
       }
     ],
     "helpTitle": "Si tienes algún problema",
@@ -1574,7 +1575,7 @@
       [
         "correction",
         "¿Cómo corrijo una frase sin cambiar de voz?",
-        "Selecciona la grabación en **Creaciones recientes**. Si aparece el icono **Reutilizar ajustes**, púlsalo. Corrige el guion y comprueba el nuevo precio antes de volver a generarlo."
+        "Selecciona la grabación en **Creaciones recientes**. Si aparece el icono **Reutilizar ajustes**, presiónalo. Corrige el guion y verifica el nuevo precio antes de volver a generarlo."
       ]
     ],
     "cta": "Abrir la creación de voz en off",
@@ -1599,9 +1600,9 @@
     "id": "28",
     "group": "audio",
     "slug": "sound-effects",
-    "title": "Crear un efecto de sonido para un vídeo",
-    "searchQuestion": "¿Cómo añado un efecto de sonido sin perder el audio de mi vídeo?",
-    "answer": "En **Crear** → **Audio**, elige **Efectos sonoros**. Obtendrás un archivo independiente para añadir al montaje. El sonido del vídeo se mantiene en su propia pista.",
+    "title": "Crear un efecto de sonido para un video",
+    "searchQuestion": "¿Cómo añado un efecto de sonido sin perder el audio de mi video?",
+    "answer": "En **Crear** → **Audio**, elige **Efectos sonoros**. Obtendrás un archivo independiente para añadir al montaje. El sonido del video se mantiene en su propia pista.",
     "steps": [
       {
         "title": "Elegir la duración del sonido",
@@ -1609,19 +1610,19 @@
       },
       {
         "title": "Describir y generar el efecto",
-        "body": "En **Describe el sonido**, indica qué debe sonar, cómo termina y qué quieres evitar (máximo 450 caracteres). Si prefieres **Asistente de IA**, envíale tu idea a Milo y pulsa **Ver prompt** y luego **Usar prompt**. Comprueba el precio y pulsa **Generar**."
+        "body": "En **Describe el sonido**, indica qué debe sonar, cómo termina y qué quieres evitar (máximo 450 caracteres). Si prefieres **Asistente de IA**, envíale tu idea a Milo y selecciona **Ver prompt** y luego **Usar prompt**. Verifica el precio y selecciona **Generar**."
       },
       {
         "title": "Sincronizar el sonido con el gesto",
-        "body": "En **Escuchar**, localiza el primer sonido que quieras usar. Pulsa **Descargar original** debajo del reproductor. En el montaje, añade el archivo en otra pista. Alinea el sonido con el gesto y escucha las dos pistas juntas."
+        "body": "En **Escuchar**, localiza el primer sonido que quieras usar. Selecciona **Descargar original** debajo del reproductor. En el montaje, añade el archivo en otra pista. Alinea el sonido con el gesto y escucha las dos pistas juntas."
       }
     ],
     "helpTitle": "Si tienes algún problema",
     "help": [
       [
         "synchroniser",
-        "¿Cuándo conviene usar «Sincronizar con un vídeo»?",
-        "Esta opción añade sonido automáticamente a un vídeo de 3 a 10 segundos. La mezcla sustituye la banda sonora del vídeo de salida. Para obtener también el sonido por separado, activa **Exportar archivo de audio** antes de iniciar la generación."
+        "¿Cuándo conviene usar «Sincronizar con un video»?",
+        "Esta opción añade sonido automáticamente a un video de 3 a 10 segundos. La mezcla sustituye la banda sonora del video de salida. Para obtener también el sonido por separado, activa **Exportar archivo de audio** antes de iniciar la generación."
       ]
     ],
     "cta": "Abrir los efectos sonoros",
@@ -1655,11 +1656,11 @@
       },
       {
         "title": "Ajustar el tempo y describir la música",
-        "body": "En **Tempo**, indica el ritmo orientativo en pulsaciones por minuto. Describe los instrumentos y el ambiente en **Dirección musical**. Si usas **Asistente de IA**, envíale tu idea a Milo y pulsa **Ver prompt** y luego **Usar prompt**."
+        "body": "En **Tempo**, indica el ritmo orientativo en pulsaciones por minuto. Describe los instrumentos y el ambiente en **Dirección musical**. Si usas **Asistente de IA**, envíale tu idea a Milo y selecciona **Ver prompt** y luego **Usar prompt**."
       },
       {
         "title": "Escuchar el resultado con la voz",
-        "body": "Comprueba el importe antes de pulsar **Generar**. En **Escuchar**, pulsa **Descargar original**. En el montaje, reproduce la música y la narración juntas. Baja el volumen de la música hasta que se entienda cada palabra."
+        "body": "Verifica el monto antes de presionar **Generar**. En **Escuchar**, selecciona **Descargar original**. En el montaje, reproduce la música y la narración juntas. Baja el volumen de la música hasta que se entienda cada palabra."
       }
     ],
     "helpTitle": "Si tienes algún problema",
@@ -1698,15 +1699,15 @@
     "steps": [
       {
         "title": "Describir el estilo",
-        "body": "En **Dirección musical**, describe el estilo, los instrumentos y la voz (de 10 a 2 000 caracteres). Si usas **Asistente de IA**, envíale tu idea a Milo y pulsa **Ver prompt** y luego **Usar prompt**."
+        "body": "En **Dirección musical**, describe el estilo, los instrumentos y la voz (de 10 a 2 000 caracteres). Si usas **Asistente de IA**, envíale tu idea a Milo y selecciona **Ver prompt** y luego **Usar prompt**."
       },
       {
         "title": "Añadir la letra",
-        "body": "Pega el texto que se va a cantar en **Letra**, hasta un máximo de 3 500 caracteres. Separa las estrofas y el estribillo con saltos de línea. Después de pegar el texto, comprueba el contador y la última línea."
+        "body": "Pega el texto que se va a cantar en **Letra**, hasta un máximo de 3 500 caracteres. Separa las estrofas y el estribillo con saltos de línea. Después de pegar el texto, verifica el contador y la última línea."
       },
       {
         "title": "Escuchar y guardar",
-        "body": "Comprueba el importe en **Generar** y pulsa el botón. En **Escuchar**, sigue la letra mientras suena la canción para detectar palabras omitidas o repetidas. Pulsa **Descargar original** debajo del reproductor para guardar la canción."
+        "body": "Verifica el monto en **Generar** y haz clic en el botón. En **Escuchar**, sigue la letra mientras suena la canción para detectar palabras omitidas o repetidas. Selecciona **Descargar original** debajo del reproductor para guardar la canción."
       }
     ],
     "helpTitle": "Si tienes algún problema",
@@ -1719,7 +1720,7 @@
       [
         "paroles",
         "¿Por qué no veo el campo «Letra»?",
-        "Comprueba que esté seleccionada la opción **Canción**. **Instrumental** sirve para crear un acompañamiento sin voces."
+        "Verifica que esté seleccionada la opción **Canción**. **Instrumental** sirve para crear un acompañamiento sin voces."
       ]
     ],
     "cta": "Abrir la creación de canciones",
@@ -1745,21 +1746,21 @@
     "id": "31",
     "group": "studio",
     "slug": "milo-prompt",
-    "title": "Pedirle a Milo que redacte el prompt de vídeo",
-    "searchQuestion": "¿Cómo le pido a Milo que escriba un prompt de vídeo sin iniciar la generación?",
-    "answer": "En **Crear** → **Video**, elige los ajustes. Abre **Asistente de IA** y cuéntale a Milo qué quieres ver. **Usar prompt** copia su propuesta en **Prompt** sin generar el vídeo.",
+    "title": "Pedirle a Milo que redacte el prompt de video",
+    "searchQuestion": "¿Cómo le pido a Milo que escriba un prompt de video sin iniciar la generación?",
+    "answer": "En **Crear** → **Video**, elige los ajustes. Abre **Asistente de IA** y cuéntale a Milo qué quieres ver. **Usar prompt** copia su propuesta en **Prompt** sin generar el video.",
     "steps": [
       {
         "title": "Elegir los ajustes",
-        "body": "Mantén el modelo actual o pulsa su nombre debajo de **Prompt** para cambiarlo. Elige la duración y el formato del plano. Ajusta la resolución y el sonido si hace falta. Pulsa **Asistente de IA** junto a **Prompt**."
+        "body": "Mantén el modelo actual o haz clic en su nombre debajo de **Prompt** para cambiarlo. Elige la duración y el formato del plano. Ajusta la resolución y el sonido si hace falta. Selecciona **Asistente de IA** junto a **Prompt**."
       },
       {
         "title": "Describir la idea",
-        "body": "En **Mensaje a Milo**, describe la escena en una frase. Pulsa la flecha de envío. Si Milo te hace una pregunta, responde en el mismo campo."
+        "body": "En **Mensaje a Milo**, describe la escena en una frase. Haz clic en la flecha de envío. Si Milo te hace una pregunta, responde en el mismo campo."
       },
       {
         "title": "Revisar y aplicar el texto",
-        "body": "Pulsa **Ver prompt** para leer o modificar el texto y luego **Usar prompt**. Se vuelve a abrir la pestaña **Prompt** con el aviso **Propuesta aplicada**. Para crear el vídeo, espera a que aparezca el precio y pulsa **Generar**."
+        "body": "Selecciona **Ver prompt** para leer o modificar el texto y luego **Usar prompt**. Se vuelve a abrir la pestaña **Prompt** con el aviso **Propuesta aplicada**. Para crear el video, espera a que aparezca el precio y selecciona **Generar**."
       }
     ],
     "helpTitle": "Si tienes algún problema",
@@ -1772,15 +1773,15 @@
       [
         "reglages",
         "¿Por qué Milo me pide que revise los ajustes?",
-        "Los ajustes han cambiado. Pulsa **Revisar y usar**. Compara los cambios y, si el texto sigue siendo adecuado, elige **Usar con estos ajustes**."
+        "Los ajustes han cambiado. Selecciona **Revisar y usar**. Compara los cambios y, si el texto sigue siendo adecuado, elige **Usar con estos ajustes**."
       ],
       [
         "assistance",
-        "¿Enviar un mensaje a Milo cuesta lo mismo que generar el vídeo?",
-        "El precio de **Generar** corresponde al vídeo. Standard y Max usan [créditos de asistencia](/es/academy/milo-credits). Lite responde sin consumir créditos de Milo."
+        "¿Enviar un mensaje a Milo cuesta lo mismo que generar el video?",
+        "El precio de **Generar** corresponde al video. Standard y Max usan [créditos de asistencia](/es/academy/milo-credits). Lite responde sin consumir créditos de Milo."
       ]
     ],
-    "cta": "Abrir el generador de vídeo",
+    "cta": "Abrir el generador de video",
     "href": "/app",
     "related": [
       "01",
@@ -1790,7 +1791,7 @@
       "asistente IA",
       "Milo escribe el prompt",
       "sin escribir prompts",
-      "idea para vídeo",
+      "idea para video",
       "Usar prompt",
       "no sé escribir prompts",
       "escribir un prompt por mí",
@@ -1813,11 +1814,11 @@
       },
       {
         "title": "Pedir una lista de planos",
-        "body": "Para preparar varias escenas, usa Milo **Standard** o **Max**. Describe tu idea, pídele a Milo que numere los planos e indique cuánto dura cada uno y pulsa la flecha de envío."
+        "body": "Para preparar varias escenas, usa Milo **Standard** o **Max**. Describe tu idea, pídele a Milo que numere los planos e indique cuánto dura cada uno y haz clic en la flecha de envío."
       },
       {
         "title": "Elegir el plano que vas a producir",
-        "body": "Indica el número del plano que quieres crear. Si hace falta, [adjunta fotos](/es/academy/studio-references) y explica para qué sirve cada una. Pide el presupuesto de ese plano. Abre **Ver dirección y ajustes** para revisar las instrucciones. Comprueba la duración, las referencias y el precio antes de pulsar **Crear vídeo**."
+        "body": "Indica el número del plano que quieres crear. Si hace falta, [adjunta fotos](/es/academy/studio-references) y explica para qué sirve cada una. Pide el presupuesto de ese plano. Abre **Ver dirección y ajustes** para revisar las instrucciones. Verifica la duración, las referencias y el precio antes de presionar **Crear video**."
       },
       {
         "title": "Ver la toma",
@@ -1829,12 +1830,12 @@
       [
         "mode",
         "¿Cómo paso de Lite a Standard?",
-        "Pulsa la flecha junto a **Milo** o el botón de información, según la vista. En **Modos y créditos**, elige **Standard** y luego **Continuar con Standard** si aparece. Los créditos de asistencia son independientes del precio del vídeo."
+        "Haz clic en la flecha junto a **Milo** o el botón de información, según la vista. En **Modos y créditos**, elige **Standard** y luego **Continuar con Standard** si aparece. Los créditos de asistencia son independientes del precio del video."
       ],
       [
         "devis",
         "El presupuesto ha caducado. ¿Cómo lo renuevo?",
-        "Pulsa **Renovar presupuesto** si aparece el botón. Revisa el nuevo importe antes de confirmar."
+        "Selecciona **Renovar presupuesto** si aparece el botón. Revisa el nuevo monto antes de confirmar."
       ]
     ],
     "cta": "Abrir Studio",
@@ -1853,7 +1854,7 @@
       "sin prompt",
       "necesito un prompt para Milo",
       "una idea para Milo",
-      "solo tengo una idea para un vídeo",
+      "solo tengo una idea para un video",
       "idea para una película",
       "The Last Pair"
     ]
@@ -1864,7 +1865,7 @@
     "slug": "storyboard",
     "title": "Preparar el storyboard de un anuncio",
     "searchQuestion": "¿Cómo le pido a Milo un storyboard por escrito y cambio el orden de las escenas antes de crear los planos?",
-    "answer": "En **Studio**, pídele a Milo **Standard** o **Max** un storyboard por escrito para tu anuncio. Puedes ajustar las escenas en la conversación antes de encargar las imágenes o los vídeos.",
+    "answer": "En **Studio**, pídele a Milo **Standard** o **Max** un storyboard por escrito para tu anuncio. Puedes ajustar las escenas en la conversación antes de encargar las imágenes o los videos.",
     "steps": [
       {
         "title": "Describir el anuncio",
@@ -1884,7 +1885,7 @@
       [
         "storyboard-visuel",
         "¿Por qué todavía no hay imágenes?",
-        "El storyboard escrito describe los planos. Si aparece **Storyboard en imágenes** debajo de la respuesta, púlsalo. Envía la petición de presupuesto que aparece en el campo del mensaje. Comprueba el precio antes de confirmar la creación de la lámina."
+        "El storyboard escrito describe los planos. Si aparece **Storyboard en imágenes** debajo de la respuesta, presiónalo. Envía la petición de presupuesto que aparece en el campo del mensaje. Verifica el precio antes de confirmar la creación de la lámina."
       ]
     ],
     "cta": "Preparar un anuncio en Studio",
@@ -1898,7 +1899,7 @@
       "storyboard",
       "guion gráfico",
       "lista de planos",
-      "vídeo de producto",
+      "video de producto",
       "anuncio",
       "guion",
       "Milo",
@@ -1910,16 +1911,16 @@
     "group": "studio",
     "slug": "studio-references",
     "title": "Adjuntar fotos a un mensaje para Milo en Studio",
-    "searchQuestion": "¿Cómo sé qué fotos recibirá Milo y cuáles se usarán en el vídeo?",
-    "answer": "En **Studio**, pulsa **+** y adjunta las fotos al mensaje. Los nombres que aparecen encima del campo indican qué recibirá Milo. El presupuesto muestra las referencias elegidas para el plano según el modelo y el modo que hayas seleccionado.",
+    "searchQuestion": "¿Cómo sé qué fotos recibirá Milo y cuáles se usarán en el video?",
+    "answer": "En **Studio**, selecciona **+** y adjunta las fotos al mensaje. Los nombres que aparecen encima del campo indican qué recibirá Milo. El presupuesto muestra las referencias elegidas para el plano según el modelo y el modo que hayas seleccionado.",
     "steps": [
       {
         "title": "Elegir las fotos",
-        "body": "Pulsa **+** debajo del campo de texto. En la biblioteca, marca las fotos y pulsa **Añadir a la conversación** abajo a la derecha."
+        "body": "Selecciona **+** debajo del campo de texto. En la biblioteca, marca las fotos y selecciona **Añadir a la conversación** abajo a la derecha."
       },
       {
         "title": "Explicar para qué sirve cada foto",
-        "body": "Pulsa cada nombre encima del mensaje para localizar la foto. La cruz la quita del próximo envío. Dile a Milo qué debe conservar o seguir y pulsa la flecha. Debajo del mensaje verás cuántas referencias has adjuntado."
+        "body": "Haz clic en cada nombre encima del mensaje para localizar la foto. La cruz la quita del próximo envío. Dile a Milo qué debe conservar o seguir y haz clic en la flecha. Debajo del mensaje verás cuántas referencias has adjuntado."
       },
       {
         "title": "Revisar el presupuesto del plano",
@@ -1931,7 +1932,7 @@
       [
         "photo-existante",
         "Ya veo mi foto en Studio. ¿Se enviará con el próximo mensaje?",
-        "Fíjate en los nombres que aparecen encima del mensaje. Si falta una foto, selecciona su miniatura y pulsa la marca de verificación **Include in next message**. Su nombre volverá a aparecer encima del campo."
+        "Fíjate en los nombres que aparecen encima del mensaje. Si falta una foto, selecciona su miniatura y haz clic en la marca de verificación **Include in next message**. Su nombre volverá a aparecer encima del campo."
       ]
     ],
     "cta": "Abrir Studio",
@@ -1957,23 +1958,23 @@
     "slug": "timeline",
     "title": "Acortar un plano con Milo",
     "searchQuestion": "¿Cómo le pido a Milo que recorte un solo plano en la línea de tiempo de Studio?",
-    "answer": "En **Studio**, abre el montaje y pulsa la miniatura del plano que quieras acortar. Dile a Milo cuánto tiempo tiene que quitar y si es al principio o al final del plano. Reproduce el corte en la línea de tiempo.",
+    "answer": "En **Studio**, abre el montaje y haz clic en la miniatura del plano que quieras acortar. Dile a Milo cuánto tiempo tiene que quitar y si es al principio o al final del plano. Reproduce el corte en la línea de tiempo.",
     "steps": [
       {
         "title": "Abrir el montaje",
-        "body": "Con Milo **Standard** o **Max**, abre **Herramientas** debajo del mensaje y pulsa **Montaje del proyecto**. Si aún tienes las tomas por separado, pídele a Milo que las una en el orden que quieras. Pulsa **Ver montaje** en su respuesta."
+        "body": "Con Milo **Standard** o **Max**, abre **Herramientas** debajo del mensaje y selecciona **Montaje del proyecto**. Si aún tienes las tomas por separado, pídele a Milo que las una en el orden que quieras. Selecciona **Ver montaje** en su respuesta."
       },
       {
         "title": "Seleccionar el plano",
-        "body": "Pausa el vídeo. Pulsa la miniatura del plano en la línea de tiempo o **Editar este plano** en la imagen. Verás su número encima del mensaje y su duración debajo de la línea de tiempo."
+        "body": "Pausa el video. Haz clic en la miniatura del plano en la línea de tiempo o **Editar este plano** en la imagen. Verás su número encima del mensaje y su duración debajo de la línea de tiempo."
       },
       {
         "title": "Pedir el corte",
-        "body": "Indica cuánto tiempo quieres quitar del principio o del final del plano. Para quitar un segundo del final, pulsa **Acortar 1 s** si aparece el botón. Revisa el mensaje y envíalo con la flecha."
+        "body": "Indica cuánto tiempo quieres quitar del principio o del final del plano. Para quitar un segundo del final, selecciona **Acortar 1 s** si aparece el botón. Revisa el mensaje y envíalo con la flecha."
       },
       {
         "title": "Revisar el corte",
-        "body": "Reanuda la reproducción justo antes del corte y escucha la transición. Vuelve a seleccionar el plano para comprobar su duración. Los siguientes planos pueden empezar antes. Comprueba que conservan las mismas imágenes y el mismo sonido."
+        "body": "Reanuda la reproducción justo antes del corte y escucha la transición. Vuelve a seleccionar el plano para comprobar su duración. Los siguientes planos pueden empezar antes. Verifica que conservan las mismas imágenes y el mismo sonido."
       }
     ],
     "helpTitle": "Si tienes algún problema",
@@ -1981,12 +1982,12 @@
       [
         "raccourci",
         "¿Por qué no aparece «Acortar 1 s»?",
-        "Selecciona un plano de vídeo o una imagen en una pista desbloqueada. El atajo aparece si la selección dura al menos dos segundos y el campo del mensaje está vacío. También puedes escribir la petición directamente. Deja al menos un segundo después del corte."
+        "Selecciona un plano de video o una imagen en una pista desbloqueada. El atajo aparece si la selección dura al menos dos segundos y el campo del mensaje está vacío. También puedes escribir la petición directamente. Deja al menos un segundo después del corte."
       ],
       [
         "selection",
         "¿Por qué Milo muestra «El montaje cambió»?",
-        "La selección corresponde a una versión anterior. Pulsa **Volver a seleccionar** si aparece la opción o pulsa de nuevo el plano en la línea de tiempo."
+        "La selección corresponde a una versión anterior. Usa **Volver a seleccionar** si aparece la opción o haz clic de nuevo en el plano en la línea de tiempo."
       ]
     ],
     "cta": "Abrir Studio",
@@ -1997,9 +1998,9 @@
       "48"
     ],
     "aliases": [
-      "montaje de vídeo",
-      "editar un vídeo por chat",
-      "cortar vídeo",
+      "montaje de video",
+      "editar un video por chat",
+      "cortar video",
       "unir clips",
       "recortar un plano",
       "línea de tiempo",
@@ -2009,7 +2010,7 @@
       "juntar dos clips",
       "quitar unos segundos del principio",
       "recortar el segundo plano",
-      "unir dos vídeos"
+      "unir dos videos"
     ]
   },
   {
@@ -2017,20 +2018,20 @@
     "group": "connect",
     "slug": "chatgpt",
     "title": "Conectar MaxVideoAI a ChatGPT",
-    "searchQuestion": "¿Cómo compruebo que ChatGPT utiliza mi cuenta de MaxVideoAI sin generar un vídeo?",
+    "searchQuestion": "¿Cómo compruebo que ChatGPT utiliza mi cuenta de MaxVideoAI sin generar un video?",
     "answer": "En ChatGPT, abre **Configuración → Plugins → MaxVideoAI** para ver qué cuenta está conectada. Esta comprobación no inicia ninguna generación.",
     "steps": [
       {
         "title": "Abrir la ficha del plugin",
-        "body": "Abre la [ficha de MaxVideoAI en ChatGPT](https://chatgpt.com/plugins/plugin_asdk_app_6af7c45d28c48191982cf5be6eb7e058). Pulsa **Conectar** si aparece ese botón. Según la interfaz, el primer paso puede ser pulsar **Instalar plugin** o **+**."
+        "body": "Abre la [ficha de MaxVideoAI en ChatGPT](https://chatgpt.com/plugins/plugin_asdk_app_6af7c45d28c48191982cf5be6eb7e058). Selecciona **Conectar** si aparece ese botón. Según la interfaz, el primer paso puede ser presionar **Instalar plugin** o **+**."
       },
       {
         "title": "Autorizar la cuenta correcta",
-        "body": "Inicia sesión con la cuenta de MaxVideoAI donde guardas tus archivos. Revisa los permisos solicitados. Si cumples el requisito de edad y aceptas los permisos, marca la casilla y pulsa **Autorizar la conexión**. Es posible que la solicitud aparezca la primera vez que uses el plugin."
+        "body": "Inicia sesión con la cuenta de MaxVideoAI donde guardas tus archivos. Revisa los permisos solicitados. Si cumples el requisito de edad y aceptas los permisos, marca la casilla y selecciona **Autorizar la conexión**. Es posible que la solicitud aparezca la primera vez que uses el plugin."
       },
       {
         "title": "Comprobar la conexión",
-        "body": "En **Configuración → Plugins**, abre **MaxVideoAI** y comprueba la cuenta vinculada. Para usar el plugin, abre una conversación, escribe **@MaxVideoAI** y selecciónalo en la lista."
+        "body": "En **Configuración → Plugins**, abre **MaxVideoAI** y verifica la cuenta vinculada. Para usar el plugin, abre una conversación, escribe **@MaxVideoAI** y selecciónalo en la lista."
       }
     ],
     "helpTitle": "Si tienes algún problema",
@@ -2063,25 +2064,25 @@
     "id": "37",
     "group": "connect",
     "slug": "chatgpt-photo",
-    "title": "Crear un vídeo de producto en ChatGPT",
-    "searchQuestion": "¿Cómo uso mi foto de producto como primer fotograma y reviso el precio del vídeo en ChatGPT?",
-    "answer": "En ChatGPT, selecciona **@MaxVideoAI** y adjunta la foto del producto. Pide un solo vídeo que use esa foto como primer fotograma. Revisa el presupuesto y el precio exacto antes de dar tu aprobación.",
+    "title": "Crear un video de producto en ChatGPT",
+    "searchQuestion": "¿Cómo uso mi foto de producto como primer fotograma y reviso el precio del video en ChatGPT?",
+    "answer": "En ChatGPT, selecciona **@MaxVideoAI** y adjunta la foto del producto. Pide un solo video que use esa foto como primer fotograma. Revisa el presupuesto y el precio exacto antes de dar tu aprobación.",
     "steps": [
       {
         "title": "Adjuntar la foto",
-        "body": "En una [conversación conectada a MaxVideoAI](/es/academy/chatgpt), pulsa **+** y luego **Añadir fotos y archivos**. Elige la foto del producto. Si ya está en **Medios**, pídele a ChatGPT que la busque y revisa la vista previa."
+        "body": "En una [conversación conectada a MaxVideoAI](/es/academy/chatgpt), selecciona **+** y luego **Añadir fotos y archivos**. Elige la foto del producto. Si ya está en **Medios**, pídele a ChatGPT que la busque y revisa la vista previa."
       },
       {
         "title": "Describir el movimiento",
-        "body": "Indica la duración, el movimiento que quieres y los detalles que deben conservarse. Especifica que el vídeo debe empezar con la foto adjunta. Si MaxVideoAI te pide permiso para importarla, comprueba el archivo antes de aceptar. Este paso no genera ningún vídeo."
+        "body": "Indica la duración, el movimiento que quieres y los detalles que deben conservarse. Especifica que el video debe empezar con la foto adjunta. Si MaxVideoAI te pide permiso para importarla, verifica el archivo antes de aceptar. Este paso no genera ningún video."
       },
       {
         "title": "Revisar el presupuesto",
-        "body": "Pide el presupuesto de una sola toma. Comprueba que la foto sea el primer fotograma. Revisa el modelo, la duración, el formato, la resolución, el sonido, el precio y la moneda. Si todo encaja, confirma solo esa toma. Si cambias un ajuste, pide un nuevo presupuesto."
+        "body": "Pide el presupuesto de una sola toma. Verifica que la foto sea el primer fotograma. Revisa el modelo, la duración, el formato, la resolución, el sonido, el precio y la moneda. Si todo encaja, confirma solo esa toma. Si cambias un ajuste, pide un nuevo presupuesto."
       },
       {
         "title": "Comparar el primer fotograma",
-        "body": "Abre el vídeo terminado y vuelve al principio. Compara el encuadre con el de la foto. Después, pausa la reproducción para comprobar la forma del producto y las inscripciones durante el movimiento."
+        "body": "Abre el video terminado y vuelve al principio. Compara el encuadre con el de la foto. Después, pausa la reproducción para comprobar la forma del producto y las inscripciones durante el movimiento."
       }
     ],
     "helpTitle": "Si tienes algún problema",
@@ -2089,7 +2090,7 @@
       [
         "import-prive",
         "¿Cómo uso el formulario de importación privada?",
-        "Si aparece el formulario, pulsa **Elegir archivos** y luego **Añadir a MaxVideoAI**. Espera la confirmación de la importación antes de pedir el presupuesto. Si tu saldo es cero, la importación destinada a una generación de pago puede quedar en pausa."
+        "Si aparece el formulario, selecciona **Elegir archivos** y luego **Añadir a MaxVideoAI**. Espera la confirmación de la importación antes de pedir el presupuesto. Si tu saldo es cero, la importación destinada a una generación de pago puede quedar en pausa."
       ]
     ],
     "cta": "Ver la guía de MaxVideoAI para ChatGPT",
@@ -2103,7 +2104,7 @@
       "anuncio a partir de una imagen",
       "adjuntar una imagen en ChatGPT",
       "hacer una demostración de producto",
-      "vídeo de producto",
+      "video de producto",
       "anuncio con ChatGPT",
       "foto de producto",
       "reloj correa azul"
@@ -2119,19 +2120,19 @@
     "steps": [
       {
         "title": "Abrir los conectores",
-        "body": "En la [página de MaxVideoAI para Claude](/es/integraciones/claude), pulsa **Copiar la dirección del servidor**. Vuelve al principio de la página y pulsa **Abrir los conectores de Claude**. En Claude, elige **Añadir** → **Añadir conector personalizado**. Si el menú muestra **Personalizado**, elige **Web**."
+        "body": "En la [página de MaxVideoAI para Claude](/es/integraciones/claude), selecciona **Copiar la dirección del servidor**. Vuelve al principio de la página y selecciona **Abrir los conectores de Claude**. En Claude, elige **Añadir** → **Añadir conector personalizado**. Si el menú muestra **Personalizado**, elige **Web**."
       },
       {
         "title": "Introducir los datos del servidor",
-        "body": "Pega https://api.maxvideoai.com/mcp en el campo del servidor MCP y pulsa **Continuar**. Escribe o comprueba el nombre **MaxVideoAI**. Mantén **OAuth** y, si Claude te pide un tipo de cliente, elige el registro automático. Pulsa **Añadir**."
+        "body": "Pega https://api.maxvideoai.com/mcp en el campo del servidor MCP y selecciona **Continuar**. Escribe o verifica el nombre **MaxVideoAI**. Mantén **OAuth** y, si Claude te pide un tipo de cliente, elige el registro automático. Selecciona **Añadir**."
       },
       {
         "title": "Autorizar la cuenta",
-        "body": "Pulsa **Conectar** si Claude te ofrece esa opción. Inicia sesión con la cuenta de MaxVideoAI que contiene tus archivos. Revisa los permisos antes de concederlos y vuelve a Claude."
+        "body": "Selecciona **Conectar** si Claude te ofrece esa opción. Inicia sesión con la cuenta de MaxVideoAI que contiene tus archivos. Revisa los permisos antes de concederlos y vuelve a Claude."
       },
       {
         "title": "Activar y probar el conector en el chat",
-        "body": "Abajo a la izquierda del mensaje, abre **+** → **Conectores** y activa MaxVideoAI para ese chat. Pide «Usa MaxVideoAI para mostrarme dos modelos de vídeo sin generar un vídeo». Comprueba que Claude haya usado el conector para responder."
+        "body": "Abajo a la izquierda del mensaje, abre **+** → **Conectores** y activa MaxVideoAI para ese chat. Pide «Usa MaxVideoAI para mostrarme dos modelos de video sin generar un video». Verifica que Claude haya usado el conector para responder."
       }
     ],
     "helpTitle": "Si tienes algún problema",
@@ -2168,7 +2169,7 @@
     "id": "39",
     "group": "connect",
     "slug": "codex",
-    "title": "Estimar el precio de un plano de vídeo en Codex",
+    "title": "Estimar el precio de un plano de video en Codex",
     "searchQuestion": "¿Cómo comparo el precio de dos modelos para un plano de mi proyecto en Codex?",
     "answer": "En Codex, indica el archivo y el plano que quieres usar. Pídele a MaxVideoAI dos estimaciones para la misma toma y después el presupuesto exacto del modelo elegido.",
     "steps": [
@@ -2182,11 +2183,11 @@
       },
       {
         "title": "Comparar las estimaciones",
-        "body": "Pide el coste de una toma con dos modelos. Si las opciones difieren, pide ajustes compatibles con ambos. El 20 de diciembre de 2026, para una toma de **5 s en 720p, 16:9, sin sonido** a partir de texto, MaxVideoAI estimó **0,65 USD con Wan 3** y **0,80 USD con HappyWan**. Wan 3 tenía activada por defecto la ampliación del texto."
+        "body": "Pide el costo de una toma con dos modelos. Si las opciones difieren, pide ajustes compatibles con ambos. El 20 de diciembre de 2026, para una toma de **5 s en 720p, 16:9, sin sonido** a partir de texto, MaxVideoAI estimó **0,65 USD con Wan 3** y **0,80 USD con HappyWan**. Wan 3 tenía activada por defecto la ampliación del texto."
       },
       {
         "title": "Obtener el presupuesto",
-        "body": "Elige el modelo y pide «Dame el presupuesto exacto de esta toma y espera mi aprobación». Revisa el plano, los ajustes, el importe y la moneda. Solo tu aprobación expresa de ese presupuesto autoriza el intento."
+        "body": "Elige el modelo y pide «Dame el presupuesto exacto de esta toma y espera mi aprobación». Revisa el plano, los ajustes, el monto y la moneda. Solo tu aprobación expresa de ese presupuesto autoriza el intento."
       }
     ],
     "helpTitle": "Si tienes algún problema",
@@ -2194,7 +2195,7 @@
       [
         "fichier-introuvable",
         "¿Codex no encuentra el archivo?",
-        "Comprueba que la carpeta forme parte del [proyecto local que tienes abierto](https://learn.chatgpt.com/docs/projects). Indica la ruta del archivo desde esa carpeta. Para usar Eclipse, guarda primero la lista de planos en tu carpeta."
+        "Verifica que la carpeta forme parte del [proyecto local que tienes abierto](https://learn.chatgpt.com/docs/projects). Indica la ruta del archivo desde esa carpeta. Para usar Eclipse, guarda primero la lista de planos en tu carpeta."
       ],
       [
         "plugin-introuvable",
@@ -2209,7 +2210,7 @@
       [
         "photo",
         "¿Y si parto de una foto?",
-        "Usa la misma foto con la misma función en las dos estimaciones. Si MaxVideoAI pide permiso para importarla, comprueba el archivo antes de aceptar. La foto que se menciona en la lista de planos de Eclipse es un archivo aparte."
+        "Usa la misma foto con la misma función en las dos estimaciones. Si MaxVideoAI pide permiso para importarla, verifica el archivo antes de aceptar. La foto que se menciona en la lista de planos de Eclipse es un archivo aparte."
       ]
     ],
     "cta": "Ver la guía de MaxVideoAI para Codex",
@@ -2219,16 +2220,17 @@
       "40"
     ],
     "aliases": [
-      "plugin de vídeo para Codex",
+      "plugin de video para Codex",
       "usar el brief del proyecto",
       "preparar un lanzamiento de producto",
+      "estimar el costo en Codex",
       "estimar el coste en Codex",
       "plugin Codex",
       "comparar modelos",
       "estimar precio",
-      "vídeo de lanzamiento",
-      "hacer un vídeo con Codex",
-      "crear un vídeo en Codex",
+      "video de lanzamiento",
+      "hacer un video con Codex",
+      "crear un video en Codex",
       "Eclipse shot list"
     ]
   },
@@ -2236,29 +2238,29 @@
     "id": "40",
     "group": "connect",
     "slug": "mcp-quote",
-    "title": "Recuperar un vídeo si se interrumpe el chat",
-    "searchQuestion": "¿Cómo localizo mi vídeo de MaxVideoAI si se corta el chat después de dar mi aprobación?",
-    "answer": "Pídele al asistente que busque la tarea que ya existe sin iniciar otra generación. Si has perdido el número, pídele la lista de tus vídeos recientes o abre **Actividad** en MaxVideoAI.",
+    "title": "Recuperar un video si se interrumpe el chat",
+    "searchQuestion": "¿Cómo localizo mi video de MaxVideoAI si se corta el chat después de dar mi aprobación?",
+    "answer": "Pídele al asistente que busque la tarea que ya existe sin iniciar otra generación. Si has perdido el número, pídele la lista de tus videos recientes o abre **Actividad** en MaxVideoAI.",
     "steps": [
       {
         "title": "Buscar el número de la tarea",
         "body": "Vuelve a abrir la conversación con la misma cuenta de MaxVideoAI. Busca el número de la tarea en la respuesta del asistente posterior a tu aprobación. El número del presupuesto solo identifica la propuesta."
       },
       {
-        "title": "Consultar el estado del vídeo",
-        "body": "Si tienes el número de la tarea, dáselo al asistente para consultar su estado. Si no, dile «Busca mis vídeos recientes, incluidos los que siguen en curso, sin volver a generar nada»."
+        "title": "Consultar el estado del video",
+        "body": "Si tienes el número de la tarea, dáselo al asistente para consultar su estado. Si no, dile «Busca mis videos recientes, incluidos los que siguen en curso, sin volver a generar nada»."
       },
       {
         "title": "Abrir el resultado en MaxVideoAI",
-        "body": "En **Actividad**, abre **Todos los orígenes** y elige **Video**. Mantén **Todos los estados**. Busca el vídeo por su descripción y fecha. Si la tarea sigue en curso, espera. Cuando aparezca **Completado**, pulsa la miniatura y después **Descargar original** debajo del reproductor."
+        "body": "En **Actividad**, abre **Todos los orígenes** y elige **Video**. Mantén **Todos los estados**. Busca el video por su descripción y fecha. Si la tarea sigue en curso, espera. Cuando aparezca **Completado**, haz clic en la miniatura y después **Descargar original** debajo del reproductor."
       }
     ],
     "helpTitle": "Si tienes algún problema",
     "help": [
       [
         "introuvable",
-        "¿Y si no encuentro el vídeo?",
-        "Comprueba la cuenta conectada y pulsa **Cargar más** si aparece el botón. El filtro de estado solo se aplica a las tareas que ya se han cargado. Un presupuesto por sí solo no genera nada ni supone un cargo."
+        "¿Y si no encuentro el video?",
+        "Verifica la cuenta conectada y selecciona **Cargar más** si aparece el botón. El filtro de estado solo se aplica a las tareas que ya se han cargado. Un presupuesto por sí solo no genera nada ni supone un cargo."
       ],
       [
         "echec",
@@ -2275,22 +2277,22 @@
       "38"
     ],
     "aliases": [
-      "recuperar un vídeo",
+      "recuperar un video",
       "buscar el identificador de la tarea",
       "ver el estado de una generación",
       "respuesta del chat perdida",
-      "vídeo perdido",
+      "video perdido",
       "estado de la tarea",
       "chat bloqueado",
       "historial",
       "presupuesto",
       "job ID",
       "MCP",
-      "¿Dónde está mi vídeo? Cómo encontrar una solicitud en el chat",
+      "¿Dónde está mi video? Cómo encontrar una solicitud en el chat",
       "recuperar una generación en el chat",
-      "dónde está mi vídeo en ChatGPT",
+      "dónde está mi video en ChatGPT",
       "aprobé y el chat se bloqueó",
-      "perdí mi vídeo en Claude",
+      "perdí mi video en Claude",
       "después de aprobar"
     ]
   },
@@ -2299,32 +2301,32 @@
     "group": "account",
     "slug": "top-up",
     "title": "Recargar la billetera",
-    "searchQuestion": "¿Cómo añado créditos a mi billetera de MaxVideoAI?",
-    "answer": "Inicia sesión y pulsa el saldo en la parte superior de MaxVideoAI para abrir la página de facturación. Elige cuántos créditos quieres añadir a la billetera y revisa la moneda y el importe que vas a pagar.",
+    "searchQuestion": "¿Cómo agrego créditos a mi billetera de MaxVideoAI?",
+    "answer": "Inicia sesión y haz clic en el saldo en la parte superior de MaxVideoAI para abrir la página de facturación. Elige cuántos créditos quieres añadir a la billetera y revisa la moneda y el monto que vas a pagar.",
     "steps": [
       {
         "title": "Comprobar el saldo",
-        "body": "Consulta **Saldo actual**. Si acabas de pagar una recarga, pulsa **Actualizar saldo** antes de iniciar otra."
+        "body": "Consulta **Saldo actual**. Si acabas de pagar una recarga, selecciona **Actualizar saldo** antes de iniciar otra."
       },
       {
         "title": "Elegir los créditos",
-        "body": "En **Elige créditos para la billetera**, selecciona un importe en dólares estadounidenses. Para indicar otra cantidad, pulsa **Otro**, rellena **Importe personalizado** y pulsa **Definir importe**."
+        "body": "En **Elige créditos para la billetera**, selecciona un monto en dólares estadounidenses. Para ingresar otra cantidad, elige **Otro**, completa **Monto personalizado** y selecciona **Definir monto**."
       },
       {
         "title": "Revisar el pago",
-        "body": "En **Revisar el pago**, elige la moneda en **Pagar en**. Compara el **Importe sin impuestos** con los **Créditos recibidos**. Es posible que el importe que debes pagar aparezca en el paso siguiente. Pulsa **Continuar a Stripe** y comprueba la moneda y el total, con los impuestos que correspondan, antes de confirmar."
+        "body": "En **Revisar el pago**, elige la moneda en **Pagar en**. Compara el **Monto sin impuestos** con los **Créditos recibidos**. Es posible que el monto que debes pagar aparezca en el paso siguiente. Selecciona **Continuar a Stripe** y verifica la moneda y el total, con los impuestos que correspondan, antes de confirmar."
       },
       {
         "title": "Comprobar la recarga",
-        "body": "Al volver, busca el mensaje con el importe añadido y revisa el nuevo saldo. Si no ves la confirmación, [comprueba la recarga pendiente](/es/academy/pending-top-up) antes de volver a intentarlo."
+        "body": "Al volver, busca el mensaje con el monto agregado y revisa el nuevo saldo. Si no ves la confirmación, [verifica la recarga pendiente](/es/academy/pending-top-up) antes de volver a intentarlo."
       }
     ],
     "helpTitle": "Si tienes algún problema",
     "help": [
       [
         "minimum",
-        "¿El importe mínimo que aparece es el precio de una generación?",
-        "Ese mínimo corresponde a la recarga de la billetera. Para saber cuánto cuesta crear un vídeo, [consulta el precio en el editor](/es/academy/check-price)."
+        "¿El monto mínimo que aparece es el precio de una generación?",
+        "Ese mínimo corresponde a la recarga de la billetera. Para saber cuánto cuesta crear un video, [consulta el precio en el editor](/es/academy/check-price)."
       ]
     ],
     "cta": "Abrir la página de facturación",
@@ -2343,6 +2345,7 @@
       "Stripe",
       "monedero",
       "billetera",
+      "agregar dinero a la billetera",
       "añadir dinero al monedero",
       "recargar el monedero"
     ]
@@ -2353,19 +2356,19 @@
     "slug": "wallet-activity",
     "title": "Comprobar el saldo y los cargos",
     "searchQuestion": "¿Cómo localizo el cargo de una generación y compruebo si me han devuelto los créditos a la billetera?",
-    "answer": "Pulsa el saldo en la parte superior de MaxVideoAI. En **Recibos y facturas**, abre **Actividad de la billetera** para consultar los cargos, las recargas y los reembolsos.",
+    "answer": "Haz clic en el saldo en la parte superior de MaxVideoAI. En **Recibos y facturas**, abre **Actividad de la billetera** para consultar los cargos, las recargas y los reembolsos.",
     "steps": [
       {
         "title": "Abrir los movimientos",
-        "body": "Tras iniciar sesión, pulsa **Actualizar saldo**. Para saber qué ha cambiado el saldo, abre **Recibos y facturas** y elige **Actividad de la billetera**."
+        "body": "Tras iniciar sesión, selecciona **Actualizar saldo**. Para saber qué ha cambiado el saldo, abre **Recibos y facturas** y elige **Actividad de la billetera**."
       },
       {
         "title": "Localizar la generación",
-        "body": "Si solo aparecen las dos últimas operaciones, despliega la lista con la flecha que hay junto al título. Pulsa **Cargar más** si hace falta. Busca el **Cargo** por fecha e importe. Anota el identificador **Job** si figura en la fila."
+        "body": "Si solo aparecen las dos últimas operaciones, despliega la lista con la flecha que hay junto al título. Selecciona **Cargar más** si hace falta. Busca el **Cargo** por fecha y monto. Anota el identificador **Job** si figura en la fila."
       },
       {
         "title": "Comprobar la devolución",
-        "body": "Busca una fila de **Reembolso** asociada a la misma generación. Ábrela y compara el **Movimiento de la billetera** con el cargo. El importe positivo indica cuánto se ha devuelto a la billetera. Si esperas un reembolso en tu medio de pago, compruébalo por separado."
+        "body": "Busca una fila de **Reembolso** asociada a la misma generación. Ábrela y compara el **Movimiento de la billetera** con el cargo. El monto positivo indica cuánto se ha devuelto a la billetera. Si esperas un reembolso en tu medio de pago, compruébalo por separado."
       }
     ],
     "helpTitle": "Si tienes algún problema",
@@ -2373,7 +2376,7 @@
       [
         "export",
         "¿Por qué el archivo que he exportado no incluye todo el historial?",
-        "El archivo solo incluye los movimientos que ya se han cargado. Despliega la lista, pulsa **Cargar más** hasta llegar al periodo que buscas y luego **Exportar CSV**. Guarda el archivo en privado."
+        "El archivo solo incluye los movimientos que ya se han cargado. Despliega la lista, selecciona **Cargar más** hasta llegar al periodo que buscas y luego **Exportar CSV**. Guarda el archivo en privado."
       ]
     ],
     "cta": "Abrir la página de facturación",
@@ -2392,7 +2395,8 @@
       "cargo",
       "ver créditos",
       "exportar CSV",
-      "importe cobrado o reembolsado"
+      "importe cobrado o reembolsado",
+      "monto cobrado o reembolsado"
     ]
   },
   {
@@ -2400,20 +2404,20 @@
     "group": "account",
     "slug": "milo-credits",
     "title": "Distinguir entre los créditos de Milo y la billetera",
-    "searchQuestion": "¿Puedo pagar la creación de un vídeo con mis créditos de Milo?",
-    "answer": "Los vídeos, las imágenes y el audio se pagan con el saldo de la billetera. Los créditos de Milo sirven para la asistencia en **Standard** y **Max**. **Crear** y **Studio** comparten el mismo saldo de Milo.",
+    "searchQuestion": "¿Puedo pagar la creación de un video con mis créditos de Milo?",
+    "answer": "Los videos, las imágenes y el audio se pagan con el saldo de la billetera. Los créditos de Milo sirven para la asistencia en **Standard** y **Max**. **Crear** y **Studio** comparten el mismo saldo de Milo.",
     "steps": [
       {
         "title": "Abrir el panel de créditos de Milo",
-        "body": "Inicia sesión y pulsa **Consultar los créditos de Milo** debajo de este paso. Para volver a abrir el panel, usa el mismo enlace o pulsa **Ver saldo y packs**. En una conversación de **Studio**, usa la flecha o el botón de información junto a **Milo**."
+        "body": "Inicia sesión y selecciona **Consultar los créditos de Milo** debajo de este paso. Para volver a abrir el panel, usa el mismo enlace o selecciona **Ver saldo y packs**. En una conversación de **Studio**, usa la flecha o el botón de información junto a **Milo**."
       },
       {
         "title": "Consultar el saldo de asistencia",
-        "body": "En **Tus créditos Milo**, busca **Incluidos este mes** y la fecha en que se restablece el saldo. Milo usa primero estos créditos. Si has comprado otros, comprueba si están activos o en pausa."
+        "body": "En **Tus créditos Milo**, busca **Incluidos este mes** y la fecha en que se restablece el saldo. Milo usa primero estos créditos. Si has comprado otros, verifica si están activos o en pausa."
       },
       {
-        "title": "Revisar el precio de un pack",
-        "body": "Si estás en **Lite**, abre **Standard** o **Max**. Despliega **Añadir créditos** si hace falta. Elige un pack y pulsa el botón de revisión para abrir el resumen. Compara los **Créditos del pack** con el importe indicado. **Volver al asistente** te permite salir sin comprar. **Confirmar compra** descuenta el importe de la billetera y activa el modo indicado."
+        "title": "Revisar el precio de un paquete",
+        "body": "Si estás en **Lite**, abre **Standard** o **Max**. Despliega **Añadir créditos** si hace falta. Elige un paquete y haz clic en el botón de revisión para abrir el resumen. Compara los **Créditos del pack** con el monto indicado. **Volver al asistente** te permite salir sin comprar. **Confirmar compra** descuenta el monto de la billetera y activa el modo indicado."
       }
     ],
     "helpTitle": "Si tienes algún problema",
@@ -2421,7 +2425,7 @@
       [
         "lite",
         "¿Qué modo puedo usar sin gastar créditos de Milo?",
-        "En **Créditos de Milo**, pulsa **Ver modos de Milo** y luego **Lite**. Si es necesario, pulsa **Continuar con Lite**. Las respuestas en Lite no consumen créditos de Milo."
+        "En **Créditos de Milo**, selecciona **Ver modos de Milo** y luego **Lite**. Si es necesario, selecciona **Continuar con Lite**. Las respuestas en Lite no consumen créditos de Milo."
       ]
     ],
     "cta": "Consultar los créditos de Milo",
@@ -2447,20 +2451,20 @@
     "group": "account",
     "slug": "receipts-invoices",
     "title": "Encontrar un recibo o una factura",
-    "searchQuestion": "¿Dónde consigo el justificante de una recarga de la billetera?",
-    "answer": "Pulsa el saldo en la parte superior de MaxVideoAI y abre **Recibos y facturas**. La pestaña **Documentos** reúne los justificantes de tus recargas.",
+    "searchQuestion": "¿Dónde consigo el comprobante de una recarga de la billetera?",
+    "answer": "Haz clic en el saldo en la parte superior de MaxVideoAI y abre **Recibos y facturas**. La pestaña **Documentos** reúne los comprobantes de tus recargas.",
     "steps": [
       {
         "title": "Localizar la recarga",
-        "body": "En **Documentos**, busca la recarga por fecha e importe. Pulsa **Cargar más** si es una recarga anterior."
+        "body": "En **Documentos**, busca la recarga por fecha y monto. Selecciona **Cargar más** si es una recarga anterior."
       },
       {
         "title": "Comprobar el pago",
-        "body": "Pulsa la fila de la recarga para desplegarla. El campo **Movimiento de la billetera** indica los créditos que se han añadido. Si aparece **Importe pagado (impuestos incluidos)**, compara la cantidad y la moneda con las de tu pago."
+        "body": "Haz clic en la fila de la recarga para desplegarla. El campo **Movimiento de la billetera** indica los créditos que se han añadido. Si aparece **Monto pagado (impuestos incluidos)**, compara la cantidad y la moneda con las de tu pago."
       },
       {
-        "title": "Abrir el justificante",
-        "body": "En **Documento**, pulsa **Ver recibo** o **Ver factura** según el enlace disponible. El justificante se abre en una pestaña nueva. Para guardar una copia, abre la opción de impresión del navegador y elige guardar en PDF si está disponible."
+        "title": "Abrir el comprobante",
+        "body": "En **Documento**, selecciona **Ver recibo** o **Ver factura** según el enlace disponible. El comprobante se abre en una pestaña nueva. Para guardar una copia, abre la opción de impresión del navegador y elige guardar en PDF si está disponible."
       }
     ],
     "helpTitle": "Si tienes algún problema",
@@ -2468,7 +2472,7 @@
       [
         "absence",
         "¿Qué hago si la recarga no tiene enlace de descarga?",
-        "Abre la fila de la recarga y pulsa **Contactar con soporte** si aparece esa opción. Si tampoco encuentras la recarga, [comprueba primero su estado](/es/academy/pending-top-up)."
+        "Abre la fila de la recarga y selecciona **Contactar con soporte** si aparece esa opción. Si tampoco encuentras la recarga, [verifica primero su estado](/es/academy/pending-top-up)."
       ]
     ],
     "cta": "Abrir la página de facturación",
@@ -2479,6 +2483,7 @@
     "aliases": [
       "recibo",
       "factura",
+      "comprobante de pago",
       "justificante de pago",
       "documentos",
       "facturación",
@@ -2493,7 +2498,7 @@
     "slug": "pending-top-up",
     "title": "Comprobar una recarga pendiente",
     "searchQuestion": "¿Qué compruebo si mi saldo no cambia después de pagar?",
-    "answer": "Vuelve a la página de facturación de la cuenta que usaste para pagar. Si no ves la confirmación del importe añadido a la billetera, busca la recarga en el historial antes de volver a intentarlo.",
+    "answer": "Vuelve a la página de facturación de la cuenta que usaste para pagar. Si no ves la confirmación del monto agregado a la billetera, busca la recarga en el historial antes de volver a intentarlo.",
     "steps": [
       {
         "title": "Leer el mensaje al volver",
@@ -2501,11 +2506,11 @@
       },
       {
         "title": "Comprobar la misma recarga",
-        "body": "Pulsa **Volver a comprobar** si aparece el botón. Buscará la misma recarga. **Actualizar saldo** pone al día el importe que ves. **Nueva recarga** vuelve a abrir el selector de importe para otra recarga."
+        "body": "Selecciona **Volver a comprobar** si aparece el botón. Buscará la misma recarga. **Actualizar saldo** pone al día el monto que ves. **Nueva recarga** vuelve a abrir el selector de monto para otra recarga."
       },
       {
         "title": "Localizar la operación",
-        "body": "Abre **Recibos y facturas**. Busca el justificante en **Documentos** y luego la fila **Recarga** en **Actividad de la billetera**. Si el abono aparece en la lista, [comprueba los cargos posteriores](/es/academy/wallet-activity)."
+        "body": "Abre **Recibos y facturas**. Busca el comprobante en **Documentos** y luego la fila **Recarga** en **Actividad de la billetera**. Si el abono aparece en la lista, [verifica los cargos posteriores](/es/academy/wallet-activity)."
       }
     ],
     "helpTitle": "Si tienes algún problema",
@@ -2513,7 +2518,7 @@
       [
         "support",
         "El pago aparece en mi extracto, pero sigo sin encontrar la recarga. ¿Con quién contacto?",
-        "Escribe en privado a support@maxvideoai.com desde la dirección de correo de tu cuenta. Indica la fecha, el importe, la moneda y la referencia del pago si la tienes. No compartas los datos de tu tarjeta ni los códigos de acceso."
+        "Escribe en privado a support@maxvideoai.com desde la dirección de correo de tu cuenta. Indica la fecha, el monto, la moneda y la referencia del pago si la tienes. No compartas los datos de tu tarjeta ni los códigos de acceso."
       ]
     ],
     "cta": "Comprobar el saldo en la página de facturación",
@@ -2536,24 +2541,24 @@
     "group": "studio",
     "slug": "product-page-to-video",
     "title": "Preparar un anuncio a partir de una ficha de producto",
-    "searchQuestion": "¿Cómo le paso un enlace a Milo para preparar un anuncio de vídeo en Studio?",
+    "searchQuestion": "¿Cómo le paso un enlace a Milo para preparar un anuncio de video en Studio?",
     "answer": "En **Studio**, pega el enlace público del producto y pídele a Milo un guion para tu público. Si la página es accesible, Milo puede leer su texto incluso en modo **Lite**. Adjunta tus fotos en un segundo mensaje.",
     "steps": [
       {
         "title": "Comprobar la ficha que vas a compartir",
-        "body": "Abre la ficha en una ventana de navegación privada. Debe mostrar el producto correcto sin pedirte que inicies sesión. Copia la dirección HTTPS sin datos de acceso. Si quitas los parámetros que van después del signo de interrogación, comprueba que sigues viendo el mismo producto y la misma variante."
+        "body": "Abre la ficha en una ventana de navegación privada. Debe mostrar el producto correcto sin pedirte que inicies sesión. Copia la dirección HTTPS sin datos de acceso. Si quitas los parámetros que van después del signo de interrogación, verifica que sigues viendo el mismo producto y la misma variante."
       },
       {
         "title": "Pedir un guion breve",
-        "body": "En **Studio**, pega un solo enlace. En el mismo mensaje, indica el público, la duración y lo que quieres. Por ejemplo, «Lee esta página y escribe un anuncio de diez segundos para comerciantes. Destaca una ventaja que aparezca en la ficha». Pulsa la flecha de envío."
+        "body": "En **Studio**, pega un solo enlace. En el mismo mensaje, indica el público, la duración y lo que quieres. Por ejemplo, «Lee esta página y escribe un anuncio de diez segundos para comerciantes. Destaca una ventaja que aparezca en la ficha». Haz clic en la flecha de envío."
       },
       {
         "title": "Comprobar lo que promete el anuncio",
-        "body": "Si Milo ha podido leer la página, pulsa el nombre del sitio debajo de su respuesta. Busca en el texto cada ventaja que menciona. Aquí, la herramienta permite cambiar la iluminación de una foto. Pídele a Milo que quite cualquier promesa que no figure en la ficha."
+        "body": "Si Milo ha podido leer la página, haz clic en el nombre del sitio debajo de su respuesta. Busca en el texto cada ventaja que menciona. Aquí, la herramienta permite cambiar la iluminación de una foto. Pídele a Milo que quite cualquier promesa que no figure en la ficha."
       },
       {
         "title": "Adjuntar la foto al plano",
-        "body": "Las fotos de la página no se importan. En el mensaje siguiente, pulsa **+**, [elige tu foto](/es/academy/studio-references) y pulsa **Añadir a la conversación**. Indica a qué plano corresponde y pide un presupuesto. Revisa la referencia y el importe antes de confirmar."
+        "body": "Las fotos de la página no se importan. En el mensaje siguiente, haz clic en **+**, [elige tu foto](/es/academy/studio-references) y selecciona **Añadir a la conversación**. Indica a qué plano corresponde y pide un presupuesto. Revisa la referencia y el monto antes de confirmar."
       }
     ],
     "helpTitle": "Si tienes algún problema",
@@ -2571,8 +2576,8 @@
       "32"
     ],
     "aliases": [
-      "crear vídeo desde URL",
-      "convertir un enlace en vídeo",
+      "crear video desde URL",
+      "convertir un enlace en video",
       "anuncio a partir de una ficha de producto",
       "publicidad con IA",
       "Milo",
@@ -2590,15 +2595,15 @@
     "steps": [
       {
         "title": "Adjuntar la canción",
-        "body": "En una conversación con Milo **Standard** o **Max**, pulsa el signo **+** debajo del mensaje. En la biblioteca, elige **Audio**, selecciona tu canción y pulsa **Añadir a la conversación**."
+        "body": "En una conversación con Milo **Standard** o **Max**, haz clic en el signo **+** debajo del mensaje. En la biblioteca, abre **Audio**, elige tu canción y selecciona **Añadir a la conversación**."
       },
       {
         "title": "Colocar la canción debajo de las imágenes",
-        "body": "Si hace falta, [prepara los planos en Studio](/es/academy/studio-brief). Pídele a Milo que una los dos planos, que ponga la canción desde el primer fotograma y que silencie los dos vídeos. Cuando el montaje esté listo, abre **Herramientas** → **Montaje del proyecto** y localiza la pista de la canción."
+        "body": "Si hace falta, [prepara los planos en Studio](/es/academy/studio-brief). Pídele a Milo que una los dos planos, que ponga la canción desde el primer fotograma y que silencie los dos videos. Cuando el montaje esté listo, abre **Herramientas** → **Montaje del proyecto** y localiza la pista de la canción."
       },
       {
         "title": "Localizar el inicio del estribillo",
-        "body": "Si aparece una lupa encima de las pistas, púlsala para ampliar las miniaturas. Inicia la reproducción y pausa en la primera palabra del estribillo. Anota el tiempo que ves en segundos enteros. Aquí se oye «Keep» en el 0:03. Pulsa el plano 2 para ir al principio de ese plano. El reproductor marca 0:04."
+        "body": "Si aparece una lupa encima de las pistas, presiónala para ampliar las miniaturas. Inicia la reproducción y pausa en la primera palabra del estribillo. Anota el tiempo que ves en segundos enteros. Aquí se oye «Keep» en el 0:03. Haz clic en el plano 2 para ir al principio de ese plano. El reproductor marca 0:04."
       },
       {
         "title": "Mover el corte y volver a escuchar",
@@ -2610,7 +2615,7 @@
       [
         "analyse",
         "¿Puede Milo detectar los tiempos fuertes de la canción?",
-        "Pídele que analice un fragmento de 30 segundos como máximo e indica dónde empieza. Si aparece un presupuesto, comprueba el intervalo y el límite de créditos antes de confirmar. Las marcas de tiempo son aproximadas."
+        "Pídele que analice un fragmento de 30 segundos como máximo e indica dónde empieza. Si aparece un presupuesto, verifica el intervalo y el límite de créditos antes de confirmar. Las marcas de tiempo son aproximadas."
       ]
     ],
     "cta": "Abrir Studio",
@@ -2621,8 +2626,8 @@
     ],
     "aliases": [
       "crear videoclip con IA",
-      "vídeo con mi canción",
-      "vídeo musical",
+      "video con mi canción",
+      "video musical",
       "estribillo",
       "montar al ritmo de la canción",
       "Keep It Down",
@@ -2635,12 +2640,12 @@
     "group": "studio",
     "slug": "long-youtube-video",
     "title": "Calcular cuántos planos faltan",
-    "searchQuestion": "¿Cuántos planos me faltan para terminar un vídeo de varios minutos en Studio?",
+    "searchQuestion": "¿Cuántos planos me faltan para terminar un video de varios minutos en Studio?",
     "answer": "Resta de la duración final los segundos que ya cubren tus imágenes. Divide el resultado entre la duración media que conservas de cada plano y redondea hacia arriba. Para cubrir 53 segundos con planos de cuatro segundos, necesitas 14 planos.",
     "steps": [
       {
         "title": "Medir la duración de las imágenes ya montadas",
-        "body": "En **Studio**, abre **Herramientas** → **Montaje del proyecto**. Si la música continúa después de la última imagen, fíjate en los dos tiempos finales debajo de las pistas. Aquí las imágenes terminan en el 0:07 y la canción en el 1:00. Si en el móvil no ves esa línea, coloca el cabezal al final del último plano y mira el contador. Cuenta los siete segundos de imágenes. Excluye los huecos y cuenta una sola vez los solapamientos."
+        "body": "En **Studio**, abre **Herramientas** → **Montaje del proyecto**. Si la música continúa después de la última imagen, fíjate en los dos tiempos finales debajo de las pistas. Aquí las imágenes terminan en el 0:07 y la canción en el 1:00. Si en el celular no ves esa línea, coloca el cabezal al final del último plano y mira el contador. Cuenta los siete segundos de imágenes. Excluye los huecos y cuenta una sola vez los solapamientos."
       },
       {
         "title": "Calcular los planos que faltan",
@@ -2655,13 +2660,13 @@
     "help": [
       [
         "plusieurs-minutes",
-        "¿Cuántos planos necesito para un vídeo de tres minutos?",
+        "¿Cuántos planos necesito para un video de tres minutos?",
         "Usa una duración final de 180 segundos. Si ya tienes un minuto de imágenes montadas y aprovechas seis segundos por plano, te faltan 120 segundos, es decir, 20 planos. Si ya tienes suficientes imágenes, no necesitas más planos."
       ],
       [
         "nombre-essais",
         "¿Cada plano requiere una sola generación?",
-        "Un plano puede requerir varios intentos. Milo puede estimar el coste del proyecto. Revisa el precio en el presupuesto de cada creación antes de confirmarla."
+        "Un plano puede requerir varios intentos. Milo puede estimar el costo del proyecto. Revisa el precio en el presupuesto de cada creación antes de confirmarla."
       ]
     ],
     "cta": "Abrir Studio",
@@ -2670,8 +2675,8 @@
       "32"
     ],
     "aliases": [
-      "cómo crear vídeos largos con IA",
-      "vídeo YouTube",
+      "cómo crear videos largos con IA",
+      "video YouTube",
       "capítulos",
       "3 minutos",
       "cuántos clips",

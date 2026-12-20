@@ -93,7 +93,7 @@ export function VideoExcerptSelector({
     : locale.startsWith('es') ? `Copia a 24 fps: selección ${number(range.endSec-range.startSec)} s, duración real ${number(copyPlan.durationSec)} s (${copyPlan.frameCount} fotogramas). Se eliminan ${number(copyPlan.removedEndSec)} s del final. Se conservan el original, el encuadre y el audio.`
     : `24 fps copy: selected ${number(range.endSec-range.startSec)} s, actual ${number(copyPlan.durationSec)} s (${copyPlan.frameCount} frames). Removes ${number(copyPlan.removedEndSec)} s from the end. Original, framing and audio are retained.`)
     : operation === 'flux-fast-edit' ? (locale.startsWith('fr') ? 'Préparer une copie MP4 compatible, même pour la vidéo entière. L’original, le cadrage et l’audio sont conservés.'
-      : locale.startsWith('es') ? 'Preparar una copia MP4 compatible, incluso del vídeo completo. Se conservan el original, el encuadre y el audio.'
+      : locale.startsWith('es') ? 'Preparar una copia MP4 compatible, incluso del video completo. Se conservan el original, el encuadre y el audio.'
       : 'Prepare a compatible MP4 copy, including when the whole video is selected. Original, framing and audio are retained.') : null;
   let valid = !previewPending && !previewError && (operation !== 'h3-relight' || Boolean(copyPlan))
     && (operation !== 'flux-fast-edit' || range.endSec - range.startSec < 15);

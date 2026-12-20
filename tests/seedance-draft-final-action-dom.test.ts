@@ -85,7 +85,7 @@ test('failed Drafts explain the refusal and a new attempt, confirming only recor
     for (const [locale, reason, retry, refund, amount] of [
       ['en', /copyright/i, /prompt.*new Draft/i, /returned to your wallet/i, /2\.58/],
       ['fr', /droits d’auteur/i, /prompt.*nouveau Draft/i, /recrédit/i, /2,58/],
-      ['es', /derechos de autor/i, /prompt.*nuevo Draft/i, /devuelto.*monedero/i, /2,58/],
+      ['es', /derechos de autor/i, /prompt.*nuevo Draft/i, /devuelto.*billetera/i, /USD\s*2\.58/],
     ] as const) {
       for (const paymentStatus of ['refunded_wallet', 'paid_wallet', 'refunded', 'included_mcp_trial']) {
         view = { ...view, draft: { ...view.draft, paymentStatus } };

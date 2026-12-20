@@ -129,7 +129,7 @@
   "es": {
     "meta": {
       "title": "HappyWan vs MAGI-2 – duración, referencias y precio en 1080p",
-      "description": "Compara HappyWan y MAGI-2 para escenas de 30 a 45 segundos o edición de vídeo. Consulta ejemplos, referencias y precios con los mismos ajustes.",
+      "description": "Compara HappyWan y MAGI-2 para escenas de 30 a 45 segundos o edición de video. Consulta ejemplos, referencias y precios con los mismos ajustes.",
       "titleBranding": "none"
     },
     "decisionSummary": "MAGI-2 permite crear escenas de 4 a 30 segundos en 1080p. Elige HappyWan si necesitas hasta 45 segundos en una sola generación.",
@@ -151,7 +151,7 @@
     "heroIntro": "En un anuncio de 30 segundos puede quedar poco tiempo para la reacción final. Lee la escena en voz alta con sus pausas antes de elegir la duración.",
     "quickVerdict": {
       "title": "Deja tiempo para la reacción",
-      "body": "En Santa Cruz, un vídeo de 21 segundos con MAGI-2, hay tiempo para el abrazo y la reacción de Riley. Si tu escena supera los 30 segundos, HappyWan permite hasta 15 segundos más antes del corte."
+      "body": "En Santa Cruz, un video de 21 segundos con MAGI-2, hay tiempo para el abrazo y la reacción de Riley. Si tu escena supera los 30 segundos, HappyWan permite hasta 15 segundos más antes del corte."
     },
     "primaryLinksTitle": "Modelos y ejemplos",
     "primaryLinks": [
@@ -180,11 +180,11 @@
         },
         {
           "question": "¿Cómo pruebo un cambio de personaje?",
-          "answer": "Compara las dos versiones de La boutonnière en la galería de MAGI. Observa al conductor cuando el coche golpea las flores. Ese plano requirió una corrección en posproducción en el montaje de Vesper."
+          "answer": "Compara las dos versiones de La boutonnière en la galería de MAGI. Observa al conductor cuando el auto golpea las flores. Ese plano requirió una corrección en posproducción en el montaje de Vesper."
         },
         {
           "question": "¿Puedo probar en baja resolución?",
-          "answer": "HappyWan ofrece 480p y 720p. Para comparar el coste de entrega, usa 1080p en ambos modelos con la misma duración y el mismo sonido."
+          "answer": "HappyWan ofrece 480p y 720p. Para comparar el costo de entrega, usa 1080p en ambos modelos con la misma duración y el mismo sonido."
         }
       ]
     }

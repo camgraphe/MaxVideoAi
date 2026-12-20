@@ -16,7 +16,7 @@ slug: "mcp"
 
 ## [Usa el plugin en ChatGPT o Codex](#setup)
 
-El mismo plugin de MaxVideoAI se utiliza en ChatGPT y en Codex. [Instala MaxVideoAI desde el directorio de plugins](https://chatgpt.com/plugins/plugin_asdk_app_6af7c45d28c48191982cf5be6eb7e058). En ChatGPT, selecciona MaxVideoAI en la conversación. En una tarea compatible de Codex, abre **Sources → Use plugins** y selecciona MaxVideoAI. Si trabajas en el terminal, sigue la [guía del paquete para Codex CLI](/es/integraciones/codex). [Instrucciones de OpenAI](https://help.openai.com/en/articles/20001256-plugins-in-chatgpt).
+El mismo plugin de MaxVideoAI se utiliza en ChatGPT y en Codex. [Instala MaxVideoAI desde el directorio de plugins](https://chatgpt.com/plugins/plugin_asdk_app_6af7c45d28c48191982cf5be6eb7e058). En ChatGPT, selecciona MaxVideoAI en la conversación. En una tarea compatible de Codex, abre **Sources → Use plugins** y selecciona MaxVideoAI. Si trabajas desde la terminal, sigue la [guía del paquete para Codex CLI](/es/integraciones/codex). [Instrucciones de OpenAI](https://help.openai.com/en/articles/20001256-plugins-in-chatgpt).
 
 La primera vez, inicia sesión en MaxVideoAI o crea una cuenta [en maxvideoai.com](/login?mode=signup&lang=es). Usa la misma cuenta en cada herramienta para acceder a tu biblioteca y a tus créditos. Puedes preparar tu idea antes de [recargar créditos en maxvideoai.com](/billing). Verás el precio antes de confirmar una generación de pago.
 
@@ -41,9 +41,9 @@ Cursor, GitHub Copilot, Gemini CLI y Microsoft Copilot están en preparación. S
 
 ## De la conversación a una película editada
 
-En [Follow the Red](/es/mcp#creative-examples) puedes comparar dos montajes de 10 y 8 segundos. Los tres vídeos originales se generaron en MaxVideoAI. Los montamos en local con FFmpeg en Codex y conservamos su sonido. Puedes probar la misma instrucción con tus archivos. Las herramientas de edición disponibles en ChatGPT y Claude dependen de la configuración.
+En [Follow the Red](/es/mcp#creative-examples) puedes comparar dos montajes de 10 y 8 segundos. Los tres videos originales se generaron en MaxVideoAI. Los editamos en la computadora con FFmpeg desde Codex y conservamos el sonido original. Puedes probar la misma instrucción con tus archivos. Las herramientas de edición disponibles en ChatGPT y Claude dependen de la configuración.
 
-Empieza por el resultado y tus referencias. Pide al asistente que compare modelos adecuados, prepare los planos y calcule cada intento de pago. Tras revisar las tomas, dirige los cortes y el sonido en la conversación. El montaje depende de las herramientas disponibles en el cliente.
+Describe el resultado que buscas y comparte tus referencias. Pídele al asistente que compare modelos, prepare las tomas y calcule el costo de cada intento. Una vez que revises las tomas, indica en el chat dónde hacer los cortes y cómo ajustar el sonido. El montaje depende de las herramientas disponibles en el cliente.
 
 ## Voz en off mediante MCP
 
@@ -61,7 +61,7 @@ Usa Streamable HTTP con OAuth 2.1. Los permisos solicitados son `openid,email,pr
 
 1. Configura la conexión siguiendo la guía de tu entorno.
 2. Inicia sesión en MaxVideoAI o crea una cuenta y confirma tu correo si se solicita.
-3. Revisa la autorización, regresa al cliente y comprueba la cuenta conectada.
+3. Revisa la autorización, regresa al cliente y verifica la cuenta conectada.
 4. Revisa y aprueba el precio exacto antes de cualquier generación de pago.
 
 Conectar es gratis y planificar no requiere una suscripción MaxVideoAI. Las generaciones de pago usan el mismo saldo de créditos MaxVideoAI que el sitio; tu asistente puede tener sus propios requisitos de plan. Para desconectar, elimina la integración del cliente y revoca su autorización en MaxVideoAI.
@@ -107,7 +107,7 @@ Ejemplo de precio: un clip Veo 3.1 de texto a video, 8 segundos, 720p, 9:16, `au
 | `get_generation_status` | Leer progreso, resultado, fallo y reembolso de un trabajo. | No. |
 | `list_recent_generations` | Recuperar trabajos recientes sin crear duplicados. | No. |
 | `present_generation` | Mostrar una imagen terminada o un video reproducible dentro de clientes compatibles. | No. El enlace y la biblioteca son la alternativa. |
-| `create_topup_link` | Abrir una recarga segura de créditos MaxVideoAI por el importe necesario. | Disponible en conexiones MCP personalizadas compatibles. Con el plugin del directorio, recarga en el sitio de MaxVideoAI. |
+| `create_topup_link` | Abrir una recarga segura de créditos MaxVideoAI por el monto necesario. | Disponible en conexiones MCP personalizadas compatibles. Con el plugin del directorio, recarga en el sitio de MaxVideoAI. |
 
 Los flags de publicación de producción deciden qué herramientas con escritura se exponen. La respuesta `tools/list` del cliente es la fuente autorizada.
 
@@ -115,9 +115,9 @@ Los flags de publicación de producción deciden qué herramientas con escritura
 
 El asistente puede imaginar, crear o elegir referencias. MaxVideoAI acepta y guarda los medios sin quitar libertad creativa a ChatGPT, Claude o Codex.
 
-Usa `list_media` para un elemento ya guardado en la biblioteca MaxVideoAI. Cuando ChatGPT u otro host compatible expone adjuntos autorizados o un resultado generado como archivo, `import_reference_files` importa hasta ocho archivos y devuelve `assetId` privados listos para usar, sin volver a listar la biblioteca.
+Usa `list_media` para un elemento ya guardado en la biblioteca MaxVideoAI. Cuando ChatGPT u otro asistente compatible comparte adjuntos autorizados o un resultado generado como archivo, `import_reference_files` importa hasta ocho archivos y devuelve `assetId` privados listos para usar, sin volver a listar la biblioteca.
 
-Si el host no expone archivos, llama a `create_reference_upload_link` con `image`, `video` o `audio`. Una superficie compatible de ChatGPT o Claude puede mostrar su importador integrado para varios archivos. La página HTTPS sigue siendo la alternativa manual. Codex y Claude Code usan un enlace por archivo local con el helper incluido. Ningún camino envía la ruta local sin procesar al servidor MCP, publica una URL pública ni depende de Computer Use.
+Si el asistente no comparte archivos, llama a `create_reference_upload_link` con `image`, `video` o `audio`. Una superficie compatible de ChatGPT o Claude puede mostrar su importador integrado para varios archivos. La página HTTPS sigue siendo la alternativa manual. Codex y Claude Code usan un enlace por archivo local con el helper incluido. Ningún camino envía la ruta local sin procesar al servidor MCP, publica una URL pública ni depende de Computer Use.
 
 Llama siempre a `get_model_details` para el modo elegido. Devuelve tipos, funciones, orden, cantidades, formatos, tamaños y duraciones aceptadas. Nunca copies reglas de otro modelo. Las URL privadas y los `assetId` estables permanecen dentro de la cuenta.
 
@@ -148,14 +148,14 @@ Ante un fallo técnico definitivo, explica el estado de fallo y reembolso. No re
 
 ## Crédito inicial
 
-Una cuenta elegible y verificada puede recibir una generación Seedance 2 Mini cuando la promoción está activa. Es un derecho promocional único, no dinero reutilizable. Comprueba siempre su estado con `get_account_status`. El audio puede permanecer activo sin cambiar el precio promocional si el preset actual lo permite.
+Una cuenta elegible y verificada puede recibir una generación Seedance 2 Mini cuando la promoción está activa. Es un derecho promocional único, no dinero reutilizable. Verifica siempre su estado con `get_account_status`. El audio puede permanecer activo sin cambiar el precio promocional si el preset actual lo permite.
 
 ## Desconectar y revocar
 
 1. Elimina MaxVideoAI del cliente.
 2. Abre [las conexiones de la cuenta MaxVideoAI](/account/connections).
 3. Revoca la autorización correspondiente.
-4. Comprueba que la siguiente llamada protegida exija una aprobación nueva.
+4. Verifica que la siguiente llamada protegida exija una aprobación nueva.
 
 ## Privacidad y seguridad
 

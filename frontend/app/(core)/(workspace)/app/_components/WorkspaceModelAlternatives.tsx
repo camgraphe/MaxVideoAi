@@ -1,5 +1,6 @@
 'use client';
 
+import { currencyLocale } from '@/i18n/currency-locale';
 import { Plus, X, RotateCcw } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { getModeLabel } from '@/components/ui/engine-select/engine-select-helpers';
@@ -15,7 +16,7 @@ import styles from './workspace-model-review.module.css';
 
 type Review = ReturnType<typeof useWorkspaceModelReview>;
 function formatPrice(price: number | null, currency: string, locale: string) {
-  return price === null ? '—' : new Intl.NumberFormat(locale, { style: 'currency', currency }).format(price);
+  return price === null ? '—' : new Intl.NumberFormat(currencyLocale(locale), { style: 'currency', currency }).format(price);
 }
 
 export function WorkspaceModelAlternatives({ review, engines, locale, currentPrice, currentCurrency, currentPricing, currentError, comparisonSettings }: {

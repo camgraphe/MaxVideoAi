@@ -3,14 +3,14 @@
   "versionLabel": "v1.5 Pro",
   "seo": {
     "title": "Seedance 1.5 Pro: modelo histórico",
-    "description": "Seedance 1.5 Pro ya no está disponible para nuevas generaciones en MaxVideoAI. Tus vídeos existentes permanecen en tu biblioteca. Explora Seedance 2.5 para un nuevo proyecto.",
+    "description": "Seedance 1.5 Pro ya no está disponible para nuevas generaciones en MaxVideoAI. Tus videos existentes permanecen en tu biblioteca. Explora Seedance 2.5 para un nuevo proyecto.",
     "image": "https://media.maxvideoai.com/renders/301cc489-d689-477f-94c4-0b051deda0bc/a0297366-57f7-4ca8-b3b6-f02c7da4d7f2-job_3f82e69d-ef44-4c46-aded-16d06dd4a1ab.jpg"
   },
   "overview": "Seedance 1.5 Pro sigue disponible como workflow Seedance Pro anterior aún compatible para clips cinematográficos cortos, variantes repetibles y setups camera_fixed.",
   "pricingNotes": "La tarificación varía por resolución; audio off cuesta aprox. 50% menos que audio on.",
   "hero": {
     "title": "Seedance 1.5 Pro: modelo histórico",
-    "intro": "Seedance 1.5 Pro ya no está disponible para nuevas generaciones en MaxVideoAI. Tus vídeos existentes permanecen en tu biblioteca. Explora Seedance 2.5 para un nuevo proyecto.",
+    "intro": "Seedance 1.5 Pro ya no está disponible para nuevas generaciones en MaxVideoAI. Tus videos existentes permanecen en tu biblioteca. Explora Seedance 2.5 para un nuevo proyecto.",
     "badge": "480p–1080p · 4–12 s · Audio on/off",
     "ctaPrimary": {
       "label": "Explorar modelos actuales",
@@ -217,7 +217,7 @@
         "variantes con seed",
         "control de frame inicial/final"
       ],
-      "paragraph": "Seedance 1.5 Pro ya no está disponible para nuevas generaciones en MaxVideoAI. Tus vídeos existentes permanecen en tu biblioteca. Explora Seedance 2.5 para un nuevo proyecto.",
+      "paragraph": "Seedance 1.5 Pro ya no está disponible para nuevas generaciones en MaxVideoAI. Tus videos existentes permanecen en tu biblioteca. Explora Seedance 2.5 para un nuevo proyecto.",
       "primaryCta": {
         "label": "Explorar modelos actuales",
         "href": "/es/modelos"
@@ -342,7 +342,7 @@
     },
     "meta": {
       "title": "Seedance 1.5 Pro: modelo histórico",
-      "description": "Seedance 1.5 Pro ya no está disponible para nuevas generaciones en MaxVideoAI. Tus vídeos existentes permanecen en tu biblioteca. Explora Seedance 2.5 para un nuevo proyecto."
+      "description": "Seedance 1.5 Pro ya no está disponible para nuevas generaciones en MaxVideoAI. Tus videos existentes permanecen en tu biblioteca. Explora Seedance 2.5 para un nuevo proyecto."
     }
   },
   "prompting": {
@@ -489,7 +489,7 @@
       {
         "id": "proof-3",
         "title": "Audio on/off",
-        "body": "Mantén audio nativo o apágalo para reducir coste.",
+        "body": "Mantén audio nativo o apágalo para reducir costo.",
         "icon": "audio"
       },
       {
@@ -510,23 +510,23 @@
   },
   "archive": {
     "title": "Seedance 1.5 Pro: generación cerrada",
-    "intro": "Seedance 1.5 Pro está archivado en MaxVideoAI. Las nuevas generaciones se han cerrado antes de la retirada anunciada por el proveedor para el 11 de noviembre de 2026. Las comparativas históricas y tus vídeos existentes siguen disponibles. Explora Mini, Fast y Seedance 2.5 para nuevos proyectos.",
+    "intro": "Seedance 1.5 Pro está archivado en MaxVideoAI. Las nuevas generaciones se han cerrado antes de la retirada anunciada por el proveedor para el 11 de noviembre de 2026. Las comparativas históricas y tus videos existentes siguen disponibles. Explora Mini, Fast y Seedance 2.5 para nuevos proyectos.",
     "alternativesTitle": "Elige un modelo Seedance actual",
     "chooseLabel": "Explorar este modelo",
-    "historyTitle": "Tus vídeos existentes",
-    "historyBody": "Tus vídeos de Seedance 1.5 Pro permanecen en la biblioteca con su modelo y proveedor originales. Todavía puedes ver y descargar los resultados disponibles. Comprueba la configuración y el presupuesto actual antes de crear con otro modelo.",
+    "historyTitle": "Tus videos existentes",
+    "historyBody": "Tus videos de Seedance 1.5 Pro permanecen en la biblioteca con su modelo y proveedor originales. Todavía puedes ver y descargar los resultados disponibles. Comprueba la configuración y el presupuesto actual antes de crear con otro modelo.",
     "historyLabel": "Abrir mi biblioteca",
     "examplesLabel": "Explorar ejemplos de Seedance",
     "alternatives": [
       {
         "modelId": "seedance-2-0-mini",
         "title": "Seedance 2.0 Mini",
-        "description": "Una opción centrada en el coste para vídeos cortos compatibles hasta 720p. Compara tus ajustes y el presupuesto actual; no sustituye a 1.5 Pro función por función."
+        "description": "Una opción centrada en el costo para videos cortos compatibles hasta 720p. Compara tus ajustes y el presupuesto actual; no sustituye a 1.5 Pro función por función."
       },
       {
         "modelId": "seedance-2-0-fast",
         "title": "Seedance 2.0 Fast",
-        "description": "Una opción independiente que equilibra velocidad y coste, hasta 720p. No ofrece el flujo Draft de Seedance 2.5."
+        "description": "Una opción independiente que equilibra velocidad y costo, hasta 720p. No ofrece el flujo Draft de Seedance 2.5."
       },
       {
         "modelId": "seedance-2-5",

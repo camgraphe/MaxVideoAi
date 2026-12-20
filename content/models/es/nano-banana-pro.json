@@ -154,7 +154,7 @@
     ],
     "whyTitle": "Por qué Nano Banana Pro es potente",
     "heroDesc1": "Genera stills 2K o 4K con texto nítido y tono preciso, junto a tus motores de video.",
-    "heroDesc2": "Una sola wallet, un solo lab de prompts y logging completo dentro de MaxVideoAI.",
+    "heroDesc2": "Una sola billetera, un solo editor de prompts y logging completo dentro de MaxVideoAI.",
     "heroHighlights": [
       "Texto y layouts legibles||Pensado para assets de marketing donde la tipografía debe aguantar.",
       "Edits semánticos sin máscara||Describe el cambio; mantén el resto consistente (composición, iluminación, identidad).",
@@ -163,7 +163,7 @@
     ],
     "whatTitle": "Cómo funciona Nano Banana Pro aquí",
     "whatIntro1": "Elige Generate o Edit, define num_images (1–8), selecciona tu relación de aspecto y decide si necesitas 2K o 4K.",
-    "whatIntro2": "Bloquea la estructura del prompt, añade referencias si hace falta, previsualiza el chip de precio y pulsa Generate.",
+    "whatIntro2": "Bloquea la estructura del prompt, añade referencias si hace falta, previsualiza el chip de precio y selecciona Generate.",
     "whatFlowTitle": "Workflow",
     "whatFlowSteps": [
       "Selecciona Nano Banana Pro en el Image Lab",
@@ -388,7 +388,7 @@
     ],
     "engineWhy": [
       "Los briefs estructurados dan texto y layout más limpios.",
-      "Los edits sin máscara funcionan mejor cuando especificas qué cambiar y qué mantener.",
+      "Los edits sin máscara funcionan mejor cuando específicas qué cambiar y qué mantener.",
       "Las referencias multi‑imagen ayudan a mantener productos on‑model."
     ],
     "demo": null,

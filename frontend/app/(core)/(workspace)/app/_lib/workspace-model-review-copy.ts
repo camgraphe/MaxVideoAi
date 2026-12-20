@@ -280,7 +280,7 @@ const es: Copy = {
   inactive: 'Inactivo',
   items: 'elementos',
   characters: 'caracteres',
-  video: 'Vídeo',
+  video: 'Video',
   start: 'Imagen inicial',
   end: 'Imagen final',
   primary: 'Fuente',
@@ -290,7 +290,7 @@ const es: Copy = {
   unknown: 'Otro rol',
   'subject-frontal': 'Sujeto · frontal',
   'subject-reference': 'Sujeto · referencia',
-  'subject-video': 'Sujeto · vídeo',
+  'subject-video': 'Sujeto · video',
   reasons: {
     'not-stable': 'No se puede preparar esta configuración.',
     'unsupported-workflow': 'Este modo no está disponible para el modelo seleccionado.',

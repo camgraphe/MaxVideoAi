@@ -237,7 +237,7 @@ test('unknown, technical and other-provider failures never acquire Google modera
 for (const [locale, moderation, revise, nextQuote, refunded] of [
   ['en', /Google.*safety checks/, /Review the prompt/, /new quote/, /refunded to your wallet/],
   ['fr', /Google.*modération/, /Vérifiez le prompt/, /nouveau devis/, /remboursé sur votre wallet/],
-  ['es', /Google.*moderación/, /Revisa el prompt/, /nuevo presupuesto/, /reembolsado.*monedero/],
+  ['es', /Google.*moderación/, /Revisa el prompt/, /nuevo presupuesto/, /reembolsado.*billetera/],
 ] as const) {
   test(`a failed creation retains the available moderation explanation after reopening (${locale})`, async () => {
     const stored = JSON.stringify(failedTurn());

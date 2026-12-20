@@ -145,30 +145,30 @@
       "title": "Seedance 1.5 Pro vs Seedance 2.0 | Que cambio, cuando actualizar y mejores objetivos | MaxVideoAI",
       "description": "Compara Seedance 1.5 Pro y Seedance 2.0 en MaxVideoAI para ver que cambia en audio, continuidad multi-shot, referencias, precio y cuando conviene actualizar."
     },
-    "heroIntro": "Compara Seedance 1.5 Pro y Seedance 2.0 para ver que cambio entre el workflow Seedance Pro anterior y el modelo de video IA de Seedance actual en audio nativo, continuidad multi-shot y workflows con referencias. Usa esta pagina para entender rapido los trade-offs antes de abrir el modelo Seedance actual, la pagina de ejemplos de video IA de Seedance o el workflow de video de Seedance que mejor encaja con tu objetivo.",
+    "heroIntro": "Compara Seedance 1.5 Pro y Seedance 2.0 para ver que cambio entre el workflow Seedance Pro anterior y el modelo de video IA de Seedance actual en audio nativo, continuidad multi-shot y workflows con referencias. Usa esta página para entender rápido los trade-offs antes de abrir el modelo Seedance actual, la página de ejemplos de video IA de Seedance o el workflow de video de Seedance que mejor encaja con tu objetivo.",
     "topCards": [
       {
         "title": "Que cambio",
-        "body": "Seedance 2.0 es el workflow de video IA de Seedance mas reciente, con mejor continuidad multi-shot, entradas de referencia mas amplias y un camino de produccion audio-first mas actual que Seedance 1.5 Pro."
+        "body": "Seedance 2.0 es el workflow de video IA de Seedance más reciente, con mejor continuidad multi-shot, entradas de referencia más amplias y un camino de producción audio-first más actual que Seedance 1.5 Pro."
       },
       {
         "title": "Cuando quedarse en Seedance 1.5 Pro",
-        "body": "Quedate en Seedance 1.5 Pro cuando necesites sobre todo clips cortos y repetibles, setups de camara mas simples y un workflow anterior que ya esta validado en produccion."
+        "body": "Quedate en Seedance 1.5 Pro cuando necesites sobre todo clips cortos y repetibles, setups de cámara más simples y un workflow anterior que ya esta validado en producción."
       },
       {
         "title": "Cuando pasar a Seedance 2.0",
-        "body": "Actualiza cuando necesites mejor continuidad entre tomas, workflows de audio nativo mas ricos o un modelo actual mas flexible para trabajo creativo de mayor valor."
+        "body": "Actualiza cuando necesites mejor continuidad entre tomas, workflows de audio nativo más ricos o un modelo actual más flexible para trabajo creativo de mayor valor."
       },
       {
         "title": "Mejor para",
-        "body": "Usa esta pagina para decidir entre un workflow Seedance anterior pero aun compatible para clips cortos y controlados, y el workflow actual de Seedance 2.0 para anuncios multi-shot, lanzamientos y secuencias mas ambiciosas guiadas por referencias."
+        "body": "Usa esta página para decidir entre un workflow Seedance anterior pero aun compatible para clips cortos y controlados, y el workflow actual de Seedance 2.0 para anuncios multi-shot, lanzamientos y secuencias más ambiciosas guiadas por referencias."
       }
     ],
     "primaryLinksTitle": "Siguientes pasos recomendados",
     "primaryLinks": [
       {
         "href": "/models/seedance-2-0",
-        "label": "Abrir la pagina del modelo Seedance 2.0"
+        "label": "Abrir la página del modelo Seedance 2.0"
       },
       {
         "href": "/examples/seedance",
@@ -176,7 +176,7 @@
       },
       {
         "href": "/models/seedance-2-0-fast",
-        "label": "Abrir la pagina del modelo Seedance 2.0 Fast"
+        "label": "Abrir la página del modelo Seedance 2.0 Fast"
       },
       {
         "href": "/ai-video-engines/seedance-2-0-vs-seedance-2-0-fast",
@@ -185,27 +185,27 @@
     ],
     "faq": {
       "title": "FAQ",
-      "subtitle": "Respuestas rapidas para decidir si conviene quedarse en Seedance 1.5 Pro o pasar a Seedance 2.0.",
+      "subtitle": "Respuestas rápidas para decidir si conviene quedarse en Seedance 1.5 Pro o pasar a Seedance 2.0.",
       "items": [
         {
           "question": "Que cambio entre Seedance 1.5 Pro y Seedance 2.0?",
-          "answer": "Seedance 2.0 es el modelo mas nuevo, con mejor continuidad multi-shot, workflows de referencia mas amplios y el camino Seedance actual para produccion. Seedance 1.5 Pro sigue siendo util para clips mas cortos, simples y repetibles."
+          "answer": "Seedance 2.0 es el modelo más nuevo, con mejor continuidad multi-shot, workflows de referencia más amplios y el camino Seedance actual para producción. Seedance 1.5 Pro sigue siendo útil para clips más cortos, simples y repetibles."
         },
         {
           "question": "Es Seedance 2.0 mejor que Seedance 1.5 Pro?",
-          "answer": "Para la mayoria de workflows actuales, si. Seedance 2.0 es la mejor opcion por defecto si quieres el modelo de video IA de Seedance actual para mas continuidad, flexibilidad y un uso de produccion mas amplio, mientras que Seedance 1.5 Pro sigue siendo util como setup Seedance Pro anterior para clips mas cortos."
+          "answer": "Para la mayoría de workflows actuales, si. Seedance 2.0 es la mejor opción por defecto si quieres el modelo de video IA de Seedance actual para más continuidad, flexibilidad y un uso de producción más amplio, mientras que Seedance 1.5 Pro sigue siendo útil como setup Seedance Pro anterior para clips más cortos."
         },
         {
-          "question": "Cuando deberia pasar de Seedance 1.5 Pro a Seedance 2.0?",
-          "answer": "Actualiza cuando necesites mejor comportamiento multi-shot, workflows de audio nativo mas ricos o mas margen para produccion actual basada en prompts y referencias. Si tu workflow de 1.5 Pro ya es estable para clips cortos, no hace falta mover todos los trabajos de inmediato."
+          "question": "Cuando debería pasar de Seedance 1.5 Pro a Seedance 2.0?",
+          "answer": "Actualiza cuando necesites mejor comportamiento multi-shot, workflows de audio nativo más ricos o más margen para producción actual basada en prompts y referencias. Si tu workflow de 1.5 Pro ya es estable para clips cortos, no hace falta mover todos los trabajos de inmediato."
         },
         {
           "question": "Sigue siendo suficiente Seedance 1.5 Pro para algunos workflows?",
-          "answer": "Si. Sigue encajando en clips cinematicos cortos y repetibles, y en equipos que ya tienen patrones de prompt validados en 1.5 Pro y todavia no necesitan el workflow mas amplio de 2.0."
+          "answer": "Si. Sigue encajando en clips cinemáticos cortos y repetibles, y en equipos que ya tienen patrones de prompt validados en 1.5 Pro y todavía no necesitan el workflow más amplio de 2.0."
         },
         {
           "question": "Que modelo es mejor para multi-shot y audio nativo?",
-          "answer": "Seedance 2.0 es la mejor opcion para continuidad multi-shot y para el workflow de audio nativo mas actual. Seedance 1.5 Pro conviene tratarlo como una opcion anterior mas simple para clips cortos."
+          "answer": "Seedance 2.0 es la mejor opción para continuidad multi-shot y para el workflow de audio nativo más actual. Seedance 1.5 Pro conviene tratarlo como una opción anterior más simple para clips cortos."
         }
       ]
     }

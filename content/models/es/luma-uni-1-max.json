@@ -458,7 +458,7 @@
       },
       {
         "id": "typography",
-        "label": "Tipografia"
+        "label": "Tipografía"
       },
       {
         "id": "edit",
@@ -473,7 +473,7 @@
       {
         "id": "proof-1",
         "title": "Stills de alta fidelidad",
-        "body": "Luma Uni-1 Max para probar direccion visual sin hacer complejo el prompt.",
+        "body": "Luma Uni-1 Max para probar dirección visual sin hacer complejo el prompt.",
         "icon": "image"
       },
       {
@@ -485,13 +485,13 @@
       {
         "id": "proof-3",
         "title": "Referencias",
-        "body": "Usa imagenes iniciales o de estilo cuando la coherencia importa.",
+        "body": "Usa imágenes iniciales o de estilo cuando la coherencia importa.",
         "icon": "users"
       },
       {
         "id": "proof-4",
         "title": "Detalle y texto",
-        "body": "Buen candidato para posters, packshots y tipografia corta.",
+        "body": "Buen candidato para posters, packshots y tipografía corta.",
         "icon": "type"
       },
       {
@@ -515,7 +515,7 @@
       {
         "id": "typography",
         "title": "Poster con texto legible",
-        "category": "Tipografia",
+        "category": "Tipografía",
         "aspectRatio": "Poster",
         "alt": "Poster Luma Uni-1 Max con titular NIGHT GARDEN legible",
         "tags": [
@@ -527,7 +527,7 @@
         "title": "Edit de producto detallado",
         "category": "Edit",
         "aspectRatio": "Image edit",
-        "alt": "Edit Luma Uni-1 Max con material y bordes mas nitidos",
+        "alt": "Edit Luma Uni-1 Max con material y bordes más nitidos",
         "tags": [
           "edit"
         ]

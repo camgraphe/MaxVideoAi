@@ -8,7 +8,7 @@ const paths = ['/higgsfield-alternative', '/openart-alternative', '/blog/compare
 const copy = {
   en: { title: 'Keep comparing what matters to your project.', labels: ['MaxVideoAI & Higgsfield', 'MaxVideoAI & OpenArt', 'Choose a video platform', 'Budget for your attempts'] },
   fr: { title: 'Comparez ce qui compte pour votre projet.', labels: ['MaxVideoAI et Higgsfield', 'MaxVideoAI et OpenArt', 'Choisir une plateforme vidéo', 'Prévoir le budget des essais'] },
-  es: { title: 'Compara lo que importa para tu proyecto.', labels: ['MaxVideoAI e Higgsfield', 'MaxVideoAI y OpenArt', 'Elegir una plataforma de vídeo', 'Prever el coste de los intentos'] },
+  es: { title: 'Compara lo que importa para tu proyecto.', labels: ['MaxVideoAI e Higgsfield', 'MaxVideoAI y OpenArt', 'Elegir una plataforma de video', 'Prever el costo de los intentos'] },
 };
 
 export function PlatformComparisonLinks({ locale, current }: { locale: AppLocale; current: typeof paths[number] }) {

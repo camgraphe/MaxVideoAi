@@ -59,7 +59,7 @@
     "es": {
       "title": "¿Y si solo quieres cambiar al conductor?",
       "body": "Queríamos conservar el encuadre de la persecución. Usamos Modificar con MAGI-2. A los 9 segundos conduce una mantis con chaqueta rosa. Compara el parabrisas y el retrovisor para ver qué se ha mantenido.",
-      "tip": "Para obtener otro ángulo, crea un plano con el vídeo como referencia. Para sustituir a un personaje dentro del mismo encuadre, abre el clip en Modificar.",
+      "tip": "Para obtener otro ángulo, crea un plano con el video como referencia. Para sustituir a un personaje dentro del mismo encuadre, abre el clip en Modificar.",
       "captions": [
         "9 s · Conductor original",
         "9 s · Vesper al volante"
@@ -91,8 +91,8 @@
       ]
     },
     "es": {
-      "title": "¿El archivo de la extensión incluye el vídeo original?",
-      "body": "En Tower Seven, HappyWan devolvió una continuación de 18 segundos a partir de un vídeo de 14. Los dos archivos seguidos duran unos 32 segundos antes del recorte. Las luces rojas permiten encontrar el punto de unión entre el polvo.",
+      "title": "¿El archivo de la extensión incluye el video original?",
+      "body": "En Tower Seven, HappyWan devolvió una continuación de 18 segundos a partir de un video de 14. Los dos archivos seguidos duran unos 32 segundos antes del recorte. Las luces rojas permiten encontrar el punto de unión entre el polvo.",
       "tip": "Coloca la continuación al final del original. Avanza fotograma a fotograma por la unión. Si la camioneta parece pararse, recorta los fotogramas repetidos.",
       "captions": [
         "Final del original · 14 s",
@@ -191,7 +191,7 @@
     },
     "es": {
       "title": "¿Cómo seguir a un personaje en una escena de tres personas?",
-      "body": "En One Hand Free, la foto de referencia reúne a los tres personajes. La chaqueta lila de la niña se ve en los segundos 4 y 33. La pelota naranja de la foto reaparece al final del vídeo de 34 segundos.",
+      "body": "En One Hand Free, la foto de referencia reúne a los tres personajes. La chaqueta lila de la niña se ve en los segundos 4 y 33. La pelota naranja de la foto reaparece al final del video de 34 segundos.",
       "tip": "Elige un detalle que se vea incluso en primer plano. Comprueba el rostro y el vestuario por separado cada vez que cambie el encuadre.",
       "captions": [
         "Foto de referencia",
@@ -303,7 +303,7 @@
     "es": {
       "title": "¿Cómo repartir el diálogo entre dos personajes?",
       "body": "Escucha los últimos nueve segundos. La mujer habla de pie ante su hermano. Él responde desde el suelo. La cámara vuelve a ella para la última frase. Estas tres imágenes sirven para identificar a quien habla.",
-      "tip": "Pon un nombre a cada personaje, escribe la frase después del nombre e indica quién escucha. Deja una pausa entre respuestas. Comprueba quién mueve los labios al reproducir el vídeo.",
+      "tip": "Pon un nombre a cada personaje, escribe la frase después del nombre e indica quién escucha. Deja una pausa entre respuestas. Comprueba quién mueve los labios al reproducir el video.",
       "captions": [
         "21,75 s · Hermana",
         "24,75 s · Hermano",
@@ -340,15 +340,15 @@
       ]
     },
     "es": {
-      "title": "¿Para qué sirven cuatro imágenes de referencia en un vídeo?",
-      "body": "En el tutorial se adjuntan tres fotos al mensaje para Milo. Para crear la persecución de 20 segundos se añadió una cuarta imagen, la ciudad, a los dos retratos y al coche. En el segundo 16 vemos la gorra roja, la camiseta naranja y el interior del coche en el mismo plano.",
-      "tip": "Con tus propias fotos, prueba a decirle a Milo «Ella conduce. Él acaba de saltar al coche. Imagina una persecución por esta ciudad». Milo puede proponer los planos y escribir los prompts.",
+      "title": "¿Para qué sirven cuatro imágenes de referencia en un video?",
+      "body": "En el tutorial se adjuntan tres fotos al mensaje para Milo. Para crear la persecución de 20 segundos se añadió una cuarta imagen, la ciudad, a los dos retratos y al auto. En el segundo 16 vemos la gorra roja, la camiseta naranja y el interior del auto en el mismo plano.",
+      "tip": "Con tus propias fotos, prueba a decirle a Milo «Ella conduce. Él acaba de saltar al auto. Imagina una persecución por esta ciudad». Milo puede proponer los planos y escribir los prompts.",
       "captions": [
         "Retrato de Sol",
         "Retrato de Nova",
         "La ciudad",
-        "El coche",
-        "16 s · Dentro del coche"
+        "El auto",
+        "16 s · Dentro del auto"
       ]
     }
   }

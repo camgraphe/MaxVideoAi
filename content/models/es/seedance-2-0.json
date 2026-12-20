@@ -29,7 +29,7 @@
         "href": "/models/seedance-2-0-fast"
       },
       {
-        "label": "Ver Seedance 2.0 Mini, ruta de valor de menor coste",
+        "label": "Ver Seedance 2.0 Mini, ruta de valor de menor costo",
         "href": "/models/dreamina-seedance-2-0-mini"
       },
       {
@@ -137,7 +137,7 @@
       "Usa referencias multimodales para fijar vestuario, props, ritmo y ambiente.",
       "Usa la imagen final opcional en i2v cuando quieras guiar el último frame.",
       "Usa Seedance 2.0 Fast para borradores más económicos antes de generar las versiones finales.",
-      "Usa Seedance 2.0 Mini solo cuando las variantes batch/valor de menor coste importen más que la ruta final y pulida de Seedance 2.0.",
+      "Usa Seedance 2.0 Mini solo cuando las variantes batch/valor de menor costo importen más que la ruta final y pulida de Seedance 2.0.",
       "Generate muestra el flujo activo y el precio final antes de enviar."
     ]
   },
@@ -201,7 +201,7 @@
       "Precio y flujo actual||Usa Seedance 2.0 cuando quieras el flujo principal actual de Seedance y el precio final visible antes de generar.",
       "Audio nativo||Diálogo, ambiente, música y efectos sonoros pueden mantenerse dentro del mismo flujo de generación en lugar de tratarse como una capa aparte.",
       "Seedance 2.0 vs Seedance 2.0 Fast||Elige Seedance 2.0 para piezas finales con continuidad entre tomas, y Fast cuando la necesidad principal sea iterar borradores y comparar rutas.",
-      "Ruta de valor Seedance 2.0 Mini||Usa Mini como alternativa batch/valor de menor coste para variantes de ecommerce, marketing y UGC.",
+      "Ruta de valor Seedance 2.0 Mini||Usa Mini como alternativa batch/valor de menor costo para variantes de ecommerce, marketing y UGC.",
       "Empieza con los ejemplos de video IA de Seedance||Abre primero la página de ejemplos si quieres ver patrones de salida, bases de prompts y ajustes antes de lanzar una producción real."
     ],
     "heroSupportLine": "Empieza con los ejemplos de video IA de Seedance, usa Seedance 2.0 para el flujo principal con audio nativo y continuidad entre tomas, y compáralo con Fast cuando necesites borradores más rápidos.",
@@ -270,7 +270,7 @@
       {
         "brand": "bytedance",
         "title": "Seedance 2.0 Mini",
-        "description": "Usa Mini como alternativa batch/valor de menor coste para variantes de ecommerce, marketing y UGC antes del trabajo estándar de Seedance 2.0.",
+        "description": "Usa Mini como alternativa batch/valor de menor costo para variantes de ecommerce, marketing y UGC antes del trabajo estándar de Seedance 2.0.",
         "modelSlug": "dreamina-seedance-2-0-mini",
         "ctaLabel": "Ver la ruta de valor Seedance 2.0 Mini ->"
       },

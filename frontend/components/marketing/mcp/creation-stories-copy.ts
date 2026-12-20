@@ -102,7 +102,7 @@ const copy: Record<AppLocale, StoryCopy> = {
     end: "dos inicios.",
     connect: "Guía de Codex",
     refNames: [
-      "Una moto adelanta a un coche deportivo",
+      "Una moto adelanta a un auto deportivo",
       "El monopatín en el aire",
       "Un zorro de papel sale del retrato"
     ],
@@ -115,15 +115,15 @@ const copy: Record<AppLocale, StoryCopy> = {
     variants: "Elige una instrucción para reproducir el montaje",
     make: "Ver la instrucción",
     copy: "Copiar instrucción",
-    foot: "Vídeos y prompts originales",
+    foot: "Videos y prompts originales",
     refs: "referencias",
     play: "Reproducir el montaje",
-    shot: "Ver el vídeo y el prompt",
+    shot: "Ver el video y el prompt",
     sourceNote: "Los clips se generaron en MaxVideoAI. Los montamos localmente en Codex con FFmpeg y el sonido original.",
     promptLabel: "Pruébalo con tus archivos",
     prompt: [
-      "Monta los tres archivos adjuntos en un vídeo de 10 segundos. Abre con la mirada de la piloto. Pasa de la burbuja al semáforo de salida y luego de la rueda de la moto al monopatín. Corta en pleno salto hacia el retrato y termina con el zorro de papel. Mantén el sonido original con fundidos breves. Exporta un MP4 en 16:9. Usa solo estos archivos y no generes nada nuevo.",
-      "Monta un vídeo de 8 segundos con los tres clips adjuntos. Empieza en plena carrera a ras de pista. Pasa de la rueda de la moto al monopatín y de la tabla roja al zorro de papel. Mantén el sonido original con fundidos breves. Exporta un MP4 en 16:9. Usa solo estos archivos y no generes nada nuevo."
+      "Monta los tres archivos adjuntos en un video de 10 segundos. Abre con la mirada de la piloto. Pasa de la burbuja al semáforo de salida y luego de la rueda de la moto al monopatín. Corta en pleno salto hacia el retrato y termina con el zorro de papel. Mantén el sonido original con fundidos breves. Exporta un MP4 en 16:9. Usa solo estos archivos y no generes nada nuevo.",
+      "Monta un video de 8 segundos con los tres clips adjuntos. Empieza en plena carrera a ras de pista. Pasa de la rueda de la moto al monopatín y de la tabla roja al zorro de papel. Mantén el sonido original con fundidos breves. Exporta un MP4 en 16:9. Usa solo estos archivos y no generes nada nuevo."
     ]
   }
 };

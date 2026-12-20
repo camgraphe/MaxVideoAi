@@ -102,7 +102,7 @@
       "Usa Uni-1 solo para imágenes fijas.",
       "Agrega referencias con intención, no como moodboard aleatorio.",
       "No supongas tipografía perfecta; revisa palabras y etiquetas.",
-      "Para ediciones de fuente, explicita las restricciones de preservación.",
+      "Para ediciones de fuente, explícita las restricciones de preservación.",
       "La cotización en la app es el precio para cliente."
     ]
   },
@@ -470,14 +470,14 @@
       },
       {
         "id": "campaign",
-        "label": "Direccion"
+        "label": "Dirección"
       }
     ],
     "proofItems": [
       {
         "id": "proof-1",
         "title": "Stills limpios",
-        "body": "Luma Uni-1 para probar direccion visual sin hacer complejo el prompt.",
+        "body": "Luma Uni-1 para probar dirección visual sin hacer complejo el prompt.",
         "icon": "image"
       },
       {
@@ -489,7 +489,7 @@
       {
         "id": "proof-3",
         "title": "Referencias",
-        "body": "Usa imagenes iniciales o de estilo cuando la coherencia importa.",
+        "body": "Usa imágenes iniciales o de estilo cuando la coherencia importa.",
         "icon": "users"
       },
       {
@@ -538,10 +538,10 @@
       },
       {
         "id": "campaign",
-        "title": "Investigacion visual",
-        "category": "Direccion",
+        "title": "Investigación visual",
+        "category": "Dirección",
         "aspectRatio": "1:1",
-        "alt": "Still Luma Uni-1 para explorar una direccion retail",
+        "alt": "Still Luma Uni-1 para explorar una dirección retail",
         "tags": [
           "campaign"
         ]

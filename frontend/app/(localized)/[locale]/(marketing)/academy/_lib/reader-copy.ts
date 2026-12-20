@@ -21,7 +21,7 @@ export const readerCopy = {
     contents: 'Índice', inLesson: 'En esta guía', chapter: 'Capítulos',
     search: 'Buscar una guía', browse: 'Explorar las guías', result: 'Ver el resultado',
     clip: 'Videotutorial', intro: 'Introducción', code: 'Guía en Markdown',
-    photo: 'Foto original', first: 'Primer fotograma del vídeo', sample: 'Ejemplo breve',
+    photo: 'Foto original', first: 'Primer fotograma del video', sample: 'Ejemplo breve',
     original: 'Prompt original', all: 'Guía completa', language: 'Inglés · subtítulos ES',
     copy: 'Copiar texto', copied: 'Texto copiado', share: 'Copiar enlace', shared: 'Enlace copiado',
   },

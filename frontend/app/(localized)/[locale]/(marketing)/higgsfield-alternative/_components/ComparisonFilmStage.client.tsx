@@ -54,7 +54,7 @@ const labels = {
     mute: 'Silenciar', unmute: 'Activar el sonido', fullscreen: 'Activar pantalla completa', exitFullscreen: 'Salir de pantalla completa',
     fullscreenError: 'Pantalla completa no disponible.', details: 'Detalles del corto',
     uncrownedAlt: 'Una reina con armadura cruza un salón de piedra iluminado por el sol.',
-    vesperAlt: 'Vesper, una mantis con chaqueta rosa, está junto a un coche deportivo cian.',
+    vesperAlt: 'Vesper, una mantis con chaqueta rosa, está junto a un auto deportivo cian.',
   },
 } satisfies Record<AppLocale, Record<string, string>>;
 

@@ -156,7 +156,7 @@ test('localized pricing badges distinguish wallet top-ups from pack prices and c
   for (const [locale, topUp, failed] of [
     ['en', 'Wallet top-ups from $' + minimum, 'Wallet credit for technical failures'],
     ['fr', 'Recharge du portefeuille dès ' + minimum + ' $', 'Portefeuille recrédité en cas d’échec technique'],
-    ['es', 'Recarga tu monedero desde $' + minimum, 'Recuperas el saldo si hay un fallo técnico'],
+    ['es', 'Recarga tu billetera desde $' + minimum, 'Recuperas el saldo si hay un fallo técnico'],
   ] as const) {
     const { pricing } = JSON.parse(readFileSync(join(root, 'frontend/messages', locale + '.json'), 'utf8'));
     assert.match(pricing.hero.badges[2], /\{minimum\}/);
@@ -377,7 +377,7 @@ test('credits and refunds stay compact below pricing matrices', () => {
   assert.match(creditsRefundsSource, /copy\.creditsRefunds\.modeLink/);
   assert.match(hubCopySource, /Technical failures return the amount to your wallet/);
   assert.match(hubCopySource, /En cas d’échec technique, la somme revient dans votre portefeuille/);
-  assert.match(hubCopySource, /Si hay un fallo técnico, recuperas el importe en tu monedero/);
+  assert.match(hubCopySource, /Si hay un fallo técnico, recuperas el monto en tu billetera/);
   assert.match(hubCopySource, /Apple Pay/);
   assert.match(hubCopySource, /Google Pay/);
   assert.match(hubCopySource, /Stripe/);

@@ -156,15 +156,15 @@
       "description": "Compara Seedance 2.5 y Veo 3.1 en duración, referencias multimodales, edición, fidelidad al prompt, realismo, resolución, audio y precio en vivo.",
       "titleBranding": "none"
     },
-    "heroIntro": "Elige Seedance 2.5 cuando la producción necesite hasta 30 segundos, un conjunto amplio de referencias multimodales, edición de vídeo o extensión dentro de un solo flujo. Elige Veo 3.1 cuando el brief priorice su posicionamiento prémium en fidelidad al prompt y realismo, una entrega en 4K o una toma cinematográfica muy definida de ocho segundos.",
+    "heroIntro": "Elige Seedance 2.5 cuando la producción necesite hasta 30 segundos, un conjunto amplio de referencias multimodales, edición de video o extensión dentro de un solo flujo. Elige Veo 3.1 cuando el brief priorice su posicionamiento prémium en fidelidad al prompt y realismo, una entrega en 4K o una toma cinematográfica muy definida de ocho segundos.",
     "quickVerdict": {
       "title": "Veredicto rápido",
-      "body": "Seedance 2.5 ofrece el flujo más largo y rico en referencias: de 4 a 30 segundos, hasta 50 referencias combinadas de imagen, vídeo y audio, edición, extensión y audio generado opcional, con salida hasta 4K. Veo 3.1 es la opción prémium de formato corto para fidelidad al prompt, acabado fotorrealista, audio nativo, control de primer y último fotograma y salida hasta 4K, con clips de hasta ocho segundos."
+      "body": "Seedance 2.5 ofrece el flujo más largo y rico en referencias: de 4 a 30 segundos, hasta 50 referencias combinadas de imagen, video y audio, edición, extensión y audio generado opcional, con salida hasta 4K. Veo 3.1 es la opción prémium de formato corto para fidelidad al prompt, acabado fotorrealista, audio nativo, control de primer y último fotograma y salida hasta 4K, con clips de hasta ocho segundos."
     },
     "topCards": [
       {
         "title": "Elegir Seedance 2.5",
-        "body": "Usa Seedance para secuencias largas, paquetes de referencias complejos, edición de vídeo fuente, extensiones y un flujo unificado que combine guía visual y de audio."
+        "body": "Usa Seedance para secuencias largas, paquetes de referencias complejos, edición de video fuente, extensiones y un flujo unificado que combine guía visual y de audio."
       },
       {
         "title": "Elegir Veo 3.1",
@@ -176,7 +176,7 @@
       },
       {
         "title": "Presupuestar el brief real",
-        "body": "Las tarjetas de precio en vivo calculan el coste proyectado actual de cada ruta. Compara el modo, la duración, la resolución y el audio que necesita tu toma final."
+        "body": "Las tarjetas de precio en vivo calculan el costo proyectado actual de cada ruta. Compara el modo, la duración, la resolución y el audio que necesita tu toma final."
       }
     ],
     "primaryLinksTitle": "Elige tu camino de producción",
@@ -203,7 +203,7 @@
       "subtitle": "Respuestas directas para elegir entre producción multimodal larga y acabado prémium de formato corto.",
       "items": [
         {
-          "question": "¿Qué modelo conviene para vídeo de IA más largo?",
+          "question": "¿Qué modelo conviene para video de IA más largo?",
           "answer": "Seedance 2.5 admite hasta 30 segundos, mientras Veo 3.1 llega a ocho segundos. Elige Seedance cuando una secuencia continua más larga sea un requisito firme."
         },
         {
@@ -212,7 +212,7 @@
         },
         {
           "question": "¿Qué modelo acepta más referencias?",
-          "answer": "Seedance 2.5 admite un conjunto combinado mucho mayor de imágenes, vídeos y audios. Veo 3.1 admite de una a tres imágenes fijas en modo referencia, además de flujos con primer y último fotograma y extensión."
+          "answer": "Seedance 2.5 admite un conjunto combinado mucho mayor de imágenes, videos y audios. Veo 3.1 admite de una a tres imágenes fijas en modo referencia, además de flujos con primer y último fotograma y extensión."
         },
         {
           "question": "¿Qué modelo debería elegir para salida en 4K?",

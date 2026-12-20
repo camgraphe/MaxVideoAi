@@ -173,7 +173,7 @@ const COPY: Record<AppLocale, EditorialStandardsCopy> = {
           'Separamos la documentación de proveedores, la configuración del producto MaxVideoAI, las métricas de producción observadas y anonimizadas, y el criterio editorial de MaxVideoAI.',
         bullets: [
           'Las especificaciones de proveedores enlazan a la fuente del proveedor o del producto.',
-          'Los tiempos observados describen el comportamiento móvil de producción, no un experimento controlado.',
+          'Los tiempos observados describen los resultados recientes en producción, no un experimento controlado.',
           'Las puntuaciones editoriales son criterios de MaxVideoAI bajo la metodología publicada.',
         ],
       },

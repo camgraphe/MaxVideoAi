@@ -1,5 +1,6 @@
 'use client';
 
+import { currencyLocale } from '@/i18n/currency-locale';
 import { useEffect, useMemo, useState } from 'react';
 import { authFetch } from '@/lib/authFetch';
 import { CUSTOMER_PRICING_REFRESH_EVENT } from '@/lib/customer-tariff-revision';
@@ -35,7 +36,7 @@ export type UseStoryboardPricingParams = {
 export function formatStoryboardPrice(value: StoryboardPriceValue, locale: string): string {
   if (!value) return '...';
   try {
-    return new Intl.NumberFormat(locale, { style: 'currency', currency: value.currency }).format(value.cents / 100);
+    return new Intl.NumberFormat(currencyLocale(locale), { style: 'currency', currency: value.currency }).format(value.cents / 100);
   } catch {
     return `${value.currency} ${(value.cents / 100).toFixed(2)}`;
   }

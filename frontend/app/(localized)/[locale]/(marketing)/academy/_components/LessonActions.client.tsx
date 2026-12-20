@@ -98,7 +98,7 @@ export function Chapter({ time, locale, title }: { time: number; locale: AppLoca
 const views = {
   en: ['Enlarge video', 'Return to reading view'],
   fr: ['Agrandir la vidéo', 'Revenir à la lecture'],
-  es: ['Ampliar vídeo', 'Volver a la lectura'],
+  es: ['Ampliar video', 'Volver a la lectura'],
 };
 
 export function Cinema({ locale }: { locale: AppLocale }) {

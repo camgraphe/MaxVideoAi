@@ -27,7 +27,7 @@ export function unavailableEditSource(locale:Locale): ImageDraft {
   return {image:null,reply:{
     fr:"Je ne peux pas utiliser la source sélectionnée. Peux-tu choisir la vidéo dans ta bibliothèque ou la joindre au projet ?",
     en:"I can’t use the selected source. Could you select the video from your library or attach it to the project?",
-    es:"No puedo usar la fuente seleccionada. ¿Puedes elegir el vídeo de tu biblioteca o adjuntarlo al proyecto?",
+    es:"No puedo usar la fuente seleccionada. ¿Puedes elegir el video de tu biblioteca o adjuntarlo al proyecto?",
   }[locale]};
 }
 
@@ -46,7 +46,7 @@ export async function recoverPortraitEdit(action:Creator,context:StudioDirectorC
   if (namedEditModel.test(brief) ||
       /\b(?:audio|voix|son|sound|voice|voz|sonido|fps|\d+\s*(?:s\b|sec|second|seg)|\d+\s*:\s*\d+)\b/i.test(brief)) return;
   const receipt=context.referenceMentions?.find(ref=>ref.assetId===reference.assetId);
-  const sourceLabel=receipt ? studioReferenceDisplayLabel(receipt.label,locale) : {en:'your video',fr:'ta vidéo',es:'tu vídeo'}[locale];
+  const sourceLabel=receipt ? studioReferenceDisplayLabel(receipt.label,locale) : {en:'your video',fr:'ta vidéo',es:'tu video'}[locale];
   for (const model of videoEditModels) {
     const baseEngine=getBaseEngineIncludingHidden(model.id);
     if (!baseEngine) continue;
@@ -83,7 +83,7 @@ export async function offerCompatibleEdit(action:Video,context:StudioDirectorCon
   const verified=context.references.find(item=>item.assetId===ref.assetId && item.mediaKind==='video');
   if (!verified) return unavailableEditSource(locale);
   const mention=context.referenceMentions?.find(item=>item.assetId===ref.assetId);
-  const label=mention?studioReferenceDisplayLabel(mention.label,locale):{fr:'ta vidéo',en:'your video',es:'tu vídeo'}[locale];
+  const label=mention?studioReferenceDisplayLabel(mention.label,locale):{fr:'ta vidéo',en:'your video',es:'tu video'}[locale];
   const isOpenChoice = !context.selectedModelId && !namedEditModel.test(recentEditBrief(context))
     && studioEditComparisonPolicy(context.message).preferred.length > 0;
   for (const model of isOpenChoice ? reviewedVideoEditModels : videoEditModels) {

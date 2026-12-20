@@ -19,8 +19,8 @@ const COPY = {
   },
   es: {
     eyebrow: 'Crea conversando', title: 'Una idea. Una conversación. Tu próxima creación.',
-    body: 'Descubre Milo, tu compañero creativo en Studio. Describe una idea, añade referencias y deja que Milo prepare los prompts y las herramientas para imágenes, vídeo y audio.',
-    detail: 'La asistencia y la generación de medios tienen costes distintos. Revisa el precio de la generación antes de confirmar.',
+    body: 'Descubre Milo, tu compañero creativo en Studio. Describe una idea, añade referencias y deja que Milo prepare los prompts y las herramientas para imágenes, video y audio.',
+    detail: 'La asistencia y la generación de medios tienen costos distintos. Revisa el precio de la generación antes de confirmar.',
     cta: 'Descubrir Studio', open: 'Abrir Studio', alt: 'Studio de MaxVideoAI con una conversación creativa, una referencia de producto y una línea de tiempo',
   },
 };

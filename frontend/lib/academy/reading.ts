@@ -33,7 +33,7 @@ const titles: Record<keyof typeof articleGuides, Record<AppLocale, string>> = {
   'how-to-create-consistent-ai-characters':
     { en: 'Keeping a character consistent across scenes', fr: 'Garder le même personnage au fil des scènes', es: 'Mantener el mismo personaje en todas las escenas' },
   'change-video-background-wan-3-prime':
-    { en: 'Replacing the background of a video', fr: 'Remplacer le décor d’une vidéo', es: 'Sustituir el fondo de un vídeo' },
+    { en: 'Replacing the background of a video', fr: 'Remplacer le décor d’une vidéo', es: 'Sustituir el fondo de un video' },
   'ai-product-ads-chatgpt-blender':
     { en: 'Inside the FIZZ commercial', fr: 'Les coulisses de la publicité FIZZ', es: 'Cómo se hizo el anuncio de FIZZ' },
   'blender-animatic-ai-product-reveal-source-vs-reference':
@@ -43,9 +43,9 @@ const titles: Record<keyof typeof articleGuides, Record<AppLocale, string>> = {
   '30-second-music-promo-two-minimax-h3-clips':
     { en: 'Editing a music promo from two clips', fr: 'Monter une bande-annonce musicale avec deux plans', es: 'Montar una promoción musical con dos planos' },
   'ai-video-project-cost':
-    { en: 'Estimating the cost of a complete video', fr: 'Estimer le coût d’une vidéo entière', es: 'Estimar el coste de un vídeo completo' },
+    { en: 'Estimating the cost of a complete video', fr: 'Estimer le coût d’une vidéo entière', es: 'Estimar el costo de un video completo' },
   'compare-ai-video-platforms':
-    { en: 'Comparing AI video platforms', fr: 'Comparer les plateformes de vidéo IA', es: 'Comparar plataformas de vídeo con IA' },
+    { en: 'Comparing AI video platforms', fr: 'Comparer les plateformes de vidéo IA', es: 'Comparar plataformas de video con IA' },
   'course-visual-kit-claude-desktop-maxvideoai':
     { en: 'Preparing course visuals with Claude', fr: 'Préparer des visuels de cours avec Claude', es: 'Preparar imágenes para un curso con Claude' },
   'pack-broll-codex-cli-maxvideoai':
@@ -57,13 +57,13 @@ const pages: Reference[] = [
   { path: '/ai-video-engines/happywan-vs-magi-2', lessons: ['02'],
     label: { en: 'HappyWan or MAGI-2 for a long scene?', fr: 'HappyWan ou MAGI-2 pour une scène longue ?', es: '¿HappyWan o MAGI-2 para una escena larga?' } },
   { path: '/ai-video-engines/happywan-vs-wan-3', lessons: ['13'],
-    label: { en: 'Video references in HappyWan and Wan 3', fr: 'Les références vidéo dans HappyWan et Wan 3', es: 'Referencias de vídeo en HappyWan y Wan 3' } },
+    label: { en: 'Video references in HappyWan and Wan 3', fr: 'Les références vidéo dans HappyWan et Wan 3', es: 'Referencias de video en HappyWan y Wan 3' } },
   { path: '/ai-video-engines/happywan-vs-happywan-prime', lessons: ['24'],
     label: { en: 'Compare how HappyWan and HappyWan Prime use references', fr: 'Comparer les références de HappyWan et de HappyWan Prime', es: 'Comparar las referencias de HappyWan y HappyWan Prime' } },
   { path: '/examples/happywan', lessons: ['12', '16'],
-    label: { en: 'HappyWan examples with the original prompts', fr: 'Voir les vidéos HappyWan et leurs prompts d’origine', es: 'Ver vídeos de HappyWan con sus prompts originales' } },
+    label: { en: 'HappyWan examples with the original prompts', fr: 'Voir les vidéos HappyWan et leurs prompts d’origine', es: 'Ver videos de HappyWan con sus prompts originales' } },
   { path: '/examples/magi', lessons: ['11', '14'],
-    label: { en: 'MAGI-2 films with dialogue and frame controls', fr: 'Explorer les dialogues et les cadrages des films MAGI-2', es: 'Explorar diálogos y encuadres de vídeos con MAGI-2' } },
+    label: { en: 'MAGI-2 films with dialogue and frame controls', fr: 'Explorer les dialogues et les cadrages des films MAGI-2', es: 'Explorar diálogos y encuadres de videos con MAGI-2' } },
   { path: '/models/seedance-2-6#capability-create', lessons: ['01', '15'],
     label: { en: 'See how a scene starts from text in Seedance 2.6', fr: 'Voir une scène créée à partir de texte avec Seedance 2.6', es: 'Ver una escena creada a partir de texto con Seedance 2.6' } },
   { path: '/models/seedance-2-6#capability-image', lessons: ['10'],
@@ -71,17 +71,17 @@ const pages: Reference[] = [
   { path: '/models/seedance-2-6#capability-modify', lessons: ['17'],
     label: { en: 'Compare the original and edited clips in Seedance 2.6', fr: 'Comparer le plan original et sa version modifiée avec Seedance 2.6', es: 'Comparar la toma original y la editada con Seedance 2.6' } },
   { path: '/ai-video-engines', lessons: ['03'],
-    label: { en: 'Compare video models side by side', fr: 'Comparer deux modèles vidéo côte à côte', es: 'Comparar dos modelos de vídeo lado a lado' } },
+    label: { en: 'Compare video models side by side', fr: 'Comparer deux modèles vidéo côte à côte', es: 'Comparar dos modelos de video lado a lado' } },
   { path: '/examples/seedance', lessons: ['01', '10', '15', '17'],
     label: { en: 'Explore shots and their original prompts', fr: 'Explorer les plans et leurs prompts d’origine', es: 'Ver los planos y sus prompts originales' } },
   { path: '/models/image', lessons: ['05', '08'],
     label: { en: 'Browse the image models', fr: 'Voir les modèles d’image', es: 'Explorar los modelos de imagen' } },
   { path: '/models/video', lessons: ['14'],
-    label: { en: 'Check the video models and their capabilities', fr: 'Vérifier les capacités des modèles vidéo', es: 'Consultar las funciones de los modelos de vídeo' } },
+    label: { en: 'Check the video models and their capabilities', fr: 'Vérifier les capacités des modèles vidéo', es: 'Consultar las funciones de los modelos de video' } },
   { path: '/docs#library', lessons: ['04'],
     label: { en: 'Find a generation in your media library', fr: 'Retrouver une création dans sa bibliothèque', es: 'Buscar una creación en tu biblioteca' } },
   { path: '/docs/get-started', lessons: ['27', '28', '29', '30'],
-    label: { en: 'Get started with standalone audio', fr: 'Créer un son sans générer de vidéo', es: 'Crear audio sin generar un vídeo' } },
+    label: { en: 'Get started with standalone audio', fr: 'Créer un son sans générer de vidéo', es: 'Crear audio sin generar un video' } },
   { path: '/docs#pricing', lessons: ['44', '45'],
     label: { en: 'Where to check your payment history', fr: 'Où consulter l’historique des paiements', es: 'Dónde consultar el historial de pagos' } },
   { path: '/docs/get-started', lessons: ['31'],
@@ -91,7 +91,7 @@ const pages: Reference[] = [
   { path: '/tools/background-removal', lessons: ['19'],
     label: { en: 'Review background removal and export options', fr: 'Vérifier les options de détourage et d’export', es: 'Consultar las opciones para quitar el fondo y exportar' } },
   { path: '/tools/video-focus-fix', lessons: ['21'],
-    label: { en: 'Explore the video focus tool', fr: 'Découvrir l’outil de correction de mise au point', es: 'Explorar la herramienta de enfoque de vídeo' } },
+    label: { en: 'Explore the video focus tool', fr: 'Découvrir l’outil de correction de mise au point', es: 'Explorar la herramienta de enfoque de video' } },
   { path: '/tools/subtitles', lessons: ['22'],
     label: { en: 'Compare subtitle formats', fr: 'Comparer les formats de sous-titres', es: 'Comparar formatos de subtítulos' } },
   { path: '/tools/motion-transfer', lessons: ['25'],
@@ -99,7 +99,7 @@ const pages: Reference[] = [
   { path: '/tools/lip-sync', lessons: ['26'],
     label: { en: 'Prepare a voice and face for lip sync', fr: 'Préparer un visage et une voix pour la synchronisation', es: 'Preparar una cara y una voz para la sincronización labial' } },
   { path: '/studio#workflow', lessons: ['48'],
-    label: { en: 'Plan a longer video in Studio', fr: 'Préparer un format long dans Studio', es: 'Planificar un vídeo largo en Studio' } },
+    label: { en: 'Plan a longer video in Studio', fr: 'Préparer un format long dans Studio', es: 'Planificar un video largo en Studio' } },
   { path: '/studio', lessons: ['31', '32', '33', '34', '35', '46', '47'],
     label: { en: 'See how Milo helps you edit in Studio', fr: 'Voir comment Milo vous aide à monter dans Studio', es: 'Descubrir cómo te ayuda Milo a montar en Studio' } },
   { path: '/docs/mcp', lessons: ['36', '38', '39'],

@@ -59,7 +59,7 @@
     },
     "media": {
       "caption": "Galería de pruebas de FLUX 3",
-      "description": "Vídeos FLUX 3 con sus prompts y ajustes",
+      "description": "Videos FLUX 3 con sus prompts y ajustes",
       "renderLabel": "Revisar el render aceptado",
       "badges": [
         "720p",
@@ -85,7 +85,7 @@
       },
       {
         "title": "Cotización calculada por escenario",
-        "body": "La página compara seis segundos en 720p y 1080p. El importe procede del cálculo canónico del modo, duración y resolución.",
+        "body": "La página compara seis segundos en 720p y 1080p. El monto procede del cálculo canónico del modo, duración y resolución.",
         "tone": "price"
       }
     ],
@@ -100,7 +100,7 @@
       },
       {
         "title": "¿Buscas FLUX 3 Max?",
-        "body": "FLUX 3 Max es una variante posentrenada de FLUX 3 Video, con vídeo desde texto, animación de imágenes, primer y último fotograma y audio generado opcional. Esta página presenta FLUX 3 estándar, que también ofrece extensión de vídeo.",
+        "body": "FLUX 3 Max es una variante posentrenada de FLUX 3 Video, con video desde texto, animación de imágenes, primer y último fotograma y audio generado opcional. Esta página presenta FLUX 3 estándar, que también ofrece extensión de video.",
         "cta": {
           "label": "Nuevo: descubre FLUX 3 Max",
           "href": "/es/modelos/flux-3-max"
@@ -245,7 +245,7 @@
     "showWhenEmpty": false,
     "section": {
       "title": "Ejemplos revisados de FLUX 3",
-      "intro": "Explora los vídeos FLUX 3 y revisa el prompt, los ajustes y el movimiento de cada resultado.",
+      "intro": "Explora los videos FLUX 3 y revisa el prompt, los ajustes y el movimiento de cada resultado.",
       "defaultCtaLabel": "Ver todos los ejemplos de FLUX",
       "recreateLabel": null
     },

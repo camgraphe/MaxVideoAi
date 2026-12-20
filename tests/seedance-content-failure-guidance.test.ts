@@ -85,7 +85,7 @@ test('historical coarse media refusals use neutral guidance without changing the
 for (const [locale, prompt, request, refund] of [
   ['en', /prompt.*blocked|blocked.*prompt/i, /blocked this request/i, /returned to your wallet/i],
   ['fr', /bloqué le prompt/i, /bloqué cette demande/i, /recrédit/i],
-  ['es', /bloqueado el prompt/i, /bloqueado esta solicitud/i, /monedero/i],
+  ['es', /bloqueado el prompt/i, /bloqueado esta solicitud/i, /billetera/i],
 ] as const) {
   test(`prompt moderation stays precise through workspace and refund guidance in ${locale}`, () => {
     const message = getBytePlusUserSafeErrorMessage(promptDiagnostic);
