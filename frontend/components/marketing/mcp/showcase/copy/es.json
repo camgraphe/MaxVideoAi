@@ -140,7 +140,12 @@
     ]
   },
   "more": {
-    "advice": "Los ejemplos muestran resultados posibles. Adapta las solicitudes a tus propios proyectos.",
+    "advice": {
+      "start": "Para elegir el estilo de tu vídeo, ",
+      "examples": "explora la galería",
+      "or": " o ",
+      "compare": "compara los modelos de vídeo"
+    },
     "tools": "/es/mcp#tools",
     "toolsLabel": "Explora las herramientas MCP",
     "models": "/es/mcp#models",
@@ -541,7 +546,12 @@
     "title": "Un modelo ",
     "prep": "para ",
     "emphasis": "cada toma.",
-    "intro": "Estos son solo algunos ejemplos. Los modelos y las herramientas disponibles varían según la aplicación.",
+    "intro": {
+      "start": "Estos son solo algunos modelos. La oferta varía según la aplicación. ",
+      "examples": "Ver más ejemplos",
+      "or": " o ",
+      "compare": "comparar modelos de vídeo"
+    },
     "magi": "Los mismos protagonistas en un jardín tropical con MAGI-2.",
     "happywan": "Los dos protagonistas en una cámara acorazada con HappyWan.",
     "compare": "Desliza para comparar HappyWan y MAGI-2",

@@ -1,7 +1,8 @@
+import { ModelResources } from './ModelResources';
 import Image from 'next/image';
 import { Play, Image as ImageIcon, AudioLines, StepForward, Video, Layers } from 'lucide-react';
 import type { GuideProps } from './copy';
-export function McpModels({ copy }: GuideProps) {
+export function McpModels({ copy, locale }: GuideProps) {
   return (
     <>
       <section id="models" className="zone">
@@ -13,7 +14,9 @@ export function McpModels({ copy }: GuideProps) {
               {copy.models.prep}
               <em>{copy.models.emphasis}</em>
             </h2>
-            <p>{copy.models.intro}</p>
+            <p>
+              <ModelResources wording={copy.models.intro} locale={locale} />
+            </p>
           </div>
           <figure className="model-screen">
             <div className="scratch" id="model-compare">

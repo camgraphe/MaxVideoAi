@@ -78,6 +78,20 @@ for (const locale of locales) {
           for (const a of main.querySelectorAll('.localnav a[href^="#"]'))
             assert.ok(ids.includes(a.getAttribute('href')!.slice(1)), a.outerHTML);
           assert.ok(targets.includes('/billing?lang=' + locale));
+          const resources = {
+            en: ['/examples', '/ai-video-engines'],
+            fr: ['/fr/galerie', '/fr/comparatif'],
+            es: ['/es/galeria', '/es/comparativa'],
+          };
+          assert.deepEqual(
+            [...main.querySelectorAll('.model-resources a')].map((a) => a.getAttribute('href')),
+            resources[locale],
+          );
+          const localeLabels = [...main.querySelectorAll('a,button:not([data-cc])')].filter((a) =>
+            /^(English|Español|Français)$/.test(a.textContent?.trim() || ''),
+          );
+          assert.equal(localeLabels.length, 0);
+
           assert.match(main.querySelector('#credits')!.textContent!, /10/);
           assert.equal(main.querySelectorAll('#the-hat-stays,#daylight-afterparty,#main-character').length, 0);
           if (hub) {

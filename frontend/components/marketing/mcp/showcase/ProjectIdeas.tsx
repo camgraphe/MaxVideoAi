@@ -1,3 +1,4 @@
+import { ModelResources } from './ModelResources';
 import Image from 'next/image';
 import { posterFor, sourceFor, Tracks } from './media';
 import { ArrowUpRight, Copy, Play } from 'lucide-react';
@@ -123,7 +124,9 @@ export function ProjectIdeas({ copy, locale }: GuideProps) {
             ))}
           </div>
           <div className="pair-acts plugin-links">
-            <small>{copy.more.advice}</small>
+            <small>
+              <ModelResources wording={copy.more.advice} locale={locale} />
+            </small>
             <a className="textlink" href={copy.more.tools}>
               {copy.more.toolsLabel}
               <ArrowUpRight aria-hidden="true" size={20} strokeWidth={1.65} />

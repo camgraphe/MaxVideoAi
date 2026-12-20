@@ -140,7 +140,12 @@
     ]
   },
   "more": {
-    "advice": "These films show what’s possible. The prompts are starting points for your own projects.",
+    "advice": {
+      "start": "To find the right look for your video, ",
+      "examples": "browse the gallery",
+      "or": " or ",
+      "compare": "compare video models"
+    },
     "tools": "/mcp#tools",
     "toolsLabel": "Explore MCP tools",
     "models": "/mcp#models",
@@ -541,7 +546,12 @@
     "title": "A model for ",
     "prep": " ",
     "emphasis": "every shot.",
-    "intro": "A few examples from the full catalog. Available models and tools vary by app.",
+    "intro": {
+      "start": "These are a few of the models available. Options vary by app. ",
+      "examples": "Explore more examples",
+      "or": " or ",
+      "compare": "compare video models"
+    },
     "magi": "MAGI-2 generated the same cast in a tropical garden.",
     "happywan": "HappyWan generated the cast in a vault.",
     "compare": "Drag to compare HappyWan and MAGI-2",

@@ -140,7 +140,12 @@
     ]
   },
   "more": {
-    "advice": "Ces exemples illustrent le résultat. Les demandes sont des points de départ à personnaliser.",
+    "advice": {
+      "start": "Pour choisir le style de votre vidéo, ",
+      "examples": "parcourez la galerie",
+      "or": " ou ",
+      "compare": "comparez les modèles vidéo"
+    },
     "tools": "/fr/mcp#tools",
     "toolsLabel": "Explorer les outils MCP",
     "models": "/fr/mcp#models",
@@ -541,7 +546,12 @@
     "title": "Des modèles ",
     "prep": "pour ",
     "emphasis": "chaque plan.",
-    "intro": "Quelques exemples parmi bien d’autres. Les modèles et outils disponibles varient selon l’application.",
+    "intro": {
+      "start": "Voici quelques modèles parmi d’autres. L’offre varie selon l’application. ",
+      "examples": "Voir d’autres exemples",
+      "or": " ou ",
+      "compare": "comparer les modèles vidéo"
+    },
     "magi": "Les mêmes personnages dans un jardin tropical avec MAGI-2.",
     "happywan": "Le duo dans un coffre-fort, généré avec HappyWan.",
     "compare": "Faire glisser pour comparer HappyWan et MAGI-2",

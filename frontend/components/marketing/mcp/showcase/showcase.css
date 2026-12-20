@@ -1900,3 +1900,10 @@ html:has(main > .videoGuide) {scrollbar-gutter:stable;scroll-padding-top:68px}
 .marketing-site[data-pages="v3"] main .videoGuide.mcpGuide #integrations.zone {scroll-margin-block-start:calc(0px - var(--dock))}
 .marketing-site[data-pages="v3"] main .videoGuide.pluginGuide #fizz,
 .marketing-site[data-pages="v3"] main .videoGuide.pluginGuide #social-ads {scroll-margin-block-start:18px}
+.videoGuide .model-resources a {
+  text-decoration: underline;
+  text-decoration-color: currentColor;
+  text-underline-offset: .17em;
+  text-decoration-thickness: 1px;
+}
+.videoGuide .model-resources a:hover { text-decoration-thickness: 2px; }
