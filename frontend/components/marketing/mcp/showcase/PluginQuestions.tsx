@@ -1,6 +1,8 @@
 import Image from 'next/image';
 import { ArrowUpRight, Play } from 'lucide-react';
 import type { GuideProps } from './copy';
+import { posterFor } from './media';
+
 export function PluginQuestions({ copy }: GuideProps) {
   return (
     <>
@@ -84,7 +86,7 @@ export function PluginQuestions({ copy }: GuideProps) {
                   decoding="async"
                   width="280"
                   height="158"
-                  src="/media/mcp/showcase/thumb-connect.jpg"
+                  src={posterFor('36')}
                   alt=""
                   aria-hidden="true"
                 />
@@ -217,7 +219,7 @@ export function PluginQuestions({ copy }: GuideProps) {
                   decoding="async"
                   width="1088"
                   height="612"
-                  src="/media/mcp/showcase/faq-connect.jpg"
+                  src={posterFor('36')}
                   alt=""
                   aria-hidden="true"
                 />
