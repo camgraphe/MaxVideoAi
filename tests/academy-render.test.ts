@@ -5,19 +5,20 @@ import * as React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import records from '../frontend/content/academy/media.json';
 import { locales } from '../frontend/i18n/locales';
-import { academyLessons, academyPath } from '../frontend/lib/academy/catalog';
+import { academyLessons, academyPath, lessonPlainText } from '../frontend/lib/academy/catalog';
 import { academyCopy } from '../frontend/lib/academy/copy';
 import { localizePathFromEnglish } from '../frontend/lib/i18n/paths';
 import { academyQuestions, questionHeadings } from '../frontend/lib/academy/questions';
-import { academyReferences } from '../frontend/lib/academy/references';
+import { stepImage, stepVisuals, detailUrl } from '../frontend/lib/academy/visuals';
 import { buildAcademyMarkdown } from '../frontend/lib/academy/markdown';
-import { CANONICAL_PRODUCTION_ORIGIN } from '../frontend/lib/siteOrigin';
 import { CommonQuestions } from '../frontend/app/(localized)/[locale]/(marketing)/academy/_components/CommonQuestions';
 import { AcademyIndex } from '../frontend/app/(localized)/[locale]/(marketing)/academy/_components/AcademyIndex.client';
 import { Lesson } from '../frontend/app/(localized)/[locale]/(marketing)/academy/_components/Lesson';
 import { LessonMedia } from '../frontend/app/(localized)/[locale]/(marketing)/academy/_components/LessonMedia';
 import { lessonCard } from '../frontend/app/(localized)/[locale]/(marketing)/academy/_lib/cards';
-import type { LessonVideo } from '../frontend/app/(localized)/[locale]/(marketing)/academy/_lib/media';
+import { stepTimes } from '../frontend/app/(localized)/[locale]/(marketing)/academy/_lib/chapters';
+import releases from '../frontend/content/academy/published.json';
+import { resolveLessonVideo, type LessonVideo } from '../frontend/app/(localized)/[locale]/(marketing)/academy/_lib/media';
 
 (globalThis as typeof globalThis & { React: typeof React }).React = React;
 const render = (element: React.ReactElement) => JSDOM.fragment(renderToStaticMarkup(element));
@@ -75,25 +76,37 @@ for (const locale of locales) {
       assert.equal(page.querySelectorAll('.academy-outline li').length, item.steps.length);
       for (const [i, step] of item.steps.entries()) {
         const node = page.getElementById('step-' + (i + 1));
-        assert.ok(node?.textContent?.includes(step.body), item.slug);
+        assert.ok(node?.textContent?.includes(lessonPlainText(step.body)), item.slug);
+        const firstImage = stepImage(item.id, i + 1);
+        if (firstImage) assert.ok(node?.querySelector('img[src="' + firstImage + '"],video[poster="' + firstImage + '"]'), item.slug);
+        for (const asset of stepVisuals(item.id, i + 1, locale)) {
+          if (asset.type !== 'capture') continue;
+          for (const image of asset.items) {
+            assert.ok(node?.querySelector('a[href="' + detailUrl(image.file) + '"]'), image.file);
+          }
+        }
         for (const [label, value] of step.choices ?? []) {
-          assert.ok(node?.textContent?.includes(label) && node.textContent.includes(value));
+          assert.ok(node?.textContent?.includes(label) && node.textContent.includes(lessonPlainText(value)));
         }
       }
-      assert.equal(page.querySelector('#academy-prompt')?.textContent, item.example);
-      if (item.exchange) {
-        assert.equal(item.exampleType, 'example');
-        const dialog = page.querySelector('.academy-dialogue')!;
-        assert.ok(dialog.textContent?.includes(item.exchange.reply));
-        assert.equal(dialog.querySelector('#academy-followup')?.textContent, item.exchange.followup);
-        assert.equal(dialog.querySelectorAll('.academy-copy').length, 2);
-        assert.equal(dialog.querySelector('[data-answer] button'), null);
-        const md = buildAcademyMarkdown(locale, [item]);
-        assert.ok(md.includes(item.exchange.reply) && md.includes(item.exchange.followup));
+      for (const [key, question, answer] of item.help) {
+        const panel = page.getElementById('help-' + key)!;
+        assert.equal(panel.querySelector('summary')?.textContent, lessonPlainText(question));
+        assert.equal(panel.querySelector('p')?.textContent, lessonPlainText(answer));
       }
-      assert.equal(page.querySelector('.academy-note p')?.textContent, item.caution);
-      assert.equal(page.querySelector('video, track, .academy-chapter'), null);
-      const destination = item.href.startsWith('/app') || item.href === '/billing' ? item.href : localize(item.href);
+      for (const anchor of ['check', 'example', 'academy-prompt', ...(item.id === '12' ? ['step-5', 'step-6'] : [])]) {
+        assert.ok(page.getElementById(anchor));
+      }
+      assert.equal(page.querySelector('#watch, track, iframe, .academy-chapter'), null);
+      for (const example of page.querySelectorAll('video, audio')) {
+        assert.equal(example.getAttribute('preload'), 'none');
+        assert.equal(example.hasAttribute('autoplay'), false);
+        assert.equal(example.hasAttribute('controls'), true);
+        assert.match(example.getAttribute('src') ?? '', /^https:\/\/media\.maxvideoai\.com\/academy-media\/[a-z\d-]+\/\d\d\/medias\//);
+      }
+      if (item.id === '43') assert.ok(page.querySelector('#step-1 > p + .academy-cta'));
+      if (item.id === '40') assert.equal(page.querySelector('.academy-cta')?.getAttribute('href'), '/jobs');
+      const destination = item.href.startsWith('/app') || ['/billing', '/jobs'].includes(item.href) ? item.href : localize(item.href);
       assert.equal(page.querySelector('.academy-cta')?.getAttribute('href'), destination, item.slug);
       const tracked = page.querySelectorAll<HTMLElement>('[data-analytics-event]');
       assert.equal(tracked.length, item.href.startsWith('/app') ? 1 : 0);
@@ -105,12 +118,6 @@ for (const locale of locales) {
       }
       assert.equal(page.querySelector('.academy-trail a')?.getAttribute('href'), localize('/academy'));
       assert.equal(page.querySelector('.academy-end a')?.getAttribute('href'), localize('/docs'));
-      if (item.id === '10') {
-        const original = 'https://media.maxvideoai.com/marketing-media/423f6048-9fed-42e6-91f0-643c3322ab05/94927f253522cb903bebbcaaaecaebed3d6de27e235ed1948d8323cd7bbe3b5c.jpg';
-        assert.equal(page.querySelector('.academy-references a')?.getAttribute('href'), original);
-        const src = page.querySelector('.academy-references img')?.getAttribute('src') ?? '';
-        assert.ok(decodeURIComponent(src).includes('/academy-media/10/before.webp'));
-      }
       for (const image of page.querySelectorAll('img')) {
         assert.doesNotMatch(image.src, /step-\d\.webp/);
       }
@@ -119,17 +126,21 @@ for (const locale of locales) {
 
   test(`${locale} reader supports explicit playback, translated transcript, captions and chapter links`, () => {
     const page = render(React.createElement(Lesson, { locale, lesson, lessons, video: movie }));
-    const player = page.querySelector('video')!;
+    const player = page.querySelector<HTMLVideoElement>('#watch video')!;
     assert.equal(player.getAttribute('preload'), 'none');
     assert.equal(player.hasAttribute('autoplay'), false);
     assert.ok(player.controls && player.playsInline);
-    assert.equal(player.getAttribute('poster'), '/academy-media/12/poster.webp');
+    assert.equal(player.getAttribute('poster'), '/academy-media/guides-20261220-12/poster.webp');
     assert.equal(player.getAttribute('src'), '/academy-media/12/film.mp4');
     assert.equal(player.querySelectorAll('track').length, 3);
     assert.equal(player.querySelector('track[default]')?.getAttribute('srclang'), locale);
     assert.equal(page.querySelectorAll('.academy-transcript a[href$="#watch"]').length, movie.chapters.length);
-    assert.equal(page.querySelectorAll('.academy-steps a[href$="#watch"]').length, lesson.steps.length);
-    const publicRecord = { ...movie, uploadedAt: '2025-01-02T03:04:05Z', directory: 'https://media.maxvideoai.com/academy-media/v1/12' };
+    const exactSteps = stepTimes(locale, lesson, movie);
+    assert.equal(page.querySelectorAll('.academy-steps a[href$="#watch"]').length, exactSteps ? lesson.steps.length : 0);
+    const release = releases['12' as keyof typeof releases];
+    const publicRecord = resolveLessonVideo('12', movie, release, 'published', false, () => false);
+    if (!release) return;
+    assert.ok(publicRecord);
     const published = render(React.createElement(LessonMedia, { lesson, locale, video: publicRecord }));
     assert.equal(published.querySelector('video')?.getAttribute('crossorigin'), 'anonymous');
     assert.ok(published.querySelector('track[default]')?.getAttribute('src')?.startsWith(publicRecord.directory + '/'));
@@ -182,9 +193,6 @@ for (const locale of locales) {
       assert.equal(academyQuestions(locale, hidden).some(row => row.question === question.question), false);
       assert.ok(!buildAcademyMarkdown(locale, hidden).includes(question.answer));
     }
-    const assets = lessons.flatMap(item => academyReferences(item.id, locale));
-    assert.equal(assets.length, 4);
-    for (const image of assets) assert.ok(markdown.includes(new URL(image.href, CANONICAL_PRODUCTION_ORIGIN).href));
     assert.equal(render(React.createElement(CommonQuestions, { locale, questions: [] })).childElementCount, 0);
   });
 }

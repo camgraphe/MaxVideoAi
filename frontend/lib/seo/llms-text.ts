@@ -1,3 +1,6 @@
+import { locales } from '@/i18n/locales';
+import { assistantGuides } from '@/lib/academy/assistant-guides';
+import { CANONICAL_PRODUCTION_ORIGIN } from '@/lib/siteOrigin';
 import { promptStudyLinks } from '@/lib/examples/prompt-films';
 import { getMcpPublicationState } from '@/lib/mcp-publication';
 import engineCatalog from '@/config/engine-catalog.json';
@@ -227,8 +230,11 @@ ${promptStudyLinks('en').map(({ href, label }) => '* [' + label + '](https://max
 * [Best AI video model by use case](https://maxvideoai.com/ai-video-engines/best-for): Model recommendations by production need.
 * [MaxVideoAI blog](https://maxvideoai.com/blog): Editorial guides for AI video workflows and model access.
 * [How to use MaxVideoAI — step-by-step guides for images, video, audio and credits](https://maxvideoai.com/academy)
-* [Animating a photo](https://maxvideoai.com/academy/reference-image)
-* [Choosing the first frame](https://maxvideoai.com/academy/animate-photo)
+* [Getting started with MaxVideoAI](https://maxvideoai.com/docs/get-started)
+* [Make a video from text](https://maxvideoai.com/academy/text-to-video)
+* [Animate a photo as the first frame](https://maxvideoai.com/academy/animate-photo)
+* [Use several reference images](https://maxvideoai.com/academy/reference-image)
+* [Guide motion with a video reference](https://maxvideoai.com/academy/video-reference)
 * [Edit part of a clip](https://maxvideoai.com/academy/modify-video)
 * [Extend a video](https://maxvideoai.com/academy/extend-video)
 * [Edit clips with Milo](https://maxvideoai.com/academy/timeline)
@@ -301,8 +307,14 @@ export function buildLlmsText(
   publication: McpPublicationInputs,
   discovery: LlmsModelDiscoveryProjection = buildLlmsModelDiscoveryProjection(),
 ): string {
-  const publicationSection = getMcpPublicationState(publication).indexable
-    ? MCP_SOURCE_SECTION
+  const state = getMcpPublicationState(publication);
+  const publicationSection = state.renderPublicPage && state.indexable ? MCP_SOURCE_SECTION : null;
+  const guideLinks = locales.flatMap(locale => assistantGuides(locale, state).map(guide => {
+    const question = guide.question.replace(/[\\[\]]/g, match => '\\' + match);
+    return '* [' + question + '](' + CANONICAL_PRODUCTION_ORIGIN + guide.href + ')';
+  }));
+  const guideSection = guideLinks.length
+    ? ['## Using MaxVideoAI with assistants', '', ...guideLinks].join('\n')
     : null;
   const modelSection = discovery.currentModels.length
     ? `## Featured current models\n\n${discovery.currentModels
@@ -319,7 +331,7 @@ export function buildLlmsText(
         .map((comparison) => `* [${comparison.label}](${comparison.href})`)
         .join('\n')}`
     : null;
-  const sections = [BASE_LLMS_TEXT, modelSection, familySection, comparisonSection, publicationSection,
+  const sections = [BASE_LLMS_TEXT, modelSection, familySection, comparisonSection, publicationSection, guideSection,
     GUIDES_AND_POLICIES_SECTION].filter(Boolean);
   return `${sections.join('\n\n')}\n`;
 }

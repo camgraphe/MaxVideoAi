@@ -6,14 +6,14 @@ import { academyCopy } from '@/lib/academy/copy';
 import { lessonReading, readingTitle } from '@/lib/academy/reading';
 import { lessonCard } from '../_lib/cards';
 import type { LessonVideo } from '../_lib/media';
+import { stepTimes } from '../_lib/chapters';
 import { readerCopy } from '../_lib/reader-copy';
 import { LessonMedia } from './LessonMedia';
 import { LessonNavigator } from './LessonNavigator.client';
 import { LessonOutline } from './LessonOutline.client';
-import { LessonConversation } from './LessonConversation';
 import { filmStudy } from '@/lib/academy/studies';
 import { FilmStudy } from './FilmStudy';
-import { LessonText } from './LessonText';
+import { Inline, LessonText } from './LessonText';
 import { Card } from './Card';
 
 type Props = { locale: AppLocale; lesson: AcademyLesson; lessons: AcademyLesson[]; video: LessonVideo | null };
@@ -29,6 +29,15 @@ export function Lesson({ lesson, lessons, locale, video }: Props) {
   const next = lessons[lessons.indexOf(lesson) + 1];
   const review = new Intl.DateTimeFormat(locale, { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(academyReviewed));
 
+  const cta = (
+    <Link className="academy-cta" currentLocale={locale} prefetch={false} href={action}
+      data-analytics-event={workspace ? 'cta_click' : undefined}
+      data-analytics-cta-name={workspace ? 'open_workspace' : undefined}
+      data-analytics-cta-location={workspace ? 'academy_lesson' : undefined}>
+      {lesson.cta}<ArrowUpRight size={17} aria-hidden />
+    </Link>
+  );
+
   return (
     <div className="academy-reader">
       <LessonNavigator locale={locale} active={lesson.id} items={lessons.map(lessonCard)} />
@@ -41,27 +50,21 @@ export function Lesson({ lesson, lessons, locale, video }: Props) {
           <span aria-current="page">{copy.lesson} {lesson.id}</span>
         </nav>
         <h1>{lesson.title}</h1>
-        <p>{lesson.summary}</p>
-        <Link className="academy-cta" currentLocale={locale} prefetch={false} href={action}
-          data-analytics-event={workspace ? 'cta_click' : undefined}
-          data-analytics-cta-name={workspace ? 'open_workspace' : undefined}
-          data-analytics-cta-location={workspace ? 'academy_lesson' : undefined}>
-          {lesson.cta}<ArrowUpRight size={17} aria-hidden />
-        </Link>
+        <p><Inline>{lesson.answer}</Inline></p>
       </div>
       <aside className="academy-reference" aria-label={ui.inLesson}>
         <div className="academy-resource">
           <LessonMedia locale={locale} lesson={lesson} video={video} />
-          <LessonOutline headings={lesson.steps.map(step => step.title)} times={video?.chapters} locale={locale} />
+          <LessonOutline headings={lesson.steps.map(step => step.title)} times={stepTimes(locale, lesson, video)}
+            result={video?.chapterLabels?.[locale].at(-1)} locale={locale}
+            planner={lesson.id === '48'} help={lesson.helpTitle} related={related.length ? copy.related : undefined} />
         </div>
       </aside>
       <div className="academy-writing">
-        <p className="academy-needs"><strong>{copy.needs}</strong> {lesson.needs}</p>
         {study && <a className="academy-jump" href="#case-study">
           <ArrowDown size={15} aria-hidden />{study.kicker} · {study.film}
         </a>}
-        <LessonConversation locale={locale} lesson={lesson} />
-        <LessonText lesson={lesson} locale={locale} video={video} />
+        <LessonText lesson={lesson} locale={locale} video={video} action={cta} />
         <FilmStudy id={lesson.id} locale={locale} />
         {reading.length > 0 && (
           <section className="academy-reading" aria-labelledby="reading-title">
@@ -76,7 +79,7 @@ export function Lesson({ lesson, lessons, locale, video }: Props) {
           </section>
         )}
         {related.length > 0 ? (
-          <section className="academy-related">
+          <section className="academy-related" id="related-guides">
             <h2>{copy.related}</h2>
             <ul>{related.map(item => <li key={item.id}><Card locale={locale} item={lessonCard(item)} /></li>)}</ul>
           </section>

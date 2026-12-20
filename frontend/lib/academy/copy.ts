@@ -24,7 +24,6 @@ export const academyCopy = {
     copy: 'Copy prompt', copied: 'Copied', copyError: 'Select the prompt to copy it manually.',
     transcript: 'Transcript', audio: 'English audio', captions: 'Captions', play: 'Play from',
     related: 'Related guides', reviewed: 'Reviewed', next: 'Next guide', back: 'All guides', lesson: 'Guide',
-    reference: 'View the source image', referenceAlt: 'Intact chocolate dome on an ivory plate',
   },
   fr: {
     heading: 'Comment utiliser MaxVideoAI ?',
@@ -48,7 +47,6 @@ export const academyCopy = {
     copy: 'Copier le prompt', copied: 'Copié', copyError: 'Sélectionnez le prompt pour le copier manuellement.',
     transcript: 'Transcription', audio: 'Audio en anglais', captions: 'Sous-titres', play: 'Lire à partir de',
     related: 'Guides associés', reviewed: 'Vérifié le', next: 'Guide suivant', back: 'Tous les guides', lesson: 'Guide',
-    reference: 'Voir l’image source', referenceAlt: 'Dôme en chocolat intact sur une assiette ivoire',
   },
   es: {
     heading: 'Cómo usar MaxVideoAI',
@@ -72,7 +70,6 @@ export const academyCopy = {
     copy: 'Copiar prompt', copied: 'Copiado', copyError: 'Selecciona el prompt para copiarlo manualmente.',
     transcript: 'Transcripción', audio: 'Audio en inglés', captions: 'Subtítulos', play: 'Reproducir desde',
     related: 'Guías relacionadas', reviewed: 'Revisado el', next: 'Guía siguiente', back: 'Todas las guías', lesson: 'Guía',
-    reference: 'Ver la imagen original', referenceAlt: 'Cúpula de chocolate intacta en un plato de color marfil',
   },
 } satisfies Record<AppLocale, { groups: Record<AcademyTopic, string> } & Record<string, unknown>>;
 

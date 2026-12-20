@@ -1,13 +1,13 @@
 import Image from 'next/image';
-import { ArrowUpRight, ChevronDown } from 'lucide-react';
+import { ChevronDown } from 'lucide-react';
 import { PublicVideoPlayer } from '@/components/media/PublicVideoPlayer.client';
-import { academyReferences } from '@/lib/academy/references';
 import { localeLabels, locales, type AppLocale } from '@/i18n/locales';
 import { lessonPoster, type AcademyLesson } from '@/lib/academy/catalog';
 import { academyCopy, clock } from '@/lib/academy/copy';
 import type { LessonVideo } from '../_lib/media';
-import { readerCopy } from '../_lib/reader-copy';
-import { Chapter, Cinema, LinkedMoment } from './LessonActions.client';
+import { chapterNames } from '../_lib/chapters';
+import { LessonFrame } from './LessonFrame.client';
+import { Chapter, Cinema, LinkedMoment, PlayCover } from './LessonActions.client';
 
 type Props = { locale: AppLocale; lesson: AcademyLesson; video: LessonVideo | null };
 
@@ -22,6 +22,7 @@ export function LessonMedia({ lesson, locale, video }: Props) {
       </div>
     );
   }
+  const names = chapterNames(locale, lesson, video);
   return (
     <>
       <div className="academy-player" id="watch">
@@ -33,6 +34,7 @@ export function LessonMedia({ lesson, locale, video }: Props) {
           ))}
         </PublicVideoPlayer>
         <LinkedMoment duration={video.duration} />
+        <PlayCover key={video.directory + revision} title={lesson.title} locale={locale} duration={video.duration} />
       </div>
       <div className="academy-playback-tools">
         <Cinema locale={locale} />
@@ -45,28 +47,14 @@ export function LessonMedia({ lesson, locale, video }: Props) {
           <ol>
             {video.transcripts[locale].map((line, index) => (
               <li key={index}>
-                <Chapter time={video.chapters[index]} locale={locale} title={index === 0 ? lesson.title : lesson.steps[index - 1]?.title ?? readerCopy[locale].result} />
+                <Chapter time={video.chapters[index]} locale={locale} title={names[index] ?? lesson.title} />
                 <p>{line}</p>
               </li>
             ))}
           </ol>
         </details>
+        <LessonFrame key={video.directory + revision} locale={locale} />
       </div>
     </>
-  );
-}
-
-export function References({ id, locale }: { id: string; locale: AppLocale }) {
-  const assets = academyReferences(id, locale);
-  if (!assets.length) return null;
-  return (
-    <div className="academy-references" data-pair={assets.length === 2}>
-      {assets.map(({ src, href, label, alt }) => (
-        <a key={src} href={href} target="_blank" rel="noopener noreferrer">
-          <Image unoptimized={src.endsWith('/before.webp')} src={src} alt={alt} width={240} height={assets.length === 2 ? 180 : 135} sizes={assets.length === 2 ? '240px' : '122px'} />
-          <span>{label}<ArrowUpRight size={16} aria-hidden /></span>
-        </a>
-      ))}
-    </div>
   );
 }

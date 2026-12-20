@@ -21,6 +21,7 @@ import {
   resolveDocsEntryPublication,
 } from '../_lib/docs-index-data';
 import { McpDocsManual } from '../_components/McpDocsManual';
+import { DocsTocNav } from '../_components/DocsTocNav';
 import { DocsArticleAttribution } from '../_components/DocsArticleAttribution';
 import { DocsArticleJsonLdScripts } from '../_components/DocsArticleJsonLdScripts';
 
@@ -246,8 +247,8 @@ export default async function DocPage(props: { params: Promise<Params> }) {
   const isMcpDoc = doc.slug === 'mcp';
   const articleHtml = doc.slug === 'mcp' ? wrapMcpDocsTables(doc.content, locale) : doc.content;
 
-  return (
-    <div className={isMcpDoc ? 'mcp-manual container-page' : 'container-page max-w-3xl section'}>
+  const body = (
+    <>
       <article className={isMcpDoc ? 'mcp-manual-article' : 'stack-gap-lg'}>
         <nav aria-label="Breadcrumb" className="text-sm text-text-muted">
           <Link href="/docs" className="underline underline-offset-2 hover:text-text-primary">
@@ -269,7 +270,7 @@ export default async function DocPage(props: { params: Promise<Params> }) {
           <p className="text-base leading-relaxed text-text-secondary">{doc.description}</p>
         </header>
         {isMcpDoc
-          ? <McpDocsManual html={articleHtml} locale={locale} />
+          ? <McpDocsManual html={articleHtml} locale={locale} publication={publication} />
           : <div className="public-prose prose" dangerouslySetInnerHTML={{ __html: articleHtml }} />}
         {relatedDocs.length ? (
           <p className="text-sm text-text-muted">
@@ -299,6 +300,11 @@ export default async function DocPage(props: { params: Promise<Params> }) {
         structuredData={doc.structuredData}
         includeAuthoredData={doc.slug !== 'mcp' || publication.indexable}
       />
-    </div>
+    </>
   );
+
+  if (doc.slug === 'get-started' || doc.slug === 'brand-safety') {
+    return <DocsTocNav locale={locale} article={doc.slug === 'get-started' ? 'start' : 'safety'}><div className="docs-start">{body}</div></DocsTocNav>;
+  }
+  return <div className={isMcpDoc ? 'mcp-manual container-page' : 'container-page max-w-3xl section'}>{body}</div>;
 }

@@ -1,3 +1,4 @@
+import './helpers/server-view-styles';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import DocsIndexPage, { generateMetadata } from '../frontend/app/(localized)/[locale]/(marketing)/docs/page';

@@ -1,22 +1,12 @@
 import { localeLabels, type AppLocale } from '@/i18n/locales';
 import { localizePathFromEnglish } from '@/lib/i18n/paths';
 import { CANONICAL_PRODUCTION_ORIGIN } from '@/lib/siteOrigin';
-import { academyAction, academyLessons, academyPath, academyReviewed, type AcademyLesson } from './catalog';
-import { exchangeLabels } from './conversation';
+import { academyAction, academyLessons, academyPath, academyReviewed, linkAvailable, visibleLinks, type AcademyLesson } from './catalog';
 import { academyCopy } from './copy';
 import { academyQuestions, questionHeadings } from './questions';
-import { lessonComparison } from './comparison';
 import { lessonReading, readingTitle } from './reading';
+import { stepVisuals } from './visuals';
 import { filmStudy } from './studies';
-import { academyReferences } from './references';
-
-// Preserve prompt punctuation, dollar signs, blank lines and embedded fences.
-function literal(text: string) {
-  const ticks = '`';
-  const longest = (text.match(/`+/g) ?? []).reduce((n, run) => Math.max(n, run.length), 2);
-  const fence = ticks.repeat(longest + 1);
-  return [fence + 'text', text, fence].join('\n');
-}
 
 function label(text: string) {
   return text.replace(/[\\[\]]/g, match => '\\' + match);
@@ -27,6 +17,9 @@ export function buildAcademyMarkdown(locale: AppLocale, lessons: AcademyLesson[]
   const localized = (path: string) => CANONICAL_PRODUCTION_ORIGIN + localizePathFromEnglish(locale, path);
   const link = (lesson: AcademyLesson) => `[${lesson.id}. ${label(lesson.title)}](${localized(academyPath(lesson))})`;
   const byId = new Map(lessons.map(lesson => [lesson.id, lesson]));
+  const slugs = new Set(lessons.map(lesson => lesson.slug));
+  const portable = (body: string) => visibleLinks(body, slugs)
+    .replace(/\]\((\/(?!\/)[^)]+)\)/g, (_, href) => '](' + CANONICAL_PRODUCTION_ORIGIN + href + ')');
   const blocks = [
     `# ${copy.guideName} · ${localeLabels[locale]}`,
     `${copy.reviewed} ${academyReviewed} · ${copy.all} (${lessons.length})`,
@@ -48,37 +41,29 @@ export function buildAcademyMarkdown(locale: AppLocale, lessons: AcademyLesson[]
       const match = byId.get(id);
       return match ? [link(match)] : [];
     });
-    const references = academyReferences(lesson.id, locale).map(asset => {
-      const url = new URL(asset.href, CANONICAL_PRODUCTION_ORIGIN);
-      return '[' + label(asset.alt) + '](' + url.href + ')';
-    });
-    const comparison = lessonComparison(lesson.id, locale);
-    const labels = exchangeLabels[locale];
-    const kind = lesson.exchange ? labels.title : lesson.group === 'connect' ? copy.message : lesson.exampleType === 'prompt' ? copy.prompt : copy.example;
-    const source = lesson.exampleLanguage && lesson.exampleLanguage !== locale ? ' · ' + localeLabels[lesson.exampleLanguage] : '';
     const action = CANONICAL_PRODUCTION_ORIGIN + academyAction(locale, lesson.href);
     blocks.push(
       '### ' + link(lesson),
-      lesson.summary,
-      `**${copy.needs}**\n\n${lesson.needs}`,
+      portable(lesson.answer),
       lesson.steps.map((step, index) => [
-        `${index + 1}. **[${label(step.title)}](${localized(academyPath(lesson))}#step-${index + 1})** ${step.body}`,
-        ...(step.choices ?? []).map(([title, body]) => `   - **${title}** ${body}`),
-        ...(step.sample ? ['   > ' + step.sample] : []),
-        ...(comparison?.step === index + 1 ? comparison.assets.map(asset =>
-          '   - [' + label(asset.label + ' · ' + asset.alt) + '](' + CANONICAL_PRODUCTION_ORIGIN + asset.src + ')') : []),
-        ...(step.more ? ['\n   ' + step.more] : []),
+        `${index + 1}. **[${label(step.title)}](${localized(academyPath(lesson))}#step-${index + 1})**` +
+          (step.body ? ' ' + portable(step.body) : ''),
+        ...(step.choices ?? []).map(([title, body]) => `   - **${title}** ${portable(body)}`),
+        ...(step.more ? ['\n   ' + portable(step.more)] : []),
+        ...(step.link && linkAvailable(step.link[0], slugs)
+          ? ['\n   [' + label(step.link[1]) + '](' + CANONICAL_PRODUCTION_ORIGIN + step.link[0] + ')'] : []),
+        ...stepVisuals(lesson.id, index + 1, locale).flatMap(view => view.type === 'audio' ? [
+          '\n   **' + view.title + '**', '\n   ' + view.caption, '\n   > ' + view.transcript.replaceAll('\n', '\n   > '),
+        ] : []),
+        ...(lesson.id === '43' && index === 0 ? [`\n   [${label(lesson.cta)}](${action})`] : []),
+        ...(lesson.id === '48' && index === 1 ? ['\n   [' + copy.planner + '](' + localized(academyPath(lesson)) + '#planner)'] : []),
       ].join('\n')).join('\n\n'),
-      ...(lesson.id === '48' ? ['[' + copy.planner + '](' + localized(academyPath(lesson)) + '#planner)'] : []),
-      `**${kind}${source}**`,
-      ...(lesson.exchange ? [
-        '**' + labels.idea + '**', literal(lesson.example),
-        '**' + labels.reply + '**', lesson.exchange.reply,
-        '**' + labels.followup + '**', literal(lesson.exchange.followup),
-      ] : [literal(lesson.example)]),
-      ...(references.length ? [references.join(' · ')] : []),
-      `**${copy.caution}**\n\n${lesson.caution}`,
-      `[${label(lesson.cta)}](${action})`,
+      ...(lesson.id === '43' ? [] : [`[${label(lesson.cta)}](${action})`]),
+      '#### ' + lesson.helpTitle,
+      ...lesson.help.flatMap(([key, title, body]) => [
+        '**[' + label(title) + '](' + localized(academyPath(lesson)) + '#help-' + key + ')**',
+        portable(body),
+      ]),
     );
     const study = filmStudy(lesson.id, locale);
     if (study) {

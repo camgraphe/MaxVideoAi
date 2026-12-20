@@ -44,7 +44,11 @@ test('Docs articles and fallback cannot resurrect the removed workspace and memb
     assert.match(safety, /date: "2024-06-03"/);
     assert.match(gettingStarted, /date: "2024-06-01"/);
     assert.match(safety, /updatedAt: "2026-09-21"/);
-    assert.match(gettingStarted, /updatedAt: "2026-11-03"/);
+    assert.match(gettingStarted, /updatedAt: "2026-12-20"/);
+    const prefix = directory === 'content/docs' ? '' : '/' + directory.split('/')[1];
+    for (const slug of ['text-to-video', 'animate-photo', 'top-up', 'wallet-activity', 'milo-prompt', 'find-download']) {
+      assert.ok(gettingStarted.includes('](' + prefix + '/academy/' + slug + ')'));
+    }
     assert.match(gettingStarted, /Luma Ray 3\.2/);
     assert.match(gettingStarted, /FLUX 3 Draft/);
     assert.match(gettingStarted, /H3 Max Extend, Insert/);

@@ -20,46 +20,70 @@ export type AcademyLesson = {
   aliases?: string[];
   searchQuestion: string;
   summary: string;
-  needs: string;
+  answer: string;
   steps: Array<{
     title: string;
     body: string;
     more?: string;
     choices?: Array<[string, string]>;
-    sample?: string;
+    link?: [href: string, label: string];
   }>;
-  example: string;
-  exchange?: { reply: string; followup: string };
-  exampleLanguage?: AppLocale;
-  exampleType: 'prompt' | 'example';
-  caution: string;
+  helpTitle: string;
+  help: Array<[id: string, heading: string, answer: string]>;
   cta: string;
   href: string;
   related: string[];
 };
 
-// The identity of a lesson is stable across translations, videos and playlists.
-// A partial translation must never become an English fallback under a localized URL.
-const copy = { en, es, fr } as Record<AppLocale, AcademyLesson[]>;
-const originals = new Map(en.map(lesson => [lesson.id, lesson.example]));
+// A guide can explain a connector and then send the reader straight to the
+// existing job. Keep its publishing dependency separate from that final action.
+type LessonSource = Omit<AcademyLesson, 'summary'> & { actionHref?: string };
+const copy = { en, es, fr } as Record<AppLocale, LessonSource[]>;
 const assistants = getMcpPublicationState(mcpPublication);
+// A partial translation must never become an English fallback under a localized URL.
 const available = new Set(en.filter(lesson =>
   (lesson.group !== 'connect' || (assistants.renderPublicPage && assistants.indexable && isMcpPublicSourcePath(lesson.href))) &&
   isCreatorPublicPathAvailable(lesson.href.split(/[?#]/)[0].replace(/^\/app\//, '/')) &&
   [es, fr].every(translation => translation.some(item => item.id === lesson.id && item.slug === lesson.slug))
 ).map(lesson => lesson.slug));
 
-export const academyReviewed = '2026-12-19';
+export const academyReviewed = '2026-12-20';
 
-export function academyLessons(locale: AppLocale) {
+// Only two inline formats are authored, both also used in the portable guide.
+export function lessonPlainText(text: string) {
+  return text.replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').replace(/\*\*([^*]+)\*\*/g, '$1');
+}
+
+export function linkAvailable(href: string, slugs: ReadonlySet<string>) {
+  const match = /^\/(?:fr\/|es\/)?academy\/([a-z0-9-]+)(?:$|[?#])/.exec(href);
+  return !match || slugs.has(match[1]);
+}
+
+export function visibleLinks(text: string, slugs: ReadonlySet<string>) {
+  return text.replace(/\[([^\]]+)\]\(([^)]+)\)/g,
+    (link, label, href) => linkAvailable(href, slugs) ? link : label);
+}
+
+export function academyLessons(locale: AppLocale): AcademyLesson[] {
   // New tutorials can join an earlier topic without renumbering existing URLs or films.
   const ordered = academyTopics.flatMap(topic => copy[locale].filter(lesson =>
     lesson.group === topic && available.has(lesson.slug)));
   return ordered.map(lesson => {
-    const original = locale !== 'en' && originals.get(lesson.id) === lesson.example;
+    const { actionHref, ...source } = lesson;
     const study = filmStudy(lesson.id, locale);
     const aliases = study ? [...new Set([...(lesson.aliases ?? []), study.film, study.model, study.title])] : lesson.aliases;
-    return { ...lesson, aliases, exampleLanguage: original ? 'en' as const : locale };
+    return {
+      ...source, aliases, href: actionHref ?? source.href,
+      summary: lessonPlainText(source.answer),
+      answer: visibleLinks(source.answer, available),
+      steps: source.steps.map(step => ({
+        ...step, body: visibleLinks(step.body, available),
+        more: step.more && visibleLinks(step.more, available),
+        choices: step.choices?.map(([title, body]) => [title, visibleLinks(body, available)]),
+        link: step.link && linkAvailable(step.link[0], available) ? step.link : undefined,
+      })),
+      help: source.help.map(([key, title, text]) => [key, title, visibleLinks(text, available)]),
+    };
   });
 }
 
@@ -68,7 +92,7 @@ export function academyPath(lesson?: Pick<AcademyLesson, 'slug'>) {
 }
 
 export function lessonPoster(id: string) {
-  return `/academy-media/${id}/poster.webp`;
+  return `/academy-media/guides-20261220-${id}/poster.webp`;
 }
 
 export function isAcademyWorkspaceAction(href: string) {
@@ -76,5 +100,5 @@ export function isAcademyWorkspaceAction(href: string) {
 }
 
 export function academyAction(locale: AppLocale, href: string) {
-  return href === '/billing' || isAcademyWorkspaceAction(href) ? href : localizeMarketingHref(href, locale);
+  return href === '/billing' || href === '/jobs' || isAcademyWorkspaceAction(href) ? href : localizeMarketingHref(href, locale);
 }

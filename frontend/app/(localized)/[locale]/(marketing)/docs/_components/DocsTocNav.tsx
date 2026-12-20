@@ -1,50 +1,27 @@
 import type { ReactNode } from 'react';
+import { academyLessons } from '@/lib/academy/catalog';
+import type { AppLocale } from '@/i18n/locales';
+import { LessonNavigator } from '../../academy/_components/LessonNavigator.client';
+import { lessonCard } from '../../academy/_lib/cards';
 import DocsTocActive from '../components/DocsTocActive';
-import type { DocsTocLink } from '../_lib/docs-index-data';
+import '../../academy/academy.css';
+import '../../academy/reader.css';
+import '../../academy/navigation.css';
+import '../../academy/directory.css';
 
-type DocsTocNavProps = {
-  children: ReactNode;
-  title?: string;
-  tocLinks: DocsTocLink[];
-};
+type Props = { children: ReactNode; locale: AppLocale; article?: 'start' | 'safety' };
 
-export function DocsTocNav({ children, title, tocLinks }: DocsTocNavProps) {
+export function DocsTocNav({ children, locale, article }: Props) {
+  const items = academyLessons(locale).map(lessonCard);
   return (
-    <nav aria-label="On-page navigation">
-      <div className="rounded-xl border border-hairline bg-surface p-3 text-sm text-text-secondary sm:hidden">
-        <div className="flex flex-wrap gap-2 text-muted-foreground">
-          {tocLinks.map((link) => (
-            <a
-              key={link.id}
-              href={`#${link.id}`}
-              className="underline underline-offset-2 text-muted-foreground transition-colors hover:text-text-primary"
-            >
-              {link.label}
-            </a>
-          ))}
-        </div>
-      </div>
-      <div className="mt-4 sm:grid sm:grid-cols-[220px_1fr] sm:gap-6">
-        <aside className="hidden sm:block sm:sticky sm:top-24 sm:h-max sm:self-start sm:rounded-xl sm:border sm:border-hairline sm:bg-surface sm:p-4 sm:text-sm sm:text-text-secondary">
-          <div className="mb-2 text-sm font-semibold text-text-primary">{title ?? 'On this page'}</div>
-          <ul className="space-y-1">
-            {tocLinks.map((link) => (
-              <li key={link.id}>
-                <a
-                  href={`#${link.id}`}
-                  className="text-muted-foreground transition-colors hover:underline hover:text-text-primary"
-                >
-                  {link.label}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </aside>
-        <div className="stack-gap-lg">
-          <DocsTocActive />
+    <div className="container-page academy reader-page">
+      <div className="guide-directory">
+        <LessonNavigator locale={locale} items={items} reference={article ?? 'index'} />
+        <div className="guide-body docs-body">
+          {!article && <DocsTocActive />}
           {children}
         </div>
       </div>
-    </nav>
+    </div>
   );
 }

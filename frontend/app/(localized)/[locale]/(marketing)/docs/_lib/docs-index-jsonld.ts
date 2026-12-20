@@ -18,6 +18,7 @@ export function buildDocsCollectionJsonLd({ content, metadataUrls, site, toc }: 
     '@context': 'https://schema.org',
     '@type': 'CollectionPage',
     name: jsonLdCopy.collectionName ?? content.meta?.title ?? 'Docs — Onboarding, Brand Safety, Refunds & API Webhooks',
+    '@id': metadataUrls.canonical,
     url: metadataUrls.canonical,
     hasPart: [
       {

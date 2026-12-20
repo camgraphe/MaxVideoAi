@@ -1,10 +1,9 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Check, Copy, Play, Maximize2, Minimize2 } from 'lucide-react';
+import { Play, Maximize2, Minimize2 } from 'lucide-react';
 import type { AppLocale } from '@/i18n/locales';
 import { chapterLink, chapterTime } from '@/lib/academy/time-link';
-import { exchangeLabels } from '@/lib/academy/conversation';
 import { academyCopy, clock } from '@/lib/academy/copy';
 
 // Only a requested time loads media. The visitor always controls playback.
@@ -35,6 +34,44 @@ export function LinkedMoment({ duration }: { duration: number }) {
   return null;
 }
 
+// Keep the full poster clickable without obscuring the command shown in the middle.
+// No JavaScript, an explicit timestamp or a playback failure leaves the native controls in charge.
+export function PlayCover({ title, duration, locale }: { title: string; duration: number; locale: AppLocale }) {
+  const [visible, setVisible] = useState(false);
+  useEffect(() => {
+    const video = document.querySelector<HTMLVideoElement>('#watch video');
+    if (!video || !video.paused || video.readyState || chapterTime(window.location.search, duration) !== null) return;
+    const reveal = () => {
+      video.controls = true;
+      setVisible(false);
+    };
+    video.controls = false;
+    setVisible(true);
+    const events = ['play', 'error', 'seeking', 'loadedmetadata'];
+    events.forEach(event => video.addEventListener(event, reveal));
+    return () => {
+      video.controls = true;
+      events.forEach(event => video.removeEventListener(event, reveal));
+    };
+  }, [duration]);
+  const durationLabel = clock(duration);
+  const label = { en: 'Play tutorial', fr: 'Lire le tutoriel', es: 'Reproducir el tutorial' }[locale];
+  if (!visible) return null;
+  return (
+    <button className="academy-play-cover" type="button" aria-label={[label, title, durationLabel].join(' · ')}
+      onClick={() => {
+        const video = document.querySelector<HTMLVideoElement>('#watch video');
+        if (!video) return;
+        video.controls = true;
+        setVisible(false);
+        video.focus({ preventScroll: true });
+        void video.play().catch(() => undefined);
+      }}>
+      <span><Play aria-hidden size={12} fill="currentColor" />{durationLabel}</span>
+    </button>
+  );
+}
+
 export function Chapter({ time, locale, title }: { time: number; locale: AppLocale; title: string }) {
   const label = clock(time);
   return (
@@ -57,43 +94,6 @@ export function Chapter({ time, locale, title }: { time: number; locale: AppLoca
     </a>
   );
 }
-
-export function CopyPrompt({ locale, target = 'academy-prompt', message = false }: { locale: AppLocale; target?: string; message?: boolean }) {
-  const copy = academyCopy[locale];
-  const labels = exchangeLabels[locale];
-  const [state, setState] = useState<'idle' | 'copied' | 'error'>('idle');
-
-  useEffect(() => {
-    if (state !== 'copied') return;
-    const timeout = window.setTimeout(() => setState('idle'), 2500);
-    return () => window.clearTimeout(timeout);
-  }, [state]);
-
-  async function copyPrompt() {
-    const prompt = document.getElementById(target);
-    if (!prompt?.textContent) return;
-    try {
-      await navigator.clipboard.writeText(prompt.textContent);
-      setState('copied');
-    } catch {
-      const selection = window.getSelection();
-      selection?.selectAllChildren(prompt);
-      setState('error');
-    }
-  }
-
-  return (
-    <>
-      <noscript><style>{'.academy-copy { display:none!important }'}</style></noscript>
-      <button className="academy-copy" type="button" onClick={copyPrompt}>
-        {state === 'copied' ? <Check size={17} aria-hidden /> : <Copy size={17} aria-hidden />}
-        <span role="status">{state === 'copied' ? copy.copied : message ? labels.copy : copy.copy}</span>
-      </button>
-      {state === 'error' ? <p role="status">{message ? labels.error : copy.copyError}</p> : null}
-    </>
-  );
-}
-
 
 const views = {
   en: ['Enlarge video', 'Return to reading view'],

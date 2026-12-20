@@ -2,11 +2,13 @@
 
 The directory at `/academy`, `/fr/academy` and `/es/academy` groups product tutorials by task. Each lesson has a permanent slug and plain HTML instructions that work independently of the film. The existing `/docs` pages own the broader product, account and operating guides.
 
+The reference index, getting started and content policy articles share the guide navigator. The MCP technical manual keeps its specialist contents. Keep the existing documentation slugs and section IDs. Use one canonical page per task in each language. The first lesson now lives at `/academy/text-to-video`; the former `/academy/first-video` path permanently redirects in all three languages with the original query intact. Keep previous journey attribution and incoming bookmarks working.
+
 ## Edit a lesson
 
-- Keep the same two-digit ID, group, slug, product destination and two related IDs in `frontend/content/academy/{en,fr,es}.json`. Use the English path for a public destination. Workspace paths keep their exact query and omit the locale prefix.
-- Check every control against the current public UI or a reviewed, isolated demonstration. Keep the example's original line breaks. Use the copy action for a standalone prompt or an example message addressed to Milo. Keep suggested replies distinct from the user’s request.
-- Supply a reviewed 1280 × 720 WebP poster as `frontend/public/academy-media/<id>/poster.webp`. The same image supplies the Open Graph preview. A source image intended for reuse must link to the original.
+- Keep the same two-digit ID, group, slug, product destination and localized related IDs in `frontend/content/academy/{en,fr,es}.json`. Use the English path for a public destination. Workspace paths keep their exact query and omit the locale prefix.
+- Check every control against the current public UI or a reviewed, isolated demonstration. Use the approved answer, steps, links and troubleshooting items. Give Milo a simple idea after choosing the settings. Supply a separate actionHref when a guide on an integration needs to send the reader straight to an existing job without changing its release dependency.
+- Supply a reviewed 1280 × 720 WebP poster in a fresh directory, e.g. `frontend/public/academy-media/guides-20261220-<id>/poster.webp`. The same image supplies the Open Graph preview. A source image intended for reuse must link to the original.
 - Update `academyReviewed` in `frontend/lib/academy/catalog.ts` after reviewing the collection. This date appears in the lesson footer, article metadata and sitemap. If review dates diverge, store them per lesson before updating individual dates.
 - The catalog requires all three translations and respects the existing tool and MCP visibility controls. It feeds the localized routes, English wrappers and sitemap. Keep the listing, related links, visible questions and JSON-LD synchronized with that catalog.
 
@@ -16,11 +18,11 @@ The implementation lives in `frontend/app/(localized)/[locale]/(marketing)/acade
 
 ## Portable Markdown guides
 
-`/academy/download/en.md`, `/academy/download/fr.md` and `/academy/download/es.md` are static attachments. The server builds them from the same eligible lessons as the directory. All links inside each file point to the official website so they survive downloads and local previews. The examples retain their original punctuation and line breaks. No recording paths, draft video URLs or automation instructions are added.
+`/academy/download/en.md`, `/academy/download/fr.md` and `/academy/download/es.md` are static attachments. The server builds them from the same eligible lessons as the directory. All links inside each file point to the official website so they survive downloads and local previews. The steps, evidence captions and troubleshooting answers come from the same localized records as the HTML. No recording paths, draft video URLs or automation instructions are added.
 
 Each file carries its own language, an HTTP canonical link to its directory and `X-Robots-Tag: noindex, follow`. Only the HTML routes appear in the sitemap. The directory download link works without JavaScript.
 
-Both the HTML directory and the three Markdown guides use the 17 answers in `frontend/lib/academy/questions.ts`. Preserve the deliberate reading order of each list of lessons. The entire answer disappears if one required lesson is unavailable. Four example assets across three lessons come from `frontend/lib/academy/references.ts`. The Markdown files link to the original when it differs from the preview. Keep the sources public and free of temporary query parameters. The directory sends only the visible localized question, answer and ordered IDs alongside the existing cards. A matching question displays the written answer and the complete path in editorial order. A topic filter excludes the cross-topic answer. Partial paths are never used. Original image URLs stay on the server until a lesson needs them.
+Both the HTML directory and the three Markdown guides use the 17 answers in `frontend/lib/academy/questions.ts`. Preserve the deliberate reading order of each list of lessons. The entire answer disappears if one required lesson is unavailable. The illustrated steps use `frontend/lib/academy/visuals.ts` and the three visuals JSON files. Use the same step numbers, sources and localized captions in the portable guide and the HTML. Never expose a private link.
 
 Give each lesson one short, natural `searchQuestion` in its own language. Include visible subjects or terms a reader might use without knowing the name of the control. This wording is for directory search only. Keep it out of page metadata, transcripts, article copy and structured data. The literal search runs first for controls and lesson numbers. When a phrase has no direct match, the browser can suggest at most four cards using the terms shared with the question and lesson. Treat these as suggestions. Do not send search terms to analytics.
 
@@ -34,7 +36,13 @@ The eligible watch page or the matching demo tab links back to the localized `#c
 
 Studio links to the relevant tutorial alongside each example. In the reverse direction, check the section IDs on both public Studio layouts before adding a fragment. Preserve the general Studio URL where an older layout has no corresponding section.
 
-## Prepare screenshots
+## Prepare illustrations
+
+Keep the immutable public prefix for each set of reviewed examples in sync with its release. The 2026-12-20 publication uses 414 distinct CDN assets for screenshots, comparisons and audio. The standalone illustrated examples use manual controls and no media preload. Verify hashes, media types, byte ranges, cache headers and caption CORS for each release. Confirm native and assistive links in every locale. Always use new poster URLs to avoid stale optimized images.
+
+### Archived single-capture workflow
+
+The old screens index is retained to verify historical assets. It no longer selects the current step images. The following instructions cover that earlier format.
 
 Use reviewed PNGs from the capture team. A source directory contains `manifest.json` indexed by lesson ID and one `<id>/<step>.png` file for each step with matching `.json` sidecars per lesson. The manifest and sidecars must agree on `file`, `label` and the pixel rectangle `focus`. Check the visible image for account identifiers and other private material before importing. A metadata filter cannot remove text from pixels.
 
@@ -48,7 +56,7 @@ The importer preserves the full frame, strips image metadata and projects the so
 
 ## Film activation
 
-`frontend/content/academy/media.json` holds measured width, height, duration, chapter start times in seconds and one transcript paragraph per chapter in each language. The introduction starts at zero. Each step adds one chapter, followed by a final check. The photo lesson has six steps, and the other lessons currently have three. The transcript is available as server-rendered text when the film is playable. The player uses native controls, `preload="none"`, English audio and local-language captions. Opening a page never starts playback.
+`frontend/content/academy/media.json` holds measured width, height, duration, chapter start times in seconds and one transcript paragraph per chapter in each language. The introduction starts at zero. The film owns the chapter boundaries and labels. Do not infer its timing from the number of written steps. The edition-specific source SHA-256 must match the registered public original. The step-moments record contains the reviewed times of the gestures, including a separate assistant path in the first guide. The transcript is available as server-rendered text when the film is playable. The player uses native controls, `preload="none"`, English audio and local-language captions. Opening a page never starts playback.
 
 | Mode | Additional condition | Result |
 | --- | --- | --- |
@@ -66,7 +74,7 @@ For each authorized release, use a unique immutable path at `https://media.maxvi
 
 Only after verifying the published files, add the lesson ID to `frontend/content/academy/published.json` with `edition` and `uploadedAt`. The edition starts with a lowercase ASCII letter or digit and contains at most 63 lowercase letters, digits or hyphens. Use the actual UTC upload timestamp with seconds and optional three-digit milliseconds. A missing, invalid or future timestamp keeps the player and video markup off. Enabling the published mode requires an explicit build setting. Local or draft movies never receive a public video schema.
 
-For these public films the shared rendition tool accepts up to 120 seconds on exact, versioned guide URLs. The default 60-second limit is unchanged for other media. Register each 1080p source and its hash in `public-video-sources.json`. Use the usual per-asset prepare, review, publish, HTTP verification and activation steps in the media guide. Keep the two delivery variants below the same edition and lesson path under `renditions/` so anonymous cross-origin reads work for all player sources and text tracks. Verify CORS on cache hits and misses before enabling each edition. The public guide player starts in Auto, with Original available on demand. A page visit without a requested timestamp must not download MP4 bytes. Keep original media URLs in metadata.
+For these public films the shared rendition tool accepts up to 120 seconds on exact, versioned guide URLs. The default 60-second limit is unchanged for other media. Staged guide originals can be rechecked locally up to 80 MiB. The existing network and rendition limits stay at 64 MiB. Register each 1080p source and its hash in `public-video-sources.json`. Use the usual per-asset prepare, review, publish, HTTP verification and activation steps in the media guide. Keep the two delivery variants below the same edition and lesson path under `renditions/` so anonymous cross-origin reads work for all player sources and text tracks. Verify CORS on cache hits and misses before enabling each edition. The public guide player starts in Auto, with Original available on demand. A page visit without a requested timestamp must not download MP4 bytes. Keep original media URLs in metadata.
 
 Chapter links share a single whole-second `t` parameter between the public query filter, the player and the structured clips. Only individual guide paths preserve it. Check the duration in the reader, keep the canonical URL free of timestamps and never autoplay a shared link.
 

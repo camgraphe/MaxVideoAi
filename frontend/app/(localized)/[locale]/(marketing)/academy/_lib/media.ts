@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { locales, type AppLocale } from '@/i18n/locales';
 import records from '@/content/academy/media.json';
 import releases from '@/content/academy/published.json';
+import videoSources from '@/config/public-video-sources.json';
 
 export type LessonMedia = {
   width: number;
@@ -10,11 +11,25 @@ export type LessonMedia = {
   duration: number;
   chapters: number[];
   transcripts: Record<AppLocale, string[]>;
+  // The two fields travel together. Older editions derive their labels from the article.
+  chapterLabels?: Record<AppLocale, string[]>;
+  sourceSha256?: string;
 };
 
 type Release = { edition: string; uploadedAt: string };
 export type LessonVideo = LessonMedia & { directory: string; uploadedAt?: string; previewVersion?: string };
 const files = ['film.mp4', ...locales.map(lang => `${lang}.vtt`)];
+
+function validChapterLabels(record: LessonMedia) {
+  if (record.chapterLabels === undefined && record.sourceSha256 === undefined) return true;
+  if (typeof record.sourceSha256 !== 'string' || !/^[a-f0-9]{64}$/.test(record.sourceSha256)) return false;
+  const labels = record.chapterLabels;
+  return Boolean(labels && record.duration >= 30 && locales.every(locale =>
+    Array.isArray(labels[locale]) && labels[locale].length === record.chapters.length &&
+    labels[locale].every(label => typeof label === 'string' && label.trim().length > 0)) &&
+    record.chapters.every((start, index) =>
+      Math.floor(start) < Math.floor(record.chapters[index + 1] ?? record.duration)));
+}
 
 export function completeLessonMedia(record?: LessonMedia): record is LessonMedia {
   return Boolean(record && Number.isFinite(record.duration) && record.duration > 0 &&
@@ -22,6 +37,7 @@ export function completeLessonMedia(record?: LessonMedia): record is LessonMedia
     Array.isArray(record.chapters) && record.chapters.length >= 5 && record.chapters[0] === 0 &&
     record.chapters.every((time, index) => Number.isFinite(time) && time < record.duration &&
       (!index || time > record.chapters[index - 1])) &&
+    validChapterLabels(record) &&
     locales.every(locale => Array.isArray(record.transcripts?.[locale]) && record.transcripts[locale].length === record.chapters.length &&
       record.transcripts[locale].every(line => typeof line === 'string' && line.trim().length > 0)));
 }
@@ -42,10 +58,12 @@ export function resolveLessonVideo(
     !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{3})?Z$/.test(release.uploadedAt)) return null;
   // Date.parse normalizes some invalid calendar dates such as February 30.
   if (new Date(uploaded).toISOString() !== release.uploadedAt.replace(/(T\d{2}:\d{2}:\d{2})Z$/, '$1.000Z')) return null;
-  return {
-    ...media, uploadedAt: release.uploadedAt,
-    directory: `https://media.maxvideoai.com/academy-media/${release.edition}/${id}`,
-  };
+  const directory = `https://media.maxvideoai.com/academy-media/${release.edition}/${id}`;
+  // Never attach a newly timed film to the previous edition for the same lesson.
+  if (media.chapterLabels && !videoSources.sources.some(source =>
+    source.assetId === 'academy-' + id && source.url === directory + '/film.mp4' &&
+    source.sha256 === media.sourceSha256)) return null;
+  return { ...media, uploadedAt: release.uploadedAt, directory };
 }
 
 export function lessonVideo(id: string) {

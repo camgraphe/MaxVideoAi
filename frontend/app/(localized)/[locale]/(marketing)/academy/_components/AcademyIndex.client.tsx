@@ -7,14 +7,15 @@ import { Link } from '@/i18n/navigation';
 import type { AppLocale } from '@/i18n/locales';
 import { academyCopy, clock } from '@/lib/academy/copy';
 import type { LessonCard } from '../_lib/cards';
+import { docsResults } from '../_lib/documentation';
 import { findLessons, type DirectoryQuestion } from '../_lib/search';
 import { LessonNavigator } from './LessonNavigator.client';
 import { GuideMark } from './GuideMark';
 
 const photoWalkthrough = {
-  en: ['In Video, select Create and choose a model that supports photos.', 'Add your photo under References and describe the movement.', 'Check the duration and price, then click Generate.'],
-  fr: ['Dans Vidéo, sélectionnez Créer et choisissez un modèle qui accepte les photos.', 'Ajoutez votre photo dans Références et décrivez le mouvement.', 'Vérifiez la durée et le prix, puis cliquez sur Générer.'],
-  es: ['En Vídeo, selecciona Crear y elige un modelo que admita fotos.', 'Añade la foto en Referencias y describe el movimiento.', 'Comprueba la duración y el precio y pulsa Generar.'],
+  en: ['In Create → Video, choose a model and open References → Images.', 'Add your photos in order. Describe the scene or tell Milo what each photo should guide.', 'Check the price, click Generate and compare the result in Activity.'],
+  fr: ['Dans Créer → Vidéo, choisissez un modèle et ouvrez Références → Images.', 'Ajoutez vos photos dans l’ordre. Décrivez la scène ou indiquez à Milo le rôle de chaque photo.', 'Vérifiez le prix, cliquez sur Générer puis comparez le résultat dans Activité.'],
+  es: ['En Crear → Vídeo, elige un modelo y abre Referencias → Imágenes.', 'Añade las fotos en orden. Describe la escena o dile a Milo para qué sirve cada foto.', 'Comprueba el precio, pulsa Generar y compara el resultado en Actividad.'],
 };
 
 function GuideRow({ item, locale }: { item: LessonCard; locale: AppLocale }) {
@@ -97,6 +98,8 @@ export function AcademyIndex({ locale, lessons, featuredId, questionsLabel, ques
   }
 
   const overview = !topic && !query.trim();
+  const references = query.trim() && !topic ? docsResults(locale, query) : [];
+  const count = matches.length + references.length;
   return (
     <div className="guide-directory">
       <LessonNavigator locale={locale} items={lessons} directory={{ topic, filter, questions: questionsLabel }} />
@@ -138,14 +141,24 @@ export function AcademyIndex({ locale, lessons, featuredId, questionsLabel, ques
         )}
         <div id="academy-results" data-overview={overview}>
           <div className="guide-results-title">
-            <h2>{overview ? copy.all : copy.results}<span>{matches.length}</span></h2>
+            <h2>{overview ? copy.all : copy.results}<span>{count}</span></h2>
             {!overview && <button type="button" onClick={() => { select(''); setQuery(''); field.current?.focus(); }}>
               {copy.all}<X size={15} aria-hidden />
             </button>}
           </div>
-          <span className="sr-only" role="status">{heading || copy.results} · {matches.length}</span>
-          {!matches.length ? <p className="academy-empty">{copy.empty}</p> : null}
-          {heading ? (
+          <span className="sr-only" role="status">{heading || copy.results} · {count}</span>
+          {references.length > 0 && (
+            <section className="academy-block" aria-label={copy.docs}>
+              <h3>{copy.docs}</h3>
+              <ul className="academy-shelf">
+                {references.map(ref => <li key={ref.href}><a className="academy-card" href={(locale === 'en' ? '' : '/' + locale) + ref.href}>
+                  {ref.label}<ArrowRight size={15} aria-hidden />
+                </a></li>)}
+              </ul>
+            </section>
+          )}
+          {!count ? <p className="academy-empty">{copy.empty}</p> : null}
+          {heading && matches.length ? (
             <section className="academy-block" aria-labelledby="academy-match">
               <h3 id="academy-match">{heading}</h3>
               {question && <p className="academy-answer">{question.answer}</p>}

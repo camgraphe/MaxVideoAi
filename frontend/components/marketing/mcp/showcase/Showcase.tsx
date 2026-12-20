@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import type { AppLocale } from '@/i18n/locales';
 import {
   getMcpClientActionConfig,
@@ -63,7 +64,7 @@ function viewer({ copy, locale, installHref }: GuideProps, hub: boolean, proof?:
   };
 }
 
-export function PluginGuide({ guide, checkpoint }: { guide: GuideProps; checkpoint?: string }) {
+export function PluginGuide({ guide, checkpoint, children }: { guide: GuideProps; checkpoint?: string; children?: ReactNode }) {
   return (
     <Guide data={viewer(guide, false)} account={<AccountHelp {...guide} />} manual={<ManualSetup {...guide} />}>
       <link rel="preload" as="image" href="/media/mcp/showcase/ink-plugin.webp" fetchPriority="high" />
@@ -71,6 +72,7 @@ export function PluginGuide({ guide, checkpoint }: { guide: GuideProps; checkpoi
       <ProjectIdeas {...guide} />
       <PluginCampaign {...guide} />
       <Credits copy={guide.copy} />
+      {children}
       <PluginQuestions {...guide} />
       {checkpoint && (
         <aside data-mcp-connection-scope className="connection-scope pagewidth">
@@ -82,7 +84,7 @@ export function PluginGuide({ guide, checkpoint }: { guide: GuideProps; checkpoi
   );
 }
 
-export function McpGuide({ guide, proof }: { guide: GuideProps; proof?: Proof | null }) {
+export function McpGuide({ guide, proof, children }: { guide: GuideProps; proof?: Proof | null; children?: ReactNode }) {
   return (
     <Guide data={viewer(guide, true, proof)}>
       <link rel="preload" as="image" href="/media/mcp/showcase/still-whale.jpg" fetchPriority="high" />
@@ -91,6 +93,7 @@ export function McpGuide({ guide, proof }: { guide: GuideProps; proof?: Proof | 
       <McpModels {...guide} />
       <McpEditing {...guide} />
       <Credits copy={guide.copy} hub />
+      {children}
       <McpQuestions {...guide} />
     </Guide>
   );

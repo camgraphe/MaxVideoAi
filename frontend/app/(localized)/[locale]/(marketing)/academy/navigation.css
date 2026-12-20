@@ -123,3 +123,19 @@
 @media (min-width: 640px) and (max-width: 740px) {
   body:has(.cookie-consent-overlay) .academy-menu { --guide-clearance: 218px; }
 }
+
+/* Documentation and task guides share a single navigation, including on small screens. */
+.academy-sidebar .docs-link { display: flex; align-items: center; gap: 11px; min-height: 39px; padding: 5px 10px; font-size: 15px; font-weight: 550; border-radius: 7px; }
+.academy-sidebar .docs-sections { border-bottom: var(--academy-rule); margin-bottom: 6px; padding-bottom: 5px; }
+.academy-sidebar :is(.docs-link, .docs-sections summary) > svg:first-child { width: 23px; color: var(--brand); }
+.academy-sidebar .docs-sections div { border-left: var(--academy-rule); margin: 3px 0 7px 20px; padding-left: 9px; }
+.academy-sidebar .docs-sections a { border-radius: 6px; display: block; padding: 6px 6px 6px 11px; line-height: 1.36; }
+.docs-body :is(section,article)[id] { scroll-margin-top: 130px; }
+.docs-start { max-width: 760px; padding-block: 34px 20px; }
+.docs-start .public-prose a { text-decoration: underline; text-underline-offset: .2em; }
+@media (min-width:741px) and (max-width:1150px) {
+  .academy-sidebar .docs-link { font-size: 14px; gap: 8px; padding-left: 6px; }
+}
+@media (max-width:740px) {
+  .academy-sidebar .docs-link, .academy-sidebar .docs-sections a { min-height: 42px; }
+}

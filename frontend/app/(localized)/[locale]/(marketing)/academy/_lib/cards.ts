@@ -1,5 +1,4 @@
-import screens from '@/content/academy/screens.json';
-import type { ScreenIndex } from '@/lib/academy/screens';
+import { stepVisuals } from '@/lib/academy/visuals';
 import { type AcademyLesson, lessonPoster } from '@/lib/academy/catalog';
 import { lessonVideo } from './media';
 
@@ -10,7 +9,8 @@ export function featuredLesson(lessons: AcademyLesson[]) {
 /** No full prompt, transcript or private path belongs in the searchable client index. */
 export function lessonCard({ id, group, title, slug, steps, summary, searchQuestion, aliases, shortTitle }: AcademyLesson) {
   // Model and control names often appear only in the depicted selector.
-  const controls = (screens as ScreenIndex)[id]?.map(screen => screen.label).filter(Boolean) ?? [];
+  const controls = steps.flatMap((_, i) => stepVisuals(id, i + 1, 'en')
+    .flatMap(view => view.type === 'capture' ? view.items.map(item => item.title) : []));
   return {
     id, group, title, slug, poster: lessonPoster(id),
     duration: lessonVideo(id)?.duration,

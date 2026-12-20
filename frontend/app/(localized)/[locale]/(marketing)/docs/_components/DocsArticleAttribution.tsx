@@ -19,6 +19,7 @@ function formatDate(value: string, locale: AppLocale): string {
     month: 'short',
     day: 'numeric',
     year: 'numeric',
+    timeZone: 'UTC',
   });
 }
 
@@ -31,7 +32,12 @@ export function DocsArticleAttribution({
   if (!author) {
     return (
       <p className="text-xs font-semibold uppercase tracking-micro text-text-muted">
-        {formatDate(date, locale)}
+        <time dateTime={date}>{formatDate(date, locale)}</time>
+        {updatedAt && updatedAt !== date && (
+          <span> · {locale === 'fr' ? 'Mis à jour le' : locale === 'es' ? 'Actualizado el' : 'Updated'}{' '}
+            <time dateTime={updatedAt}>{formatDate(updatedAt, locale)}</time>
+          </span>
+        )}
       </p>
     );
   }

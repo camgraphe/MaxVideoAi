@@ -1,29 +1,34 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { ArrowUpRight, ScanSearch, X, ZoomIn, ZoomOut } from 'lucide-react';
+import { ArrowUpRight, Maximize2, X, ZoomIn, ZoomOut } from 'lucide-react';
 import Image from 'next/image';
 import type { AppLocale } from '@/i18n/locales';
-import { screenPath, type LessonScreen } from '@/lib/academy/screens';
-import { screenCaption, screenCopy } from '../_lib/screen-copy';
+import type { View } from '@/lib/academy/visuals';
+import { screenCopy } from '../_lib/screen-copy';
 
-type Props = { id: string; step: number; locale: AppLocale; title: string; screen: LessonScreen };
+type Props = { id: string; locale: AppLocale; views: View[] };
+const group = { en: 'Views for this step', fr: 'Vues de cette étape', es: 'Vistas de este paso' };
 
-export function Screenshot({ id, step, locale, title, screen }: Props) {
+function Target({ focus }: Pick<View, 'focus'>) {
+  if (!focus) return null;
+  const [x, y, w, h] = focus;
+  return <span aria-hidden style={{ left: x + '%', top: y + '%', width: w + '%', height: h + '%' }} />;
+}
+
+export function Screenshot({ id, locale, views }: Props) {
   const copy = screenCopy[locale];
   const modal = useRef<HTMLDialogElement>(null);
   const viewport = useRef<HTMLDivElement>(null);
+  const [active, setActive] = useState(0);
   const [open, setOpen] = useState(false);
   const [zoom, setZoom] = useState(false);
-  const [x, y, w, h] = screen.focus;
-  const src = screenPath(id, step);
-  const preview = screen.inline === true;
-  const caption = `screen-title-${step}`;
+  const view = views[active];
+  const [x, y, w, h] = view.focus ?? [0, 0, 100, 100];
   const Icon = zoom ? ZoomOut : ZoomIn;
-  const note = screenCaption(locale, id, step, screen, zoom);
   const imageWidth = zoom
-    ? `clamp(140%, ${screen.width}px, max(1280px, 155%))`
-    : `min(100%, ${screen.width}px, ${64 * screen.width / screen.height}dvh)`;
+    ? 'clamp(150%, ' + view.w + 'px, max(1440px, 180%))'
+    : 'min(100%, ' + view.w + 'px, ' + (64 * view.w / view.h) + 'dvh)';
 
   useEffect(() => {
     const box = viewport.current;
@@ -40,46 +45,61 @@ export function Screenshot({ id, step, locale, title, screen }: Props) {
   }, [open, zoom, x, y, w, h]);
 
   return (
-    <>
-      <a href={src} className="academy-screen-link" data-preview={preview || undefined} aria-haspopup="dialog" aria-label={`${copy.show} · ${title}`}
-        onClick={event => {
-          if (event.ctrlKey || event.shiftKey || event.metaKey || event.altKey || !modal.current?.showModal) return;
-          event.preventDefault();
-          setZoom(window.matchMedia('(max-width: 760px)').matches);
-          setOpen(true);
-          modal.current.showModal();
-        }}>
-        {preview ? <Image unoptimized src={'/academy-media/' + id + '/control-' + step + '.webp'} width={496} height={124} alt={screen.label || title} /> : null}
-        <span><ScanSearch size={16} aria-hidden />{copy.show}</span>
-      </a>
-      <dialog className="academy-dialog" ref={modal} aria-labelledby={caption} onClose={() => setOpen(false)}
+    <div className="academy-views">
+      {views.length > 1 && <div className="academy-view-switch" role="group" aria-label={group[locale]}>
+        {views.map((item, index) => (
+          <a key={index} href={item.file} target="_blank" rel="noopener noreferrer"
+            aria-current={index === active ? 'true' : undefined} aria-controls={id}
+            onClick={event => {
+              if (event.ctrlKey || event.shiftKey || event.metaKey || event.altKey) return;
+              event.preventDefault();
+              setActive(index);
+            }}>{item.title}</a>
+        ))}
+      </div>}
+      <figure id={id}>
+        <a href={view.file} target="_blank" rel="noopener noreferrer" className="academy-view" aria-haspopup="dialog"
+          aria-label={copy.zoom + ' · ' + view.alt}
+          onClick={event => {
+            if (event.ctrlKey || event.shiftKey || event.metaKey || event.altKey || !modal.current?.showModal) return;
+            event.preventDefault();
+            setZoom(Boolean(view.focus) || window.matchMedia('(max-width: 760px)').matches);
+            setOpen(true);
+            modal.current.showModal();
+          }}>
+          <Image unoptimized loading="lazy" decoding="async" src={view.file} width={view.w} height={view.h} alt={view.alt} />
+          <Target focus={view.focus} />
+        </a>
+        <figcaption aria-live="polite">
+          {view.caption}
+          <Maximize2 size={14} aria-hidden />
+        </figcaption>
+      </figure>
+      <dialog className="academy-dialog" ref={modal} aria-labelledby={id + '-title'} onClose={() => setOpen(false)}
         onClick={event => { if (event.target === event.currentTarget) modal.current?.close(); }}>
         <div>
           <div className="academy-dialog-bar">
-            <div>
-              <strong id={caption}>{title}</strong>
-              <p>{copy.source[screen.source]}{screen.label ? <> · <span lang="en">{screen.label}</span></> : null}</p>
-            </div>
+            <strong id={id + '-title'}>{view.title}</strong>
             <button type="button" aria-label={copy.close} onClick={() => modal.current?.close()}><X size={21} aria-hidden /></button>
           </div>
-          {open ? (
+          {open && (
             <div className="academy-viewport" ref={viewport} data-zoom={zoom} tabIndex={zoom ? 0 : undefined}
-              role="region" aria-label={title}>
+              role="region" aria-label={view.title}>
               <div style={{ width: imageWidth }}>
-                <Image unoptimized loading="eager" src={src} width={screen.width} height={screen.height} alt={screen.label || title} />
-                <span aria-hidden style={{ left: x + '%', top: y + '%', width: w + '%', height: h + '%' }} />
+                <Image unoptimized loading="eager" src={view.file} width={view.w} height={view.h} alt={view.alt} />
+                <Target focus={view.focus} />
               </div>
             </div>
-          ) : null}
+          )}
           <div className="academy-dialog-bar">
             <button type="button" onClick={() => setZoom(value => !value)}>
               <Icon size={18} aria-hidden />{zoom ? copy.fit : copy.zoom}
             </button>
-            <a href={src} target="_blank" rel="noopener noreferrer">{copy.original}<ArrowUpRight size={17} aria-hidden /></a>
+            <a href={view.file} target="_blank" rel="noopener noreferrer">{copy.original}<ArrowUpRight size={17} aria-hidden /></a>
           </div>
-          {note ? <p className="academy-caption">{note}</p> : null}
+          <p className="academy-caption">{view.caption}</p>
         </div>
       </dialog>
-    </>
+    </div>
   );
 }

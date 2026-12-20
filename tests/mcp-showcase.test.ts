@@ -62,6 +62,10 @@ for (const locale of locales) {
           const { document } = window;
           const main = document.querySelector('.videoGuide');
           assert.ok(main);
+          const tutorials = [...main.querySelectorAll('[data-academy-guides] a')].map(a => a.getAttribute('href'));
+          const prefix = locale === 'en' ? '' : '/' + locale;
+          const slugs = hub ? ['chatgpt', 'chatgpt-photo', 'claude', 'codex', 'mcp-quote'] : ['chatgpt', 'chatgpt-photo', 'mcp-quote'];
+          assert.deepEqual(tutorials, slugs.map(slug => prefix + '/academy/' + slug));
           const install = getMcpClientActionConfig('chatgpt').deepLink;
           assert.ok(install);
           const { copy } = getShowcaseProps(locale, install);

@@ -21,6 +21,9 @@ export const MOBILE_REEL_PROFILE_VERSION = 'public-reel-v1';
 export type PublicVideoProfileVersion = typeof PUBLIC_VIDEO_PROFILE_VERSION | typeof MOBILE_REEL_PROFILE_VERSION;
 const reel = profileConfig.mobileReel;
 export const MAX_DOWNLOAD_BYTES = 64 * 1024 * 1024;
+// A two-minute guide can ship with a larger pre-staged local master.
+// Neither network reads nor encoded profiles inherit this allowance.
+const MAX_LOCAL_GUIDE_BYTES = 80 * 1024 * 1024;
 export const DOWNLOAD_TIMEOUT_MS = 120_000;
 export const PROCESS_TIMEOUT_MS = 180_000;
 
@@ -694,7 +697,8 @@ async function verifyMeasuredFile(
   expectedSha256: string,
   expectedProbe: MediaProbe,
   label: string,
-  measureFile: (filePath: string) => Promise<MediaProbe>
+  measureFile: (filePath: string) => Promise<MediaProbe>,
+  maximumBytes = MAX_DOWNLOAD_BYTES
 ): Promise<void> {
   let metadata;
   try {
@@ -702,7 +706,7 @@ async function verifyMeasuredFile(
   } catch {
     throw new Error(`${label} file is missing`);
   }
-  if (!metadata.isFile() || metadata.size <= 0 || metadata.size > MAX_DOWNLOAD_BYTES) {
+  if (!metadata.isFile() || metadata.size <= 0 || metadata.size > maximumBytes) {
     throw new Error(`${label} file has invalid bounded size`);
   }
   if (metadata.size !== expectedBytes) throw new Error(`${label} file byte size differs from checkpoint`);
@@ -755,7 +759,8 @@ export async function publishPreparedCheckpoints(
     assertProbeShape(checkpoint.original.probe, 'original');
     await verifyMeasuredFile(
       checkpoint.original.path, checkpoint.original.bytes, checkpoint.original.sha256,
-      checkpoint.original.probe, `${checkpoint.assetId} source`, file => dependencies.measureFile(file, false, checkpoint.original.url)
+      checkpoint.original.probe, `${checkpoint.assetId} source`, file => dependencies.measureFile(file, false, checkpoint.original.url),
+      guideMediaDirectory(checkpoint.original.url) ? MAX_LOCAL_GUIDE_BYTES : MAX_DOWNLOAD_BYTES
     );
     for (const profile of ['desktop', 'mobile'] as const) {
       const prepared = checkpoint.renditions[profile];
