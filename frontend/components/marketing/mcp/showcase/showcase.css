@@ -988,6 +988,19 @@ html:has(main > .videoGuide) {scrollbar-gutter:stable;scroll-padding-top:68px}
 .videoGuide .promptroom { display: grid; margin-top: var(--guide-gap); }
 .videoGuide .briefpanel { grid-area: 1/1; display: grid; grid-template-columns: minmax(0,.95fr) minmax(0,1fr); gap: 5vw; align-items: center; }
 .videoGuide .briefpanel[inert] { visibility: hidden; pointer-events: none; }
+/* Native lazy loading still fetches visibility:hidden artwork. Only the
+   absolutely positioned images can collapse, never their layout boxes. */
+.videoGuide .promptroom:not(.near) .briefpanel[inert] .posterPic > img,
+.videoGuide .deck:not(.near) .pane[inert] .screen > img { display: none; }
+@media (scripting: enabled) and (max-width: 740px) {
+  .videoGuide.pluginGuide #setup:not(:target) .kickoff:not(.covers-ready):not(:focus-within) .posterPic > img { display: none; }
+}
+@media (scripting: none) {
+  .videoGuide #frame-comparison { background: center / cover url(/media/mcp/showcase/fizz-pair-h.webp); }
+}
+@media (scripting: none) and (max-width: 680px) {
+  .videoGuide #frame-comparison { background-image: url(/media/mcp/showcase/fizz-pair-v.webp); }
+}
 .videoGuide .example-prompt { flex-flow: column; align-items: flex-start; gap: clamp(18px,1.63vw,34px); }
 .videoGuide .example-prompt blockquote { margin: 0; font-weight: 478; letter-spacing: -.04em; font-size: clamp(22px,2.1vw,40px); line-height: 1.24; text-wrap: pretty; }
 .videoGuide .example-prompt p, .videoGuide .plugin-links small { font-size: clamp(15px,1.15vw,22px); line-height: 1.42; letter-spacing: -.013em; color: var(--subtle-ink); max-width: 58ch; }

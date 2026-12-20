@@ -121,7 +121,7 @@ export function McpTools({ copy, locale }: GuideProps) {
                     preload="none"
                     id="cloth"
                     aria-label={copy.tools.generate}
-                    poster="/media/mcp/showcase/demo-cloth.jpg"
+                    data-poster="/media/mcp/showcase/demo-cloth.jpg"
                     src={films['cloth']}
                   ></video>
                   <Image
@@ -164,7 +164,7 @@ export function McpTools({ copy, locale }: GuideProps) {
                     preload="none"
                     id="sipcut"
                     aria-label={copy.tools.sipAlt}
-                    poster="/media/mcp/showcase/demo-cut-sip.jpg"
+                    data-poster="/media/mcp/showcase/demo-cut-sip.jpg"
                     src={films['cut-sip']}
                     hidden
                   ></video>
@@ -332,7 +332,7 @@ export function McpTools({ copy, locale }: GuideProps) {
                     muted
                     playsInline
                     preload="none"
-                    poster="/media/mcp/showcase/demo-silk.jpg"
+                    data-poster="/media/mcp/showcase/demo-silk.jpg"
                     src={films['silk']}
                   ></video>
                   <video
@@ -341,7 +341,7 @@ export function McpTools({ copy, locale }: GuideProps) {
                     muted
                     playsInline
                     preload="none"
-                    poster="/media/mcp/showcase/demo-cotton.jpg"
+                    data-poster="/media/mcp/showcase/demo-cotton.jpg"
                     src={films['cotton']}
                   ></video>
                   <div className="wipe">
@@ -391,7 +391,7 @@ export function McpTools({ copy, locale }: GuideProps) {
                     preload="none"
                     id="brian"
                     aria-label="Brian"
-                    poster="/media/mcp/showcase/demo-voice-brian.jpg"
+                    data-poster="/media/mcp/showcase/demo-voice-brian.jpg"
                     src={films['voice-brian']}
                   ></video>
                   <video
@@ -400,7 +400,7 @@ export function McpTools({ copy, locale }: GuideProps) {
                     preload="none"
                     id="chris"
                     aria-label="Chris"
-                    poster="/media/mcp/showcase/demo-voice-chris.jpg"
+                    data-poster="/media/mcp/showcase/demo-voice-chris.jpg"
                     src={films['voice-chris']}
                     hidden
                   ></video>
@@ -432,7 +432,7 @@ export function McpTools({ copy, locale }: GuideProps) {
                     src={films['gala']}
                     preload="none"
                     playsInline
-                    poster="/media/mcp/showcase/demo-gala.jpg"
+                    data-poster="/media/mcp/showcase/demo-gala.jpg"
                   >
                     <Tracks id="gala" aria-label={copy.tools.subtitles} locale={locale} />
                   </video>

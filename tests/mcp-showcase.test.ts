@@ -20,6 +20,7 @@ import { resolveLessonVideo } from '../frontend/app/(localized)/[locale]/(market
 import records from '../frontend/content/academy/media.json';
 import releases from '../frontend/content/academy/published.json';
 import { lessonPoster } from '../frontend/lib/academy/catalog';
+import { whenNear } from '../frontend/components/marketing/mcp/showcase/when-near';
 import { connectionDuration, posterFor, sourceFor, Tracks } from '../frontend/components/marketing/mcp/showcase/media';
 
 (globalThis as typeof globalThis & { React: typeof React }).React = React;
@@ -103,6 +104,18 @@ for (const locale of locales) {
           assert.match(main.querySelector('#credits')!.textContent!, /10/);
           assert.equal(main.querySelectorAll('#the-hat-stays,#daylight-afterparty,#main-character').length, 0);
           if (hub) {
+            assert.equal(main.querySelector('#backfilm')?.getAttribute('poster'), '/media/mcp/showcase/still-whale.jpg');
+            assert.equal(main.querySelector('#jumpcut')?.getAttribute('poster'), '/media/mcp/showcase/demo-cut-jump.jpg');
+            assert.equal(main.querySelectorAll('.deck video[poster]').length, 1);
+            const deferred = main.querySelectorAll('.deck video[data-poster], #frame-comparison[data-poster]');
+            assert.equal(deferred.length, 8);
+            for (const video of deferred) {
+              assert.equal(video.hasAttribute('poster'), false);
+              assert.equal(video.getAttribute('preload'), 'none');
+              assert.match(video.getAttribute('data-poster')!, /^\/media\/mcp\/showcase\//);
+            }
+            assert.equal(main.querySelector('#frame-comparison')?.getAttribute('data-mobile-poster'),
+              '/media/mcp/showcase/fizz-pair-v.webp');
             assert.ok(targets.includes('#first-video'));
             assert.ok(main.querySelector('#integrations')!.textContent!.includes('https://api.maxvideoai.com/mcp'));
             for (const id of ['generate', 'edit', 'images', 'modify', 'audio', 'subtitles']) {
@@ -192,5 +205,42 @@ test('The other showcase films retain their allowlisted media and same-origin su
       assert.match(text, /^WEBVTT/);
       assert.match(text, /-->/);
     }
+  }
+});
+
+test('offscreen previews run once on approach or input and ignore queued callbacks after teardown', () => {
+  const { window } = new JSDOM('<div><button></button></div>');
+  const previous = Object.getOwnPropertyDescriptor(globalThis, 'IntersectionObserver');
+  let notify: (visible: boolean) => void;
+  let disconnects = 0;
+  class Observer {
+    constructor(callback: (entries: { isIntersecting: boolean }[]) => void) {
+      notify = (isIntersecting) => callback([{ isIntersecting }]);
+    }
+    observe() {}
+    disconnect() { disconnects++; }
+  }
+  try {
+    Object.defineProperty(globalThis, 'IntersectionObserver', { configurable: true, value: Observer });
+    const deck = window.document.querySelector('div')!;
+    for (const event of ['focusin', 'pointerdown', 'intersection', 'abort']) {
+      const session = new window.AbortController();
+      let calls = 0;
+      whenNear(deck, session.signal, () => { calls++; });
+      notify!(false);
+      assert.equal(calls, 0);
+      if (event === 'abort') session.abort();
+      else if (event === 'intersection') notify!(true);
+      else deck.firstElementChild!.dispatchEvent(new window.Event(event, { bubbles: true }));
+      assert.equal(calls, event === 'abort' ? 0 : 1);
+      notify!(true);
+      session.abort();
+      assert.equal(calls, event === 'abort' ? 0 : 1);
+    }
+    assert.equal(disconnects, 4);
+  } finally {
+    if (previous) Object.defineProperty(globalThis, 'IntersectionObserver', previous);
+    else Reflect.deleteProperty(globalThis, 'IntersectionObserver');
+    window.close();
   }
 });

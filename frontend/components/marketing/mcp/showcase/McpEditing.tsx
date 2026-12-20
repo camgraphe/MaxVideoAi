@@ -109,7 +109,8 @@ export function McpEditing({ copy, locale }: GuideProps) {
                   playsInline
                   controls
                   aria-label={copy.blender.label}
-                  poster="/media/mcp/showcase/fizz-pair-h.webp"
+                  data-poster="/media/mcp/showcase/fizz-pair-h.webp"
+                  data-mobile-poster="/media/mcp/showcase/fizz-pair-v.webp"
                 >
                   <source media="(max-width:680px)" src={films['fizz-pair-v']} type="video/mp4" />
                   <source src={films['fizz-pair-h']} type="video/mp4" />
