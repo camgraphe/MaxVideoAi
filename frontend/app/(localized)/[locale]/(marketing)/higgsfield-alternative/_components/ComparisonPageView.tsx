@@ -1,3 +1,4 @@
+import { currencyLocale } from '@/i18n/currency-locale';
 import Image from 'next/image';
 import Link from 'next/link';
 import { PlatformComparisonLinks } from '@/components/marketing/PlatformComparisonLinks';
@@ -25,7 +26,7 @@ export function ComparisonPageView({ copy, locale, canonical }: Props) {
   const path = (href: string) => localizePathFromEnglish(locale, href);
   const experience = getExperienceCopy(locale);
   const budget = getBudgetExampleCopy(locale);
-  const money = new Intl.NumberFormat(locale, { style: 'currency', currency: 'USD' });
+  const money = new Intl.NumberFormat(currencyLocale(locale), { style: 'currency', currency: 'USD' });
   const methodIcons = [Wallet, Layers3, Clock3];
   return (
     <article className={styles.page}>

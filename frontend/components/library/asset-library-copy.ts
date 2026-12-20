@@ -20,6 +20,6 @@ export function assetLibraryActionsCopy(locale: string) {
   return locale === 'fr'
     ? { use: 'Utiliser', delete: 'Supprimer', deleting: 'Suppression…', loadError: 'Impossible de charger Médias. Réessayez avec Actualiser.' }
     : locale === 'es'
-      ? { use: 'Usar', delete: 'Eliminar', deleting: 'Eliminando…', loadError: 'No se puede cargar Medios. Pulsa Actualizar para reintentar.' }
+      ? { use: 'Usar', delete: 'Eliminar', deleting: 'Eliminando…', loadError: 'No se puede cargar Medios. Selecciona Actualizar para reintentar.' }
       : { use: 'Use', delete: 'Delete', deleting: 'Deleting…', loadError: 'Unable to load your library. Select Refresh to try again.' };
 }

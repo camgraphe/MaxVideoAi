@@ -5,7 +5,7 @@ const referenceTypes = { image: 'Image', video: 'Video', audio: 'Audio' };
 export const studioReferenceLabel = (kind: StudioReference['kind'], ordinal: number) => `${referenceTypes[kind]} ${ordinal}`;
 export function studioReferenceDisplayLabel(label: string, locale: 'en'|'fr'|'es') {
   if (locale === 'fr') return label.replace(/^Video /, 'Vidéo ');
-  if (locale === 'es') return label.replace(/^Image /, 'Imagen ').replace(/^Video /, 'Vídeo ');
+  if (locale === 'es') return label.replace(/^Image /, 'Imagen ').replace(/^Video /, 'Video ');
   return label;
 }
 export function studioReferenceOrdinal(kind: StudioReference['kind'], label?: string) {

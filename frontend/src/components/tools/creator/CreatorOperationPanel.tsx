@@ -1,4 +1,5 @@
 'use client';
+import { currencyLocale } from '@/i18n/currency-locale';
 import Link from 'next/link';
 import { ArrowRight, Loader2 } from 'lucide-react';
 import { creatorExperienceCopy } from './creator-experience-copy';
@@ -10,7 +11,7 @@ export function CreatorOperationPanel({ locale, operation, onPrepare, disabled, 
 }) {
   const copy = creatorWorkspaceCopy(locale), experience = creatorExperienceCopy(locale), quote = operation.quote;
   const included = includedExport && quote?.price.amountCents === 0;
-  const money = (amountCents: number, currency: string) => new Intl.NumberFormat(locale, { style: 'currency', currency }).format(amountCents / 100);
+  const money = (amountCents: number, currency: string) => new Intl.NumberFormat(currencyLocale(locale), { style: 'currency', currency }).format(amountCents / 100);
   return <div className={styles.operationPanel}>
     {operation.error ? <p className={styles.error} role="alert">{operation.error === 'OUTPUT_DURATION_MISMATCH' ? copy.outputDurationFailed : operation.error === 'SUBTITLE_SEQUENCE_CHANGED' ? copy.sequenceChanged : operation.error === 'SUBTITLE_MIX_TRANSITION_UNSUPPORTED' ? copy.mixTransition : operation.error === 'PARAMETER_INVALID' ? copy.validation : operation.error === 'REFERENCE_INVALID' ? copy.sourceError : operation.error === 'INSUFFICIENT_FUNDS' ? copy.funds : operation.error === 'STATUS_UNAVAILABLE' ? copy.error : copy.unavailable}</p> : null}
     {operation.running ? <div role="status" className={styles.operationStatus}><Loader2 className={styles.spinner} size={20} aria-hidden="true" /><p>{operation.needsAttention ? copy.verifying : copy.working}</p><p className={styles.notice}>{copy.pending}</p><button type="button" onClick={operation.retry}>{copy.check}</button></div> : null}

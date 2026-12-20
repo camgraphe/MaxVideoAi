@@ -331,7 +331,7 @@ export const platformGuideCopy: Record<AppLocale, GuideCopy> = {
       ],
     },
     budget: {
-      title: 'Calcula el presupuesto del próximo clip con tres importes',
+      title: 'Calcula el presupuesto del próximo clip con tres montos',
       scenario: 'LTX 2.5 Pro · texto a video · 10 s · 720p · sin sonido · sin referencias',
       checked: 'Precio verificado el',
       labels: ['Recarga', 'Un render completado', 'Saldo restante'],

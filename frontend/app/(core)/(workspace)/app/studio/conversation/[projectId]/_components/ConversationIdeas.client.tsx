@@ -139,13 +139,13 @@ export function ConversationShortcuts({locale,web,media,onDraft,blocked,onEdit,e
   const quick=[
     {label:t('Create an image','Créer une image','Crear una imagen'),icon:Picture,id:'image'},
     ...(media ? [
-      {label:t('Create a video','Créer une vidéo','Crear un vídeo'),icon:Film,id:'video'},
-      {label:t('Modify a video','Modifier une vidéo','Modificar un vídeo'),icon:Video,id:'modify'},
+      {label:t('Create a video','Créer une vidéo','Crear un video'),icon:Film,id:'video'},
+      {label:t('Modify a video','Modifier une vidéo','Modificar un video'),icon:Video,id:'modify'},
       {label:t('Create audio','Créer un son','Crear audio'),icon:Music2,id:'sound'},
     ] : []),
     {label:t('Write a prompt','Écrire un prompt','Escribir un prompt'),icon:PenLine,id:'prompt'},
     {label:t('Write a storyboard','Écrire un storyboard','Escribir un storyboard'),icon:PanelsTopLeft,id:'board'},
-    ...(media?[{label:t('Estimate the cost','Estimer le coût','Estimar el coste'),icon:Wallet,id:'estimate'}]:[]),
+    ...(media?[{label:t('Estimate the cost','Estimer le coût','Estimar el costo'),icon:Wallet,id:'estimate'}]:[]),
   ];
   useEffect(()=>{
     if(!open)return;
@@ -155,7 +155,7 @@ export function ConversationShortcuts({locale,web,media,onDraft,blocked,onEdit,e
   },[open]);
   function choose(id:string) {
     setOpen(false);
-    const value=id==='video'?t('Create a video of ', 'Crée une vidéo de ', 'Crea un vídeo de '):
+    const value=id==='video'?t('Create a video of ', 'Crée une vidéo de ', 'Crea un video de '):
       id==='sound'?t('Create audio for ', 'Crée un son pour ', 'Crea audio para '):
       id==='estimate'?t('What would it cost to ', 'Combien ça coûterait de ', '¿Cuánto costaría '):
       ideas.find(idea=>idea.id===id)?.message;

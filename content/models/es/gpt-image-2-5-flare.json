@@ -8,7 +8,7 @@
   },
   "overview": "GPT Image 2.5 Flare es un modelo de imagen quality-first dentro de MaxVideoAI. Una sola entrada en Image Lab cubre text-to-image e image-to-image, con presets de tamaño, width/height custom, quality, número de salidas, formato y mask URL cuando un edit debe quedar limitado a una región.",
   "hero": {
-    "title": "GPT Image 2.5 Flare - generacion y edits de alta calidad",
+    "title": "GPT Image 2.5 Flare - generación y edits de alta calidad",
     "intro": "Generación de imágenes para tipografía clara, producto realista, mockups UI, infografías y edits guiados por referencia.",
     "badge": "Texto -> Imagen · Imagen -> Imagen · Calidad Low / Medium / High / XHigh / Max",
     "ctaPrimary": {
@@ -34,7 +34,7 @@
         "icon": "layout"
       },
       {
-        "title": "Fotografia de producto con etiquetas nitidas",
+        "title": "Fotografía de producto con etiquetas nítidas",
         "icon": "sparkles"
       },
       {
@@ -50,24 +50,24 @@
   "promptStructure": {
     "title": "Mini-guia de prompt",
     "quote": "Escena, sujeto, detalles importantes, objetivo, restricciones, y para edits: cambia esto conservando aquello.",
-    "description": "GPT Image 2.5 Flare responde bien a prompts estructurados. Separa escena, sujeto, composicion, texto exacto y restricciones de edit. Para imagenes con mucho texto, indica el copy exacto y donde debe aparecer.",
+    "description": "GPT Image 2.5 Flare responde bien a prompts estructurados. Separa escena, sujeto, composición, texto exacto y restricciones de edit. Para imágenes con mucho texto, indica el copy exacto y donde debe aparecer.",
     "steps": [
       "Escena y entorno",
       "Sujeto y encuadre",
       "Texto exacto o etiquetas",
-      "Materiales, luz, camara y estilo",
-      "Uso: producto, pantalla UI, poster o infografia",
+      "Materiales, luz, cámara y estilo",
+      "Uso: producto, pantalla UI, poster o infografía",
       "Restricciones para edits, masks y elementos preservados"
     ]
   },
   "tips": {
-    "title": "Consejos y limites",
+    "title": "Consejos y límites",
     "items": [
-      "Usa High para finales con tipografia, packaging o producto realista.",
-      "Usa Low o Medium para explorar layouts con menor coste.",
+      "Usa High para finales con tipografía, packaging o producto realista.",
+      "Usa Low o Medium para explorar layouts con menor costo.",
       "Usa auto image size en Edit si la imagen fuente debe definir el encuadre.",
-      "Para tamanos custom, usa dimensiones multiplos de 16, max 3840 px en el lado mayor, y area total entre 655 360 y 8 294 400 pixeles.",
-      "Anade un mask URL solo cuando el edit deba limitarse a una region concreta."
+      "Para tamaños custom, usa dimensiones multiplos de 16, max 3840 px en el lado mayor, y área total entre 655 360 y 8 294 400 píxeles.",
+      "Añade un mask URL solo cuando el edit deba limitarse a una región concreta."
     ]
   },
   "prompts": [
@@ -76,8 +76,8 @@
       "prompt": "Foto de producto premium de una bolsa de cafe con etiqueta \"Summit Roast\", arte de montanas, notas de cata legibles, mesa de madera rustica, luz suave de manana, poca profundidad de campo."
     },
     {
-      "title": "Infografia con labels precisos",
-      "prompt": "Infografia editorial limpia titulada \"Creator Launch Checklist\", 12 modulos etiquetados, tipografia nitida, fondo blanco, espaciado preciso, acentos sutiles azul y grafito."
+      "title": "Infografía con labels precisos",
+      "prompt": "Infografía editorial limpia titulada \"Creator Launch Checklist\", 12 modulos etiquetados, tipografía nitida, fondo blanco, espaciado preciso, acentos sutiles azul y grafito."
     },
     {
       "title": "Edit de producto por referencia",
@@ -101,7 +101,7 @@
   "pricingNotes": "Los costos varían por quality e image_size. MaxVideoAI muestra el precio final antes de generar; usa la cotización de la app para estimaciones de cliente.",
   "custom": {
     "heroEyebrow": "Modelo de imagen GPT Image 2.5 Flare",
-    "heroSupportLine": "Ideal para imagenes con texto, producto, mockups UI y edits controlados.",
+    "heroSupportLine": "Ideal para imágenes con texto, producto, mockups UI y edits controlados.",
     "heroSpecChips": [
       {
         "label": "Text->Image",
@@ -122,35 +122,35 @@
       }
     ],
     "whyTitle": "Por que GPT Image 2.5 Flare destaca",
-    "heroDesc1": "GPT Image 2.5 Flare apunta a stills de alta fidelidad donde texto, detalle de producto y adherencia al prompt importan mas que la velocidad bruta.",
-    "heroDesc2": "En MaxVideoAI funciona en Image Lab como una sola entrada para Create y Edit, con wallet compartida, referencias reutilizables, controles de calidad y precio live antes de ejecutar.",
+    "heroDesc1": "GPT Image 2.5 Flare apunta a stills de alta fidelidad donde texto, detalle de producto y adherencia al prompt importan más que la velocidad bruta.",
+    "heroDesc2": "En MaxVideoAI funciona en Image Lab como una sola entrada para Create y Edit, con billetera compartida, referencias reutilizables, controles de calidad y precio live antes de ejecutar.",
     "heroHighlights": [
-      "Texto legible||Util para posters, labels, infografias y pantallas UI con tipografia limpia.",
-      "Fidelidad producto||Buen ajuste para packaging, catalogo y e-commerce con etiquetas visibles.",
+      "Texto legible||Útil para posters, labels, infografias y pantallas UI con tipografía limpia.",
+      "Fidelidad producto||Buen ajuste para packaging, catálogo y e-commerce con etiquetas visibles.",
       "Controles de imagen||Image size preset o width/height custom, quality, output format y mask URL están disponibles en el Image Lab.",
       "Workflow image unificado||Cambia de Create a Edit sin salir de Image Lab."
     ],
-    "whatTitle": "Como funciona GPT Image 2.5 Flare aqui",
-    "whatIntro1": "Selecciona GPT Image 2.5 Flare, elige Create o Edit, define image count, image size, quality y output format, y ejecuta desde la misma wallet.",
-    "whatIntro2": "Para edits, anade referencias. Anade un mask URL solo cuando la transformacion deba quedarse en una zona precisa.",
+    "whatTitle": "Como funciona GPT Image 2.5 Flare aquí",
+    "whatIntro1": "Selecciona GPT Image 2.5 Flare, elige Create o Edit, define image count, image size, quality y output format, y ejecuta desde la misma billetera.",
+    "whatIntro2": "Para edits, añade referencias. Añade un mask URL solo cuando la transformación deba quedarse en una zona precisa.",
     "whatFlowTitle": "Workflow",
     "whatFlowSteps": [
       "Selecciona GPT Image 2.5 Flare en Image Lab",
       "Elige text-to-image o edit",
-      "Define image size, quality, numero de salidas y output format",
-      "Anade referencias y mask URL opcional para edits",
+      "Define image size, quality, número de salidas y output format",
+      "Añade referencias y mask URL opcional para edits",
       "Revisa el precio live y lanza"
     ],
-    "tipsTitle": "Consejos y limites",
-    "tipsIntro": "GPT Image 2.5 Flare funciona mejor cuando el prompt separa sujeto, composicion, texto exacto y restricciones.",
+    "tipsTitle": "Consejos y límites",
+    "tipsIntro": "GPT Image 2.5 Flare funciona mejor cuando el prompt separa sujeto, composición, texto exacto y restricciones.",
     "strengths": [
-      "Usa High para tipografia y renders finales de producto.",
-      "Usa Low o Medium para explorar con menor coste.",
+      "Usa High para tipografía y renders finales de producto.",
+      "Usa Low o Medium para explorar con menor costo.",
       "En edits, di que cambia y que debe permanecer igual.",
-      "Con mask URL, manten el mask publico y alineado con la imagen fuente."
+      "Si usas mask URL, asegúrate de que la máscara sea pública y esté alineada con la imagen original."
     ],
     "boundaries": [
-      "Solo imagenes fijas.",
+      "Solo imágenes fijas.",
       "El composer MaxVideoAI permite actualmente hasta 4 salidas por solicitud.",
       "Edit requiere al menos una imagen de referencia.",
       "El mask se introduce como URL."
@@ -158,7 +158,7 @@
     "safetyTitle": "Seguridad y parecido",
     "safetyRules": [
       "Nada de contenido sexual ni contenido con menores.",
-      "Nada de solicitudes de odio, acoso o violencia grafica.",
+      "Nada de solicitudes de odio, acoso o violencia gráfica.",
       "No suplantes a personas reales o publicas sin consentimiento.",
       "No incluyas datos personales privados ni documentos sensibles."
     ]
@@ -312,13 +312,13 @@
     "tabs": [],
     "tabNotes": [],
     "globalPrinciples": [
-      "Indica el artefacto final: poster, producto, pantalla UI, infografia o concept frame.",
-      "Da el texto exacto cuando importe la tipografia.",
+      "Indica el artefacto final: poster, producto, pantalla UI, infografía o concept frame.",
+      "Da el texto exacto cuando importe la tipografía.",
       "En edits, separa instrucciones de conservar e instrucciones de cambiar."
     ],
     "engineWhy": [
-      "El modelo es especialmente util cuando texto y layout forman parte del brief.",
-      "La calidad afecta al coste: haz drafts baratos y relanza en High.",
+      "El modelo es especialmente útil cuando texto y layout forman parte del brief.",
+      "La calidad afecta al costo: haz drafts baratos y relanza en High.",
       "Los edits con referencias mejoran cuando cada fuente tiene un rol claro."
     ],
     "demo": null,

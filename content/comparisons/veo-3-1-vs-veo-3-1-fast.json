@@ -99,7 +99,7 @@
           "answer": "No. Fast es una versión pensada para iterar, no una promesa de plazo. La cola, los ajustes y los reintentos pueden cambiar la espera. Elige según el presupuesto actual y un resultado que cumpla tu brief."
         },
         {
-          "question": "¿Cómo comparo el coste de estas versiones de Veo?",
+          "question": "¿Cómo comparo el costo de estas versiones de Veo?",
           "answer": "Compara el mismo modo, duración, resolución y audio en la tabla de precios actual. Con ajustes comunes de 720p/1080p, Lite tiene un precio publicado inferior al de Fast y Veo estándar; Fast cuesta menos que Veo estándar con los mismos ajustes. Comprueba el total del clip antes de generar."
         },
         {
@@ -108,7 +108,7 @@
         }
       ]
     },
-    "decisionSummary": "¿Dudas entre dos versiones de Veo? Fast reduce el coste de las pruebas. Fast y Veo 3.1 estándar ofrecen 4K, audio nativo y hasta 3 referencias; compara el resultado que necesitas.",
+    "decisionSummary": "¿Dudas entre dos versiones de Veo? Fast reduce el costo de las pruebas. Fast y Veo 3.1 estándar ofrecen 4K, audio nativo y hasta 3 referencias; compara el resultado que necesitas.",
     "decisionLinks": [
       {
         "href": "/es/comparativa/gemini-omni-flash-vs-veo-3-1",

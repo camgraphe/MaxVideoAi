@@ -44,11 +44,11 @@ export function videoModifyCopy(locale: string, reframe = false) {
     action: reframe ? 'Recadrer la vidéo' : 'Modifier la vidéo',
     prompt: reframe ? 'Décrivez le cadrage souhaité…' : 'Décrivez les modifications souhaitées…',
   } : locale === 'es' ? {
-    source: reframe ? 'Vídeo que reencuadrar' : 'Vídeo que modificar', references: 'Referencias opcionales',
-    uploadForPrice: 'Sube el vídeo o elígelo en Medios. Comprobaremos sus características para calcular el precio según este modelo y tus ajustes.',
-    uploading: 'Subiendo el vídeo. Calcularemos el precio cuando esté listo.',
-    awaitingVideo: 'Añade un vídeo', awaitingUpload: 'Subiendo…',
-    action: reframe ? 'Reencuadrar vídeo' : 'Modificar vídeo',
+    source: reframe ? 'Video que reencuadrar' : 'Video que modificar', references: 'Referencias opcionales',
+    uploadForPrice: 'Sube el video o elígelo en Medios. Comprobaremos sus características para calcular el precio según este modelo y tus ajustes.',
+    uploading: 'Subiendo el video. Calcularemos el precio cuando esté listo.',
+    awaitingVideo: 'Añade un video', awaitingUpload: 'Subiendo…',
+    action: reframe ? 'Reencuadrar video' : 'Modificar video',
     prompt: reframe ? 'Describe el encuadre deseado…' : 'Describe los cambios que quieres…',
   } : {
     source: reframe ? 'Video to reframe' : 'Video to modify', references: 'Optional references',

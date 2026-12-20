@@ -12,7 +12,7 @@ export function MediaEmptyState({ kind, locale, saved, onShowRenders }: Props) {
   } : locale === 'es' ? {
     title: 'Espacio para tu próxima creación',
     body: saved ? 'No hay medios guardados en esta categoría. Importa un archivo o consulta tus resultados.' : 'Los resultados completados de esta categoría aparecerán aquí.',
-    create: { video: 'Crear un vídeo', image: 'Crear una imagen', audio: 'Crear audio' }, renders: 'Ver resultados',
+    create: { video: 'Crear un video', image: 'Crear una imagen', audio: 'Crear audio' }, renders: 'Ver resultados',
   } : {
     title: 'Room for your next creation',
     body: saved ? 'No saved media in this category. Import a file or find your completed renders.' : 'Your completed renders in this category will appear here.',

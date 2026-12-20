@@ -1,5 +1,6 @@
 'use client';
 
+import { currencyLocale } from '@/i18n/currency-locale';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { AudioLines, ArrowUpRight, Film, ImageIcon, MoreHorizontal } from 'lucide-react';
@@ -51,7 +52,7 @@ export function ActivityRow({ group, copy, onOpen, onAction, allowRemove, saving
   const amount = group.totalPriceCents ?? (group.count === 1 || allFree ? hero.priceCents : null);
   let price = '—';
   if (typeof amount === 'number' && Number.isFinite(amount)) {
-    try { price = new Intl.NumberFormat(locale, { style: 'currency', currency: group.currency ?? hero.currency ?? 'USD' }).format(amount / 100); }
+    try { price = new Intl.NumberFormat(currencyLocale(locale), { style: 'currency', currency: group.currency ?? hero.currency ?? 'USD' }).format(amount / 100); }
     catch { /* Keep unknown/invalid currency visibly unknown. */ }
   }
   const date = new Date(group.createdAt);

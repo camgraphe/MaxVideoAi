@@ -49,7 +49,7 @@ test('both cinematic soundtrack quotes identify the existing video and preserve 
     const notes = {
       en: /adds a soundtrack to the existing video.*preserving its visuals/,
       fr: /ajoute une bande-son à la vidéo existante.*conserve ses images/,
-      es: /añade una banda sonora al vídeo existente.*conserva sus imágenes/,
+      es: /añade una banda sonora al video existente.*conserva sus imágenes/,
     };
     for (const locale of ['en', 'fr', 'es'] as const) {
       const shown = conversationQuotePresentation(request, locale);

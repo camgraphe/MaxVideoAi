@@ -5,7 +5,7 @@
     "title": "Generador con IA Grok Imagine Video 1.5 y referencias",
     "description": "Descubre la nueva familia Grok para generar desde texto o imágenes de referencia, con método de prompt, límites y cotizaciones canónicas."
   },
-  "overview": "Grok Imagine Video 1.5, desarrollado por xAI, genera vídeo a partir de texto o de una imagen inicial. El modo de referencias admite de una a siete imágenes para guiar la identidad, el entorno o el estilo.",
+  "overview": "Grok Imagine Video 1.5, desarrollado por xAI, genera video a partir de texto o de una imagen inicial. El modo de referencias admite de una a siete imágenes para guiar la identidad, el entorno o el estilo.",
   "decision": {
     "modelSlug": "grok-imagine-video-1-5",
     "hero": {

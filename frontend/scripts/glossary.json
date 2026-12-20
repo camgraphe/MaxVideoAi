@@ -3,8 +3,8 @@
   "No subscription": { "fr": "Sans abonnement", "es": "Sin suscripción" },
   "Wallet top-ups": { "fr": "Crédits rechargeables", "es": "Créditos recargables" },
   "Multi-engine": { "fr": "Multi-moteurs", "es": "Multi-motor" },
-  "Text→Video": { "fr": "Texte→Vidéo", "es": "Texto→Vídeo" },
-  "Image→Video": { "fr": "Image→Vidéo", "es": "Imagen→Vídeo" },
+  "Text→Video": { "fr": "Texte→Vidéo", "es": "Texto→Video" },
+  "Image→Video": { "fr": "Image→Vidéo", "es": "Imagen→Video" },
   "Upscaling": { "fr": "Upscaling 4K", "es": "Reescalado 4K" },
   "Iterative renders": { "fr": "Rendus itératifs x1-x4", "es": "Renders iterativos x1-x4" }
 }

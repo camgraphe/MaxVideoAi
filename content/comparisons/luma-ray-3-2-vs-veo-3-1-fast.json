@@ -96,16 +96,16 @@
       "description": "Compara Luma Ray 3.2 y Veo 3.1 Fast por movimiento cinematográfico, control de video a video, reencuadre, audio nativo, velocidad y mejores usos.",
       "titleBranding": "none"
     },
-    "heroIntro": "Usa Luma Ray 3.2 cuando el problema creativo es el control de video fuente: Modify Video, Reframe, guide frames, preservacion del movimiento cinematico e iteracion visual 1080p sin audio nativo. Usa Veo 3.1 Fast cuando el brief necesita un borrador mas rapido con look Veo, opciones de audio nativo, mas margen de entrega y pulido short-form premium antes de produccion final. Esta comparacion ayuda a decidir si la siguiente pasada debe editar o reframar movimiento existente, o generar un draft Veo mas pulido y audio-ready. Extend de Ray 3.2 añade cinco segundos nuevos hacia delante o atrás solo desde una generación Luma directa elegible de tu cuenta. Importaciones y copias públicas no aportan esa procedencia. Fotogramas de creación e imágenes guía Modify siguen separados y no se añaden a Extend; no se promete montaje automático con el original.",
+    "heroIntro": "Usa Luma Ray 3.2 cuando el problema creativo es el control de video fuente: Modify Video, Reframe, guide frames, preservación del movimiento cinemático e iteración visual 1080p sin audio nativo. Usa Veo 3.1 Fast cuando el brief necesita un borrador más rápido con look Veo, opciones de audio nativo, más margen de entrega y pulido short-form premium antes de producción final. Esta comparación ayuda a decidir si la siguiente pasada debe editar o reframar movimiento existente, o generar un draft Veo más pulido y audio-ready. Extend de Ray 3.2 añade cinco segundos nuevos hacia delante o atrás solo desde una generación Luma directa elegible de tu cuenta. Importaciones y copias públicas no aportan esa procedencia. Fotogramas de creación e imágenes guía Modify siguen separados y no se añaden a Extend; no se promete montaje automático con el original.",
     "primaryLinksTitle": "Siguientes pasos recomendados",
     "primaryLinks": [
       {
         "href": "/models/luma-ray-3-2",
-        "label": "Abrir la pagina del modelo Luma Ray 3.2"
+        "label": "Abrir la página del modelo Luma Ray 3.2"
       },
       {
         "href": "/models/veo-3-1-fast",
-        "label": "Abrir la pagina del modelo Veo 3.1 Fast"
+        "label": "Abrir la página del modelo Veo 3.1 Fast"
       },
       {
         "href": "/ai-video-engines/dreamina-seedance-2-0-mini-vs-luma-ray-3-2",
@@ -114,19 +114,19 @@
     ],
     "faq": {
       "title": "FAQ",
-      "subtitle": "Respuestas cortas para elegir entre control de video Luma y borradores de produccion Veo rapidos.",
+      "subtitle": "Respuestas cortas para elegir entre control de video Luma y borradores de producción Veo rápidos.",
       "items": [
         {
           "question": "Cuando elegir Luma Ray 3.2 en lugar de Veo 3.1 Fast?",
-          "answer": "Elige Luma Ray 3.2 cuando editar video fuente, reframe, guide frames y preservar o redirigir movimiento existente importan mas que el audio nativo."
+          "answer": "Elige Luma Ray 3.2 cuando editar video fuente, reframe, guide frames y preservar o redirigir movimiento existente importan más que el audio nativo."
         },
         {
           "question": "Cuando Veo 3.1 Fast es mejor?",
-          "answer": "Elige Veo 3.1 Fast cuando necesitas un borrador visual premium mas rapido, opciones de audio nativo, una salida mas pulida o mas margen de entrega que Luma Ray 3.2."
+          "answer": "Elige Veo 3.1 Fast cuando necesitas un borrador visual premium más rápido, opciones de audio nativo, una salida más pulida o más margen de entrega que Luma Ray 3.2."
         },
         {
           "question": "Cual encaja mejor en pruebas de producto o ads?",
-          "answer": "Luma Ray 3.2 es mas fuerte si ya tienes video fuente para modificar o reframar. Veo 3.1 Fast es mas fuerte para nuevos drafts cinematicos, conceptos publicitarios audio-ready y pruebas cortas muy pulidas."
+          "answer": "Luma Ray 3.2 es más fuerte si ya tienes video fuente para modificar o reframar. Veo 3.1 Fast es más fuerte para nuevos drafts cinemáticos, conceptos publicitarios audio-ready y pruebas cortas muy pulidas."
         },
         {
           "question": "¿Puedo extender un clip Luma importado o público?",

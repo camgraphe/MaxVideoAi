@@ -9,7 +9,7 @@ const safety = 'This request was blocked by safety checks. Review the prompt and
 for (const [locale, reference, remedy, wallet] of [
   ['en', /reference video/i, /shorten|trim|replace/i, /returned to your wallet/i],
   ['fr', /vidéo.*référence/i, /raccourcissez|remplacez/i, /recrédit/i],
-  ['es', /vídeo.*referencia/i, /recorta|sustituye/i, /monedero/i],
+  ['es', /video.*referencia/i, /recorta|sustituye/i, /billetera/i],
 ] as const) {
   test(`MiniMax reference duration guidance is safe and localized in ${locale}`, () => {
     const message = getWorkspaceGenerationFailureMessage({ message: duration, paymentStatus: 'refunded_wallet', finalPriceCents: 315, currency: 'USD' }, copy, { locale })!;
@@ -23,7 +23,7 @@ for (const [locale, reference, remedy, wallet] of [
     const message = getWorkspaceGenerationFailureMessage({ message: safety, paymentStatus: 'paid_wallet' }, copy, { locale })!;
     assert.match(message, /prompt/i);
     assert.match(message, /images|imágenes/i);
-    assert.match(message, /video|vidéo|vídeo/i);
+    assert.match(message, /video|vidéo/i);
     assert.match(message, /audio/i);
     assert.doesNotMatch(message, wallet);
     if (locale !== 'en') assert.doesNotMatch(message, /This request|Review the prompt/);
@@ -62,7 +62,7 @@ test('typed refusals outrank unrelated text and distinguish a service failure fr
     const unsafe = 'The prompt was blocked by safety checks. SECRET https://private.test';
     for (const message of [show('content_policy_violation', unsafe), show(null, safety)]) {
       assert.match(message, unspecified);
-      assert.doesNotMatch(message, /SECRET|https|recrédit|wallet|monedero/);
+      assert.doesNotMatch(message, /SECRET|https|recrédit|wallet|monedero|billetera/);
     }
     assert.match(show('generation_service_error', unsafe), service);
     assert.match(show(null, 'Safety service unavailable'), service);

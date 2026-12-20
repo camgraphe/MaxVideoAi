@@ -23,11 +23,11 @@ const labels = {
     audio: 'Son', requestedAudio: 'Générer le son', on: 'Activé', off: 'Désactivé', automatic: 'Automatique', provided: 'Fourni',
     start_image_url: 'Première image', end_image_url: 'Dernière image', video_url: 'Vidéo source',
     reference_image_urls: 'Image de référence', reference_video_urls: 'Vidéo de référence', reference_audio_urls: 'Audio de référence' },
-  es: { model: 'Modelo', mode: 'Modo', duration: 'Duración del vídeo', resolution: 'Resolución solicitada', dimensions: 'Dimensiones',
-    aspectRatio: 'Relación de aspecto del vídeo', requestedDuration: 'Duración solicitada', requestedAspect: 'Relación de aspecto solicitada',
+  es: { model: 'Modelo', mode: 'Modo', duration: 'Duración del video', resolution: 'Resolución solicitada', dimensions: 'Dimensiones',
+    aspectRatio: 'Relación de aspecto del video', requestedDuration: 'Duración solicitada', requestedAspect: 'Relación de aspecto solicitada',
     audio: 'Audio', requestedAudio: 'Generar audio', on: 'Activado', off: 'Desactivado', automatic: 'Automática', provided: 'Adjunto',
-    start_image_url: 'Primer fotograma', end_image_url: 'Último fotograma', video_url: 'Vídeo de origen',
-    reference_image_urls: 'Imagen de referencia', reference_video_urls: 'Vídeo de referencia', reference_audio_urls: 'Audio de referencia' },
+    start_image_url: 'Primer fotograma', end_image_url: 'Último fotograma', video_url: 'Video de origen',
+    reference_image_urls: 'Imagen de referencia', reference_video_urls: 'Video de referencia', reference_audio_urls: 'Audio de referencia' },
 };
 
 function reviewReaderContext(clip: HappyWanReviewClip, locale: AppLocale) {

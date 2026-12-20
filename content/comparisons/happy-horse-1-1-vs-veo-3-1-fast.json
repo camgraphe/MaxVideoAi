@@ -88,16 +88,16 @@
       "description": "Compara Happy Horse 1.1 y Veo 3.1 Fast por audio nativo, sincronización labial, borradores rápidos, alta resolución, calificaciones y mejores usos.",
       "titleBranding": "none"
     },
-    "heroIntro": "Usa Happy Horse 1.1 cuando el clip necesita audio nativo, dialogo, lip-sync y personajes de referencia controlables para escenas social o UGC. Usa Veo 3.1 Fast cuando quieres el look Veo, ciclos de borrador mas rapidos, mas margen de resolucion y conceptos cortos mas pulidos antes de un workflow Veo final. Esta pagina separa una generacion de actor audio-first de una ruta de borrador visual premium mas rapida.",
+    "heroIntro": "Usa Happy Horse 1.1 cuando el clip necesita audio nativo, diálogo, lip-sync y personajes de referencia controlables para escenas social o UGC. Usa Veo 3.1 Fast cuando quieres el look Veo, ciclos de borrador más rápidos, más margen de resolución y conceptos cortos más pulidos antes de un workflow Veo final. Esta página separa una generación de actor audio-first de una ruta de borrador visual premium más rápida.",
     "primaryLinksTitle": "Siguientes pasos recomendados",
     "primaryLinks": [
       {
         "href": "/models/happy-horse-1-1",
-        "label": "Abrir la pagina del modelo Happy Horse 1.1"
+        "label": "Abrir la página del modelo Happy Horse 1.1"
       },
       {
         "href": "/models/veo-3-1-fast",
-        "label": "Abrir la pagina del modelo Veo 3.1 Fast"
+        "label": "Abrir la página del modelo Veo 3.1 Fast"
       },
       {
         "href": "/ai-video-engines/happy-horse-1-1-vs-veo-3-1",
@@ -106,19 +106,19 @@
     ],
     "faq": {
       "title": "FAQ",
-      "subtitle": "Respuestas cortas para elegir entre trabajo de personaje con audio nativo y borradores Veo rapidos.",
+      "subtitle": "Respuestas cortas para elegir entre trabajo de personaje con audio nativo y borradores Veo rápidos.",
       "items": [
         {
           "question": "Cuando Happy Horse 1.1 es mejor que Veo 3.1 Fast?",
-          "answer": "Elige Happy Horse 1.1 cuando la interpretacion hablada, el audio sincronizado, el lip-sync y los personajes de referencia importan mas que el pulido visual de Veo."
+          "answer": "Elige Happy Horse 1.1 cuando la interpretación hablada, el audio sincronizado, el lip-sync y los personajes de referencia importan más que el pulido visual de Veo."
         },
         {
           "question": "Cuando usar Veo 3.1 Fast en su lugar?",
-          "answer": "Usa Veo 3.1 Fast para borradores rapidos y pulidos, conceptos cinematicos y workflows donde la calidad visual Veo y la resolucion pesan mas que el lip-sync."
+          "answer": "Usa Veo 3.1 Fast para borradores rápidos y pulidos, conceptos cinemáticos y workflows donde la calidad visual Veo y la resolución pesan más que el lip-sync."
         },
         {
           "question": "Cual encaja mejor en anuncios UGC?",
-          "answer": "Happy Horse 1.1 es mas fuerte cuando el anuncio UGC depende de un sujeto que habla. Veo 3.1 Fast es mas fuerte para visuales premium de producto, acabado de escena o un borrador Veo rapido."
+          "answer": "Happy Horse 1.1 es más fuerte cuando el anuncio UGC depende de un sujeto que habla. Veo 3.1 Fast es más fuerte para visuales premium de producto, acabado de escena o un borrador Veo rápido."
         }
       ]
     }

@@ -125,13 +125,13 @@ export type Original = { sha256: string; width: number; height: number; fps: num
 const allAudioCopy = {
   en: 'Editorial estimates from eight original 5-second text-to-video clips at 720p, with audio enabled. Dialogue and cuts were requested in the prompt. The total averages prompt adherence, motion and consistency. Delivery reflects this small sample only.',
   fr: 'Estimations éditoriales sur huit vidéos originales de 5 s générées à partir de texte, en 720p avec le son activé. Le prompt demandait le dialogue et les coupes. La moyenne porte sur le respect du prompt, le mouvement et la cohérence. Les délais concernent ce seul échantillon.',
-  es: 'Estimaciones editoriales a partir de ocho vídeos originales de 5 s generados desde texto en 720p con audio activado. El prompt pedía diálogo y cortes. La media incluye fidelidad al prompt, movimiento y coherencia. Los tiempos de entrega solo reflejan esta muestra.',
+  es: 'Estimaciones editoriales a partir de ocho videos originales de 5 s generados desde texto en 720p con audio activado. El prompt pedía diálogo y cortes. La media incluye fidelidad al prompt, movimiento y coherencia. Los tiempos de entrega solo reflejan esta muestra.',
 };
 
 const mixedAudioCopy = {
   en: 'Editorial estimates based on eight 5-second text-to-video clips at 720p. Seven have audio. We ran the text legibility test without audio after two audio rejections. Both failures count. The total averages prompt adherence, motion and consistency.',
   fr: 'Estimations éditoriales sur huit vidéos de 5 s en 720p, générées à partir de texte. Sept ont du son. Nous avons testé la lisibilité sans son après deux refus audio, tous deux comptabilisés. La moyenne porte sur le respect du prompt, le mouvement et la cohérence.',
-  es: 'Estimaciones editoriales a partir de ocho vídeos de 5 s en 720p generados desde texto. Siete tienen audio. Probamos la legibilidad sin audio tras dos rechazos de sonido, ambos contabilizados. La media incluye fidelidad al prompt, movimiento y coherencia.',
+  es: 'Estimaciones editoriales a partir de ocho videos de 5 s en 720p generados desde texto. Siete tienen audio. Probamos la legibilidad sin audio tras dos rechazos de sonido, ambos contabilizados. La media incluye fidelidad al prompt, movimiento y coherencia.',
 };
 
 export function assess(slug: Slug, input: unknown, readOriginal: (id: string) => Original) {

@@ -23,7 +23,7 @@ const es: typeof en = {
   back: 'Volver a los modelos', confirm: 'Confirmar ajustes', before: 'Antes de aplicar', settings: 'Revisa los ajustes que se aplicarán. Se conservan tu descripción y tus referencias.',
   estimate: 'Estimación con estos ajustes', priceNote: 'Estimaciones en USD. Se verifica el precio final antes de generar.', pending: 'Estimando…', error: 'Precio no disponible', retry: 'Reintentar precios',
   model: 'modelo', models: 'modelos', family: 'familia', families: 'familias', empty: 'Ningún modelo coincide', loading: 'Preparando opciones…', unavailable: 'No disponible para esta operación',
-  preserved: 'Pulsa un modelo para usarlo.', changes: 'Los ajustes se aplican con el modelo elegido.', legacy: 'Modelos anteriores', adjusted: 'Con', supported: 'Operaciones disponibles', resolutions: 'Resoluciones',
+  preserved: 'Selecciona un modelo para usarlo.', changes: 'Los ajustes se aplican con el modelo elegido.', legacy: 'Modelos anteriores', adjusted: 'Con', supported: 'Operaciones disponibles', resolutions: 'Resoluciones',
 };
 export function modelPickerCopy(locale: string) { return locale.startsWith('fr') ? fr : locale.startsWith('es') ? es : en; }
 export type ModelPickerCopy = typeof en;

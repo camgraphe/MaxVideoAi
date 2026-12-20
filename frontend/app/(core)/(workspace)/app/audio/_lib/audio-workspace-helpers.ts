@@ -1,3 +1,4 @@
+import { currencyLocale } from '@/i18n/currency-locale';
 import type { MediaReadAccess } from '@/lib/media-read-access';
 import { mediaReadAccessFields } from '@/lib/library-media-access';
 import {
@@ -89,7 +90,7 @@ export function formatCopy(template: string, values: Record<string, string | num
 export function formatCurrency(amountCents?: number | null, currency = 'USD', locale?: string): string {
   if (typeof amountCents !== 'number') return '-';
   try {
-    return new Intl.NumberFormat(locale, {
+    return new Intl.NumberFormat(currencyLocale(locale), {
       style: 'currency',
       currency,
     }).format(amountCents / 100);

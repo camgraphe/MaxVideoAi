@@ -21,7 +21,7 @@ export const generationIssues = {
     receipt: 'Generated video was blocked by safety checks.',
     en: 'The generated video was blocked by safety checks. Change the scene described in the prompt before trying again.',
     fr: 'La vidéo générée a été bloquée par les contrôles de sécurité. Modifiez la scène décrite dans le prompt avant de réessayer.',
-    es: 'Los controles de seguridad han bloqueado el vídeo generado. Cambia la escena que describes en el prompt antes de volver a intentarlo.',
+    es: 'Los controles de seguridad han bloqueado el video generado. Cambia la escena que describes en el prompt antes de volver a intentarlo.',
   },
   copyright: {
     receipt: 'Request was blocked for possible copyright-restricted content.',
@@ -46,7 +46,7 @@ export const generationIssues = {
     code: 'H3_MAX_REFERENCE_REQUIRED',
     en: 'Use Image → Video to animate start or end images on their own. To stay in Reference mode, add an image, video or audio reference.',
     fr: 'Pour animer vos images de début ou de fin seules, passez en mode Image → vidéo. En mode Références, ajoutez une image, une vidéo ou un audio de référence.',
-    es: 'Para animar solo los fotogramas de inicio o fin, elige Imagen → vídeo. En modo Referencias, añade una imagen, un vídeo o un audio de referencia.',
+    es: 'Para animar solo los fotogramas de inicio o fin, elige Imagen → video. En modo Referencias, añade una imagen, un video o un audio de referencia.',
   },
   middleFrame: {
     code: 'invalid_middle_frame_time',
@@ -66,7 +66,7 @@ export const generationIssues = {
     diagnostic: /^The video is already at or larger than the target resolution\. If you wish to upscale it further, please use a higher target resolution or use factor-based upscale mode\.$/,
     en: 'Your video already meets or exceeds the selected resolution. Choose a higher output resolution to upscale it.',
     fr: 'Votre vidéo atteint ou dépasse déjà la résolution choisie. Sélectionnez une résolution de sortie supérieure pour l’agrandir.',
-    es: 'El vídeo ya alcanza o supera la resolución elegida. Selecciona una resolución de salida superior para ampliarlo.',
+    es: 'El video ya alcanza o supera la resolución elegida. Selecciona una resolución de salida superior para ampliarlo.',
   },
   reference: {
     diagnostic: /^(?:(?:input\.)?(?:image_urls?|start_image_url|end_image_url|reference_image_urls)(?:\.\d+)?:\s*)?Failed to download the file\. Please check if the URL is accessible and try again\.$/i,
@@ -86,7 +86,7 @@ export const generationIssues = {
     receipt: 'Request declined before rendering. Reason unconfirmed.',
     en: 'The request was declined before rendering. We could not verify the reason. Contact support with your request ID for help.',
     fr: 'La demande a été refusée avant le rendu. Nous n’avons pas pu vérifier le motif. Transmettez l’identifiant de la demande au support.',
-    es: 'La solicitud se rechazó antes de generar el vídeo. No hemos podido verificar el motivo. Contacta con soporte con el identificador de la solicitud.',
+    es: 'La solicitud se rechazó antes de generar el video. No hemos podido verificar el motivo. Contacta con soporte con el identificador de la solicitud.',
   },
   submissionUnavailable: {
     receipt: 'Render submission was unavailable.',

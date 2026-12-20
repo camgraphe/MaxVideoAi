@@ -16,7 +16,7 @@ export function formatWorkspaceTopupPaymentAmount(
   const normalizedCurrency = currency.toUpperCase();
   const zeroDecimal = normalizedCurrency === 'JPY';
   const amount = amountMinor / (zeroDecimal ? 1 : 100);
-  const intlLocale = locale === 'fr' ? 'fr-FR' : locale === 'es' ? 'es-ES' : 'en-US';
+  const intlLocale = locale === 'fr' ? 'fr-FR' : locale === 'es' ? 'es-419' : 'en-US';
   try {
     return new Intl.NumberFormat(intlLocale, {
       style: 'currency',

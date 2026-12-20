@@ -15,7 +15,7 @@ const routes = {
 const headings = {
   en: { article: 'Try it step by step', comparison: 'Before you generate', gallery: 'Make a shot of your own', docs: 'Create a video', account: 'Wallet and credits' },
   fr: { article: 'À vous de jouer', comparison: 'Avant de lancer votre vidéo', gallery: 'Créer votre propre plan', docs: 'Créer une vidéo', account: 'Portefeuille et crédits' },
-  es: { article: 'Prueba paso a paso', comparison: 'Antes de generar tu vídeo', gallery: 'Crea tu propio plano', docs: 'Crear un vídeo', account: 'Saldo y créditos' },
+  es: { article: 'Prueba paso a paso', comparison: 'Antes de generar tu video', gallery: 'Crea tu propio plano', docs: 'Crear un video', account: 'Saldo y créditos' },
 };
 
 type Props = { locale: AppLocale } & (

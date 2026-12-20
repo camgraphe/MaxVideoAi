@@ -234,7 +234,7 @@ export async function prepareStudioQuoteRevision(
   );
   const workflow =
     revision.workflow === 'v2v'
-      ? { en: 'video editing', fr: 'modification vidéo', es: 'edición de vídeo' }[locale]
+      ? { en: 'video editing', fr: 'modification vidéo', es: 'edición de video' }[locale]
       : revision.workflow;
   const reason =
     problem?.code === 'MODE_UNSUPPORTED' || problem?.code === 'ENGINE_UNAVAILABLE' || !action

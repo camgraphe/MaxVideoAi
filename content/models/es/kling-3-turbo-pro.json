@@ -2,8 +2,8 @@
   "marketingName": "Kling 3.0 Turbo Pro",
   "versionLabel": "3.0 Turbo Pro",
   "seo": {
-    "title": "Kling 3 Turbo Pro: vídeo IA 1080p, audio y precio",
-    "description": "Genera vídeos Kling 3 Turbo Pro de 3–15 segundos en 1080p desde texto o una imagen inicial, con audio nativo y prompts multishot."
+    "title": "Kling 3 Turbo Pro: video IA 1080p, audio y precio",
+    "description": "Genera videos Kling 3 Turbo Pro de 3–15 segundos en 1080p desde texto o una imagen inicial, con audio nativo y prompts multishot."
   },
   "overview": "Kling 3 Turbo Pro es el nivel 1080p para planos de campaña, escenas cinematográficas y secuencias detalladas con audio nativo.",
   "decision": {
@@ -11,7 +11,7 @@
     "hero": {
       "eyebrow": "RUTA KLING TURBO 1080P",
       "title": "Kling 3.0 Turbo Pro",
-      "subtitle": "Texto a vídeo e imagen a vídeo rápidos en 1080p para escenas y secuencias multishot de 3–15 segundos.",
+      "subtitle": "Texto a video e imagen a video rápidos en 1080p para escenas y secuencias multishot de 3–15 segundos.",
       "subtitleHighlights": [
         "1080p",
         "3–15s",
@@ -82,7 +82,7 @@
     "decisionCards": [
       {
         "title": "¿Necesitas una escena más larga?",
-        "body": "Explora Kling 4.0 para generar de 3 a 30 s, dirigir cada plano y usar referencias de imagen o vídeo en 720p o 1080p.",
+        "body": "Explora Kling 4.0 para generar de 3 a 30 s, dirigir cada plano y usar referencias de imagen o video en 720p o 1080p.",
         "cta": {
           "label": "Descubrir Kling 4.0",
           "href": "/es/modelos/kling-v4"
@@ -115,8 +115,8 @@
       "ctaHref": "/app?engine=kling-3-turbo-pro"
     },
     "meta": {
-      "title": "Kling 3 Turbo Pro: vídeo IA 1080p, audio y precio",
-      "description": "Genera vídeos Kling 3 Turbo Pro de 3–15 segundos en 1080p desde texto o una imagen inicial, con audio nativo y prompts multishot."
+      "title": "Kling 3 Turbo Pro: video IA 1080p, audio y precio",
+      "description": "Genera videos Kling 3 Turbo Pro de 3–15 segundos en 1080p desde texto o una imagen inicial, con audio nativo y prompts multishot."
     }
   },
   "prompting": {

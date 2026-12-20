@@ -2,13 +2,13 @@
   "marketingName": "Dreamina Seedance 2.0 Mini",
   "versionLabel": "2.0 Mini",
   "seo": {
-    "title": "Dreamina Seedance 2.0 Mini | video IA de bajo coste, specs y precios | MaxVideoAI",
-    "description": "Usa Dreamina Seedance 2.0 Mini en MaxVideoAI para lotes de video IA 480p/720p de menor coste, variantes ecommerce, hooks UGC, edición de video, extensión y pruebas con referencias."
+    "title": "Dreamina Seedance 2.0 Mini | video IA de bajo costo, specs y precios | MaxVideoAI",
+    "description": "Usa Dreamina Seedance 2.0 Mini en MaxVideoAI para lotes de video IA 480p/720p de menor costo, variantes ecommerce, hooks UGC, edición de video, extensión y pruebas con referencias."
   },
-  "overview": "Dreamina Seedance 2.0 Mini es la ruta Seedance de coste-rendimiento en MaxVideoAI para trabajo batch de valor: variantes ecommerce, pruebas de marketing, hooks UGC, referencias multimodales, edición de video y extensión en clips 480p o 720p de 4 a 15 segundos.",
+  "overview": "Dreamina Seedance 2.0 Mini permite producir variantes de video por lotes a menor costo en MaxVideoAI. Crea y edita clips de 4 a 15 segundos en 480p o 720p para tiendas en línea, campañas y contenido UGC. Puedes combinar referencias y extender un video.",
   "pricingNotes": "Dreamina Seedance 2.0 Mini usa precios por tokens de generación. MaxVideoAI aplica el precio mostrado y enseña la cotización final antes del envío.",
   "hero": {
-    "title": "Dreamina Seedance 2.0 Mini — ruta de menor coste para variantes de video en lote",
+    "title": "Dreamina Seedance 2.0 Mini — ruta de menor costo para variantes de video en lote",
     "intro": "Usa Dreamina Seedance 2.0 Mini cuando necesites una ruta de valor para muchas variantes de video 480p/720p antes de pasar tomas hero a Seedance 2.0. Esta página documenta specs, prompts, precios y scorecards para generación orientada a batch.",
     "badge": "Dreamina Seedance · 480p/720p · 4-15 s · 24 fps · audio nativo y lip-sync",
     "ctaPrimary": {
@@ -46,7 +46,7 @@
     "title": "Mejores usos de Seedance 2.0 Mini",
     "items": [
       {
-        "title": "Lotes ecommerce de movimiento de producto de menor coste",
+        "title": "Lotes ecommerce de movimiento de producto de menor costo",
         "icon": "product"
       },
       {
@@ -67,7 +67,7 @@
   "technicalOverview": [
     {
       "label": "Rol",
-      "body": "Ruta de coste-rendimiento dentro de la familia Dreamina Seedance 2."
+      "body": "Una opción de menor costo dentro de la familia Dreamina Seedance 2."
     },
     {
       "label": "ID de modelo API",
@@ -108,7 +108,7 @@
       "Usa 480p para checks de volumen y 720p cuando la revisión necesite más detalle.",
       "Organiza los lotes por producto, hook u objetivo de edición.",
       "Usa referencias multimodales para guiar identidad, forma de producto, ritmo de cámara o mood de audio.",
-      "Usa edición de video y extensión para iterar con menor coste sobre un video fuente antes de una ruta final.",
+      "Usa edición de video y extensión para iterar con menor costo sobre un video fuente antes de una ruta final.",
       "Mantén Mini enfocado en exploración batch/valor antes del trabajo final/pulido en Seedance 2.0.",
       "Generar muestra la ruta activa y la cotización final antes del envío."
     ]
@@ -124,7 +124,7 @@
     },
     {
       "title": "Pasada de edición de video",
-      "prompt": "Usa el video fuente como pasada de edición de video de menor coste, conserva sujeto y encuadre de producto, ajusta el ritmo para un corte marketing, 8 segundos en 720p."
+      "prompt": "Usa el video fuente como pasada de edición de video de menor costo, conserva sujeto y encuadre de producto, ajusta el ritmo para un corte marketing, 8 segundos en 720p."
     },
     {
       "title": "Prueba de extensión",
@@ -135,7 +135,7 @@
   "faqs": [
     {
       "q": "¿Para qué es mejor Seedance 2.0 Mini?",
-      "a": "Seedance 2.0 Mini es mejor para trabajo batch de menor coste y orientado a valor: variantes ecommerce, pruebas marketing, hooks UGC, edición de video, extensión y checks de movimiento 480p/720p con referencias."
+      "a": "Seedance 2.0 Mini es mejor para trabajo batch de menor costo y orientado a valor: variantes ecommerce, pruebas marketing, hooks UGC, edición de video, extensión y checks de movimiento 480p/720p con referencias."
     },
     {
       "q": "¿Qué resolución y duración soporta Seedance 2.0 Mini?",
@@ -150,15 +150,15 @@
       "a": "Usa Seedance 2.0 cuando necesites la ruta Seedance final, pulida, con mayor techo, entrega de mayor resolución y calidad de producción más fuerte. Usa Mini para exploración batch/valor antes de ese paso."
     },
     {
-      "q": "¿Es Seedance 2.0 Mini siempre el modelo de vídeo más barato?",
-      "a": "No se presupone una clasificación universal de precios. Mini es una opción Seedance orientada al coste para usos compatibles en 480p y 720p. Compara presupuestos actuales de MaxVideoAI con la misma duración, resolución, audio y modo de entrada antes de elegirlo frente a Fast, Seedance estándar u otro modelo."
+      "q": "¿Es Seedance 2.0 Mini siempre el modelo de video más barato?",
+      "a": "No se presupone una clasificación universal de precios. Mini es una opción Seedance orientada al costo para usos compatibles en 480p y 720p. Compara presupuestos actuales de MaxVideoAI con la misma duración, resolución, audio y modo de entrada antes de elegirlo frente a Fast, Seedance estándar u otro modelo."
     }
   ],
   "custom": {
-    "whyTitle": "Lotes de menor coste antes de renders finales Seedance",
+    "whyTitle": "Lotes de menor costo antes de renders finales Seedance",
     "heroTrustLine": "Pay-as-you-go en MaxVideoAI · precio mostrado antes de generar",
     "heroHighlights": [
-      "Ruta batch/valor de menor coste||Mini está pensada para coste-rendimiento cuando hay que revisar muchas variantes ecommerce, marketing o UGC.",
+      "Variantes por lotes a menor costo||Usa Mini para comparar muchas versiones de un anuncio, un video de producto o una pieza de contenido UGC.",
       "480p/720p y 4-15 s||Usa formatos compactos para checks batch sin exceder los límites Mini.",
       "Referencias multimodales||Guía productos, personajes, pacing y mood de audio con referencias compatibles.",
       "Edición de video y extensión||Prueba edits o extensiones de videos fuente antes de elegir la ruta Seedance final."
@@ -193,7 +193,7 @@
     ],
     "tipsTitle": "Fortalezas y límites",
     "strengths": [
-      "Iteración batch/valor de menor coste",
+      "Iteración batch/valor de menor costo",
       "Buen fit para variantes ecommerce, marketing y UGC",
       "Referencias multimodales, edición de video y extensión",
       "Paso claro a Seedance 2.0 para el acabado"
@@ -215,7 +215,7 @@
       {
         "brand": "bytedance",
         "title": "Seedance 2.0 Fast",
-        "description": "Usa Fast cuando la prioridad sea iterar borradores más rápido, no el valor batch de menor coste.",
+        "description": "Usa Fast cuando la prioridad sea iterar borradores más rápido, no el valor batch de menor costo.",
         "modelSlug": "seedance-2-0-fast",
         "ctaLabel": "Ver Seedance 2.0 Fast ->"
       }
@@ -226,13 +226,13 @@
     "hero": {
       "eyebrow": "RUTA BYTEDANCE BATCH ORIENTADA A VALOR",
       "title": "Seedance 2.0 Mini",
-      "subtitle": "Lotes Seedance de menor coste para variantes 480p/720p, pruebas ecommerce/UGC, audio nativo/lip-sync, edición de video con referencias y extensión.",
+      "subtitle": "Lotes Seedance de menor costo para variantes 480p/720p, pruebas ecommerce/UGC, audio nativo/lip-sync, edición de video con referencias y extensión.",
       "subtitleHighlights": [
-        "Lotes Seedance de menor coste",
+        "Lotes Seedance de menor costo",
         "variantes 480p/720p",
         "audio nativo/lip-sync"
       ],
-      "paragraph": "Usa Seedance 2.0 Mini cuando el coste-rendimiento importe más que la resolución máxima: lotes ecommerce y marketing, hooks UGC, referencias multimodales, audio nativo/lip-sync, edición de video y extensión en renders de 4 a 15 segundos a 480p o 720p.",
+      "paragraph": "Usa Seedance 2.0 Mini si te interesa más el costo por variante que la resolución máxima. Puedes probar varios inicios para un anuncio, combinar referencias y editar o extender clips de 4 a 15 segundos en 480p o 720p, con audio nativo y sincronización labial.",
       "primaryCta": {
         "label": "Generar con Seedance 2.0 Mini",
         "href": "/app?engine=seedance-2-0-mini"
@@ -273,7 +273,7 @@
     },
     "features": [
       {
-        "title": "Lotes de menor coste",
+        "title": "Lotes de menor costo",
         "body": "Crea más variantes ecommerce, marketing y UGC antes de elegir finalistas.",
         "tone": "price"
       },
@@ -306,7 +306,7 @@
     "decisionCards": [
       {
         "title": "¿Mini o Seedance 2.0?",
-        "body": "Usa Mini para exploración batch de menor coste y orientada a valor. Lleva las tomas hero aprobadas a Seedance 2.0 cuando el final necesite más pulido, entrega de mayor resolución y el techo Seedance superior.",
+        "body": "Usa Mini para exploración batch de menor costo y orientada a valor. Lleva las tomas hero aprobadas a Seedance 2.0 cuando el final necesite más pulido, entrega de mayor resolución y el techo Seedance superior.",
         "cta": {
           "label": "Comparar Mini vs 2.0",
           "href": "/es/comparativa/dreamina-seedance-2-0-mini-vs-seedance-2-0"
@@ -314,7 +314,7 @@
       },
       {
         "title": "¿Mini o Fast?",
-        "body": "Usa Fast cuando la prioridad sea la velocidad del borrador. Usa Mini cuando importe más el coste-rendimiento repetible en muchas variantes.",
+        "body": "Elige Fast si necesitas un borrador rápido. Usa Mini para controlar el costo al comparar muchas variantes.",
         "cta": {
           "label": "Comparar Mini vs Fast",
           "href": "/es/comparativa/dreamina-seedance-2-0-mini-vs-seedance-2-0-fast"
@@ -340,7 +340,7 @@
       },
       {
         "title": "Edición de video",
-        "body": "Usa un video fuente para una pasada de edición de menor coste antes de la ruta final."
+        "body": "Usa un video fuente para una pasada de edición de menor costo antes de la ruta final."
       },
       {
         "title": "Extensión",
@@ -359,8 +359,8 @@
       "ctaHref": "/es/precios#dreamina-seedance-2-0-mini-pricing"
     },
     "meta": {
-      "title": "Seedance 2.0 Mini: video IA de bajo coste, precios y usos",
-      "description": "Usa Seedance 2.0 Mini para pruebas de video 480p/720p de menor coste, lotes ecommerce, variantes UGC y movimiento con referencias antes de pasar tomas hero a Seedance 2.0."
+      "title": "Seedance 2.0 Mini: video IA de bajo costo, precios y usos",
+      "description": "Usa Seedance 2.0 Mini para pruebas de video 480p/720p de menor costo, lotes ecommerce, variantes UGC y movimiento con referencias antes de pasar tomas hero a Seedance 2.0."
     }
   },
   "prompting": {
@@ -380,7 +380,7 @@
         "id": "quick",
         "label": "Texto",
         "title": "Prompt de texto batch",
-        "description": "Úsalo para leer a menor coste encuadre, movimiento, hook o dirección de audio desde texto solamente.",
+        "description": "Úsalo para leer a menor costo encuadre, movimiento, hook o dirección de audio desde texto solamente.",
         "copy": "Pregunta del lote:\n[Qué debe probar este render: hook, cámara, ángulo de producto, movimiento o sonido]\n\nSujeto y acción:\n[Un sujeto legible + una acción visible]\n\nCámara:\n[Un solo movimiento: push-in / tracking / estática / handheld]\n\nEstilo:\n[Luz, clima, paleta, nivel de realismo]\n\nAjuste de audio:\n[Audio activado para ambiente/diálogo nativos, o audio desactivado para revisión visual]\n\nRegla:\nNo pruebes más de una variable principal en el mismo render Mini."
       },
       {
@@ -394,7 +394,7 @@
         "id": "pro",
         "label": "Edit/Extend",
         "title": "Prompt de edición de video o extensión",
-        "description": "Úsalo cuando ya existe un clip fuente y Mini prueba un edit o continuación de menor coste.",
+        "description": "Úsalo cuando ya existe un clip fuente y Mini prueba un edit o continuación de menor costo.",
         "copy": "Clip fuente:\n[Qué ya ocurre y qué debe mantenerse continuo]\n\nCambio pedido:\n[Editar el look / ajustar pacing / extender el final]\n\nNo cambiar:\n[Identidad del sujeto, forma del producto, lugar, lógica de cámara]\n\nNuevo beat:\n[Una acción, reveal o pose final]\n\nAudio:\n[Desactivado para revisión visual, o audio nativo para ambiente/SFX/diálogo]\n\nRegla:\nDescribe el siguiente cambio, no una escena nueva sin relación."
       },
       {
@@ -402,7 +402,7 @@
         "label": "Comparar",
         "title": "Prompt de comparación batch",
         "description": "Úsalo cuando Mini produce varias opciones comparables antes de una pasada final en Seedance 2.0.",
-        "copy": "Setup fijo en todas las variantes:\n[Sujeto, ratio, resolución, duración, referencias y acción central]\n\nVariante A:\n[Solo una variable cambiada]\n\nVariante B:\n[Otra variable solamente]\n\nCriterio ganador:\n[Claridad, lectura de producto, hook emocional, movimiento o coste]\n\nNota de handoff:\n[Qué pasa a Seedance 2.0 si se aprueba]\n\nRegla:\nMantén duración y resolución fijas para comparar coste y calidad con limpieza."
+        "copy": "Setup fijo en todas las variantes:\n[Sujeto, ratio, resolución, duración, referencias y acción central]\n\nVariante A:\n[Solo una variable cambiada]\n\nVariante B:\n[Otra variable solamente]\n\nCriterio ganador:\n[Claridad, lectura de producto, hook emocional, movimiento o costo]\n\nNota de handoff:\n[Qué pasa a Seedance 2.0 si se aprueba]\n\nRegla:\nMantén duración y resolución fijas para comparar costo y calidad con limpieza."
       }
     ],
     "tabNotes": [
@@ -416,7 +416,7 @@
       },
       {
         "tabId": "pro",
-        "body": "Edit/Extend = usar clips fuente para revisiones de menor coste."
+        "body": "Edit/Extend = usar clips fuente para revisiones de menor costo."
       },
       {
         "tabId": "storyboard",
@@ -431,7 +431,7 @@
       "Lleva el mejor resultado a Seedance 2.0 cuando importe el acabado."
     ],
     "engineWhy": [
-      "Los prompts de texto sirven para ideas batch y hooks marketing de menor coste.",
+      "Los prompts de texto sirven para ideas batch y hooks marketing de menor costo.",
       "Las referencias de imagen estabilizan forma de producto, vestuario o packaging.",
       "Las referencias de video y videos fuente ayudan a probar pacing, edits y extensiones.",
       "Las referencias de audio pueden guiar ritmo o mood, mientras el audio nativo/lip-sync puede generarse con el clip."
@@ -498,7 +498,7 @@
       {
         "id": "proof-1",
         "title": "Resultados reales",
-        "body": "Mira qué es posible con Dreamina Seedance 2.0 Mini — ruta de menor coste para variantes de video en lote.",
+        "body": "Mira qué es posible con Dreamina Seedance 2.0 Mini — ruta de menor costo para variantes de video en lote.",
         "icon": "sparkles"
       },
       {

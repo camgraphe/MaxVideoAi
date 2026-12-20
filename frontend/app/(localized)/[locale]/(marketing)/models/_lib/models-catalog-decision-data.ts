@@ -239,14 +239,14 @@ function buildUseCases(locale: AppLocale): ModelsCatalogUseCase[] {
       ['best-value', 'Meilleure valeur', 'Iteration moins chere', 'LTX 2.3 Fast'],
     ],
     es: [
-      ['cinematic-video', 'Video cinematografico', 'Movimiento y escenas cine', 'Seedance 2.5'],
-      ['native-audio', 'Audio nativo & lip sync', 'Dialogo, ambiente y voz', 'Seedance 2.0'],
-      ['fast-drafts', 'Borradores rapidos', 'Iteraciones rapidas', 'Seedance 2.0 Fast'],
-      ['image-to-video', 'Imagen a video', 'Anima imagenes', 'Seedance 2.5'],
-      ['product-ads', 'Anuncios de producto', 'Clips y referencias listos para ads', 'Seedance 2.5'],
-      ['prompt-control', 'Control del prompt', 'Alta adherencia', 'Kling 3 Pro'],
-      ['longest-duration', 'Mayor duracion', 'Clips mas largos y limites de salida', 'LTX 2.3 Fast'],
-      ['best-value', 'Mejor valor', 'Iteracion de menor costo', 'LTX 2.3 Fast'],
+      ['cinematic-video', 'Video cinematográfico', 'Movimiento y escenas de cine', 'Seedance 2.5'],
+      ['native-audio', 'Audio nativo y sincronización labial', 'Diálogo, ambiente y voz', 'Seedance 2.0'],
+      ['fast-drafts', 'Borradores rápidos', 'Pruebas rápidas', 'Seedance 2.0 Fast'],
+      ['image-to-video', 'Imagen a video', 'Anima imágenes', 'Seedance 2.5'],
+      ['product-ads', 'Anuncios de producto', 'Clips y referencias para anuncios', 'Seedance 2.5'],
+      ['prompt-control', 'Control del prompt', 'Respeta las instrucciones', 'Kling 3 Pro'],
+      ['longest-duration', 'Mayor duración', 'Clips más largos y límites de salida', 'LTX 2.3 Fast'],
+      ['best-value', 'Mejor relación calidad-precio', 'Pruebas a menor costo', 'LTX 2.3 Fast'],
     ],
   });
   const hrefs: LocalizedLinkHref[] = [
@@ -283,9 +283,9 @@ function buildPricingLimits(locale: AppLocale): ModelsCatalogPricingLimitItem[] 
       ['Qualite de sortie', 'Comparez 720p, 1080p, 4K, audio, modes d entree et limites par modele.'],
     ],
     es: [
-      ['Precio', 'Compara precios de video por segundo e imagen por imagen antes de renderizar.'],
-      ['Duracion', 'Revisa la duracion maxima antes de elegir un modelo para drafts o produccion.'],
-      ['Calidad de salida', 'Compara 720p, 1080p, 4K, audio, modos de entrada y limites por modelo.'],
+      ['Precio', 'Compara el costo por segundo de video y por imagen antes de generar.'],
+      ['Duración', 'Revisa la duración máxima antes de elegir un modelo para borradores o producción.'],
+      ['Calidad de salida', 'Compara 720p, 1080p, 4K, audio, modos de entrada y límites por modelo.'],
     ],
   });
   const icons = [BadgeDollarSign, Clock3, Trophy];
@@ -360,34 +360,34 @@ function buildDecisionFaqItems(locale: AppLocale): Array<{ question: string; ans
     ],
     es: [
       {
-        question: 'Con que modelo de video IA deberia empezar?',
+        question: '¿Con qué modelo de video con IA debería empezar?',
         answer:
           'Usa Seedance 2.5 para probar el encuadre en modo Draft o editar un video. Prueba Seedance 2.0 para escenas en 4K, Kling 3 Pro para dirigir cada toma o LTX 2.3 Fast para crear variantes rápidas.',
       },
       {
-        question: 'Que modelos soportan audio nativo o lip sync?',
+        question: '¿Qué modelos ofrecen audio nativo o sincronización labial?',
         answer:
-          'Seedance, Kling, Veo, Sora, LTX y otros modelos pueden soportar audio o lip sync segun la version exacta. Revisa Audio, Lip sync, T2V, I2V, V2V y First/Last en cada tarjeta.',
+          'Seedance, Kling, Veo, Sora, LTX y otros modelos ofrecen audio o sincronización labial según la versión. Revisa Audio, Lip sync, T2V, I2V, V2V y First/Last en cada tarjeta.',
       },
       {
-        question: 'Como se calcula el precio de video IA?',
+        question: '¿Cómo se calcula el precio de un video con IA?',
         answer:
-          'La mayoria de modelos de video se cobran por segundo generado. Los modelos de imagen suelen cobrarse por imagen o tamano de salida. Abre cada pagina de modelo para precio y limites exactos.',
+          'La mayoría de los modelos de video se cobran por segundo generado. Los modelos de imagen suelen cobrarse por imagen o tamaño de salida. Consulta la página de cada modelo para ver el precio y los límites exactos.',
       },
       {
-        question: 'Cual es la duracion maxima de los modelos de video IA?',
+        question: '¿Cuánto puede durar un video generado con IA?',
         answer:
-          'La duracion maxima varia por modelo. Algunos modelos estan limitados a 8-15 segundos, mientras otros admiten clips mas largos. Usa el filtro de duracion o las comparaciones.',
+          'La duración máxima varía según el modelo. Algunos modelos están limitados a 8-15 segundos, mientras que otros admiten clips más largos. Usa el filtro de duración o las comparaciones.',
       },
       {
-        question: 'Donde encuentro ejemplos de prompts?',
+        question: '¿Dónde encuentro ejemplos de prompts?',
         answer:
-          'Usa las paginas de ejemplos para prompts y resultados por modelo, incluidos LTX, Kling, Seedance, Veo, Wan y Sora.',
+          'En las páginas de ejemplos puedes ver los prompts y los resultados de cada modelo, incluidos LTX, Kling, Seedance, Veo, Wan y Sora.',
       },
       {
-        question: 'Cual es la diferencia entre modelos de video e imagen?',
+        question: '¿Qué diferencia hay entre los modelos de video y los de imagen?',
         answer:
-          'Los modelos de video generan clips desde texto, imagenes, referencias de video o primeros/ultimos frames. Los modelos de imagen generan imagenes fijas, ediciones, visuales de producto y referencias antes de animar.',
+          'Los modelos de video generan clips a partir de texto, imágenes, videos de referencia o fotogramas iniciales y finales. Los de imagen permiten crear y editar imágenes fijas, fotos de productos y referencias para animarlas después.',
       },
     ],
   });

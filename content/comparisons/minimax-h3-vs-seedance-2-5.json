@@ -132,7 +132,7 @@
     "heroIntro": "Seedance 2.5 es la opción general más fuerte para obtener la máxima calidad visual, movimiento y secuencias largas. MiniMax H3 ofrece mejor valor cuando una producción necesita audio estéreo nativo, muchas referencias y entrega directa en 2K o 4K.",
     "quickVerdict": {
       "title": "Veredicto rápido",
-      "body": "Elige Seedance 2.5 para el mejor acabado general y la dirección multipla más fiable. Elige MiniMax H3 para personajes en alta resolución con audio, un control de referencias muy amplio y menor coste de producción."
+      "body": "Elige Seedance 2.5 para el mejor acabado general y la dirección multipla más fiable. Elige MiniMax H3 para personajes en alta resolución con audio, un control de referencias muy amplio y menor costo de producción."
     },
     "topCards": [
       {
@@ -145,7 +145,7 @@
       },
       {
         "title": "Flujo con referencias",
-        "body": "H3 acepta una amplia mezcla de imágenes de personajes, clips de vídeo y referencias de audio, muy útil para escenas centradas en la identidad."
+        "body": "H3 acepta una amplia mezcla de imágenes de personajes, clips de video y referencias de audio, muy útil para escenas centradas en la identidad."
       },
       {
         "title": "Mejor reparto de producción",
@@ -173,14 +173,14 @@
         },
         {
           "question": "¿Qué modelo es mejor para personajes con muchas referencias?",
-          "answer": "MiniMax H3 es especialmente flexible porque su flujo puede combinar varias imágenes, clips de vídeo y referencias de audio."
+          "answer": "MiniMax H3 es especialmente flexible porque su flujo puede combinar varias imágenes, clips de video y referencias de audio."
         },
         {
           "question": "¿MiniMax H3 puede generar audio nativo?",
-          "answer": "Sí. H3 genera audio estéreo nativo como parte de su flujo de vídeo."
+          "answer": "Sí. H3 genera audio estéreo nativo como parte de su flujo de video."
         },
         {
-          "question": "¿Dónde puedo comparar el coste actual de generación?",
+          "question": "¿Dónde puedo comparar el costo actual de generación?",
           "answer": "Abre cada modelo en el espacio de MaxVideoAI o visita la página de precios para ver el total en directo antes de generar."
         }
       ]

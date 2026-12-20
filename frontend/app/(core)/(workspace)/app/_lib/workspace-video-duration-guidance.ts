@@ -19,10 +19,10 @@ const copy = {
     output: 'La vidéo source et la durée générée totalisent {duration} s. {engine} accepte {limit} s maximum au total. Raccourcissez la vidéo source ou réduisez la durée générée, puis réessayez.',
   },
   es: {
-    single: 'Este vídeo dura {duration} s. {engine} acepta vídeos de origen de hasta {limit} s. Recórtalo a {limit} s o menos y selecciona el vídeo recortado.',
-    exclusive: 'Este vídeo dura {duration} s. {engine} requiere vídeos de origen de menos de {limit} s. Recórtalo a menos de {limit} s y selecciona el vídeo recortado.',
-    combined: 'Los vídeos seleccionados suman {duration} s. {engine} acepta hasta {limit} s en total. Recorta o elimina un clip y selecciona los vídeos recortados.',
-    output: 'El vídeo de origen y la duración generada suman {duration} s. {engine} acepta hasta {limit} s en total. Recorta el vídeo de origen o reduce la duración generada e inténtalo de nuevo.',
+    single: 'Este video dura {duration} s. {engine} acepta videos de origen de hasta {limit} s. Recórtalo a {limit} s o menos y selecciona el video recortado.',
+    exclusive: 'Este video dura {duration} s. {engine} requiere videos de origen de menos de {limit} s. Recórtalo a menos de {limit} s y selecciona el video recortado.',
+    combined: 'Los videos seleccionados suman {duration} s. {engine} acepta hasta {limit} s en total. Recorta o elimina un clip y selecciona los videos recortados.',
+    output: 'El video de origen y la duración generada suman {duration} s. {engine} acepta hasta {limit} s en total. Recorta el video de origen o reduce la duración generada e inténtalo de nuevo.',
   },
 };
 

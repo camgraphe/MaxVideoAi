@@ -17,7 +17,7 @@
     "weak": "Elige una contraseña más segura.",
     "same": "Elige una contraseña diferente de la actual.",
     "unavailable": "No pudimos actualizar tu contraseña. Inténtalo de nuevo.",
-    "ready": "Introduce y confirma tu nueva contraseña."
+    "ready": "Escribe y confirma tu nueva contraseña."
   },
   "nav": {
     "account": {
@@ -583,7 +583,7 @@
           },
           {
             "title": "Sin suscripción",
-            "body": "Recarga cuando lo necesites. Si hay un fallo técnico, recuperas los créditos en tu monedero."
+            "body": "Recarga cuando lo necesites. Si hay un fallo técnico, recuperas los créditos en tu billetera."
           }
         ],
         "mockup": {
@@ -1189,7 +1189,7 @@
           },
           {
             "title": "Tus créditos",
-            "body": "Si la generación falla por un problema técnico, recuperas los créditos en tu monedero."
+            "body": "Si la generación falla por un problema técnico, recuperas los créditos en tu billetera."
           },
           {
             "title": "Recibos",
@@ -1322,7 +1322,7 @@
           },
           {
             "question": "¿Cuánto cuesta generar video con IA?",
-            "answer": "El costo depende del modelo y de sus ajustes: duración, resolución y, según el modelo, audio o referencias utilizadas. Ves el precio antes de generar. Elige solo lo que necesitas y revisa el importe final en la app antes de confirmar.",
+            "answer": "El costo depende del modelo y de sus ajustes: duración, resolución y, según el modelo, audio o referencias utilizadas. Ves el precio antes de generar. Elige solo lo que necesitas y revisa el monto final en la app antes de confirmar.",
             "links": [
               {
                 "label": "Consultar precios",
@@ -1408,7 +1408,7 @@
         "id": "price",
         "label": "Precio",
         "heading": "El precio del saldo se actualiza antes de tocar Generar.",
-        "body": "Ajusta la configuración y mira la pastilla «Esta generación» en vivo antes de confirmar. Solo se cobra si la generación termina."
+        "body": "Elige los ajustes y revisa el precio en «Esta generación» antes de confirmar. Solo pagas por las generaciones que se completan."
       },
       {
         "id": "tracking",
@@ -1436,7 +1436,7 @@
         "title": "Generar",
         "description": "Prompts con referencias, controles de audio y parámetros específicos por modelo, siempre con precio en vivo.",
         "bullets": [
-          "La pastilla de precio se actualiza cuando ajustas duración o resolución.",
+          "El precio se actualiza cuando cambias la duración o la resolución.",
           "Sube referencias visuales o reutiliza assets de tu biblioteca.",
           "Encola varias iteraciones y sigue el progreso en tiempo real."
         ]
@@ -1572,7 +1572,7 @@
     "pricing": {
       "badge": "Antes de generar",
       "title": "Conoce el precio antes de comprometerte.",
-      "body": "Revisa el precio antes de generar y controla el gasto de todos los modelos en un solo monedero. Si hay un fallo técnico, recuperas el saldo.",
+      "body": "Revisa el precio antes de generar y controla el gasto de todos los modelos en una sola billetera. Si hay un fallo técnico, recuperas el saldo.",
       "link": "Ver precios"
     },
     "trust": {
@@ -1588,7 +1588,7 @@
           "body": "Los créditos vuelven a tu saldo con un recibo detallado por cada fallo."
         },
         {
-          "eyebrow": "Control wallet-first",
+          "eyebrow": "Control del saldo",
           "title": "Un solo espacio mantiene el gasto visible",
           "body": "Recarga cuando lo necesites, usa tus cuentas de proveedores o las nuestras y sigue la cola en un solo lugar."
         }
@@ -1616,11 +1616,11 @@
         },
         {
           "q": "¿Puedo activar audio?",
-          "a": "Sí. Los motores destacados admiten el toggle de audio en el compositor y la pastilla de precio se actualiza al activarlo."
+          "a": "Sí. En los modelos destacados puedes activar el audio en el editor. Al hacerlo, el precio se actualiza."
         },
         {
           "q": "¿Cómo funciona el precio?",
-          "a": "Ves el precio actualizado antes de generar. Abre Facturación para elegir un importe de recarga disponible y completar el pago en Stripe Checkout. Cada generación tiene un recibo detallado."
+          "a": "Ves el precio actualizado antes de generar. Abre Facturación para elegir un monto de recarga disponible y completar el pago en Stripe Checkout. Cada generación tiene un recibo detallado."
         },
         {
           "q": "¿Cuál es la política de reembolso?",
@@ -1764,7 +1764,7 @@
       "badges": [
         "Sin suscripción",
         "Explora la app antes de registrarte",
-        "Recarga tu monedero desde {minimum}",
+        "Recarga tu billetera desde {minimum}",
         "Recuperas el saldo si hay un fallo técnico"
       ],
       "link": {
@@ -1823,8 +1823,8 @@
       "title": "Billetera",
       "description": "Recarga tu billetera individual desde Facturación mediante el pago seguro de Stripe Checkout.",
       "points": [
-        "Elige uno de los importes disponibles en la página de Facturación.",
-        "Revisa la divisa, los impuestos y el importe final en Stripe Checkout antes de pagar.",
+        "Elige uno de los montos disponibles en la página de Facturación.",
+        "Revisa la moneda, los impuestos y el monto final en Stripe Checkout antes de pagar.",
         "La tarjeta y las opciones de pago exprés elegibles aparecen cuando están disponibles para tu dispositivo y región."
       ],
       "balanceLabel": "Saldo de la billetera",
@@ -1910,7 +1910,7 @@
     "refunds": {
       "title": "Reembolsos y protecciones",
       "points": [
-        "Si hay un fallo técnico, recuperas los créditos en tu monedero.",
+        "Si hay un fallo técnico, recuperas los créditos en tu billetera.",
         "Recibos desglosados con motor, duración, resolución y complementos.",
         "Protecciones de la billetera con Créditos recargables opcionales que requieren varios aprobadores.",
         "La tarifa de la aplicación se reconoce de inmediato; la parte del proveedor se liquida al realizar el pago.",
@@ -1947,7 +1947,7 @@
         },
         {
           "question": "¿Las generaciones fallidas cuestan créditos?",
-          "answer": "Si la generación falla por un problema técnico, recuperas los créditos en tu monedero. Se cobra cada generación completada, aunque decidas probar otra toma. Consulta los detalles en la política de devoluciones."
+          "answer": "Si la generación falla por un problema técnico, recuperas los créditos en tu billetera. Se cobra cada generación completada, aunque decidas probar otra toma. Consulta los detalles en la política de devoluciones."
         },
         {
           "question": "¿Necesito una suscripción?",
@@ -2178,7 +2178,7 @@
         {
           "emoji": "🖼️",
           "title": "Cuándo elegir Nano Banana",
-          "body": "Boceta o edita fotogramas fotorrealistas antes de pasar a movimiento. Nano Banana comparte wallet y prompt lab, así preparas tomas para Veo/Seedance 2.5 con texto→imagen o ediciones de referencia."
+          "body": "Crea o edita fotogramas fotorrealistas antes de animarlos. Nano Banana usa la misma billetera y el mismo editor de prompts, así preparas tomas para Veo/Seedance 2.5 con texto→imagen o ediciones de referencia."
         }
       ],
       "cta": {
@@ -2269,7 +2269,7 @@
       "title": "Modelos IA de video e imagen: specs, límites y precios | MaxVideoAI",
       "description": "Compara modelos IA de video e imagen por precio, duración máxima, resolución, audio, modos de entrada, ejemplos y workflow antes de generar en MaxVideoAI."
     },
-    "note": "Los precios de los modelos cambian rápido; confirma la pastilla Precio-Antes antes de lanzar.",
+    "note": "Los precios de los modelos pueden cambiar. Revisa el precio en el editor antes de generar.",
     "detail": {
       "backLabel": "← Volver",
       "renderLinkLabel": "Ver render →",
@@ -2388,7 +2388,7 @@
           },
           {
             "title": "Límites y formatos",
-            "body": "Comprueba duración, resolución, referencias, audio y restricciones de formato."
+            "body": "Verifica duración, resolución, referencias, audio y restricciones de formato."
           },
           {
             "title": "Lógica de precio",
@@ -2444,10 +2444,10 @@
       "audioAvailableLabel": "Audio disponible",
       "engineTabs": {
         "options": {
-          "video": "Generacion de video",
-          "image": "Generacion de imagen",
+          "video": "Generación de video",
+          "image": "Generación de imagen",
           "audio": "Audio",
-          "preparation": "Herramientas de preparacion",
+          "preparation": "Herramientas de preparación",
           "all": "Todos los modelos"
         }
       },
@@ -2694,13 +2694,13 @@
   "docs": {
     "meta": {
       "title": "Docs — primeros pasos, precios, trabajos y reembolsos",
-      "description": "Empieza aquí con la cuenta individual, el precio antes de generar, los trabajos, los medios guardados, la seguridad de marca y los reembolsos.",
+      "description": "Aprende a crear tu cuenta, consultar precios y encontrar tus archivos. Revisa las reglas de contenido y qué hacer si falla una generación.",
       "imageAlt": "Docs — MaxVideoAI",
       "notFoundTitle": "Documento no encontrado"
     },
     "hero": {
       "title": "Documentación",
-      "subtitle": "Empieza aquí con la cuenta individual, el precio antes de generar, los trabajos, los medios guardados, la seguridad de marca y los reembolsos."
+      "subtitle": "Aprende a crear tu cuenta, consultar precios y encontrar tus archivos. Revisa las reglas de contenido y qué hacer si falla una generación."
     },
     "mcpGuide": {
       "href": "/es/docs/mcp",
@@ -2720,22 +2720,22 @@
       {
         "title": "Cuenta individual",
         "items": [
-          "Crea tu cuenta e inicia sesión para usar los espacios de Video e Imagen.",
-          "Tu billetera, tus trabajos y tus medios guardados permanecen asociados a tu cuenta."
+          "Crea tu cuenta e inicia sesión para empezar a crear videos e imágenes.",
+          "Tu cuenta reúne el saldo de tu billetera, tus trabajos y los archivos que guardaste."
         ]
       },
       {
         "title": "Sistema de precios",
         "items": [
-          "Previsualiza el precio exacto antes de generar. La pastilla se ajusta con la duración y la resolución.",
-          "Las opciones de recarga y el historial de pagos se muestran en Facturación."
+          "Revisa el precio antes de generar. Si cambias la duración o la resolución, el precio se actualiza.",
+          "En Facturación puedes recargar tu saldo y consultar el historial de pagos."
         ]
       },
       {
         "title": "Reembolsos",
         "items": [
           "Las generaciones de pago fallidas se reembolsan automáticamente y el trabajo incluye una breve nota del incidente.",
-          "Los recibos detallan motor, duración, resolución y el ID del trabajo para entregarlo fácilmente a finanzas.",
+          "En el recibo puedes consultar el modelo, la duración, la resolución y el ID del trabajo.",
           {
             "type": "link",
             "before": "Para los detalles legales consulta ",
@@ -2768,25 +2768,25 @@
       "private": "Solo las funciones habilitadas se presentan como disponibles."
     },
     "onboardingChecklist": {
-      "title": "Checklist inicial",
+      "title": "Antes de generar",
       "items": [
         "✅ Elige un modelo y un modo de generación.",
-        "✅ Escribe un prompt y añade las referencias requeridas por ese modo.",
-        "✅ Revisa los ajustes disponibles y el precio antes de generar."
+        "✅ Escribe tu prompt o pídele a Milo que lo prepare. Agrega las referencias que te pida el editor.",
+        "✅ Revisa los ajustes y el precio antes de confirmar."
       ],
-      "note": "Puedes modificar tus entradas y preferencias antes de cada generación."
+      "note": "Puedes cambiar el texto, las referencias y los ajustes antes de generar."
     },
     "pricingCallout": "✅ Siempre ves el precio antes de generar.",
     "refundsTimeline": {
-      "title": "Cronología de reembolsos",
+      "title": "Cómo funciona el reembolso",
       "steps": [
-        "1) El job falla → el sistema marca el incidente.",
-        "2) Reembolso automático → billetera acreditada automáticamente.",
-        "3) Recibo → registro detallado con una breve nota del incidente."
+        "1) Si falla la generación, el sistema registra el error.",
+        "2) El monto se devuelve automáticamente a tu billetera.",
+        "3) El recibo incluye una breve explicación de lo que pasó."
       ],
-      "note": "Solo pagas por trabajos exitosos. Los reembolsos aparecen en el feed y en los recibos."
+      "note": "Solo pagas por las generaciones que se completan. Consulta los reembolsos en la actividad de tu billetera y en los recibos."
     },
-    "refundsCallout": "✅ Las generaciones de pago fallidas se reembolsan automáticamente; los recibos incluyen una breve nota del incidente.",
+    "refundsCallout": "✅ Si falla una generación de pago, el reembolso es automático. Consulta el detalle en el recibo.",
     "safetyQuick": {
       "title": "Resumen rápido",
       "items": [
@@ -3060,7 +3060,7 @@
       "Creemos que los equipos profesionales merecen claridad antes de iniciar el render. Eso significa transparencia de precios, enrutamiento fiable y contexto compartido entre creativos, productores y stakeholders.",
       "Elige entre FLUX 3 Max, MiniMax H3, Kling 4.0, Seedance 2.5, Veo, LTX, Wan y modelos de imagen en un espacio. Milo ayuda a convertir una idea en un prompt; Studio ayuda a preparar un proyecto. Revisa las entradas, ejemplos y cotizaciones de cada modelo. Las marcas de terceros describen compatibilidad.",
       "El producto está diseñado para equipos que necesitan precisión sin ruido. Interfaz discreta, ajustes predefinidos premium, controles precisos y etiquetas de precio antes de generar que mantienen a finanzas en el bucle.",
-      "Compara modelos, prepara tus archivos, revisa el costo y los ajustes antes de generar y comprueba los resultados desde un único workspace sin repartir el contexto entre paneles de proveedores."
+      "Compara modelos, prepara tus archivos, revisa el costo y los ajustes antes de generar y verifica los resultados desde un único workspace sin repartir el contexto entre paneles de proveedores."
     ],
     "note": "Las marcas registradas y signos de servicio son propiedad de sus respectivos propietarios. MaxVideo AI se mantiene independiente para que puedas mantenerte al día sin cambiar de plataforma."
   },
@@ -3161,7 +3161,7 @@
         },
         {
           "heading": "5. Facturación",
-          "body": "El wallet solo se carga cuando el render se completa con éxito. Los fallos se reembolsan automáticamente."
+          "body": "Solo se descuenta saldo de tu billetera cuando la generación se completa correctamente. Los fallos se reembolsan automáticamente."
         },
         {
           "heading": "6. Responsabilidad",
@@ -3230,7 +3230,7 @@
       {
         "date": "2024-06-12",
         "title": "Plantillas Veo + transparencia de cola",
-        "body": "Añadimos enrutamiento Veo V2, un indicador de longitud de cola en la pastilla Precio-Antes y avisos de saldo más claros."
+        "body": "Agregamos el enrutamiento de Veo V2, un indicador de la cantidad de trabajos en espera junto al precio y avisos de saldo más claros."
       },
       {
         "date": "2024-06-05",
@@ -3281,7 +3281,7 @@
   "workspace": {
     "header": {
       "wallet": {
-        "label": "Wallet",
+        "label": "Billetera",
         "loading": "Cargando…",
         "unavailable": "No disponible"
       },
@@ -3403,10 +3403,10 @@
         "balanceLowTitle": "Saldo de la billetera insuficiente",
         "suggestedTopUp": "Recarga sugerida: {amount}",
         "presetsLabel": "Añadir créditos",
-        "otherAmountLabel": "Otro importe",
+        "otherAmountLabel": "Otro monto",
         "minLabel": "Mín. {amount}",
         "creditsReceived": "Créditos recibidos",
-        "paymentAmount": "Importe sin impuestos",
+        "paymentAmount": "Monto sin impuestos",
         "quoteLoading": "Calculando…",
         "quoteUnavailable": "Stripe lo muestra antes del pago",
         "taxNote": "Pueden añadirse impuestos. Stripe muestra el total final antes del pago.",
@@ -3953,7 +3953,7 @@
       "wallet": {
         "title": "Billetera",
         "addCreditsTitle": "Añadir créditos",
-        "description": "Tu saldo paga solo renders completados. Los créditos no usados permanecen en tu billetera.",
+        "description": "Solo pagas por las generaciones que se completan. Los créditos que no uses se quedan en tu billetera.",
         "balanceLabel": "Saldo actual",
         "balanceReady": "Disponible para crear",
         "balanceLoading": "Cargando saldo…",
@@ -3965,31 +3965,31 @@
         "stepChooseHint": "Desde 10 $ · Créditos en USD",
         "stepReview": "Revisar el pago",
         "stepReviewHint": "Paga en EUR o USD. Tu banco puede aplicar comisiones de cambio.",
-        "paymentAmount": "Importe sin impuestos",
+        "paymentAmount": "Monto sin impuestos",
         "creditsReceived": "Créditos recibidos",
         "quoteCurrent": "Pueden añadirse impuestos. Verás el total final antes de confirmar el pago.",
         "quoteUnavailable": "Se finaliza en el Checkout de Stripe",
         "addFunds": "{amount}",
         "quickAmount": "{amount}",
-        "selectedAmount": "Importe seleccionado",
+        "selectedAmount": "Monto seleccionado",
         "checkoutCta": "Continuar a Stripe",
         "checkoutOpening": "Abriendo Stripe…",
         "checkoutSecure": "Pago seguro con",
         "checkoutNote": "Los créditos se añaden tras la confirmación; tu recibo se guarda aquí.",
-        "customLabel": "Importe personalizado",
+        "customLabel": "Monto personalizado",
         "customPresetLabel": "Otro",
-        "customPresetHint": "Introducir importe",
+        "customPresetHint": "Ingresar monto",
         "customPlaceholder": "Mínimo 10 $",
-        "customHint": "Introduce cualquier importe desde 10 $.",
-        "customCta": "Definir importe",
-        "customSelectCta": "Definir importe",
-        "customInvalid": "Introduce un monto válido.",
-        "customTooLarge": "Este importe es demasiado alto. Introduce uno menor.",
+        "customHint": "Ingresa cualquier monto desde 10 $.",
+        "customCta": "Definir monto",
+        "customSelectCta": "Definir monto",
+        "customInvalid": "Ingresa un monto válido.",
+        "customTooLarge": "Este monto es demasiado alto. Ingresa uno menor.",
         "customMin": "Mínimo: $10.",
         "chooseAmount": "Seleccionar",
         "expressTitle": "Pagar al instante",
         "expressLoading": "Cargando los métodos de pago seguros…",
-        "expressSlow": "Las carteras digitales tardan más en cargar. Puedes continuar a Stripe.",
+        "expressSlow": "Las billeteras digitales tardan más en cargar. Puedes continuar a Stripe.",
         "expressRetry": "Reintentar",
         "expressUnavailable": "El pago instantáneo no está disponible. Puedes continuar a Stripe.",
         "expressError": "No se pudo abrir el pago instantáneo. Puedes continuar a Stripe.",
@@ -4006,12 +4006,12 @@
         "currencyLoadError": "No se pudieron cargar las monedas. Se usará USD.",
         "currencyDetected": "Detectado {currency}",
         "currencyOverride": "Cobro en {selected} (auto: {detected})",
-        "quoteLoading": "Calculando importe…",
+        "quoteLoading": "Calculando monto…",
         "quoteError": "No se pudieron obtener tasas. El monto se confirma al pagar."
       },
       "teams": {
         "title": "Para equipos",
-        "description": "Billetera compartido y roles. Un único saldo para todos. Presupuestos blandos/duros por proyecto. Resumen diario por correo.",
+        "description": "Billetera compartida y permisos por rol. Un solo saldo para todo el equipo. Configura alertas o límites de gasto por proyecto y recibe un resumen diario por correo.",
         "actions": {
           "invite": "Invitar compañeros",
           "budgets": "Definir presupuestos"
@@ -4058,7 +4058,7 @@
         "fields": {
           "total": "Total",
           "walletMovement": "Movimiento de la billetera",
-          "paymentAmount": "Importe pagado (impuestos incluidos)",
+          "paymentAmount": "Monto pagado (impuestos incluidos)",
           "tax": "Impuestos",
           "discount": "Descuento",
           "document": "Documento"
@@ -4080,7 +4080,7 @@
         "refreshingDetail": "Actualizando el saldo y el historial…",
         "refreshedDetail": "Se cargaron el saldo y el historial más recientes.",
         "delayedDetail": "Es posible que la recarga aún esté en curso. Vuelve a comprobarlo en unos instantes.",
-        "cancelledDetail": "No se completó ningún cargo. Se conservó el importe seleccionado."
+        "cancelledDetail": "No se completó ningún cargo. Se conservó el monto seleccionado."
       },
       "refunds": {
         "title": "Protecciones",
@@ -4442,7 +4442,7 @@
           "cancel": "Cancelar"
         },
         "validation": {
-          "required": "Introduce un nombre.",
+          "required": "Ingresa un nombre.",
           "tooLong": "El nombre debe tener 80 caracteres como máximo."
         },
         "status": {
@@ -4559,7 +4559,7 @@
       "landscapeLabel": "Horizontal",
       "landscapeMeta": "Storyboard video 16:9",
       "portraitLabel": "Vertical",
-      "portraitMeta": "Storyboard móvil 9:16",
+      "portraitMeta": "Storyboard para celular 9:16",
       "shortPreset": "Corto",
       "mediumPreset": "Medio",
       "longPreset": "Largo",
@@ -4606,7 +4606,7 @@
       "uploadTooLarge": "La imagen seleccionada es demasiado grande. Usa una imagen de menos de {maxMB} MB.",
       "generationFailed": "Falló la generación del storyboard.",
       "authTitle": "Inicia sesión para generar",
-      "authBody": "La generación storyboard y los guardados en biblioteca usan tu wallet MaxVideoAI.",
+      "authBody": "La generación de storyboards y el guardado en la biblioteca usan tu billetera de MaxVideoAI.",
       "authPrimary": "Crear cuenta",
       "authSecondary": "Iniciar sesión",
       "close": "Cerrar",
@@ -4957,7 +4957,7 @@
       "engineHelpFlux": "FLUX solo admite tomas a la altura de los ojos hasta ángulos altos. Un tilt negativo cambia automáticamente a Qwen para ángulos bajos.",
       "engineHelpQwen": "Se detectó un ángulo bajo. Qwen Multiple Angles está activo ahora.",
       "orbitTitle": "Selector 3D de ángulo",
-      "orbitHint": "Mantén pulsado y arrastra para cambiar el ángulo de cámara",
+      "orbitHint": "Mantén presionado y arrastra para cambiar el ángulo de cámara",
       "rotationShort": "Rotación",
       "tiltShort": "Tilt",
       "zoomShort": "Zoom",
@@ -5257,8 +5257,8 @@
           "animated": "Animado"
         },
         "accessories": {
-          "glasses": "Gafas",
-          "sunglasses": "Gafas de sol",
+          "glasses": "Lentes",
+          "sunglasses": "Lentes de sol",
           "earrings": "Pendientes",
           "necklace": "Collar",
           "hat": "Sombrero",
@@ -5340,7 +5340,7 @@
     },
     "backgroundRemoval": {
       "disabledTitle": "Tools are disabled",
-      "disabledBody": "Enable `FEATURES.workflows.toolsSection` to access this area.",
+      "disabledBody": "Enable `FEATURES.workflows.toolsSection` to access this área.",
       "back": "Volver a herramientas",
       "eyebrow": "Limpieza de video",
       "title": "Video Background Remover",
@@ -5401,7 +5401,7 @@
       "recentEmpty": "Los resultados terminados aparecerán aquí.",
       "recentFailed": "Failed",
       "authTitle": "Inicia sesión para usar la herramienta",
-      "authBody": "La eliminación de fondo usa facturación de wallet y almacenamiento privado en Medios."
+      "authBody": "La eliminación del fondo se cobra de tu billetera. El resultado se guarda de forma privada en Medios."
     },
     "result": {
       "title": "Resultado",
@@ -5489,8 +5489,8 @@
         "deleteBody": "Esto elimina el proyecto de Studio. No se puede deshacer.",
         "deleteConfirm": "Eliminar proyecto",
         "cancel": "Cancelar",
-        "closeDialog": "Cerrar dialogo",
-        "untitledProject": "Edicion sin titulo",
+        "closeDialog": "Cerrar diálogo",
+        "untitledProject": "Edición sin título",
         "localDraft": "Borrador local",
         "customCanvas": "Lienzo personalizado",
         "montage": {
@@ -5537,14 +5537,14 @@
         "canvas": "Lienzo",
         "viewer": "Visor",
         "export": "Exportar",
-        "exportAria": "Abrir dialogo de exportacion",
+        "exportAria": "Abrir diálogo de exportación",
         "mock": "Simulación",
         "live": "Real",
-        "mockAria": "Alternar generacion mock",
+        "mockAria": "Activar o desactivar la generación simulada",
         "switchToLight": "Cambiar Studio a modo claro",
         "switchToDark": "Cambiar Studio a modo oscuro",
         "accountStatus": "Estado de la cuenta Studio",
-        "walletBalance": "Saldo de wallet Studio {amount}",
+        "walletBalance": "Saldo de la billetera de Studio {amount}",
         "noSession": "Sin sesión",
         "loadingSession": "Cargando sesión",
         "walletTopUpLabel": "Recarga disponible",
@@ -5785,7 +5785,7 @@
             },
             "guided-product-ad:output": {
               "title": "Revisa el resultado",
-              "body": "Comprueba el clip, vuelve a generarlo si hace falta y envíalo a la línea de tiempo.",
+              "body": "Verifica el clip, vuelve a generarlo si hace falta y envíalo a la línea de tiempo.",
               "ariaLabel": "Paso 4: Revisa el resultado"
             },
             "guided-product-ad:timeline": {
@@ -5810,7 +5810,7 @@
             },
             "guided-storyboard-to-video:output": {
               "title": "Revisa la secuencia",
-              "body": "Comprueba el orden y la continuidad, vuelve a generar si hace falta y envía el resultado a la línea de tiempo.",
+              "body": "Verifica el orden y la continuidad, vuelve a generar si hace falta y envía el resultado a la línea de tiempo.",
               "ariaLabel": "Paso 4: Revisa la secuencia"
             },
             "guided-storyboard-to-video:timeline": {
@@ -5835,7 +5835,7 @@
             },
             "guided-cinematic-scene:output": {
               "title": "Revisa el plano",
-              "body": "Comprueba el movimiento de cámara y la continuidad visual, vuelve a generar si hace falta y envíalo a la línea de tiempo.",
+              "body": "Verifica el movimiento de cámara y la continuidad visual, vuelve a generar si hace falta y envíalo a la línea de tiempo.",
               "ariaLabel": "Paso 4: Revisa el plano"
             },
             "guided-cinematic-scene:timeline": {
@@ -5990,8 +5990,8 @@
               "outfitSciFi": "Ciencia ficción",
               "outfitFantasy": "Fantasía",
               "outfitTactical": "Táctico",
-              "accessoryGlasses": "Gafas",
-              "accessorySunglasses": "Gafas de sol",
+              "accessoryGlasses": "Lentes",
+              "accessorySunglasses": "Lentes de sol",
               "accessoryEarrings": "Pendientes",
               "accessoryNecklace": "Collar",
               "accessoryHat": "Sombrero",
@@ -6140,8 +6140,8 @@
           "outputAvailable": "Salida disponible",
           "clickToGenerate": "Haz clic para generar",
           "anglePickerTitle": "Selector 3D de ángulo",
-          "anglePickerHint": "Mantén pulsado y arrastra para cambiar el ángulo de cámara",
-          "anglePickerChooseAngle": "Elegir angulo",
+          "anglePickerHint": "Mantén presionado y arrastra para cambiar el ángulo de cámara",
+          "anglePickerChooseAngle": "Elegir ángulo",
           "anglePickerConnectReference": "Conectar referencia",
           "anglePickerRotation": "Rotación",
           "anglePickerTilt": "Inclinación",
@@ -6245,7 +6245,7 @@
           "selectionActions": "Acciones de selección",
           "blocks": "bloques",
           "copySelection": "Copiar",
-          "copyFailed": "Copia bloqueada. Selecciona el bloque y pulsa Ctrl/Cmd+C.",
+          "copyFailed": "Copia bloqueada. Selecciona el bloque y presiona Ctrl/Cmd+C.",
           "deleteSelection": "Eliminar",
           "connectSource": "Conectar",
           "noCompatibleSources": "No hay fuentes compatibles disponibles. Añade una fuente o desconecta una entrada ocupada.",
@@ -6375,26 +6375,26 @@
           "templateCinematicScenePromptText": "Construye un beat de tráiler cinematográfico: plano general inicial, push de cámara controlado, revelación de personaje, atmósfera y fotograma final dramático.",
           "templateCinematicVoicePromptText": "Narración escasa con tensión: una línea antes de la revelación, una línea en el fotograma final.",
           "templateTimelineTailPreviewName": "Cola de {name}",
-          "imageGenerationTitle": "Generacion de imagen",
+          "imageGenerationTitle": "Generación de imagen",
           "imageGenerationSubtitle": "Flujo prompt-a-imagen o imagen de referencia.",
           "modifyImageTitle": "Modificar imagen",
           "modifyImageSubtitle": "Flujo de edición de imagen.",
           "upscaleImage": "Mejorar imagen",
-          "upscaleImageDescription": "Mejora una fuente de imagen hacia una salida de mayor resolucion.",
+          "upscaleImageDescription": "Mejora una fuente de imagen hacia una salida de mayor resolución.",
           "imageUpscaleTitle": "Upscale de imagen",
           "imageUpscaleSubtitle": "Flujo de mejora de imagen.",
-          "videoGenerationTitle": "Generacion de video",
-          "videoGenerationSubtitle": "Bloque de generacion de video compatible con modelos.",
+          "videoGenerationTitle": "Generación de video",
+          "videoGenerationSubtitle": "Bloque de generación de video compatible con modelos.",
           "modifyVideoTitle": "Modificar video",
-          "modifyVideoSubtitle": "Flujo de edicion video-a-video.",
+          "modifyVideoSubtitle": "Flujo de edición video-a-video.",
           "extendVideoTitle": "Extender video",
           "extendVideoSubtitle": "Flujo de continuación a partir de clips fuente.",
           "storyboard": "Storyboard",
           "storyboardDescription": "Genera paneles storyboard, notas de timing y referencias de continuidad.",
-          "storyboardGenerationTitle": "Generacion storyboard",
-          "storyboardGenerationSubtitle": "Paneles storyboard e imagenes de continuidad.",
+          "storyboardGenerationTitle": "Generación de storyboard",
+          "storyboardGenerationSubtitle": "Paneles storyboard e imágenes de continuidad.",
           "character": "Creador de personaje",
-          "characterDescription": "Crea una referencia de personaje reutilizable desde notas o imagenes.",
+          "characterDescription": "Crea una referencia de personaje reutilizable desde notas o imágenes.",
           "characterGenerationTitle": "Creador de personaje",
           "characterGenerationSubtitle": "Herramienta de referencia de personaje coherente.",
           "angle": "Ángulo",
@@ -6402,28 +6402,28 @@
           "angleGenerationTitle": "Generación de ángulo",
           "angleGenerationSubtitle": "Herramienta de ángulo de cámara para mejores primeros frames.",
           "upscaleVideo": "Mejorar video",
-          "upscaleVideoDescription": "Mejora una fuente de video hacia una salida de mayor resolucion.",
+          "upscaleVideoDescription": "Mejora una fuente de video hacia una salida de mayor resolución.",
           "videoUpscaleTitle": "Upscale de video",
           "videoUpscaleSubtitle": "Flujo de mejora de video.",
-          "musicGenerationTitle": "Generacion musica",
+          "musicGenerationTitle": "Generación de música",
           "musicGenerationSubtitle": "Cama musical autonoma.",
           "musicGenerationDescription": "Genera una pista musical desde un prompt.",
-          "sfxGenerationTitle": "Generacion SFX",
+          "sfxGenerationTitle": "Generación de efectos de sonido",
           "sfxGenerationSubtitle": "Efectos sonoros y ambiente.",
-          "voiceOverGenerationTitle": "Generacion voz en off",
-          "voiceOverGenerationSubtitle": "Narracion o dialogo de audio.",
+          "voiceOverGenerationTitle": "Generación de voz en off",
+          "voiceOverGenerationSubtitle": "Narración o diálogo de audio.",
           "soundDesign": "Sound design",
-          "soundDesignDescription": "Crea sound design cinematografico desde una referencia de video.",
+          "soundDesignDescription": "Crea sound design cinematográfico desde una referencia de video.",
           "soundDesignGenerationTitle": "Sound design",
-          "soundDesignGenerationSubtitle": "Ambiente cinematografico y audio de escena.",
+          "soundDesignGenerationSubtitle": "Ambiente cinematográfico y audio de escena.",
           "soundDesignVoice": "Sound design + voz",
-          "soundDesignVoiceDescription": "Crea audio de escena con direccion de voz sincronizada.",
+          "soundDesignVoiceDescription": "Crea audio de escena con dirección de voz sincronizada.",
           "soundDesignVoiceGenerationTitle": "Sound design + voz",
-          "soundDesignVoiceGenerationSubtitle": "Audio cinematografico con direccion de voz.",
+          "soundDesignVoiceGenerationSubtitle": "Audio cinematográfico con dirección de voz.",
           "chatBox": "Caja de chat",
-          "chatBoxDescription": "Mantener una conversacion LLM y reutilizar la respuesta como contexto de texto.",
+          "chatBoxDescription": "Mantener una conversación LLM y reutilizar la respuesta como contexto de texto.",
           "chatBoxTitle": "Chat LLM",
-          "chatBoxSubtitle": "Conversacion OpenAI o Gemini.",
+          "chatBoxSubtitle": "Conversación OpenAI o Gemini.",
           "chatMode": "Modo",
           "llmBlockMode": "Bloque LLM",
           "chatbotMode": "Chatbot",
@@ -6431,7 +6431,7 @@
           "chatbotNamePlaceholder": "Nombra este chatbot...",
           "chatbotDefaultName": "Asistente Studio",
           "chatInputPlaceholder": "Pregunta al chatbot...",
-          "emptyChat": "Inicia una conversacion desde este bloque.",
+          "emptyChat": "Inicia una conversación desde este bloque.",
           "userLabel": "Tu",
           "assistantLabel": "Asistente",
           "provider": "Proveedor",
@@ -6443,9 +6443,9 @@
           "chatSimulate": "Simular",
           "chatLiveUnavailable": "Chat Live no disponible: autorización de precios aún no admitida.",
           "chatSimulationResponse": "Simulación — eco local, no se llamó a ningún modelo:",
-          "copyLastAnswer": "Copiar ultima respuesta",
-          "reuseLastMessage": "Reusar ultimo mensaje",
-          "clearConversation": "Borrar conversacion",
+          "copyLastAnswer": "Copiar última respuesta",
+          "reuseLastMessage": "Reusar último mensaje",
+          "clearConversation": "Borrar conversación",
           "defaultChatSystemPrompt": "Ayudas a planificar un grafo de generacion de MaxVideoAI Studio. Responde con instrucciones de produccion concisas y reutilizables."
         },
         "map": {
@@ -6462,7 +6462,7 @@
         "tools": {
           "videoTimeline": "Línea de tiempo de video",
           "export": "Exportar",
-          "exportAria": "Abrir dialogo de exportacion",
+          "exportAria": "Abrir diálogo de exportación",
           "resizeTimeline": "Redimensionar la línea de tiempo del montaje",
           "resizeTimelineTitle": "Arrastra para redimensionar la línea de tiempo del montaje",
           "undoTooltip": "Deshacer (Cmd/Ctrl + Z)",
@@ -6476,7 +6476,7 @@
           "selectionTitle": "Herramienta de selección. Arrastra clips, selecciona un área vacía y usa Shift/Cmd-clic para alternar la selección. (V)",
           "selection": "Herramienta de selección",
           "bladeTooltip": "Herramienta cuchilla / corte (C)",
-          "bladeTitle": "Herramienta cuchilla / corte. Haz clic en un clip para dividirlo, o pulsa S para dividir la selección en el cabezal. (C)",
+          "bladeTitle": "Herramienta cuchilla / corte. Haz clic en un clip para dividirlo, o selecciona S para dividir la selección en el cabezal. (C)",
           "blade": "Herramienta cuchilla / corte",
           "zoom": "Zoom de línea de tiempo",
           "zoomOutTooltip": "Alejar (Cmd/Ctrl + -)",
@@ -6752,7 +6752,7 @@
         "exportWorkerNotConfigured": "La exportación del servidor aún no está configurada. Define las variables de entorno del worker ECS antes de lanzar renders MP4.",
         "exportWorkerStartFailed": "El job de exportación se creó, pero el worker de render del servidor no pudo arrancar. La facturación se liberó por este fallo de lanzamiento.",
         "exportWorkerEmpty": "El servidor aceptó la solicitud de exportación pero no devolvió una tarea de render. La facturación se liberó por este fallo de lanzamiento.",
-        "insufficientWalletBalance": "Tu saldo de wallet es demasiado bajo para esta exportación.",
+        "insufficientWalletBalance": "No tienes suficiente saldo en tu billetera para esta exportación.",
         "exportCreateFailed": "No se pudo crear el job de exportación.",
         "exportJobInvalid": "La respuesta del job de exportación no es válida."
       },
@@ -6876,7 +6876,7 @@
       },
       "billing": {
         "title": "Tu recarga de {amount} está guardada",
-        "body": "Crea una cuenta o inicia sesión y volverás a Facturación con ese importe todavía seleccionado."
+        "body": "Crea una cuenta o inicia sesión y volverás a Facturación con ese monto todavía seleccionado."
       },
       "billingGeneric": {
         "title": "Tu selección de recarga está guardada",
@@ -6949,9 +6949,9 @@
     },
     "validation": {
       "formAttention": "Revisa los campos señalados e inténtalo de nuevo.",
-      "emailRequired": "Introduce tu correo electrónico.",
-      "emailInvalid": "Introduce un correo electrónico válido.",
-      "passwordRequired": "Introduce tu contraseña.",
+      "emailRequired": "Ingresa tu correo electrónico.",
+      "emailInvalid": "Ingresa un correo electrónico válido.",
+      "passwordRequired": "Ingresa tu contraseña.",
       "passwordTooShort": "Usa al menos 6 caracteres.",
       "confirmRequired": "Confirma tu contraseña.",
       "passwordMismatch": "Las contraseñas no coinciden.",
@@ -6970,12 +6970,12 @@
       "confirmationRateLimited": "Espera unos minutos antes de solicitar otro enlace de confirmación.",
       "confirmationUnavailable": "No pudimos enviar otro enlace de confirmación. Inténtalo más tarde.",
       "signupLinkFailed": "Este enlace de confirmación no es válido, ha caducado o ya se usó. Inicia sesión con tu correo y contraseña; si aún debes confirmar el correo, podrás solicitar otro enlace aquí.",
-      "mcpSigninFailed": "No pudimos iniciar sesión. Comprueba tu correo y contraseña, usa « ¿Olvidaste tu contraseña? », o continúa con Google si creaste tu cuenta MaxVideoAI así.",
+      "mcpSigninFailed": "No pudimos iniciar sesión. Verifica tu correo y contraseña, usa « ¿Olvidaste tu contraseña? », o continúa con Google si creaste tu cuenta MaxVideoAI así.",
       "signupSuggestionReady": "Perfecto, vamos a crear tu cuenta.",
       "creatingAccount": "Creando cuenta…",
       "accountRedirecting": "Cuenta creada. Redirigiendo…",
       "confirmEmail": "Si tu cuenta necesita confirmación, revisa tu correo. ¿Ya tienes una cuenta? Inicia sesión o elige «¿Olvidaste tu contraseña?» en el formulario de acceso para recuperarla.",
-      "confirmEmailAfterSignup": "Revisa tu correo y el spam; después, pulsa «Confirmar mi correo» en el mensaje de MaxVideoAI para terminar de crear la cuenta.",
+      "confirmEmailAfterSignup": "Revisa tu correo y el spam; después, selecciona «Confirmar mi correo» en el mensaje de MaxVideoAI para terminar de crear la cuenta.",
       "sendingReset": "Enviando enlace…",
       "resetSent": "Si existe una cuenta con este correo, recibirás un enlace para restablecer la contraseña. Revisa también la carpeta de spam.",
       "resetUnavailable": "No pudimos enviar el enlace de restablecimiento. Inténtalo más tarde. Si el problema persiste, contacta con soporte.",
@@ -7487,7 +7487,7 @@
           {
             "model": "Recraft Crisp",
             "bestFor": "Referencias de imagen donde detalles pequeños, bordes y rostros necesitan más claridad.",
-            "quality": "Detalle raster crisp para mejora solo de imagen.",
+            "quality": "Detalle ráster crisp para mejora solo de imagen.",
             "price": "Precio fijo bajo por imagen, mostrado antes de generar.",
             "useWhen": "Úsalo para referencias de personaje, producto y recursos de prompt antes de reutilizar."
           }
@@ -7858,8 +7858,8 @@
             "body": "Convierte una toma limpia de catálogo en una imagen de producto más dimensional sin cambiar el producto, el estilo ni la escena.",
             "sourceLabel": "Vista frontal · 0°",
             "outputLabel": "Tres cuartos · 45°",
-            "sourceAlt": "Foto de estudio frontal de unos auriculares negros sobre un pedestal.",
-            "outputAlt": "Vista de cámara en tres cuartos generada desde la misma imagen de auriculares negros."
+            "sourceAlt": "Foto de estudio frontal de unos audífonos negros sobre un pedestal.",
+            "outputAlt": "Vista de cámara en tres cuartos generada desde la misma imagen de audífonos negros."
           },
           {
             "title": "Probar cobertura antes de cerrar el storyboard",
@@ -8324,7 +8324,7 @@
           },
           {
             "question": "¿Cuánto cuesta Character Studio?",
-            "answer": "La aplicación muestra el presupuesto actual antes de generar. Las imágenes y Recast se cobran por separado. La resolución de imagen, la duración del video, los fragmentos de entrada y la resolución de video pueden influir en el importe; cualquier cambio requiere un presupuesto actualizado."
+            "answer": "La aplicación muestra el presupuesto actual antes de generar. Las imágenes y Recast se cobran por separado. La resolución de imagen, la duración del video, los fragmentos de entrada y la resolución de video pueden influir en el monto; cualquier cambio requiere un presupuesto actualizado."
           }
         ]
       },
@@ -8415,7 +8415,7 @@
         ],
         "filmDescriptions": [
           "Un look rosa y blanco llevado a una coreografía.",
-          "Una diseñadora insecto en una escena con un coche deportivo."
+          "Una diseñadora insecto en una escena con un auto deportivo."
         ],
         "frameLabel": "Fotograma de un Recast real",
         "videoLabel": "Ver un video generado",
@@ -8469,11 +8469,11 @@
         "assurances": [
           {
             "label": "Precio antes de generar",
-            "body": "La estimación de wallet aparece antes de iniciar."
+            "body": "Verás el costo estimado antes de empezar."
           },
           {
             "label": "Sin sorpresas",
-            "body": "Si el procesamiento falla, recuperas los créditos en tu monedero."
+            "body": "Si el procesamiento falla, recuperas los créditos en tu billetera."
           },
           {
             "label": "Exports para edición",
@@ -8536,7 +8536,7 @@
           {
             "model": "Recorte de video con IA",
             "bestFor": "Videos cortos subidos o de biblioteca que necesitan eliminación de fondo, aislamiento de sujeto, mate alfa o reemplazo de pantalla verde.",
-            "price": "Estimación de wallet visible antes de iniciar. Los runs correctos se cobran según el presupuesto final de la app.",
+            "price": "Antes de empezar, verás el costo estimado. Las generaciones completadas se cobran según la cotización final de la aplicación.",
             "useWhen": "Para recursos finales que quieres previsualizar, descargar y guardar."
           }
         ]
@@ -8601,7 +8601,7 @@
         },
         {
           "q": "¿Cómo se estima el precio?",
-          "a": "MaxVideoAI calcula el precio según la duración del clip y te lo muestra antes de empezar. Si el procesamiento falla, recuperas los créditos en tu monedero."
+          "a": "MaxVideoAI calcula el precio según la duración del clip y te lo muestra antes de empezar. Si el procesamiento falla, recuperas los créditos en tu billetera."
         },
         {
           "q": "¿Cuánto puede durar el video?",

@@ -111,8 +111,8 @@
   },
   "prompts": [
     {
-      "title": "Coche concepto cromado en los downbeats (10 s, 16:9)",
-      "prompt": "Toma 10 s 16:9 de un coche concepto cromado emergiendo entre pulsos de luz y niebla al ritmo de downbeats synth. Wide a low‑angle push, lluvia, rim light azul, flares sutiles. Audio: pista subida como música principal, añade un rumble bajo, trueno, gotas de lluvia; sin diálogo."
+      "title": "Auto conceptual cromado en los downbeats (10 s, 16:9)",
+      "prompt": "Toma 10 s 16:9 de un auto concepto cromado emergiendo entre pulsos de luz y niebla al ritmo de downbeats synth. Wide a low‑angle push, lluvia, rim light azul, flares sutiles. Audio: pista subida como música principal, añade un rumble bajo, trueno, gotas de lluvia; sin diálogo."
     },
     {
       "title": "Story vertical de smartwatch (10 s, 9:16)",
@@ -367,7 +367,7 @@
       },
       {
         "title": "480p a 1080p",
-        "body": "Elige resolución de borrador de menor coste o 1080p si necesitas más detalle.",
+        "body": "Elige resolución de borrador de menor costo o 1080p si necesitas más detalle.",
         "tone": "quality"
       },
       {
@@ -405,7 +405,7 @@
       },
       {
         "title": "¿Comparas rutas con audio?",
-        "body": "Compara Wan 2.5 con Sora 2 si eliges entre checks de menor coste y salidas sincronizadas estilo Sora.",
+        "body": "Compara Wan 2.5 con Sora 2 si eliges entre checks de menor costo y salidas sincronizadas estilo Sora.",
         "cta": {
           "label": "Comparar Wan 2.5 vs Sora 2",
           "href": "/es/comparativa/sora-2-vs-wan-2-5?order=wan-2-5"

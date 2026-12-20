@@ -10,7 +10,7 @@ export function FirstCreationState() {
   const copy = locale === 'fr'
     ? ['De l’idée à la première image', 'Partez d’une idée ou adaptez un exemple dans Video.', 'Créer une vidéo']
     : locale === 'es'
-      ? ['De la idea al primer fotograma', 'Empieza con una idea o adapta un ejemplo en Video.', 'Crear un vídeo']
+      ? ['De la idea al primer fotograma', 'Empieza con una idea o adapta un ejemplo en Video.', 'Crear un video']
       : ['From idea to first frame', 'Start with an idea or adapt an example in Video.', 'Create a video'];
   return <div className="flex flex-col items-center gap-4 px-4 py-14 text-center">
     <Clapperboard className="h-10 w-10 text-text-muted" aria-hidden />

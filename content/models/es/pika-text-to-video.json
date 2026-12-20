@@ -79,7 +79,7 @@
     },
     {
       "label": "Precio",
-      "body": "Por segundo; ejemplo: ~$0.04/s en 720p, ~$0.09/s en 1080p; wallet pay‑as‑you‑go"
+      "body": "Por segundo; ejemplo: ~$0.04/s en 720p, ~$0.09/s en 1080p; billetera de pago por uso"
     }
   ],
   "promptStructure": {
@@ -115,7 +115,7 @@
     },
     {
       "title": "Loop pixel‑art mago (5 s, 1:1)",
-      "prompt": "Loop pixel‑art 5 s de un pequeño mago removiendo un caldero brillante en un interior 1:1. Cámara fija en plano medio. Burbujas repetidas, libros flotantes, parallax suave, luz cálida, píxeles retro, sin texto ni logos."
+      "prompt": "Loop píxel‑art 5 s de un pequeño mago removiendo un caldero brillante en un interior 1:1. Cámara fija en plano medio. Burbujas repetidas, libros flotantes, parallax suave, luz cálida, píxeles retro, sin texto ni logos."
     }
   ],
   "faqs": [
@@ -240,7 +240,7 @@
     ],
     "tipsTitle": "Consejos y límites",
     "strengths": [
-      "Estilo primero: define el estilo (anime / toon / comic / pixel / 3D estilizado) + 2–3 anclajes de paleta.",
+      "Estilo primero: define el estilo (anime / toon / cómic / pixel / 3D estilizado) + 2–3 anclajes de paleta.",
       "Motion loop‑friendly: elige una acción repetida (parpadeo, balanceo, vapor, parallax) y mantén la cámara simple.",
       "Runs consistentes: bloquea un seed al iterar y mantén el mismo phrasing entre tomas.",
       "Salidas más limpias: usa un prompt negativo corto para bloquear texto/logos y reducir artefactos.",
@@ -601,11 +601,11 @@
   },
   "archive": {
     "title": "Pika 2.2: generación cerrada",
-    "intro": "Pika 2.2 está archivado en MaxVideoAI. Las nuevas generaciones están cerradas. Elige un modelo actual para tu próximo vídeo; tus resultados existentes de Pika permanecen disponibles en tu biblioteca.",
-    "alternativesTitle": "Elige un modelo para tu próximo vídeo",
+    "intro": "Pika 2.2 está archivado en MaxVideoAI. Las nuevas generaciones están cerradas. Elige un modelo actual para tu próximo video; tus resultados existentes de Pika permanecen disponibles en tu biblioteca.",
+    "alternativesTitle": "Elige un modelo para tu próximo video",
     "chooseLabel": "Explorar este modelo",
-    "historyTitle": "Tus vídeos existentes",
-    "historyBody": "Tus vídeos existentes de MaxVideoAI permanecen en tu biblioteca. Puedes ver y descargar los resultados disponibles. Elige otro modelo para crear un nuevo vídeo; sus ajustes y precio se mostrarán antes de generar.",
+    "historyTitle": "Tus videos existentes",
+    "historyBody": "Tus videos existentes de MaxVideoAI permanecen en tu biblioteca. Puedes ver y descargar los resultados disponibles. Elige otro modelo para crear un nuevo video; sus ajustes y precio se mostrarán antes de generar.",
     "historyLabel": "Abrir mi biblioteca",
     "examplesLabel": "Ver ejemplos históricos de Pika",
     "alternatives": [

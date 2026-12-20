@@ -16,6 +16,6 @@ export function isArchivedGenerationModel(id: string | null | undefined): boolea
 
 export function archivedGenerationMessage(locale: string): string {
   if (locale === 'fr') return 'Ce modèle n’est plus disponible. Choisissez un autre modèle avant de générer. Vos vidéos existantes restent dans votre bibliothèque.';
-  if (locale === 'es') return 'Este modelo ya no está disponible. Elige otro modelo antes de generar. Tus vídeos existentes permanecen en tu biblioteca.';
+  if (locale === 'es') return 'Este modelo ya no está disponible. Elige otro modelo antes de generar. Tus videos existentes permanecen en tu biblioteca.';
   return 'This model is no longer available. Choose another model before generating. Your existing videos remain in your library.';
 }

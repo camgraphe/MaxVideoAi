@@ -267,12 +267,12 @@ export function KlingElementsBuilder({
   const v4SubjectGuidance = locale === 'fr'
     ? `Jusqu’à sept sujets${isV4Edit ? ' image pour Modify.' : ', dont trois sujets vidéo au maximum.'} Chaque sujet image comprend une vue principale et une à trois vues complémentaires. Les voix restent indisponibles sans liaison propriétaire vérifiée.`
     : locale === 'es'
-      ? `Hasta siete sujetos${isV4Edit ? ' de imagen para Modify.' : ', con un máximo de tres sujetos de vídeo.'} Cada sujeto de imagen incluye una vista frontal y de una a tres vistas adicionales. Las voces no están disponibles sin una vinculación de propiedad verificada.`
+      ? `Hasta siete sujetos${isV4Edit ? ' de imagen para Modify.' : ', con un máximo de tres sujetos de video.'} Cada sujeto de imagen incluye una vista frontal y de una a tres vistas adicionales. Las voces no están disponibles sin una vinculación de propiedad verificada.`
       : `Up to seven subjects${isV4Edit ? '; image subjects only for Modify.' : ', including at most three video subjects.'} Each image subject needs a frontal image and one to three additional views. Voices remain unavailable without a verified owned binding.`;
   const v4ReferenceGuidance = isV4Edit ? '' : locale === 'fr'
     ? ` Les dix images (image initiale comprise) et cinq vidéos de référence sont distinctes des vues des sujets. Les vidéos partagent une limite de ${isFlash ? 20 : 30} secondes.`
     : locale === 'es'
-      ? ` Las diez imágenes (incluida la inicial) y cinco vídeos de referencia tienen límites distintos de las vistas de sujetos. Los vídeos comparten un límite de ${isFlash ? 20 : 30} segundos.`
+      ? ` Las diez imágenes (incluida la inicial) y cinco videos de referencia tienen límites distintos de las vistas de sujetos. Los videos comparten un límite de ${isFlash ? 20 : 30} segundos.`
       : ` Up to ten flat images (including the opening image) and five reference videos, separately from subject views. Videos share a ${isFlash ? 20 : 30}-second total limit.`;
   const videoCount = elements.filter((element) => element.video).length;
   const referenceSlots = useMemo(() => Math.max(1, maxReferenceImages), [maxReferenceImages]);

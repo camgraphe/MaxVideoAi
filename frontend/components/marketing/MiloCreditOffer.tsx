@@ -19,7 +19,7 @@ type Props = {
 // account ledger. No account data or environment object crosses the boundary.
 export function MiloCreditOffer({ locale, location }: Props) {
   const t = (en: string, fr: string, es: string) => locale === 'fr' ? fr : locale === 'es' ? es : en;
-  const format = new Intl.NumberFormat(t('en-US', 'fr-FR', 'es-ES'));
+  const format = new Intl.NumberFormat(t('en-US', 'fr-FR', 'es-419'));
   const { launch } = studioAssistancePolicy();
   const base = STUDIO_SOL_MONTHLY_CREDITS;
   const unit = t('Milo credits', 'crédits Milo', 'créditos de Milo');

@@ -19,15 +19,15 @@ export function videoShareCopy(locale: string) {
   };
   if (locale.startsWith('es')) return {
     share: 'Compartir', link: 'Enlace', email: 'E-mail', reels: 'Reels', shorts: 'Shorts', more: 'Otros',
-    heading: 'Compartir', signature: 'Firma sugerida', defaultSignature: 'Vídeo creado con MaxVideoAI', hashtag: 'Hashtag sugerido',
+    heading: 'Compartir', signature: 'Firma sugerida', defaultSignature: 'Video creado con MaxVideoAI', hashtag: 'Hashtag sugerido',
     shareApps: 'Con apps', saveMp4: 'Guardar MP4', preparing: 'Preparando…',
     xShareApps: 'Compartir MP4 con apps', xNativeHint: 'Elige X si aparece y revisa el texto antes de publicar.',
     nativeVideoHint: 'Elige la app si aparece. Puede que no se incluya el texto sugerido.',
     xManualFallback: 'Si X no aparece, añadir el MP4 manualmente',
-    xVideoIntro: 'Para reproducir el vídeo en X, adjunta el MP4 a la publicación.', xOpenComposer: 'Abrir X',
+    xVideoIntro: 'Para reproducir el video en X, adjunta el MP4 a la publicación.', xOpenComposer: 'Abrir X',
     xAttachVideo: 'En X, añade el MP4 descargado antes de publicar. El texto y el enlace se rellenan cuando están disponibles.',
     xLinkOnly: 'Compartir solo el enlace (vista previa de imagen)',
-    publicNotice: 'Cualquiera que tenga el enlace puede ver este vídeo.', exampleNotice: 'Enlace a la página pública de este vídeo.', revoke: 'Desactivar enlace',
+    publicNotice: 'Cualquiera que tenga el enlace puede ver este video.', exampleNotice: 'Enlace a la página pública de este video.', revoke: 'Desactivar enlace',
     copied: 'Enlace copiado', copySignature: 'Copiar firma', signatureCopied: 'Firma copiada', copyHashtag: 'Copiar hashtag', hashtagCopied: 'Hashtag copiado',
     linkUnavailable: 'No hay enlace duradero para este original. Puedes compartir el archivo.',
     linkRevoked: 'Enlace desactivado. Vuelve a abrir Compartir para crear otro.',

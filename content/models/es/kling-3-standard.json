@@ -6,11 +6,11 @@
     "description": "Usa Kling 3 Standard en MaxVideoAI para video IA multi-shot a menor costo, con audio nativo y specs y precios en vivo antes de renderizar.",
     "image": "https://media.maxvideoai.com/renders/301cc489-d689-477f-94c4-0b051deda0bc/bb896348-7394-4ef3-9cff-ff392639c8db-job_99e0f0fa-6092-4b8a-8c08-e329c579d0f2.jpg"
   },
-  "overview": "Kling 3 Standard es el modelo Kling AI actual de menor coste para prompts multi-shot, runs Kling de imagen-a-video con start frame, Kling Elements reutilizables, frames finales opcionales y workflows de borrador con audio nativo.",
+  "overview": "Kling 3 Standard es el modelo Kling AI actual de menor costo para prompts multi-shot, runs Kling de imagen-a-video con start frame, Kling Elements reutilizables, frames finales opcionales y workflows de borrador con audio nativo.",
   "pricingNotes": "Las estimaciones mostradas a miembros incluyen el margen de MaxVideoAI: aprox. 0,16 $/s con audio, 0,11 $/s audio off y 0,20 $/s con voice control.",
   "hero": {
     "title": "Kling 3 Standard — variante Kling actual para video multi-shot a menor costo",
-    "intro": "Usa Kling 3 Standard cuando quieras el modelo Kling AI actual de menor coste para video multi-shot, tests Kling de imagen-a-video con start frame, Kling Elements reutilizables, frames finales opcionales y audio nativo. Usa Kling 3.0 Omni Standard cuando las imagenes deben guiar el plano sin convertirse en el primer frame.",
+    "intro": "Usa Kling 3 Standard cuando quieras el modelo Kling AI actual de menor costo para video multi-shot, tests Kling de imagen-a-video con start frame, Kling Elements reutilizables, frames finales opcionales y audio nativo. Usa Kling 3.0 Omni Standard cuando las imágenes deben guiar el plano sin convertirse en el primer frame.",
     "badge": "1080p · 3–15 s · Multi‑prompt · Audio on/off",
     "ctaPrimary": {
       "label": "Generar con Kling 3 Standard",
@@ -124,7 +124,7 @@
     "items": [
       "La duración total debe ser 3–15 s.",
       "Usa Elements para mantener estilo y personajes alineados.",
-      "El voice control es opcional y añade un pequeño coste.",
+      "El voice control es opcional y añade un pequeño costo.",
       "Los frames finales ayudan a la continuidad I2V."
     ]
   },
@@ -150,11 +150,11 @@
     },
     {
       "q": "¿Es Kling 3 Standard un buen modelo Kling AI para probar imagen-a-video?",
-      "a": "Sí. Kling 3 Standard es un buen punto de partida de menor coste para tests repetibles de imagen-a-video, borradores y comparaciones de prompt antes de subir las direcciones ganadoras a Kling 3 Pro."
+      "a": "Sí. Kling 3 Standard es un buen punto de partida de menor costo para tests repetibles de imagen-a-video, borradores y comparaciones de prompt antes de subir las direcciones ganadoras a Kling 3 Pro."
     },
     {
       "q": "¿Cuál es la diferencia vs Pro?",
-      "a": "Standard incluye estructura multi-shot, Elements, audio nativo, lip sync y voice IDs a menor coste. Pro es la pasada más fuerte para fidelidad, estabilidad y aprobaciones de calidad final."
+      "a": "Standard incluye estructura multi-shot, Elements, audio nativo, lip sync y voice IDs a menor costo. Pro es la pasada más fuerte para fidelidad, estabilidad y aprobaciones de calidad final."
     }
   ],
   "custom": {
@@ -214,7 +214,7 @@
   "decision": {
     "modelSlug": "kling-3-standard",
     "hero": {
-      "eyebrow": "RUTA KLING STORYBOARD DE MENOR COSTE",
+      "eyebrow": "RUTA KLING STORYBOARD DE MENOR COSTO",
       "title": "Kling 3 Standard",
       "subtitle": "Borradores multi-shot para pruebas start-frame 1080p, planificación de prompts y opciones de audio nativo.",
       "subtitleHighlights": [
@@ -222,7 +222,7 @@
         "pruebas start-frame 1080p",
         "opciones de audio nativo"
       ],
-      "paragraph": "Usa Kling 3 Standard para probar start frames Kling 3 de menor coste en 1080p: prompts estructurados, borradores imagen a video, cuadro final opcional y audio antes de pasar ganadores a Pro.",
+      "paragraph": "Usa Kling 3 Standard para probar start frames Kling 3 de menor costo en 1080p: prompts estructurados, borradores imagen a video, cuadro final opcional y audio antes de pasar ganadores a Pro.",
       "primaryCta": {
         "label": "Generar con Kling 3 Standard",
         "href": "/app?engine=kling-3-standard"
@@ -248,7 +248,7 @@
     },
     "media": {
       "caption": "Ejemplo Kling 3 Standard",
-      "description": "Borrador start-frame de menor coste",
+      "description": "Borrador start-frame de menor costo",
       "renderLabel": "Ver borrador",
       "badges": [
         "1080p",
@@ -292,7 +292,7 @@
     "decisionCards": [
       {
         "title": "¿Standard o Pro?",
-        "body": "Usa Standard para pruebas start-frame de menor coste. Usa Kling 3 Pro cuando la toma aprobada necesite más fidelidad final.",
+        "body": "Usa Standard para pruebas start-frame de menor costo. Usa Kling 3 Pro cuando la toma aprobada necesite más fidelidad final.",
         "cta": {
           "label": "Comparar Standard vs Pro",
           "href": "/es/comparativa/kling-3-pro-vs-kling-3-standard?order=kling-3-standard"
@@ -300,7 +300,7 @@
       },
       {
         "title": "¿Necesitas una escena más larga?",
-        "body": "Explora Kling 4.0 para generar de 3 a 30 s, dirigir cada plano y usar referencias de imagen o vídeo en 720p o 1080p.",
+        "body": "Explora Kling 4.0 para generar de 3 a 30 s, dirigir cada plano y usar referencias de imagen o video en 720p o 1080p.",
         "cta": {
           "label": "Descubrir Kling 4.0",
           "href": "/es/modelos/kling-v4"
@@ -347,7 +347,7 @@
     },
     "meta": {
       "title": "Kling 3 Standard: precios, borradores 1080p y ejemplos | MaxVideoAI",
-      "description": "Usa Kling 3 Standard para borradores start-frame 1080p de menor coste, pruebas imagen a video, opciones de audio y planificación Kling hasta 15 s."
+      "description": "Usa Kling 3 Standard para borradores start-frame 1080p de menor costo, pruebas imagen a video, opciones de audio y planificación Kling hasta 15 s."
     }
   },
   "prompting": {

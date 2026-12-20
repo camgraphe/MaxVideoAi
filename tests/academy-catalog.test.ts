@@ -28,7 +28,9 @@ test('all 48 guides share a single identity, real product destination and at lea
     assert.equal(rows.reduce((n, item) => n + item.help.length, 0), 98);
     assert.deepEqual(rows.filter(item => item.actionHref).map(item => [item.id, item.href, item.actionHref]),
       [['40', '/docs/mcp', '/jobs']]);
-    for (const item of rows) {
+    for (const [index, item] of rows.entries()) {
+      // The first field is part of the public #help-... fragment, even when it looks like a word.
+      assert.deepEqual(item.help.map(([key]) => key), en[index].help.map(([key]) => key), item.slug);
       assert.match(item.slug, /^[a-z0-9]+(?:-[a-z0-9]+)*$/);
       assert.match(item.href, /^\/(?:app(?:[/?]|$)|billing$|pricing$|models(?:\/|$)|integrations\/|ai-video-engines\/|docs\/)/);
       assert.doesNotMatch(item.href, /(?:token|secret|signature|jobId|email|https?:|@)/i);

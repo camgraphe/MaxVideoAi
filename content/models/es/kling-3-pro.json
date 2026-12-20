@@ -10,7 +10,7 @@
   "pricingNotes": "Las estimaciones mostradas a miembros incluyen el margen de MaxVideoAI: aprox. 0,22 $/s con audio, 0,15 $/s audio off y 0,26 $/s con voice control.",
   "hero": {
     "title": "Kling 3 Pro — modelo Kling actual para video multi-shot y control de escena",
-    "intro": "Kling 3 Pro es el modelo Kling AI actual para video multi-shot, workflows Kling de imagen-a-video con start frame, Kling Elements reutilizables, frames finales opcionales y audio nativo. Usa Kling 3.0 Omni cuando las imagenes subidas deben servir como referencias sin abrir el clip.",
+    "intro": "Kling 3 Pro es el modelo Kling AI actual para video multi-shot, workflows Kling de imagen-a-video con start frame, Kling Elements reutilizables, frames finales opcionales y audio nativo. Usa Kling 3.0 Omni cuando las imágenes subidas deben servir como referencias sin abrir el clip.",
     "badge": "1080p · 3–15 s · Multi‑prompt · Audio on/off",
     "ctaPrimary": {
       "label": "Generar con Kling 3 Pro",
@@ -136,7 +136,7 @@
     "items": [
       "La duración total de escenas debe estar entre 3 y 15 s.",
       "Usa Elements para mantener personajes y objetos consistentes.",
-      "El voice control es opcional y añade un pequeño coste.",
+      "El voice control es opcional y añade un pequeño costo.",
       "Añade un frame final para mejor continuidad I2V."
     ]
   },
@@ -165,8 +165,8 @@
       "a": "Sí, proporcionando voice IDs para activar voice control."
     },
     {
-      "q": "¿Como deberia usar Kling AI para imagen-a-video y escenas multi-shot?",
-      "a": "Usa una start frame clara cuando la imagen debe abrir el clip, manten una sola accion legible por plano y reutiliza los mismos anclajes de Kling Elements entre escenas para reducir el drift. Usa Kling 3.0 Omni Reference cuando las imagenes deben guiar el plano sin convertirse en el primer frame."
+      "q": "¿Cómo debería usar Kling AI para imagen-a-video y escenas multi-shot?",
+      "a": "Usa una start frame clara cuando la imagen debe abrir el clip, manten una sola acción legible por plano y reutiliza los mismos anclajes de Kling Elements entre escenas para reducir el drift. Usa Kling 3.0 Omni Reference cuando las imágenes deben guiar el plano sin convertirse en el primer frame."
     }
   ],
   "custom": {
@@ -312,7 +312,7 @@
       },
       {
         "title": "¿Necesitas una escena más larga?",
-        "body": "Explora Kling 4.0 para generar de 3 a 30 s, dirigir cada plano y usar referencias de imagen o vídeo en 720p o 1080p.",
+        "body": "Explora Kling 4.0 para generar de 3 a 30 s, dirigir cada plano y usar referencias de imagen o video en 720p o 1080p.",
         "cta": {
           "label": "Descubrir Kling 4.0",
           "href": "/es/modelos/kling-v4"

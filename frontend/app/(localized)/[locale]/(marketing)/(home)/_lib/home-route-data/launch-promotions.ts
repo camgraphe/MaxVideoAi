@@ -113,7 +113,7 @@ export function buildHomepageP0PromotionCards({
       videoSrc: video.videoUrl,
       imageAlt: locale === 'fr'
         ? `Exemple vidéo généré avec ${target.label}`
-        : locale === 'es' ? `Ejemplo de vídeo generado con ${target.label}` : `Video example generated with ${target.label}`,
+        : locale === 'es' ? `Ejemplo de video generado con ${target.label}` : `Video example generated with ${target.label}`,
       href: { pathname: '/examples/[model]', params: { model: target.family } },
       modelHref: { pathname: '/models/[slug]', params: { slug: target.modelId } },
       ctaLabel: content.examples.cta ?? 'View examples',

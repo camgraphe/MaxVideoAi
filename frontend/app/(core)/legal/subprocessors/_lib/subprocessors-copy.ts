@@ -242,8 +242,8 @@ export const SUBPROCESSORS = {
     },
     {
       "provider": "Topaz Labs",
-      "service": "Corrección del enfoque de vídeo",
-      "data": "Vídeo o fragmento seleccionado, incluida su pista de audio si la tiene, ajustes de corrección, vídeo procesado e identificadores de solicitud."
+      "service": "Corrección del enfoque de video",
+      "data": "Video o fragmento seleccionado, incluida su pista de audio si la tiene, ajustes de corrección, video procesado e identificadores de solicitud."
     },
     {
       "provider": "Google Analytics / Ads / Tag Manager",

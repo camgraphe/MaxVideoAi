@@ -88,16 +88,16 @@
       "description": "Compara Happy Horse 1.1 y Seedance 2.0 Fast por audio nativo, sincronización labial, borradores rápidos, control de costos, calificaciones y mejores usos.",
       "titleBranding": "none"
     },
-    "heroIntro": "Usa Happy Horse 1.1 cuando el trabajo depende de personajes que hablan, audio sincronizado nativo, lip-sync y referencias reutilizables. Usa Seedance 2.0 Fast cuando necesitas borradores Seedance de menor coste, checks de timing, exploracion de prompts y una ruta rapida hacia Seedance 2.0. Esta comparacion ayuda a decidir si la siguiente prueba debe validar performance y dialogo o simplemente iterar mas rapido la direccion visual.",
+    "heroIntro": "Usa Happy Horse 1.1 cuando el trabajo depende de personajes que hablan, audio sincronizado nativo, lip-sync y referencias reutilizables. Usa Seedance 2.0 Fast cuando necesitas borradores Seedance de menor costo, checks de timing, exploración de prompts y una ruta rápida hacia Seedance 2.0. Esta comparación ayuda a decidir si la siguiente prueba debe validar performance y diálogo o simplemente iterar más rápido la dirección visual.",
     "primaryLinksTitle": "Siguientes pasos recomendados",
     "primaryLinks": [
       {
         "href": "/models/happy-horse-1-1",
-        "label": "Abrir la pagina del modelo Happy Horse 1.1"
+        "label": "Abrir la página del modelo Happy Horse 1.1"
       },
       {
         "href": "/models/seedance-2-0-fast",
-        "label": "Abrir la pagina del modelo Seedance 2.0 Fast"
+        "label": "Abrir la página del modelo Seedance 2.0 Fast"
       },
       {
         "href": "/ai-video-engines/happy-horse-1-1-vs-seedance-2-0",
@@ -106,7 +106,7 @@
     ],
     "faq": {
       "title": "FAQ",
-      "subtitle": "Respuestas cortas para elegir entre runs Happy Horse audio-first e iteracion Seedance rapida.",
+      "subtitle": "Respuestas cortas para elegir entre runs Happy Horse audio-first e iteración Seedance rápida.",
       "items": [
         {
           "question": "Cuando elegir Happy Horse 1.1?",
@@ -114,11 +114,11 @@
         },
         {
           "question": "Cuando elegir Seedance 2.0 Fast?",
-          "answer": "Elige Seedance 2.0 Fast para pruebas de prompt Seedance de menor coste, timing de borrador, storyboards e iteracion rapida antes de Seedance 2.0."
+          "answer": "Elige Seedance 2.0 Fast para pruebas de prompt Seedance de menor costo, timing de borrador, storyboards e iteración rápida antes de Seedance 2.0."
         },
         {
-          "question": "Cual conviene mas para batch testing?",
-          "answer": "Seedance 2.0 Fast suele encajar mejor en muchas iteraciones visuales. Happy Horse 1.1 es mejor cuando cada variante debe probar audio, dialogo o referencia de personaje."
+          "question": "Cual conviene más para batch testing?",
+          "answer": "Seedance 2.0 Fast suele encajar mejor en muchas iteraciones visuales. Happy Horse 1.1 es mejor cuando cada variante debe probar audio, diálogo o referencia de personaje."
         }
       ]
     }

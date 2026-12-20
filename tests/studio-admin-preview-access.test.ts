@@ -137,7 +137,7 @@ test('Studio access copy presents creation and individual downloads while keepin
   for (const description of [
     /images, videos and audio.*references/,
     /images, vidéos et audio.*références/,
-    /imágenes, vídeos y audio.*referencias/,
+    /imágenes, videos y audio.*referencias/,
     /download individual creations/,
     /téléchargez vos créations individuelles/,
     /descarga tus creaciones individuales/,

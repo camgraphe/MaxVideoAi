@@ -1,5 +1,6 @@
 'use client';
 
+import { currencyLocale } from '@/i18n/currency-locale';
 import { useState } from 'react';
 import type { AppLocale } from '@/i18n/locales';
 import { projectCostExample, projectAttemptBudget, type ProjectAttemptCount } from '@/lib/marketing/project-cost-example';
@@ -9,7 +10,7 @@ import styles from './blog-project-budget.module.css';
 export function ProjectBudgetReceipt({ locale }: { locale: AppLocale }) {
   const [attempts, setAttempts] = useState<ProjectAttemptCount>(3);
   const copy = getProjectBudgetCopy(locale);
-  const money = new Intl.NumberFormat(locale, { style: 'currency', currency: 'USD', currencyDisplay: 'narrowSymbol' });
+  const money = new Intl.NumberFormat(currencyLocale(locale), { style: 'currency', currency: 'USD', currencyDisplay: 'narrowSymbol' });
   const amount = (cents: number) => money.format(cents / 100);
   const budget = projectAttemptBudget(attempts);
   return <div className={styles.receipt}>

@@ -19,7 +19,7 @@ test('the real Studio route preserves safe failure explanations, locale and term
     for(const [locale,label,moderation,refund,unknown,next] of [
       ['en','Creation quote',/Google.*safety checks/,/refunded to your wallet/,/precise reason.*not available/,/new quote/],
       ['fr','Devis de création',/Google.*modération/,/remboursé sur votre wallet/,/motif précis.*pas disponible/,/nouveau devis/],
-      ['es','Presupuesto de creación',/Google.*moderación/,/reembolsado.*monedero/,/motivo preciso.*no está disponible/,/nuevo presupuesto/],
+      ['es','Presupuesto de creación',/Google.*moderación/,/reembolsado.*billetera/,/motivo preciso.*no está disponible/,/nuevo presupuesto/],
     ] as const){
       const context=await browser.newContext({viewport:{width:1280,height:1100},reducedMotion:'reduce'});
       const errors:string[]=[];

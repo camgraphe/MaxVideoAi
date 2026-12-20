@@ -62,7 +62,7 @@ test('benchmark copy is complete in American English, French, and Latin American
   const rollingNotes = {
     en: 'Rolling performance may reflect incidents, routing changes, and user-selected settings.',
     fr: 'Les performances glissantes peuvent refléter des incidents, des changements de routage et les réglages choisis par les utilisateurs.',
-    es: 'El rendimiento de la ventana móvil puede reflejar incidentes, cambios de enrutamiento y configuraciones elegidas por los usuarios.',
+    es: 'El rendimiento en el período más reciente puede reflejar incidentes, cambios de enrutamiento y configuraciones elegidas por los usuarios.',
   } as const;
   for (const locale of ['en', 'fr', 'es'] as const) {
     const copy = getBenchmarkCopy(locale);

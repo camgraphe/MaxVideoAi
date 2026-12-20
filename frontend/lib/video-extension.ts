@@ -21,12 +21,12 @@ export function videoExtensionCopy(locale: string) {
     duration: 'Durée générée', extend: 'Prolonger la vidéo',
     prompt: 'Décrivez la suite de la vidéo…',
   } : locale === 'es' ? {
-    source: 'Vídeo que prolongar', sources: 'Vídeos que prolongar', references: 'Referencias opcionales',
-    uploadForPrice: 'Sube el vídeo que quieres prolongar o elígelo en Medios. Comprobaremos su duración para calcular el precio.',
-    uploading: 'Subiendo el vídeo. Calcularemos el precio cuando esté listo.',
-    awaitingVideo: 'Añade un vídeo', awaitingUpload: 'Subiendo…',
-    duration: 'Duración generada', extend: 'Prolongar vídeo',
-    prompt: 'Describe cómo continúa el vídeo…',
+    source: 'Video que prolongar', sources: 'Videos que prolongar', references: 'Referencias opcionales',
+    uploadForPrice: 'Sube el video que quieres prolongar o elígelo en Medios. Comprobaremos su duración para calcular el precio.',
+    uploading: 'Subiendo el video. Calcularemos el precio cuando esté listo.',
+    awaitingVideo: 'Añade un video', awaitingUpload: 'Subiendo…',
+    duration: 'Duración generada', extend: 'Prolongar video',
+    prompt: 'Describe cómo continúa el video…',
   } : {
     source: 'Video to extend', sources: 'Videos to extend', references: 'Optional references',
     uploadForPrice: 'Upload the video to extend or choose it from Media. We’ll check its duration to calculate the price.',

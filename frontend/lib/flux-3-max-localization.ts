@@ -24,14 +24,14 @@ const COPY: Record<string, Record<string, [string, string]>> = {
     seed: ['Seed', 'Entier facultatif pour la reproductibilité.'],
   },
   es: {
-    reference_image_urls: ['Fotogramas clave', 'Coloca de 1 a 10 imágenes en la línea de tiempo. Cada imagen guía el vídeo en el momento elegido.'],
+    reference_image_urls: ['Fotogramas clave', 'Coloca de 1 a 10 imágenes en la línea de tiempo. Cada imagen guía el video en el momento elegido.'],
     keyframe_indexes: ['Posiciones de fotogramas clave', 'Posiciones únicas en el orden de las imágenes, de 0 a duración × 24 inclusive.'],
     reasoning_level: ['Nivel de razonamiento', 'High es el valor predeterminado del proveedor; low también está disponible.'],
     resolution: ['Resolución', 'Salida en 720p o 1080p reescalado.'],
     image_url: ['Imagen inicial', 'PNG, JPEG o WebP. Añade una imagen final opcional para guiar el último fotograma.'],
     start_image_url: ['Imagen inicial', 'PNG, JPEG o WebP. Guía el primer fotograma.'],
     end_image_url: ['Imagen final', 'PNG, JPEG o WebP. Guía el último fotograma.'],
-    generate_audio: ['Generar audio', 'Activado de forma predeterminada. Desactívalo para crear un vídeo silencioso.'],
+    generate_audio: ['Generar audio', 'Activado de forma predeterminada. Desactívalo para crear un video silencioso.'],
     seed: ['Semilla', 'Entero opcional para reproducibilidad.'],
   },
 };

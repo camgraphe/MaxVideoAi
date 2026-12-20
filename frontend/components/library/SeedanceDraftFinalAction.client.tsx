@@ -1,4 +1,5 @@
 'use client';
+import { currencyLocale } from '@/i18n/currency-locale';
 import { Button } from '@/components/ui/Button';
 import { useSeedanceWorkflowAccount, type SeedanceWorkflowAccount } from '@/hooks/useSeedanceWorkflowAccount';
 import { useSeedanceWorkflowView } from '@/hooks/useSeedanceWorkflowView';
@@ -43,7 +44,7 @@ export function SeedanceDraftFinalAction({ jobId, locale = 'en', account: suppli
     if (!onNavigate || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault(); onNavigate(event.currentTarget.getAttribute('href')!);
   };
-  const format = (cents: number | null, currency = 'USD') => cents === null ? '—' : new Intl.NumberFormat(locale, { style: 'currency', currency }).format(cents / 100);
+  const format = (cents: number | null, currency = 'USD') => cents === null ? '—' : new Intl.NumberFormat(currencyLocale(locale), { style: 'currency', currency }).format(cents / 100);
   const finalCents = action.quote?.pricing?.totalCents ?? null;
   const total = finalCents !== null && view.draft.amountCents !== null ? finalCents + view.draft.amountCents : null;
   const labels = {
@@ -67,7 +68,7 @@ export function SeedanceDraftFinalAction({ jobId, locale = 'en', account: suppli
     </label> : null}
     {view.eligibility === 'ready' && !action.confirming ? <Button size="sm" disabled={action.pending || action.uncertain} onClick={() => void action.requestFinal()}>{fr ? `Finaliser en ${selectedResolution} · supplément` : es ? `Finalizar en ${selectedResolution} · cargo adicional` : `Finalize in ${selectedResolution} · extra charge`}</Button> : null}
     {action.confirming ? <div className="space-y-2 border-t border-hairline pt-2">
-      <p>{fr ? 'Durée, format et audio conservés. Deux rendus distincts.' : es ? 'Se conservan la duración, el formato y el audio. Dos vídeos distintos.' : 'Duration, ratio and audio retained. Two separate renders.'}</p>
+      <p>{fr ? 'Durée, format et audio conservés. Deux rendus distincts.' : es ? 'Se conservan la duración, el formato y el audio. Dos videos distintos.' : 'Duration, ratio and audio retained. Two separate renders.'}</p>
       <dl className="space-y-1 tabular-nums">
         <div className="flex justify-between gap-3"><dt>{fr ? 'Draft déjà payé' : es ? 'Draft ya pagado' : 'Draft already paid'}</dt><dd>{format(view.draft.amountCents, view.draft.currency)}</dd></div>
         <div className="flex justify-between gap-3"><dt>{fr ? `Final ${selectedResolution} · supplément` : es ? `Final ${selectedResolution} · cargo adicional` : `Final ${selectedResolution} · extra charge`}</dt><dd>+ {format(finalCents)}</dd></div>

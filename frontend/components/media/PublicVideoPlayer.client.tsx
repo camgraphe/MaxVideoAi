@@ -7,7 +7,7 @@ import { usePublicVideoControls } from './usePublicVideoControls';
 const labels = {
   en: { error: 'Video unavailable.', retry: 'Retry' },
   fr: { error: 'Vidéo indisponible.', retry: 'Réessayer' },
-  es: { error: 'Vídeo no disponible.', retry: 'Reintentar' },
+  es: { error: 'Video no disponible.', retry: 'Reintentar' },
 };
 
 /** Comparisons start at original fidelity. Guides use the responsive playback profile. */

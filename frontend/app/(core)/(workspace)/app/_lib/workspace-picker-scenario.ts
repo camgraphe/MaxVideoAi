@@ -60,7 +60,7 @@ export function preparePickerScenario({ current, engine, currentEngine, locale, 
 export function pickerScenarioControls(current: WorkspaceModelSetup, engine: EngineCaps, overrides: PickerScenario, locale: string): PickerControl[] {
   const fr = locale.startsWith('fr'), es = locale.startsWith('es');
   const copy = fr ? { duration: 'Durée', resolution: 'Résolution', aspect: 'Format', audio: 'Son', on: 'Avec audio', off: 'Sans audio', outputs: 'Vidéos', scenes: 'Durée des scènes', sourceAudio: 'Durée de l’audio' }
-    : es ? { duration: 'Duración', resolution: 'Resolución', aspect: 'Formato', audio: 'Audio', on: 'Con audio', off: 'Sin audio', outputs: 'Vídeos', scenes: 'Duración de escenas', sourceAudio: 'Duración del audio' }
+    : es ? { duration: 'Duración', resolution: 'Resolución', aspect: 'Formato', audio: 'Audio', on: 'Con audio', off: 'Sin audio', outputs: 'Videos', scenes: 'Duración de escenas', sourceAudio: 'Duración del audio' }
     : { duration: 'Duration', resolution: 'Resolution', aspect: 'Format', audio: 'Audio', on: 'Audio on', off: 'Audio off', outputs: 'Videos', scenes: 'Scene timing', sourceAudio: 'Source audio duration' };
   const activeEngine = projected(engine, current);
   const mode = resolveWorkspaceWorkflow({ engine: activeEngine, ...current }).submissionMode, caps = getModeCaps(activeEngine, mode);

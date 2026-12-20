@@ -25,7 +25,7 @@ const copy = {
   },
   es: {
     label: 'MaxVideoAI · presupuesto de un clip',
-    settings: 'LTX 2.5 Pro · texto a vídeo · 10 s · 720p · sin sonido · sin referencias',
+    settings: 'LTX 2.5 Pro · texto a video · 10 s · 720p · sin sonido · sin referencias',
     note: 'Simulación de un clip LTX completado con saldo inicial vacío. Precio consultado el 10 de noviembre de 2026 en USD, antes de impuestos y conversión. Cambia los ajustes para obtener un nuevo precio.',
     link: 'Consultar el precio de estos ajustes',
   },

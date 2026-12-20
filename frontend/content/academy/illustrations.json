@@ -410,8 +410,8 @@
           "alt": "La voiture deux places qui sert de référence"
         },
         "es": {
-          "label": "Referencia del coche",
-          "alt": "El coche biplaza de referencia"
+          "label": "Referencia del auto",
+          "alt": "El auto biplaza de referencia"
         }
       },
       {
@@ -605,7 +605,7 @@
           "alt": "Les mêmes tresses et le même gilet rouge dans le plan animé"
         },
         "es": {
-          "label": "Vídeo · 2,58 s",
+          "label": "Video · 2,58 s",
           "alt": "Las mismas trenzas y el mismo chaleco rojo en movimiento"
         }
       }

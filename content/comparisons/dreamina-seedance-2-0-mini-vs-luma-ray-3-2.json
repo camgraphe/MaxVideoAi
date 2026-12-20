@@ -96,16 +96,16 @@
       "description": "Compara Seedance 2.0 Mini y Luma Ray 3.2 por costo por lote, audio, edición de video, reencuadre, calificaciones y mejores usos de marketing.",
       "titleBranding": "none"
     },
-    "heroIntro": "Usa Seedance 2.0 Mini cuando el trabajo necesita batches Dreamina Seedance de menor coste, variantes ecommerce, hooks social, extension de video, ediciones desde video fuente y pruebas con audio nativo en 480p o 720p. Usa Luma Ray 3.2 cuando el trabajo depende del movimiento cinematico de Luma, Modify Video, Reframe, preservacion de video fuente, guide frames y control visual 1080p sin audio nativo. Esta comparacion Mini es scorecard-only por ahora: se centra en specs, posicionamiento y ayuda de decision en lugar de videos lado a lado. Extend de Ray 3.2 añade cinco segundos nuevos hacia delante o atrás solo desde una generación Luma directa elegible de tu cuenta. Importaciones y copias públicas no aportan esa procedencia. Fotogramas de creación e imágenes guía Modify siguen separados y no se añaden a Extend; no se promete montaje automático con el original.",
+    "heroIntro": "Usa Seedance 2.0 Mini cuando el trabajo necesita batches Dreamina Seedance de menor costo, variantes ecommerce, hooks social, extensión de video, ediciones desde video fuente y pruebas con audio nativo en 480p o 720p. Usa Luma Ray 3.2 cuando el trabajo depende del movimiento cinemático de Luma, Modify Video, Reframe, preservación de video fuente, guide frames y control visual 1080p sin audio nativo. Esta comparación Mini es scorecard-only por ahora: se centra en specs, posicionamiento y ayuda de decisión en lugar de videos lado a lado. Extend de Ray 3.2 añade cinco segundos nuevos hacia delante o atrás solo desde una generación Luma directa elegible de tu cuenta. Importaciones y copias públicas no aportan esa procedencia. Fotogramas de creación e imágenes guía Modify siguen separados y no se añaden a Extend; no se promete montaje automático con el original.",
     "primaryLinksTitle": "Siguientes pasos recomendados",
     "primaryLinks": [
       {
         "href": "/models/dreamina-seedance-2-0-mini",
-        "label": "Abrir la pagina del modelo Seedance 2.0 Mini"
+        "label": "Abrir la página del modelo Seedance 2.0 Mini"
       },
       {
         "href": "/models/luma-ray-3-2",
-        "label": "Abrir la pagina del modelo Luma Ray 3.2"
+        "label": "Abrir la página del modelo Luma Ray 3.2"
       },
       {
         "href": "/ai-video-engines/luma-ray-3-2-vs-seedance-2-0",
@@ -118,15 +118,15 @@
       "items": [
         {
           "question": "Cuando elegir Seedance 2.0 Mini?",
-          "answer": "Elige Mini para variantes batch de menor coste, hooks UGC, pruebas de producto, extension de video, ediciones de video fuente y experimentos con audio nativo cuando 480p o 720p es suficiente."
+          "answer": "Elige Mini para variantes batch de menor costo, hooks UGC, pruebas de producto, extensión de video, ediciones de video fuente y experimentos con audio nativo cuando 480p o 720p es suficiente."
         },
         {
           "question": "Cuando Luma Ray 3.2 encaja mejor?",
-          "answer": "Elige Luma Ray 3.2 para Modify Video, Reframe, guide frames, preservacion de video fuente, movimiento cinematico y pruebas visuales 1080p cuando no necesitas audio nativo."
+          "answer": "Elige Luma Ray 3.2 para Modify Video, Reframe, guide frames, preservación de video fuente, movimiento cinemático y pruebas visuales 1080p cuando no necesitas audio nativo."
         },
         {
-          "question": "Por que esta pagina es scorecard-only?",
-          "answer": "Las paginas Mini siguen scorecard-only hasta que se elijan renders Mini lado a lado, asi que esta pagina prioriza specs, posicionamiento de workflow y tradeoffs de coste."
+          "question": "Por que esta página es scorecard-only?",
+          "answer": "Las páginas Mini siguen scorecard-only hasta que se elijan renders Mini lado a lado, asi que esta página prioriza specs, posicionamiento de workflow y tradeoffs de costo."
         },
         {
           "question": "¿Puedo extender un clip Luma importado o público?",

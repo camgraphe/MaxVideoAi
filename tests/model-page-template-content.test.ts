@@ -1097,7 +1097,7 @@ test('migrated template visible copy avoids route cannibalization claims', () =>
     );
     assert.doesNotMatch(
     visibleDecisionText(localizedLuma),
-      /audio native|audio natif|audio nativo|lower-cost iteration|iteración de menor coste|current default|route actuelle par défaut/i,
+      /audio native|audio natif|audio nativo|lower-cost iteration|iteración de menor costo|current default|route actuelle par défaut/i,
       `Luma Ray 2 ${locale} copy should stay legacy/edit-route focused without audio or Flash-current positioning`
     );
     assert.match(
@@ -1182,7 +1182,7 @@ test('Seedance 2.0 Mini content JSON is localized and keeps Mini specs accurate'
   const requiredPatterns = {
     en: /lower-cost|batch|value|video editing|extension/i,
     fr: /coût réduit|lots?|valeur|édition vidéo|prolongation/i,
-    es: /menor coste|lotes?|valor|edición de video|extensión/i,
+    es: /menor costo|lotes?|valor|edición de video|extensión/i,
   } as const;
 
   for (const locale of LOCALES) {
@@ -1258,7 +1258,7 @@ test('existing Seedance content links to Mini only as a lower-cost batch value a
   const requiredMiniPositioning = {
     en: /lower-cost|batch|value/i,
     fr: /coût réduit|batch|valeur|lots?/i,
-    es: /menor coste|batch|valor|lotes?/i,
+    es: /menor costo|batch|valor|lotes?/i,
   } as const;
   const requiredSeedancePositioning = {
     en: /final|polished|high-ceiling|production/i,

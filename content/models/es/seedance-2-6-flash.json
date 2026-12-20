@@ -45,7 +45,7 @@
     },
     {
       "label": "Punto de partida",
-      "body": "Texto, imagen inicial, primer y último fotograma, referencias visuales o de audio y vídeo para modificar o extender."
+      "body": "Texto, imagen inicial, primer y último fotograma, referencias visuales o de audio y video para modificar o extender."
     },
     {
       "label": "Sonido",
@@ -87,11 +87,11 @@
     },
     {
       "q": "¿Cuánto cuestan dos variantes en 1080p?",
-      "a": "Consulta el precio de cada toma en 1080p en Crear. Cada generación tiene su propio precio. Suma ambos importes para calcular el presupuesto de las dos variantes."
+      "a": "Consulta el precio de cada toma en 1080p en Crear. Cada generación tiene su propio precio. Suma ambos montos para calcular el presupuesto de las dos variantes."
     },
     {
-      "q": "¿Cómo puedo cambiar el final de un vídeo vertical con Seedance 2.6 Flash?",
-      "a": "Elige Extender para retomar el último gesto. En la boda, el tacón toca el suelo y la fotógrafa se gira. Si solo quieres cambiar la luz del paraguas, elige Modificar. Añade el vídeo de origen para ver el precio."
+      "q": "¿Cómo puedo cambiar el final de un video vertical con Seedance 2.6 Flash?",
+      "a": "Elige Extender para retomar el último gesto. En la boda, el tacón toca el suelo y la fotógrafa se gira. Si solo quieres cambiar la luz del paraguas, elige Modificar. Añade el video de origen para ver el precio."
     }
   ],
   "decision": {
@@ -172,7 +172,7 @@
         "title": "¿Ya tienes una toma?",
         "body": "Importa la escena de la boda y anima las sombras sobre la tela. Conserva el resto de la toma.",
         "cta": {
-          "label": "Modificar un vídeo",
+          "label": "Modificar un video",
           "href": "#capability-modify"
         }
       }
@@ -180,7 +180,7 @@
     "referenceWorkflows": [
       {
         "title": "Usa el mismo primer fotograma",
-        "body": "Encuadra los dos pares de zapatos, el paraguas cerrado y algunos móviles en primer plano."
+        "body": "Encuadra los dos pares de zapatos, el paraguas cerrado y algunos celulares en primer plano."
       },
       {
         "title": "Prueba los dos ritmos",
@@ -291,7 +291,7 @@
           "title": "El beso que nadie va a grabar",
           "body": "En la escalinata del ayuntamiento una fotógrafa abre un paraguas amarillo para que los novios tengan su primer beso en privado. Mira los zapatos rojos bajo el borde.",
           "stages": [
-            "Suben los móviles",
+            "Suben los celulares",
             "Se abre el paraguas",
             "Se levanta un tacón"
           ],
@@ -300,7 +300,7 @@
             "Inicio de video",
             "Humor visual"
           ],
-          "note": "Mantén los zapatos rojos a la vista bajo el paraguas. Una llovizna basta para distinguir la silueta del paraguas entre los móviles.",
+          "note": "Mantén los zapatos rojos a la vista bajo el paraguas. Una llovizna basta para distinguir la silueta del paraguas entre los celulares.",
           "actions": [
             {
               "mode": "t2v",
@@ -332,7 +332,7 @@
           },
           "demonstration": {
             "sourceLabels": [],
-            "resultLabel": "Resultado en vídeo",
+            "resultLabel": "Resultado en video",
             "caption": "La pantalla se llena de amarillo. Un tacón rojo delata el beso."
           }
         },
@@ -385,7 +385,7 @@
             "sourceLabels": [
               "Imagen inicial"
             ],
-            "resultLabel": "Resultado en vídeo",
+            "resultLabel": "Resultado en video",
             "caption": "El reflejo baila y la pasajera apenas se mueve."
           }
         },
@@ -439,7 +439,7 @@
               "Imagen inicial",
               "Imagen final"
             ],
-            "resultLabel": "Resultado en vídeo",
+            "resultLabel": "Resultado en video",
             "caption": "Un saludo de dos dedos une los dos puntos de vista."
           }
         },
@@ -447,7 +447,7 @@
           "id": "references",
           "label": "Referencias",
           "title": "Una parada más",
-          "body": "Recupera el retrato de la pasajera y el vídeo de su reflejo bailando. Acerca la cámara a la ventanilla. Esta vez el reflejo inicia un gesto y la pasajera responde justo antes de llegar al andén.",
+          "body": "Recupera el retrato de la pasajera y el video de su reflejo bailando. Acerca la cámara a la ventanilla. Esta vez el reflejo inicia un gesto y la pasajera responde justo antes de llegar al andén.",
           "stages": [
             "Fijar el rostro",
             "Retomar el ritmo",
@@ -473,7 +473,7 @@
             ],
             "caption": "Solo tienen una parada para ponerse de acuerdo.",
             "resultLabel": "Una parada más",
-            "promptNote": "Añade el retrato y el vídeo del metro. Prepara un nuevo plano de 9 s. El vídeo marca el ritmo.",
+            "promptNote": "Añade el retrato y el video del metro. Prepara un nuevo plano de 9 s. El video marca el ritmo.",
             "illustration": {
               "layout": "references",
               "frames": [
@@ -496,9 +496,9 @@
           "demonstration": {
             "sourceLabels": [
               "Retrato",
-              "Vídeo del metro"
+              "Video del metro"
             ],
-            "resultLabel": "Resultado en vídeo",
+            "resultLabel": "Resultado en video",
             "caption": "Solo tienen una parada para ponerse de acuerdo."
           }
         },
@@ -514,14 +514,14 @@
           ],
           "uses": [
             "Teatro de sombras",
-            "Vídeo de boda",
+            "Video de boda",
             "Recuerdo"
           ],
           "note": "Espera al clic del paraguas antes de mostrar las siluetas. Sigue las varillas y conserva el resto de la toma.",
           "actions": [
             {
               "mode": "v2v",
-              "label": "Modificar mi vídeo"
+              "label": "Modificar mi video"
             }
           ],
           "visual": {
@@ -551,7 +551,7 @@
             "sourceLabels": [
               "Plano original"
             ],
-            "resultLabel": "Resultado en vídeo",
+            "resultLabel": "Resultado en video",
             "caption": "El beso queda en privado. Su primer baile es para todos."
           }
         },
@@ -559,7 +559,7 @@
           "id": "extend",
           "label": "Extender",
           "title": "Daos la vuelta",
-          "body": "El beso queda a cubierto. La novia recoge el paraguas. La fotógrafa baja un escalón y apunta a los invitados que acaban de guardar el móvil.",
+          "body": "El beso queda a cubierto. La novia recoge el paraguas. La fotógrafa baja un escalón y apunta a los invitados que acaban de guardar el celular.",
           "stages": [
             "Retomar el gesto",
             "Bajar un escalón",
@@ -568,13 +568,13 @@
           "uses": [
             "Remate cómico",
             "Contraplano sugerido",
-            "Vídeo vertical"
+            "Video vertical"
           ],
           "note": "Mantén el paraguas abierto y el mismo sonido ambiente. Un solo destello basta para entender a quién ha fotografiado.",
           "actions": [
             {
               "mode": "extend",
-              "label": "Extender mi vídeo"
+              "label": "Extender mi video"
             }
           ],
           "visual": {
@@ -584,7 +584,7 @@
             ],
             "caption": "La foto de la boda es la de quienes dejaron de grabar.",
             "resultLabel": "Daos la vuelta",
-            "promptNote": "Adjunta el vídeo de la boda y pide 7 s más. Enlaza la acción cuando el tacón rojo toque el suelo.",
+            "promptNote": "Adjunta el video de la boda y pide 7 s más. Enlaza la acción cuando el tacón rojo toque el suelo.",
             "illustration": {
               "layout": "sequence",
               "frames": [
@@ -604,7 +604,7 @@
             "sourceLabels": [
               "Final del plano original"
             ],
-            "resultLabel": "Resultado en vídeo",
+            "resultLabel": "Resultado en video",
             "caption": "La foto de la boda es la de quienes dejaron de grabar.",
             "continuation": {
               "previewLabel": "Ver la continuación",
@@ -624,7 +624,7 @@
     "modelSlug": "seedance-2-6-flash",
     "section": {
       "title": "Dos prompts para el inicio de una misma escena",
-      "intro": "Una fotógrafa tiene que proteger el primer beso de todos los móviles. Compara dos tomas de diez segundos cambiando solo el momento en que se abre el paraguas amarillo.",
+      "intro": "Una fotógrafa tiene que proteger el primer beso de todos los celulares. Compara dos tomas de diez segundos cambiando solo el momento en que se abre el paraguas amarillo.",
       "tip": "Coloca ambas tomas lado a lado y páusalas al cabo de un segundo. ¿Qué imagen te cuenta más?",
       "guide": null,
       "referencesTitle": "El beso que nadie va a grabar",
@@ -681,7 +681,7 @@
     "demo": {
       "title": "Fuera de plano · A",
       "promptLabel": "Prompt para probar",
-      "prompt": "Una comedia de 10 segundos en 9:16 sobre la única foto que una profesional de bodas ha cobrado por impedir. Toda la familia tiene el móvil preparado. Los novios se han regalado un primer beso para ellos solos. Que el público descubra el pacto con la fotógrafa gracias a un disco amarillo y un zapato rojo.\n\nColocar al espectador entre los invitados, al pie de las escaleras mojadas del ayuntamiento. Objetivo de 38 mm, ligero contrapicado, cámara fija centrada en los novios. Columnas de piedra gris, puerta oscura y lluvia plateada a contraluz. Cuatro móviles en manos desenfocadas en los márgenes de abajo. Un escalón libre. Luego la pareja en el mismo peldaño. Ella, 68 años, rizos blancos y velo corto, pantalón marfil y unos llamativos zapatos de charol rojo. Él, 71 años, barba blanca cuidada, esmoquin azul y zapatos negros. Perfiles muy próximos, aún separados. Se han tomado su tiempo para llegar hasta aquí.\n\nA la derecha, un escalón más cerca de la cámara, una fotógrafa negra de unos treinta años, pelo rapado, aro dorado, traje negro empapado, dos cámaras sin usar en bandolera. La concentración de una portera ante un penalti. Contra la cadera lleva un paraguas amarillo canario bien plegado.\n\nSeñal de salida\nEn el primer fotograma levanta una palma hacia los móviles. La novia le hace un gesto de complicidad con la cabeza. La fotógrafa apunta el paraguas cerrado hacia nosotros. Activar la apertura a los 0,8 segundos. Mantener los rostros separados hasta ocultarlos.\n\nAl oír el clic\nLas varillas se abren a la vez y lanzan una corona de gotas. Aparece un disco amarillo opaco entre el objetivo y la pareja, parte exterior de la tela hacia nosotros y punta en el centro. Una cámara oscila contra la cadera de la fotógrafa. El borde superior supera las cabezas y el inferior llega a media pantorrilla. Desaparecen pelo, caras y manos. Quedan cuatro zapatos en el mismo peldaño de granito. Las pantallas del primer plano se vuelven rectángulos amarillos borrosos.\n\nHasta el segundo seis\nMantener la posición. Algunos brazos se desplazan a los lados intentando ver algo. La fotógrafa corrige el ángulo dos centímetros con absoluta seriedad. Dejar a los novios un momento largo sin que nadie los vea.\n\n6–10 s · La prueba\nCámara inmóvil. Los zapatos rojos se acercan a los negros. La novia se pone de puntillas y el tacón más alejado se levanta del suelo durante un tiempo entero. El agua cae del borde de la tela. Los móviles bajan uno a uno. El tacón vuelve a la piedra con un pequeño golpe seco. La fotógrafa se permite una sonrisa de lado. Cortar con el círculo aún en su sitio.\n\nAl principio, ráfaga de falsos disparos, golpe sordo del resorte, lluvia sobre la tela, crujido de una suela y sonido seco del tacón. Nunca enseñar el beso. Sin música, diálogo, letras ni interfaces visibles.",
+      "prompt": "Una comedia de 10 segundos en 9:16 sobre la única foto que una profesional de bodas ha cobrado por impedir. Toda la familia tiene el celular preparado. Los novios se han regalado un primer beso para ellos solos. Que el público descubra el pacto con la fotógrafa gracias a un disco amarillo y un zapato rojo.\n\nColocar al espectador entre los invitados, al pie de las escaleras mojadas del ayuntamiento. Objetivo de 38 mm, ligero contrapicado, cámara fija centrada en los novios. Columnas de piedra gris, puerta oscura y lluvia plateada a contraluz. Cuatro celulares en manos desenfocadas en los márgenes de abajo. Un escalón libre. Luego la pareja en el mismo peldaño. Ella, 68 años, rizos blancos y velo corto, pantalón marfil y unos llamativos zapatos de charol rojo. Él, 71 años, barba blanca cuidada, esmoquin azul y zapatos negros. Perfiles muy próximos, aún separados. Se han tomado su tiempo para llegar hasta aquí.\n\nA la derecha, un escalón más cerca de la cámara, una fotógrafa negra de unos treinta años, pelo rapado, aro dorado, traje negro empapado, dos cámaras sin usar en bandolera. La concentración de una portera ante un penalti. Contra la cadera lleva un paraguas amarillo canario bien plegado.\n\nSeñal de salida\nEn el primer fotograma levanta una palma hacia los celulares. La novia le hace un gesto de complicidad con la cabeza. La fotógrafa apunta el paraguas cerrado hacia nosotros. Activar la apertura a los 0,8 segundos. Mantener los rostros separados hasta ocultarlos.\n\nAl oír el clic\nLas varillas se abren a la vez y lanzan una corona de gotas. Aparece un disco amarillo opaco entre el objetivo y la pareja, parte exterior de la tela hacia nosotros y punta en el centro. Una cámara oscila contra la cadera de la fotógrafa. El borde superior supera las cabezas y el inferior llega a media pantorrilla. Desaparecen pelo, caras y manos. Quedan cuatro zapatos en el mismo peldaño de granito. Las pantallas del primer plano se vuelven rectángulos amarillos borrosos.\n\nHasta el segundo seis\nMantener la posición. Algunos brazos se desplazan a los lados intentando ver algo. La fotógrafa corrige el ángulo dos centímetros con absoluta seriedad. Dejar a los novios un momento largo sin que nadie los vea.\n\n6–10 s · La prueba\nCámara inmóvil. Los zapatos rojos se acercan a los negros. La novia se pone de puntillas y el tacón más alejado se levanta del suelo durante un tiempo entero. El agua cae del borde de la tela. Los celulares bajan uno a uno. El tacón vuelve a la piedra con un pequeño golpe seco. La fotógrafa se permite una sonrisa de lado. Cortar con el círculo aún en su sitio.\n\nAl principio, ráfaga de falsos disparos, golpe sordo del resorte, lluvia sobre la tela, crujido de una suela y sonido seco del tacón. Nunca enseñar el beso. Sin música, diálogo, letras ni interfaces visibles.",
       "notes": [
         "10 s · 9:16 · 1080p · con sonido. Abrir a los 0,8 segundos.",
         "¿Has visto la señal antes de abrir el paraguas?"
@@ -712,7 +712,7 @@
         {
           "icon": "framing",
           "title": "Mantener los zapatos a la vista",
-          "body": "Reserva el cuarto inferior para ambos pares de zapatos y los móviles."
+          "body": "Reserva el cuarto inferior para ambos pares de zapatos y los celulares."
         },
         {
           "icon": "motion",

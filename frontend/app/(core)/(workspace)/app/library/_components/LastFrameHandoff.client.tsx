@@ -11,7 +11,7 @@ import { stageMediaHandoff } from '@/lib/media-handoff';
 const labels = {
   en: ['Use the last frame in a new video', 'Save the final frame to your library and open it in Create.', 'Preparing…', 'Could not open this frame. Try again.'],
   fr: ['Utiliser la dernière image dans une vidéo', 'Enregistrez la dernière image dans votre bibliothèque et ouvrez-la dans Créer.', 'Préparation…', 'Impossible d’ouvrir cette image. Réessayez.'],
-  es: ['Usar el último fotograma en un vídeo', 'Guarda el último fotograma en tu biblioteca y ábrelo en Crear.', 'Preparando…', 'No se pudo abrir este fotograma. Inténtalo de nuevo.'],
+  es: ['Usar el último fotograma en un video', 'Guarda el último fotograma en tu biblioteca y ábrelo en Crear.', 'Preparando…', 'No se pudo abrir este fotograma. Inténtalo de nuevo.'],
 };
 
 export function LastFrameHandoff({jobId, userId, locale}: {jobId: string; userId: string; locale: string}) {

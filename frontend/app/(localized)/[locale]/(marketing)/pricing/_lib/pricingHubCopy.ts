@@ -703,7 +703,7 @@ const es: PricingHubCopy = {
       recommendedTitle: 'Motores de video recomendados',
       recommendedDescription: 'Rutas de generación actual recomendadas para nuevas generaciones.',
       legacyTitle: 'Rutas de generación anterior y budget',
-      legacyDescription: 'Rutas antiguas o budget que aún pueden servir para pruebas de bajo coste.',
+      legacyDescription: 'Rutas antiguas o budget que aún pueden servir para pruebas de bajo costo.',
     },
     highlights: {
       checkInApp: 'Precio en la app',
@@ -747,8 +747,8 @@ const es: PricingHubCopy = {
     audioTitle: 'Precios de audio',
     toolTitle: 'Precios de herramientas de prep y upscale',
     characterImageNote: 'Los precios de Character Studio son por imagen generada: personaje, nuevo look o ficha. Una ficha cuenta como una imagen, independientemente del número de vistas. Elige una salida 1K, 2K o 4K.',
-    recastPricingNote: 'El precio depende de la resolución, los segundos del fragmento de vídeo de origen y los segundos generados. Sin vídeo de origen, solo cuentan los segundos generados. Revisa el presupuesto exacto antes de generar.',
-    recastExample: (output, source) => source ? `${output} s generados + ${source} s de origen` : `${output} s generados · sin vídeo de origen`,
+    recastPricingNote: 'El precio depende de la resolución, los segundos del fragmento de video de origen y los segundos generados. Sin video de origen, solo cuentan los segundos generados. Revisa el presupuesto exacto antes de generar.',
+    recastExample: (output, source) => source ? `${output} s generados + ${source} s de origen` : `${output} s generados · sin video de origen`,
     imageColumns: {
       engine: 'Motor de imagen',
       standard: '1 imagen estándar',
@@ -802,7 +802,7 @@ const es: PricingHubCopy = {
       "items": [
         {
           "title": "Créditos de medios comprados",
-          "body": "Los créditos de medios comprados y no usados permanecen en tu monedero entre proyectos, sin suscripción obligatoria. Nuestras condiciones actuales no especifican un plazo de caducidad ni de inactividad para este saldo. Contacta con soporte antes de comprar si necesitas confirmar un periodo de validez."
+          "body": "Los créditos de medios comprados y no usados permanecen en tu billetera entre proyectos, sin suscripción obligatoria. Nuestras condiciones actuales no especifican un plazo de caducidad ni de inactividad para este saldo. Contacta con soporte antes de comprar si necesitas confirmar un periodo de validez."
         },
         {
           "title": "Créditos promocionales, de bonificación y gratuitos",
@@ -815,19 +815,19 @@ const es: PricingHubCopy = {
       ],
       "links": {
         "termsHref": "/es/legal/terms#wallet-credits",
-        "terms": "Condiciones del monedero",
+        "terms": "Condiciones de la billetera",
         "refunds": "Política y solicitud de reembolso (inglés)",
         "support": "Consultar la validez con soporte",
         "studio": "Asistencia de Studio"
       }
     },
     modeLink: 'Comparar modos y créditos de Milo →',
-    projectBudgetLink: 'Planificar el presupuesto de un vídeo con IA',
+    projectBudgetLink: 'Planificar el presupuesto de un video con IA',
     title: "Créditos, presupuestos y reembolsos",
-    intro: "Tu monedero cubre los videos, las imágenes y el audio. Los créditos de Milo cubren la ayuda con prompts, guiones y montaje en Create y Studio.",
+    intro: "Tu billetera cubre los videos, las imágenes y el audio. Los créditos de Milo cubren la ayuda con prompts, guiones y montaje en Create y Studio.",
     cards: [
       {
-        title: "Monedero",
+        title: "Billetera",
         body: "Añade saldo desde 10 $. Paga por cada generación sin suscripción.",
         link: {
           href: '/pay-as-you-go-ai-video-generator',
@@ -840,7 +840,7 @@ const es: PricingHubCopy = {
       },
       {
         title: "Saldo devuelto por fallos técnicos",
-        body: "Si hay un fallo técnico, recuperas el importe en tu monedero. Se cobran las generaciones completadas. Cada nuevo intento tiene su propio presupuesto.",
+        body: "Si hay un fallo técnico, recuperas el monto en tu billetera. Se cobran las generaciones completadas. Cada nuevo intento tiene su propio presupuesto.",
       },
       {
         title: "Métodos de pago",

@@ -15,7 +15,7 @@ type Locale = 'en' | 'fr' | 'es';
 const FLAG_MAP: Record<Locale, string> = {
   en: '🇺🇸',
   fr: '🇫🇷',
-  es: '🇪🇸',
+  es: '🌎',
 };
 
 export function AppLanguageToggle() {

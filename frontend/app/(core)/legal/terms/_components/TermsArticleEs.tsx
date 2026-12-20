@@ -11,7 +11,7 @@ export function TermsArticleEs({
   return (
     <article className="stack-gap-lg text-base leading-relaxed text-text-secondary">
       <p>
-        Estos Términos regulan tu acceso y uso del espacio de trabajo MaxVideoAI (el «Servicio»), incluidas las funciones de vídeo asistido por IA, las recargas del
+        Estos Términos regulan tu acceso y uso del espacio de trabajo MaxVideoAI (el «Servicio»), incluidas las funciones de video asistido por IA, las recargas del
         wallet, la gestión de trabajos y los recibos. Al crear una cuenta o usar el Servicio aceptas estos Términos, la Política de privacidad y la Política de cookies.
       </p>
 
@@ -41,7 +41,7 @@ export function TermsArticleEs({
             <strong>Recargas del wallet.</strong> Puedes añadir fondos a tu wallet. Los saldos y recibos muestran la moneda indicada en el checkout.
           </li>
           <li>
-            <strong>Recibos.</strong> Los recibos detallan el importe pagado (impuestos o descuentos incluidos). No mostramos márgenes ni comisiones internas.
+            <strong>Recibos.</strong> Los recibos detallan el monto pagado (impuestos o descuentos incluidos). No mostramos márgenes ni comisiones internas.
           </li>
           <li>
             <strong>Impuestos.</strong> Según tu ubicación, los precios pueden mostrarse con o sin impuestos. Los tributos aplicables aparecen en el checkout y en los recibos.
@@ -50,7 +50,7 @@ export function TermsArticleEs({
             <strong>Reembolsos.</strong> Si no podemos completar un trabajo por un fallo técnico propio, podemos devolver el cobro al método original o acreditar tu wallet, de acuerdo con la normativa de consumo.
           </li>
         </ul>
-        <p>El abono de créditos al monedero restaura tu saldo para uso posterior; no anula un pago con tarjeta. Consulta la política de reembolsos para solicitudes sobre pagos o saldos no usados.</p>
+        <p>El abono de créditos a la billetera restaura tu saldo para uso posterior; no anula un pago con tarjeta. Consulta la política de reembolsos para solicitudes sobre pagos o saldos no usados.</p>
         <p><Link href="/return-policy#refund-review" className="font-medium underline">Política y procedimiento de reembolso (inglés)</Link></p>
       </section>
 
@@ -79,7 +79,7 @@ export function TermsArticleEs({
         </p>
         <div id="reference-rights" className="stack-gap-sm scroll-mt-[calc(var(--header-height)+24px)]">
           <h4 className="font-semibold text-text-primary">Uso del rostro o la voz de una persona real.</h4>
-          <p>Antes de utilizar una foto, un vídeo o una grabación como referencia, garantizas que tienes los derechos para usar el archivo. Por cada persona identificable, garantizas que has obtenido su consentimiento expreso u otra autorización válida para el uso previsto. Un representante legal o autorizado puede dar el consentimiento cuando la ley lo permita.</p>
+          <p>Antes de utilizar una foto, un video o una grabación como referencia, garantizas que tienes los derechos para usar el archivo. Por cada persona identificable, garantizas que has obtenido su consentimiento expreso u otra autorización válida para el uso previsto. Un representante legal o autorizado puede dar el consentimiento cuando la ley lo permita.</p>
           <p>La autorización debe cubrir el uso de la imagen o la voz para la creación solicitada, el envío de la referencia a MaxVideoAI y a los proveedores que realizan la generación, y el tratamiento de los datos del rostro o la voz por esas partes para ese fin. Esto también se aplica a los archivos obtenidos de internet, redes sociales o cámaras de vigilancia.</p>
           <p>Debes poder acreditar la autorización si se te solicita de forma razonable. Si caduca o se retira, deja de hacer nuevos usos que dependan de ella. Toda difusión del resultado debe respetar los usos autorizados. MaxVideoAI puede rechazar una referencia o suspender su reutilización si se cuestiona la autorización.</p>
         </div>
@@ -108,7 +108,7 @@ export function TermsArticleEs({
             ; atenderemos la solicitud salvo obligación legal en contrario. Un enlace de archivo compartido puede dar acceso al medio. Retirar una publicación no borra por sí sola los archivos almacenados ni las copias ya descargadas por terceros.
           </li>
           <li>
-            <strong>Cargas vs. contenido generado.</strong> Los logotipos, imágenes o vídeos que cargas siguen perteneciendo a sus respectivos titulares. Los utilizamos en las condiciones descritas anteriormente para producir el vídeo o resolver
+            <strong>Cargas vs. contenido generado.</strong> Los logotipos, imágenes o videos que cargas siguen perteneciendo a sus respectivos titulares. Los utilizamos en las condiciones descritas anteriormente para producir el video o resolver
             incidencias. Las salidas también son tuyas, sujetas a la licencia anterior, y eres responsable de los derechos de terceros incluidos en tus entradas o salidas.
           </li>
           <li>
@@ -165,7 +165,7 @@ export function TermsArticleEs({
       <section className="stack-gap-sm">
         <h3 className="text-lg font-semibold text-text-primary">12. Límite de responsabilidad</h3>
         <p>
-          En la medida permitida por la ley, nuestra responsabilidad total se limita a los importes que nos pagaste en los 12 meses previos al evento que originó la reclamación.
+          En la medida permitida por la ley, nuestra responsabilidad total se limita a los montos que nos pagaste en los 12 meses previos al evento que originó la reclamación.
           Esta cláusula no limita las responsabilidades que no puedan excluirse legalmente.
         </p>
       </section>

@@ -336,7 +336,7 @@
       },
       {
         "title": "Salida silenciosa",
-        "body": "Ray 3.2 entrega solo video en MaxVideoAI; añade musica, voz o sound design después.",
+        "body": "Ray 3.2 entrega solo video en MaxVideoAI; añade música, voz o sound design después.",
         "tone": "price"
       },
       {
@@ -381,8 +381,8 @@
         "body": "Explica primero qué se conserva de la fuente y después el cambio visual y la fuerza de reinterpretación."
       },
       {
-        "title": "Imagenes guia",
-        "body": "Usa una imagen guia o imagenes clave indexadas cuando momentos concretos del Modify necesitan dirección visual."
+        "title": "Imágenes guía",
+        "body": "Usa una imagen guía o imágenes clave indexadas cuando momentos concretos del Modify necesitan dirección visual."
       },
       {
         "title": "Destino Reframe",
@@ -513,13 +513,13 @@
       },
       {
         "id": "proof-4",
-        "title": "Cuadros guia",
-        "body": "Usa un cuadro o imagenes clave para dirigir momentos concretos.",
+        "title": "Cuadros guía",
+        "body": "Usa un cuadro o imágenes clave para dirigir momentos concretos.",
         "icon": "image"
       },
       {
         "id": "proof-5",
-        "title": "Control de coste",
+        "title": "Control de costo",
         "body": "Valida en 5 s / 540p o 720p antes de pasadas 1080p.",
         "icon": "shield"
       }

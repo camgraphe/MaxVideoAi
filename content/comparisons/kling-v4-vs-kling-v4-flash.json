@@ -47,12 +47,12 @@
   "es": {
     "meta": {
       "title": "Kling 4.0 vs Kling 4.0 Flash: controles y precios",
-      "description": "Compara Kling 4.0 y Flash: duración, resolución, referencias, prompts con varios planos, edición de vídeo y precios de MaxVideoAI.",
+      "description": "Compara Kling 4.0 y Flash: duración, resolución, referencias, prompts con varios planos, edición de video y precios de MaxVideoAI.",
       "titleBranding": "none"
     },
     "quickVerdict": {
       "title": "¿Qué Kling 4.0 elegir?",
-      "body": "Elige Flash para escenas de 3 a 20 segundos a 720p, creadas desde texto, una imagen inicial o referencias visuales. Dirige cortes, acción y diálogos nativos en un único prompt. Elige Kling 4.0 para 1080p, hasta 30 segundos, una imagen final opcional, prompts estructurados con duración por plano o su modo independiente de edición de vídeo. En MaxVideoAI, Flash no ofrece actualmente Modify ni Extend, imagen final ni campos de planificación por plano. Ambos modelos generan audio nativo sin interruptor de audio. Las tarjetas de precios comparan la creación desde texto con la misma duración. Para referencias de imagen o vídeo, consulta la cotización del espacio de trabajo con tus entradas exactas; las referencias de vídeo cambian el cálculo de Flash. Flash tiene una nota editorial global de 8,3/10 y una tabla completa, basadas en clips originales, una muestra de texto, registros de solicitudes y reseñas Flash atribuidas. La explicación de la estimación detalla las pruebas y sus límites; no es un benchmark controlado en condiciones idénticas."
+      "body": "Elige Flash para escenas de 3 a 20 segundos a 720p, creadas desde texto, una imagen inicial o referencias visuales. Dirige cortes, acción y diálogos nativos en un único prompt. Elige Kling 4.0 para 1080p, hasta 30 segundos, una imagen final opcional, prompts estructurados con duración por plano o su modo independiente de edición de video. En MaxVideoAI, Flash no ofrece actualmente Modify ni Extend, imagen final ni campos de planificación por plano. Ambos modelos generan audio nativo sin interruptor de audio. Las tarjetas de precios comparan la creación desde texto con la misma duración. Para referencias de imagen o video, consulta la cotización del espacio de trabajo con tus entradas exactas; las referencias de video cambian el cálculo de Flash. Flash tiene una nota editorial global de 8,3/10 y una tabla completa, basadas en clips originales, una muestra de texto, registros de solicitudes y reseñas Flash atribuidas. La explicación de la estimación detalla las pruebas y sus límites; no es un benchmark controlado en condiciones idénticas."
     },
     "primaryLinksTitle": "Explorar los modelos",
     "primaryLinks": [

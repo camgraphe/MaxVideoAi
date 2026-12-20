@@ -58,7 +58,7 @@ test('Studio web and mobile show the stored generation quote and keep creative r
     fr: 'Bonjour, je veux un devis pour une image carrée. Mon plafond est de 0,05 USD.',
     es: 'Necesito un presupuesto para una imagen cuadrada. Mi límite es de 0,05 USD.',
   };
-  const amounts = { en: /\$0\.07/, fr: /0,07\s*\$US/, es: /0,07\s*US\$/ };
+  const amounts = { en: /\$0\.07/, fr: /0,07\s*\$US/, es: /USD\s*0\.07/ };
   for (const [index, scenario] of cases.entries()) {
     const projectId = 'quote-reply-' + index;
     const reply = 'reply' in scenario ? scenario.reply : [scenario.claim, scenario.brief].filter(Boolean).join(' ');

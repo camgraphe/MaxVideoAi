@@ -6,7 +6,7 @@
     "description": "Genera stills y ediciones fotorrealistas con Nano Banana. Texto→Imagen e Imagen→Imagen para keyframes, miniaturas y referencias antes de animar en Sora, Veo o Kling.",
     "image": "https://media.maxvideoai.com/marketing/marketing/2e71a814-3eed-4965-8beb-bd22d1c243e4.png"
   },
-  "overview": "Nano Banana es tu sidekick de imagen fotorrealista en MaxVideoAI. Bloquea estilo, iluminación y encuadre antes de renderizar video—texto→imagen + edits desde la misma wallet y el mismo lab de prompts.",
+  "overview": "Nano Banana es tu sidekick de imagen fotorrealista en MaxVideoAI. Bloquea estilo, iluminación y encuadre antes de renderizar video—texto→imagen + edits desde la misma billetera y el mismo editor de prompts.",
   "hero": {
     "title": "Nano Banana – Generación de imágenes fotorrealistas",
     "intro": "Generación rápida de stills y edits desde lenguaje natural — pensada para exploración creativa rápida.",
@@ -159,7 +159,7 @@
     ],
     "whyTitle": "Por qué Nano Banana es potente",
     "heroDesc1": "Genera stills fotorrealistas y edits para bloquear estilo, iluminación y encuadre antes de animar en Sora, Veo o Kling.",
-    "heroDesc2": "Texto→imagen e imagen→imagen comparten la misma wallet y el mismo lab que tus motores de video, con 1–8 salidas por run.",
+    "heroDesc2": "Texto→imagen e imagen→imagen comparten la misma billetera y el mismo editor que tus motores de video, con 1–8 salidas por run.",
     "heroHighlights": [
       "Workflow speed‑first||Pensado para iterar rápido cuando necesitas muchas opciones.",
       "Edits sin tooling pesado||Describe el cambio en claro; mantén el resto consistente.",
@@ -300,7 +300,7 @@
       },
       {
         "title": "Workspace de imagen",
-        "body": "Mismo wallet, prompts e historial que el resto de MaxVideoAI.",
+        "body": "La misma billetera, los mismos prompts y el mismo historial que el resto de MaxVideoAI.",
         "tone": "continuity"
       }
     ],

@@ -220,7 +220,7 @@ function OwnedImageReferenceLibrary({
     >
       {kinds.map((value) => (
         <option key={value} value={value}>{!trial ? value : value === 'image' ? t('Images','Images','Imágenes')
-          : value === 'video' ? t('Videos','Vidéos','Vídeos') : 'Audio'}</option>
+          : value === 'video' ? t('Videos','Vidéos','Videos') : 'Audio'}</option>
       ))}
     </select>
   ) : null;

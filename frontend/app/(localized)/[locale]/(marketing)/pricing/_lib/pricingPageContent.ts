@@ -155,7 +155,7 @@ export const DEFAULT_EXAMPLE_COSTS: Record<AppLocale, ExampleCostsContent> = {
         duration: '10 s',
         resolution: '1280×720',
         audio: 'Incluido',
-        note: 'Seedance 2 usa una fórmula basada en tokens. Este ejemplo parte de 1280×720 a 24 fps, aplica la regla de precio mostrada en la app y redondea al céntimo superior.',
+        note: 'Seedance 2 usa una fórmula basada en tokens. Este ejemplo parte de 1280×720 a 24 fps, aplica la regla de precio mostrada en la app y redondea al centavo superior.',
         pricingScenario: {
           engineId: 'seedance-2-0',
           durationSec: 10,

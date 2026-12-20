@@ -108,7 +108,7 @@
     "pricingCopy": {
       "title": "Precios de MAGI-2",
       "subtitle": "El precio depende de la duración del video generado. El sonido y las referencias están incluidos.",
-      "footnote": "El importe de cada video se redondea al céntimo superior. Revisa el presupuesto en Crear antes de confirmar.",
+      "footnote": "El monto de cada video se redondea al centavo superior. Revisa el presupuesto en Crear antes de confirmar.",
       "ctaLabel": "Crear con MAGI-2",
       "ctaHref": "/app?engine=magi-2"
     },

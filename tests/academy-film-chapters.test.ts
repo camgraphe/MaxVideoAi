@@ -33,6 +33,7 @@ for (const lesson of academyLessons('en')) {
     if (release) assert.ok(resolved);
     for (const locale of locales) {
       const current = academyLessons(locale).find(item => item.id === id)!;
+      assert.ok(stepTimes(locale, current, old), locale + '/' + current.slug + ' lost its chapter links');
       const shorter = { ...current, steps: current.steps.slice(0, 1) };
       const url = getLocalizedUrl(locale, academyPath(current));
       const clips = keyMoments(locale, shorter, url, local);

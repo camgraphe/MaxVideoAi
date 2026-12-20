@@ -272,9 +272,9 @@
       },
       {
         "title": "Anima tu imagen",
-        "body": "Elige un modelo de vídeo para tu imagen final. Compara los flujos de imagen a vídeo antes de planificar el movimiento.",
+        "body": "Elige un modelo de video para tu imagen final. Compara los flujos de imagen a video antes de planificar el movimiento.",
         "cta": {
-          "label": "Comparar modelos de imagen a vídeo",
+          "label": "Comparar modelos de imagen a video",
           "href": "/es/comparativa/best-for/image-to-video"
         }
       },
@@ -329,7 +329,7 @@
     "tabNotes": [],
     "globalPrinciples": [
       "Revisa todas las letras, caras y manos antes de usar el resultado.",
-      "Para el primer fotograma de un vídeo, utiliza una pose clara y deja espacio para el movimiento. Seedream crea la imagen fija; anímala en una generación de vídeo aparte."
+      "Para el primer fotograma de un video, utiliza una pose clara y deja espacio para el movimiento. Seedream crea la imagen fija; anímala en una generación de video aparte."
     ],
     "engineWhy": [],
     "demo": null,
@@ -438,7 +438,7 @@
       {
         "id": "image-proof-5",
         "title": "Imágenes reutilizables",
-        "body": "Guarda el resultado antes de generar un vídeo por separado.",
+        "body": "Guarda el resultado antes de generar un video por separado.",
         "icon": "sparkles"
       }
     ],

@@ -83,7 +83,7 @@
     },
     {
       "q": "¿Cuánto cuesta un video de Seedance 2.6 en 720p?",
-      "a": "Sin video de entrada, generar en 720p cuesta 2,53 USD por 5 segundos o 15,17 USD por 30 segundos. Si adjuntas un video, su duración también influye en el precio. Revisa el importe antes de generar."
+      "a": "Sin video de entrada, generar en 720p cuesta 2,53 USD por 5 segundos o 15,17 USD por 30 segundos. Si adjuntas un video, su duración también influye en el precio. Revisa el monto antes de generar."
     },
     {
       "q": "¿En qué se diferencian Modificar y Extender?",
@@ -525,7 +525,7 @@
           "actions": [
             {
               "mode": "v2v",
-              "label": "Modificar mi vídeo"
+              "label": "Modificar mi video"
             }
           ],
           "visual": {
@@ -578,7 +578,7 @@
           "actions": [
             {
               "mode": "extend",
-              "label": "Extender mi vídeo"
+              "label": "Extender mi video"
             }
           ],
           "visual": {

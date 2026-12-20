@@ -13,7 +13,7 @@ export function recentMediaCopy(locale: string) {
   };
   if (locale.startsWith('es')) return {
     title: 'Recientes', activity: 'Actividad', viewAll: 'Ver todo', open: 'Abrir recientes', close: 'Cerrar',
-    image: 'Imágenes', video: 'Vídeos', audio: 'Audio', use: 'Usar como referencia',
+    image: 'Imágenes', video: 'Videos', audio: 'Audio', use: 'Usar como referencia',
     loading: 'Cargando medios…', error: 'No se pueden cargar los medios. Inténtalo de nuevo.', retry: 'Reintentar', refresh: 'Actualizar', refreshing: 'Actualizando…',
     empty: 'No hay medios terminados en esta categoría.', auth: 'Inicia sesión para ver tus medios.',
     helper: 'Elige un medio reciente para añadirlo',

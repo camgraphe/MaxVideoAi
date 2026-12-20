@@ -1,3 +1,4 @@
+import { currencyLocale } from '@/i18n/currency-locale';
 import Link from 'next/link';
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import type { AppLocale } from '@/i18n/locales';
@@ -10,7 +11,7 @@ import styles from './blog-project-budget.module.css';
 export function BlogProjectBudget({ locale }: { locale: AppLocale }) {
   const copy = getProjectBudgetCopy(locale);
   const path = (value: string) => localizePathFromEnglish(locale, value);
-  const money = new Intl.NumberFormat(locale, { style: 'currency', currency: 'USD' });
+  const money = new Intl.NumberFormat(currencyLocale(locale), { style: 'currency', currency: 'USD' });
   const sources = [
     { href: path('/pricing') },
     { href: path('/pay-as-you-go-ai-video-generator') },

@@ -130,7 +130,7 @@
     },
     {
       "title": "Transición imagen a video inicio / final",
-      "prompt": "Anima la imagen inicial subida de un deportivo aparcado hacia una salida fluida por la ciudad al atardecer y termina en la imagen final subida mientras las luces traseras dejan estelas en el encuadre."
+      "prompt": "Anima la imagen inicial subida de un auto deportivo estacionado hacia una salida fluida por la ciudad al atardecer y termina en la imagen final subida mientras las luces traseras dejan estelas en el encuadre."
     },
     {
       "title": "Beat draft más largo",
@@ -140,7 +140,7 @@
   "faqs": [
     {
       "q": "¿Para qué es mejor LTX 2.3 Fast?",
-      "a": "LTX 2.3 Fast funciona mejor para pruebas a menor coste, loops de borrador más largos, variantes sociales y exploración de prompts antes de llevar las salidas seleccionadas a LTX 2.3 Pro."
+      "a": "LTX 2.3 Fast funciona mejor para pruebas a menor costo, loops de borrador más largos, variantes sociales y exploración de prompts antes de llevar las salidas seleccionadas a LTX 2.3 Pro."
     },
     {
       "q": "¿En qué se diferencia LTX 2.3 Fast de LTX 2.3 Pro?",
@@ -152,7 +152,7 @@
     },
     {
       "q": "¿LTX 2.3 Fast es mejor que Pro para testing?",
-      "a": "Sí. LTX 2.3 Fast es la mejor opción actual cuando el objetivo es probar el comportamiento de prompts, comparar variantes con rapidez y mantener un coste más bajo en la fase inicial de iteración."
+      "a": "Sí. LTX 2.3 Fast es la mejor opción actual cuando el objetivo es probar el comportamiento de prompts, comparar variantes con rapidez y mantener un costo más bajo en la fase inicial de iteración."
     },
     {
       "q": "¿Cuándo debería usar LTX 2.3 Fast en lugar de LTX 2?",
@@ -191,10 +191,10 @@
     ],
     "whyTitle": "Precio, duración máxima y siguientes pasos",
     "heroHighlights": [
-      "Precio y duración máxima||Usa Fast para probar a menor coste en clips de 6 a 20 segundos, con la limitación actual de 1080p a 25 fps por encima de 10 segundos.",
+      "Precio y duración máxima||Usa Fast para probar a menor costo en clips de 6 a 20 segundos, con la limitación actual de 1080p a 25 fps por encima de 10 segundos.",
       "Fast vs Pro||Elige Fast para pruebas, borradores más largos e iteración rápida, y pasa a Pro cuando el workflow necesite más control.",
       "Empieza con ejemplos||Abre primero la página de ejemplos de LTX si quieres patrones reutilizables de prompts, ajustes y bases de imagen a video antes de generar.",
-      "Mejor para||Fast encaja bien en pruebas de prompts, variantes verticales, borradores largos y exploración de motion a menor coste."
+      "Mejor para||Fast encaja bien en pruebas de prompts, variantes verticales, borradores largos y exploración de motion a menor costo."
     ],
     "specTitle": "Specs reales - LTX 2.3 Fast en MaxVideoAI",
     "specNote": "Las specs reflejan el routing Fast público expuesto hoy.",
@@ -233,7 +233,7 @@
     ],
     "tipsTitle": "Fortalezas prácticas y límites",
     "strengths": [
-      "Buen equilibrio coste / velocidad para explorar ideas, probar hooks y producir variantes por ratio.",
+      "Buen equilibrio costo / velocidad para explorar ideas, probar hooks y producir variantes por ratio.",
       "Útil cuando quieres una página LTX más ligera, sin complejidad de extend / retake.",
       "El soporte de imagen inicial / imagen final lo hace práctico para cortes de transformación simples."
     ],
@@ -296,7 +296,7 @@
     "hero": {
       "eyebrow": "RUTA DE LEGADO LTX FAST DE GENERACIÓN ANTERIOR",
       "title": "LTX 2.3 Fast",
-      "subtitle": "Una exploración visual rápida para pruebas de prompts, ciclos de borrador de menor coste y borradores verticales/sociales.",
+      "subtitle": "Una exploración visual rápida para pruebas de prompts, ciclos de borrador de menor costo y borradores verticales/sociales.",
       "subtitleHighlights": [
         "exploración visual",
         "pruebas de prompts",
@@ -392,7 +392,7 @@
       },
       {
         "title": "¿Eliges un motor rápido?",
-        "body": "Compara LTX Fast con Seedance Fast cuando importan velocidad y coste de iteración.",
+        "body": "Compara LTX Fast con Seedance Fast cuando importan velocidad y costo de iteración.",
         "cta": {
           "label": "Comparar con Seedance Fast",
           "href": "/es/comparativa/ltx-2-3-fast-vs-seedance-2-0-fast"

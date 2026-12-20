@@ -20,7 +20,7 @@ const LONG_WAIT_COPY = {
 const PRIVATE_VIDEO_DELIVERY_COPY = {
   en: 'Retrieving the video',
   fr: 'Récupération de la vidéo',
-  es: 'Recuperando el vídeo',
+  es: 'Recuperando el video',
 };
 function duration(seconds: number) {
   const rounded = Math.round(seconds);

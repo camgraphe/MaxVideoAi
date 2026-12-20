@@ -18,9 +18,9 @@ export function exampleContinuationCopy(locale: string) {
     hint: 'Incluye prompt, ajustes y enlace. Si no aparece la solicitud, cópiala aquí.',
     connection: 'Conectar MaxVideoAI', newTab: 'pestaña nueva',
     intro: 'Ayúdame a adaptar este ejemplo de MaxVideoAI. Conserva su modelo y los ajustes conocidos como punto de partida y pregúntame qué quiero cambiar.',
-    source: 'Ejemplo', video: 'Vídeo original', prompt: 'Prompt original', settings: 'Ajustes conocidos', model: 'Modelo', mode: 'Modo', duration: 'Duración', resolution: 'Resolución', recordedResolution: 'Resolución registrada', aspect: 'Formato', audio: 'Audio', on: 'activado', off: 'desactivado', negative: 'Prompt negativo', references: 'Referencias públicas disponibles',
+    source: 'Ejemplo', video: 'Video original', prompt: 'Prompt original', settings: 'Ajustes conocidos', model: 'Modelo', mode: 'Modo', duration: 'Duración', resolution: 'Resolución', recordedResolution: 'Resolución registrada', aspect: 'Formato', audio: 'Audio', on: 'activado', off: 'desactivado', negative: 'Prompt negativo', references: 'Referencias públicas disponibles',
     missing: 'Los ajustes originales están incompletos. Confirma conmigo los valores que faltan antes de preparar la generación.',
-    inputs: 'No se transfieren archivos de referencia privados. Si este modo necesita referencias que faltan, pídeme que las proporcione. El enlace del vídeo es un ejemplo, no una referencia importada automáticamente.',
+    inputs: 'No se transfieren archivos de referencia privados. Si este modo necesita referencias que faltan, pídeme que las proporcione. El enlace del video es un ejemplo, no una referencia importada automáticamente.',
     approval: 'Comprueba los ajustes que admite actualmente este modelo, explica cualquier adaptación necesaria y presenta el precio exacto antes de generar. No generes nada hasta que apruebe ese precio.',
     connector: 'Usa las herramientas de MaxVideoAI si la conexión está disponible. Si no, guíame para conectar MaxVideoAI; no afirmes que ya está conectado.',
   } : {

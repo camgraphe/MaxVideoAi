@@ -61,13 +61,13 @@ const COPY={
   es:{
     project:'Anuncio de producto · Demostración',create:'Crear mi proyecto',references:'Referencias de este ejemplo',
     product:'Botella térmica',character:'Personaje',music:'Música · Electro-funk',
-    initial:'Me gustaría crear un anuncio de vídeo de 14 segundos para mi botella térmica.',
+    initial:'Me gustaría crear un anuncio de video de 14 segundos para mi botella térmica.',
     request:'Claro. ¿Tienes una imagen del producto, un personaje y una música para enviarme? Estas referencias nos ayudarán a definir los planos y el ambiente.',
     brief:'Aquí está mi producto en Image 1 y el personaje en Image 2. Utiliza Audio 1 como música. Quiero dos planos, con un montaje que siga su ritmo.',
     proposal:'Te propongo dos planos para un anuncio de 14 segundos:',
     shots:[
       {title:'Presentar el producto',body:'Un primer plano de la botella de Image 1, con luz suave y un ligero movimiento de cámara. El producto sigue siendo el protagonista.'},
-      {title:'El producto en la vida cotidiana',body:'El personaje de Image 2 lleva la misma botella a un parque. Un corte en un tiempo fuerte de Audio 1 conecta los planos y el vídeo termina mostrando el producto.'},
+      {title:'El producto en la vida cotidiana',body:'El personaje de Image 2 lleva la misma botella a un parque. Un corte en un tiempo fuerte de Audio 1 conecta los planos y el video termina mostrando el producto.'},
     ],
     sound:'La música acompaña los 14 segundos. Ajustaremos el corte a su ritmo durante el montaje.',
     confirmation:'Antes de generar los clips, te mostraré el modelo, los ajustes y el precio exacto para confirmar.',

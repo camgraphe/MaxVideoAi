@@ -104,7 +104,7 @@
             "sourceIds": []
           },
           {
-            "text": "El importe visible en esta demostración es USD 2.19. Revisa la cotización vigente junto a Modify video después de elegir tu video y tus ajustes.",
+            "text": "El monto visible en esta demostración es USD 2.19. Revisa la cotización vigente junto a Modify video después de elegir tu video y tus ajustes.",
             "sourceIds": []
           }
         ]
@@ -114,7 +114,7 @@
         "type": "media",
         "assetId": "wan-settings",
         "presentation": "single",
-        "alt": "Controles de Modify Video con 720p, 16:9, audio generado en On y un importe visible de USD 2.19.",
+        "alt": "Controles de Modify Video con 720p, 16:9, audio generado en On y un monto visible de USD 2.19.",
         "caption": "Elige el formato de salida, la resolución y el audio antes de revisar el precio."
       },
       {

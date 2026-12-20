@@ -49,12 +49,12 @@ export function videoExcerptCopy(locale: string, kind: 'video' | 'audio' = 'vide
           move: 'Mover fragmento',
           zoom: 'Ampliar fragmento',
           fullView: 'Vista completa',
-          whole: 'Vídeo completo',
+          whole: 'Video completo',
           dragHint: 'Arrastra los controles para ajustar',
           inPoint: 'Inicio',
           outPoint: 'Fin',
           timelineHelp: 'Flechas: 0,1 segundos; Mayús + flecha: 1 segundo. Inicio y Fin: límites. Arrastra la selección para moverla o la regla para buscar.',
-          loadingPreview: 'Abriendo el vídeo original…',
+          loadingPreview: 'Abriendo el video original…',
           editing: 'Eligiendo fragmento…',
           requires: 'Elige un fragmento dentro de los límites del modelo para calcular el precio.',
           choose: 'Elegir fragmento',
@@ -66,14 +66,14 @@ export function videoExcerptCopy(locale: string, kind: 'video' | 'audio' = 'vide
           busy: 'Preparando…',
           length: 'Duración seleccionada',
           limits: 'Límites del modelo',
-          invalid: 'Elige un inicio y un final válidos dentro del vídeo y de los límites del modelo.',
+          invalid: 'Elige un inicio y un final válidos dentro del video y de los límites del modelo.',
           quote: 'Preparar es gratis. Recalcularemos el precio de generación para este fragmento.',
           failed: 'No se pudo preparar el fragmento. Inténtalo de nuevo.',
           network: 'Comprueba tu conexión e intenta preparar el fragmento de nuevo.',
           malformed: 'No se pudo verificar el fragmento preparado. Inténtalo de nuevo.',
-          budget: `Usa un vídeo de ${limits.maxBytes / 1024 / 1024} MiB y ${limits.maxSourceSec} s como máximo, y un fragmento de ${limits.maxExcerptSec} s como máximo. Reduce también el tamaño de imagen o los fps si es necesario y respeta los límites del modelo. La generación con el vídeo completo sigue disponible según el modelo.`,
-          auth: 'Inicia sesión de nuevo y vuelve a elegir el vídeo.',
-          source: 'El vídeo ha cambiado o ya no está disponible. Vuelve a elegirlo.',
+          budget: `Usa un video de ${limits.maxBytes / 1024 / 1024} MiB y ${limits.maxSourceSec} s como máximo, y un fragmento de ${limits.maxExcerptSec} s como máximo. Reduce también el tamaño de imagen o los fps si es necesario y respeta los límites del modelo. La generación con el video completo sigue disponible según el modelo.`,
+          auth: 'Inicia sesión de nuevo y vuelve a elegir el video.',
+          source: 'El video ha cambiado o ya no está disponible. Vuelve a elegirlo.',
           model: 'Este modelo o modo ya no está disponible. Elige otro.',
           busyFailure: 'Ya hay una preparación en curso. Inténtalo dentro de un momento.',
         }
@@ -149,7 +149,7 @@ export function videoExcerptDurationMessage(
     if (selection) return `Amplía el fragmento seleccionado hasta al menos ${seconds} s.`;
     return kind === 'audio'
       ? `Este audio es demasiado corto. Elige un audio de al menos ${seconds} s para calcular el precio.`
-      : `Este vídeo es demasiado corto. Elige un vídeo de al menos ${seconds} s para calcular el precio.`;
+      : `Este video es demasiado corto. Elige un video de al menos ${seconds} s para calcular el precio.`;
   }
   if (issue === 'too-long') return `Choose a section of ${seconds} s or less to calculate the price.`;
   if (selection) return `Extend the selected section to at least ${seconds} s.`;

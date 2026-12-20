@@ -12,7 +12,7 @@ export function CompactLibrarySource({ locale, source, availableSources, sourceL
   const label = source === 'all' ? tools : compactMediaSource(source, locale, sourceLabels[source] ?? source);
   return <CompactLibraryPopup className="compact-library-tools-trigger" label={label} active={source !== 'all'}>
     {(close) => <div className="compact-library-tools-menu">
-      <p>{fr ? 'Les résultats restent classés dans Images, Vidéos ou Audio.' : es ? 'Los resultados también aparecen en Imágenes, Vídeos o Audio.' : 'Results also appear in Images, Videos or Audio.'}</p>
+      <p>{fr ? 'Les résultats restent classés dans Images, Vidéos ou Audio.' : es ? 'Los resultados también aparecen en Imágenes, Videos o Audio.' : 'Results also appear in Images, Videos or Audio.'}</p>
       {[{ label: tools, values: availableSources.filter(value => !origins.has(value)) }, { label: fr ? 'Autres médias' : es ? 'Otros medios' : 'Other media', values: availableSources.filter(value => origins.has(value)) }].filter(group => group.values.length).map(group => <div key={group.label} role="group" aria-label={group.label}>
         <strong>{group.label}</strong>
         {group.values.map(value => <button key={value} type="button" aria-pressed={source === value} onClick={() => { onSourceChange(value); close(); }}>

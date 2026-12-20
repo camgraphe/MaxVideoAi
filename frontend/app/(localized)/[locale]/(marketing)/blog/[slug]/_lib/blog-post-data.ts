@@ -27,7 +27,7 @@ export const BLOG_SLUG_MAP = buildSlugMap('blog');
 export const localeDateMap: Record<AppLocale, string> = {
   en: 'en-US',
   fr: 'fr-FR',
-  es: 'es-ES',
+  es: 'es-419',
 };
 
 export const BLOG_TITLE_OVERRIDES: Partial<Record<string, Partial<Record<AppLocale, string>>>> = {

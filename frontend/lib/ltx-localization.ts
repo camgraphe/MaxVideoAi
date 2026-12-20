@@ -236,7 +236,7 @@ const WORKFLOW_COPY: Record<UiLocale, WorkflowCopy> = {
     defaultOption: 'Par défaut',
   },
   es: {
-    generateVideo: 'Crear vídeo',
+    generateVideo: 'Crear video',
     removeAudioToUnlock: 'Quita el audio fuente para desbloquear Extender video y Retake de video.',
     audioUnsupported:
       'Este motor no admite Audio → Video. Quita el audio fuente o cambia a LTX 2.3 Pro.',

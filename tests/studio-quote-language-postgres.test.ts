@@ -24,7 +24,7 @@ const response = (quote: boolean): StudioDirectorResponse => ({
   }] : [],
 });
 
-const localePrice = { fr: /Devis de génération.*0,07/, es: /Presupuesto de generación.*0,07/, en: /Generation quote.*\$0\.07/ };
+const localePrice = { fr: /Devis de génération.*0,07/, es: /Presupuesto de generación.*USD\s*0\.07/, en: /Generation quote.*\$0\.07/ };
 const authoredTurn = (message: string, requestId = randomUUID(), locale?: 'fr' | 'es' | 'en') =>
   ({ requestId, message, references: [], referenceMentions: [], ...(locale ? { locale } : {}) });
 

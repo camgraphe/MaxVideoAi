@@ -48,7 +48,7 @@ const copy: Record<AppLocale, Pick<McpHostProof, 'eyebrow' | 'heading' | 'captio
     caption:
       'Un video MaxVideoAI terminado mostrado en línea en Claude Desktop durante una prueba controlada en staging. El resultado se guarda en la biblioteca MaxVideoAI conectada. Los 0,95 $ mostrados corresponden a esta captura, no a un precio actual.',
     alt:
-      'Conversación de Claude Desktop con un video MaxVideoAI terminado en un reproductor integrado, un importe de captura de 0,95 $, confirmación de guardado en la biblioteca y un botón para abrir MaxVideoAI.',
+      'Conversación de Claude Desktop con un video MaxVideoAI terminado en un reproductor integrado, un monto de captura de 0,95 $, confirmación de guardado en la biblioteca y un botón para abrir MaxVideoAI.',
   },
 };
 

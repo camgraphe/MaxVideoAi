@@ -77,7 +77,7 @@ test('library and Studio final controls replace a 1080p quote before submitting 
       await expect(page.getByRole('button', { name: fr ? /Lancer le final/ : es ? /Generar el final/ : /Render final/ })).toHaveCount(0);
       assert.deepEqual(requests, [{ path: '/api/preflight', resolution: '1080p' }], 'selection alone cannot submit or request a charge');
       await page.getByRole('button', { name: fr ? /Finaliser en 4K/ : es ? /Finalizar en 4K/ : /Finalize in 4K/ }).click();
-      const submit = page.getByRole('button', { name: fr ? /Lancer le final.*9,14/ : es ? /Generar el final.*9,14/ : /Render final.*9\.14/ });
+      const submit = page.getByRole('button', { name: fr ? /Lancer le final.*9,14/ : es ? /Generar el final.*USD\s*9\.14/ : /Render final.*9\.14/ });
       await expect(submit).toBeEnabled();
       assert.equal(requests.filter(row => row.path === '/api/generate').length, 0);
       await submit.click();

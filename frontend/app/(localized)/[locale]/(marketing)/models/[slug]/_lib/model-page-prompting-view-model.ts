@@ -225,7 +225,15 @@ export function buildModelPromptingViewModel(
     promptFilm,
     tabs: {
       items: [...input.content.tabs.map(tab => {
-        if (!tab.matchPublicExample) return tab;
+        if (!tab.matchPublicExample) {
+          // The original prompt translations also belong to an approved shot list.
+          // Localize phone references only for display. Keep exact gallery matches untouched.
+          if (input.locale !== 'es' || tab.language !== 'es') return tab;
+          const copy = tab.copy
+            .replace(/\b(el|un) móvil\b/g, '$1 celular')
+            .replace(/\b([Ll]os|[Cc]uatro) móviles\b/g, '$1 celulares');
+          return copy === tab.copy ? tab : { ...tab, copy };
+        }
         // Only the selected public gallery can establish a rendered recipe.
         // Its replay link restores settings and reference images from that job.
         const example = input.galleryVideos?.find(media =>

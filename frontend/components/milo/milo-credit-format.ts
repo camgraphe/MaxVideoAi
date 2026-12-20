@@ -13,7 +13,7 @@ export function miloWalletTopUpMinimum(locale: AppLocale) {
 export function miloWalletTopUpHint(locale: AppLocale) {
   const minimum = miloWalletTopUpMinimum(locale);
   if (locale === 'fr') return `Recharge du portefeuille dès ${minimum}.`;
-  if (locale === 'es') return `Puedes recargar tu monedero desde ${minimum}.`;
+  if (locale === 'es') return `Puedes recargar tu billetera desde ${minimum}.`;
   return `Wallet top-ups start at ${minimum}.`;
 }
 

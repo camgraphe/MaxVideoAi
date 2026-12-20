@@ -1,3 +1,4 @@
+import { currencyLocale } from '@/i18n/currency-locale';
 import { Fragment } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -33,7 +34,7 @@ export function BlogPlatformGuide({ locale }: { locale: AppLocale }) {
   const pricingHref = localized(projectCostExample.pricePath) + '#' + projectCostExample.priceFragment;
   const budget = projectAttemptBudget(1);
   const amounts = [projectCostExample.initialFundingCents, budget.spentCents, budget.remainingCents];
-  const currency = new Intl.NumberFormat(locale, { style: 'currency', currency: 'USD', currencyDisplay: 'code' });
+  const currency = new Intl.NumberFormat(currencyLocale(locale), { style: 'currency', currency: 'USD', currencyDisplay: 'code' });
   const date = new Intl.DateTimeFormat(locale, { dateStyle: 'long', timeZone: 'UTC' });
 
   return (

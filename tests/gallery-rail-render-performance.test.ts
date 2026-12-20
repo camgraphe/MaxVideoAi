@@ -152,7 +152,7 @@ test('owned rail prices identify the recorded cost and preserve final charge pre
     h.run(() => h.fixture.locale('fr'));
     assert.match(h.win.document.body.textContent!, /Coût d’origine.*\$2\.06/);
     h.run(() => h.fixture.locale('es'));
-    assert.match(h.win.document.body.textContent!, /Coste original.*\$2\.06/);
+    assert.match(h.win.document.body.textContent!, /Costo original.*\$2\.06/);
   } finally { h.close(); }
 });
 

@@ -88,16 +88,16 @@
       "description": "Compara Seedance 2.0 Mini y Happy Horse 1.1 por costo de video por lote, audio nativo, sincronización labial, referencias, calificaciones y flujos de marketing.",
       "titleBranding": "none"
     },
-    "heroIntro": "Usa Seedance 2.0 Mini cuando buscas una ruta Dreamina Seedance de menor coste para batches ecommerce, variantes social, ediciones de video, pruebas de extension y produccion frecuente en 480p o 720p. Usa Happy Horse 1.1 cuando la escena depende de audio sincronizado nativo, dialogo, lip-sync y mejor comportamiento de personajes que hablan. Esta comparacion Mini es scorecard-only por ahora: se centra en specs, posicionamiento y ayuda de decision en lugar de videos lado a lado.",
+    "heroIntro": "Usa Seedance 2.0 Mini cuando buscas una ruta Dreamina Seedance de menor costo para batches ecommerce, variantes social, ediciones de video, pruebas de extensión y producción frecuente en 480p o 720p. Usa Happy Horse 1.1 cuando la escena depende de audio sincronizado nativo, diálogo, lip-sync y mejor comportamiento de personajes que hablan. Esta comparación Mini es scorecard-only por ahora: se centra en specs, posicionamiento y ayuda de decisión en lugar de videos lado a lado.",
     "primaryLinksTitle": "Siguientes pasos recomendados",
     "primaryLinks": [
       {
         "href": "/models/dreamina-seedance-2-0-mini",
-        "label": "Abrir la pagina del modelo Seedance 2.0 Mini"
+        "label": "Abrir la página del modelo Seedance 2.0 Mini"
       },
       {
         "href": "/models/happy-horse-1-1",
-        "label": "Abrir la pagina del modelo Happy Horse 1.1"
+        "label": "Abrir la página del modelo Happy Horse 1.1"
       },
       {
         "href": "/ai-video-engines/dreamina-seedance-2-0-mini-vs-seedance-2-0-fast",
@@ -110,15 +110,15 @@
       "items": [
         {
           "question": "Cuando elegir Seedance 2.0 Mini?",
-          "answer": "Elige Mini para produccion batch de menor coste, variantes ecommerce, pruebas de hooks UGC, ediciones de video, extensiones y experimentos de alta frecuencia cuando 480p o 720p es suficiente."
+          "answer": "Elige Mini para producción batch de menor costo, variantes ecommerce, pruebas de hooks UGC, ediciones de video, extensiones y experimentos de alta frecuencia cuando 480p o 720p es suficiente."
         },
         {
           "question": "Cuando Happy Horse 1.1 encaja mejor?",
-          "answer": "Elige Happy Horse 1.1 cuando audio nativo, lip-sync multilingue, personajes que hablan y sujetos de referencia importan mas que el coste por variante mas bajo."
+          "answer": "Elige Happy Horse 1.1 cuando audio nativo, lip-sync multilingue, personajes que hablan y sujetos de referencia importan más que el costo por variante más bajo."
         },
         {
-          "question": "Por que esta pagina Mini es scorecard-only?",
-          "answer": "Las paginas Mini usan scorecards, specs y copy de decision hasta que haya renders Mini lado a lado listos, por eso esta pagina no muestra videos comparativos todavia."
+          "question": "Por que esta página Mini es scorecard-only?",
+          "answer": "Las páginas Mini usan scorecards, specs y copy de decisión hasta que haya renders Mini lado a lado listos, por eso esta página no muestra videos comparativos todavía."
         }
       ]
     }

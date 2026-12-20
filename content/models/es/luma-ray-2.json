@@ -3,12 +3,12 @@
   "versionLabel": "Ray 2",
   "seo": {
     "title": "Luma Ray 2 Specs, Precio y workflows legacy | MaxVideoAI",
-    "description": "Usa Luma Ray 2 en MaxVideoAI como ruta Luma de generacion anterior para tomas cinematicas, image-to-video, modify sobre video fuente y reframes. Empieza los nuevos workflows Luma en Ray 3.2 para Modify keyframes y Reframe.",
+    "description": "Usa Luma Ray 2 en MaxVideoAI como ruta Luma de generación anterior para tomas cinematicas, image-to-video, modify sobre video fuente y reframes. Empieza los nuevos workflows Luma en Ray 3.2 para Modify keyframes y Reframe.",
     "image": "/hero/luma-dream.jpg"
   },
-  "overview": "Luma Ray 2 es una ruta Luma de generacion anterior dentro de MaxVideoAI. Mantenla para prompts legacy, comparativas antiguas y generaciones compatibles con Ray 2, pero empieza el nuevo trabajo Luma en Ray 3.2 para Modify keyframes y Reframe.",
+  "overview": "Luma Ray 2 es una ruta Luma de generación anterior dentro de MaxVideoAI. Mantenla para prompts legacy, comparativas antiguas y generaciones compatibles con Ray 2, pero empieza el nuevo trabajo Luma en Ray 3.2 para Modify keyframes y Reframe.",
   "hero": {
-    "title": "Luma Ray 2 - generar, modify y reframe en una sola pagina",
+    "title": "Luma Ray 2 - generar, modify y reframe en una sola página",
     "intro": "Usa Ray 2 cuando necesites retomar prompts Luma antiguos o mantener runs text-to-video, image-to-video, Modify y Reframe compatibles con Ray 2. Para nuevas producciones Luma, Ray 3.2 es la ruta actual.",
     "badge": "Ruta Luma legacy - T2V + I2V + Modify + Reframe",
     "ctaPrimary": {
@@ -30,7 +30,7 @@
     "title": "Mejor para",
     "items": [
       {
-        "title": "Concept films cinematograficos premium",
+        "title": "Concept films cinematográficos premium",
         "icon": "camera"
       },
       {
@@ -55,27 +55,27 @@
       }
     ]
   },
-  "technicalOverviewTitle": "Resumen tecnico",
+  "technicalOverviewTitle": "Resumen técnico",
   "technicalOverview": [
     {
-      "label": "Workflows de generacion",
+      "label": "Workflows de generación",
       "body": "Text-to-Video e Image-to-Video con clips de 5 s o 9 s"
     },
     {
-      "label": "Workflows de edicion",
+      "label": "Workflows de edición",
       "body": "Modify y Reframe usan un video fuente subido en lugar de presets fijos de 5 s o 9 s"
     },
     {
-      "label": "Resolucion",
+      "label": "Resolución",
       "body": "540p, 720p o 1080p para los modos generate"
     },
     {
       "label": "Aspect ratios",
-      "body": "16:9, 9:16, 4:3, 3:4, 21:9 y 9:21 en generate; Reframe tambien agrega 1:1"
+      "body": "16:9, 9:16, 4:3, 3:4, 21:9 y 9:21 en generate; Reframe también agrega 1:1"
     },
     {
       "label": "Controles de imagen",
-      "body": "Image-to-Video acepta una start image y una end image opcional; Modify y Reframe tambien aceptan un still de referencia opcional"
+      "body": "Image-to-Video acepta una start image y una end image opcional; Modify y Reframe también aceptan un still de referencia opcional"
     },
     {
       "label": "Opciones Modify",
@@ -83,7 +83,7 @@
     },
     {
       "label": "Opciones Reframe",
-      "body": "Aspect ratio objetivo mas anclas de grilla y coordenadas de crop opcionales"
+      "body": "Aspect ratio objetivo más anclas de grilla y coordenadas de crop opcionales"
     },
     {
       "label": "Pricing",
@@ -91,24 +91,24 @@
     }
   ],
   "promptStructure": {
-    "title": "Como escribir prompts para Luma Ray 2 segun el workflow",
-    "quote": "Mode: Modify. Objetivo: mantener el movimiento de camara y el timing del video fuente. Cambio: textura metallic silk, highlights mas frios, set mas limpio. Strength: flex_2.",
+    "title": "Como escribir prompts para Luma Ray 2 según el workflow",
+    "quote": "Mode: Modify. Objetivo: mantener el movimiento de cámara y el timing del video fuente. Cambio: textura metallic silk, highlights más fríos, set más limpio. Strength: flex_2.",
     "description": "Piensa en Ray 2 como cuatro workflows relacionados, no como una sola caja de prompt generica. El prompt correcto depende de si estas creando un plano nuevo, animando un still, modificando un clip existente o reframing para otro formato.",
     "steps": [
-      "Para Text-to-Video, escribe un sujeto claro, un movimiento de camara, una direccion de luz y luego elige duracion, resolucion y formato.",
-      "Para Image-to-Video, deja que el still ancle la primera frame y usa el prompt para definir movimiento y evolucion de la escena.",
-      "Agrega una end image solo cuando la composicion final importe mas que el movimiento libre.",
+      "Para Text-to-Video, escribe un sujeto claro, un movimiento de cámara, una dirección de luz y luego elige duración, resolución y formato.",
+      "Para Image-to-Video, deja que el still ancle la primera frame y usa el prompt para definir movimiento y evolución de la escena.",
+      "Agrega una end image solo cuando la composición final importe más que el movimiento libre.",
       "Para Modify, explica que debe permanecer del clip fuente y que debe cambiar, luego elige el preset adecuado de adhere, flex o reimagine.",
       "Para Reframe, describe el sujeto prioritario y el resultado de crop que buscas en lugar de reescribir toda la escena.",
-      "Usa lenguaje corto y a nivel de toma. Ray 2 funciona mejor cuando la instruccion sigue siendo cinematografica pero controlada."
+      "Usa lenguaje corto y a nivel de toma. Ray 2 funciona mejor cuando la instrucción sigue siendo cinematográfica pero controlada."
     ]
   },
   "tips": {
-    "title": "Consejos y limites",
+    "title": "Consejos y límites",
     "items": [
-      "Usa Ray 2 cuando la calidad importe mas que la velocidad bruta de iteracion.",
+      "Usa Ray 2 cuando la calidad importe más que la velocidad bruta de iteración.",
       "Empieza en Text-to-Video o Image-to-Video y pasa a Modify solo cuando el blocking ya funciona.",
-      "Usa los presets adhere cuando la continuidad sea clave; ve hacia flex o reimagine cuando busques un cambio visual mas fuerte.",
+      "Usa los presets adhere cuando la continuidad sea clave; ve hacia flex o reimagine cuando busques un cambio visual más fuerte.",
       "Usa Reframe para versiones de entrega, sobre todo 9:16 y 1:1 desde un master horizontal aprobado.",
       "Mantiene generate para tomas nuevas y los workflows de edit para conservar footage fuerte mientras cambias estilo o formato."
     ]
@@ -120,7 +120,7 @@
   "prompts": [
     {
       "title": "Plano de lobby de lujo en text-to-video",
-      "prompt": "Lobby de hotel boutique al atardecer, iluminacion practica calida sobre marmol pulido, lento dolly hacia adelante, ritmo cinematografico contenido, 9s, 16:9 en 1080p."
+      "prompt": "Lobby de hotel boutique al atardecer, iluminación practica calida sobre marmol pulido, lento dolly hacia adelante, ritmo cinematográfico contenido, 9s, 16:9 en 1080p."
     },
     {
       "title": "Still editorial en image-to-video",
@@ -128,7 +128,7 @@
     },
     {
       "title": "Modify con cambio de estilo",
-      "prompt": "Mantener el timing y el movimiento de camara del clip fuente, transformar el vestuario en metallic silk, enfriar los highlights, simplificar el set, flex_2.",
+      "prompt": "Mantener el timing y el movimiento de cámara del clip fuente, transformar el vestuario en metallic silk, enfriar los highlights, simplificar el set, flex_2.",
       "notes": "Sube primero el video fuente y luego elige el preset modify que coincide con la intensidad del cambio."
     },
     {
@@ -138,26 +138,26 @@
   ],
   "faqs": [
     {
-      "q": "Que workflows expone Luma Ray 2 en MaxVideoAI?",
-      "a": "Ray 2 mantiene la familia de workflows Luma activa dentro de una sola pagina de modelo: text-to-video, image-to-video, modify y reframe."
+      "q": "¿Qué funciones ofrece Luma Ray 2 en MaxVideoAI?",
+      "a": "En la página de Ray 2 puedes crear un video a partir de texto o imágenes, modificarlo con Modify o ajustar el encuadre con Reframe."
     },
     {
-      "q": "Que opciones se exponen en Modify?",
-      "a": "Modify usa un video fuente mas un prompt opcional y un still de referencia opcional. MaxVideoAI expone los presets desde adhere_1 hasta reimagine_3."
+      "q": "¿Qué opciones ofrece Modify?",
+      "a": "Sube el video original. Puedes agregar un prompt y una imagen de referencia. Los ajustes predefinidos van de adhere_1 a reimagine_3."
     },
     {
-      "q": "Que opciones se exponen en Reframe?",
-      "a": "Reframe usa un video fuente, un aspect ratio objetivo, un prompt opcional, un still de referencia opcional y controles opcionales de grilla y ventana de crop."
+      "q": "¿Qué opciones ofrece Reframe?",
+      "a": "Sube el video y elige la relación de aspecto que necesitas. Puedes agregar un prompt y una imagen de referencia, usar la cuadrícula y ajustar el área de recorte."
     },
     {
-      "q": "Cuando elegir Ray 2 en lugar de Ray 2 Flash?",
-      "a": "Elige Ray 2 cuando quieras el tier premium de Luma para finales mas solidos, mientras que Ray 2 Flash sirve mejor para drafts rapidos e iteracion mas barata."
+      "q": "¿Cuándo elegir Ray 2 en lugar de Ray 2 Flash?",
+      "a": "Elige Ray 2 para preparar la versión final y Ray 2 Flash para probar variaciones rápido y a menor costo."
     }
   ],
   "custom": {
-    "heroDesc1": "Luma Ray 2 ya no es una pagina reducida de text-to-video dentro de MaxVideoAI. Ahora sigue el mismo patron workflow-first de las paginas LTX y Veo mas completas: un modelo publico, varios workflows Luma activos.",
-    "heroDesc2": "Eso importa en produccion. Puedes generar una toma desde texto, animar un still, modificar un clip fuente ganador y reframear el master aprobado para social sin cambiar de familia de modelo.",
-    "heroSupportLine": "Ideal para trabajo cinematografico premium cuando quieres generacion y edicion sobre video fuente en una misma superficie Luma.",
+    "heroDesc1": "Luma Ray 2 ya no es una página reducida de text-to-video dentro de MaxVideoAI. Ahora sigue el mismo patrón workflow-first de las páginas LTX y Veo más completas: un modelo público con varias funciones de Luma.",
+    "heroDesc2": "Eso importa en producción. Puedes generar una toma desde texto, animar un still, modificar un clip fuente ganador y reframear el master aprobado para social sin cambiar de familia de modelo.",
+    "heroSupportLine": "Ideal para trabajo cinematográfico premium cuando quieres generación y edición sobre video fuente en una misma superficie Luma.",
     "heroSpecChips": [
       {
         "label": "Text->Video",
@@ -184,32 +184,32 @@
         "icon": "resolution"
       }
     ],
-    "whyTitle": "Por que Luma Ray 2 es estrategicamente util",
+    "whyTitle": "Por que Luma Ray 2 es estrategicamente útil",
     "heroHighlights": [
-      "Un modelo, cobertura workflow real||Crea clips nuevos, anima stills, modifica footage existente y reframea tomas aprobadas desde la misma pagina Luma.",
-      "Modify ya no esta oculto||Los presets adhere, flex y reimagine estan expuestos de forma directa para decidir cuanto debe alejarse la edicion del clip fuente.",
+      "Un modelo, cobertura workflow real||Crea clips nuevos, anima stills, modifica footage existente y reframea tomas aprobadas desde la misma página Luma.",
+      "Ajustes de Modify||Elige entre adhere, flex y reimagine para controlar cuánto cambia el video original.",
       "Reframe es una herramienta de entrega real||Las salidas cuadradas y verticales importan cuando un master aprobado debe ir a paid social, mobile y commerce.",
-      "Historia de familia mas limpia||Ray 2 sigue siendo el tier premium, Ray 2 Flash sigue siendo el tier rapido, pero ambos modelos exponen ya la superficie workflow publica real."
+      "Historia de familia más limpia||Ray 2 sigue siendo el tier premium, Ray 2 Flash sigue siendo el tier rápido, pero ambos modelos exponen ya la superficie workflow publica real."
     ],
     "specTitle": "Specs reales - Luma Ray 2 en MaxVideoAI",
     "specNote": "Estas specs describen el routing Luma activo expuesto hoy en MaxVideoAI, no una superficie placeholder reducida.",
     "specSections": [
       {
         "title": "Workflows generate",
-        "intro": "Text-to-Video e Image-to-Video son los modos de creacion: 5 o 9 segundos, 540p a 1080p, varios ratios cinematograficos, loop opcional y end image opcional para runs guiados por imagen.",
+        "intro": "Text-to-Video e Image-to-Video son los modos de creación: 5 o 9 segundos, 540p a 1080p, varios ratios cinematográficos, loop opcional y end image opcional para runs guiados por imagen.",
         "items": [
-          "Usa Text-to-Video para nuevos beats cinematograficos.",
+          "Usa Text-to-Video para nuevos beats cinematográficos.",
           "Usa Image-to-Video cuando la primera frame deba mantenerse on-brand.",
-          "Agrega una end image solo si la composicion final importa.",
+          "Agrega una end image solo si la composición final importa.",
           "Usa loop para pruebas de ambiente o producto."
         ]
       },
       {
         "title": "Modify y Reframe",
-        "intro": "La ampliacion del workflow no es solo marketing. Ray 2 expone ahora la edicion sobre video fuente de forma directa, y eso cambia su valor en produccion.",
+        "intro": "La ampliación del workflow no es solo marketing. Ray 2 expone ahora la edición sobre video fuente de forma directa, y eso cambia su valor en producción.",
         "items": [
-          "Modify preserva el timing y el movimiento de camara mientras cambia look, styling o interpretacion de escena.",
-          "Los presets adhere se mantienen cerca del clip fuente, mientras que flex y reimagine permiten mas deriva creativa.",
+          "Modify preserva el timing y el movimiento de cámara mientras cambia look, styling o interpretación de escena.",
+          "Los presets adhere se mantienen cerca del clip fuente, mientras que flex y reimagine permiten más deriva creativa.",
           "Reframe mantiene el movimiento pero cambia el formato de entrega, con salida cuadrada y vertical.",
           "Los controles opcionales de crop y grilla ayudan a mantener al sujeto prioritario dentro del nuevo encuadre."
         ]
@@ -217,34 +217,34 @@
     ],
     "whatTitle": "Como funciona Luma Ray 2 en MaxVideoAI",
     "whatIntro1": "Elige Luma Ray 2, mantente en Generate Video para workflows de texto e imagen, o cambia a Modify / Reframe cuando trabajes a partir de un video fuente subido.",
-    "whatIntro2": "Esto mantiene la familia simple a nivel de modelo mientras expone los workflows Luma activos donde corresponde: en la pagina del modelo y en el workspace.",
+    "whatIntro2": "Esto mantiene la familia simple a nivel de modelo mientras expone los workflows Luma activos donde corresponde: en la página del modelo y en el workspace.",
     "whatFlowTitle": "Workflow",
     "whatFlowSteps": [
       "Elige Luma Ray 2 como engine.",
       "Mantente en Generate Video para workflows de texto e imagen, o cambia a Modify / Reframe para ediciones sobre video fuente.",
-      "En generate, elige 5s o 9s y luego la resolucion y el ratio.",
+      "En generate, elige 5s o 9s y luego la resolución y el ratio.",
       "Sube el asset correspondiente al workflow activo: start image, end image opcional o video fuente.",
       "Para Modify, elige el preset adhere, flex o reimagine adecuado.",
       "Revisa el precio live antes de generar y luego itera solo sobre el workflow que importa."
     ],
-    "tipsTitle": "Fortalezas practicas y limites",
+    "tipsTitle": "Fortalezas prácticas y límites",
     "strengths": [
       "Superficie workflow Luma de alto valor: generate, modify y reframe en el mismo sitio.",
-      "Muy util cuando la calidad cinematografica importa pero el plan de entrega tambien exige ediciones sobre video fuente.",
-      "Historia de producto mas limpia que exponer pseudo-modelos publicos separados para modify o reframe."
+      "Muy útil cuando la calidad cinematográfica importa pero el plan de entrega también exige ediciones sobre video fuente.",
+      "Historia de producto más limpia que exponer pseudo-modelos publicos separados para modify o reframe."
     ],
     "boundaries": [
-      "Las duraciones de 5s y 9s y la resolucion 540p a 1080p aplican a los modos generate, no a la duracion de las ediciones sobre video fuente.",
+      "Las duraciones de 5s y 9s y la resolución 540p a 1080p aplican a los modos generate, no a la duración de las ediciones sobre video fuente.",
       "Modify y Reframe dependen siempre de la calidad y claridad del clip fuente subido.",
-      "Ray 2 sigue siendo el tier premium; Flash sigue siendo mejor para iteracion rapida al inicio."
+      "Ray 2 sigue siendo el tier premium; Flash sigue siendo mejor para iteración rápida al inicio."
     ],
-    "finalPara1": "Luma Ray 2 es la mitad premium de la nueva familia Luma de dos modelos, pero ahora la pagina se comporta como una pagina workflow completa y no como un placeholder reducido. Ese es el compromiso correcto: lineup simple y amplia cobertura de workflows Luma.",
+    "finalPara1": "Luma Ray 2 es la mitad premium de la nueva familia Luma de dos modelos, pero ahora la página se comporta como una página workflow completa y no como un placeholder reducido. Ese es el compromiso correcto: lineup simple y amplia cobertura de workflows Luma.",
     "finalButton": "Generar con Luma Ray 2"
   },
   "decision": {
     "modelSlug": "luma-ray-2",
     "hero": {
-      "eyebrow": "RUTA LUMA DE GENERACION ANTERIOR",
+      "eyebrow": "RUTA LUMA DE GENERACIÓN ANTERIOR",
       "title": "Luma Ray 2",
       "subtitle": "Ruta Luma de generación anterior para flujos Generate, Modify y Reframe compatibles.",
       "subtitleHighlights": [
@@ -425,7 +425,7 @@
     "modelSlug": "luma-ray-2",
     "section": {
       "title": "Ejemplos Luma Ray 2",
-      "intro": "Usa el rail de ejemplos para comparar generacion nueva, animacion de still, pases de modify y reframes de entrega dentro de la misma familia Ray 2.",
+      "intro": "Usa el rail de ejemplos para comparar generación nueva, animación de still, pases de modify y reframes de entrega dentro de la misma familia Ray 2.",
       "defaultCtaLabel": "Ver todos los ejemplos Luma ->",
       "recreateLabel": "Recrear esta toma ->"
     },

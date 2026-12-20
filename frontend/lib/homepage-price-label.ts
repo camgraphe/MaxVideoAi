@@ -10,7 +10,7 @@ export const HOMEPAGE_PRICE_PREFIX_BY_LOCALE: Record<AppLocale, string> = {
 const PRICE_FORMAT_LOCALE_BY_LOCALE: Record<AppLocale, string> = {
   en: CURRENCY_LOCALE,
   fr: 'fr-FR',
-  es: 'es-ES',
+  es: 'es-419',
 };
 
 const CURRENCY_CODE_BY_SYMBOL: Record<string, string> = {

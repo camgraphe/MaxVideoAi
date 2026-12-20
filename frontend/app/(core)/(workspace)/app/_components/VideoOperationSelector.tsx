@@ -15,7 +15,7 @@ export function VideoOperationSelector({ engine, mode, form, setForm, locale = '
   const isCharacterOrLightingEdit = operations.some(operation => operation.operation === 'h3-recast' || operation.operation === 'h3-relight');
   const label = isCharacterOrLightingEdit
     ? language === 'fr' ? 'Que souhaitez-vous changer ?' : language === 'es' ? '¿Qué quieres cambiar?' : 'What would you like to change?'
-    : language === 'fr' ? 'Traitement vidéo' : language === 'es' ? 'Operación de vídeo' : 'Video workflow';
+    : language === 'fr' ? 'Traitement vidéo' : language === 'es' ? 'Operación de video' : 'Video workflow';
   const optionLabel = (label: string) => language === 'fr'
     ? (({ Reference: 'Référence', Edit: 'Modifier', Recast: 'Changer les personnages', Relight: 'Modifier l’éclairage', 'FAST Edit': 'Modifier en FAST', 'Enhance Draft': 'Améliorer le Draft', 'Reframe (LTX 2.3)': 'Recadrer (LTX 2.3)', Keyframes: 'Images clés' } as Record<string, string>)[label] ?? label)
     : language === 'es' ? (({ Reference: 'Referencia', Edit: 'Editar', Recast: 'Cambiar personajes', Relight: 'Cambiar iluminación', 'FAST Edit': 'Editar en FAST', 'Enhance Draft': 'Mejorar el Draft', 'Reframe (LTX 2.3)': 'Reencuadrar (LTX 2.3)', Keyframes: 'Fotogramas clave' } as Record<string, string>)[label] ?? label)
@@ -24,7 +24,7 @@ export function VideoOperationSelector({ engine, mode, form, setForm, locale = '
   const selectedOperation = form.operation ?? defaultOperation.operation;
   const hint = selectedOperation === 'h3-recast'
     ? language === 'fr' ? 'Ajoutez les portraits des nouveaux personnages, dans leur ordre de gauche à droite dans la vidéo.'
-      : language === 'es' ? 'Añade los retratos de los nuevos personajes en su orden de izquierda a derecha en el vídeo.'
+      : language === 'es' ? 'Añade los retratos de los nuevos personajes en su orden de izquierda a derecha en el video.'
         : 'Add portraits of the replacement characters, in their left-to-right order in the video.'
     : selectedOperation === 'h3-relight'
       ? language === 'fr' ? 'Ajoutez une image de sphère d’éclairage pour définir la lumière de la scène.'

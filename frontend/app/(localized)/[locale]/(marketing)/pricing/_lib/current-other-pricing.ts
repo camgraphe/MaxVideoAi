@@ -66,7 +66,7 @@ export async function buildCurrentOtherPricing(
     const preset = audioPresets[row.id];
     if (!preset) return { ...row, thirtySeconds: copy.liveQuote, sixtySeconds: copy.liveQuote, oneTwentySeconds: copy.liveQuote };
     if (getAudioPackConfig(preset.pack).requiresVideo) {
-      const limit = locale === 'fr' ? 'Vidéo source : 10 s maximum.' : locale === 'es' ? 'Vídeo de origen: máximo 10 s.' : `Source video: ${AUDIO_CINEMATIC_MAX_DURATION_SEC} s maximum.`;
+      const limit = locale === 'fr' ? 'Vidéo source : 10 s maximum.' : locale === 'es' ? 'Video de origen: máximo 10 s.' : `Source video: ${AUDIO_CINEMATIC_MAX_DURATION_SEC} s maximum.`;
       return { ...row, thirtySeconds: copy.liveQuote, sixtySeconds: copy.liveQuote, oneTwentySeconds: copy.liveQuote, mode: `${row.mode} · ${limit}` };
     }
     const prices = await Promise.all([30, 60, 120].map((durationSec) => format(() => dependencies.audio({

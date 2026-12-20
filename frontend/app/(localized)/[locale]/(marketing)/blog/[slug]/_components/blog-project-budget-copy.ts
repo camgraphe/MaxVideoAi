@@ -68,7 +68,7 @@ const copy = {
     paid: 'Añadidos al saldo', spent: 'Consumidos por estos intentos', left: 'Disponibles después',
     chart: 'Distribución de los 10 USD de saldo para medios',
     calculation: 'por intento completado',
-    note: 'Simulación con saldo inicial vacío. Cada intento completado consume créditos, aunque lo descartes. Precio fechado, sin impuestos ni conversión de divisa al pagar.',
+    note: 'Simulación con saldo inicial vacío. Cada intento completado consume créditos, aunque lo descartes. Precio fechado, sin impuestos ni conversión de moneda al pagar.',
     allTitle: 'Compara los escenarios.',
     allDescription: 'Elige el presupuesto de uno, tres o seis intentos completados. El costo incluye todas las tomas terminadas, aunque solo conserves una.',
     table: ['Intentos completados', 'Consumo total', 'Saldo de medios restante'],

@@ -2,16 +2,16 @@
   "marketingName": "Gemini Omni Flash 1.2",
   "versionLabel": "1.2",
   "seo": {
-    "title": "Gemini Omni Flash 1.2: vídeo IA 4K, edición y audio",
-    "description": "Genera vídeos Gemini Omni Flash 1.2 de 3–10 segundos desde texto, fotogramas, referencias o vídeo fuente, de 360p a 4K con audio nativo."
+    "title": "Gemini Omni Flash 1.2: video IA 4K, edición y audio",
+    "description": "Genera videos Gemini Omni Flash 1.2 de 3–10 segundos desde texto, fotogramas, referencias o video fuente, de 360p a 4K con audio nativo."
   },
-  "overview": "Gemini Omni Flash 1.2 es la ruta de vídeo multimodal directa de Google para generar, usar referencias, controlar inicio y fin, editar, extender y refinar.",
+  "overview": "Gemini Omni Flash 1.2 es la ruta de video multimodal directa de Google para generar, usar referencias, controlar inicio y fin, editar, extender y refinar.",
   "decision": {
     "modelSlug": "gemini-omni-flash",
     "hero": {
       "eyebrow": "GOOGLE OMNI FLASH 1.2",
       "title": "Gemini Omni Flash 1.2",
-      "subtitle": "Crea y edita vídeo de 3–10 segundos en 360p, 720p, 1080p o 4K con referencias, control de fotogramas y audio nativo.",
+      "subtitle": "Crea y edita video de 3–10 segundos en 360p, 720p, 1080p o 4K con referencias, control de fotogramas y audio nativo.",
       "subtitleHighlights": [
         "3–10s",
         "360p–4K",
@@ -23,7 +23,7 @@
         "href": "/app?engine=gemini-omni-flash"
       },
       "secondaryCta": {
-        "label": "Ver ejemplos de vídeo Google",
+        "label": "Ver ejemplos de video Google",
         "href": "/es/galeria/veo"
       },
       "quickLinks": [
@@ -60,7 +60,7 @@
       },
       {
         "title": "Creación y edición multimodal",
-        "body": "Genera desde texto, imágenes, referencias, fotogramas inicial y final, o edita y extiende un vídeo autorizado.",
+        "body": "Genera desde texto, imágenes, referencias, fotogramas inicial y final, o edita y extiende un video autorizado.",
         "tone": "reference"
       },
       {
@@ -91,7 +91,7 @@
       },
       {
         "title": "Editar y extender",
-        "body": "Transforma o continúa un vídeo autorizado con dirección visual y sonora."
+        "body": "Transforma o continúa un video autorizado con dirección visual y sonora."
       },
       {
         "title": "Refinar",
@@ -111,8 +111,8 @@
       "maxDurationNote": "3–10s · 360p–4K"
     },
     "meta": {
-      "title": "Gemini Omni Flash 1.2: vídeo IA 4K, edición y audio",
-      "description": "Genera vídeos Gemini Omni Flash 1.2 de 3–10 segundos desde texto, fotogramas, referencias o vídeo fuente, de 360p a 4K con audio nativo."
+      "title": "Gemini Omni Flash 1.2: video IA 4K, edición y audio",
+      "description": "Genera videos Gemini Omni Flash 1.2 de 3–10 segundos desde texto, fotogramas, referencias o video fuente, de 360p a 4K con audio nativo."
     }
   },
   "prompting": {

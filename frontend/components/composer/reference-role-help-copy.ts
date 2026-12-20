@@ -11,12 +11,12 @@ export function referenceRoleHelpCopy(locale: string) {
   } : locale === 'es' ? {
     label: 'Acerca de',
     image: { title: 'Imágenes', description: 'Guían los sujetos, el estilo y la composición.' },
-    video: { title: 'Vídeos', description: 'Guían el movimiento y el estilo visual.' },
+    video: { title: 'Videos', description: 'Guían el movimiento y el estilo visual.' },
     audio: { title: 'Audio', description: 'Guía el sonido, el ritmo o la voz, según el modelo.' },
     start: { title: 'Imagen inicial', description: 'Define la imagen de apertura del clip.' },
     end: { title: 'Imagen final', description: 'Define la imagen de cierre del clip.' },
-    guide: { title: 'Imagen guía', description: 'Una sola imagen guía para modificar el vídeo. Úsala en lugar de los fotogramas clave.' },
-    source: { title: 'Vídeo fuente', description: 'El clip que se modifica o amplía, según el modo elegido.' },
+    guide: { title: 'Imagen guía', description: 'Una sola imagen guía para modificar el video. Úsala en lugar de los fotogramas clave.' },
+    source: { title: 'Video fuente', description: 'El clip que se modifica o amplía, según el modo elegido.' },
   } : {
     label: 'About',
     image: { title: 'Images', description: 'Guide subjects, style and composition.' },

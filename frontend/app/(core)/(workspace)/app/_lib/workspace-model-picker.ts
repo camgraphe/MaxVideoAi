@@ -44,7 +44,7 @@ export function buildWorkspacePickerOptions({ current, engines, locale, memberTi
       ?? applyBlock?.message;
     const invalidQuoteInput = candidate.blockingReasons.find(reason => reason.scope === 'generation' && reason.code === 'invalid-input');
     const priceUnavailableReason = missingSource
-      ? (fr ? 'Ajoutez une vidéo source pour estimer' : es ? 'Añade un vídeo de origen para estimar' : 'Add a source video to estimate') : invalidQuoteInput?.message;
+      ? (fr ? 'Ajoutez une vidéo source pour estimer' : es ? 'Añade un video de origen para estimar' : 'Add a source video to estimate') : invalidQuoteInput?.message;
     const audioControl = pickerAudioControl(candidate.setup, candidate.engine, locale);
     const audioLabel = audioControl.options
       ? audioControl.options.find(option => option.value === audioControl.value)?.label ?? audioControl.value

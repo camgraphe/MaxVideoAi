@@ -196,7 +196,7 @@ export function useWorkspaceVideoSettings({
   const recallFailureMessage = locale === 'fr'
     ? 'Impossible de restaurer ces réglages vidéo. Sélectionnez de nouveau la vidéo ou modifiez les réglages avant de générer.'
     : locale === 'es'
-      ? 'No se pudieron restaurar estos ajustes de vídeo. Selecciona el vídeo de nuevo o cambia los ajustes antes de generar.'
+      ? 'No se pudieron restaurar estos ajustes de video. Selecciona el video de nuevo o cambia los ajustes antes de generar.'
       : 'Unable to restore these video settings. Select the video again or change the settings before generating.';
   const recallError = failedRecall?.generation === valid && (failedRecall.awaitingCommit || failedRecall.revision === draftRevision)
     ? failedRecall.error ?? recallFailureMessage : undefined;

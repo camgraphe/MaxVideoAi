@@ -1,5 +1,6 @@
 'use client';
 
+import { currencyLocale } from '@/i18n/currency-locale';
 import { audioJobMediaUrl } from '@/lib/audio-job-media';
 
 /* eslint-disable @next/next/no-img-element */
@@ -22,7 +23,7 @@ type AudioLatestRendersRailProps = {
 function formatCurrency(amountCents?: number | null, currency = 'USD', locale?: string): string | null {
   if (typeof amountCents !== 'number') return null;
   try {
-    return new Intl.NumberFormat(locale, {
+    return new Intl.NumberFormat(currencyLocale(locale), {
       style: 'currency',
       currency,
     }).format(amountCents / 100);
