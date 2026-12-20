@@ -36,9 +36,10 @@ export function IntegrationPageView({
 }) {
   if (!(copy.client in guideMedia)) throw new Error(`Missing guide for ${copy.client}`);
   const host = copy.client as GuideHost;
+  const tutorials = <AssistantGuides source="integration" client={copy.client} locale={locale} publication={publication} />;
   if (host === 'chatgpt') {
     const guide = liveGuide(locale, publication);
-    if (guide) return <PluginGuide guide={guide} checkpoint={copy.compatibility.statuses.chatgptWeb} />;
+    if (guide) return <PluginGuide guide={guide} checkpoint={copy.compatibility.statuses.chatgptWeb}>{tutorials}</PluginGuide>;
   }
   const directoryClient = copy.client === 'chatgpt' || copy.client === 'codex' ? copy.client : null;
   const { deepLinkEnabled, deepLink } = getMcpClientActionConfig('chatgpt');
@@ -53,7 +54,7 @@ export function IntegrationPageView({
       {directoryClient && directoryHref ? <IntegrationDirectorySetup client={directoryClient} href={directoryHref} locale={locale} showPaidGeneration={showCreation} /> : null}
       {directHost && <IntegrationConnectorSetup host={directHost} locale={locale} commands={copy.setup.hostGuides[0].commands} />}
       {!hasQuickSetup && setup}
-      <AssistantGuides source="integration" client={copy.client} locale={locale} publication={publication} />
+      {tutorials}
       <IntegrationWorkflowSection copy={copy} host={host} locale={locale} publication={publication} />
       {showCreation && <IntegrationResultSection host={host} locale={locale} proof={hostProof} />}
       {showCreation && <IntegrationEntrySection locale={locale} client={copy.client} />}

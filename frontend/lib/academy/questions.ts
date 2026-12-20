@@ -6,9 +6,9 @@ const questions = [
   {
     anchor: 'answer-first-frame',
     ids: ['10', '12'],
-    en: ['How do I make a video start on my photo?', 'Use the start image slot on a model that supports it. A reference image can guide the subject and lighting while leaving the opening frame up to the model.'],
-    fr: ['Comment faire commencer une vidéo par ma photo ?', 'Placez la photo dans le champ de l’image de départ sur un modèle compatible. Une image de référence peut guider le sujet et la lumière tout en laissant au modèle le choix du premier cadre.'],
-    es: ['¿Cómo hago que un vídeo empiece con mi foto?', 'Usa el campo de imagen inicial en un modelo compatible. Una imagen de referencia puede guiar el aspecto del sujeto y la luz, pero deja al modelo elegir el primer encuadre.'],
+    en: ['How do I make a video start on my photo?', 'In References, add your photo to Start image or First frame. A reference image can guide the subject and lighting while leaving the opening frame up to the model.'],
+    fr: ['Comment faire commencer une vidéo par ma photo ?', 'Dans Références, placez la photo dans Start image ou First frame. Une image de référence peut guider le sujet et la lumière tout en laissant au modèle le choix du premier cadre.'],
+    es: ['¿Cómo hago que un vídeo empiece con mi foto?', 'En Referencias, coloca la foto en Start image o First frame. Una imagen de referencia puede guiar el aspecto del sujeto y la luz, pero deja al modelo elegir el primer encuadre.'],
   },
   {
     anchor: 'answer-check-price',
@@ -20,9 +20,9 @@ const questions = [
   {
     anchor: 'answer-modify-or-extend',
     ids: ['16', '17'],
-    en: ['Can I change a clip I already have?', 'Use Modify to change something inside the shot, such as the color of a wall. Use Extend to add action after the last frame. Check that the selected model supports your input and mode.'],
-    fr: ['Puis-je retravailler un clip existant ?', 'Utilisez Modifier pour changer un détail du plan, par exemple la couleur du mur. Pour ajouter une action après la dernière image, choisissez Prolonger. Vérifiez que le modèle accepte votre fichier et le mode choisi.'],
-    es: ['¿Puedo cambiar un clip que ya tengo?', 'Usa Modificar para cambiar un detalle del plano, como el color de una pared. Para añadir una acción tras el último fotograma, elige Extender. Comprueba que el modelo admite el archivo y el modo elegido.'],
+    en: ['Can I change a clip I already have?', 'Use Modify to change something inside the shot, such as the color of a wall. Use Extend to add action after the last frame. Attach the clip in the field that appears when you choose the mode.'],
+    fr: ['Puis-je retravailler un clip existant ?', 'Utilisez Modifier pour changer un détail du plan, par exemple la couleur du mur. Pour ajouter une action après la dernière image, choisissez Prolonger. Joignez le clip dans le champ qui apparaît après avoir choisi le mode.'],
+    es: ['¿Puedo cambiar un clip que ya tengo?', 'Usa Modificar para cambiar un detalle del plano, como el color de una pared. Para añadir una acción tras el último fotograma, elige Extender. Adjunta el vídeo en el campo que aparece al elegir el modo.'],
   },
   {
     anchor: 'answer-use-prompt',
@@ -34,9 +34,9 @@ const questions = [
   {
     anchor: 'answer-idea-with-milo',
     ids: ['32', '31'],
-    en: ['Do I need to write a prompt to use Milo?', 'No. A question like “What if Grandma played drums in my band?” is enough. Milo can write the prompt for you. In Studio, you can also ask him to plan the story and edit your clips.'],
-    fr: ['Faut-il savoir écrire un prompt pour utiliser Milo ?', 'Non. Une question comme « Et si mamie jouait de la batterie dans mon groupe ? » suffit. Milo peut écrire le prompt pour vous. Dans Studio, vous pouvez aussi lui demander de préparer l’histoire et de monter vos plans.'],
-    es: ['¿Tengo que saber escribir prompts para usar Milo?', 'No. Basta una pregunta como «¿Y si la abuela tocara la batería en mi grupo?». Milo escribe el prompt por ti. En Studio también puedes pedirle que prepare la historia y monte tus clips.'],
+    en: ['Do I need to write a prompt to use Milo?', 'No. In Create, set the duration and aspect ratio, then tell Milo your idea in AI assistant. Milo can write a prompt for your settings. In Studio, you can also ask Milo to plan the story and edit your clips.'],
+    fr: ['Faut-il savoir écrire un prompt pour utiliser Milo ?', 'Non. Dans Créer, réglez la durée et le format, puis donnez votre idée à Milo dans Assistant IA. Milo peut écrire le prompt en tenant compte de vos réglages. Dans Studio, vous pouvez aussi lui demander de préparer l’histoire et de monter vos plans.'],
+    es: ['¿Tengo que saber escribir prompts para usar Milo?', 'No. En Crear, ajusta la duración y el formato. Cuéntale tu idea a Milo en Asistente de IA. Milo puede escribir el prompt según tus ajustes. En Studio también puedes pedirle que prepare la historia y monte tus clips.'],
   },
   {
     anchor: 'answer-long-video',
@@ -97,9 +97,9 @@ const questions = [
   {
     anchor: 'answer-product-label',
     ids: ['07', '10', '37'],
-    en: ['How can I animate a product photo and keep the label readable?', 'Choose a photo where you can read the lettering. If you change the angle, compare the new view with the original first. Set the approved view as the start image on a compatible model. Ask for one slow camera move. Check the label at the start, halfway through and at the end.'],
-    fr: ['Comment animer une photo de produit en gardant une étiquette lisible ?', 'Choisissez une photo sur laquelle le texte se lit bien. Si vous changez d’angle, comparez la nouvelle vue à la photo d’origine. Utilisez la vue retenue comme image de départ sur un modèle compatible. Demandez un seul mouvement lent de caméra. Vérifiez l’étiquette au début, au milieu et à la fin du plan.'],
-    es: ['¿Cómo animo una foto de producto sin perder la legibilidad de la etiqueta?', 'Elige una foto en la que puedas leer las letras. Si cambias el ángulo, compara primero la vista nueva con la original. Usa la vista elegida como imagen inicial en un modelo compatible. Pide un solo movimiento lento de cámara. Revisa la etiqueta al principio, a mitad y al final del plano.'],
+    en: ['How can I animate a product photo and keep the label readable?', 'Choose a photo where you can read the lettering. If you change the angle, compare the new view with the original first. Set the approved view as the start image. Ask for one slow camera move. Check the label at the start, halfway through and at the end.'],
+    fr: ['Comment animer une photo de produit en gardant une étiquette lisible ?', 'Choisissez une photo sur laquelle le texte se lit bien. Si vous changez d’angle, comparez la nouvelle vue à la photo d’origine. Utilisez la vue retenue comme image de départ. Demandez un seul mouvement lent de caméra. Vérifiez l’étiquette au début, au milieu et à la fin du plan.'],
+    es: ['¿Cómo animo una foto de producto sin perder la legibilidad de la etiqueta?', 'Elige una foto en la que puedas leer las letras. Si cambias el ángulo, compara primero la vista nueva con la original. Usa la vista elegida como imagen inicial. Pide un solo movimiento lento de cámara. Revisa la etiqueta al principio, a mitad y al final del plano.'],
   },
   {
     anchor: 'answer-top-up',

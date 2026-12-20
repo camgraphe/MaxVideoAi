@@ -7,6 +7,7 @@ import {
   type AnalyticsTouch,
   type PreparedAnalyticsEvent,
 } from './journey-contract';
+import { academyRedirectTarget } from '@/lib/academy/redirects';
 import { academyCampaignFor, academyEntry, academyVideoTouch, hasAcademyFields } from './academy';
 import { getPublicVideoRenditionAssetIds } from '@/lib/public-video-renditions';
 import { getMcpDirectoryGuidePaths, getMcpPublicIntegrationPaths } from '@/lib/mcp-integration-registry';
@@ -250,7 +251,10 @@ export function projectAnalyticsTouch(value: unknown): AnalyticsTouch | null {
   const contentInput = ownValue('content');
   const referrerHostInput = ownValue('referrerHost');
   const routeFamilyInput = ownValue('landingRouteFamily');
-  const landingSurfaceInput = ownValue('landingSurface');
+  const savedSurface = ownValue('landingSurface');
+  const landingSurfaceInput = routeFamilyInput === 'marketing'
+    ? academyRedirectTarget(savedSurface) ?? savedSurface
+    : savedSurface;
   const localeInput = ownValue('locale');
   const source = sanitizeAttributionFieldValue(sourceInput, { lowercase: true });
   const medium = sanitizeAttributionFieldValue(mediumInput, { lowercase: true });

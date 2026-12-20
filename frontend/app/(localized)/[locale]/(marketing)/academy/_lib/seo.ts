@@ -1,5 +1,5 @@
 import type { AppLocale } from '@/i18n/locales';
-import { academyLessons, academyPath, academyReviewed, lessonPoster, type AcademyLesson } from '@/lib/academy/catalog';
+import { academyLessons, academyPath, academyReviewed, lessonPlainText, lessonPoster, type AcademyLesson } from '@/lib/academy/catalog';
 import { getLocalizedUrl, SITE_BASE_URL } from '@/lib/metadataUrls';
 import { buildSeoMetadata } from '@/lib/seo/metadata';
 import { buildSiteOrganizationReference } from '@/lib/seo/site-organization-schema';
@@ -7,10 +7,9 @@ import { academyCopy } from '@/lib/academy/copy';
 import { academyQuestions } from '@/lib/academy/questions';
 import { lessonReading } from '@/lib/academy/reading';
 import { filmStudy } from '@/lib/academy/studies';
-import { screenPath, type ScreenIndex } from '@/lib/academy/screens';
-import screens from '@/content/academy/screens.json';
+import { stepImage } from '@/lib/academy/visuals';
 import { chapterLink } from '@/lib/academy/time-link';
-import { readerCopy } from './reader-copy';
+import { chapterNames } from './chapters';
 import type { LessonVideo } from './media';
 
 const publisher = buildSiteOrganizationReference();
@@ -54,6 +53,7 @@ export function directorySchemas(locale: AppLocale, lessons: AcademyLesson[]) {
     name: academyCopy[locale].guideName,
     description: academyCopy[locale].intro,
     inLanguage: locale,
+    isPartOf: { '@type': 'CollectionPage', '@id': getLocalizedUrl(locale, '/docs'), name: academyCopy[locale].docs },
     url, publisher,
     hasPart: academyQuestions(locale, lessons).map(item => ({
       '@type': 'WebPageElement', '@id': url + '#' + item.anchor,
@@ -72,9 +72,9 @@ export function directorySchemas(locale: AppLocale, lessons: AcademyLesson[]) {
   }];
 }
 
-function keyMoments(locale: AppLocale, lesson: AcademyLesson, url: string, video: LessonVideo) {
-  if (video.duration < 30 || video.chapters.length !== lesson.steps.length + 2) return [];
-  const labels = [lesson.title, ...lesson.steps.map(step => step.title), readerCopy[locale].result];
+export function keyMoments(locale: AppLocale, lesson: AcademyLesson, url: string, video: LessonVideo) {
+  const labels = chapterNames(locale, lesson, video);
+  if (video.duration < 30 || video.chapters.length !== labels.length) return [];
   return video.chapters.flatMap((time, index) => {
     const startOffset = Math.floor(time);
     const endOffset = Math.floor(video.chapters[index + 1] ?? video.duration);
@@ -98,14 +98,19 @@ export function lessonSchemas(locale: AppLocale, lesson: AcademyLesson, video: L
   const studyUrl = url + '#case-study';
   const steps = lesson.steps.map((step, index) => {
     const part = url + '#step-' + (index + 1);
-    const screen = (screens as ScreenIndex)[lesson.id]?.[index];
+    const illustration = stepImage(lesson.id, index + 1);
     return {
       '@type': 'WebPageElement', '@id': part, url: part,
       name: step.title, position: index + 1, inLanguage: locale,
-      text: [step.body, ...(step.choices ?? []).flat(), step.sample, step.more].filter(Boolean).join('\n'),
-      ...(screen ? { image: SITE_BASE_URL + screenPath(lesson.id, index + 1) } : {}),
+      text: lessonPlainText([step.body, ...(step.choices ?? []).flat(), step.more].filter(Boolean).join('\n')),
+      ...(illustration ? { image: illustration } : {}),
     };
   });
+  const help = lesson.help.map(([key, title, answer]) => ({
+    '@type': 'WebPageElement', '@id': url + '#help-' + key, url: url + '#help-' + key,
+    name: lessonPlainText(title), text: lessonPlainText(answer), inLanguage: locale,
+  }));
+  const sections = [...steps, ...help];
   // A review date says nothing about the public upload. Preview media must not
   // become a VideoObject with a private player URL or an invented upload date.
   const movie = video?.uploadedAt ? {
@@ -130,10 +135,10 @@ export function lessonSchemas(locale: AppLocale, lesson: AcademyLesson, video: L
     url, articleSection: academyCopy[locale].groups[lesson.group],
     mainEntityOfPage: { '@type': 'WebPage', '@id': url, url, inLanguage: locale, relatedLink },
     isPartOf: { '@type': 'CollectionPage', name: academyCopy[locale].guideName, '@id': directory, url: directory },
-    hasPart: study ? [...steps, {
+    hasPart: study ? [...sections, {
       '@type': 'WebPageElement', '@id': studyUrl, url: studyUrl, name: study.title,
       inLanguage: locale, text: study.text, image: study.frames.map(frame => SITE_BASE_URL + frame.src),
-    }] : steps,
+    }] : sections,
     ...(study ? { citation: SITE_BASE_URL + study.source } : {}),
     author: publisher, publisher,
     dateModified: academyReviewed,

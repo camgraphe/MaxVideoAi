@@ -34,25 +34,28 @@ for (const locale of locales) {
       const expected = CANONICAL_PRODUCTION_ORIGIN + localizePathFromEnglish(locale, academyPath(lesson));
       assert.ok(text.includes('](' + expected + ')'), expected);
       for (let n = 1; n <= lesson.steps.length; n++) assert.ok(text.includes('](' + expected + '#step-' + n + ')'));
+      for (const [key] of lesson.help) assert.ok(text.includes('](' + expected + '#help-' + key + ')'));
       if (lesson.id === '48') assert.ok(text.includes('](' + expected + '#planner)'));
       assert.ok(text.includes('](' + CANONICAL_PRODUCTION_ORIGIN + academyAction(locale, lesson.href) + ')'));
-      assert.ok(text.includes('\n' + lesson.example + '\n'));
-      for (const phrase of [lesson.summary, lesson.needs, lesson.caution, ...lesson.steps.flatMap(step => [step.body, step.sample ?? '', step.more ?? '', ...(step.choices ?? []).flat()])]) {
-        assert.ok(text.includes(phrase), lesson.id);
+      for (const phrase of [lesson.answer, lesson.helpTitle, ...lesson.help.flatMap(([, title, body]) => [title, body]),
+        ...lesson.steps.flatMap(step => [step.body, step.more ?? '', ...(step.choices ?? []).flat()])]) {
+        assert.ok(text.includes(phrase.replaceAll('](/', '](https://maxvideoai.com/')), lesson.id + ': ' + phrase);
       }
     }
-    const song = lessons.find(lesson => lesson.id === '30')!;
-    assert.match(song.example, /\n\n\[Chorus\]\n/);
-    assert.ok(text.includes('```text\n' + song.example + '\n```'));
+    assert.doesNotMatch(text, /\]\(\/|\/academy\/first-video|\bundefined\b/);
+    assert.match(text, /\n\s*> One! Lift that knee/);
+    assert.match(text, /https:\/\/maxvideoai.com\/app\/studio\?panel=credits/);
+    if (lessons.some(item => item.id === '40')) assert.match(text, /https:\/\/maxvideoai.com\/jobs/);
+    if (lessons.some(item => item.id === '39')) assert.match(text, /https:\/\/maxvideoai.com\/media\/mcp\/guide-redesign\/eclipse-shot-list.md/);
   });
 }
 
-test('Markdown preserves dollar signs, literal backticks and newlines and excludes hidden related lessons', () => {
+test('Markdown preserves literal punctuation and omits hidden links from steps, answers and troubleshooting', () => {
   const available = academyLessons('en');
-  const example = '$0.64 · $1 · $$ · $&\n[Hook]\n\n```\nFinal line';
-  const single = [{ ...available[0], example }];
+  const text = '$0.64 · $1 · $$ · $&';
+  const single = [{ ...available[0], answer: text + ' [Watch](/academy/animate-photo)' }];
   const output = buildAcademyMarkdown('en', single);
-  assert.ok(output.includes('````text\n' + example + '\n````'));
+  assert.ok(output.includes(text + ' Watch'));
   assert.ok(available.slice(1).every(item => !output.includes('/academy/' + item.slug + ')')));
 });
 

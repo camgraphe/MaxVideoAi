@@ -28,9 +28,9 @@ export function DocsIndexView({ content, docs, locale, metadataUrls, site }: Doc
 
   return (
     <div id="top" className="scroll-smooth">
-      <div className="container-page max-w-5xl section">
+      <DocsTocNav locale={locale}>
         <div className="stack-gap-lg">
-          <header className="stack-gap-sm">
+          <header className="academy-header stack-gap-sm">
             <h1 className="text-3xl font-semibold text-text-primary sm:text-5xl">{content.hero.title}</h1>
             <p className="sm:max-w-[62ch] text-base leading-relaxed text-text-secondary">
               {content.hero.subtitle}
@@ -40,12 +40,12 @@ export function DocsIndexView({ content, docs, locale, metadataUrls, site }: Doc
             </Link>
           </header>
 
-          <div className="grid gap-6 md:grid-cols-2">
+          <div className="grid gap-6 lg:grid-cols-2">
             <AcademyGuides source="docs" locale={locale} />
             <AcademyGuides source="account" locale={locale} />
           </div>
 
-          <DocsTocNav title={viewModel.toc.title} tocLinks={viewModel.tocLinks}>
+          <div className="stack-gap-lg">
             <DocsSectionsGrid
               apiNoticeLabel={viewModel.apiNoticeLabel}
               content={content}
@@ -60,7 +60,7 @@ export function DocsIndexView({ content, docs, locale, metadataUrls, site }: Doc
               libraryDocsLive={viewModel.libraryDocsLive}
               seeAlsoLinks={viewModel.seeAlsoLinks}
             />
-          </DocsTocNav>
+          </div>
 
           <DocsFeedbackSection content={content} />
           {viewModel.lastUpdatedDate ? (
@@ -70,7 +70,7 @@ export function DocsIndexView({ content, docs, locale, metadataUrls, site }: Doc
           ) : null}
         </div>
         <DocsJsonLdScripts content={content} metadataUrls={metadataUrls} site={site} toc={viewModel.toc} />
-      </div>
+      </DocsTocNav>
     </div>
   );
 }

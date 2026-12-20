@@ -76,8 +76,15 @@ test('prepared clips and published screen captures carry only reviewed public fi
   for (const [id, images] of Object.entries(screens as ScreenIndex)) {
     assert.match(id, /^\d{2}$/);
     const steps = english.find(entry => entry.id === id)!.steps;
-    assert.equal(images.length, steps.length);
-    assert.equal((records as Record<string, LessonMedia>)[id].chapters.length, steps.length + 2, id);
+    // These local assets are archived captures from the previous release.
+    // The new guide uses its own immutable visuals and can change step count.
+    if (!records[id as keyof typeof records]) assert.fail(id);
+    const record = (records as Record<string, LessonMedia>)[id];
+    if (!record.chapterLabels) {
+      assert.equal(images.length, steps.length);
+      assert.equal(record.chapters.length, steps.length + 2, id);
+    }
+    else assert.equal(record.chapterLabels.en.length, record.chapters.length, id);
     for (const [index, screen] of images.entries()) {
       assert.ok(Object.keys(screen).every(field => ['source', 'label', 'width', 'height', 'focus', 'inline'].includes(field)));
       assert.ok(screenSources.includes(screen.source));

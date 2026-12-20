@@ -105,14 +105,14 @@ test('unknown paths, downloads and noncanonical site origins cannot identify a c
     assert.equal(resolveAnalyticsTouch({ ...input, href, siteOrigin: new URL(href).origin }).source, 'direct', prefix);
   }
   for (const mismatch of [{ siteOrigin: 'https://elsewhere.test' }, { locale: 'en' },
-    { landingRouteFamily: 'workspace' }, { landingSurface: '/academy/first-video' }]) {
+    { landingRouteFamily: 'workspace' }, { landingSurface: '/academy/text-to-video' }]) {
     assert.equal(resolveAnalyticsTouch({ ...input, ...mismatch }).source, 'direct');
   }
 });
 
 test('only exact UTM values match, other traffic keeps its real referrer or direct classification', () => {
   const rejected = [
-    link.replace('/reference-image', ''), link.replace('/reference-image', '/first-video'),
+    link.replace('/reference-image', ''), link.replace('/reference-image', '/text-to-video'),
     link.replace('/fr/', '/es/'), link.replace('/fr/', '/'), link.replace('/fr/academy/reference-image', '/pricing'),
     link.replace('youtube', 'YouTube'), link.replace('youtube', 'youtub%21e'),
     link.replace('organic_video', 'Organic_video'), link.replace('academy_s01', 'Academy_s01'),
@@ -138,7 +138,7 @@ test('tampered first and last touches fail closed without changing unrelated acq
   for (const bad of [
     { source: 'YouTube' }, { medium: 'Organic_video' }, { campaign: 'Academy_s01' },
     { locale: 'es' }, { locale: undefined }, { landingSurface: '/academy' }, { landingSurface: '/fr/academy/reference-image' },
-    { landingSurface: '/academy/first-video' }, { landingRouteFamily: 'workspace' },
+    { landingSurface: '/academy/text-to-video' }, { landingRouteFamily: 'workspace' },
     { content: 'film_12_FR' }, { content: 'film_12_fr!' }, { content: 'film_13_fr' },
     { referrerHost: 'youtube.com' }, { token: 'private' },
     { source: 'youtube.com', medium: 'referral', referrerHost: 'youtube.com' },

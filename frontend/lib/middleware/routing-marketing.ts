@@ -1,5 +1,6 @@
 import type { NextRequest } from 'next/server';
 import { NextResponse } from 'next/server';
+import { academyRedirectTarget } from '@/lib/academy/redirects';
 import { resolveRuntimePublicSlug } from '@/config/model-runtime';
 import type { AppLocale } from '@/i18n/locales';
 import { LOCALIZED_SEGMENT_VALUES, splitLocaleFromPath } from './routing-locale';
@@ -156,6 +157,15 @@ export function isDottedLocalizedEnglishModelCompatibilityPath(
   const slug = normalizedPath.slice('/models/'.length);
   if (!slug || slug.includes('/') || !slug.includes('.')) return false;
   return resolvePublicSlug(slug) !== null;
+}
+
+export function resolveAcademyLessonRedirect(req: NextRequest, pathWithoutLocale: string, localePrefix: string) {
+  const target = academyRedirectTarget(pathWithoutLocale);
+  if (!target || (req.method !== 'GET' && req.method !== 'HEAD')) return null;
+  // Preserve the full query, including repeated UTM fields, for validation on the canonical URL.
+  const url = req.nextUrl.clone();
+  url.pathname = localePrefix + target;
+  return NextResponse.redirect(url, 308);
 }
 
 export function handleMarketingSlug(

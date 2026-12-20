@@ -230,8 +230,11 @@ ${promptStudyLinks('en').map(({ href, label }) => '* [' + label + '](https://max
 * [Best AI video model by use case](https://maxvideoai.com/ai-video-engines/best-for): Model recommendations by production need.
 * [MaxVideoAI blog](https://maxvideoai.com/blog): Editorial guides for AI video workflows and model access.
 * [How to use MaxVideoAI — step-by-step guides for images, video, audio and credits](https://maxvideoai.com/academy)
-* [Animating a photo](https://maxvideoai.com/academy/reference-image)
-* [Choosing the first frame](https://maxvideoai.com/academy/animate-photo)
+* [Getting started with MaxVideoAI](https://maxvideoai.com/docs/get-started)
+* [Make a video from text](https://maxvideoai.com/academy/text-to-video)
+* [Animate a photo as the first frame](https://maxvideoai.com/academy/animate-photo)
+* [Use several reference images](https://maxvideoai.com/academy/reference-image)
+* [Guide motion with a video reference](https://maxvideoai.com/academy/video-reference)
 * [Edit part of a clip](https://maxvideoai.com/academy/modify-video)
 * [Extend a video](https://maxvideoai.com/academy/extend-video)
 * [Edit clips with Milo](https://maxvideoai.com/academy/timeline)

@@ -8,7 +8,7 @@ import type { AnalyticsTouch } from './journey-contract';
 // independent of lesson bodies, prompts and transcripts. The catalog test checks
 // each ID, slug and publication dependency against the three translations.
 export const academySeasonOne: ReadonlyArray<readonly [id: string, slug: string, gate?: string]> = [
-  ['01', 'first-video'],
+  ['01', 'text-to-video'],
   ['02', 'choose-model'],
   ['03', 'check-price'],
   ['04', 'find-download'],

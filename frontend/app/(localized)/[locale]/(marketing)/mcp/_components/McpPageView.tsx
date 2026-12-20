@@ -19,14 +19,15 @@ export function McpPageView({ compatibility, copy, locale, hostProof = null, pub
   compatibility: McpCompatibilityEvidence; copy: McpPageCopy; locale: AppLocale;
   hostProof?: McpHostProof | null; publication: McpPublicationState;
 }) {
+  const tutorials = <AssistantGuides source="mcp" locale={locale} publication={publication} />;
   const guide = liveGuide(locale, publication);
-  if (guide) return <McpGuide guide={guide} proof={hostProof} />;
+  if (guide) return <McpGuide guide={guide} proof={hostProof}>{tutorials}</McpGuide>;
   const live = publication.connectionAvailable && publication.showPaidGenerationClaim;
   return <div className="mcp-redesign mcp-hub">
     <McpHeroSection locale={locale} publication={publication} copy={copy}/>
     {live ? <>
       <AssistantFirstRequest locale={locale} showReferences={publication.showReferenceClaim} proofHref={hostProof ? '#real-result' : undefined}/>
-      <AssistantGuides source="mcp" locale={locale} publication={publication} />
+      {tutorials}
       <McpHubGallery locale={locale}/>
       <McpCreationStories locale={locale}/>
       <McpEditorialSections locale={locale} hostProof={hostProof}/>

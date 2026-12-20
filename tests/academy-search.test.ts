@@ -79,7 +79,7 @@ test('descriptive searches can suggest a few relevant lessons, including the exa
 
 test('common workflow names lead to the closest task across all languages', () => {
   for (const locale of locales) {
-    for (const [query, expected] of [['image to video', '12'], ['image to video AI', '12'],
+    for (const [query, expected] of [['image to video', '10'], ['image to video AI', '10'],
       ['video to video', '17'], ['ai video extender', '16']]) {
       const { search, cards } = directory(locale);
       assert.equal(search(query).lessons[0]?.id, expected, locale + ' ' + query);
@@ -87,7 +87,7 @@ test('common workflow names lead to the closest task across all languages', () =
     }
   }
   assert.equal(directory('fr').search('transformer votre video').lessons[0]?.id, '17');
-  assert.equal(directory('fr').search('transformer une image en video').lessons[0]?.id, '12');
+  assert.equal(directory('fr').search('transformer une image en video').lessons[0]?.id, '10');
 });
 
 test('the short heading and conversational terms resolve to the task, with number constraints intact', () => {
@@ -106,21 +106,29 @@ test('the short heading and conversational terms resolve to the task, with numbe
 test('viewers can find the specific lesson by its localized title or what they remember seeing', () => {
   for (const locale of locales) {
     const { search } = directory(locale);
-    const food = locale === 'fr' ? 'chocolat' : 'chocolate';
-    assert.deepEqual(search(food).lessons.map(item => item.id).sort(), ['12', '28', '46']);
-    assert.deepEqual(search(food, 'audio').lessons.map(item => item.id), ['28']);
+    const references = {
+      en: ['reference images', 'video as a reference'],
+      es: ['imágenes de referencia', 'vídeo de referencia'],
+      fr: ['images de référence', 'vidéo de référence'],
+    }[locale];
+    assert.equal(search(references[0]).lessons[0]?.id, '12');
+    assert.equal(search(references[1]).lessons[0]?.id, '13');
+    assert.equal(search('Every Floor').lessons[0]?.id, '12');
+    assert.equal(search('Eclipse').lessons[0]?.id, '39');
+    assert.equal(search('The Last Pair').lessons[0]?.id, '32');
     assert.equal(search('Keep It Down').lessons[0]?.id, '47');
-    assert.deepEqual(search('FIZZ').lessons.map(item => item.id).sort(), ['35', '37', '39']);
+    assert.deepEqual(search('FIZZ').lessons.map(item => item.id).sort(), ['13', '28', '35']);
+    assert.deepEqual(search('FIZZ', 'audio').lessons.map(item => item.id), ['28']);
   }
   assert.equal(directory('fr').search('modifier une partie d’une vidéo avec l’IA').lessons[0]?.id, '17');
   assert.equal(directory('en').search('How to Edit Part of a Video with AI').lessons[0]?.id, '17');
-  assert.equal(directory('es').search('sombras del pelotón').lessons[0]?.id, '17');
+  assert.equal(directory('es').search('planeta en la mano').lessons[0]?.id, '17');
 });
 
 test('everyday searches distinguish planning, making a shot and recovering a missing result', () => {
   const cases = [
     ['02', 'Quel modèle choisir pour mon film ?', 'Which model to pick for a film?', 'Qué modelo elegir para mi película'],
-    ['12', 'Faire bouger ma photo', 'Make my photo move', 'Hacer que mi foto se mueva'],
+    ['10', 'Faire bouger ma photo', 'Make my photo move', 'Hacer que mi foto se mueva'],
     ['31', 'Je ne sais pas écrire un prompt', "I don't know how to write a prompt", 'No sé escribir un prompt'],
     ['32', 'J’ai juste une idée de film', 'I only have a film idea', 'Solo tengo una idea para un vídeo'],
     ['35', 'Assembler deux clips', 'How do I join two clips?', 'Unir dos vídeos'],

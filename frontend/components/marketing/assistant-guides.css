@@ -13,8 +13,10 @@
 .assistant-guides a { min-height: 44px; padding: 10px 0; justify-content: space-between; color: inherit; }
 .assistant-guides a:is(:hover, :focus-visible) { color: var(--guide-link); text-decoration: underline; text-underline-offset: .2em; }
 .assistant-guides[data-academy-guides="manual"] { margin-top: 20px; border-left: 3px solid var(--guide-link); padding-left: 18px; }
-.mcp-redesign .assistant-guides { padding-block: 26px; border-block: 1px solid var(--guide-line); }
+:is(.mcp-redesign, .videoGuide) .assistant-guides { padding-block: 26px; border-block: 1px solid var(--guide-line); }
 @media (min-width: 760px) {
-  .mcp-redesign .assistant-guides > div { grid-template-columns: minmax(210px, 1fr) 2fr; gap: 32px; align-items: start; }
-  .mcp-redesign .assistant-guides strong { min-height: 44px; }
+  :is(.mcp-redesign, .videoGuide) .assistant-guides > div { grid-template-columns: minmax(210px, 1fr) 2fr; gap: 32px; align-items: start; }
+  :is(.mcp-redesign, .videoGuide) .assistant-guides strong { min-height: 44px; }
 }
+.videoGuide .assistant-guides { --guide-line: #171a1c24; --guide-link: #894019; background: var(--cream); color: var(--ink); }
+.videoGuide .assistant-guides > div { max-width: 1330px; margin-inline: auto; padding-inline: var(--edge); }

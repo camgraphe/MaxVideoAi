@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdtemp, readFile, rm, truncate, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
@@ -803,5 +803,50 @@ test('only edition-scoped guide originals allow a two-minute probe and use capti
     url.replace('media.maxvideoai.com', 'other.example')]) {
     assert.equal(renditionPrefix(other), 'marketing/video-renditions');
     assert.throws(() => measure(61, other), /60-second/);
+  }
+});
+
+test('only locally staged guide masters can exceed the 64 MiB delivery limit, and never above 80 MiB', async () => {
+  const directory = await mkdtemp(path.join(tmpdir(), 'rendition-guide-size-'));
+  try {
+    const sourcePath = path.join(directory, 'source.mp4');
+    const outputPath = path.join(directory, 'mobile.mp4');
+    await writeFile(sourcePath, Buffer.alloc(1000));
+    await writeFile(outputPath, Buffer.alloc(800, 1));
+    const guideUrl = 'https://media.maxvideoai.com/academy-media/guide-v1/12/film.mp4';
+    const checkpoint: PreparedCheckpoint = {
+      schemaVersion: 1, assetId: 'academy-12', role: 'public-demo', profileVersion: 'public-demo-v1',
+      original: {
+        url: guideUrl, path: sourcePath, bytes: 1000, probe: sourceProbe,
+        sha256: '541b3e9daa09b20bf85fa273e5cbd3e80185aa4ec298e765db87742b70138a53',
+      },
+      renditions: {
+        mobile: {
+          profileVersion: 'public-demo-v1', path: outputPath, bytes: 800, probe: outputProbe, sha256: OUTPUT_SHA,
+        },
+      },
+      omissions: [], failures: [],
+    };
+    const empty: PublishedManifest = { schemaVersion: 1, profileVersion: 'public-demo-v1', entries: [] };
+    const publish = () => publishPreparedCheckpoints([checkpoint], empty, 'test only', {
+      upload: async () => { throw new Error('unexpected upload'); },
+      readRemote: async () => { throw new Error('unexpected read'); },
+      measureFile: async () => sourceProbe,
+    });
+    // These sparse files deliberately fail the very next checkpoint size check.
+    const MiB = 1024 * 1024;
+    await truncate(sourcePath, 80 * MiB);
+    await assert.rejects(publish, /source file byte size differs from checkpoint/);
+    await truncate(sourcePath, 80 * MiB + 1);
+    await assert.rejects(publish, /source file has invalid bounded size/);
+    await truncate(sourcePath, 64 * MiB + 1);
+    checkpoint.original.url = SOURCE_URL;
+    await assert.rejects(publish, /source file has invalid bounded size/);
+    checkpoint.original.url = guideUrl;
+    await truncate(sourcePath, 1000);
+    await truncate(outputPath, 64 * MiB + 1);
+    await assert.rejects(publish, /mobile file has invalid bounded size/);
+  } finally {
+    await rm(directory, { recursive: true, force: true });
   }
 });

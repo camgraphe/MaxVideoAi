@@ -1,0 +1,4231 @@
+{
+  "01": {
+    "1": [
+      {
+        "type": "capture",
+        "items": [
+          {
+            "title": "Create · left menu",
+            "file": "01/medias/guide-v08-start.webp",
+            "w": 3840,
+            "h": 2160,
+            "alt": "Create is at the top of the left menu.",
+            "caption": "Create is at the top of the left menu.",
+            "focus": [
+              0.391,
+              2.083,
+              4.766,
+              7.546
+            ]
+          },
+          {
+            "title": "Video · top tab",
+            "file": "01/medias/guide-v08-start.webp",
+            "w": 3840,
+            "h": 2160,
+            "alt": "Video is the first tab, before Image and Audio.",
+            "caption": "Video is the first tab, before Image and Audio.",
+            "focus": [
+              7.5,
+              0.0,
+              5.365,
+              5.093
+            ]
+          },
+          {
+            "title": "Create · editor mode",
+            "file": "01/medias/guide-v08-start.webp",
+            "w": 3840,
+            "h": 2160,
+            "alt": "Create is selected next to Modify and Extend.",
+            "caption": "Create is selected next to Modify and Extend.",
+            "focus": [
+              67.734,
+              48.889,
+              3.542,
+              4.63
+            ]
+          },
+          {
+            "title": "Choose a model",
+            "file": "01/medias/guide-v08-start.webp",
+            "w": 3840,
+            "h": 2160,
+            "alt": "The model name below the text box opens the model picker.",
+            "caption": "The model name below the text box opens the model picker.",
+            "focus": [
+              8.464,
+              68.657,
+              10.312,
+              4.167
+            ]
+          },
+          {
+            "title": "References",
+            "file": "01/medias/guide-v08-start.webp",
+            "w": 3840,
+            "h": 2160,
+            "alt": "References is below the text box, to the right of the model.",
+            "caption": "References is below the text box, to the right of the model.",
+            "focus": [
+              24.271,
+              68.194,
+              6.172,
+              5.093
+            ]
+          },
+          {
+            "title": "Video settings",
+            "file": "01/medias/guide-v08-full.webp",
+            "w": 3840,
+            "h": 2160,
+            "alt": "Duration, Resolution, Format, Audio and Outputs are below the text box.",
+            "caption": "Duration, Resolution, Format, Audio and Outputs are below the text box.",
+            "focus": [
+              7.5,
+              81.389,
+              22.604,
+              5.093
+            ]
+          },
+          {
+            "title": "Number of outputs",
+            "file": "01/medias/guide-v08-full.webp",
+            "w": 3840,
+            "h": 2160,
+            "alt": "1x means one video.",
+            "caption": "1x means one video.",
+            "focus": [
+              27.656,
+              81.389,
+              2.448,
+              5.093
+            ]
+          }
+        ]
+      }
+    ],
+    "2": [
+      {
+        "type": "capture",
+        "items": [
+          {
+            "title": "Prompt",
+            "file": "01/medias/guide-v08-start.webp",
+            "w": 3840,
+            "h": 2160,
+            "alt": "Use Prompt to enter your own description.",
+            "caption": "Use Prompt to enter your own description.",
+            "focus": [
+              8.594,
+              48.657,
+              3.125,
+              5.093
+            ]
+          },
+          {
+            "title": "AI assistant",
+            "file": "01/medias/guide-v08-start.webp",
+            "w": 3840,
+            "h": 2160,
+            "alt": "AI assistant opens the conversation with Milo.",
+            "caption": "AI assistant opens the conversation with Milo.",
+            "focus": [
+              13.021,
+              48.657,
+              4.609,
+              5.093
+            ]
+          },
+          {
+            "title": "Message Milo",
+            "file": "01/medias/guide-v08-milo.webp",
+            "w": 3840,
+            "h": 2160,
+            "alt": "Type your idea in Message Milo. The price on Generate is for the video.",
+            "caption": "Type your idea in Message Milo. The price on Generate is for the video.",
+            "focus": [
+              8.464,
+              60.463,
+              70.443,
+              2.269
+            ]
+          },
+          {
+            "title": "Send message to Milo",
+            "file": "01/medias/guide-v08-idea.webp",
+            "w": 3840,
+            "h": 2160,
+            "alt": "Send your idea with the arrow at the bottom right of the message.",
+            "caption": "Send your idea with the arrow at the bottom right of the message.",
+            "focus": [
+              76.432,
+              68.889,
+              2.474,
+              4.398
+            ]
+          },
+          {
+            "title": "View prompt",
+            "file": "01/medias/guide-v08-proposal.webp",
+            "w": 3840,
+            "h": 2160,
+            "alt": "View prompt opens Milo’s draft for review.",
+            "caption": "View prompt opens Milo’s draft for review.",
+            "focus": [
+              65.833,
+              81.528,
+              6.979,
+              4.398
+            ]
+          },
+          {
+            "title": "Use prompt",
+            "file": "01/medias/guide-v08-prompt.webp",
+            "w": 3840,
+            "h": 2160,
+            "alt": "Use prompt puts the draft in the editor. You can still change it.",
+            "caption": "Use prompt puts the draft in the editor. You can still change it.",
+            "focus": [
+              73.464,
+              81.528,
+              5.573,
+              4.398
+            ]
+          }
+        ]
+      }
+    ],
+    "3": [
+      {
+        "type": "capture",
+        "items": [
+          {
+            "title": "Generate · price",
+            "file": "01/medias/guide-v08-full.webp",
+            "w": 3840,
+            "h": 2160,
+            "alt": "Check the total for this draft. Read it again if you change any settings.",
+            "caption": "Check the total for this draft. Read it again if you change any settings.",
+            "focus": [
+              66.328,
+              81.389,
+              13.542,
+              5.093
+            ]
+          },
+          {
+            "title": "Processing · demo",
+            "file": "01/medias/guide-v08-process.webp",
+            "w": 3840,
+            "h": 2160,
+            "alt": "Processing means the video is being created. Elapsed shows the time that has passed.",
+            "caption": "Processing means the video is being created. Elapsed shows the time that has passed.",
+            "focus": [
+              83.203,
+              8.102,
+              14.401,
+              14.398
+            ]
+          }
+        ]
+      }
+    ],
+    "4": [
+      {
+        "type": "capture",
+        "items": [
+          {
+            "title": "Activity · right panel",
+            "file": "01/medias/guide-v08-result.webp",
+            "w": 3840,
+            "h": 2160,
+            "alt": "Activity on the right shows your clips. Select a thumbnail to open one.",
+            "caption": "Activity on the right shows your clips. Select a thumbnail to open one.",
+            "focus": [
+              83.203,
+              0.0,
+              2.839,
+              5.093
+            ]
+          },
+          {
+            "title": "Result thumbnail",
+            "file": "01/medias/guide-v08-result.webp",
+            "w": 3840,
+            "h": 2160,
+            "alt": "The first thumbnail shows the dinosaur in the player.",
+            "caption": "The first thumbnail shows the dinosaur in the player.",
+            "focus": [
+              83.203,
+              8.102,
+              14.401,
+              14.398
+            ]
+          },
+          {
+            "title": "Download · below the player",
+            "file": "01/medias/guide-v08-result.webp",
+            "w": 3840,
+            "h": 2160,
+            "alt": "Click the down arrow below the video. The diagonal arrow opens the viewer.",
+            "caption": "Click the down arrow below the video. The diagonal arrow opens the viewer.",
+            "focus": [
+              45.365,
+              41.574,
+              2.865,
+              5.093
+            ]
+          },
+          {
+            "title": "Media · left menu",
+            "file": "01/medias/guide-v08-media.webp",
+            "w": 3840,
+            "h": 2160,
+            "alt": "Media is right below Create in the left menu.",
+            "caption": "Media is right below Create in the left menu.",
+            "focus": [
+              0.391,
+              10.787,
+              4.766,
+              7.546
+            ]
+          },
+          {
+            "title": "Media → Videos",
+            "file": "01/medias/guide-v08-media.webp",
+            "w": 3840,
+            "h": 2160,
+            "alt": "In Media, select Videos to find the dinosaur clip.",
+            "caption": "In Media, select Videos to find the dinosaur clip.",
+            "focus": [
+              14.661,
+              2.685,
+              5.0,
+              3.472
+            ]
+          },
+          {
+            "title": "Recents · reuse a video",
+            "file": "01/medias/guide-v08-result.webp",
+            "w": 3840,
+            "h": 2160,
+            "alt": "Select a clip in Recents and check its role before adding it.",
+            "caption": "Select a clip in Recents and check its role before adding it.",
+            "focus": [
+              86.823,
+              0.0,
+              3.099,
+              5.093
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "02": {
+    "1": [
+      {
+        "type": "capture",
+        "items": [
+          {
+            "title": "Model name",
+            "file": "02/medias/nom.webp",
+            "w": 1180,
+            "h": 920,
+            "alt": "MAGI-2 appears below Prompt, to the left of References.",
+            "caption": "Click the current model name, in this case MAGI-2."
+          },
+          {
+            "title": "Search",
+            "file": "02/medias/recherche.webp",
+            "w": 1356,
+            "h": 1000,
+            "alt": "Searching for HappyWan brings up two rows. Both estimates cover four seconds at 1080p with audio on.",
+            "caption": "The settings match in both rows. Click the first row to choose HappyWan."
+          },
+          {
+            "title": "Selection",
+            "file": "02/medias/version.webp",
+            "w": 1180,
+            "h": 920,
+            "alt": "The model button under Prompt now reads HappyWan. A Variant control has appeared.",
+            "caption": "HappyWan replaces MAGI-2. The shot is still set to 4 seconds at 1080p."
+          }
+        ]
+      }
+    ],
+    "2": [
+      {
+        "type": "capture",
+        "items": [
+          {
+            "title": "Resolution",
+            "file": "02/medias/resolution.webp",
+            "w": 1180,
+            "h": 920,
+            "alt": "The menu above the 1080p button also lists 480p and 720p.",
+            "caption": "This version lets you switch from 1080p to 720p."
+          },
+          {
+            "title": "Settings",
+            "file": "02/medias/choix.webp",
+            "w": 1180,
+            "h": 422,
+            "alt": "Under HappyWan, the settings show 8 seconds, 720p, vertical 9:16 and audio on.",
+            "caption": "Here we switch to 8 seconds and keep the vertical format."
+          }
+        ]
+      }
+    ],
+    "3": [
+      {
+        "type": "capture",
+        "items": [
+          {
+            "title": "References",
+            "file": "02/medias/references.webp",
+            "w": 1840,
+            "h": 536,
+            "alt": "The first row in References lists Images, Videos and Audio. First frame and Last frame appear below.",
+            "caption": "Choose First frame to set the opening image. Use Images to guide the style."
+          },
+          {
+            "title": "Milo",
+            "file": "02/medias/milo.webp",
+            "w": 1320,
+            "h": 720,
+            "alt": "The AI assistant tab shows “for HappyWan” next to Milo Lite. The Message Milo field contains an idea for a wingsuit flight.",
+            "caption": "The name next to Milo tells you which model the prompt will be written for."
+          }
+        ]
+      }
+    ],
+    "4": [
+      {
+        "type": "match",
+        "still": "02/medias/depart.jpg",
+        "poster": "02/medias/prise.jpg",
+        "movie": "02/medias/prise.mp4",
+        "ratio": "9/16",
+        "left": "Above the ridges",
+        "right": "Full shot · 8 s",
+        "stillAlt": "A pilot in a red wingsuit flies between two rocky ridges.",
+        "alt": "The camera follows the pilot down toward a rally car.",
+        "caption": "Watch the road below the pilot. The car comes into view on the bend."
+      }
+    ]
+  },
+  "03": {
+    "1": [
+      {
+        "type": "capture",
+        "items": [
+          {
+            "title": "Draft",
+            "file": "03/medias/brouillon.webp",
+            "w": 2658,
+            "h": 1828,
+            "alt": "The player shows an existing shot of a tow truck. Generate and the price are at the bottom right, below Prompt.",
+            "caption": "The player shows a previous take. The button shows what a new take would cost."
+          },
+          {
+            "title": "Milo",
+            "file": "03/medias/milo.webp",
+            "w": 1436,
+            "h": 702,
+            "alt": "The Message Milo field contains a simple request to set a tow truck in motion at a gas station.",
+            "caption": "Describe your idea to Milo in AI assistant and Milo will write the prompt."
+          }
+        ]
+      }
+    ],
+    "2": [
+      {
+        "type": "capture",
+        "items": [
+          {
+            "title": "Settings",
+            "file": "03/medias/reglages.webp",
+            "w": 1136,
+            "h": 374,
+            "alt": "The settings row shows 7 seconds, 720p, 16:9, audio on and one output.",
+            "caption": "Here we’re asking for one 7-second video at 720p with audio."
+          },
+          {
+            "title": "Price",
+            "file": "03/medias/devis.webp",
+            "w": 710,
+            "h": 204,
+            "alt": "Generate shows $1.57 for this draft at 720p.",
+            "caption": "Note the amount to the right of Generate. Leave the button alone while you compare prices."
+          }
+        ]
+      }
+    ],
+    "3": [
+      {
+        "type": "capture",
+        "items": [
+          {
+            "title": "Menu",
+            "file": "03/medias/menu.webp",
+            "w": 1136,
+            "h": 660,
+            "alt": "The current resolution is 720p. The menu also offers 480p and 1080p.",
+            "caption": "For this comparison, choose 480p instead of 720p."
+          },
+          {
+            "title": "480p",
+            "file": "03/medias/comparaison.webp",
+            "w": 2670,
+            "h": 182,
+            "alt": "At 480p, this 7-second shot costs $0.77. The aspect ratio, audio and number of videos are unchanged.",
+            "caption": "Only the resolution changed. Check the total at the end of the row."
+          },
+          {
+            "title": "Price",
+            "file": "03/medias/autre.webp",
+            "w": 710,
+            "h": 204,
+            "alt": "Generate now shows $0.77 for this draft at 480p.",
+            "caption": "In this example, the price is lower at 480p."
+          },
+          {
+            "title": "Back to 720p",
+            "file": "03/medias/initial.webp",
+            "w": 2670,
+            "h": 182,
+            "alt": "Switching back to 720p shows 7 seconds, 16:9, audio on and the original total of $1.57.",
+            "caption": "The first price is back. No new video has been generated."
+          }
+        ]
+      }
+    ]
+  },
+  "04": {
+    "1": [
+      {
+        "type": "capture",
+        "items": [
+          {
+            "title": "Videos",
+            "file": "04/medias/videos.webp",
+            "w": 1134,
+            "h": 684,
+            "alt": "Media is selected in the left sidebar and Videos is active at the top. The first thumbnail shows two dragons.",
+            "caption": "In Media, choose Videos at the top to see only videos."
+          },
+          {
+            "title": "Thumbnail",
+            "file": "04/medias/vignette.webp",
+            "w": 460,
+            "h": 364,
+            "alt": "On-Three.mp4 appears below the two dragons. The duration, 0:26, is in the lower right and a checkbox is in the upper left.",
+            "caption": "Click the picture of the dragons to open the 26-second clip. The checkbox in the upper left selects the clip."
+          },
+          {
+            "title": "All media",
+            "file": "04/medias/medias.webp",
+            "w": 2052,
+            "h": 684,
+            "alt": "With All selected, a photo of the sailor appears between the first two videos.",
+            "caption": "Choose All to see photos in the library too."
+          }
+        ]
+      }
+    ],
+    "2": [
+      {
+        "type": "capture",
+        "items": [
+          {
+            "title": "Player",
+            "file": "04/medias/lecteur.webp",
+            "w": 2036,
+            "h": 1672,
+            "alt": "At 0:13, the little golden dragon touches the larger dragon’s forehead. The playback bar sits below the image.",
+            "caption": "The dragons touch halfway through the clip. Drag the playhead toward the end."
+          },
+          {
+            "title": "End of the shot",
+            "file": "04/medias/passage.webp",
+            "w": 2036,
+            "h": 1672,
+            "alt": "The player shows 0:24 of 0:26. The little dragon has pulled back and the two dragons face each other in profile.",
+            "caption": "At 0:24, play the video with the sound on to hear the last line."
+          }
+        ]
+      }
+    ],
+    "3": [
+      {
+        "type": "capture",
+        "items": [
+          {
+            "title": "Download",
+            "file": "04/medias/original.webp",
+            "w": 752,
+            "h": 588,
+            "alt": "Download original appears under On-Three.mp4, to the left of Share.",
+            "caption": "Download original saves the file to your device."
+          },
+          {
+            "title": "Where to click",
+            "file": "04/medias/actions.webp",
+            "w": 2828,
+            "h": 2048,
+            "alt": "Download original is below the player on the left. Save to Media is in the right column.",
+            "caption": "Save to Media on the right keeps the clip in your library."
+          }
+        ]
+      },
+      {
+        "type": "match",
+        "still": "04/medias/depart.jpg",
+        "poster": "04/medias/prise.jpg",
+        "movie": "04/medias/prise.mp4",
+        "ratio": "16/9",
+        "left": "At 0:13",
+        "right": "Full clip · 26 s",
+        "stillAlt": "The little dragon’s forehead touches the larger dragon’s forehead.",
+        "alt": "On Three. A golden dragon moves closer to a larger dragon, then pulls back to reply.",
+        "caption": "Skip to 0:24 in the preview. Listen for “Two” just before the end."
+      }
+    ]
+  },
+  "05": {
+    "2": [
+      {
+        "type": "capture",
+        "items": [
+          {
+            "title": "Settings",
+            "file": "05/medias/reglages.webp",
+            "w": 1120,
+            "h": 800,
+            "alt": "The model name appears below Prompt, to the left of References. The row below shows Portrait 4:5, 2K and 1 image.",
+            "caption": "There are no photos in References. The settings for the cover are just below."
+          },
+          {
+            "title": "Aspect ratio",
+            "file": "05/medias/format.webp",
+            "w": 1100,
+            "h": 930,
+            "alt": "The menu opens above Square 1:1, with Portrait 4:5 near the bottom.",
+            "caption": "Click the current aspect ratio and scroll to Portrait 4:5."
+          },
+          {
+            "title": "Help from Milo",
+            "file": "05/medias/milo.webp",
+            "w": 1560,
+            "h": 808,
+            "alt": "The AI assistant tab is selected. Message Milo contains a book cover idea. The settings are still visible.",
+            "caption": "In AI assistant, describe your idea in a few words. Milo can write the prompt for the aspect ratio you chose."
+          }
+        ]
+      }
+    ],
+    "4": [
+      {
+        "type": "capture",
+        "items": [
+          {
+            "title": "Download",
+            "file": "05/medias/telecharger.webp",
+            "w": 1212,
+            "h": 1080,
+            "alt": "The preview shows two children stitching a paper moon. Download original is below the image on the left.",
+            "caption": "Click the thumbnail in Activity to open the preview. Download original saves the file to your device."
+          },
+          {
+            "title": "Book cover",
+            "file": "05/medias/lune.jpg",
+            "w": 960,
+            "h": 1200,
+            "alt": "Two children in a paper boat stitch a turquoise moon together with red thread. The top of the cover is a solid color.",
+            "caption": "The open space at the top leaves room to add the title when you lay out the cover."
+          }
+        ]
+      }
+    ]
+  },
+  "06": {
+    "1": [
+      {
+        "type": "capture",
+        "items": [
+          {
+            "title": "From the preview",
+            "file": "06/medias/crayon.webp",
+            "w": 1360,
+            "h": 1140,
+            "alt": "The pencil is the first icon on the left below the NIGHT SIGNAL poster.",
+            "caption": "The Edit this image pencil adds the image on screen to your references and clears Prompt."
+          },
+          {
+            "title": "From a file",
+            "file": "06/medias/import.webp",
+            "w": 1552,
+            "h": 970,
+            "alt": "The References window shows Upload on the left and Choose from Media on the right.",
+            "caption": "Choose Upload for a file on your device or Choose from Media for a saved image."
+          },
+          {
+            "title": "Attached image",
+            "file": "06/medias/original.webp",
+            "w": 1190,
+            "h": 792,
+            "alt": "The English poster appears in Image 1, just to the right of References. The aspect ratio is Portrait 4:5.",
+            "caption": "Before entering the new text, check that Image 1 shows the original."
+          }
+        ]
+      }
+    ],
+    "4": [
+      {
+        "type": "capture",
+        "items": [
+          {
+            "title": "Compare the posters",
+            "file": "06/medias/affiches.jpg",
+            "w": 1616,
+            "h": 660,
+            "alt": "Three ivory posters read NIGHT SIGNAL, SIGNAL NOCTURNE and SEÑAL NOCTURNA from left to right. A black wave crosses each poster.",
+            "caption": "Both translations started from the English poster on the left. Compare the margins and the peaks of the black wave."
+          },
+          {
+            "title": "Check the titles",
+            "file": "06/medias/titres.webp",
+            "w": 1604,
+            "h": 376,
+            "alt": "Close-ups of all three titles show SIGNAL on the first line in French and a tilde over the Ñ in Spanish.",
+            "caption": "Check the position of SIGNAL in French and the tilde in SEÑAL in Spanish. Click to enlarge the comparison."
+          }
+        ]
+      }
+    ]
+  },
+  "07": {
+    "2": [
+      {
+        "type": "capture",
+        "items": [
+          {
+            "title": "Rotate the photo",
+            "file": "07/medias/rotation.webp",
+            "w": 1050,
+            "h": 1208,
+            "alt": "The photo turns as you drag it in the 3D Angle Picker. Rotation is at 44° partway through the drag. The four-angle option is unchecked.",
+            "caption": "Drag the photo in the picker. Near 90°, you’ll see it edge-on."
+          },
+          {
+            "title": "Fine-tune the view",
+            "file": "07/medias/controles.webp",
+            "w": 1488,
+            "h": 480,
+            "alt": "Camera controls shows Rotation at 92°, Tilt at 2° and Zoom at 1.2.",
+            "caption": "For the first view, only Rotation changed. Tilt and Zoom are at their original values."
+          },
+          {
+            "title": "Upload",
+            "file": "07/medias/source.webp",
+            "w": 954,
+            "h": 690,
+            "alt": "Upload and Choose from Media appear side by side under Add a source image.",
+            "caption": "Use Upload for a photo on your device or Choose from Media for a saved image."
+          }
+        ]
+      }
+    ],
+    "4": [
+      {
+        "type": "capture",
+        "items": [
+          {
+            "title": "Two angles",
+            "file": "07/medias/angles.jpg",
+            "w": 1744,
+            "h": 644,
+            "alt": "At 92°, the woman looks toward the man in the blue jacket in the foreground. At 272°, the man faces the woman in the rust-colored jacket.",
+            "caption": "Two views generated from the same photo, 92° on the left and 272° on the right. Compare the glasses on the table too."
+          },
+          {
+            "title": "Source photo",
+            "file": "07/medias/depart.jpg",
+            "w": 960,
+            "h": 720,
+            "alt": "A woman in a rust-colored jacket and a man in a blue jacket face each other in profile across a round table with two glasses.",
+            "caption": "The original photo shows both faces in profile. The model fills in the parts of the room outside the frame."
+          }
+        ]
+      }
+    ]
+  },
+  "08": {
+    "1": [
+      {
+        "type": "capture",
+        "items": [
+          {
+            "title": "References",
+            "file": "08/medias/references.webp",
+            "w": 1110,
+            "h": 574,
+            "alt": "The References button sits to the right of the model name below Prompt.",
+            "caption": "Click References next to the model name."
+          },
+          {
+            "title": "Upload",
+            "file": "08/medias/importer.webp",
+            "w": 1576,
+            "h": 992,
+            "alt": "The References panel shows two buttons under Reference images.",
+            "caption": "Choose Upload for a file on your device or Choose from Media for a saved image."
+          },
+          {
+            "title": "Photo",
+            "file": "08/medias/photo.webp",
+            "w": 1576,
+            "h": 1152,
+            "alt": "The dancer’s thumbnail appears in the Image 1 row with Replace and Remove.",
+            "caption": "The thumbnail confirms the photo is attached. Click Close."
+          },
+          {
+            "title": "Aspect ratio",
+            "file": "08/medias/format.webp",
+            "w": 976,
+            "h": 928,
+            "alt": "The aspect ratio menu shows Vertical 9:16 below Horizontal 16:9.",
+            "caption": "This photo is Vertical 9:16. In Prompt, ask to keep the dancer, including the fingers and shoes, and remove the background."
+          }
+        ]
+      }
+    ],
+    "2": [
+      {
+        "type": "capture",
+        "items": [
+          {
+            "title": "Options",
+            "file": "08/medias/options.webp",
+            "w": 1470,
+            "h": 682,
+            "alt": "The sliders button is active between the resolution and image count. Background reads Opaque.",
+            "caption": "Click the sliders icon to open Options. Scroll down if Background is off screen."
+          },
+          {
+            "title": "Background",
+            "file": "08/medias/menu.webp",
+            "w": 1470,
+            "h": 682,
+            "alt": "The Background menu lists Opaque followed by Transparent.",
+            "caption": "Choose Transparent under Background."
+          },
+          {
+            "title": "PNG",
+            "file": "08/medias/transparent.webp",
+            "w": 1470,
+            "h": 682,
+            "alt": "Background is now set to Transparent in the settings.",
+            "caption": "This model now produces a PNG automatically. If you also see File format, choose PNG."
+          }
+        ]
+      }
+    ],
+    "3": [
+      {
+        "type": "capture",
+        "items": [
+          {
+            "title": "Separate example",
+            "file": "08/medias/fichier.webp",
+            "w": 1134,
+            "h": 882,
+            "alt": "Media is open to Images. The Velarium ring and the dancer appear in separate thumbnails.",
+            "caption": "For this check, open Velarium.png. The ring was generated from text alone, independently of the dancer photo."
+          },
+          {
+            "title": "Original",
+            "file": "08/medias/lien.webp",
+            "w": 2042,
+            "h": 1650,
+            "alt": "The viewer shows Velarium.png at 4,096 × 4,096. Download original is below it on the left.",
+            "caption": "Click Download original below the image to get the PNG."
+          },
+          {
+            "title": "Two backgrounds",
+            "file": "08/medias/fonds.webp",
+            "w": 2560,
+            "h": 1280,
+            "alt": "The same blue and orange ring appears twice. The center reveals an ivory background on the left and a plum background on the right.",
+            "caption": "The color changes both around the ring and in the center. Both areas are transparent."
+          }
+        ]
+      }
+    ]
+  },
+  "09": {
+    "1": [
+      {
+        "type": "capture",
+        "items": [
+          {
+            "title": "Image",
+            "file": "09/medias/image.webp",
+            "w": 956,
+            "h": 292,
+            "alt": "The Image filter is selected between All and Video in Tools.",
+            "caption": "Choose Image at the top right of Tools."
+          },
+          {
+            "title": "Tool",
+            "file": "09/medias/outil.webp",
+            "w": 1198,
+            "h": 1016,
+            "alt": "Tools is selected on the left. The Upscale image card appears under Quick tools.",
+            "caption": "Scroll down to Quick tools and open Upscale image."
+          },
+          {
+            "title": "Import",
+            "file": "09/medias/importer.webp",
+            "w": 884,
+            "h": 620,
+            "alt": "The Image tab is active in Upscale image. Import and Choose from Media are just below.",
+            "caption": "Choose Import for a photo on your device or Choose from Media for a saved image."
+          },
+          {
+            "title": "Dimensions",
+            "file": "09/medias/dimensions.webp",
+            "w": 1010,
+            "h": 616,
+            "alt": "The Original tab is active. The Source label reads 2816 × 1584 and Zoom is set to Fit.",
+            "caption": "The original is 2,816 pixels wide and 1,584 pixels high."
+          }
+        ]
+      }
+    ],
+    "2": [
+      {
+        "type": "capture",
+        "items": [
+          {
+            "title": "Size",
+            "file": "09/medias/taille.webp",
+            "w": 850,
+            "h": 762,
+            "alt": "The Size menu offers 2× and 4×. The first option is selected.",
+            "caption": "Choose 2× under Size. It’s already selected here."
+          },
+          {
+            "title": "Options",
+            "file": "09/medias/options.webp",
+            "w": 858,
+            "h": 1020,
+            "alt": "The Options panel shows Mode set to Factor and Format set to JPG.",
+            "caption": "Set Mode to Factor to see 2× instead of a resolution. Use Format to choose the file type."
+          },
+          {
+            "title": "Upscale",
+            "file": "09/medias/agrandir.webp",
+            "w": 852,
+            "h": 648,
+            "alt": "The Upscale button shows the price below the 2× setting.",
+            "caption": "Look for the amount on Upscale below Options. Click if the price works for you."
+          }
+        ]
+      }
+    ],
+    "3": [
+      {
+        "type": "capture",
+        "items": [
+          {
+            "title": "Full view",
+            "file": "09/medias/original.webp",
+            "w": 2578,
+            "h": 1542,
+            "alt": "The original photo shows a movie theater with THE LAST LIGHT on its illuminated marquee.",
+            "caption": "Fit shows the entire original. Find the word LAST near the top of the photo."
+          },
+          {
+            "title": "Detail at 100%",
+            "file": "09/medias/ampoules.webp",
+            "w": 2578,
+            "h": 1542,
+            "alt": "At 100% zoom, you can see individual bulbs in the word LAST in the original photo.",
+            "caption": "At 100%, scroll up to the letters. This is still the original. Check that you can also make out the individual bulbs in the result."
+          },
+          {
+            "title": "After processing",
+            "file": "09/medias/resultat.webp",
+            "w": 946,
+            "h": 228,
+            "alt": "The Result and Compare tabs follow Original. Both are still grayed out in this view before processing.",
+            "caption": "Result and Compare become available after processing. In Result, switch back to Fit to read the new dimensions."
+          }
+        ]
+      }
+    ]
+  },
+  "10": {
+    "2": [
+      {
+        "type": "capture",
+        "items": [
+          {
+            "title": "Choose the field",
+            "file": "10/medias/role.webp",
+            "w": 1348,
+            "h": 760,
+            "alt": "In References, Start image is selected below Images. Upload and Choose from Media appear underneath.",
+            "caption": "In this version, Start image is just below Images."
+          },
+          {
+            "title": "Check the upload",
+            "file": "10/medias/miniature.webp",
+            "w": 1348,
+            "h": 578,
+            "alt": "The dancer’s thumbnail appears in Start image. The counter reads 1/1 and End image is empty.",
+            "caption": "The counter changes to 1/1 and the starting image is visible."
+          }
+        ]
+      }
+    ],
+    "4": [
+      {
+        "type": "match",
+        "still": "10/medias/photo.jpg",
+        "poster": "10/medias/saut.jpg",
+        "movie": "10/medias/prise.mp4",
+        "ratio": "9/16",
+        "left": "Starting photo",
+        "right": "Video · 12 s",
+        "alt": "The dancer spins and jumps in an empty pool. A row of shadows repeats her movements. Her footsteps echo.",
+        "stillAlt": "A dancer in a saffron skirt stands between two blue lines on the floor of an empty swimming pool.",
+        "caption": "Compare the position of her feet on the tiles in the photo and at the start of the clip."
+      }
+    ]
+  },
+  "11": {
+    "2": [
+      {
+        "type": "capture",
+        "items": [
+          {
+            "title": "Starting photo",
+            "file": "11/medias/champ-debut.webp",
+            "w": 1202,
+            "h": 756,
+            "alt": "Start image is selected in References. The thumbnail shows a gray-haired sailor. Both counters read 1/1.",
+            "caption": "Open Start image to check the first photo. Both counters read 1/1, confirming that both fields are filled."
+          },
+          {
+            "title": "Ending photo",
+            "file": "11/medias/champ-fin.webp",
+            "w": 1202,
+            "h": 756,
+            "alt": "End image is selected in References. The thumbnail shows a younger version of the same sailor. Start image and End image each read 1/1.",
+            "caption": "Open End image to see the second thumbnail. The sailor is younger in this photo."
+          }
+        ]
+      }
+    ],
+    "4": [
+      {
+        "type": "match",
+        "still": "11/medias/debut.jpg",
+        "poster": "11/medias/fin.jpg",
+        "movie": "11/medias/prise.mp4",
+        "ratio": "16/9",
+        "left": "Starting photo",
+        "right": "Ending photo · play the 16-second video",
+        "stillAlt": "A gray-haired sailor wears yellow overalls on a sailboat. A lighthouse stands to the left under the red sail.",
+        "alt": "The First Summer. Before playback, the ending photo shows the younger sailor. In the video, a red sail sweeps across her face. We hear French dialogue and laughter.",
+        "caption": "The player shows the ending photo before playback. Press play to see the sailor turn young again as the red sail passes."
+      }
+    ]
+  },
+  "12": {
+    "2": [
+      {
+        "type": "capture",
+        "items": [
+          {
+            "title": "All four photos",
+            "file": "12/medias/ajout.webp",
+            "w": 1524,
+            "h": 1500,
+            "alt": "In References, Images reads 4/30. The numbered thumbnails show the passenger, the driver, the city and the car.",
+            "caption": "The 4 in 4/30 confirms that all four photos are attached. The second number is the limit for this model."
+          },
+          {
+            "title": "Where to add them",
+            "file": "12/medias/champ.webp",
+            "w": 1524,
+            "h": 974,
+            "alt": "Images is selected in References. Start image and End image are empty. Upload and Choose from Media are available.",
+            "caption": "Select Images, then Upload to add a file from your device or Choose from Media to use a saved photo."
+          },
+          {
+            "title": "The +1 button",
+            "file": "12/medias/compteur.webp",
+            "w": 1216,
+            "h": 140,
+            "alt": "Below Prompt, three thumbnails and a +1 button appear next to References.",
+            "caption": "Click +1 to see the fourth photo in the panel."
+          }
+        ]
+      }
+    ],
+    "4": [
+      {
+        "type": "match",
+        "still": "12/medias/photos.jpg",
+        "poster": "12/medias/taxi.jpg",
+        "movie": "12/medias/prise.mp4",
+        "ratio": "16/9",
+        "left": "Four reference photos",
+        "right": "Result · play the 20-second video",
+        "stillAlt": "The top row shows a man in a blue jacket and a driver in orange. Below are a city at night and a gray two-seater coupe.",
+        "alt": "Every Floor. A passenger in a red cap presses his cheek against the window of a flying taxi. He falls into the city and the driver in orange catches him in her coupe.",
+        "caption": "The passenger stands in the first photo. The video opens on his face against the glass. Around 13 seconds in, both characters are in the coupe in the middle of the city."
+      }
+    ]
+  },
+  "13": {
+    "2": [
+      {
+        "type": "capture",
+        "items": [
+          {
+            "title": "Videos",
+            "file": "13/medias/videos.webp",
+            "w": 1520,
+            "h": 970,
+            "alt": "Videos is selected in References. Upload and Choose from Media appear side by side.",
+            "caption": "In Videos, click Upload to add a file or Choose from Media to use a saved video."
+          },
+          {
+            "title": "Clip",
+            "file": "13/medias/clip.jpg",
+            "w": 1152,
+            "h": 476,
+            "alt": "The Video 1 preview shows the board above the can. The clip is 3 seconds long.",
+            "caption": "Here we keep all three seconds of Video 1. Use Choose section to select a shorter part."
+          },
+          {
+            "title": "Photos",
+            "file": "13/medias/photos.jpg",
+            "w": 1296,
+            "h": 720,
+            "alt": "On the left, the skater wears a red helmet and the number 00. On the right is a red FIZZ can.",
+            "caption": "In Images, add the skater first (Image 1), then the can (Image 2)."
+          },
+          {
+            "title": "Attachments",
+            "file": "13/medias/ensemble.jpg",
+            "w": 844,
+            "h": 132,
+            "alt": "The reference bar shows Image 1, Image 2 and Video 1 from left to right.",
+            "caption": "Click Close to see all three files below Prompt. The photos appear before the clip even if you added the video first."
+          }
+        ]
+      }
+    ],
+    "4": [
+      {
+        "type": "match",
+        "ratio": "16/9",
+        "still": "13/medias/source.webp",
+        "leftMovie": "13/medias/source.mp4",
+        "poster": "13/medias/prise.jpg",
+        "movie": "13/medias/prise.mp4",
+        "left": "Reference video · 3 s",
+        "right": "New shot · 3 s",
+        "stillAlt": "A skateboard with no rider clears a can from left to right in a skate park. The reference video is silent.",
+        "alt": "The skater in red jumps over the can. You can hear the wheels hit the concrete.",
+        "caption": "The board clears the can from left to right. In the new shot, the skater makes the same jump. Only the second video has sound."
+      }
+    ]
+  },
+  "14": {
+    "2": [
+      {
+        "type": "capture",
+        "items": [
+          {
+            "title": "Without sound",
+            "file": "14/medias/sans-son.webp",
+            "w": 1104,
+            "h": 480,
+            "alt": "The speaker menu below Prompt offers On and Off. Off is selected to the right of 16:9.",
+            "caption": "For the silver coupe, we chose 6 seconds and Off. The video is silent."
+          },
+          {
+            "title": "With sound",
+            "file": "14/medias/avec-son.webp",
+            "w": 1104,
+            "h": 480,
+            "alt": "The Audio menu is open with On selected. The settings bar shows 8 seconds, 720p and 16:9.",
+            "caption": "For the rally car, we chose 8 seconds and On. The model generates the sound along with the video."
+          },
+          {
+            "title": "Playback",
+            "file": "14/medias/lecteur.webp",
+            "w": 1332,
+            "h": 888,
+            "alt": "Below the video of the yellow car, the crossed-out speaker is to the right of the pause button.",
+            "caption": "This second speaker controls playback. Click it to hear the video if it has sound."
+          }
+        ]
+      }
+    ],
+    "4": [
+      {
+        "type": "match",
+        "still": "14/medias/argente.webp",
+        "leftMovie": "14/medias/argente.mp4",
+        "poster": "14/medias/rallye.jpg",
+        "movie": "14/medias/rallye.mp4",
+        "ratio": "16/9",
+        "left": "Audio Off · 6 s",
+        "right": "Audio On · 8 s",
+        "stillAlt": "A silver coupe drives along a covered road by the sea. The video has no audio track.",
+        "alt": "A yellow rally car speeds out of a canyon onto a salt flat. You can hear the engine and the gravel under the tires.",
+        "caption": "These videos were generated separately. The first is silent. In the second, listen for the engine, then the gravel under the tires about 2 seconds in."
+      }
+    ]
+  },
+  "15": {
+    "2": [
+      {
+        "type": "capture",
+        "items": [
+          {
+            "title": "Current ratio",
+            "file": "15/medias/format.webp",
+            "w": 992,
+            "h": 448,
+            "alt": "The settings show a duration of 10 seconds, a resolution of 1080p and an aspect ratio of 16:9.",
+            "caption": "Click 16:9 to the right of 1080p."
+          },
+          {
+            "title": "Menu",
+            "file": "15/medias/liste.webp",
+            "w": 992,
+            "h": 1128,
+            "alt": "The menu highlights 16:9. More options appears below 3:4 at the bottom of the list.",
+            "caption": "The arrow next to More options tells you there are more ratios below."
+          },
+          {
+            "title": "Scroll down",
+            "file": "15/medias/portrait.webp",
+            "w": 992,
+            "h": 1128,
+            "alt": "After scrolling, 9:16 appears at the end of the list, below 3:4.",
+            "caption": "Scroll down to 9:16 and select that row."
+          },
+          {
+            "title": "New ratio",
+            "file": "15/medias/choix.webp",
+            "w": 992,
+            "h": 448,
+            "alt": "The button now reads 9:16 next to 1080p.",
+            "caption": "The aspect ratio is now 9:16. The resolution stays at 1080p."
+          }
+        ]
+      }
+    ],
+    "3": [
+      {
+        "type": "match",
+        "still": "15/medias/depart.jpg",
+        "poster": "15/medias/prise.jpg",
+        "movie": "15/medias/prise.mp4",
+        "ratio": "9/16",
+        "left": "At the giraffe’s feet",
+        "right": "Full shot · 10 s",
+        "stillAlt": "At the start of the video, a penguin holding a cup stands on a lift at a giraffe’s feet.",
+        "alt": "The lift takes the penguin up to eye level with the giraffe, who asks for coffee.",
+        "caption": "In this 1,080 × 1,920 video, the camera follows the penguin all the way up to the giraffe’s face."
+      }
+    ]
+  },
+  "16": {
+    "2": [
+      {
+        "type": "capture",
+        "items": [
+          {
+            "title": "Add the clip",
+            "file": "16/medias/import.webp",
+            "w": 1592,
+            "h": 780,
+            "alt": "The Video to extend window shows Upload on the left and Choose from Media on the right.",
+            "caption": "In Video to extend, choose Upload for a file on your device or Choose from Media for a saved video."
+          },
+          {
+            "title": "Keep the ending",
+            "file": "16/medias/source.webp",
+            "w": 1592,
+            "h": 980,
+            "alt": "The Source video thumbnail shows 16 seconds. Choose section is below the video and Close is at the top right.",
+            "caption": "The clip is 16 seconds long. Click Close to keep it all or Choose section to select part of it."
+          },
+          {
+            "title": "Add 7 seconds",
+            "file": "16/medias/duree.webp",
+            "w": 1232,
+            "h": 356,
+            "alt": "Below the Source video thumbnail, the clock button reads 7 s, to the left of 1080p and On.",
+            "caption": "The 7 seconds next to the clock are the length of the extension. The original video is still 16 seconds long."
+          }
+        ]
+      }
+    ],
+    "4": [
+      {
+        "type": "match",
+        "still": "16/medias/poursuite.jpg",
+        "leftMovie": "16/medias/poursuite.mp4",
+        "poster": "16/medias/suite.jpg",
+        "movie": "16/medias/suite.mp4",
+        "ratio": "16/9",
+        "left": "Original video · 16 s",
+        "right": "Generated extension · 7 s",
+        "stillAlt": "A gorilla runs through a building and places both hands on a pair of blue doors. The clip is silent.",
+        "alt": "The gorilla pushes the blue doors open. His coworkers shout “Surprise!” and he hides behind a cake.",
+        "caption": "Watch the last two seconds of the chase, then play the extension. The gorilla’s hands are still on the blue doors. Only the second file has sound."
+      }
+    ]
+  },
+  "17": {
+    "1": [
+      {
+        "type": "capture",
+        "items": [
+          {
+            "title": "Modify",
+            "file": "17/medias/mode.webp",
+            "w": 2656,
+            "h": 704,
+            "alt": "The editor shows Create and Modify at the top right. Modify is selected.",
+            "caption": "Click Modify at the top right of the text field."
+          },
+          {
+            "title": "Video to modify",
+            "file": "17/medias/bouton.webp",
+            "w": 1300,
+            "h": 704,
+            "alt": "Video to modify appears below the text, between the model name and References.",
+            "caption": "Click Video to modify to add the clip."
+          }
+        ]
+      }
+    ],
+    "2": [
+      {
+        "type": "capture",
+        "items": [
+          {
+            "title": "Upload",
+            "file": "17/medias/import.webp",
+            "w": 1840,
+            "h": 600,
+            "alt": "The Video to modify window offers Upload and Choose from Media.",
+            "caption": "Choose the clip from your device or from Media."
+          },
+          {
+            "title": "Source",
+            "file": "17/medias/clip.webp",
+            "w": 1840,
+            "h": 860,
+            "alt": "A four-second vertical clip appears in the Video to modify panel.",
+            "caption": "Source video shows which clip you’re editing. Close the window to use the whole clip."
+          },
+          {
+            "title": "References",
+            "file": "17/medias/reference.webp",
+            "w": 1840,
+            "h": 1390,
+            "alt": "The Optional references panel shows a source video and one image. The astronaut thumbnail is under Images.",
+            "caption": "The clip stays in Source video. The photo in Images guides the edit."
+          },
+          {
+            "title": "Reference image",
+            "file": "17/medias/planete.jpg",
+            "w": 940,
+            "h": 1020,
+            "alt": "In the reference image, a man in an orange spacesuit holds his open palm under a blue planet.",
+            "caption": "This image shows the suit, the planet and the position of the hand."
+          }
+        ]
+      }
+    ],
+    "3": [
+      {
+        "type": "capture",
+        "items": [
+          {
+            "title": "Settings",
+            "file": "17/medias/options.webp",
+            "w": 1776,
+            "h": 434,
+            "alt": "Below the two files, the settings show four seconds, 9:16 and Generated audio set to Off.",
+            "caption": "Here we keep the 4-second duration and vertical framing of the source. The result will be silent."
+          },
+          {
+            "title": "Milo",
+            "file": "17/medias/milo.webp",
+            "w": 2656,
+            "h": 704,
+            "alt": "The AI assistant tab is open. The idea in the text field covers the costume and the object to replace.",
+            "caption": "You can ask Milo to turn your idea into a prompt."
+          },
+          {
+            "title": "Start the edit",
+            "file": "17/medias/prix.webp",
+            "w": 1420,
+            "h": 206,
+            "alt": "The Modify video button shows the price for one video.",
+            "caption": "The amount appears next to Modify video. Click the button to start the edit."
+          }
+        ]
+      }
+    ],
+    "4": [
+      {
+        "type": "match",
+        "still": "17/medias/source.jpg",
+        "poster": "17/medias/prise.jpg",
+        "leftMovie": "17/medias/source.mp4",
+        "movie": "17/medias/prise.mp4",
+        "ratio": "9/16",
+        "left": "Source · with speech",
+        "right": "Result · silent",
+        "stillAlt": "A man in a blue jacket raises a light under his chin.",
+        "alt": "Wearing an orange spacesuit, the man opens his hand beneath a planet that lights up his chin.",
+        "caption": "At 2 seconds, compare the hand and the blue glow under his chin. The fingers that held the light are now open under the planet."
+      }
+    ]
+  },
+  "18": {
+    "1": [
+      {
+        "type": "capture",
+        "items": [
+          {
+            "title": "Add the video",
+            "file": "18/medias/import.webp",
+            "w": 1592,
+            "h": 780,
+            "alt": "The Video to modify window shows Upload on the left and Choose from Media on the right.",
+            "caption": "In Video to modify, choose Upload for a file on your device or Choose from Media for a saved take."
+          },
+          {
+            "title": "Keep the whole take",
+            "file": "18/medias/source.webp",
+            "w": 1592,
+            "h": 980,
+            "alt": "The source video shows 26 seconds. Choose section appears below the video and Close is at the top right.",
+            "caption": "Here we keep all 26 seconds. Click Close. To edit just part of the clip, use Choose section."
+          },
+          {
+            "title": "Sound",
+            "file": "18/medias/audio.webp",
+            "w": 1280,
+            "h": 198,
+            "alt": "Below the text field, the controls read Source video duration, 720p and Generated audio: On from left to right.",
+            "caption": "Source video duration keeps the clip’s length. Generated audio: On requests new sound. Keep the original file too if you need the exact same voice."
+          }
+        ]
+      }
+    ],
+    "4": [
+      {
+        "type": "match",
+        "ratio": "16/9",
+        "still": "18/medias/bleu.jpg",
+        "leftMovie": "18/medias/bleu.mp4",
+        "poster": "18/medias/corail.jpg",
+        "movie": "18/medias/corail.mp4",
+        "left": "Original take · 26 s",
+        "right": "New background · 26 s",
+        "stillAlt": "The photographer leaves her tripod to join a man on a bench in front of a blue backdrop.",
+        "alt": "The photographer joins him on the bench against a coral backdrop with a pale sun.",
+        "caption": "Around 16 seconds in, look at the photographer’s hair against the backdrop. From 20 seconds, listen for “Does Sunday work?” and the reply in each video."
+      }
+    ]
+  },
+  "19": {
+    "1": [
+      {
+        "type": "capture",
+        "items": [
+          {
+            "title": "Remove background",
+            "file": "19/medias/outil.webp",
+            "w": 844,
+            "h": 802,
+            "alt": "The Remove background card shows a shoe over a checkerboard.",
+            "caption": "Under Quick tools, choose Remove background, the second card in the first row."
+          },
+          {
+            "title": "Import",
+            "file": "19/medias/import.webp",
+            "w": 966,
+            "h": 304,
+            "alt": "Gesture.mp4 appears below Import and Choose from Media.",
+            "caption": "Use Import for a file on your device or Choose from Media for a clip in your library."
+          }
+        ]
+      }
+    ],
+    "2": [
+      {
+        "type": "capture",
+        "items": [
+          {
+            "title": "Background",
+            "file": "19/medias/fond.webp",
+            "w": 966,
+            "h": 450,
+            "alt": "The Background menu is set to Transparent just above Options.",
+            "caption": "Check that Transparent is selected, then expand Options."
+          },
+          {
+            "title": "Format and sound",
+            "file": "19/medias/webm.webp",
+            "w": 966,
+            "h": 520,
+            "alt": "The Format menu reads WebM VP9 + alpha (web). Keep audio is checked.",
+            "caption": "The alpha channel preserves transparency. Keep audio retains any existing soundtrack. This clip is silent."
+          },
+          {
+            "title": "Start processing",
+            "file": "19/medias/action.webp",
+            "w": 966,
+            "h": 372,
+            "alt": "The Remove background button below Keep audio shows the price for this clip.",
+            "caption": "Check the amount on Remove background for your video. Click the button to start processing."
+          }
+        ]
+      }
+    ],
+    "3": [
+      {
+        "type": "capture",
+        "items": [
+          {
+            "title": "Select the result",
+            "file": "19/medias/resultat.webp",
+            "w": 530,
+            "h": 214,
+            "alt": "Before processing, Original is active and Result is grayed out.",
+            "caption": "Original stays selected during processing. Wait until Result is available, then select it."
+          },
+          {
+            "title": "Download",
+            "file": "19/medias/fichier.webp",
+            "w": 398,
+            "h": 190,
+            "alt": "The down arrow to the right of the save icon is the download button.",
+            "caption": "The icon on the right downloads the selected file. Make sure Result is active."
+          }
+        ]
+      },
+      {
+        "type": "match",
+        "ratio": "1/1",
+        "still": "19/medias/original.webp",
+        "poster": "19/medias/controle.webp",
+        "leftMovie": "19/medias/original.mp4",
+        "movie": "19/medias/controle.mp4",
+        "left": "Original shot",
+        "right": "Local example · Apple Vision",
+        "stillAlt": "A woman in blue raises her hands in front of a bright window.",
+        "alt": "The same gesture with the background removed locally and a solid color behind the subject.",
+        "caption": "This separate example was made with Apple Vision. The color shows between her hands. Watch for a thin light edge around some fingers as they move. Check your own file for the same detail."
+      }
+    ]
+  },
+  "20": {
+    "1": [
+      {
+        "type": "capture",
+        "items": [
+          {
+            "title": "Upscale video",
+            "file": "20/medias/outil.webp",
+            "w": 852,
+            "h": 802,
+            "alt": "The Upscale video card shows a car in the rain.",
+            "caption": "Under Quick tools, choose Upscale video."
+          },
+          {
+            "title": "Import",
+            "file": "20/medias/import.webp",
+            "w": 864,
+            "h": 436,
+            "alt": "Video is selected. Bow-Tie.mp4 appears below Import and Choose from Media.",
+            "caption": "With Video selected, load the clip from your device or library."
+          },
+          {
+            "title": "Resolution",
+            "file": "20/medias/source.webp",
+            "w": 866,
+            "h": 506,
+            "alt": "A Source label reads 1280 × 720 under the Original button.",
+            "caption": "The Source label gives the file dimensions. This original is 720p."
+          }
+        ]
+      }
+    ],
+    "2": [
+      {
+        "type": "capture",
+        "items": [
+          {
+            "title": "Size",
+            "file": "20/medias/taille.webp",
+            "w": 870,
+            "h": 810,
+            "alt": "The Size menu lists 720p, 1080p, 1440p and 2160p.",
+            "caption": "Under Size, choose 1080p for the output."
+          },
+          {
+            "title": "Mode",
+            "file": "20/medias/mode.webp",
+            "w": 870,
+            "h": 492,
+            "alt": "The Mode menu offers Factor and Target.",
+            "caption": "If Size shows 2×, select Target under Mode, then check that Size reads 1080p."
+          },
+          {
+            "title": "Format",
+            "file": "20/medias/format.webp",
+            "w": 870,
+            "h": 440,
+            "alt": "Mode and Format show Target and MP4.",
+            "caption": "These settings specify a target resolution and an MP4 file."
+          }
+        ]
+      }
+    ],
+    "3": [
+      {
+        "type": "capture",
+        "items": [
+          {
+            "title": "Start processing",
+            "file": "20/medias/bouton.webp",
+            "w": 870,
+            "h": 410,
+            "alt": "The Upscale button below Format shows the price for this clip.",
+            "caption": "The price depends on the file and settings. Check it before clicking Upscale."
+          },
+          {
+            "title": "Compare",
+            "file": "20/medias/comparaison.webp",
+            "w": 440,
+            "h": 204,
+            "alt": "Original is selected and Result is grayed out before processing.",
+            "caption": "When the video is ready, switch between these two views. Select Result to download the upscaled version."
+          }
+        ]
+      },
+      {
+        "type": "match",
+        "ratio": "16/9",
+        "still": "20/medias/original.jpg",
+        "poster": "20/medias/controle.jpg",
+        "movie": "20/medias/controle.mp4",
+        "left": "Detail to watch",
+        "right": "Original 720p clip",
+        "stillAlt": "The groom holds his bow tie as wood splinters fly over the car.",
+        "alt": "Four seconds of the original shot show the groom’s hand touching his bow tie.",
+        "caption": "Find the edges of the bow tie in the still. Play the same movement in your upscaled video and watch those edges and the wood splinters."
+      }
+    ]
+  },
+  "21": {
+    "1": [
+      {
+        "type": "capture",
+        "items": [
+          {
+            "title": "Focus",
+            "file": "21/medias/outil.webp",
+            "w": 850,
+            "h": 870,
+            "alt": "The Fix focus card shows a portrait of a woman by the water.",
+            "caption": "Choose Fix focus under Quick tools. Fix motion blur is for blur caused by movement."
+          },
+          {
+            "title": "Upload",
+            "file": "21/medias/source.webp",
+            "w": 954,
+            "h": 532,
+            "alt": "Video is selected above Video to refocus and Upload a video.",
+            "caption": "Select Video. Under Video to refocus, upload a clip or choose a saved video."
+          }
+        ]
+      }
+    ],
+    "2": [
+      {
+        "type": "capture",
+        "items": [
+          {
+            "title": "Section",
+            "file": "21/medias/passage.webp",
+            "w": 956,
+            "h": 684,
+            "alt": "Choose section appears below Snow.mp4.",
+            "caption": "Click Choose section below the file name."
+          },
+          {
+            "title": "Start and end",
+            "file": "21/medias/temps.webp",
+            "w": 1050,
+            "h": 204,
+            "alt": "In and Out show 22.5 and 25 seconds.",
+            "caption": "Here, 25 is the end time. The section lasts 2.5 seconds."
+          },
+          {
+            "title": "Playback",
+            "file": "21/medias/lecture.webp",
+            "w": 478,
+            "h": 156,
+            "alt": "Play section appears below the video in the selection window.",
+            "caption": "Click Play section to check where the action starts and ends."
+          },
+          {
+            "title": "Confirm",
+            "file": "21/medias/validation.webp",
+            "w": 616,
+            "h": 182,
+            "alt": "Use this section is to the right of Cancel.",
+            "caption": "Click Use this section to return to the focus settings."
+          }
+        ]
+      }
+    ],
+    "3": [
+      {
+        "type": "capture",
+        "items": [
+          {
+            "title": "Selection",
+            "file": "21/medias/selection.webp",
+            "w": 954,
+            "h": 442,
+            "alt": "Selected passage shows 22.5 to 25 seconds between Edit passage and Use whole video.",
+            "caption": "Check both times. Click Edit passage to adjust them."
+          },
+          {
+            "title": "Strength",
+            "file": "21/medias/force.webp",
+            "w": 954,
+            "h": 464,
+            "alt": "Correction strength reads Normal. See price is just below.",
+            "caption": "Start with Normal and click See price to check the cost for the section."
+          }
+        ]
+      }
+    ],
+    "4": [
+      {
+        "type": "match",
+        "ratio": "16/9",
+        "still": "21/medias/original.jpg",
+        "poster": "21/medias/controle.jpg",
+        "movie": "21/medias/controle.mp4",
+        "left": "At 22.5 s",
+        "right": "From 22.5 to 25 s",
+        "stillAlt": "The ring in the snow is in focus in the foreground. The face behind it is blurry.",
+        "alt": "Focus shifts from the ring to the man’s eyes.",
+        "caption": "Both views come from the original video. Watch the focus shift to his eyes. To judge a correction, compare the same section with the same framing."
+      }
+    ]
+  },
+  "22": {
+    "1": [
+      {
+        "type": "capture",
+        "items": [
+          {
+            "title": "Subtitles",
+            "file": "22/medias/outil.webp",
+            "w": 680,
+            "h": 820,
+            "alt": "The first card in Create and edit shows a singer at a microphone and is labeled Video subtitles.",
+            "caption": "Open Video subtitles under Create and edit."
+          },
+          {
+            "title": "Upload",
+            "file": "22/medias/source.webp",
+            "w": 824,
+            "h": 740,
+            "alt": "Video is selected and the input area highlights Upload a video.",
+            "caption": "Choose Video or Audio to match your file, then upload the recording."
+          },
+          {
+            "title": "Language",
+            "file": "22/medias/langue.webp",
+            "w": 814,
+            "h": 248,
+            "alt": "English appears under Language.",
+            "caption": "Choose the language you hear. For this dialogue, select English."
+          }
+        ]
+      }
+    ],
+    "2": [
+      {
+        "type": "capture",
+        "items": [
+          {
+            "title": "New transcript",
+            "file": "22/medias/prix.webp",
+            "w": 814,
+            "h": 264,
+            "alt": "See price appears below the transcription options.",
+            "caption": "For a new transcript, click See price and check the amount before confirming."
+          },
+          {
+            "title": "Existing transcript",
+            "file": "22/medias/reprise.webp",
+            "w": 1086,
+            "h": 402,
+            "alt": "The Your saved subtitles panel at the bottom shows a saved English version.",
+            "caption": "To resume editing, click Your saved subtitles, then Open subtitles. This transcript has four lines."
+          }
+        ]
+      }
+    ],
+    "3": [
+      {
+        "type": "capture",
+        "items": [
+          {
+            "title": "Before",
+            "file": "22/medias/ligne.webp",
+            "w": 894,
+            "h": 184,
+            "alt": "The fourth line starts at 13.947 seconds and ends with a period after Please.",
+            "caption": "The last line is a question. The text currently ends with a period."
+          },
+          {
+            "title": "Correction",
+            "file": "22/medias/ponctuation.webp",
+            "w": 894,
+            "h": 184,
+            "alt": "The fourth line has the same start time, with a question mark after Please.",
+            "caption": "Replace the period with a question mark. Keep the timing if the words are already in sync."
+          },
+          {
+            "title": "Save",
+            "file": "22/medias/enregistrer.webp",
+            "w": 508,
+            "h": 184,
+            "alt": "Save changes is active above the lines of text.",
+            "caption": "Click Save changes after the last edit."
+          }
+        ]
+      }
+    ],
+    "4": [
+      {
+        "type": "capture",
+        "items": [
+          {
+            "title": "Saved version",
+            "file": "22/medias/version.webp",
+            "w": 666,
+            "h": 184,
+            "alt": "Under Edit the words, Saved version 2 confirms the new version was saved.",
+            "caption": "Check that the new version has been saved."
+          },
+          {
+            "title": "SRT file",
+            "file": "22/medias/fichier.webp",
+            "w": 798,
+            "h": 148,
+            "alt": "Download SRT and Download VTT appear side by side.",
+            "caption": "Choose Download SRT to get the text and timing of each line."
+          }
+        ]
+      },
+      {
+        "type": "match",
+        "ratio": "16/9",
+        "still": "22/medias/original.jpg",
+        "poster": "22/medias/controle.jpg",
+        "movie": "22/medias/controle.mp4",
+        "left": "Corrected preview",
+        "right": "Last line",
+        "stillAlt": "The player shows the subtitle “Please?”",
+        "alt": "The woman says “Please” with a rising, questioning tone.",
+        "caption": "Listen to the end of the line. In the full video, the question starts at 13.947 seconds and ends at 14.810 seconds. The SRT file keeps both times."
+      }
+    ]
+  },
+  "23": {
+    "1": [
+      {
+        "type": "capture",
+        "items": [
+          {
+            "title": "Tool",
+            "file": "23/medias/studio.webp",
+            "w": 1460,
+            "h": 1336,
+            "alt": "Tools is selected. Character Studio is the first card under Workshops.",
+            "caption": "In Tools, choose Character Studio."
+          },
+          {
+            "title": "My images",
+            "file": "23/medias/images.webp",
+            "w": 1050,
+            "h": 182,
+            "alt": "My images is to the right of My characters at the top of the gallery.",
+            "caption": "Click My images to find your portraits."
+          },
+          {
+            "title": "Portrait",
+            "file": "23/medias/portrait.webp",
+            "w": 2744,
+            "h": 1936,
+            "alt": "The preview shows the full portrait of Vesper, a praying mantis in a red jacket. A close icon appears at the top right.",
+            "caption": "Click the thumbnail to see the full portrait. Click the X to close the preview."
+          }
+        ]
+      }
+    ],
+    "2": [
+      {
+        "type": "capture",
+        "items": [
+          {
+            "title": "Two ways to save",
+            "file": "23/medias/actions.webp",
+            "w": 1254,
+            "h": 282,
+            "alt": "Save character has a person icon with a plus sign. The sparkles are next to the download arrow.",
+            "caption": "To reuse the character, click Save character at the bottom left. The sparkles next to the arrow save only the image."
+          },
+          {
+            "title": "Save window",
+            "file": "23/medias/fenetre.webp",
+            "w": 1272,
+            "h": 1216,
+            "alt": "The Save character window shows the same portrait and a Name field.",
+            "caption": "Give this character a name in the Save character window."
+          }
+        ]
+      }
+    ],
+    "3": [
+      {
+        "type": "capture",
+        "items": [
+          {
+            "title": "Name",
+            "file": "23/medias/nom.webp",
+            "w": 1272,
+            "h": 1216,
+            "alt": "The Name field reads Vesper Velours. Save is at the bottom right.",
+            "caption": "Enter a name you’ll recognize, then click Save."
+          },
+          {
+            "title": "Identity",
+            "file": "23/medias/identite.webp",
+            "w": 2600,
+            "h": 1378,
+            "alt": "My characters is selected. Original identity appears next to the portrait of Vesper Velours.",
+            "caption": "The character page opens to the original portrait in My characters."
+          },
+          {
+            "title": "New look",
+            "file": "23/medias/apparence.webp",
+            "w": 940,
+            "h": 1168,
+            "alt": "In My characters, the Vesper Velours card shows the name and a New look button.",
+            "caption": "Click All characters to return to the list. New look appears below the character."
+          }
+        ]
+      }
+    ]
+  },
+  "24": {
+    "1": [
+      {
+        "type": "capture",
+        "items": [
+          {
+            "title": "Media",
+            "file": "24/medias/medias.webp",
+            "w": 1456,
+            "h": 506,
+            "alt": "Media is selected on the left. Characters appears at the top of the library, to the right of Audio.",
+            "caption": "In Media, click Characters."
+          },
+          {
+            "title": "Character",
+            "file": "24/medias/personnage.webp",
+            "w": 890,
+            "h": 884,
+            "alt": "The grid shows portraits of Vesper Velours and Jun Tempo.",
+            "caption": "Click the character you want to reuse."
+          },
+          {
+            "title": "Identity",
+            "file": "24/medias/identite.webp",
+            "w": 790,
+            "h": 882,
+            "alt": "The Vesper Velours page shows the original portrait labeled Identity.",
+            "caption": "Open Identity to start from the original portrait. Other saved looks appear alongside it."
+          },
+          {
+            "title": "Animation",
+            "file": "24/medias/animer.webp",
+            "w": 762,
+            "h": 284,
+            "alt": "In the preview, Animate this image is the first action to the right of the portrait.",
+            "caption": "Click Animate this image to send the portrait to the video editor."
+          }
+        ]
+      }
+    ],
+    "2": [
+      {
+        "type": "capture",
+        "items": [
+          {
+            "title": "Role",
+            "file": "24/medias/role.webp",
+            "w": 760,
+            "h": 606,
+            "alt": "The panel shows three roles. Start frame is to the left of End frame. Add is still grayed out.",
+            "caption": "Under Reference role, select Start frame to begin the video with this portrait."
+          },
+          {
+            "title": "Add",
+            "file": "24/medias/debut.webp",
+            "w": 760,
+            "h": 700,
+            "alt": "Start frame is selected and Add is now active.",
+            "caption": "Click Add to set the portrait as the opening frame."
+          }
+        ]
+      }
+    ],
+    "3": [
+      {
+        "type": "capture",
+        "items": [
+          {
+            "title": "Thumbnail",
+            "file": "24/medias/vignette.webp",
+            "w": 1072,
+            "h": 350,
+            "alt": "Vesper’s thumbnail appears below the model name, next to Start image.",
+            "caption": "Look for the portrait below the model name. Here the label reads Start image."
+          },
+          {
+            "title": "Motion",
+            "file": "24/medias/idee.webp",
+            "w": 1378,
+            "h": 334,
+            "alt": "The Prompt field reads “She straightens her jacket and turns to the camera.” The AI assistant tab is next to it.",
+            "caption": "Describe the movement in Prompt. Here we ask Vesper to straighten her jacket and turn to the camera."
+          },
+          {
+            "title": "Generate",
+            "file": "24/medias/montant.webp",
+            "w": 664,
+            "h": 252,
+            "alt": "Generate shows the price for the selected settings.",
+            "caption": "Check the price on Generate. Click the button to start the video."
+          }
+        ]
+      }
+    ]
+  },
+  "25": {
+    "1": [
+      {
+        "type": "capture",
+        "items": [
+          {
+            "title": "Tool",
+            "file": "25/medias/outil.jpg",
+            "w": 716,
+            "h": 710,
+            "alt": "The Motion Transfer card under Create and edit shows a person in green.",
+            "caption": "In Tools, scroll down to Create and edit and click Motion Transfer."
+          },
+          {
+            "title": "Files",
+            "file": "25/medias/fichiers.webp",
+            "w": 974,
+            "h": 916,
+            "alt": "Upload a photo and Upload a video appear beneath the two source labels.",
+            "caption": "Add the photo under Your character photo, then the clip under Movement video."
+          },
+          {
+            "title": "Character",
+            "file": "25/medias/photo.jpg",
+            "w": 1280,
+            "h": 720,
+            "alt": "A woman in blue stands in front of a large red circular opening.",
+            "caption": "This is the source photo. The outfit and red arch both appear in the final video."
+          }
+        ]
+      }
+    ],
+    "2": [
+      {
+        "type": "capture",
+        "items": [
+          {
+            "title": "Full clip",
+            "file": "25/medias/passage.webp",
+            "w": 960,
+            "h": 760,
+            "alt": "Danse.mp4 is selected. Choose a passage is unchecked.",
+            "caption": "Leave Choose a passage unchecked to use the whole clip. The result below uses all eight seconds."
+          },
+          {
+            "title": "Start and end",
+            "file": "25/medias/reperes.webp",
+            "w": 960,
+            "h": 1092,
+            "alt": "A player appears under Choose a passage. Set start here and Set end here sit just below it.",
+            "caption": "To isolate a gesture, move the playhead to the start and click Set start here. Then move to the end and click Set end here."
+          },
+          {
+            "title": "Duration",
+            "file": "25/medias/secondes.webp",
+            "w": 954,
+            "h": 545,
+            "alt": "The two fields below Play passage show 1 second and 5 seconds.",
+            "caption": "Here we test a passage from 1 to 5 seconds. Click Play passage to watch those four seconds. Uncheck the box to return to the whole clip."
+          }
+        ]
+      }
+    ],
+    "3": [
+      {
+        "type": "capture",
+        "items": [
+          {
+            "title": "Method",
+            "file": "25/medias/methode.webp",
+            "w": 964,
+            "h": 468,
+            "alt": "In Advanced options, How to guide the movement is set to Video inspiration.",
+            "caption": "In Advanced options, Video inspiration uses the movement as a guide."
+          },
+          {
+            "title": "Sound",
+            "file": "25/medias/son.webp",
+            "w": 964,
+            "h": 556,
+            "alt": "Resolution is set to 480p and Sound to No audio.",
+            "caption": "Choose the resolution and sound. The dance clip is silent, so we choose No audio."
+          }
+        ]
+      }
+    ],
+    "4": [
+      {
+        "type": "capture",
+        "items": [
+          {
+            "title": "Price",
+            "file": "25/medias/prix.webp",
+            "w": 964,
+            "h": 386,
+            "alt": "See price is below the limits for duration, frame rate and file size.",
+            "caption": "Click See price to check the amount. Confirm if the price works for you."
+          },
+          {
+            "title": "Views",
+            "file": "25/medias/deux-vues.webp",
+            "w": 810,
+            "h": 352,
+            "alt": "Under Your result is ready, Result is selected next to Original.",
+            "caption": "Use Original to review both sources, then Result to watch the new movement."
+          },
+          {
+            "title": "Download",
+            "file": "25/medias/telecharger.webp",
+            "w": 848,
+            "h": 402,
+            "alt": "Below the player, Download is to the left of Use in Studio. Open Media appears above.",
+            "caption": "Click Download to save the video or Open Media to find it in your library."
+          }
+        ]
+      },
+      {
+        "type": "match",
+        "still": "25/medias/mouvement.webp",
+        "poster": "25/medias/resultat.jpg",
+        "leftMovie": "25/medias/source.mp4",
+        "movie": "25/medias/prise.mp4",
+        "ratio": "16/9",
+        "left": "Movement · 8 s",
+        "right": "Result · 8 s",
+        "stillAlt": "A dancer in white extends an arm against a light background.",
+        "alt": "The woman in blue extends her arm in the setting from the photo.",
+        "caption": "This demo uses both source files shown here. At 1.5 seconds, the arm extends to the left of the frame. At 4.5 seconds, both dancers dip on one leg. Movement video by Antoni Shkraba on Pexels."
+      }
+    ]
+  },
+  "26": {
+    "1": [
+      {
+        "type": "capture",
+        "items": [
+          {
+            "title": "Tool",
+            "file": "26/medias/outil.webp",
+            "w": 716,
+            "h": 710,
+            "alt": "The Lip Sync card under Create and edit shows a blue and orange portrait.",
+            "caption": "In Tools, scroll down to Create and edit and open Lip Sync."
+          },
+          {
+            "title": "Photo and voice",
+            "file": "26/medias/fichiers.webp",
+            "w": 974,
+            "h": 1144,
+            "alt": "Photo mode is active. Upload a photo and Upload audio appear below the two source labels.",
+            "caption": "In Photo mode, add the portrait with Upload a photo, then the voice with Upload audio."
+          },
+          {
+            "title": "Recording",
+            "file": "26/medias/audio.webp",
+            "w": 974,
+            "h": 738,
+            "alt": "Under Voice recording, Replique.wav is 10.37 seconds long.",
+            "caption": "The duration appears below the file name. Keep the whole recording or select a passage."
+          }
+        ]
+      }
+    ],
+    "2": [
+      {
+        "type": "capture",
+        "items": [
+          {
+            "title": "Player",
+            "file": "26/medias/passage.webp",
+            "w": 962,
+            "h": 772,
+            "alt": "Checking Choose a passage reveals Set start here, Set end here and Play passage.",
+            "caption": "To isolate a sentence, check Choose a passage. Mark the start and end with Set start here and Set end here."
+          },
+          {
+            "title": "Start and end",
+            "file": "26/medias/bornes.webp",
+            "w": 962,
+            "h": 536,
+            "alt": "Start and End read 2.6 and 6.2 seconds. The player shows 3.6 seconds of speech.",
+            "caption": "Enter 2.6 in Start and 6.2 in End. Click Play passage to hear the sentence from “Then” to “happened”."
+          },
+          {
+            "title": "Duration",
+            "file": "26/medias/duree.webp",
+            "w": 962,
+            "h": 510,
+            "alt": "The summary shows 11 seconds of generated video and a target final duration of 10.370612 seconds.",
+            "caption": "Uncheck Choose a passage to use the full 10.37 seconds of speech. The tool generates 11 seconds of video, then trims the end to match the audio."
+          }
+        ]
+      },
+      {
+        "type": "audio",
+        "file": "26/medias/voix.mp3",
+        "title": "Voice only · 10.37 s",
+        "caption": "Listen for the last word, “idea”. The WAV file in the demo uses this same recording.",
+        "transcript": "I was going to take the last train tonight. Then you walked in, smiling like nothing had happened… and suddenly, leaving didn’t feel like such a good idea."
+      }
+    ],
+    "3": [
+      {
+        "type": "capture",
+        "items": [
+          {
+            "title": "Settings",
+            "file": "26/medias/prix.webp",
+            "w": 962,
+            "h": 870,
+            "alt": "Resolution is set to 480p and See price is at the bottom of the panel.",
+            "caption": "Choose the resolution. Click See price to check the amount before confirming."
+          },
+          {
+            "title": "Result",
+            "file": "26/medias/vue.webp",
+            "w": 810,
+            "h": 356,
+            "alt": "Original and Result appear above the player. Result is active.",
+            "caption": "In Result, listen to the line as you watch the lips. Switch to Original to hear the voice alone."
+          },
+          {
+            "title": "File",
+            "file": "26/medias/telecharger.webp",
+            "w": 848,
+            "h": 402,
+            "alt": "Below the player, Open Media appears before Download and Use in Studio.",
+            "caption": "Click Download to save the video or Open Media to find it in your library."
+          }
+        ]
+      },
+      {
+        "type": "match",
+        "still": "26/medias/photo.jpg",
+        "poster": "26/medias/resultat.jpg",
+        "movie": "26/medias/prise.mp4",
+        "ratio": "16/9",
+        "left": "Portrait · 4:3",
+        "right": "Result · with voice",
+        "stillAlt": "A woman in a burgundy velvet jacket stands in a room lit by a lamp.",
+        "alt": "The woman in the velvet jacket comes to life and says the line about catching the last train.",
+        "caption": "This demo was made in 16:9 from the 4:3 portrait. A new video may be framed differently. Listen for the pause after “tonight” and the final syllable of “idea”."
+      }
+    ]
+  },
+  "27": {
+    "1": [
+      {
+        "type": "capture",
+        "items": [
+          {
+            "title": "Voice and language",
+            "file": "27/medias/reglages.webp",
+            "w": 1584,
+            "h": 168,
+            "alt": "Model, Voice and Language appear in a row below the script. The selected voice and language are English.",
+            "caption": "The voices available depend on the model. In this example, Friendly Person reads an English script."
+          }
+        ]
+      }
+    ],
+    "2": [
+      {
+        "type": "capture",
+        "items": [
+          {
+            "title": "Script",
+            "file": "27/medias/script.webp",
+            "w": 1584,
+            "h": 592,
+            "alt": "In the Prompt tab, Your script contains all the words to be spoken.",
+            "caption": "The counter at the top right shows how many characters you’ve entered."
+          },
+          {
+            "title": "With Milo",
+            "file": "27/medias/assistant.webp",
+            "w": 1584,
+            "h": 642,
+            "alt": "Message Milo contains a short request in the AI assistant tab.",
+            "caption": "Click the arrow to send your idea to Milo. When he replies, Use script puts his draft in Your script."
+          }
+        ]
+      }
+    ],
+    "3": [
+      {
+        "type": "capture",
+        "items": [
+          {
+            "title": "Generate",
+            "file": "27/medias/generer.webp",
+            "w": 1584,
+            "h": 444,
+            "alt": "Generate at the bottom right shows the amount for these settings.",
+            "caption": "The price shown is an example. Check the amount on Generate before clicking."
+          },
+          {
+            "title": "Download",
+            "file": "27/medias/lecture.webp",
+            "w": 1202,
+            "h": 808,
+            "alt": "In Listen, the first icon below the player is a download arrow.",
+            "caption": "Click the Download original arrow below the player. This is an earlier recording of the same script."
+          }
+        ]
+      },
+      {
+        "type": "audio",
+        "file": "27/medias/every-story.mp3",
+        "title": "Listen to the sample voice",
+        "caption": "Listen for the pauses between sentences in Every story, a 10-second recording with the Friendly Person voice.",
+        "transcript": "Every story starts with a small idea. A place you have never been. A character you cannot forget. Give it a voice, and suddenly, the whole world comes alive."
+      }
+    ]
+  },
+  "28": {
+    "1": [
+      {
+        "type": "capture",
+        "items": [
+          {
+            "title": "Sound effects",
+            "file": "28/medias/effets.webp",
+            "w": 1584,
+            "h": 412,
+            "alt": "Sound effects is the card between Song and Ambiences.",
+            "caption": "Choose Sound effects to make a sound you can place on a separate track."
+          },
+          {
+            "title": "Duration",
+            "file": "28/medias/duree.webp",
+            "w": 1584,
+            "h": 168,
+            "alt": "The Duration menu below the text field reads 3 s.",
+            "caption": "Choose the file length. You can trim it in your edit."
+          }
+        ]
+      }
+    ],
+    "2": [
+      {
+        "type": "capture",
+        "items": [
+          {
+            "title": "Description",
+            "file": "28/medias/description.webp",
+            "w": 1584,
+            "h": 632,
+            "alt": "The request in Describe the sound mentions a can clicking open, followed by a fizz.",
+            "caption": "Describe the sound accepts up to 450 characters. Here we ask for just the effect, with no voice or music."
+          },
+          {
+            "title": "With Milo",
+            "file": "28/medias/assistant.webp",
+            "w": 1584,
+            "h": 680,
+            "alt": "Message Milo contains a request for the sound of a can opening.",
+            "caption": "Click the arrow to send your idea to Milo. Use prompt adds his description to Describe the sound."
+          }
+        ]
+      }
+    ],
+    "3": [
+      {
+        "type": "capture",
+        "items": [
+          {
+            "title": "Generate",
+            "file": "28/medias/generer.webp",
+            "w": 1584,
+            "h": 444,
+            "alt": "Generate at the bottom right shows the amount for these settings.",
+            "caption": "The price shown is an example. Check the amount on Generate before clicking."
+          },
+          {
+            "title": "Download",
+            "file": "28/medias/lecture.webp",
+            "w": 1202,
+            "h": 808,
+            "alt": "In Listen, the first icon below the player is a download arrow.",
+            "caption": "Click the Download original arrow. This two-second sound comes from our FIZZ edit. The three-second request is a separate example."
+          }
+        ]
+      },
+      {
+        "type": "match",
+        "still": "28/medias/anneau.webp",
+        "poster": "28/medias/anneau.webp",
+        "leftMovie": "28/medias/avant.mp4",
+        "movie": "28/medias/avec.mp4",
+        "ratio": "16/9",
+        "left": "Without the effect",
+        "right": "With the effect",
+        "stillAlt": "The can opens silently. Then you hear the skateboard roll.",
+        "alt": "A click and a fizz accompany the opening. The skateboard sound stays the same.",
+        "caption": "This edit is from the FIZZ ad. The click lands as the tab lifts, about half a second in. Both two-second clips keep the same skateboard sound."
+      }
+    ]
+  },
+  "29": {
+    "1": [
+      {
+        "type": "capture",
+        "items": [
+          {
+            "title": "Short track",
+            "file": "29/medias/court.webp",
+            "w": 1584,
+            "h": 958,
+            "alt": "In Instrumental, the model on the left reads 30 sec and Duration shows 30 s.",
+            "caption": "The 30 sec option has a fixed length of 30 seconds."
+          },
+          {
+            "title": "Custom length",
+            "file": "29/medias/duree.webp",
+            "w": 1584,
+            "h": 958,
+            "alt": "The second option reads up to 3m04. Duration is 45 s and Tempo shows 130 BPM.",
+            "caption": "Choose the longer option to open the Duration list. Here we request 45 seconds."
+          }
+        ]
+      }
+    ],
+    "2": [
+      {
+        "type": "capture",
+        "items": [
+          {
+            "title": "Backing track",
+            "file": "29/medias/direction.webp",
+            "w": 1584,
+            "h": 762,
+            "alt": "Under Prompt, Musical direction describes a backing track without vocals. Tempo reads 130 BPM.",
+            "caption": "Tempo suggests a pace. Use Musical direction to describe the style you want."
+          },
+          {
+            "title": "With Milo",
+            "file": "29/medias/assistant.webp",
+            "w": 1584,
+            "h": 642,
+            "alt": "The request in Message Milo asks for music that leaves room for a voice.",
+            "caption": "Ask Milo to leave room for a voice-over. Use prompt puts his suggestion in Musical direction."
+          }
+        ]
+      }
+    ],
+    "3": [
+      {
+        "type": "capture",
+        "items": [
+          {
+            "title": "Generate",
+            "file": "29/medias/generer.webp",
+            "w": 1584,
+            "h": 444,
+            "alt": "Generate at the bottom right shows the amount for these settings.",
+            "caption": "The price shown is an example. Check the amount on Generate before clicking."
+          },
+          {
+            "title": "Download",
+            "file": "29/medias/lecture.webp",
+            "w": 1202,
+            "h": 808,
+            "alt": "In Listen, the first icon below the player is a download arrow.",
+            "caption": "Click the Download original arrow. The player shows Electro-funk, a 2:53 library track. The 45-second request is a separate example."
+          }
+        ]
+      },
+      {
+        "type": "audio",
+        "file": "29/medias/musique.mp3",
+        "title": "Music alone",
+        "caption": "This 8.7-second excerpt starts at 1:16 in the full version of Electro-funk.",
+        "transcript": "A syncopated beat, crisp percussion and a short synth melody.",
+        "instrumental": true
+      },
+      {
+        "type": "audio",
+        "file": "29/medias/narration.mp3",
+        "title": "The same music with narration",
+        "caption": "The music stays at the same level. For this comparison, we added the narration from the book cover guide.",
+        "transcript": "This book cover started with a single description. Two kids in a boat, a paper moon, and room for the title at the top."
+      }
+    ]
+  },
+  "30": {
+    "1": [
+      {
+        "type": "capture",
+        "items": [
+          {
+            "title": "Musical style",
+            "file": "30/medias/style.webp",
+            "w": 1584,
+            "h": 608,
+            "alt": "Musical direction contains details about the style, instruments and voice.",
+            "caption": "For Airwalk, we asked for 25.6 seconds in Musical direction. That’s a target length."
+          },
+          {
+            "title": "With Milo",
+            "file": "30/medias/assistant.webp",
+            "w": 1584,
+            "h": 642,
+            "alt": "Message Milo contains a short request for a dance song.",
+            "caption": "Click Use prompt to fill in Musical direction. Add the words separately in Lyrics."
+          }
+        ]
+      }
+    ],
+    "2": [
+      {
+        "type": "capture",
+        "items": [
+          {
+            "title": "First lines",
+            "file": "30/medias/paroles.webp",
+            "w": 1584,
+            "h": 454,
+            "alt": "Lyrics shows the opening lines of the song. The counter reads 241 characters.",
+            "caption": "Paste the words into Lyrics below Musical direction."
+          },
+          {
+            "title": "Last lines",
+            "file": "30/medias/refrain.webp",
+            "w": 1584,
+            "h": 454,
+            "alt": "The chorus ends with “Airwalk! Now do it with me!” in Lyrics.",
+            "caption": "Scroll to the bottom of Lyrics to check the end of the chorus."
+          }
+        ]
+      }
+    ],
+    "3": [
+      {
+        "type": "capture",
+        "items": [
+          {
+            "title": "Generate",
+            "file": "30/medias/generer.webp",
+            "w": 1584,
+            "h": 444,
+            "alt": "Generate at the bottom right shows the amount for these settings.",
+            "caption": "The price shown is an example. Check the amount on Generate before clicking."
+          },
+          {
+            "title": "Download",
+            "file": "30/medias/lecture.webp",
+            "w": 1202,
+            "h": 808,
+            "alt": "In Listen, the first icon below the player is a download arrow.",
+            "caption": "Click the Download original arrow. This is an earlier recording of Airwalk with these lyrics."
+          }
+        ]
+      },
+      {
+        "type": "audio",
+        "file": "30/medias/airwalk.mp3",
+        "title": "Listen to Airwalk",
+        "caption": "The chorus starts around 29 seconds in. The full song lasts about 41 seconds.",
+        "transcript": "One! Lift that knee, do it like me.\nTwo! Step, step, follow my feet.\nThree! Put it together with me.\nLet’s go!\nAirwalk! We’re walking on air!\nAirwalk! Now do it with me!"
+      }
+    ]
+  },
+  "31": {
+    "1": [
+      {
+        "type": "capture",
+        "items": [
+          {
+            "title": "Settings",
+            "file": "31/medias/modele.webp",
+            "w": 1026,
+            "h": 410,
+            "alt": "The model name appears above the duration, resolution, aspect ratio and sound settings.",
+            "caption": "Here we set the duration to six seconds before asking Milo. Milo receives those settings."
+          },
+          {
+            "title": "Tab",
+            "file": "31/medias/onglet.webp",
+            "w": 934,
+            "h": 424,
+            "alt": "AI assistant is to the right of Prompt above the text field.",
+            "caption": "Click AI assistant to switch from typing your own prompt to asking Milo."
+          }
+        ]
+      }
+    ],
+    "2": [
+      {
+        "type": "capture",
+        "items": [
+          {
+            "title": "Idea",
+            "file": "31/medias/idee.webp",
+            "w": 1166,
+            "h": 596,
+            "alt": "Message Milo contains a one-sentence request for a skater to toast the camera.",
+            "caption": "In this demo, we ask Milo for a skater to raise her soda can in a toast to the camera."
+          },
+          {
+            "title": "Send",
+            "file": "31/medias/envoyer.webp",
+            "w": 714,
+            "h": 462,
+            "alt": "The send arrow is in the lower right of the message field, below the microphone.",
+            "caption": "Click the arrow below the microphone or press Enter."
+          }
+        ]
+      }
+    ],
+    "3": [
+      {
+        "type": "capture",
+        "items": [
+          {
+            "title": "Review",
+            "file": "31/medias/relire.webp",
+            "w": 614,
+            "h": 230,
+            "alt": "View prompt appears just to the left of Use prompt.",
+            "caption": "Click View prompt to open the text for editing."
+          },
+          {
+            "title": "Text",
+            "file": "31/medias/texte.webp",
+            "w": 2940,
+            "h": 736,
+            "alt": "The full suggestion is visible. Use prompt appears at the bottom right.",
+            "caption": "This simulated conversation uses the original prompt for the shot below. Click the text to edit it, then click Use prompt."
+          },
+          {
+            "title": "Draft",
+            "file": "31/medias/brouillon.webp",
+            "w": 1032,
+            "h": 438,
+            "alt": "Suggestion applied appears below the model name and above the settings.",
+            "caption": "Suggestion applied means the text is in your draft. The video hasn’t started yet."
+          },
+          {
+            "title": "Price",
+            "file": "31/medias/generation.webp",
+            "w": 842,
+            "h": 382,
+            "alt": "Undo and Generate appear at the bottom right.",
+            "caption": "The price on Generate is for the video. If you only wanted the text, stop here."
+          }
+        ]
+      },
+      {
+        "type": "match",
+        "still": "31/medias/toast.jpg",
+        "movie": "31/medias/prise.mp4",
+        "poster": "31/medias/prise.jpg",
+        "ratio": "16/9",
+        "left": "The toast at 0:05",
+        "right": "Original take · 6 s",
+        "stillAlt": "The skater holds her orange can out toward the lens.",
+        "alt": "At the skate park, the skater takes a sip, smiles and raises her can to the camera.",
+        "caption": "This earlier take was made with the text shown in the demo. Watch the skater raise the can after taking a sip."
+      }
+    ]
+  },
+  "32": {
+    "1": [
+      {
+        "type": "capture",
+        "items": [
+          {
+            "title": "Studio",
+            "file": "32/medias/studio.webp",
+            "w": 842,
+            "h": 862,
+            "alt": "Studio is the fourth item in the sidebar, below Tools.",
+            "caption": "Click Studio in the left menu."
+          },
+          {
+            "title": "Projects",
+            "file": "32/medias/projets.webp",
+            "w": 1076,
+            "h": 244,
+            "alt": "Projects is at the top right next to Milo Standard.",
+            "caption": "If another project is open, click Projects."
+          },
+          {
+            "title": "New conversation",
+            "file": "32/medias/conversation.webp",
+            "w": 1300,
+            "h": 494,
+            "alt": "New conversation appears at the top of the Your projects window.",
+            "caption": "Click New conversation to start with an empty chat."
+          }
+        ]
+      }
+    ],
+    "2": [
+      {
+        "type": "capture",
+        "items": [
+          {
+            "title": "Mode",
+            "file": "32/medias/mode.webp",
+            "w": 1640,
+            "h": 456,
+            "alt": "The Modes & credits window shows Lite, Standard and Max. Standard is selected.",
+            "caption": "Click the chevron next to Milo to open Modes & credits. Use Standard or Max to break a film into scenes."
+          },
+          {
+            "title": "Idea",
+            "file": "32/medias/idee.webp",
+            "w": 2118,
+            "h": 476,
+            "alt": "The message asks for two short scenes for a love story at a roller rink.",
+            "caption": "Describe your idea in a few words and click the arrow to the right of the message."
+          },
+          {
+            "title": "Scenes",
+            "file": "32/medias/scenes.webp",
+            "w": 2084,
+            "h": 462,
+            "alt": "Milo suggests two numbered scenes. The first runs seven seconds and the second runs five.",
+            "caption": "In this simulated exchange, Milo suggests a gift followed by a final lap around the rink. Choose which scene to make."
+          }
+        ]
+      }
+    ],
+    "3": [
+      {
+        "type": "capture",
+        "items": [
+          {
+            "title": "Request",
+            "file": "32/medias/demande.webp",
+            "w": 2072,
+            "h": 480,
+            "alt": "The message asks for a price for scene 1 with audio on.",
+            "caption": "Specify the scene number and whether you want sound. Here we only ask for a quote for the first shot."
+          },
+          {
+            "title": "Quote",
+            "file": "32/medias/resume.webp",
+            "w": 2060,
+            "h": 710,
+            "alt": "Below the last message, the scene 1 card shows seven seconds, 16:9, 720p and a price.",
+            "caption": "The sample quote covers the seven-second gift scene. The price depends on the selected settings."
+          },
+          {
+            "title": "Direction",
+            "file": "32/medias/direction.webp",
+            "w": 2060,
+            "h": 886,
+            "alt": "View direction and settings shows the full prompt, including the skater’s line.",
+            "caption": "Open View direction and settings and scroll through the text before confirming."
+          },
+          {
+            "title": "Confirmation",
+            "file": "32/medias/prix.webp",
+            "w": 1960,
+            "h": 280,
+            "alt": "Create video shows the price of the shot.",
+            "caption": "Click Create video only when you’re ready to confirm this shot at the price shown."
+          }
+        ]
+      }
+    ],
+    "4": [
+      {
+        "type": "capture",
+        "items": [
+          {
+            "title": "Playback",
+            "file": "32/medias/lecture.webp",
+            "w": 2032,
+            "h": 992,
+            "alt": "The player appears in the chat with Open original below the picture.",
+            "caption": "Press play. To open the file on its own, click Open original below the video."
+          },
+          {
+            "title": "Next step",
+            "file": "32/medias/suite.webp",
+            "w": 2100,
+            "h": 486,
+            "alt": "A message in the same chat asks Milo to prepare the final lap.",
+            "caption": "Describe the next scene or explain what you’d like to change in this one."
+          }
+        ]
+      },
+      {
+        "type": "match",
+        "still": "32/medias/patins.jpg",
+        "poster": "32/medias/prise.jpg",
+        "movie": "32/medias/prise.mp4",
+        "ratio": "16/9",
+        "left": "The gift · 0:04",
+        "right": "Original take · 7 s",
+        "stillAlt": "The skater discovers a pair of skates in the box.",
+        "alt": "At the rink, the skater opens her gift, smiles and replies to her partner.",
+        "caption": "The original shot from The Last Pair was made before this simulated conversation. Around 0:05, listen for “You remembered my size.”"
+      }
+    ]
+  },
+  "33": {
+    "1": [
+      {
+        "type": "capture",
+        "items": [
+          {
+            "title": "Mode",
+            "file": "33/medias/mode.webp",
+            "w": 1044,
+            "h": 242,
+            "alt": "Milo Standard and a chevron appear at the top right of Studio.",
+            "caption": "Choose Standard or Max before describing your ad."
+          },
+          {
+            "title": "Request",
+            "file": "33/medias/demande.webp",
+            "w": 2100,
+            "h": 532,
+            "alt": "The request is for a nine-second orange soda ad in three shots.",
+            "caption": "This sample brief targets skaters and highlights how refreshing the soda is. Click the arrow to send it."
+          }
+        ]
+      }
+    ],
+    "2": [
+      {
+        "type": "capture",
+        "items": [
+          {
+            "title": "Shot list",
+            "file": "33/medias/plans.webp",
+            "w": 1178,
+            "h": 294,
+            "alt": "The list starts with a sip, then the skater raises her can. The product close-up comes last.",
+            "caption": "Three shots of three seconds each add up to nine seconds. The product close-up is shot 3."
+          },
+          {
+            "title": "Move a shot",
+            "file": "33/medias/deplacer.webp",
+            "w": 2094,
+            "h": 476,
+            "alt": "A new message asks Milo to put shot 3 first and return the revised storyboard.",
+            "caption": "To open with the close-up, ask Milo to put shot 3 first."
+          }
+        ]
+      }
+    ],
+    "3": [
+      {
+        "type": "capture",
+        "items": [
+          {
+            "title": "After",
+            "file": "33/medias/revision.webp",
+            "w": 1178,
+            "h": 304,
+            "alt": "The close-up of the can now comes first, followed by the sip and the toast to the camera.",
+            "caption": "In this simulated reply, the can moves from shot 3 to shot 1. The ad still lasts nine seconds."
+          },
+          {
+            "title": "Compare",
+            "file": "33/medias/ordre.webp",
+            "w": 2074,
+            "h": 948,
+            "alt": "The same chat shows both versions of the list with a request for changes in between.",
+            "caption": "Identify the shot by what happens in it. The other shot numbers change too."
+          },
+          {
+            "title": "Visual guide",
+            "file": "33/medias/ordre-illustre.jpg",
+            "w": 1280,
+            "h": 1080,
+            "alt": "A can spins against blue. Below, a skater takes a sip and holds the can out toward the camera.",
+            "caption": "These three stills come from two existing takes. They illustrate the new order proposed in the text."
+          },
+          {
+            "title": "Storyboard",
+            "file": "33/medias/planche.webp",
+            "w": 1188,
+            "h": 408,
+            "alt": "Storyboard in images appears below the last shot.",
+            "caption": "To request an illustrated storyboard, click Storyboard in images if it appears below the reply."
+          },
+          {
+            "title": "Quote",
+            "file": "33/medias/devis.webp",
+            "w": 2082,
+            "h": 500,
+            "alt": "The message field now contains a request for a quote to illustrate the storyboard.",
+            "caption": "The button drafts a message. Send it to get a quote, then check the price before confirming."
+          }
+        ]
+      }
+    ]
+  },
+  "34": {
+    "1": [
+      {
+        "type": "capture",
+        "items": [
+          {
+            "title": "Library",
+            "file": "34/medias/plus.webp",
+            "w": 1056,
+            "h": 482,
+            "alt": "The plus sign is at the bottom left of the Ask Milo anything field.",
+            "caption": "Click + to open the library."
+          },
+          {
+            "title": "Photos",
+            "file": "34/medias/selection.webp",
+            "w": 1512,
+            "h": 520,
+            "alt": "The portrait, plane, snow and beach photos each have a checkmark at the top left.",
+            "caption": "The four checkmarks confirm the selection."
+          },
+          {
+            "title": "Add",
+            "file": "34/medias/ajouter.webp",
+            "w": 808,
+            "h": 162,
+            "alt": "Add to conversation is to the right of Cancel.",
+            "caption": "Click Add to conversation to attach the selection to your next message."
+          }
+        ]
+      }
+    ],
+    "2": [
+      {
+        "type": "capture",
+        "items": [
+          {
+            "title": "Attachments",
+            "file": "34/medias/images.webp",
+            "w": 1708,
+            "h": 686,
+            "alt": "The labels Image 1 through Image 4 appear above the message field.",
+            "caption": "All four photos will go with this message. Click their names to locate them in Studio."
+          },
+          {
+            "title": "Remove",
+            "file": "34/medias/retirer.webp",
+            "w": 786,
+            "h": 178,
+            "alt": "An X appears to the right of each name, after the clapperboard icon.",
+            "caption": "Click the X on Image 4 to remove the beach from the message. The photo stays visible in Studio."
+          },
+          {
+            "title": "Add it back",
+            "file": "34/medias/joindre.webp",
+            "w": 740,
+            "h": 472,
+            "alt": "The beach thumbnail has a checkmark at the bottom right below the photo.",
+            "caption": "To attach the photo again, select its thumbnail and click the checkmark at the bottom right."
+          },
+          {
+            "title": "Send",
+            "file": "34/medias/idee.webp",
+            "w": 1664,
+            "h": 650,
+            "alt": "The request uses the face from the portrait and follows the bag from the plane through the snow to the beach.",
+            "caption": "“Keep his face. Follow the bag from the plane to the snow, then the beach.” Click the arrow to send your idea."
+          },
+          {
+            "title": "Count",
+            "file": "34/medias/nombre.webp",
+            "w": 1520,
+            "h": 344,
+            "alt": "The text “4 attached references” appears just below the sent message.",
+            "caption": "The count confirms the four attachments to the message. Check the quote to see which ones the shot will use."
+          }
+        ]
+      }
+    ],
+    "3": [
+      {
+        "type": "capture",
+        "items": [
+          {
+            "title": "Request",
+            "file": "34/medias/demande.webp",
+            "w": 1672,
+            "h": 630,
+            "alt": "A draft asks for a quote and the photos Milo plans to use.",
+            "caption": "“Quote this shot. Which of my four photos will you use?” Check the reply before starting the video."
+          },
+          {
+            "title": "Portrait",
+            "file": "34/medias/portrait.jpg",
+            "w": 1344,
+            "h": 756,
+            "alt": "A man in a blue jacket and a backward red cap poses against gray.",
+            "caption": "In the shot below, the portrait guides the face, cap and jacket."
+          },
+          {
+            "title": "Plane",
+            "file": "34/medias/avion.jpg",
+            "w": 1672,
+            "h": 941,
+            "alt": "The man holds a black bag on the rollers inside a cargo plane.",
+            "caption": "Around 0:02, the chase begins with the bag in the cargo hold. The camera angle differs from the photo."
+          },
+          {
+            "title": "Snow",
+            "file": "34/medias/neige.jpg",
+            "w": 1672,
+            "h": 941,
+            "alt": "The same man slides downhill lying on the black bag.",
+            "caption": "Around 0:16, the bag slides through powder snow. His face and cap are still recognizable."
+          },
+          {
+            "title": "Beach",
+            "file": "34/medias/plage.jpg",
+            "w": 1672,
+            "h": 941,
+            "alt": "The bag comes to a stop on the sand in front of turquoise water.",
+            "caption": "Around 0:25, the bag stops on the beach. Snow still clings to his cap."
+          }
+        ]
+      },
+      {
+        "type": "match",
+        "still": "34/medias/references.jpg",
+        "poster": "34/medias/prise.jpg",
+        "movie": "34/medias/prise.mp4",
+        "ratio": "16/9",
+        "left": "Four photos",
+        "right": "Studio production · 30 s",
+        "stillAlt": "The portrait and the three photos of the cargo hold, mountain and beach.",
+        "alt": "The man leaps into the sky, then rides the same bag across snow and sand.",
+        "caption": "This earlier studio shot used all four photos, detailed direction and a voice sample. The demo conversation shows how to attach the photos."
+      }
+    ]
+  },
+  "35": {
+    "1": [
+      {
+        "type": "capture",
+        "items": [
+          {
+            "title": "Tools",
+            "file": "34/medias/plus.webp",
+            "w": 1056,
+            "h": 482,
+            "alt": "A small Tools button appears between the plus sign and Web search.",
+            "caption": "Click Tools just below Milo’s message field."
+          },
+          {
+            "title": "Edit",
+            "file": "35/medias/ouvrir.webp",
+            "w": 654,
+            "h": 1156,
+            "alt": "Show edit is the first option in the menu opened from the message field.",
+            "caption": "Show edit opens the current project’s timeline."
+          },
+          {
+            "title": "Playback",
+            "file": "35/medias/lecteur.webp",
+            "w": 1974,
+            "h": 1646,
+            "alt": "The player shows a can above three thumbnails in the timeline.",
+            "caption": "The first shot shows the can. The second shows the sip and the third shows the toast to the camera."
+          }
+        ]
+      }
+    ],
+    "2": [
+      {
+        "type": "capture",
+        "items": [
+          {
+            "title": "Thumbnail",
+            "file": "35/medias/vignette.webp",
+            "w": 1932,
+            "h": 366,
+            "alt": "The can is in the first of three thumbnails, labeled Shot 1.",
+            "caption": "Click Shot 1 below the player. The playhead moves to the start of that shot."
+          },
+          {
+            "title": "Duration",
+            "file": "35/medias/duree.webp",
+            "w": 662,
+            "h": 514,
+            "alt": "The selected shot’s duration appears below the thumbnail.",
+            "caption": "Shot 1 lasts three seconds. The nine seconds on the counter above are for the entire edit."
+          },
+          {
+            "title": "Selection",
+            "file": "35/medias/cible.jpg",
+            "w": 872,
+            "h": 164,
+            "alt": "The Shot 1 label and a thumbnail of the can appear to the left of the trim shortcut.",
+            "caption": "Check that the number and picture above your message match the shot you selected."
+          }
+        ]
+      }
+    ],
+    "3": [
+      {
+        "type": "capture",
+        "items": [
+          {
+            "title": "Shortcut",
+            "file": "35/medias/raccourci.jpg",
+            "w": 1512,
+            "h": 580,
+            "alt": "Shorten by 1 s appears to the right of Shot 1 in the message field.",
+            "caption": "Click Shorten by 1 s to draft the request."
+          },
+          {
+            "title": "Send",
+            "file": "35/medias/demande.jpg",
+            "w": 1512,
+            "h": 580,
+            "alt": "The message field reads “Shorten this clip by one second” below the Shot 1 thumbnail.",
+            "caption": "Edit the message if you want to trim the start. Click the arrow to send the request to Milo."
+          }
+        ]
+      }
+    ],
+    "4": [
+      {
+        "type": "capture",
+        "items": [
+          {
+            "title": "Cut",
+            "file": "35/medias/coupe.webp",
+            "w": 1974,
+            "h": 1646,
+            "alt": "The skater appears at 0:02 in the eight-second version.",
+            "caption": "In this demo, the skater appears one second earlier. The edit goes from nine seconds to eight."
+          },
+          {
+            "title": "Shot 1",
+            "file": "35/medias/apres-1.webp",
+            "w": 1192,
+            "h": 514,
+            "alt": "Shot 1 now lasts two seconds.",
+            "caption": "The can fills the first two seconds of the edit."
+          },
+          {
+            "title": "Shot 2",
+            "file": "35/medias/apres-2.webp",
+            "w": 1214,
+            "h": 514,
+            "alt": "The sip starts at 0:02 and lasts three seconds.",
+            "caption": "Shot 2 still lasts three seconds. You hear the skate park as soon as the shot starts."
+          },
+          {
+            "title": "Shot 3",
+            "file": "35/medias/apres-3.webp",
+            "w": 1976,
+            "h": 514,
+            "alt": "The third shot begins at 0:05 in the eight-second edit.",
+            "caption": "The toast to the camera starts at 0:05. The final shot also keeps its full three seconds."
+          }
+        ]
+      },
+      {
+        "type": "match",
+        "still": "35/medias/avant.webp",
+        "poster": "35/medias/apres.jpg",
+        "leftMovie": "35/medias/avant.mp4",
+        "movie": "35/medias/apres.mp4",
+        "ratio": "16/9",
+        "left": "Before · 9 s",
+        "right": "After · 8 s",
+        "stillAlt": "At 2.375 seconds, the can is still spinning against a blue background.",
+        "alt": "At the same moment after the trim, the skater is already lifting the can to her lips.",
+        "caption": "Listen for the switch from the silent can to the skate park. It happens at 0:03, then at 0:02. Both previews were assembled locally using the studio footage and the timing of the two demo edits."
+      }
+    ]
+  },
+  "36": {
+    "1": [
+      {
+        "type": "capture",
+        "items": [
+          {
+            "title": "ChatGPT listing",
+            "file": "36/medias/installer.webp",
+            "w": 1110,
+            "h": 738,
+            "alt": "The MaxVideoAI listing in ChatGPT has a blue Install plugin button to the right of the name.",
+            "caption": "Here ChatGPT offers Install plugin. If your listing shows Connect, click that instead."
+          }
+        ]
+      }
+    ],
+    "2": [
+      {
+        "type": "capture",
+        "items": [
+          {
+            "title": "Connection request",
+            "file": "36/medias/autorisation.webp",
+            "w": 1584,
+            "h": 476,
+            "alt": "MaxVideoAI asks you to authorize the assistant and explains that each generation has a separate price confirmation.",
+            "caption": "Connecting grants the listed permissions. You confirm each generation price separately."
+          },
+          {
+            "title": "Approve or decline",
+            "file": "36/medias/decision.webp",
+            "w": 1584,
+            "h": 500,
+            "alt": "An unchecked age confirmation box above Approve connection and Deny.",
+            "caption": "To approve, you must be at least 18 and of legal age in your country. To decline, click Deny."
+          }
+        ]
+      }
+    ],
+    "3": [
+      {
+        "type": "capture",
+        "items": [
+          {
+            "title": "Installed plugin",
+            "file": "36/medias/reglages.webp",
+            "w": 620,
+            "h": 114,
+            "alt": "Settings and Try in chat appear on the installed plugin’s page.",
+            "caption": "Open Settings to check the connection. Try in chat alone doesn’t identify the linked account."
+          },
+          {
+            "title": "In a chat",
+            "file": "36/medias/composeur.webp",
+            "w": 928,
+            "h": 178,
+            "alt": "MaxVideoAI is selected in the ChatGPT message field.",
+            "caption": "After you select it, MaxVideoAI appears in your message. You can now describe your project."
+          }
+        ]
+      }
+    ]
+  },
+  "37": {
+    "1": [
+      {
+        "type": "capture",
+        "items": [
+          {
+            "title": "Plugin selected",
+            "file": "36/medias/composeur.webp",
+            "w": 928,
+            "h": 178,
+            "alt": "MaxVideoAI is selected in ChatGPT. The plus button is at the bottom left of the message field.",
+            "caption": "Open the + menu and choose Add photos & files to attach the photo."
+          },
+          {
+            "title": "From the plugin listing",
+            "file": "37/medias/suggestion.webp",
+            "w": 940,
+            "h": 354,
+            "alt": "Below Try in chat, the first suggestion offers to turn a product photo into a video.",
+            "caption": "You can also start from Try in chat. For the suggestion shown here, attach your own product photo."
+          }
+        ]
+      }
+    ],
+    "4": [
+      {
+        "type": "match",
+        "still": "37/medias/photo.webp",
+        "poster": "37/medias/rotation.webp",
+        "movie": "37/medias/montre.mp4",
+        "ratio": "16/9",
+        "left": "Starting photo",
+        "right": "Result · 8 s",
+        "stillAlt": "A watch with a blue strap sits on a dark stand, seen from a three-quarter angle.",
+        "alt": "A reflection travels across the metal bezel as the dial turns from a three-quarter angle to face the camera. The video is silent.",
+        "caption": "This separate example was made with the MaxVideoAI plugin in Codex in September 2026. Compare the blue strap and the position of the hands at the start and during the turn."
+      }
+    ]
+  },
+  "38": {
+    "1": [
+      {
+        "type": "capture",
+        "items": [
+          {
+            "title": "Copy",
+            "file": "38/medias/copier.webp",
+            "w": 1160,
+            "h": 258,
+            "alt": "Copy server address appears to the right of the server address on the MaxVideoAI page.",
+            "caption": "In the connection section, click Copy server address to the right of the address."
+          },
+          {
+            "title": "Confirmation",
+            "file": "38/medias/copie.webp",
+            "w": 704,
+            "h": 222,
+            "alt": "The button reads Copied after you click it.",
+            "caption": "Copied means you can now paste the address into Claude."
+          },
+          {
+            "title": "Connectors",
+            "file": "38/medias/ouvrir.webp",
+            "w": 1386,
+            "h": 1092,
+            "alt": "Open Claude connectors appears at the top of the MaxVideoAI for Claude page.",
+            "caption": "Click Open Claude connectors at the top of the same page."
+          },
+          {
+            "title": "Add",
+            "file": "38/medias/connecteurs.webp",
+            "w": 298,
+            "h": 50,
+            "alt": "Claude’s French toolbar shows Discover and Add on the right, labeled “Découvrir” and “Ajouter”.",
+            "caption": "In this earlier screenshot, Add is grayed out. If it’s unavailable to you, check whether the connector already exists or ask your administrator to add it."
+          }
+        ]
+      }
+    ],
+    "2": [
+      {
+        "type": "capture",
+        "items": [
+          {
+            "title": "Server",
+            "file": "38/medias/adresse.webp",
+            "w": 1070,
+            "h": 220,
+            "alt": "The server address shown is https://api.maxvideoai.com/mcp.",
+            "caption": "Keep /mcp at the end of the address. If Claude asks for a name first, enter MaxVideoAI."
+          }
+        ]
+      }
+    ],
+    "3": [
+      {
+        "type": "capture",
+        "items": [
+          {
+            "title": "Account",
+            "file": "38/medias/compte.webp",
+            "w": 1366,
+            "h": 340,
+            "alt": "The guide asks you to sign in to MaxVideoAI or create an account.",
+            "caption": "Choose the MaxVideoAI account that holds the media you need."
+          },
+          {
+            "title": "Permissions",
+            "file": "38/medias/options.webp",
+            "w": 496,
+            "h": 68,
+            "alt": "Claude’s tool permissions section is open.",
+            "caption": "You can also review the permissions granted to each tool in the connector settings."
+          }
+        ]
+      }
+    ],
+    "4": [
+      {
+        "type": "capture",
+        "items": [
+          {
+            "title": "Menu",
+            "file": "38/medias/discussion.webp",
+            "w": 438,
+            "h": 144,
+            "alt": "The plus sign appears below the message field in Claude.",
+            "caption": "Open the + menu in the chat and select Connectors."
+          },
+          {
+            "title": "Tool",
+            "file": "38/medias/outil.webp",
+            "w": 370,
+            "h": 54,
+            "alt": "A row in Claude’s settings reads List MaxVideoAI models.",
+            "caption": "List MaxVideoAI models is the name of the lookup tool. Look for that label in the reply to check which tool Claude used."
+          }
+        ]
+      }
+    ]
+  },
+  "39": {
+    "1": [
+      {
+        "type": "capture",
+        "items": [
+          {
+            "title": "File",
+            "file": "39/medias/fichier.webp",
+            "w": 572,
+            "h": 60,
+            "alt": "The Codex CLI draft starts with “Read eclipse-shot-list.md.”",
+            "caption": "Name the project file. In this draft it’s called eclipse-shot-list.md."
+          },
+          {
+            "title": "Folder",
+            "file": "39/medias/dossier.webp",
+            "w": 1090,
+            "h": 310,
+            "alt": "The demo terminal shows eclipse-machine on the directory line.",
+            "caption": "In Codex CLI, the directory line shows which folder is open."
+          },
+          {
+            "title": "Shot 3",
+            "file": "39/medias/plan-trois.webp",
+            "w": 2280,
+            "h": 600,
+            "alt": "In the Eclipse shot list, the row labeled The light starts at 00:04.",
+            "caption": "This excerpt starts four seconds into Eclipse. Shot three follows a beam of light between slats of glass."
+          }
+        ]
+      }
+    ],
+    "2": [
+      {
+        "type": "capture",
+        "items": [
+          {
+            "title": "Request",
+            "file": "39/medias/nom.webp",
+            "w": 864,
+            "h": 60,
+            "alt": "The draft asks Codex to read eclipse-shot-list.md and use MaxVideoAI.",
+            "caption": "Name the plugin in your request. This draft is shown before sending."
+          },
+          {
+            "title": "Motion",
+            "file": "39/medias/mouvement.webp",
+            "w": 614,
+            "h": 60,
+            "alt": "The message asks for “a slower reveal for shot three”.",
+            "caption": "Describe the change in a few words. Here the shadow appears more slowly."
+          },
+          {
+            "title": "Plugin",
+            "file": "39/medias/plugin.webp",
+            "w": 650,
+            "h": 306,
+            "alt": "The MaxVideoAI listing in the desktop app.",
+            "caption": "Select this plugin in the desktop app. You may be asked to connect your account the first time you use it."
+          }
+        ]
+      },
+      {
+        "type": "study",
+        "poster": "39/medias/eclipse.jpg",
+        "movie": "39/medias/eclipse.mp4",
+        "left": "Quick reveal",
+        "right": "Slow reveal",
+        "alt": "In the storyboard, the crescent shadow appears faster on the left than on the right.",
+        "caption": "3D storyboard for shot three. Pause at 1.5 seconds to compare the shadows. Both studies last 4 seconds. The estimates below apply to a new 5-second take."
+      }
+    ],
+    "3": [
+      {
+        "type": "capture",
+        "items": [
+          {
+            "title": "Estimate",
+            "file": "39/medias/comparer.webp",
+            "w": 728,
+            "h": 132,
+            "alt": "MaxVideoAI Plan appears among the installed plugin’s tools.",
+            "caption": "Use MaxVideoAI Plan to compare options. For a new take, ask “Compare two models for five seconds at 16:9, 720p, with sound off. Keep these settings.”"
+          }
+        ]
+      }
+    ],
+    "4": [
+      {
+        "type": "capture",
+        "items": [
+          {
+            "title": "Quote",
+            "file": "39/medias/devis.webp",
+            "w": 846,
+            "h": 126,
+            "alt": "MaxVideoAI Generation is the plugin tool that prepares a quote before confirmation.",
+            "caption": "MaxVideoAI Generation prepares the quote. Check the amount before approving this take alone."
+          }
+        ]
+      }
+    ]
+  },
+  "40": {
+    "3": [
+      {
+        "type": "capture",
+        "items": [
+          {
+            "title": "Filters",
+            "file": "40/medias/filtres.webp",
+            "w": 1158,
+            "h": 346,
+            "alt": "In Activity, the menus above the list read All sources and All statuses.",
+            "caption": "Open the first menu above the results and choose Video. Leave the second on All statuses."
+          },
+          {
+            "title": "Video found",
+            "file": "40/medias/resultat.webp",
+            "w": 1474,
+            "h": 390,
+            "alt": "The Video filter is active. The first row shows a thumbnail, description and date.",
+            "caption": "When the video is complete, click its thumbnail to open the player."
+          },
+          {
+            "title": "Download",
+            "file": "40/medias/original.webp",
+            "w": 1584,
+            "h": 1232,
+            "alt": "The player shows the video you found. Download original appears below it on the left.",
+            "caption": "Check the video, then click Download original."
+          }
+        ]
+      }
+    ]
+  },
+  "41": {
+    "1": [
+      {
+        "type": "capture",
+        "items": [
+          {
+            "title": "Open Billing",
+            "file": "41/medias/ouvrir.webp",
+            "w": 1068,
+            "h": 396,
+            "alt": "The Wallet button in the header shows an example balance of $12.34.",
+            "caption": "Click your balance to open Billing. Hover over it with a mouse to see the shortcuts. The $12.34 balance is an example."
+          },
+          {
+            "title": "Current balance",
+            "file": "41/medias/actualiser.webp",
+            "w": 992,
+            "h": 228,
+            "alt": "Current balance shows $12.34 to the left of Refresh balance.",
+            "caption": "After a top-up, click Refresh balance to check your wallet. The $12.34 shown here is an example starting balance."
+          }
+        ]
+      }
+    ],
+    "2": [
+      {
+        "type": "capture",
+        "items": [
+          {
+            "title": "Preset amounts",
+            "file": "41/medias/choix.webp",
+            "w": 1584,
+            "h": 288,
+            "alt": "The Choose wallet credits row shows four amounts and an Other button on the right.",
+            "caption": "Choose one of the amounts shown or click Other to enter your own."
+          },
+          {
+            "title": "Custom amount",
+            "file": "41/medias/montant.webp",
+            "w": 1584,
+            "h": 448,
+            "alt": "The Custom amount field and Set amount button appear below the preset amounts.",
+            "caption": "Enter the credits you want to add in Custom amount. Click Set amount to confirm the selection."
+          }
+        ]
+      }
+    ],
+    "3": [
+      {
+        "type": "capture",
+        "items": [
+          {
+            "title": "Summary",
+            "file": "41/medias/recapitulatif.webp",
+            "w": 1584,
+            "h": 644,
+            "alt": "Review payment shows the currency, amount before tax and credits received above Continue to Stripe.",
+            "caption": "Here, $15 is the value of the credits selected. Stripe will show the amount due."
+          }
+        ]
+      }
+    ]
+  },
+  "42": {
+    "1": [
+      {
+        "type": "capture",
+        "items": [
+          {
+            "title": "Balance and history",
+            "file": "42/medias/solde-historique.webp",
+            "w": 1572,
+            "h": 208,
+            "alt": "Refresh balance and Receipts & invoices appear to the right of an example balance of $12.34.",
+            "caption": "Click Refresh balance to update the amount, then Receipts & invoices to see your history. The $12.34 balance is an example."
+          },
+          {
+            "title": "Transactions",
+            "file": "42/medias/mouvements.webp",
+            "w": 1584,
+            "h": 352,
+            "alt": "Wallet activity is the second tab under Receipts & invoices.",
+            "caption": "Choose Wallet activity to see the transactions in your wallet."
+          }
+        ]
+      }
+    ],
+    "2": [
+      {
+        "type": "capture",
+        "items": [
+          {
+            "title": "Expand the list",
+            "file": "42/medias/deplier.webp",
+            "w": 316,
+            "h": 196,
+            "alt": "Show and a chevron appear to the right of the heading in Wallet activity.",
+            "caption": "Click Show to the right of the heading to expand the list."
+          },
+          {
+            "title": "Expanded list",
+            "file": "42/medias/export.webp",
+            "w": 638,
+            "h": 196,
+            "alt": "Export CSV appears next to Hide when the list is expanded.",
+            "caption": "Once the list is open, click Export CSV to download the transactions you’ve loaded."
+          }
+        ]
+      }
+    ],
+    "3": [
+      {
+        "type": "capture",
+        "items": [
+          {
+            "title": "Same Job ID",
+            "file": "42/medias/meme-job.webp",
+            "w": 832,
+            "h": 548,
+            "alt": "The Refund and Charge rows show the same Job ID, job_1, with amounts of $0.78 and -$0.78.",
+            "caption": "In this example, Charge and Refund share the same Job ID, job_1. Open the Refund row."
+          },
+          {
+            "title": "Refund details",
+            "file": "42/medias/detail-remboursement.webp",
+            "w": 832,
+            "h": 422,
+            "alt": "The expanded Refund row shows Wallet movement with $0.78 on the right.",
+            "caption": "In this example, Wallet movement shows $0.78 without a plus sign. That amount went back to the wallet."
+          }
+        ]
+      }
+    ]
+  },
+  "43": {
+    "1": [
+      {
+        "type": "capture",
+        "items": [
+          {
+            "title": "Milo credits panel",
+            "file": "43/medias/panneau.webp",
+            "w": 1360,
+            "h": 266,
+            "alt": "The Milo credits panel explains the difference between assistance and media generation.",
+            "caption": "The link opens Milo credits. The text at the top explains what the credits cover."
+          }
+        ]
+      }
+    ],
+    "2": [
+      {
+        "type": "capture",
+        "items": [
+          {
+            "title": "Assistance balance",
+            "file": "43/medias/solde.webp",
+            "w": 1360,
+            "h": 432,
+            "alt": "The Your Milo credits bar shows the included balance and reset date.",
+            "caption": "This example is from December. Check the balance on the right and the reset date below the bar."
+          },
+          {
+            "title": "Lite preview",
+            "file": "43/medias/lite.webp",
+            "w": 1360,
+            "h": 660,
+            "alt": "The panel shows Lite, Standard and Max. The Lite preview includes Continue with Lite.",
+            "caption": "Click View Milo modes, then Lite. To switch modes, click Continue with Lite if the button appears."
+          }
+        ]
+      }
+    ],
+    "3": [
+      {
+        "type": "capture",
+        "items": [
+          {
+            "title": "Choose a pack",
+            "file": "43/medias/pack.webp",
+            "w": 1360,
+            "h": 426,
+            "alt": "Add credits offers three packs. Review shows the price of the selected pack.",
+            "caption": "Choose a pack and click Review to see the details before you decide."
+          },
+          {
+            "title": "Leave without buying",
+            "file": "43/medias/retour.webp",
+            "w": 1360,
+            "h": 920,
+            "alt": "The Review purchase summary includes This pack adds and a Back to assistance link.",
+            "caption": "This pack adds shows the number of credits in the pack. Back to assistance closes the summary without a purchase."
+          }
+        ]
+      }
+    ]
+  },
+  "44": {
+    "1": [
+      {
+        "type": "capture",
+        "items": [
+          {
+            "title": "Wallet menu",
+            "file": "44/medias/raccourcis.webp",
+            "w": 854,
+            "h": 656,
+            "alt": "The menu below Wallet shows Top up and Documents under an example balance of $12.34.",
+            "caption": "Clicking your balance opens Billing. To go straight to your history, hover over Wallet and click Documents. The balance shown is an example."
+          },
+          {
+            "title": "Documents",
+            "file": "44/medias/documents.webp",
+            "w": 1584,
+            "h": 356,
+            "alt": "Under Receipts & invoices, Documents is selected to the left of Wallet activity.",
+            "caption": "Choose Documents to find your top-up receipts and invoices."
+          }
+        ]
+      }
+    ],
+    "2": [
+      {
+        "type": "capture",
+        "items": [
+          {
+            "title": "Credits and payment",
+            "file": "44/medias/credits-et-paiement.webp",
+            "w": 832,
+            "h": 438,
+            "alt": "The expanded top-up shows $25.00 for Wallet movement and €26.82 for Amount paid (including tax).",
+            "caption": "In this example, the wallet received $25.00 and the payment was €26.82. Match the amount paid and currency to your statement."
+          }
+        ]
+      }
+    ],
+    "3": [
+      {
+        "type": "capture",
+        "items": [
+          {
+            "title": "Open the receipt",
+            "file": "44/medias/lien-recu.webp",
+            "w": 832,
+            "h": 194,
+            "alt": "The Document row shows the link Receipt · View receipt.",
+            "caption": "Under Document, look for View receipt or View invoice, depending on which link is available."
+          },
+          {
+            "title": "Missing link",
+            "file": "44/medias/aide-justificatif.webp",
+            "w": 832,
+            "h": 194,
+            "alt": "In this alternative view, the Document row shows Contact support.",
+            "caption": "If you see Contact support in place of a document link, use it to request the receipt or invoice for that top-up."
+          }
+        ]
+      }
+    ]
+  },
+  "45": {
+    "1": [
+      {
+        "type": "capture",
+        "items": [
+          {
+            "title": "In progress",
+            "file": "45/medias/verification-en-cours.webp",
+            "w": 848,
+            "h": 158,
+            "alt": "Verifying your payment… appears above the message about refreshing your balance and history.",
+            "caption": "In this example, MaxVideoAI is still checking the payment. Wait for the check to finish before starting another top-up."
+          },
+          {
+            "title": "No confirmation",
+            "file": "45/medias/retour-sans-confirmation.webp",
+            "w": 848,
+            "h": 158,
+            "alt": "Payment returned appears with a message that the latest wallet and payment history loaded.",
+            "caption": "Payment returned alone doesn’t confirm a credit. Look for the Top-up row in your history in step 3."
+          }
+        ]
+      }
+    ],
+    "2": [
+      {
+        "type": "capture",
+        "items": [
+          {
+            "title": "Same top-up",
+            "file": "45/medias/reverifier.webp",
+            "w": 924,
+            "h": 444,
+            "alt": "Below the pending payment message, Check again appears to the left of New top-up.",
+            "caption": "If Check again appears, click it to check the same top-up. New top-up opens the form for a separate top-up."
+          },
+          {
+            "title": "Refresh the balance",
+            "file": "41/medias/actualiser.webp",
+            "w": 992,
+            "h": 228,
+            "alt": "Refresh balance is to the right of the example balance of $12.34.",
+            "caption": "Refresh balance updates the amount shown. The example balance of $12.34 alone can’t confirm a top-up."
+          }
+        ]
+      }
+    ],
+    "3": [
+      {
+        "type": "capture",
+        "items": [
+          {
+            "title": "Documents",
+            "file": "45/medias/recharge-documents.webp",
+            "w": 832,
+            "h": 502,
+            "alt": "The selected Documents tab lists a Top-up of $12.50.",
+            "caption": "This example shows a $12.50 top-up under Documents. Note its date and amount."
+          },
+          {
+            "title": "Wallet activity",
+            "file": "45/medias/debit-suivant.webp",
+            "w": 832,
+            "h": 756,
+            "alt": "Wallet activity shows a charge of $0.16 above the earlier $12.50 top-up.",
+            "caption": "Find the same top-up in Wallet activity. In this example, the $0.16 charge appears above it because it happened later."
+          }
+        ]
+      }
+    ]
+  },
+  "46": {
+    "1": [
+      {
+        "type": "capture",
+        "items": [
+          {
+            "title": "Product page",
+            "file": "46/medias/outil.webp",
+            "w": 1900,
+            "h": 530,
+            "alt": "The Product Photo Editor page shows the heading “Relight a product photo”.",
+            "caption": "This example promotes a tool that changes the lighting in a photo. The sneaker shows what the tool can do."
+          },
+          {
+            "title": "Link",
+            "file": "46/medias/adresse.webp",
+            "w": 1478,
+            "h": 246,
+            "alt": "The full Product Photo Editor address appears in the message field.",
+            "caption": "Copy the whole address, including /tools/product-photo-editor."
+          }
+        ]
+      }
+    ],
+    "2": [
+      {
+        "type": "capture",
+        "items": [
+          {
+            "title": "Studio",
+            "file": "46/medias/studio.webp",
+            "w": 552,
+            "h": 466,
+            "alt": "Studio appears in the sidebar below Tools.",
+            "caption": "Open a conversation in Studio."
+          },
+          {
+            "title": "Request",
+            "file": "46/medias/demande.webp",
+            "w": 2090,
+            "h": 534,
+            "alt": "One message contains the link and a request for an ad aimed at shop owners.",
+            "caption": "Send the URL and script request together. Click the arrow on the right to send the message."
+          }
+        ]
+      }
+    ],
+    "3": [
+      {
+        "type": "capture",
+        "items": [
+          {
+            "title": "Benefit",
+            "file": "46/medias/promesse.webp",
+            "w": 1594,
+            "h": 348,
+            "alt": "The page explains how to change the lighting and background of a photo.",
+            "caption": "The page says you can describe the light and background, then compare the result with the original."
+          },
+          {
+            "title": "Evidence",
+            "file": "46/medias/scene.webp",
+            "w": 3600,
+            "h": 1440,
+            "alt": "The sneaker is photographed against gray, then lit on a blue platform.",
+            "caption": "Both photos come from the product page. Pasting the link alone doesn’t attach them to your message."
+          }
+        ]
+      }
+    ],
+    "4": [
+      {
+        "type": "capture",
+        "items": [
+          {
+            "title": "Open",
+            "file": "46/medias/ajout.webp",
+            "w": 888,
+            "h": 472,
+            "alt": "A plus sign appears at the bottom left of Milo’s message field.",
+            "caption": "Click + below the message."
+          },
+          {
+            "title": "Select",
+            "file": "46/medias/choix.webp",
+            "w": 630,
+            "h": 608,
+            "alt": "The original sneaker photo is checked in the library.",
+            "caption": "Select your file. The checkmark confirms your selection."
+          },
+          {
+            "title": "Attach",
+            "file": "46/medias/joindre.webp",
+            "w": 790,
+            "h": 266,
+            "alt": "Add to conversation is active.",
+            "caption": "Click Add to conversation to attach the photo."
+          },
+          {
+            "title": "Request a quote",
+            "file": "46/medias/plan.webp",
+            "w": 1828,
+            "h": 694,
+            "alt": "Image 1 is attached to a message asking for a quote for the first shot.",
+            "caption": "Check that the attachment appears above the message. Say which shot it’s for."
+          }
+        ]
+      }
+    ]
+  },
+  "47": {
+    "1": [
+      {
+        "type": "capture",
+        "items": [
+          {
+            "title": "Library",
+            "file": "47/medias/joindre.webp",
+            "w": 832,
+            "h": 468,
+            "alt": "A plus sign appears at the bottom left of Milo’s message field.",
+            "caption": "Click + to open your account’s library."
+          },
+          {
+            "title": "Audio filter",
+            "file": "47/medias/audio.webp",
+            "w": 600,
+            "h": 190,
+            "alt": "The Audio filter is at the top right of the file picker.",
+            "caption": "Choose Audio at the top right to see your tracks."
+          },
+          {
+            "title": "Song",
+            "file": "47/medias/morceau.webp",
+            "w": 1132,
+            "h": 190,
+            "alt": "Keep the Frame Wide is checked in the library.",
+            "caption": "Select the song you want to place under the footage."
+          },
+          {
+            "title": "Confirm",
+            "file": "47/medias/ajouter.webp",
+            "w": 802,
+            "h": 220,
+            "alt": "Add to conversation is active.",
+            "caption": "Click Add to conversation to attach the file."
+          }
+        ]
+      }
+    ],
+    "2": [
+      {
+        "type": "capture",
+        "items": [
+          {
+            "title": "Request",
+            "file": "47/medias/debut.webp",
+            "w": 1788,
+            "h": 742,
+            "alt": "Audio 1 is attached to a message asking to start the music at zero.",
+            "caption": "Here we also ask Milo to mute the original audio on both videos so we hear only the song."
+          },
+          {
+            "title": "Edit",
+            "file": "47/medias/ouvrir.webp",
+            "w": 582,
+            "h": 156,
+            "alt": "Show edit is the first option in Milo’s Tools menu.",
+            "caption": "Open Tools below the message field, then choose Show edit at the top of the menu."
+          },
+          {
+            "title": "Audio track",
+            "file": "47/medias/musique.webp",
+            "w": 982,
+            "h": 368,
+            "alt": "The green audio track begins under the first shot.",
+            "caption": "The song starts with the first shot and continues past the second."
+          }
+        ]
+      }
+    ],
+    "3": [
+      {
+        "type": "capture",
+        "items": [
+          {
+            "title": "Zoom in",
+            "file": "47/medias/zoom.webp",
+            "w": 482,
+            "h": 158,
+            "alt": "The magnifying glass is at the top right of the edit.",
+            "caption": "Click the magnifying glass to see the two shots at the start of the track more clearly."
+          },
+          {
+            "title": "Play",
+            "file": "47/medias/lecture.webp",
+            "w": 840,
+            "h": 482,
+            "alt": "The play button is above the video and audio tracks.",
+            "caption": "Press play with the sound on. Listen for the first “Keep” in the chorus."
+          },
+          {
+            "title": "Pause",
+            "file": "47/medias/pause.webp",
+            "w": 840,
+            "h": 482,
+            "alt": "The player shows 0:03 and the playhead is still on the first shot.",
+            "caption": "At 0:03, you can already hear the chorus. The second shot hasn’t started yet."
+          },
+          {
+            "title": "Next shot",
+            "file": "47/medias/coupe.webp",
+            "w": 840,
+            "h": 482,
+            "alt": "Shot 2 is selected and the player reads 0:04.",
+            "caption": "Clicking the second shot moves the playhead to its start. Here the cut comes about a second too late."
+          }
+        ]
+      }
+    ],
+    "4": [
+      {
+        "type": "capture",
+        "items": [
+          {
+            "title": "Clear the selection",
+            "file": "47/medias/effacer.webp",
+            "w": 960,
+            "h": 214,
+            "alt": "A small X appears beside the Shot 2 selection above the message.",
+            "caption": "Click the X next to Shot 2 to discuss both shots."
+          },
+          {
+            "title": "Specify the cue",
+            "file": "47/medias/corriger.webp",
+            "w": 1522,
+            "h": 510,
+            "alt": "The message asks for the second shot to start on “Keep” without moving the music.",
+            "caption": "Give the word, approximate time and shot number. Here we keep the music in place."
+          }
+        ]
+      },
+      {
+        "type": "match",
+        "ratio": "16/9",
+        "still": "47/medias/avant.jpg",
+        "poster": "47/medias/apres.jpg",
+        "leftMovie": "47/medias/avant.mp4",
+        "movie": "47/medias/apres.mp4",
+        "left": "Late cut",
+        "right": "Cut on “Keep”",
+        "stillAlt": "The wide shot appears one second after the chorus begins.",
+        "alt": "The full set appears on the first word of the chorus.",
+        "caption": "Play the clips one after the other with sound. On the first “Keep”, check whether you still see the host in close-up or already see the full set. The song is identical in both clips."
+      }
+    ]
+  },
+  "48": {
+    "1": [
+      {
+        "type": "capture",
+        "items": [
+          {
+            "title": "Tools",
+            "file": "48/medias/outils.webp",
+            "w": 650,
+            "h": 152,
+            "alt": "The Tools button is just to the right of the plus sign.",
+            "caption": "Open Tools in Milo’s message area."
+          },
+          {
+            "title": "Show the edit",
+            "file": "47/medias/ouvrir.webp",
+            "w": 582,
+            "h": 156,
+            "alt": "The Tools menu in the chat includes Show edit.",
+            "caption": "Choose Show edit from the menu."
+          },
+          {
+            "title": "Two durations",
+            "file": "48/medias/durees.webp",
+            "w": 864,
+            "h": 506,
+            "alt": "The last shot ends at 0:07 while the music continues to 1:00.",
+            "caption": "The two shots run back to back with no gap. They cover seven seconds. Exclude the soundtrack when counting footage already edited."
+          },
+          {
+            "title": "When the picture ends",
+            "file": "48/medias/apres.webp",
+            "w": 2074,
+            "h": 1796,
+            "alt": "The player goes black after the two shots end while the music continues.",
+            "caption": "At eight seconds, the playhead has already passed both thumbnails. Only the sound continues."
+          }
+        ]
+      }
+    ],
+    "2": [],
+    "3": [
+      {
+        "type": "capture",
+        "items": [
+          {
+            "title": "Four usable seconds",
+            "file": "48/medias/avant.webp",
+            "w": 1624,
+            "h": 846,
+            "alt": "The calculator shows a final length of 60 seconds, 7 already edited and 4 usable per shot.",
+            "caption": "There are 53 seconds left. Thirteen four-second shots cover only 52 seconds, so plan for a fourteenth."
+          },
+          {
+            "title": "After trimming",
+            "file": "48/medias/ajuste.webp",
+            "w": 1624,
+            "h": 846,
+            "alt": "With 3.5 usable seconds per shot, the calculator shows 16 more shots.",
+            "caption": "Keeping 3.5 seconds per shot instead of 4 means you need two more shots for the same duration."
+          },
+          {
+            "title": "Plan the rest",
+            "file": "48/medias/demande.webp",
+            "w": 1540,
+            "h": 516,
+            "alt": "A draft message asks for a shot list for the remaining 53 seconds, organized by chapter.",
+            "caption": "With 3.5 usable seconds per shot, ask Milo to divide the remaining 53 seconds into chapters. Say that you want the shot list first."
+          }
+        ]
+      }
+    ]
+  }
+}

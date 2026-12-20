@@ -28,6 +28,7 @@ import {
   middlewareAuthUnavailableResponse,
   normalizeLeadingLocaleSegments,
   normalizePublicQueryParams,
+  resolveAcademyLessonRedirect,
   resolveLangParamRedirect,
   createCoreLocaleResponse,
   resolveSharedLocaleCookieDomain,
@@ -169,9 +170,10 @@ export async function middleware(req: NextRequest) {
   const isOAuthConsentRoute = pathname.toLowerCase() === '/oauth/consent';
   const appNoindex = shouldMarkAppNoindex(pathname);
   const trackingNoindex = shouldMarkTrackingNoindex(req, pathname, isAdminRoute);
-  const queryCleanup = normalizePublicQueryParams(req, pathname);
-  if (queryCleanup) {
-    return finalizeResponse(queryCleanup, hasLogoutIntentCookie, trackingNoindex, appNoindex);
+  const publicRedirect = resolveAcademyLessonRedirect(req, pathWithoutLocale, localePrefix)
+    ?? normalizePublicQueryParams(req, pathname);
+  if (publicRedirect) {
+    return finalizeResponse(publicRedirect, hasLogoutIntentCookie, trackingNoindex, appNoindex);
   }
 
   const isMarketingPath = shouldHandleLocale(pathname);

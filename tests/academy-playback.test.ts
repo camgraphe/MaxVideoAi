@@ -3,7 +3,8 @@ import test from 'node:test';
 import * as React from 'react';
 import { act } from 'react';
 import { PublicVideoPlayer } from '../frontend/components/media/PublicVideoPlayer.client';
-import { Chapter, LinkedMoment } from '../frontend/app/(localized)/[locale]/(marketing)/academy/_components/LessonActions.client';
+import { Chapter, LinkedMoment, PlayCover } from '../frontend/app/(localized)/[locale]/(marketing)/academy/_components/LessonActions.client';
+import { LessonOutline } from '../frontend/app/(localized)/[locale]/(marketing)/academy/_components/LessonOutline.client';
 import { mountPublicMedia } from './helpers/public-media-dom';
 
 test('a chapter can return an offscreen player to view and start in the same gesture', async () => {
@@ -78,4 +79,49 @@ test('guide playback selects a smaller source without playing it and keeps Origi
       assert.deepEqual(f.plays, []);
     } finally { await f.cleanup(); }
   }
+});
+
+test('the poster is a single click target and native controls survive play refusal', async () => {
+  const f = await mountPublicMedia(React.createElement('div', { id: 'watch' },
+    React.createElement('video', { controls: true, src: '/guide.mp4', preload: 'none' }),
+    React.createElement(PlayCover, { title: 'Create a shot', locale: 'en', duration: 34 })));
+  try {
+    assert.equal(f.loads(), 0);
+    assert.deepEqual(f.plays, []);
+    assert.equal(f.video().controls, false);
+    f.nextPlay(() => Promise.reject(new Error('Permission denied')));
+    await f.click('Play tutorial · Create a shot · 0:34');
+    assert.deepEqual(f.plays, ['/guide.mp4']);
+    assert.equal(f.video().controls, true);
+    assert.equal(f.container.querySelector('.academy-play-cover'), null);
+  } finally { await f.cleanup(); }
+});
+
+test('the lesson pauses competing examples and opens the linked help entry on arrival or a fragment change', async () => {
+  const f = await mountPublicMedia(React.createElement('div'));
+  try {
+    const { window } = f.dom;
+    window.HTMLElement.prototype.scrollIntoView = () => undefined;
+    window.history.replaceState(null, '', '/fr/academy/video-sound#help-source');
+    await f.render(React.createElement('div', { className: 'academy-reader' },
+      React.createElement('div', { id: 'watch' }, React.createElement('video', { src: '/guide.mp4' })),
+      React.createElement('audio', { src: '/example.mp3' }),
+      React.createElement(LessonOutline, { headings: [], locale: 'fr', help: 'Aide', planner: false }),
+      React.createElement('section', { className: 'academy-help' },
+        React.createElement('details', { id: 'help-source' }), React.createElement('details', { id: 'help-track' }))));
+    assert.ok(f.container.querySelector('#help-source[open]'));
+    assert.equal(f.container.querySelector('#help-track[open]'), null);
+    window.history.replaceState(null, '', '#help-track');
+    await act(async () => window.dispatchEvent(new window.Event('hashchange')));
+    assert.ok(f.container.querySelector('#help-track[open]'));
+    assert.deepEqual(f.plays, []);
+    const audio = f.container.querySelector('audio')!;
+    await act(async () => f.video().play());
+    await act(async () => audio.play());
+    assert.equal(f.video().paused, true);
+    assert.equal(audio.paused, false);
+    await act(async () => f.video().play());
+    assert.equal(audio.paused, true);
+    assert.equal(f.video().paused, false);
+  } finally { await f.cleanup(); }
 });
