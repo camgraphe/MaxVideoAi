@@ -4,6 +4,7 @@ import test from 'node:test';
 import * as React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { JSDOM } from 'jsdom';
+import filmSources from '../frontend/components/marketing/mcp/showcase/film-sources.json';
 import { McpPageView } from '../frontend/app/(localized)/[locale]/(marketing)/mcp/_components/McpPageView';
 import { getMcpPageCopy } from '../frontend/app/(localized)/[locale]/(marketing)/mcp/_lib/mcp-page-copy';
 import { getMcpCompatibilityEvidence } from '../frontend/app/(localized)/[locale]/(marketing)/mcp/_lib/mcp-compatibility';
@@ -15,11 +16,26 @@ const live = { renderPublicPage: true, connectionAvailable: true, indexable: tru
 const compatibility = getMcpCompatibilityEvidence();
 
 for (const locale of ['en', 'fr', 'es'] as const) {
-  test(`${locale}: hub renders three assistant-made films without eager video playback`, () => {
+  test(`${locale}: hub renders a single player with two explicit edits and three linked sources`, () => {
     const html = renderToStaticMarkup(React.createElement(McpPageView, { locale, compatibility, copy: getMcpPageCopy(locale), publication: live }));
     const dom = new JSDOM(html, { runScripts: 'dangerously' });
     const videos = [...dom.window.document.querySelectorAll('video')];
-    assert.equal(videos.length, 3);
+    assert.equal(videos.length, 1);
+    const section = dom.window.document.querySelector('#creative-examples')!;
+    assert.equal(section.querySelectorAll('[data-creation-film="follow-the-red"]').length, 1);
+    assert.equal(videos[0].getAttribute('src'), filmSources['red-10']);
+    assert.match(filmSources['red-10'], /^https:\/\/media\.maxvideoai\.com\/marketing\/assistant-films\/[a-f0-9]{64}\.mp4$/);
+    const choices = [...section.querySelectorAll('button[aria-pressed]')];
+    assert.deepEqual(choices.map(el => el.getAttribute('aria-pressed')), ['true', 'false']);
+    assert.deepEqual(choices.map(el => el.querySelector('time')?.getAttribute('datetime')), ['PT10S', 'PT8S']);
+    assert.deepEqual([...section.querySelectorAll('.mcp-edit-clips a')].map(el => el.getAttribute('href')), [
+      '/video/wan-3-passing-lane', '/video/kling-4-0-above-the-bowl', '/video/magi-2-ink-escape',
+    ]);
+    const prefix = locale === 'en' ? '' : '/' + locale;
+    assert.equal(section.querySelector('.mcp-edit-links a')?.getAttribute('href'),
+      prefix + (locale === 'es' ? '/integraciones/codex' : '/integrations/codex'));
+    assert.match(section.querySelector('dialog')?.textContent || '', /FFmpeg/);
+    assert.doesNotMatch(html, /the-hat-stays|main-character|daylight-afterparty|The Hat Stays|Main Character|Daylight Afterparty/i);
     for (const tag of videos) {
       assert.equal(tag.preload, 'none');
       assert.equal(tag.controls, true);
@@ -29,15 +45,17 @@ for (const locale of ['en', 'fr', 'es'] as const) {
     }
     dom.window.close();
     assert.match(html, /id="creative-examples"/);
-    assert.match(html, /id="the-hat-stays"/);
-    assert.match(html, /creativecommons.org\/licenses\/by\/4.0/);
     assert.match(html, /Codex/);
   });
   test(`${locale}: host pages keep local editing evidence distinct from ChatGPT and Claude validation`, () => {
     for (const client of ['codex', 'chatgpt', 'claude'] as const) {
       const html = renderToStaticMarkup(React.createElement(IntegrationPageView, { locale, compatibility: compatibility.clients[client]!, copy: getIntegrationCopy(locale, client), publication: live }));
-      if (client === 'codex') assert.equal((html.match(/data-creation-film/g) ?? []).length, 3);
-      else {
+      assert.doesNotMatch(html, /the-hat-stays|main-character|daylight-afterparty|The Hat Stays|Main Character|Daylight Afterparty/i);
+      if (client === 'codex') {
+        assert.equal((html.match(/data-creation-film/g) ?? []).length, 1);
+        assert.match(html, /id="setup"/);
+        assert.match(html, /class="mcp-edit-links"[^]*?href="#setup"/);
+      } else {
         assert.doesNotMatch(html, /data-creation-film/);
         assert.match(html, new RegExp(`href="${locale === 'en' ? '' : `/${locale}`}/mcp#creative-examples"`));
         assert.match(html, /data-creation-host-scope/);

@@ -458,19 +458,33 @@ Playback hooks stay client-side; encoding, storage and database work stay server
 
 ### Assistant-directed film examples
 
-`McpCreationStories` composes the shared manual `PublicVideoPlayer` for three
-full-duration authored web films on the MCP hub and Codex guide. It preserves
-`preload="none"`, native controls and retry; there is no autoplay or download CTA.
-These below-fold readers opt into `deferPoster`: the same native video stays mounted,
-while its poster is assigned only within 200px of the viewport. Source/poster identity
-and observer cancellation fence stale callbacks. Browsers without IntersectionObserver
-show the poster immediately after hydration; without JavaScript, a native original/poster
-reader replaces the deferred element through `noscript`. Other readers retain their
-existing eager poster. Verify initial poster transfers, first Play and the no-script
-fallback in a real browser; `preload="none"` alone does not defer native posters.
-The [production provenance record](../marketing/mcp-creation-stories.md) separates
-these edited films from raw model outputs and host UI evidence. Their local web
-copies do not alter the automated public rendition catalogue.
+The MCP hub, the Codex guide and the fallback `McpCreationStories` share
+the two cuts of *Follow the Red*. The
+`McpCutPlayer` component keeps a single shared `PublicVideoPlayer` on screen.
+The initial 10-second edit has native controls, manual retry, deferred poster
+and `preload="none"`. Its 8-second alternative loads only on request. Cut
+changes preserve the audio preferences and happen in the user's play gesture.
+An inactive cut never starts or preloads. Without JavaScript, the primary
+edit and its prompt remain available through the native no-script fallback.
+
+Check deferred poster behavior on scroll, native playback, switching edits,
+copying the selected prompt, and the no-script fallback in a real browser.
+The [edit record](../marketing/follow-the-red.md) distinguishes local editing
+in Codex from the original generation and from other clients' capabilities.
+
+The ChatGPT and MCP guides serve the reviewed MP4s from immutable,
+content-addressed public URLs in
+`frontend/components/marketing/mcp/showcase/film-sources.json`. Both versions
+of the Blender comparison use the same timeline. The music video reuses its
+existing Studio source. Keep posters and subtitle tracks on the site.
+The player does not require CORS for the MP4. Loading a track must never
+depend on the headers of a cross-origin range response.
+
+Before changing an edit, verify the SHA-256 digest of the complete public
+file, the leading and trailing byte ranges, playback after seeking, and the
+localized tracks. Check the no-script fallback, both aspect ratios, Back
+and Escape, the shared credit notice and the original FIZZ guide link. No
+private job links, session parameters or unpublished references are used.
 
 ### Demonstration media inside the app
 

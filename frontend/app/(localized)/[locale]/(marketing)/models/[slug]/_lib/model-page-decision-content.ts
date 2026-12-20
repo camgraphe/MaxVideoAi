@@ -54,9 +54,9 @@ const CHARACTER_STUDIO: Record<AppLocale, string> = {
   es: '/es/herramientas/character-builder',
 };
 const LOCALIZED_HREFS: Record<AppLocale, readonly RegExp[]> = {
-  en: [/^\/benchmarks(?:#review-[a-z0-9-]+)?$/, /^\/mcp#(?:creative-examples|main-character|the-hat-stays|daylight-afterparty)$/, /^\/(?:(?:models|examples)(?:\/[^\s?#]+)?|ai-video-engines\/[^\s?#]+(?:\?order=[a-z0-9-]+)?|pricing(?:#[^\s]+)?)$/],
-  fr: [/^\/fr\/benchmarks(?:#review-[a-z0-9-]+)?$/, /^\/fr\/mcp#(?:creative-examples|main-character|the-hat-stays|daylight-afterparty)$/, /^\/fr\/(?:(?:modeles|galerie)(?:\/[^\s?#]+)?|comparatif\/[^\s?#]+(?:\?order=[a-z0-9-]+)?|tarifs(?:#[^\s]+)?)$/],
-  es: [/^\/es\/benchmarks(?:#review-[a-z0-9-]+)?$/, /^\/es\/mcp#(?:creative-examples|main-character|the-hat-stays|daylight-afterparty)$/, /^\/es\/(?:(?:modelos|galeria)(?:\/[^\s?#]+)?|comparativa\/[^\s?#]+(?:\?order=[a-z0-9-]+)?|precios(?:#[^\s]+)?)$/],
+  en: [/^\/benchmarks(?:#review-[a-z0-9-]+)?$/, /^\/mcp#creative-examples$/, /^\/(?:(?:models|examples)(?:\/[^\s?#]+)?|ai-video-engines\/[^\s?#]+(?:\?order=[a-z0-9-]+)?|pricing(?:#[^\s]+)?)$/],
+  fr: [/^\/fr\/benchmarks(?:#review-[a-z0-9-]+)?$/, /^\/fr\/mcp#creative-examples$/, /^\/fr\/(?:(?:modeles|galerie)(?:\/[^\s?#]+)?|comparatif\/[^\s?#]+(?:\?order=[a-z0-9-]+)?|tarifs(?:#[^\s]+)?)$/],
+  es: [/^\/es\/benchmarks(?:#review-[a-z0-9-]+)?$/, /^\/es\/mcp#creative-examples$/, /^\/es\/(?:(?:modelos|galeria)(?:\/[^\s?#]+)?|comparativa\/[^\s?#]+(?:\?order=[a-z0-9-]+)?|precios(?:#[^\s]+)?)$/],
 };
 
 function links(content: ModelDecisionContent) {

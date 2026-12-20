@@ -42,14 +42,14 @@
           "href": "#prompting"
         },
         {
-          "label": "Watch a scene with Wan 3 dialogue",
-          "href": "/mcp#the-hat-stays"
+          "label": "Compare the two openings",
+          "href": "/mcp#creative-examples"
         }
       ]
     },
     "media": {
       "caption": "Wan 3 in action",
-      "description": "Watch the dialogue scene in The Hat Stays or explore more videos in the Wan gallery.",
+      "description": "See the race in Passing Lane and explore more videos in the Wan gallery.",
       "renderLabel": "Watch the video",
       "badges": [
         "Five modes",
@@ -106,11 +106,11 @@
         }
       },
       {
-        "title": "Native dialogue, then an assistant-led edit",
-        "body": "In The Hat Stays, Wan 3 supplies spoken performances while MiniMax H3 supplies an action shot. The assistant assembles the scene, captions and sound in Codex. This is an edited production, not one uninterrupted model output.",
+        "title": "Two ways to start a race",
+        "body": "Seven reference images guided the race in Passing Lane, generated with Wan 3. We made two cuts in Codex using the same footage from Wan 3, Kling 4.0 and MAGI-2.",
         "cta": {
-          "label": "Watch a scene with Wan 3 dialogue",
-          "href": "/mcp#the-hat-stays"
+          "label": "Compare the two openings",
+          "href": "/mcp#creative-examples"
         }
       }
     ],

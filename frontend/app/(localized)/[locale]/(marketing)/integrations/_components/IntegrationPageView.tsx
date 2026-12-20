@@ -1,3 +1,4 @@
+import { PluginGuide, liveGuide } from '@/components/marketing/mcp/showcase/Showcase';
 import '@/styles/marketing-mcp.css';
 import { McpIntegrationCards } from '@/components/marketing/mcp/McpIntegrationCards';
 import { McpCreationStories, McpCreationHostBridge } from '@/components/marketing/mcp/McpCreationStories';
@@ -34,6 +35,10 @@ export function IntegrationPageView({
 }) {
   if (!(copy.client in guideMedia)) throw new Error(`Missing guide for ${copy.client}`);
   const host = copy.client as GuideHost;
+  if (host === 'chatgpt') {
+    const guide = liveGuide(locale, publication);
+    if (guide) return <PluginGuide guide={guide} checkpoint={copy.compatibility.statuses.chatgptWeb} />;
+  }
   const directoryClient = copy.client === 'chatgpt' || copy.client === 'codex' ? copy.client : null;
   const { deepLinkEnabled, deepLink } = getMcpClientActionConfig('chatgpt');
   const directoryHref = directoryClient && publication.connectionAvailable && deepLinkEnabled ? deepLink : null;
@@ -51,7 +56,7 @@ export function IntegrationPageView({
       {showCreation && <IntegrationResultSection host={host} locale={locale} proof={hostProof} />}
       {showCreation && <IntegrationEntrySection locale={locale} client={copy.client} />}
       {showCreation ? (
-        copy.client === 'codex' ? <McpCreationStories locale={locale} /> :
+        copy.client === 'codex' ? <McpCreationStories locale={locale} inGuide /> :
           copy.client === 'chatgpt' || copy.client === 'claude' ? <McpCreationHostBridge locale={locale} /> : null
       ) : null}
       {hasQuickSetup && setup}

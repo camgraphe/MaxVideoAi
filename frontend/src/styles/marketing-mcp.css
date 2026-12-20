@@ -160,13 +160,103 @@
 .mcp-entry-hero-notes>.mcp-text-link{margin-top:8px}
 @media(max-width:800px){.mcp-entry-hero-grid{grid-template-areas:"copy" "visual" "notes";gap:25px}.mcp-entry-hero-notes>.mcp-text-link{margin-top:0}.mcp-entry-hero-grid .mcp-integration-signature{margin-bottom:20px}}
 
-.marketing-site .mcp-creation-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin:32px 0}
-.marketing-site .mcp-creation-card{min-width:0;scroll-margin-top:100px}
-.marketing-site .mcp-creation-card h3{font-size:1.3rem;line-height:1.3;margin:18px 0 10px}
-.marketing-site .mcp-creation-card p{font-size:.95rem;line-height:1.65;color:var(--mcp-muted)}
-.marketing-site .mcp-creation-card figcaption{font-size:.75rem;color:var(--mcp-muted);margin-top:8px}
-.marketing-site .mcp-creation-card details{margin-top:16px;border-top:1px solid var(--mcp-line);padding-top:12px}
-.marketing-site .mcp-creation-card summary{cursor:pointer;font-size:.85rem;font-weight:600}
-.marketing-site .mcp-creation-card details p{margin-top:12px;font-size:.8rem}
-.marketing-site .mcp-creation-card details a{text-decoration:underline}
-@media(max-width:800px){.marketing-site .mcp-creation-grid{grid-template-columns:1fr;gap:32px}}
+/* One player with two cuts. The film and the choice of cut keep a fixed footprint. */
+.marketing-site .mcp-creations{scroll-margin-top:86px}
+.marketing-site .mcp-edit{
+  display:grid;
+  grid-template-columns:minmax(0,1.52fr) minmax(0,1fr);
+  grid-template-areas:"movie intro" "movie choices" "sources choices";
+  grid-template-rows:auto 1fr auto;
+  align-content:center;
+  gap:20px clamp(28px,4.2vw,72px);
+}
+.mcp-edit>*{min-width:0}
+.mcp-edit-intro{grid-area:intro}
+.mcp-redesign .mcp-edit-intro h2{margin:0;line-height:1.04;font-size:clamp(34px,4vw,60px);letter-spacing:-.05em}
+.mcp-edit-intro em{display:block;font-family:Georgia,"Times New Roman",serif;font-weight:400;font-size:1.1em}
+.mcp-redesign .mcp-edit-intro p{margin:16px 0 0;font-size:clamp(15px,1.2vw,18px);line-height:1.45;text-wrap:pretty}
+.mcp-edit-movie{grid-area:movie;position:relative;align-self:end;width:100%;aspect-ratio:16/9;overflow:hidden;border-radius:16px;background:#171514}
+.mcp-edit-movie video{width:100%;height:100%;object-fit:contain}
+.mcp-edit-actions{grid-area:choices}
+.mcp-edit-choices{border-top:1px solid var(--mcp-line)}
+.mcp-edit-choices button{
+  display:grid;
+  align-items:center;
+  width:100%;
+  grid-template-columns:auto minmax(0,1fr) auto;
+  gap:12px;
+  min-height:64px;
+  padding:13px 0;
+  text-align:left;
+  font-size:clamp(15px,1.19vw,18px);
+  line-height:1.25;
+  font-weight:500;
+  letter-spacing:-.024em;
+  border-bottom:1px solid var(--mcp-line);
+}
+.mcp-edit-choices button>span,.mcp-edit-dialog button[aria-label]{display:grid;place-items:center;flex:none;border-radius:50%;border:1px solid var(--mcp-line);height:40px;width:40px}
+.mcp-edit-choices button[aria-pressed=true]>span,.mcp-edit-dialog button[aria-label]:hover{background:var(--mcp-ink);color:var(--mcp-paper);border-color:var(--mcp-ink)}
+.mcp-edit-choices button:hover>span{border-color:var(--mcp-ink)}
+.mcp-edit-choices time{font-size:14px;font-variant-numeric:tabular-nums;color:var(--mcp-muted)}
+.mcp-edit-links{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;margin-top:22px}
+.mcp-edit-links .mcp-button{border-radius:100px;padding:13px 18px;font-size:15px}
+.mcp-edit-links .mcp-text-link{font-size:14px}
+.mcp-edit-sources{grid-area:sources}
+.mcp-redesign .mcp-edit-sources h3{margin:0 0 10px;line-height:1.3;font-size:16px;letter-spacing:-.02em}
+.mcp-edit-clips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.mcp-edit-clips a{display:flex;gap:10px;align-items:center;padding-top:12px;border-top:1px solid var(--mcp-line)}
+.mcp-edit-clips a:hover{border-color:var(--mcp-ink)}
+.mcp-edit-clips img{display:block;width:39%;max-width:96px;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:6px}
+.mcp-edit-clips strong,.mcp-edit-clips small{display:block;line-height:1.3;letter-spacing:-.02em}
+.mcp-edit-clips strong{font-size:15px;font-weight:600}
+.mcp-edit-clips small{font-size:13px;color:var(--mcp-muted);margin-top:3px}
+.mcp-edit-clips svg{margin-left:auto;flex:none}
+.mcp-edit-dialog{
+  position:fixed;
+  inset:0;
+  padding:clamp(20px,3vw,38px);
+  background:var(--mcp-paper);
+  color:var(--mcp-ink);
+  border-radius:20px;
+  margin:auto;
+  width:min(580px,calc(100% - 28px));
+  max-height:86svh;
+  overflow:auto;
+  overscroll-behavior:contain;
+}
+.mcp-edit-dialog::backdrop{background:rgb(17 16 15 / .64)}
+body:has(.mcp-edit-dialog[open]){overflow:hidden}
+.mcp-edit-dialog>div:first-child{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.mcp-redesign .mcp-edit-dialog h3{margin:0;font-size:clamp(23px,3vw,32px);line-height:1.12;letter-spacing:-.04em}
+.mcp-redesign .mcp-edit-dialog p{font-size:15px;margin-top:14px;line-height:1.5}
+.mcp-edit-dialog blockquote{margin:18px 0;padding:16px 0;font-size:16px;border-block:1px solid var(--mcp-line);line-height:1.5}
+.mcp-edit-dialog blockquote strong{display:block;font-size:14px;margin-bottom:8px}
+@media(max-width:1180px){
+  .mcp-edit-clips a{align-items:flex-start;display:grid;grid-template-columns:1fr auto;gap:9px 3px;padding-top:0;border-top:none}
+  .mcp-edit-clips a:hover strong{text-decoration:underline;text-underline-offset:4px}
+  .mcp-edit-clips img{width:100%;max-width:none;grid-column:span 2}
+  .mcp-edit-clips svg{margin-top:2px}
+}
+@media(max-width:920px){
+  .marketing-site .mcp-edit{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);grid-template-areas:"movie intro" "sources choices";grid-template-rows:auto auto}
+  .mcp-edit-movie{align-self:center}
+  .mcp-edit-links{margin-top:16px;gap:6px 12px}
+  .mcp-edit-choices button{gap:9px}
+}
+@media(max-width:770px){
+  .marketing-site .mcp-edit{grid-template-columns:minmax(0,1fr);grid-template-areas:"intro" "movie" "choices" "sources";grid-template-rows:auto;gap:20px}
+  .mcp-edit-intro em{display:inline}
+  .mcp-edit-movie{border-radius:12px}
+  .mcp-edit-sources{margin-top:6px}
+  .mcp-edit-clips{gap:12px}
+}
+@media(max-width:475px){
+  .mcp-edit-choices button>span{width:34px;height:34px}
+  .mcp-edit-clips{gap:9px}
+  .mcp-edit-clips a{grid-template-columns:1fr;gap:7px;min-height:44px}
+  .mcp-edit-clips a img{grid-column:auto}
+  .mcp-edit-clips svg{display:none}
+  .mcp-edit-clips strong{font-size:14px}
+  .mcp-edit-clips small{font-size:12px}
+  .mcp-edit-links .mcp-button{padding:10px 15px;gap:7px;font-size:14px}
+}

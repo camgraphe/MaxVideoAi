@@ -42,14 +42,14 @@
           "href": "#prompting"
         },
         {
-          "label": "Ver una escena con diálogo de Wan 3",
-          "href": "/es/mcp#the-hat-stays"
+          "label": "Comparar los dos inicios",
+          "href": "/es/mcp#creative-examples"
         }
       ]
     },
     "media": {
       "caption": "Wan 3 en acción",
-      "description": "Mira la escena con diálogo de The Hat Stays o explora los videos de la galería de Wan.",
+      "description": "Descubre la carrera de Passing Lane y más vídeos en la galería de Wan.",
       "renderLabel": "Ver el video",
       "badges": [
         "Cinco modos",
@@ -106,11 +106,11 @@
         }
       },
       {
-        "title": "Diálogo nativo y montaje por el asistente",
-        "body": "En The Hat Stays, Wan 3 genera las interpretaciones habladas y MiniMax H3 un plano de acción. El asistente monta la escena, los subtítulos y el sonido en Codex. Es una producción editada, no una salida continua de un solo modelo.",
+        "title": "Dos formas de empezar una carrera",
+        "body": "Usamos siete imágenes de referencia para generar la carrera de Passing Lane con Wan 3. En Codex montamos dos versiones con los mismos planos de Wan 3, Kling 4.0 y MAGI-2.",
         "cta": {
-          "label": "Ver una escena con diálogo de Wan 3",
-          "href": "/es/mcp#the-hat-stays"
+          "label": "Comparar los dos inicios",
+          "href": "/es/mcp#creative-examples"
         }
       }
     ],
