@@ -6,6 +6,7 @@ import { PublicVideoPlayer } from '@/components/media/PublicVideoPlayer.client';
 import type { ViewerData } from './Showcase';
 import { panelFor, type Panel } from './GuidePanels';
 import { posterFor, sourceFor, Tracks } from './media';
+import { whenNear } from './when-near';
 import { attachNavigation } from './navigation';
 import { attachWorkbench } from './workbench';
 import { attachMovieControls } from './movie-controls';
@@ -31,6 +32,22 @@ export function Guide({
     const render = (next: Panel | null) => flushSync(() => setActive(next));
     const controls = attachMovieControls(root, dialog, data, lifetime.signal, panel, render);
     const workbench = data.tools ? attachWorkbench(root, data, lifetime.signal, controls.show) : null;
+    if (!data.hub) {
+      const ideas = root.querySelector<HTMLElement>('.promptroom');
+      if (ideas) whenNear(ideas, lifetime.signal, () => ideas.classList.add('near'), 400);
+
+      // Give the mobile backdrop the first transfer. Warm both setup covers
+      // as soon as the page loads, even if the visitor hasn't scrolled yet.
+      const setup = root.querySelector<HTMLElement>('.kickoff');
+      if (setup) {
+        const showCovers = () => setup.classList.add('covers-ready');
+        if (document.readyState === 'complete') showCovers();
+        else {
+          window.addEventListener('load', showCovers, { once: true, signal: lifetime.signal });
+          whenNear(setup, lifetime.signal, showCovers, 0);
+        }
+      }
+    }
     attachNavigation(root, data, lifetime.signal, controls, workbench);
     root.classList.add('ready');
     return () => {

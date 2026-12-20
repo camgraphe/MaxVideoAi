@@ -1,3 +1,4 @@
+import { whenNear } from './when-near';
 import type { ViewerData } from './Showcase';
 import type { Show } from './movie-controls';
 import { locales } from './media';
@@ -32,6 +33,15 @@ export function attachWorkbench(root: HTMLElement, data: ViewerData, signal: Abo
   };
   const press = (type: string, selected: number) =>
     all('[data-' + type + ']').forEach((b, i) => b.setAttribute('aria-pressed', String(i === selected)));
+  // Keep the first cut visible without JS. Warm just the other previews
+  // on approach so switching tabs or reversing the cut doesn't flash blank.
+  const deck = get('.deck');
+  whenNear(deck, signal, () => {
+    deck.classList.add('near');
+    for (const media of deck.querySelectorAll<HTMLVideoElement>('video[data-poster]')) {
+      media.poster = media.dataset.poster!;
+    }
+  });
   function play(el: HTMLVideoElement) {
     void el.play().catch((error) => {
       if (error.name !== 'AbortError' && !pair.includes(el)) el.controls = true;

@@ -1,3 +1,4 @@
+import { whenNear } from './when-near';
 import type { ViewerData } from './Showcase';
 import films from './film-sources.json';
 
@@ -140,7 +141,7 @@ export function blenderTimeline(root: HTMLElement, signal: AbortSignal, t: Viewe
   let animation = 0;
   let desired: number | null = null;
   const poster = () => {
-    video.poster = '/media/mcp/showcase/fizz-pair-' + (mobile.matches ? 'v' : 'h') + '.webp';
+    video.poster = mobile.matches ? video.dataset.mobilePoster! : video.dataset.poster!;
   };
   const show = (n: number) => {
     const frame = Math.max(0, Math.min(71, Math.floor(n)));
@@ -225,7 +226,7 @@ export function blenderTimeline(root: HTMLElement, signal: AbortSignal, t: Viewe
     'change',
     () => {
       video.pause();
-      poster();
+      if (video.hasAttribute('poster')) poster();
       if (video.readyState || desired !== null) {
         desired = slider.valueAsNumber;
         video.preload = 'auto';
@@ -245,7 +246,7 @@ export function blenderTimeline(root: HTMLElement, signal: AbortSignal, t: Viewe
   reset.addEventListener('click', () => jump(36), { signal });
   slider.addEventListener('input', () => jump(slider.valueAsNumber), { signal });
   signal.addEventListener('abort', stop, { once: true });
-  poster();
+  whenNear(video, signal, poster);
   show(36);
   video.controls = false;
   controls.hidden = false;
