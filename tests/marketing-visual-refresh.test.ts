@@ -163,7 +163,7 @@ test('The promoted model families have real public covers, and unsupported engin
   assert.equal(modelCover('unknown'), undefined);
 });
 
-test('The dark listing and illustrative storyboard are scoped to active ChatGPT creation', () => {
+test('The dark listing, ready-to-use prompts and ads are scoped to active ChatGPT creation', () => {
   const evidence = getMcpCompatibilityEvidence();
   const link = getMcpClientActionConfig('chatgpt').deepLink;
   const publication = {
@@ -178,19 +178,19 @@ test('The dark listing and illustrative storyboard are scoped to active ChatGPT 
     withPublicPages('v3', () => {
       const doc = guide('chatgpt');
       assert.equal(doc.querySelectorAll('h1').length, 1);
-      assert.equal(doc.querySelectorAll('.mv-gpt-listing').length, 1);
-      assert.equal(doc.querySelector('.mv-gpt-listing a')?.getAttribute('href'), link);
-      const prompts = doc.querySelectorAll('.mv-gpt-listing-prompts button');
+      assert.equal(doc.querySelectorAll('.plugin-listing').length, 1);
+      assert.equal(doc.querySelector('.plugin-listing a')?.getAttribute('href'), link);
+      const prompts = doc.querySelectorAll('.starter-prompts button');
       assert.equal(prompts.length, 3);
       assert.equal(new Set(Array.from(prompts, btn => btn.getAttribute('aria-label'))).size, 3);
-      assert.equal(doc.querySelector('.mv-gpt-listing video, .reel-board video'), null);
-      assert.equal(doc.querySelectorAll('.reel-board ol img[loading="lazy"]').length, 3);
-      assert.equal(doc.querySelectorAll('.reel-board ol button').length, 3);
+      assert.equal(doc.querySelector('.plugin-listing video, .film-grid video'), null);
+      assert.equal(doc.querySelectorAll('.film-grid article img[loading="lazy"]').length, 8);
+      assert.equal(doc.querySelectorAll('.film-grid article button[data-film]').length, 8);
       for (const other of [guide('codex'), guide('chatgpt', false)]) {
-        assert.equal(other.querySelector('.mv-gpt-listing, .reel-board'), null);
+        assert.equal(other.querySelector('.plugin-listing, .film-grid'), null);
       }
     });
-    withPublicPages('legacy', () => assert.equal(guide('chatgpt').querySelector('.mv-gpt-listing, .reel-board'), null));
+    withPublicPages('legacy', () => assert.equal(guide('chatgpt').querySelector('.plugin-listing, .film-grid'), null));
   }
 });
 

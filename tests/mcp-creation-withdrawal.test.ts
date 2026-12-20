@@ -18,8 +18,8 @@ for (const locale of ['en', 'fr', 'es'] as const) {
   test(`${locale}: Wan discovery follows MCP publication withdrawal without hiding unrelated content`, () => {
     const decisionContent = readModelDecisionInput('wan-3', locale);
     const visible = buildModelDecisionData({ engine, locale, decisionContent, mcpPublication: publication })!;
-    assert.ok(visible.hero.quickLinks.some(link => link.href.endsWith('/mcp#the-hat-stays')));
-    assert.ok(visible.decisionCards.some(card => card.cta.href.endsWith('/mcp#the-hat-stays')));
+    assert.ok(visible.hero.quickLinks.some(link => link.href.endsWith('/mcp#creative-examples')));
+    assert.ok(visible.decisionCards.some(card => card.cta.href.endsWith('/mcp#creative-examples')));
     for (const gate of gates) {
       const hidden = buildModelDecisionData({ engine, locale, decisionContent, mcpPublication: { ...publication, [gate]: false } })!;
       assert.doesNotMatch(JSON.stringify(hidden), /\/mcp#/);
@@ -32,10 +32,11 @@ for (const locale of ['en', 'fr', 'es'] as const) {
     const content = await parseMarkdownFile(`content/${locale}/best-for/ads.mdx`);
     const render = (mcpPublication: typeof publication) => renderToStaticMarkup(React.createElement(BestForContent, { content, contentComing: '', locale, mcpPublication }));
     const visible = render(publication);
-    assert.match(visible, /\/mcp#main-character/);
+    assert.match(visible, /\/mcp#creative-examples/);
+    assert.match(visible, /Follow the Red/);
     for (const gate of gates) {
       const hidden = render({ ...publication, [gate]: false });
-      assert.doesNotMatch(hidden, /\/mcp#|Main Character/);
+      assert.doesNotMatch(hidden, /\/mcp#|Main Character|Follow the Red/);
       assert.match(hidden, /Seedance 2.5/);
     }
   });

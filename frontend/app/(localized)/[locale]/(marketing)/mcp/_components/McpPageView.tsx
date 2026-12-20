@@ -1,3 +1,4 @@
+import { McpGuide, liveGuide } from '@/components/marketing/mcp/showcase/Showcase';
 import '@/styles/marketing-mcp.css';
 import '@/styles/marketing-mcp-hub.css';
 import type { AppLocale } from '@/i18n/locales';
@@ -17,6 +18,8 @@ export function McpPageView({ compatibility, copy, locale, hostProof = null, pub
   compatibility: McpCompatibilityEvidence; copy: McpPageCopy; locale: AppLocale;
   hostProof?: McpHostProof | null; publication: McpPublicationState;
 }) {
+  const guide = liveGuide(locale, publication);
+  if (guide) return <McpGuide guide={guide} proof={hostProof} />;
   const live = publication.connectionAvailable && publication.showPaidGenerationClaim;
   return <div className="mcp-redesign mcp-hub">
     <McpHeroSection locale={locale} publication={publication} copy={copy}/>

@@ -1,31 +1,54 @@
+import Image from 'next/image';
+import { ArrowUpRight } from 'lucide-react';
 import type { AppLocale } from '@/i18n/locales';
-import { PublicVideoPlayer } from '@/components/media/PublicVideoPlayer.client';
 import { getCreationStoriesCopy } from './creation-stories-copy';
+import { McpCutPlayer } from './McpCutPlayer.client';
 
-export function McpCreationStories({ locale }: { locale: AppLocale }) {
+const sources = [
+  { model: 'Wan 3', slug: 'wan-3-passing-lane', references: 7 },
+  { model: 'Kling 4.0', slug: 'kling-4-0-above-the-bowl', references: 2 },
+  { model: 'MAGI-2', slug: 'magi-2-ink-escape', references: 6 },
+];
+
+export function McpCreationStories({ locale, inGuide = false }: { locale: AppLocale; inGuide?: boolean }) {
   const copy = getCreationStoriesCopy(locale);
   const prefix = locale === 'en' ? '' : `/${locale}`;
-  return <section id="creative-examples" className="mcp-section mcp-creations">
-    <div className="container-page">
-      <div className="mcp-section-heading"><div><p className="mcp-eyebrow">{copy.eyebrow}</p><h2>{copy.title}</h2></div><p>{copy.intro}</p></div>
-      <div className="mcp-creation-grid">{copy.stories.map(story => <article id={story.id} key={story.id} className="mcp-creation-card">
-        <figure data-creation-film={story.id}>
-          <div className="relative aspect-video overflow-hidden rounded-xl bg-black">
-            <PublicVideoPlayer src={`/media/mcp/creations/${story.id}-720p.mp4`} poster={`/media/mcp/creations/${story.id}.webp`} deferPoster title={story.title} locale={locale} className="h-full w-full object-contain" />
+  const guide = inGuide ? '#setup' : `${prefix}/${locale === 'es' ? 'integraciones' : 'integrations'}/codex`;
+  return (
+    <section id="creative-examples" className="mcp-section mcp-creations" aria-labelledby="mcp-edit-heading">
+      <div className="container-page mcp-edit">
+        <div className="mcp-edit-intro">
+          <h2 id="mcp-edit-heading">{copy.title} <em>{copy.end}</em></h2>
+          <p>{copy.body}</p>
+        </div>
+        <McpCutPlayer locale={locale} copy={copy} guide={guide} inGuide={inGuide} />
+        <div className="mcp-edit-sources">
+          <h3>{copy.foot}</h3>
+          <div className="mcp-edit-clips">
+            {sources.map(({ model, slug, references }, i) => (
+              <a key={slug} href={`/video/${slug}`} aria-label={`${copy.shot} · ${model} · ${copy.refNames[i]}`}>
+                <Image src={`/media/mcp/creations/red-source-${i + 1}.webp`} width={276} height={156}
+                  alt={copy.refNames[i]} loading="lazy" unoptimized />
+                <span><strong>{model}</strong><small>{references} {copy.refs}</small></span>
+                <ArrowUpRight size={16} aria-hidden="true" />
+              </a>
+            ))}
           </div>
-          <figcaption>{story.duration} · {story.id === 'main-character' ? 'Main Character' : story.id === 'the-hat-stays' ? 'The Hat Stays' : 'The Daylight Afterparty'}</figcaption>
-        </figure>
-        <h3>{story.title}</h3><p>{story.body}</p>
-        <details><summary>{copy.details}</summary><p>{story.method}</p>
-          {story.id === 'main-character' ? <p>{copy.credit} <a href="https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100474">Kevin MacLeod</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p> : null}
-        </details>
-      </article>)}</div>
-      <a className="mcp-text-link" href={`${prefix}/${locale === 'es' ? 'integraciones' : 'integrations'}/codex`}>{copy.connect} →</a>
-    </div>
-  </section>;
+        </div>
+      </div>
+    </section>
+  );
 }
 
 export function McpCreationHostBridge({ locale }: { locale: AppLocale }) {
   const copy = getCreationStoriesCopy(locale);
-  return <div data-creation-host-scope className="mcp-section"><div className="container-page"><p>{copy.bridge}</p><a className="mcp-text-link" href={`${locale === 'en' ? '' : `/${locale}`}/mcp#creative-examples`}>{copy.bridgeLink} →</a></div></div>;
+  const prefix = locale === 'en' ? '' : `/${locale}`;
+  return (
+    <div data-creation-host-scope className="mcp-section">
+      <div className="container-page">
+        <p>{copy.bridge}</p>
+        <a className="mcp-text-link" href={`${prefix}/mcp#creative-examples`}>{copy.bridgeLink} →</a>
+      </div>
+    </div>
+  );
 }
