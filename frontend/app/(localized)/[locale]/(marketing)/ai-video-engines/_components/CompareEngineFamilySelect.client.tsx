@@ -27,6 +27,7 @@ type CompareEngineFamilySelectProps = {
   engineLaunchScores?: BenchmarkLaunchScoreDisplay;
   buttonClassName?: string;
   triggerActionLabel?: string;
+  triggerIconSize?: number;
   artwork?: { src?: string; side: string };
   onChange: (value: string) => void;
 };
@@ -243,6 +244,7 @@ export function CompareEngineFamilySelect({
   engineLaunchScores,
   buttonClassName,
   triggerActionLabel,
+  triggerIconSize = 20,
   artwork,
   onChange,
 }: CompareEngineFamilySelectProps) {
@@ -371,7 +373,7 @@ export function CompareEngineFamilySelect({
               label: selectedOption?.label ?? value,
               brandId: selectedOption?.meta?.brandId ?? undefined,
             }}
-            size={20}
+            size={triggerIconSize}
             className="shrink-0"
           />
           <span className="truncate">{selectedOption?.label ?? value}</span>

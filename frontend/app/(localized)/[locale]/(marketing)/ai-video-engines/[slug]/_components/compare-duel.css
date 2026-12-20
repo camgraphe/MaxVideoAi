@@ -1,0 +1,248 @@
+@font-face {
+  font-family: "Bodoni Duel";
+  src: url("/fonts/compare/bodoni-vs.woff2") format("woff2");
+  unicode-range: U+0053, U+0056;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Bodoni Duel";
+  src: url("/fonts/compare/bodoni-score.woff2") format("woff2");
+  unicode-range: U+002C, U+002E, U+0030-0039;
+  font-display: swap;
+}
+
+.marketing-site .compare-galleries.compare-illustrated {
+  padding: 0;
+  container-type: inline-size;
+}
+.compare-duel-stage {
+  --inset: clamp(14px, 2.6cqw, 34px);
+  --angle: 8deg;
+  position: relative;
+  color: white;
+}
+.compare-duel-images {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 18px;
+  background: #101515;
+}
+.compare-duel-cover {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  width: 58%;
+  overflow: hidden;
+  transform: skewX(calc(-1 * var(--angle)));
+  background: linear-gradient(160deg,#34444b,#0c1316);
+}
+.compare-duel-cover--left { right: 50%; }
+.compare-duel-cover--right { left: 50%; background: linear-gradient(180deg,#654533,#191211); }
+.compare-duel-cover img {
+  object-fit: cover;
+  object-position: 50% 40%;
+  transform: skewX(var(--angle)) scale(1.12);
+}
+.compare-duel-cover--left img { object-position: 37% 40%; }
+.compare-duel-cover--right img { object-position: 63% 40%; }
+.compare-duel-cover::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(0deg,#020506f5, #030307a6 28%,transparent 62%), linear-gradient(#0006, transparent 26%);
+}
+.compare-duel-play {
+  position: absolute;
+  top: clamp(14px, 1.8cqw, 24px);
+  z-index: 1;
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  font-size: 14px;
+  font-weight: 500;
+  color: white;
+  padding-right: 12px;
+  border-radius: 40px;
+  background: #0005;
+  transform: skewX(var(--angle));
+}
+.compare-duel-cover--left .compare-duel-play { left: calc(8cqw + var(--inset) - 2cqw); }
+.compare-duel-cover--right .compare-duel-play { right: calc(8cqw + var(--inset) + 2cqw); }
+.compare-duel-play svg {
+  padding: 11px;
+  box-sizing: content-box;
+  background: #0002;
+  border-radius: 50%;
+  border: 1px solid #fffd;
+}
+.compare-duel-cover:is(:hover,:focus-visible) .compare-duel-play svg { background: white; color:#161616; }
+.compare-duel-cover:focus-visible .compare-duel-play { outline: 2px solid white; outline-offset: 4px; }
+
+.marketing-site .compare-models.compare-duel {
+  position: relative;
+  pointer-events: none;
+  padding: 0;
+  border: 0;
+}
+.compare-duel-heading {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  color: #fff;
+  text-transform: uppercase;
+  font: normal clamp(82px, 10.6cqw, 138px)/1 "Bodoni Duel", Georgia, serif;
+  letter-spacing: -.09em;
+  padding-right: .27em;
+  -webkit-text-stroke: .008em;
+  text-shadow: 0 2px 18px #0007;
+}
+.compare-duel-heading::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto;
+  width: 1.5px;
+  background: linear-gradient(white 33%,transparent 37%,transparent 63%,white 67%);
+  transform: skewX(calc(-1 * var(--angle)));
+}
+.compare-duel > div {
+  min-height: clamp(360px, 36cqw, 480px);
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  align-items: end;
+  gap: 12cqw;
+  padding: 145px var(--inset) var(--inset);
+}
+.marketing-site .compare-duel-stage .compare-duel .compare-model-card { border: 0; padding: 0; min-width: 0; }
+.compare-duel .compare-model-card--right { text-align: right; }
+.marketing-site .compare-duel .compare-model-main { display: block; }
+.marketing-site .compare-duel .compare-model-choice > div { width: fit-content; max-width: 100%; }
+.compare-duel .compare-model-card--right .compare-model-choice > div { margin-left: auto; }
+.compare-duel :is(button,a,input,[role=listbox],.fixed) { pointer-events: auto; }
+.marketing-site .compare-duel .compare-engine-trigger {
+  height: auto;
+  min-height: 44px;
+  font-size: clamp(24px, 3.2cqw, 41px);
+  letter-spacing: -.045em;
+  font-weight: 550;
+  padding: 0;
+  color: white;
+  background: transparent;
+  box-shadow: none;
+  border: none;
+}
+.compare-duel .compare-engine-trigger > span:first-child > [role=img] {
+  width: 1.1em !important;
+  height: 1.1em !important;
+  border: none;
+  background: none;
+  mix-blend-mode: screen;
+}
+.compare-duel .compare-engine-trigger [role=img] img {
+  width: 100% !important;
+  height: 100% !important;
+  filter: brightness(0) invert(1);
+}
+.compare-duel .compare-engine-trigger [role=img] img:has(+ img) { display:none; }
+.compare-duel .compare-engine-trigger [role=img] img + img { display:block; filter:none; }
+.compare-duel .compare-engine-trigger svg { color: white; width:.65em; height:.65em; }
+.marketing-site .compare-duel .compare-engine-trigger-action {
+  position: absolute;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  min-height: 0;
+  padding: 0;
+}
+.marketing-site .compare-duel .compare-model-score {
+  display:flex;
+  align-items: center;
+  gap: 8px;
+  border: 0;
+  margin-top: 8px;
+  padding: 0;
+  justify-content: flex-start;
+  text-align: left;
+}
+.marketing-site .compare-duel .compare-model-card--right .compare-model-score { justify-content: flex-end; }
+.marketing-site .compare-duel .compare-model-score > span {
+  font: 400 clamp(42px,5.1cqw,66px)/1 "Bodoni Duel",Georgia,serif;
+  letter-spacing: -.025em;
+  color: white;
+}
+.marketing-site .compare-duel .compare-model-score small { color:#fffe; font-size:16px; align-self:end; margin-bottom:.36em; }
+.marketing-site .compare-duel .compare-model-score em {
+  color: #fffe;
+  font-size: clamp(13px,1.3cqw,17px);
+  border-left: 1px solid #fffa;
+  padding-left: 1em;
+  margin: 0 0 0 .6em;
+}
+.compare-duel .compare-estimate { font:400 .6em/1 Georgia,serif; vertical-align: .18em; }
+.compare-illustrated .compare-gallery-links { display:flex; gap: 6px 20px; justify-content:space-between; }
+.compare-illustrated .compare-gallery-links a:first-child { font-weight:650; }
+.marketing-site .compare-illustrated .compare-model-strengths { margin:0; color:var(--compare-muted); }
+
+
+.marketing-site .compare-illustrated .compare-gallery-pair {
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 3cqw;
+  margin: clamp(14px,1.6cqw,20px) 3px 0;
+}
+.marketing-site .compare-illustrated .compare-gallery-strip { gap: clamp(7px,1cqw,14px); }
+.marketing-site .compare-illustrated .compare-gallery-video { border-radius:10px; aspect-ratio: 1.83; }
+.compare-illustrated .compare-gallery-video[aria-current] { outline:2px solid var(--compare-ink); outline-offset:2px; }
+.marketing-site .compare-illustrated .compare-gallery-play { display:none; }
+.compare-illustrated .compare-gallery-duration { background:#0009; border-radius:5px; padding:1px 5px; }
+.marketing-site .compare-illustrated .compare-gallery-link { gap:6px; }
+.compare-illustrated .compare-gallery-pair article:last-child { text-align:right; }
+.marketing-site .compare-illustrated .compare-gallery-heading {
+  border-block: 1px solid var(--compare-rule);
+  padding:14px 0;
+  margin:16px 0 0;
+  flex-wrap:wrap;
+  gap:10px;
+}
+.compare-illustrated nav { display:flex; flex-wrap:wrap; gap:10px 24px; font-size:13px; font-weight:550; }
+.compare-illustrated nav a { text-decoration:underline; text-underline-offset:4px; }
+.marketing-site .compare-editorial .compare-after-duel { padding-top:0; }
+@media (prefers-reduced-motion:no-preference) {
+  .compare-duel-cover[data-swapped] img { animation:compare-cover-in .25s ease-out; }
+  @keyframes compare-cover-in { from { opacity:.72; } to { opacity:1; } }
+}
+@media (max-width:760px) {
+  .compare-duel-stage { --angle:3deg; }
+  .compare-duel-images { border-radius:13px; }
+  .compare-duel-cover--left img { object-position: 33% 40%; }
+  .compare-duel-cover--right img { object-position: 50% 40%; }
+  .compare-duel-cover img { height:76% !important; mask-image:linear-gradient(black 66%,transparent); }
+  .compare-duel-cover::after { background:linear-gradient(0deg,#030504 10%,#03050499 38%, transparent 65%),linear-gradient(#0007,transparent 25%); }
+  .compare-duel-play { gap:5px; font-size:12px; padding-right:8px; }
+  .compare-duel-play svg { padding:8px; width:14px; height:14px; }
+  .compare-duel-heading { padding-bottom:0; align-items:start; padding-top:clamp(76px,24cqw,97px); font-size:min(17cqw,86px); }
+  .compare-duel-heading::before { width:1px; background:linear-gradient(white 23%,transparent 27%,transparent 42%,white 46%); }
+  .compare-duel > div { min-height:clamp(315px,94cqw,420px); gap:8cqw; padding-top:172px; }
+  .marketing-site .compare-duel .compare-engine-trigger { font-size:clamp(15px,5.15cqw,28px); gap:3px; }
+  .marketing-site .compare-duel .compare-engine-trigger > span:first-child > [role=img] { display:none; }
+  .marketing-site .compare-duel .compare-engine-trigger > span:first-child > span:last-child { -webkit-line-clamp:unset; overflow-wrap:anywhere; }
+  .marketing-site .compare-duel .compare-model-score { margin-top:0; flex-wrap:wrap; gap:5px; }
+  .marketing-site .compare-duel .compare-model-score > span { font-size:clamp(34px,11cqw,48px); }
+  .marketing-site .compare-duel .compare-model-score small { font-size:12px; }
+  .compare-duel:has(time) .compare-model-score em { min-height: 3.6em; }
+  .marketing-site .compare-duel .compare-model-score em { width:100%; margin:0; border:0; padding:0; font-size:11px; }
+  .compare-duel .compare-model-card--right .compare-model-score em { text-align:right; }
+  .compare-illustrated .compare-gallery-links { display:grid; gap:0; margin-top:6px; justify-content:normal; }
+  .compare-illustrated .compare-gallery-pair article:last-child a { justify-content:flex-end; }
+  .marketing-site .compare-illustrated .compare-model-strengths { font-size:11px; line-height:1.4; margin-top:6px; }
+  .marketing-site .compare-illustrated .compare-gallery-links a { min-height:30px; gap:3px; }
+  .compare-illustrated .compare-gallery-links svg { flex:none; }
+  .marketing-site .compare-duel .compare-model-card--right .compare-engine-trigger > span:first-child > span:last-child { text-align:right; }
+  .marketing-site .compare-illustrated .compare-gallery-pair { gap:18px; }
+  .marketing-site .compare-illustrated .compare-gallery-video { aspect-ratio:.96; border-radius:6px; }
+  .marketing-site .compare-illustrated .compare-gallery-duration { font-size:10px; right:3px; bottom:3px; padding:0 3px; }
+  .marketing-site .compare-illustrated .compare-gallery-link { font-size:12px; }
+  .compare-illustrated nav { margin-top:12px; gap:10px 16px; font-size:12px; }
+  .compare-illustrated nav a:first-child:nth-last-child(3) { flex-basis:100%; }
+}

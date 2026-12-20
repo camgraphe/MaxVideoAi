@@ -16,6 +16,7 @@ import type { EngineCatalogEntry } from '../_lib/compare-page-types';
 import { formatLaunchReviewScore, formatScoreDate, SCORE_TEXT, type ComparisonLaunchReview } from '../_lib/compare-score-copy';
 
 type EngineHeroCardProps = {
+  duel: boolean;
   activeLocale: AppLocale;
   compareCopy: ComparePageCopy;
   comparisonMetrics: CompareMetric[];
@@ -29,7 +30,34 @@ type EngineHeroCardProps = {
   side: 'left' | 'right';
 };
 
+export function CompareModelNotes({
+  activeLocale, comparisonMetrics, side, entry, review, estimated,
+}: Pick<EngineHeroCardProps, 'activeLocale' | 'comparisonMetrics' | 'side' | 'entry'> & {
+  review?: ComparisonLaunchReview;
+  estimated?: boolean;
+}) {
+  const value = (metric: CompareMetric) => side === 'left' ? metric.leftValue : metric.rightValue;
+  const strengths = comparisonMetrics.filter(metric => typeof value(metric) === 'number')
+    .sort((a, b) => (value(b) ?? 0) - (value(a) ?? 0)).slice(0, 2)
+    .map(metric => labelCompareMetric(metric, activeLocale)).join(', ');
+
+  return (
+    <>
+      {estimated ? <Link href={{ pathname: '/benchmarks', hash: `review-${entry.modelSlug}` }} className="text-xs text-brand underline underline-offset-2">{getBenchmarkScoreReviewCopy(activeLocale).method}</Link> : null}
+      {strengths && !review ? (
+        <p className="compare-model-strengths">
+          <span className="font-semibold text-text-primary">
+            {activeLocale === 'fr' ? 'Mieux noté sur' : activeLocale === 'es' ? 'Mejor valorado en' : 'Higher-rated areas'}:
+          </span>{' '}
+          {strengths}
+        </p>
+      ) : null}
+    </>
+  );
+}
+
 function EngineHeroCard({
+  duel,
   activeLocale,
   comparisonMetrics,
   engineScoresBySlug,
@@ -44,15 +72,9 @@ function EngineHeroCard({
   const review = launchEditorialReviews?.find(item => item.modelSlug === entry.modelSlug);
   const estimated = !review && engineScoreReviewsBySlug?.[entry.modelSlug] === 'editorial-estimated';
   const score = review?.score ?? overall;
-  const formattedScore = score === null
-    ? '—'
-    : launchEditorialReviews?.length ? formatLaunchReviewScore(score, activeLocale) : score.toFixed(1);
+  const localized = duel || Boolean(launchEditorialReviews?.length);
+  const formattedScore = score === null ? '—' : localized ? formatLaunchReviewScore(score, activeLocale) : score.toFixed(1);
   const text = SCORE_TEXT[activeLocale];
-  const value = (metric: CompareMetric) => side === 'left' ? metric.leftValue : metric.rightValue;
-  const strengths = comparisonMetrics.filter(metric => typeof value(metric) === 'number')
-    .sort((a, b) => (value(b) ?? 0) - (value(a) ?? 0)).slice(0, 2)
-    .map(metric => labelCompareMetric(metric, activeLocale)).join(', ');
-
   return (
     <article className={`compare-model-card compare-model-card--${side}`}>
       <div className="compare-model-identity">
@@ -60,6 +82,7 @@ function EngineHeroCard({
           <div className="compare-model-choice">
             <h2 className="sr-only">{formatEngineName(entry)}</h2>
             <CompareEngineSelector
+              duel={duel}
               options={options}
               value={entry.modelSlug}
               otherValue={other.modelSlug}
@@ -70,28 +93,21 @@ function EngineHeroCard({
             />
           </div>
           <div className="compare-model-score">
-            <span>{estimated && score !== null ? '≈' : ''}{formattedScore}</span><small>/10</small>
+            <span>{estimated && score !== null && <span className="compare-estimate">≈</span>}{formattedScore}</span><small>/10</small>
             <em>
               {review ? text.launchReviewLabel : estimated ? getBenchmarkScoreReviewCopy(activeLocale).label : activeLocale === 'fr' ? 'Note éditoriale' : activeLocale === 'es' ? 'Nota editorial' : 'Editorial score'}
               {review ? <> <time className="block" dateTime={review.date}>{formatScoreDate(review.date, activeLocale, text.missingDate)}</time></> : null}
             </em>
           </div>
         </div>
-        {estimated ? <Link href={{ pathname: '/benchmarks', hash: `review-${entry.modelSlug}` }} className="text-xs text-brand underline underline-offset-2">{getBenchmarkScoreReviewCopy(activeLocale).method}</Link> : null}
-        {strengths && !review ? (
-          <p className="compare-model-strengths">
-            <span className="font-semibold text-text-primary">
-              {activeLocale === 'fr' ? 'Mieux noté sur' : activeLocale === 'es' ? 'Mejor valorado en' : 'Higher-rated areas'}:
-            </span>{' '}
-            {strengths}
-          </p>
-        ) : null}
+        {!duel && <CompareModelNotes {...{ activeLocale, comparisonMetrics, side, entry, review, estimated }} />}
       </div>
     </article>
   );
 }
 
 type CompareEngineHeroCardsProps = {
+  duel: boolean;
   activeLocale: AppLocale;
   compareCopy: ComparePageCopy;
   comparisonMetrics: CompareMetric[];
@@ -107,6 +123,7 @@ type CompareEngineHeroCardsProps = {
 };
 
 export function CompareEngineHeroCards({
+  duel,
   activeLocale,
   compareCopy,
   comparisonMetrics,
@@ -121,9 +138,15 @@ export function CompareEngineHeroCards({
   rightOverall,
 }: CompareEngineHeroCardsProps) {
   return (
-    <section className="compare-models">
+    <section className={duel ? 'compare-models compare-duel' : 'compare-models'}>
+      {duel && (
+        <h1 className="compare-duel-heading">
+          <span className="sr-only">{formatEngineName(left)}</span> vs <span className="sr-only">{formatEngineName(right)}</span>
+        </h1>
+      )}
       <div className="relative grid gap-4 md:grid-cols-2">
         <EngineHeroCard
+          duel={duel}
           activeLocale={activeLocale}
           compareCopy={compareCopy}
           comparisonMetrics={comparisonMetrics}
@@ -137,6 +160,7 @@ export function CompareEngineHeroCards({
           side="left"
         />
         <EngineHeroCard
+          duel={duel}
           activeLocale={activeLocale}
           compareCopy={compareCopy}
           comparisonMetrics={comparisonMetrics}

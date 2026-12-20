@@ -116,8 +116,7 @@ export function CompareDetailContent({
   webPageJsonLd,
 }: CompareDetailContentProps) {
   const pair = { activeLocale, compareCopy, left, right };
-  const showFilmsFirst = process.env.MAXVIDEOAI_PUBLIC_PAGES === 'v3'
-    && galleries.left.length > 0 && galleries.right.length > 0;
+  const duel = galleries.left.length > 0 && galleries.right.length > 0;
   const canonicalUrl = publicComparisonUrl(returnPath);
   const comparisonMarkdown = buildComparisonExport({ locale: activeLocale, path: returnPath,
     editorialReviews: launchEditorialReviews.map(review => ({
@@ -129,6 +128,22 @@ export function CompareDetailContent({
     leftUpdated: leftScoreUpdated, rightUpdated: rightScoreUpdated, leftPricing: leftPricingDisplay,
     rightPricing: rightPricingDisplay, priceSnapshotAt, labels,
     sources: specSources, summary: pageOverride?.quickVerdict?.body, samePromptCase: samePromptCases[0] });
+  const scores = { comparisonMetrics, launchEditorialReviews, engineScoreReviewsBySlug };
+  const cards = (
+    <CompareEngineHeroCards
+      {...pair} {...scores} duel={duel}
+      engineScoresBySlug={engineScoresBySlug}
+      leftOverall={leftOverall}
+      resolvedLeftOptions={resolvedLeftOptions}
+      resolvedRightOptions={resolvedRightOptions}
+      rightOverall={rightOverall}
+    />
+  );
+  const gallery = (
+    <CompareModelGalleries locale={activeLocale} left={left} right={right} galleries={galleries}
+      hero={duel ? cards : undefined} hasSamePrompt={samePromptCases.length > 0}
+      {...scores} />
+  );
   return (
     <div id="comparison-detail" data-model-left={left.modelSlug} data-model-right={right.modelSlug} className="compare-editorial relative isolate">
       <CompareInteractionTracking locale={activeLocale} />
@@ -137,26 +152,16 @@ export function CompareDetailContent({
           <CompareDetailHero
             {...pair}
             compareHubHref={compareHubHref}
+            duel={duel ? gallery : undefined}
             heroIntroTemplate={heroIntroTemplate}
             pageOverride={pageOverride}
             prelaunchNotice={prelaunchNotice}
             pricing={{ left: leftPricingDisplay, right: rightPricingDisplay }}
           />
-          <CompareEngineHeroCards
-            {...pair}
-            comparisonMetrics={comparisonMetrics}
-            engineScoresBySlug={engineScoresBySlug}
-            engineScoreReviewsBySlug={engineScoreReviewsBySlug}
-            launchEditorialReviews={launchEditorialReviews}
-            leftOverall={leftOverall}
-            resolvedLeftOptions={resolvedLeftOptions}
-            resolvedRightOptions={resolvedRightOptions}
-            rightOverall={rightOverall}
-          />
-          {showFilmsFirst && <CompareModelGalleries locale={activeLocale} left={left} right={right} galleries={galleries} />}
+          {!duel && cards}
           <CompareCapabilityScoreboard activeLocale={activeLocale} compareCopy={compareCopy} labels={labels}
             left={left} right={right} pageOverride={pageOverride} specRows={specRows} />
-          {!showFilmsFirst && <CompareModelGalleries locale={activeLocale} left={left} right={right} galleries={galleries} />}
+          {!duel && gallery}
           <section className="mx-auto max-w-[940px]">
             <CompareScorecardSection
               leftScoreReview={leftScoreReview}
