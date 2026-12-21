@@ -24,6 +24,9 @@ const MARKETING_CDN_CACHE_PATHS = [
   '/es/modelos/:path*',
   '/pricing',
   '/models/:path*',
+  '/academy/:lesson([a-z0-9-]+)?',
+  '/fr/academy/:lesson([a-z0-9-]+)?',
+  '/es/academy/:lesson([a-z0-9-]+)?',
 ];
 const CONTENT_GLOBS = [
   '../content/en/blog/**/*',

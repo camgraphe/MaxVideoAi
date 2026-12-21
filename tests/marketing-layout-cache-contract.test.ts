@@ -53,6 +53,9 @@ test('cache-safe English pricing and model pages receive the middleware CDN poli
     'https://maxvideoai.com/pricing',
     'https://maxvideoai.com/models',
     'https://maxvideoai.com/models/veo-3-1',
+    'https://maxvideoai.com/academy',
+    'https://maxvideoai.com/fr/academy/choose-model',
+    'https://maxvideoai.com/es/academy/text-to-video',
   ]) {
     const response = await middleware(new NextRequest(url));
 
@@ -69,6 +72,9 @@ test('logout, authorization, non-idempotent and non-approved requests do not rec
     'https://maxvideoai.com/pricing',
     'https://maxvideoai.com/models',
     'https://maxvideoai.com/models/veo-3-1',
+    'https://maxvideoai.com/academy',
+    'https://maxvideoai.com/fr/academy/choose-model',
+    'https://maxvideoai.com/es/academy/text-to-video',
   ]) {
     const personalizedResponse = await middleware(
       new NextRequest(url, {
@@ -88,6 +94,10 @@ test('logout, authorization, non-idempotent and non-approved requests do not rec
     assert.equal(authorizedResponse.headers.get('vercel-cdn-cache-control'), null);
   }
 
+  for (const path of ['/academy/download/en.md', '/academy/a/b', '/es/academy/a/b', '/academy-other']) {
+    const response = await middleware(new NextRequest('https://maxvideoai.com' + path));
+    assert.equal(response.headers.get('vercel-cdn-cache-control'), null, path);
+  }
   const examplesResponse = await middleware(
     new NextRequest('https://maxvideoai.com/examples/seedance')
   );

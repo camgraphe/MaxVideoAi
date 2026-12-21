@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { ArrowRight, Plus } from 'lucide-react';
 import type { AppLocale } from '@/i18n/locales';
 import type { AcademyLesson } from '@/lib/academy/catalog';
+import { detailUrl, stepVisuals } from '@/lib/academy/visuals';
 import { academyCopy } from '@/lib/academy/copy';
 import type { LessonVideo } from '../_lib/media';
 import { assistantTime, stepTimes } from '../_lib/chapters';
@@ -59,8 +60,19 @@ function Bookmarks({ lesson, step }: { lesson: AcademyLesson; step: number }) {
 export function LessonText({ lesson, locale, video, action }: Props) {
   const times = stepTimes(locale, lesson, video);
   const showCredits = lesson.id === '43';
+  // Only the three-column layout places the first written steps beside the player.
+  const capture = (step: number) => stepVisuals(lesson.id, step, locale)
+    .find(visual => visual.type === 'capture')?.items[0];
+  const first = capture(1);
+  const openingCapture = first ?? capture(2);
+  // Large zoom sources can delay the player's poster. Leave them lazy, as on short screens.
+  const desktop = `(min-width: 1041px) and (min-height: ${first ? 900 : 1100}px)`;
   return (
     <div className="academy-document">
+      {openingCapture && openingCapture.w <= 1920 && (
+        <link rel="preload" as="image" media={desktop} fetchPriority="high"
+          href={detailUrl(openingCapture.file)} />
+      )}
       <section>
         <h2 className="sr-only">{academyCopy[locale].steps}</h2>
         <ol className="academy-steps" role="list">
