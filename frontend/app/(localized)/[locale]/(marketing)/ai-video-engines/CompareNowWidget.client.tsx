@@ -7,7 +7,7 @@ import { getBenchmarkScoreReviewCopy } from '@/lib/benchmark-score-review';
 import clsx from 'clsx';
 import { Link } from '@/i18n/navigation';
 import type { SelectOption } from '@/components/ui/SelectMenu';
-import { buildCanonicalCompareSlug } from '@/lib/compare-hub/pairs';
+import { buildCompareRoute } from '@/lib/compare-hub/pairs';
 import { CompareEngineFamilySelect } from './_components/CompareEngineFamilySelect.client';
 import type { BenchmarkLaunchScoreDisplay } from '@/lib/benchmark-launch-reviews';
 
@@ -72,13 +72,14 @@ export function CompareNowWidget({
     [engineMetaBySlug]
   );
 
-  const slug = useMemo(() => buildCanonicalCompareSlug(left, right), [left, right]);
+  const { slug, order } = useMemo(() => buildCompareRoute(left, right), [left, right]);
   const href = useMemo(
     () => ({
       pathname: '/ai-video-engines/[slug]' as const,
       params: { slug },
+      ...(order ? { query: { order } } : {}),
     }),
-    [slug]
+    [slug, order]
   );
   const leftMeta = engineMetaBySlug[left] ?? { overall: null, strengths: null };
   const rightMeta = engineMetaBySlug[right] ?? { overall: null, strengths: null };
@@ -90,6 +91,7 @@ export function CompareNowWidget({
     { key: 'right', value: right, other: left, label: rightLabel, side: labels.right, meta: rightMeta, set: setRight },
   ];
   return <div className={clsx('compare-pair-picker', !embedded && 'compare-pair-standalone', className)}>
+    {illustrated && <span className="hub-vs" aria-hidden="true">VS</span>}
     <div className="compare-pair-sides">{sides.map((side, index) => {
       const launch = launchScores[side.value];
       const score = launch?.value ?? side.meta.overall?.toLocaleString(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
@@ -104,19 +106,20 @@ export function CompareNowWidget({
             searchPlaceholder={labels.searchPlaceholder} noResultsLabel={labels.noResults}
             engineScores={engineScores} engineScoreReviews={engineScoreReviews} engineLaunchScores={launchScores}
             onChange={(next) => { if (next && next !== side.other) side.set(next); }}
+            triggerIconSize={illustrated ? 56 : undefined}
             buttonClassName="w-full min-w-0 min-h-[44px] rounded-[4px] bg-surface text-xs" />
-          <div aria-live="polite">
-            <div className="compare-pair-score">
-              <strong>{!launch && side.meta.reviewStatus && score ? '≈' : ''}{score ?? '—'}</strong>
-              {score ? <span>/10</span> : null}
-            </div>
+          <div className="hub-rating" aria-live="polite">
+            {score && <div className="compare-pair-score">
+              <strong>{!launch && side.meta.reviewStatus && score ? '≈' : ''}{score}</strong>
+              <span>/10</span>
+            </div>}
             {launch ? <p className="text-xs font-medium text-text-muted">{launch.label}</p>
-              : side.meta.reviewStatus ? <Link href={{ pathname: '/benchmarks', hash: `review-${side.value}` }} className="text-xs text-brand underline underline-offset-2">{reviewCopy.label}</Link> : null}
+              : side.meta.reviewStatus && score ? <Link href={{ pathname: '/benchmarks', hash: `review-${side.value}` }} className="text-xs text-brand underline underline-offset-2">{reviewCopy.label}</Link> : null}
           </div>
           <div className="compare-pair-modes">{side.meta.modes?.slice(0, 3).map(mode => <span key={mode}>{modeChipLabel(mode, labels)}</span>)}</div>
         </div>
       );
     })}</div>
-    <Link href={href} prefetch={false} className="compare-pair-action">{labels.compare}<span aria-hidden>↗</span></Link>
+    <Link href={href} prefetch={false} className="compare-pair-action">{labels.compare}<span aria-hidden>→</span></Link>
   </div>;
 }

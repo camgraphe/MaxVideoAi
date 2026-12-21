@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import { Link } from '@/i18n/navigation';
+import { ComparisonPreview } from './_components/ComparisonPreview';
 import type { HubPair } from '@/lib/compare-hub/data';
 
 type UseCaseBucketView = {
@@ -12,10 +13,11 @@ type UseCaseBucketView = {
 
 type UseCaseExplorerProps = {
   buckets: UseCaseBucketView[];
+  covers?: Record<string, string | undefined>;
   compareLabel: string;
 };
 
-export function UseCaseExplorer({ buckets, compareLabel }: UseCaseExplorerProps) {
+export function UseCaseExplorer({ buckets, compareLabel, covers }: UseCaseExplorerProps) {
   const [activeId, setActiveId] = useState(buckets[0]?.id ?? '');
 
   const activeBucket = useMemo(
@@ -28,7 +30,7 @@ export function UseCaseExplorer({ buckets, compareLabel }: UseCaseExplorerProps)
   }
 
   return (
-    <div className="space-y-4 rounded-2xl border border-hairline bg-surface p-4 shadow-card sm:p-5">
+    <div className="hub-explorer space-y-4 rounded-2xl border border-hairline bg-surface p-4 shadow-card sm:p-5">
       <div className="flex flex-wrap gap-2">
         {buckets.map((bucket) => {
           const active = bucket.id === activeBucket.id;
@@ -36,6 +38,7 @@ export function UseCaseExplorer({ buckets, compareLabel }: UseCaseExplorerProps)
             <button
               key={bucket.id}
               type="button"
+              aria-pressed={active}
               onClick={() => setActiveId(bucket.id)}
               className={`rounded-full border px-3 py-1 text-xs font-semibold uppercase tracking-micro transition ${
                 active
@@ -49,9 +52,10 @@ export function UseCaseExplorer({ buckets, compareLabel }: UseCaseExplorerProps)
         })}
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-3">
+      <div className="hub-use-results grid gap-3 sm:grid-cols-3">
         {activeBucket.pairs.map((pair) => (
           <article key={`${activeBucket.id}-${pair.slug}`} className="rounded-xl border border-hairline bg-bg p-4">
+            {covers && <ComparisonPreview pair={pair} covers={covers} />}
             <h3 className="text-sm font-semibold text-text-primary">
               <Link
                 href={{ pathname: '/ai-video-engines/[slug]', params: { slug: pair.slug } }}
@@ -61,13 +65,9 @@ export function UseCaseExplorer({ buckets, compareLabel }: UseCaseExplorerProps)
                 {pair.label}
               </Link>
             </h3>
-            <Link
-              href={{ pathname: '/ai-video-engines/[slug]', params: { slug: pair.slug } }}
-              prefetch={false}
-              className="mt-3 inline-flex text-sm font-semibold text-brand hover:text-brandHover"
-            >
-              {compareLabel}
-            </Link>
+            <span aria-hidden="true" className="mt-3 inline-flex text-sm font-semibold text-brand">
+              {compareLabel} →
+            </span>
           </article>
         ))}
       </div>

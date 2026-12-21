@@ -257,6 +257,7 @@ export function CompareEngineFamilySelect({
   const rootRef = useRef<HTMLDivElement>(null);
   const searchRef = useRef<HTMLInputElement>(null);
   const keyboardOpen = useRef(false);
+  const [failedArtwork, setFailedArtwork] = useState<string>();
   const triggerRef = useRef<HTMLButtonElement>(null);
   const groups = useMemo(() => buildGroups(options, disabledValue, engineScores), [disabledValue, engineScores, options]);
   const selectedOption = useMemo(
@@ -361,8 +362,9 @@ export function CompareEngineFamilySelect({
       >
         {artwork && (
           <span className="compare-cover" aria-hidden="true">
-            {artwork.src
-              ? <Image key={artwork.src} src={artwork.src} alt="" aria-hidden="true" fill sizes="(max-width: 899px) 46vw, (max-width: 1470px) 27vw, 390px" loading="eager" />
+            {artwork.src && failedArtwork !== artwork.src
+              ? <Image onError={() => setFailedArtwork(artwork.src)} key={artwork.src} src={artwork.src} alt="" aria-hidden="true" fill
+                  sizes="(max-width: 540px) 300px, 54vw" loading="eager" fetchPriority="high" />
               : <EngineIcon engine={{ id: value, label: selectedOption?.label ?? value, brandId: selectedOption?.meta?.brandId ?? undefined }} size={58} framed={false} />}
           </span>
         )}

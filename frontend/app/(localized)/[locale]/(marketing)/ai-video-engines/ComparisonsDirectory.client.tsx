@@ -27,9 +27,12 @@ export function ComparisonsDirectory({
   const [query, setQuery] = useState('');
 
   const filtered = useMemo(() => {
-    const normalized = query.trim().toLowerCase();
-    if (!normalized) return entries;
-    return entries.filter((entry) => entry.label.toLowerCase().includes(normalized));
+    const words = query.toLowerCase().split(/\s+/).map(word => word.replace(/[^a-z0-9]/g, '')).filter(Boolean);
+    if (!words.length) return entries;
+    return entries.filter(entry => {
+      const names = entry.label.toLowerCase().replace(/[^a-z0-9]/g, '');
+      return words.every(word => names.includes(word));
+    });
   }, [entries, query]);
 
   const visible = filtered.slice(0, initialCount);
@@ -59,10 +62,12 @@ export function ComparisonsDirectory({
           onChange={(event) => {
             setQuery(event.target.value);
           }}
+          type="search"
+          aria-label={labels.searchPlaceholder}
           placeholder={labels.searchPlaceholder}
           className="h-11 w-full max-w-xl rounded-[12px] bg-bg text-sm"
         />
-        <span className="shrink-0 text-xs font-semibold uppercase tracking-micro text-text-muted">
+        <span aria-live="polite" className="shrink-0 text-xs font-semibold uppercase tracking-micro text-text-muted">
           {filtered.length}
         </span>
       </div>

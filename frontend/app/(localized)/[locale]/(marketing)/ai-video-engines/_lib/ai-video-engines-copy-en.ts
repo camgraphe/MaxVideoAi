@@ -4,7 +4,7 @@ export const EN_HUB_COPY: HubCopy = {
     hero: {
       eyebrow: 'Video model scorecards',
       title: 'Compare AI video engines',
-      intro: 'Choose two models. Watch their clips, check which inputs they accept and compare prices for the shot you have in mind.',
+      intro: 'Choose two models to compare their videos, scores and prices.',
       compareNow: {
         left: 'Engine A',
         right: 'Engine B',
@@ -42,6 +42,11 @@ export const EN_HUB_COPY: HubCopy = {
       useCasesFallback: 'Choose a use case to find comparisons for your project.',
     },
     tagLabels: {
+      reference: 'References',
+      controls: 'Controls',
+      multishot: 'Multi-shot',
+      '4k': '4K',
+      flux: 'FLUX',
       audio: 'Audio',
       cinematic: 'Cinematic',
       quality: 'Best quality',

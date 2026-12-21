@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { createRequire } from 'node:module';
 import test from 'node:test';
 import React, { act } from 'react';
-import { createRoot } from 'react-dom/client';
 import { NextIntlClientProvider } from 'next-intl';
 import { JSDOM } from 'jsdom';
 import { getHubCopy } from '../frontend/app/(localized)/[locale]/(marketing)/ai-video-engines/_lib/ai-video-engines-copy';
@@ -66,6 +66,7 @@ test('the hub labels the launch scores in the selector and preserves the histori
   const previous = new Map(Object.keys(globals).map(key => [key, Object.getOwnPropertyDescriptor(globalThis, key)]));
   for (const [key, value] of Object.entries(globals)) Object.defineProperty(globalThis, key, { configurable: true, writable: true, value });
   const doc = dom.window.document;
+  const { createRoot } = createRequire(join(root, 'frontend/package.json'))('react-dom/client') as typeof import('react-dom/client');
   const container = createRoot(doc.getElementById('root')!);
   try {
     const { CompareNowWidget } = await import('../frontend/app/(localized)/[locale]/(marketing)/ai-video-engines/CompareNowWidget.client');
@@ -75,6 +76,7 @@ test('the hub labels the launch scores in the selector and preserves the histori
       engineMetaBySlug: { 'happywan': { overall: 8, strengths: null }, 'happywan-prime': { overall: 9, strengths: null } },
       labels: getHubCopy('fr').hero.compareNow,
     }) })));
+    assert.equal(doc.querySelector('.compare-pair-action')?.getAttribute('href'), '/fr/comparatif/happywan-vs-happywan-prime');
     const sides = [...doc.querySelectorAll('.compare-pair-side')];
     assert.deepEqual(sides.map(side => side.querySelector('.compare-pair-score')?.textContent), ['9,3/10', '9,3/10']);
     assert.ok(sides.every(side => side.textContent?.includes('Note éditoriale de lancement')));
@@ -83,6 +85,14 @@ test('the hub labels the launch scores in the selector and preserves the histori
     assert.equal(rows.length, 2);
     assert.match(rows[0].textContent ?? '', /HappyWan Prime.*9,3\/10.*Note éditoriale de lancement/);
     assert.match(rows[1].textContent ?? '', /HappyWan.*9,3\/10.*Note éditoriale de lancement/);
+
+    await act(async () => container.render(React.createElement(NextIntlClientProvider, { locale: 'fr', messages: {}, children: React.createElement(CompareNowWidget, {
+      key: 'reversed', illustrated: true, options, defaultLeft: 'happywan-prime', defaultRight: 'happywan', launchScores,
+      engineMetaBySlug: {}, labels: getHubCopy('fr').hero.compareNow,
+    }) })));
+    assert.equal(doc.querySelector('.compare-pair-action')?.getAttribute('href'), '/fr/comparatif/happywan-vs-happywan-prime?order=happywan-prime');
+    assert.equal(doc.querySelectorAll('.compare-cover').length, 2);
+    assert.equal(doc.querySelectorAll('.compare-pair-score').length, 2);
   } finally {
     await act(async () => container.unmount());
     dom.window.close();
@@ -109,4 +119,28 @@ test('model search prefers an exact family over a partial hit in another model w
   assert.deepEqual(filtered('wan'), ['wan-3', 'happywan']);
   assert.deepEqual(filtered('no-such-engine'), []);
   assert.equal(searchFamilies(groups, ''), groups);
+});
+
+test('the comparison hub uses approved artwork and keeps model variants distinct', async () => {
+  const { getHubEngines, getPopularComparisons } = await import('../frontend/lib/compare-hub/data');
+  const { hubCover, popularCovers } = await import('../frontend/app/(localized)/[locale]/(marketing)/ai-video-engines/_lib/compare-hub-artwork');
+  const { HERO_ENGINE_MEDIA } = await import('../frontend/components/marketing/home/home-redesign-visuals');
+  const { isStablePublicMediaUrl } = await import('../frontend/lib/media');
+  const engines = getHubEngines();
+  const pairs = getPopularComparisons(engines).slice(0, 6);
+  const picks = popularCovers(pairs);
+  const images = picks.flatMap((pick, index) => [pick[pairs[index].leftSlug], pick[pairs[index].rightSlug]]);
+  assert.ok(images.every(Boolean));
+  assert.equal(new Set(images).size, images.length);
+  for (const asset of [...images, ...engines.map(engine => hubCover(engine.modelSlug))]) {
+    if (!asset) continue;
+    if (asset.startsWith('https://media.maxvideoai.com/')) {
+      assert.ok(isStablePublicMediaUrl(asset));
+      assert.ok(Object.values(HERO_ENGINE_MEDIA).some(media => media?.posterSrc === asset));
+      continue;
+    }
+    assert.match(asset, /^\/(hero|assets)\//);
+    assert.ok(existsSync(join(root, 'frontend/public', asset)), asset);
+  }
+  assert.equal(hubCover('unknown-variant'), undefined);
 });
