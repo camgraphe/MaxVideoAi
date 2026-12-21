@@ -7119,7 +7119,7 @@
       "title": "Key Specs (Side-by-Side)",
       "subtitle": "Check duration, resolution, supported inputs and controls. Open each model’s guide for its full feature set.",
       "keyLabel": "Key spec",
-      "latencyNote": "Observed production times over 30 days; settings and queues vary. P90 means 90% of measured renders finished within this time. These are not controlled speed tests.",
+      "latencyNote": "Delivery times cover the last 30 days across different settings and queues. P90 is the time within which 90% of measured videos were delivered. A dash means the sample falls below the threshold for publishing a median.",
       "latencySource": "Measurement method and limitations"
     },
     "specLabels": {

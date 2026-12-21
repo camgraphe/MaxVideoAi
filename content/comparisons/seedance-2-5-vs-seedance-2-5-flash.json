@@ -11,6 +11,7 @@
       "title": "Choose by the job",
       "body": "Choose Seedance 2.5 for 1080p or 4K video in 10-bit HEVC. Flash can deliver a new clip at 480p or 720p. On the standard model, Modify also outputs 480p or 720p. To finish a draft at 1080p or 4K, you need to start in Draft mode on the standard model. A Flash clip does not qualify."
     },
+    "scoreExample": {"videoId": "mbp_b15b07ae6777b32c730caf2100b1b7ab65f29c1371fa92360bef0241ab62ca85", "title": "Above the city"},
     "topCards": [
       {
         "title": "Standard or Flash: choose the controls and delivery size",
@@ -25,8 +26,8 @@
         "body": "Match the duration, resolution, audio setting and source files. A source video changes the billable duration. For an edit or a video reference, add the clip before checking the price shown by MaxVideoAI."
       },
       {
-        "title": "Judge complete clips",
-        "body": "Use the same scene and framing. Watch each take from start to finish, checking whether the subject stays consistent as the camera moves. Listen for changes in sound. The methodology explains the limits of the provisional Flash scores. Generation times are measured separately."
+        "title": "Above the city · 8 s · 720p",
+        "body": "The prompt calls for three shots of a rising lift. Follow the engineer across the cuts. Before choosing Seedance 2.5 for the final version, check the handoff from shadow to sunrise."
       }
     ],
     "primaryLinksTitle": "Models, use cases and pricing",
@@ -73,8 +74,8 @@
           "answer": "The Flash and Fast names alone cannot tell you which model will finish first. Compare complete clips made with the same settings. We assess quality and measure wait times separately for each model, and report timings only when enough real generations have finished."
         },
         {
-          "question": "How should I read the Flash scores?",
-          "answer": "Flash scores are provisional editorial estimates based on its documentation and early external reports. They do not come from controlled MaxVideoAI tests or from Seedance 2.5 scores. We need enough completed generations to report actual wait times."
+          "question": "How were the Seedance 2.5 Flash scores calculated?",
+          "answer": "The 8/10 overall estimate averages prompt adherence (8.1), motion (8.0) and consistency (7.9). These are editorial estimates specific to Seedance 2.5 Flash. The four 8-second 720p examples, including Above the city, illustrate the model independently of the scores. They are not a controlled comparison."
         }
       ]
     }
@@ -90,6 +91,7 @@
       "title": "Choisir selon le travail",
       "body": "Choisissez Seedance 2.5 pour obtenir une vidéo en 1080p ou en 4K, encodée en HEVC 10 bits. Flash propose le 480p et le 720p. Sur le modèle standard, le mode Modifier se limite aussi au 480p et au 720p. Pour finaliser une prise en 1080p ou en 4K, activez Draft dès le départ sur le modèle standard. Un clip Flash ne permet pas cette opération."
     },
+    "scoreExample": {"videoId": "mbp_b15b07ae6777b32c730caf2100b1b7ab65f29c1371fa92360bef0241ab62ca85", "title": "Above the city"},
     "topCards": [
       {
         "title": "Standard ou Flash : choisir les outils et le format de livraison",
@@ -104,8 +106,8 @@
         "body": "Gardez la même durée, la même résolution, le même réglage audio et les mêmes fichiers. Une vidéo source modifie la durée facturée. Si vous modifiez un clip ou l’utilisez comme référence, ajoutez-le avant de comparer les prix affichés par MaxVideoAI."
       },
       {
-        "title": "Évaluer les clips entiers",
-        "body": "Gardez la même scène et le même cadrage. Regardez chaque prise en entier. Le personnage reste-t-il reconnaissable quand la caméra bouge ? Le son suit-il l’action ? La méthode explique les limites des notes éditoriales provisoires de Flash. Les délais de génération sont mesurés séparément."
+        "title": "Above the city · 8 s · 720p",
+        "body": "Le prompt demande trois plans sur l’ascension d’un monte-charge. Suivez le personnage d’un plan à l’autre. Avant de choisir Seedance 2.5 pour le rendu final, regardez la transition entre l’ombre et le lever du soleil."
       }
     ],
     "primaryLinksTitle": "Modèles, usages et tarifs",
@@ -152,8 +154,8 @@
           "answer": "Les noms Flash et Fast ne permettent pas de prédire lequel terminera en premier. Comparez des vidéos entières créées avec les mêmes réglages. Nous évaluons chaque modèle séparément et ne publions ses délais que si nous disposons d’assez de générations terminées."
         },
         {
-          "question": "Comment lire les notes de Flash ?",
-          "answer": "Les notes de Flash sont des estimations éditoriales provisoires fondées sur sa documentation et les premiers retours externes. Elles ne proviennent ni d’essais contrôlés de MaxVideoAI ni des notes de Seedance 2.5. Il faut suffisamment de générations terminées pour mesurer les délais."
+          "question": "Comment les notes de Seedance 2.5 Flash sont-elles établies ?",
+          "answer": "La note globale estimée de 8/10 est la moyenne du respect du prompt (8,1), du mouvement (8,0) et de la cohérence (7,9). Ces estimations éditoriales sont propres à Seedance 2.5 Flash. Les quatre exemples de 8 secondes en 720p, dont Above the city, illustrent le modèle. Ils ne constituent pas un essai comparatif contrôlé."
         }
       ]
     }
@@ -169,6 +171,7 @@
       "title": "Elegir según el trabajo",
       "body": "Elige Seedance 2.5 para generar videos en 1080p o 4K con codificación HEVC de 10 bits. Flash ofrece 480p y 720p. El modo Modificar de la versión estándar también se limita a 480p y 720p. Para terminar una toma en 1080p o 4K, activa Draft desde el inicio en el modelo estándar. Un video de Flash no permite ese paso."
     },
+    "scoreExample": {"videoId": "mbp_b15b07ae6777b32c730caf2100b1b7ab65f29c1371fa92360bef0241ab62ca85", "title": "Above the city"},
     "topCards": [
       {
         "title": "Estándar o Flash: elegir controles y tamaño de entrega",
@@ -183,8 +186,8 @@
         "body": "Usa la misma duración, resolución y configuración de audio, con los mismos archivos. Un video de origen cambia la duración que se cobra. Si vas a editar un video o usarlo como referencia, agrégalo antes de comparar los precios que muestra MaxVideoAI."
       },
       {
-        "title": "Evaluar los clips completos",
-        "body": "Usa la misma escena y el mismo encuadre. Reproduce cada toma completa. ¿El personaje conserva sus rasgos cuando se mueve la cámara? ¿El sonido coincide con la acción? La metodología explica los límites de las puntuaciones editoriales provisionales de Flash. Los tiempos se miden por separado."
+        "title": "Above the city · 8 s · 720p",
+        "body": "El prompt pide tres planos de un ascensor en movimiento. Sigue al personaje entre cortes. Antes de elegir Seedance 2.5 para la versión final, observa el paso de la sombra al amanecer."
       }
     ],
     "primaryLinksTitle": "Modelos, usos y precios",
@@ -231,8 +234,8 @@
           "answer": "Los nombres Flash y Fast no indican qué modelo terminará primero. Compara videos completos con los mismos ajustes. Evaluamos la calidad y medimos los tiempos de cada modelo por separado. Solo publicamos los tiempos cuando hay suficientes generaciones completadas."
         },
         {
-          "question": "¿Cómo interpretar las notas de Flash?",
-          "answer": "Las puntuaciones de Flash son estimaciones editoriales provisionales basadas en su documentación y en los primeros informes externos. No provienen de pruebas controladas de MaxVideoAI ni de las puntuaciones de Seedance 2.5. Para medir los tiempos se necesitan suficientes generaciones completadas."
+          "question": "¿Cómo se calculan las notas de Seedance 2.5 Flash?",
+          "answer": "La nota global estimada de 8/10 es la media del seguimiento del prompt (8,1), el movimiento (8,0) y la coherencia (7,9). Son estimaciones editoriales propias de Seedance 2.5 Flash. Los cuatro ejemplos de 8 segundos en 720p, entre ellos Above the city, ilustran el modelo. No constituyen una prueba comparativa controlada."
         }
       ]
     }

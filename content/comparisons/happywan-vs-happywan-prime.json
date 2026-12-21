@@ -53,6 +53,10 @@
     "faq": {
       "items": [
         {
+          "question": "How much faster was HappyWan Prime in the 480p trials?",
+          "answer": "Prime finished first in all three trials. With matching inputs, Prime and HappyWan took 127.9 vs 239.9 seconds for references, 82.7 vs 221.5 seconds for editing and 166.8 vs 217.6 seconds for extension. Each mode was tested once per variant. These generation times do not predict queue time or success rates."
+        },
+        {
           "question": "Does Prime support different inputs or outputs?",
           "answer": "Alibaba lists the same modes, resolutions and up-to-45-second output range for both variants. Prime is the faster option according to Alibaba."
         },
@@ -116,6 +120,10 @@
     "faq": {
       "items": [
         {
+          "question": "Quel temps a gagné HappyWan Prime lors des essais en 480p ?",
+          "answer": "Prime a terminé en premier dans les trois essais. À entrées identiques, Prime et HappyWan ont mis respectivement 127,9 et 239,9 s avec références, 82,7 et 221,5 s en modification et 166,8 et 217,6 s en extension. Chaque variante a été testée une fois par mode. Ces durées de génération ne prédisent ni le temps en file d’attente ni le taux de réussite."
+        },
+        {
           "question": "Prime accepte-t-il d’autres sources ou options ?",
           "answer": "Alibaba indique les mêmes modes, les mêmes résolutions et une durée maximale de 45 secondes pour les deux variantes. Prime est la variante plus rapide selon Alibaba."
         },
@@ -178,6 +186,10 @@
     ],
     "faq": {
       "items": [
+        {
+          "question": "¿Cuánto tiempo ahorró HappyWan Prime en las pruebas a 480p?",
+          "answer": "Prime terminó primero en las tres pruebas. Con las mismas entradas, Prime y HappyWan tardaron respectivamente 127,9 y 239,9 s con referencias, 82,7 y 221,5 s en edición y 166,8 y 217,6 s en extensión. Se hizo una prueba por modo y variante. Estos tiempos de generación no predicen la espera en cola ni la tasa de éxito."
+        },
         {
           "question": "¿Prime admite otros archivos o ajustes?",
           "answer": "Alibaba indica los mismos modos, resoluciones y un máximo de 45 segundos para ambas variantes. Presenta Prime como la opción más rápida."

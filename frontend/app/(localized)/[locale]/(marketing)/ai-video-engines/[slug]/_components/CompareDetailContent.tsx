@@ -164,7 +164,7 @@ export function CompareDetailContent({
             left={left} right={right} pageOverride={pageOverride} specRows={specRows} />
           {!duel && gallery}
           <section className="compare-report">
-            <CompareScorecardSection galleries={galleries}
+            <CompareScorecardSection galleries={galleries} scoreExample={pageOverride?.scoreExample}
               leftScoreReview={leftScoreReview}
               rightScoreReview={rightScoreReview}
               comparisonMarkdown={comparisonMarkdown}

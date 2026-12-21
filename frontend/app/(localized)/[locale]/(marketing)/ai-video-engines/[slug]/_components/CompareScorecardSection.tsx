@@ -1,3 +1,4 @@
+import type { ComparePageOverride } from '../_lib/compare-page-overrides-types';
 import type { CompareGalleryVideo } from '../_lib/compare-gallery-data';
 import { formatScoreDate, SCORE_TEXT, type ComparisonLaunchReview } from '../_lib/compare-score-copy';
 import { getCompareEditorialCopy, getCompareDetailActions } from '../_lib/compare-editorial-copy';
@@ -20,6 +21,7 @@ import { CompareScoreActions } from './CompareScoreActions.client';
 
 
 type CompareScorecardSectionProps = {
+  scoreExample?: ComparePageOverride['scoreExample'];
   galleries: { left: CompareGalleryVideo[]; right: CompareGalleryVideo[] };
   activeLocale: AppLocale;
   leftScoreReview?: BenchmarkScoreReview | null;
@@ -45,7 +47,7 @@ type CompareScorecardSectionProps = {
 };
 
 export function CompareScorecardSection({
-  galleries, activeLocale, comparisonMarkdown, canonicalUrl, leftScoreReview, rightScoreReview,
+  galleries, scoreExample, activeLocale, comparisonMarkdown, canonicalUrl, leftScoreReview, rightScoreReview,
   compareCopy,
   comparisonMetrics,
   criteriaCount,
@@ -63,12 +65,17 @@ export function CompareScorecardSection({
   const copy = getCompareEditorialCopy(activeLocale);
   const actions = getCompareDetailActions(activeLocale);
   const text = SCORE_TEXT[activeLocale];
+  // Only link an example that the current gallery reader has actually selected.
+  const example = scoreExample && [...galleries.left, ...galleries.right].find(video => video.id === scoreExample.videoId);
   const withLaunchEditorialReview = launchEditorialReviews.length > 0;
   const orderedMetrics = orderCompareMetrics(comparisonMetrics);
   const mainMetrics = orderedMetrics.slice(0, 6);
   const remainingMetrics = orderedMetrics.slice(6);
   const leftName = formatEngineName(left);
   const rightName = formatEngineName(right);
+  const ungraded = [left, right].filter((_, index) =>
+    comparisonMetrics.every(metric => (index === 0 ? metric.leftValue : metric.rightValue) == null)
+  );
   const datedScores = [
     { name: leftName, date: leftScoreUpdated },
     { name: rightName, date: rightScoreUpdated },
@@ -80,6 +87,15 @@ export function CompareScorecardSection({
           <h2 className="compare-chapter">{copy.scoreTitle}</h2>
           <CompareScoreActions locale={activeLocale} markdown={comparisonMarkdown} canonicalUrl={canonicalUrl} />
         </div>
+        {ungraded.map(entry => (
+          <p key={entry.modelSlug} className="compare-summary">
+            {{
+              en: `For ${formatEngineName(entry)}, compare features and prices. A dash marks an ungraded criterion. Ratings from earlier versions stay with those versions.`,
+              fr: `Pour ${formatEngineName(entry)}, comparez les caractéristiques et les prix. Un tiret indique un critère sans note pour cette version. Les notes des versions précédentes restent distinctes.`,
+              es: `Para ${formatEngineName(entry)}, compara las funciones y los precios. Un guion indica un criterio sin nota para esta versión. Las calificaciones de versiones anteriores se mantienen por separado.`,
+            }[activeLocale]}
+          </p>
+        ))}
         <div id="create" className="compare-score-stage">
           <CompareGenerateCard
             video={galleries.left[3] ?? galleries.left[1] ?? galleries.left[0]}
@@ -126,6 +142,11 @@ export function CompareScorecardSection({
         <div className="compare-score-footer">
           <div>
             <p>{text.subtitle}</p>
+            {example && scoreExample && (
+              <Link href={example.href} prefetch={false} className="text-brand underline underline-offset-2">
+                {{ en: 'Watch', fr: 'Voir', es: 'Ver' }[activeLocale]} {scoreExample.title} · {example.engineLabel} · {example.duration} s
+              </Link>
+            )}
             <details>
               <summary>{{ fr: 'Méthode de notation', es: 'Método de evaluación', en: 'Scoring method' }[activeLocale]}</summary>
               {datedScores.length > 0 && (

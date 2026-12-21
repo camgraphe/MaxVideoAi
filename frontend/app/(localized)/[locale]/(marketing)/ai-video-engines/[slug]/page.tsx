@@ -213,6 +213,10 @@ export default async function CompareDetailPage(
   const leftLaunchReview = getComparisonLaunchReview(left.modelSlug, right.modelSlug, left.modelSlug);
   const rightLaunchReview = getComparisonLaunchReview(left.modelSlug, right.modelSlug, right.modelSlug);
   const comparisonMetrics = buildComparisonMetrics({
+    leftHasAudio: left.engine?.audio,
+    rightHasAudio: right.engine?.audio,
+    leftLatency: routeData.leftLatency,
+    rightLatency: routeData.rightLatency,
     activeLocale,
     compareCopy,
     leftLaunchReview,

@@ -42,3 +42,17 @@ test('localized UI copy counts match the shorter scorecard', () => {
   assert.equal(replaceCriteriaCount('11 critères', 9), '9 critères');
   assert.equal(replaceCriteriaCount('11 criterios', 10), '10 criterios');
 });
+
+test('only an explicitly silent model receives a no-audio label instead of a grade', () => {
+  const base = {
+    compareCopy: {}, activeLocale: 'fr' as const, leftScore: null, rightScore: null,
+    pairHasNativeAudio: true, speedScores: { leftScore: null, rightScore: null },
+  };
+  const rows = buildComparisonMetrics({ ...base, leftHasAudio: false, rightHasAudio: true });
+  const audio = rows.find(row => row.id === 'audio_lip_sync')!;
+  assert.equal(audio.leftQualifier, 'Sans son natif');
+  assert.equal(audio.leftValue, null);
+  assert.equal(audio.rightQualifier, undefined);
+  assert.equal(buildComparisonMetrics(base).some(row => row.leftQualifier || row.rightQualifier), false);
+  assert.equal(rows.filter(row => row.leftQualifier).length, 1);
+});

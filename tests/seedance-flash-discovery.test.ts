@@ -125,3 +125,27 @@ test('benchmark exposes Flash estimates and factual specs, keeps missing metrics
   assert.equal(removed.specs.some(spec => spec.modelSlug === flash), false);
   assert.equal(removed.scores.some(score => score.modelSlug === flash), false);
 });
+
+test('Flash scorecards reference verified gallery examples and keep estimates distinct from controlled results', () => {
+  const { films } = JSON.parse(readFileSync('docs/model-launch/seedance-2-5-flash-marketing-adoption-20261116.json', 'utf8'));
+  const presets = JSON.parse(readFileSync('frontend/config/model-cinematic-gallery-presets.json', 'utf8'));
+  const { scores } = JSON.parse(readFileSync('data/benchmarks/engine-scores.v1.json', 'utf8'));
+  const grade = scores.find((item: {modelSlug: string}) => item.modelSlug === flash);
+  assert.deepEqual([grade.fidelity, grade.motion, grade.consistency], [8.1, 8, 7.9]);
+  assert.equal(films.length, 4);
+  for (const pair of pairs) {
+    const file = 'content/comparisons/' + pair + '.json';
+    const document = parseComparePageContentDocument(readFileSync(file, 'utf8'), pair, file);
+    for (const locale of ['en', 'fr', 'es'] as const) {
+      const item = document[locale];
+      const film = films.find((f: {marketingVideoId: string}) => f.marketingVideoId === item.scoreExample?.videoId);
+      assert.ok(film);
+      const preset = presets.find((p: {id: string}) => p.id === film.id);
+      assert.deepEqual([preset.title, preset.engineId, preset.resolution, film.displayDurationSec], [item.scoreExample?.title, flash, '720p', 8]);
+      const answer = String(item.faq!.items.at(-1)?.answer);
+      assert.ok(answer.includes(preset.title));
+      assert.match(answer, /8[.,]1.*8[.,]0.*7[.,]9/);
+      assert.match(answer, /editorial|éditorial/i);
+    }
+  }
+});

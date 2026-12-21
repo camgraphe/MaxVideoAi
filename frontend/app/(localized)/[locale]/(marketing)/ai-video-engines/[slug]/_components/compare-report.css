@@ -97,6 +97,8 @@
 .compare-score-value--right .compare-score-track span { margin-left: auto; }
 .compare-score-cell[data-missing] .compare-score-number { font: inherit; font-size: 14px; color: var(--compare-muted); }
 .compare-score-cell[data-missing] .compare-score-track { visibility: hidden; }
+.compare-score-grid .compare-score-timing { font-size: 11px; line-height: 1.3; color: var(--compare-muted); }
+.compare-score-timing .compare-score-number { font-size: clamp(14px, 1.4vw, 18px); letter-spacing: -.025em; }
 .compare-disclosure-trigger, .compare-screenings > summary {
   display: flex;
   align-items: center;

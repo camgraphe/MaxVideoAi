@@ -32,12 +32,6 @@ const capabilityLabels = {
   es: { referenceImages: 'Máximo de imágenes en modo Referencias', nativeDraft: 'Draft nativo y finalización' },
 };
 
-const insufficientProductionSample = {
-  en: 'Insufficient production sample',
-  fr: 'Échantillon de production insuffisant',
-  es: 'Muestra de producción insuficiente',
-};
-
 export function selectCapabilityScoreboardRows(rows: CompareSpecRow[]): CompareSpecRow[] {
   return CAPABILITY_SCOREBOARD_KEYS.flatMap(key => {
     const row = rows.find(candidate => candidate.key === key);
@@ -139,8 +133,8 @@ export function buildCompareSpecRows({
     ...(leftLatency || rightLatency ? [{
       kind: 'latency' as const,
       label: specLabels.observedMedian ?? 'Observed median (30 days)',
-      left: leftLatency ? `${Math.round(leftLatency.medianDurationMs / 1000)}s` : insufficientProductionSample[activeLocale],
-      right: rightLatency ? `${Math.round(rightLatency.medianDurationMs / 1000)}s` : insufficientProductionSample[activeLocale],
+      left: leftLatency ? `${Math.round(leftLatency.medianDurationMs / 1000)}s` : '—',
+      right: rightLatency ? `${Math.round(rightLatency.medianDurationMs / 1000)}s` : '—',
       subline: latencyContext(leftLatency, activeLocale),
       rightSubline: latencyContext(rightLatency, activeLocale),
     }] : []),

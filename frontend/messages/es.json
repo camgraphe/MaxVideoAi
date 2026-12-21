@@ -7137,7 +7137,7 @@
       "title": "Especificaciones clave (lado a lado)",
       "subtitle": "Revisa la duración, la resolución, las referencias admitidas y los ajustes. La ficha de cada modelo detalla todas sus funciones.",
       "keyLabel": "Especificación clave",
-      "latencyNote": "Tiempos observados en producción durante 30 días; los ajustes y las colas varían. P90 indica que el 90 % de los renders medidos termina en ese plazo. No son pruebas de velocidad en condiciones idénticas.",
+      "latencyNote": "Los tiempos cubren los últimos 30 días con distintos ajustes y colas. El P90 indica el plazo en el que se entregó el 90 % de los videos medidos. Un guion indica que la muestra no alcanza el umbral para publicar la mediana.",
       "latencySource": "Método de medición y límites"
     },
     "specLabels": {

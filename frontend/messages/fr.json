@@ -7145,7 +7145,7 @@
       "title": "Caractéristiques clés (face à face)",
       "subtitle": "Vérifiez la durée, la résolution, les références acceptées et les réglages. Chaque fiche modèle détaille toutes ses fonctionnalités.",
       "keyLabel": "Caractéristique clé",
-      "latencyNote": "Temps observés en production sur 30 jours ; réglages et files d’attente variables. P90 signifie que 90 % des rendus mesurés se terminent dans ce délai. Il ne s’agit pas de tests de vitesse à conditions identiques.",
+      "latencyNote": "Les délais couvrent les 30 derniers jours, tous réglages et files d’attente confondus. Le P90 indique le délai dans lequel 90 % des vidéos mesurées ont été livrées. Un tiret indique que le seuil de publication de la médiane n’est pas atteint.",
       "latencySource": "Méthode et limites des mesures"
     },
     "specLabels": {

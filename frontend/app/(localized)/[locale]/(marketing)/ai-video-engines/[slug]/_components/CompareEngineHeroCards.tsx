@@ -93,11 +93,19 @@ function EngineHeroCard({
             />
           </div>
           <div className="compare-model-score">
-            <span>{estimated && score !== null && <span className="compare-estimate">≈</span>}{formattedScore}</span><small>/10</small>
-            <em>
-              {review ? text.launchReviewLabel : estimated ? getBenchmarkScoreReviewCopy(activeLocale).label : activeLocale === 'fr' ? 'Note éditoriale' : activeLocale === 'es' ? 'Nota editorial' : 'Editorial score'}
-              {review ? <> <time className="block" dateTime={review.date}>{formatScoreDate(review.date, activeLocale, text.missingDate)}</time></> : null}
-            </em>
+            {score === null ? (
+              <a href="#specs" className="text-sm font-semibold underline underline-offset-4">
+                {{ en: 'View specifications', fr: 'Voir les caractéristiques', es: 'Ver especificaciones' }[activeLocale]}
+              </a>
+            ) : (
+              <>
+                <span>{estimated && <span className="compare-estimate">≈</span>}{formattedScore}</span><small>/10</small>
+                <em>
+                  {review ? text.launchReviewLabel : estimated ? getBenchmarkScoreReviewCopy(activeLocale).label : activeLocale === 'fr' ? 'Note éditoriale' : activeLocale === 'es' ? 'Nota editorial' : 'Editorial score'}
+                  {review ? <> <time className="block" dateTime={review.date}>{formatScoreDate(review.date, activeLocale, text.missingDate)}</time></> : null}
+                </em>
+              </>
+            )}
           </div>
         </div>
         {!duel && <CompareModelNotes {...{ activeLocale, comparisonMetrics, side, entry, review, estimated }} />}

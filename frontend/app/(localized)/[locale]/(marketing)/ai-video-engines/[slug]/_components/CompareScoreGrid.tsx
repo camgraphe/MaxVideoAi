@@ -1,7 +1,7 @@
 import type { AppLocale } from '@/i18n/locales';
 import { CompareSideHeading } from './CompareSideHeading';
 import type { EngineCatalogEntry } from '../_lib/compare-page-types';
-import type { CompareMetric } from '../_lib/compare-page-scorecard';
+import type { CompareMetric, ComparisonTiming } from '../_lib/compare-page-scorecard';
 import { formatLaunchReviewScore, SCORE_TEXT } from '../_lib/compare-score-copy';
 
 const LABELS: Record<AppLocale, Record<string, string>> = {
@@ -89,10 +89,20 @@ export function orderCompareMetrics(metrics: CompareMetric[]) {
 }
 
 export function describeCompareMetric(metric: CompareMetric, locale: AppLocale) {
+  if (metric.leftTiming || metric.rightTiming) {
+    return {
+      en: 'Seconds measure time. Only grades out of 10 include reliability.',
+      fr: 'Les secondes mesurent le délai. Seules les notes sur 10 intègrent la fiabilité.',
+      es: 'Los segundos miden el tiempo. Solo las notas sobre 10 incluyen la fiabilidad.',
+    }[locale];
+  }
   return DESCRIPTIONS[locale][metric.id] ?? metric.tooltip;
 }
 
 export function labelCompareMetric(metric: CompareMetric, locale: AppLocale) {
+  if (metric.leftTiming && metric.rightTiming) {
+    return { en: 'Observed times', fr: 'Durées observées', es: 'Tiempos observados' }[locale];
+  }
   return LABELS[locale][metric.id] ?? metric.label;
 }
 
@@ -100,7 +110,8 @@ export function formatCompareScoreValue(value: number | null, missingLabel: stri
   return typeof value === 'number' && Number.isFinite(value) ? formatLaunchReviewScore(value, locale) : missingLabel;
 }
 
-function ScoreCell({ value, side, modelName, missingLabel, locale, estimated }: {
+function ScoreCell({ value, side, modelName, missingLabel, locale, estimated, timing }: {
+  timing?: ComparisonTiming;
   estimated?: boolean;
   locale: AppLocale;
   value: number | null;
@@ -109,6 +120,17 @@ function ScoreCell({ value, side, modelName, missingLabel, locale, estimated }: 
   missingLabel: string;
 }) {
   const valid = typeof value === 'number' && Number.isFinite(value);
+  if (!valid && timing) {
+    return (
+      <td className={`compare-score-value compare-score-value--${side}`}>
+        <div className="compare-score-cell compare-score-timing">
+          <span className="compare-score-mobile-name">{modelName}</span>
+          <span className="compare-score-number">{timing.value}</span>
+          <span>{timing.label}</span>
+        </div>
+      </td>
+    );
+  }
   return (
     <td className={`compare-score-value compare-score-value--${side}`}>
       <div className="compare-score-cell" data-missing={!valid || undefined}>
@@ -141,8 +163,8 @@ export function CompareScoreGrid({ metrics, locale, leftName, rightName, missing
       </tr></thead>
       <tbody>{metrics.map((metric) => <tr key={metric.id}>
         <th scope="row"><strong>{labelCompareMetric(metric, locale)}</strong><small>{describeCompareMetric(metric, locale)}</small></th>
-        <ScoreCell estimated={metric.leftEstimated} value={metric.leftValue} side="left" modelName={leftName} missingLabel={metric.leftEvidence ? SCORE_TEXT[locale].notEvaluated : missingLabel} locale={locale} />
-        <ScoreCell estimated={metric.rightEstimated} value={metric.rightValue} side="right" modelName={rightName} missingLabel={metric.rightEvidence ? SCORE_TEXT[locale].notEvaluated : missingLabel} locale={locale} />
+        <ScoreCell timing={metric.leftTiming} estimated={metric.leftEstimated} value={metric.leftValue} side="left" modelName={leftName} missingLabel={metric.leftQualifier ?? (metric.leftEvidence ? SCORE_TEXT[locale].notEvaluated : missingLabel)} locale={locale} />
+        <ScoreCell timing={metric.rightTiming} estimated={metric.rightEstimated} value={metric.rightValue} side="right" modelName={rightName} missingLabel={metric.rightQualifier ?? (metric.rightEvidence ? SCORE_TEXT[locale].notEvaluated : missingLabel)} locale={locale} />
       </tr>)}</tbody>
     </table>
   );

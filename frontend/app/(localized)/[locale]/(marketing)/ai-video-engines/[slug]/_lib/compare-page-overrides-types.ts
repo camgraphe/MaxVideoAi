@@ -20,6 +20,7 @@ export type ComparePageOverride = {
     title: string;
     body: string;
   };
+  scoreExample?: { videoId: string; title: string };
   topCards?: Array<{
     title: string;
     body: string;

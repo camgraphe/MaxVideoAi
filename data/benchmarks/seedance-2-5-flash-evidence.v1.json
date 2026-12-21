@@ -155,9 +155,9 @@
     }
   },
   "publicCopy": {
-    "en": "Provisional editorial estimates from documentation and early external test reports; confidence is limited. No controlled MaxVideoAI quality benchmark yet.",
-    "fr": "Estimations éditoriales provisoires fondées sur la documentation et de premiers tests externes ; confiance limitée. Aucun benchmark de qualité contrôlé par MaxVideoAI à ce stade.",
-    "es": "Estimaciones editoriales provisionales basadas en documentación y primeras pruebas externas; confianza limitada. Sin evaluación de calidad controlada de MaxVideoAI por ahora."
+    "en": "Editorial estimates based on documentation and early external reports. Evidence is limited, especially for text, lip sync and multi-shot continuity. MaxVideoAI has not scored these criteria in a controlled test.",
+    "fr": "Estimations éditoriales fondées sur la documentation et les premiers retours externes. Le texte, la synchronisation des lèvres et les raccords entre plans sont les moins documentés. Ces notes ne proviennent pas d’un test contrôlé de MaxVideoAI.",
+    "es": "Estimaciones editoriales basadas en la documentación y los primeros informes externos. Hay menos evidencia sobre texto, sincronización labial y continuidad entre planos. Estas notas no proceden de una prueba controlada de MaxVideoAI."
   },
   "limitations": [
     "The retrieved sources publish no directly comparable numerical Flash benchmark; all eleven points are MaxVideoAI editorial judgments.",
