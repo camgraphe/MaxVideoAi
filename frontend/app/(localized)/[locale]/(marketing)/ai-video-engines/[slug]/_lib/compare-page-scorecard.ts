@@ -1,4 +1,4 @@
-import type { PublicBenchmarkLatency } from '@/server/benchmark-lab-metrics';
+import type { ComparisonLatency } from '@/server/benchmark-lab-metrics';
 import type { AppLocale } from '@/i18n/locales';
 import type { ComparisonLaunchReview } from './compare-score-copy';
 import type { ComparePageCopy } from './compare-page-copy';
@@ -16,12 +16,13 @@ export type ComparisonTiming = { value: string; label: string };
 function comparisonTiming(
   locale: AppLocale,
   review?: ComparisonLaunchReview,
-  latency?: PublicBenchmarkLatency | null,
+  latency?: ComparisonLatency | null,
 ): ComparisonTiming | undefined {
   if (latency && Number.isFinite(latency.medianDurationMs) && latency.medianDurationMs > 0) {
     return {
       value: `${Math.round(latency.medianDurationMs / 1000)} s`,
-      label: { en: '30-day median', fr: 'Médiane 30 j', es: 'Mediana 30 días' }[locale],
+      label: { en: '30-day median', fr: 'Médiane 30 j', es: 'Mediana 30 días' }[locale]
+        + (latency.p90DurationMs === null ? ` · n = ${latency.sampleSize}` : ''),
     };
   }
   const trial = review?.criteria.speed_stability.generationTrials;
@@ -77,8 +78,8 @@ export function buildComparisonMetrics({
   activeLocale?: AppLocale;
   leftHasAudio?: boolean;
   rightHasAudio?: boolean;
-  leftLatency?: PublicBenchmarkLatency | null;
-  rightLatency?: PublicBenchmarkLatency | null;
+  leftLatency?: ComparisonLatency | null;
+  rightLatency?: ComparisonLatency | null;
   leftLaunchReview?: ComparisonLaunchReview;
   rightLaunchReview?: ComparisonLaunchReview;
 }): CompareMetric[] {

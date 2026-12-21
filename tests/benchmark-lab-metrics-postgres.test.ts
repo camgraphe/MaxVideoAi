@@ -56,3 +56,38 @@ test('public latency uses eligible immutable delivery samples and survives later
   await db.pool.query("UPDATE generation_timing_samples SET completed_at=NOW()+INTERVAL '1 day' WHERE job_id='valid-30'");
   assert.deepEqual((await fetchPublicBenchmarkLatency({ queryFn, databaseConfigured: true, engines })).rows, [], 'future delivery is invalid');
 });
+
+test('comparison median starts at ten deliveries from three users and P90 still needs thirty from five', { timeout: 90_000 }, async (t) => {
+  const db = await startDisposablePostgres('compare-median');
+  t.after(() => db.cleanup());
+  const queryFn: BenchmarkQuery = async (sql, params) => (await db.pool.query(sql, params ? [...params] : [])).rows;
+  await db.pool.query(`
+    CREATE TABLE app_jobs(job_id text PRIMARY KEY, user_id text, status text, surface text, video_url text);
+    CREATE TABLE generation_timing_samples(job_id text PRIMARY KEY, engine_id text, started_at timestamptz,
+      completed_at timestamptz, source text);
+    INSERT INTO app_jobs SELECT i::text,'user-' || i % 3,'completed','video','ready.mp4' FROM generate_series(1,30) i;
+    INSERT INTO generation_timing_samples
+      SELECT job_id,'kling-3-pro',NOW()-INTERVAL '2 minutes',NOW()-INTERVAL '1 minute','job_completion' FROM app_jobs;
+  `);
+  const fetch = (includeMedianOnly = true) => fetchPublicBenchmarkLatency({ queryFn, databaseConfigured: true, engines, includeMedianOnly });
+  const sample = async (count: number, users: number) => {
+    await db.pool.query("UPDATE app_jobs SET user_id='user-' || job_id::int % $1, status=CASE WHEN job_id::int <= $2 THEN 'completed' ELSE 'failed' END", [users, count]);
+    const snapshot = await fetch();
+    assert.equal(snapshot.status, 'available');
+    return snapshot;
+  };
+  assert.equal((await sample(9, 3)).medianOnly, undefined);
+  assert.equal((await sample(30, 2)).medianOnly, undefined);
+  const ten = await sample(10, 3);
+  assert.deepEqual(ten.rows, []);
+  assert.deepEqual(ten.medianOnly, [{ engineId: 'kling-3-pro', modelSlug: 'kling-3-pro',
+    medianDurationMs: 60000, p90DurationMs: null, sampleSize: 10, asOf: ten.asOf }]);
+  assert.equal((await fetch(false)).medianOnly, undefined);
+  await db.pool.query("UPDATE app_jobs SET user_id=$1 WHERE job_id='1'", [ADMIN_EXCLUDED_USER_IDS[0]]);
+  assert.equal((await fetch()).medianOnly, undefined);
+  assert.equal((await sample(29, 5)).medianOnly?.[0].sampleSize, 29);
+  assert.equal((await sample(30, 4)).medianOnly?.[0].sampleSize, 30);
+  const full = await sample(30, 5);
+  assert.equal(full.rows[0].p90DurationMs, 60000);
+  assert.equal(full.medianOnly, undefined);
+});

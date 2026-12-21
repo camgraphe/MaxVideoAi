@@ -7145,7 +7145,7 @@
       "title": "Caractéristiques clés (face à face)",
       "subtitle": "Vérifiez la durée, la résolution, les références acceptées et les réglages. Chaque fiche modèle détaille toutes ses fonctionnalités.",
       "keyLabel": "Caractéristique clé",
-      "latencyNote": "Les délais couvrent les 30 derniers jours, tous réglages et files d’attente confondus. Le P90 indique le délai dans lequel 90 % des vidéos mesurées ont été livrées. Un tiret indique que le seuil de publication de la médiane n’est pas atteint.",
+      "latencyNote": "La médiane sur 30 jours inclut l’attente et demande 10 livraisons pour 3 utilisateurs. Dès 30 livraisons pour 5 utilisateurs, le P90 indique le délai dans lequel 90 % des vidéos ont été livrées. Les fourchettes couvrent au moins 3 essais internes avec les réglages indiqués. Le temps fournisseur couvre uniquement la génération.",
       "latencySource": "Méthode et limites des mesures"
     },
     "specLabels": {

@@ -9,8 +9,9 @@ import type {
   EngineCatalogEntry,
 } from './compare-page-types';
 import { isPending } from './compare-page-helpers';
-import { localeRegions, type AppLocale } from '@/i18n/locales';
-import type { PublicBenchmarkLatency } from '@/server/benchmark-lab-metrics';
+import { compareDeliveryTime } from './compare-delivery-times';
+import type { AppLocale } from '@/i18n/locales';
+import type { ComparisonLatency } from '@/server/benchmark-lab-metrics';
 
 export type CompareSpecRow = {
   key?: string;
@@ -56,14 +57,6 @@ function nativeDraft(entry: EngineCatalogEntry): string {
     : 'Not supported';
 }
 
-function latencyContext(row: PublicBenchmarkLatency | null | undefined, locale: AppLocale): string | null {
-  if (!row) return null;
-  const date = new Intl.DateTimeFormat(localeRegions[locale], {
-    day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC',
-  }).format(new Date(row.asOf));
-  return `P90: ${Math.round(row.p90DurationMs / 1000)}s · ${date}`;
-}
-
 export function buildCompareSpecRows({
   left,
   right,
@@ -87,10 +80,18 @@ export function buildCompareSpecRows({
   pairHasNativeAudio: boolean;
   specLabels: Record<string, string>;
   activeLocale?: AppLocale;
-  leftLatency?: PublicBenchmarkLatency | null;
-  rightLatency?: PublicBenchmarkLatency | null;
+  leftLatency?: ComparisonLatency | null;
+  rightLatency?: ComparisonLatency | null;
   withCapabilityScoreboard?: boolean;
 }): CompareSpecRow[] {
+  const leftTime = compareDeliveryTime(left.modelSlug, leftLatency, activeLocale);
+  const rightTime = compareDeliveryTime(right.modelSlug, rightLatency, activeLocale);
+  const includesTrials = leftTime?.trial || rightTime?.trial;
+  const context = (time: ReturnType<typeof compareDeliveryTime>) => {
+    if (!time) return null;
+    return includesTrials && 'median' in time ? `${time.median} · ${time.context}` : time.context;
+  };
+  const trialLabel = { en: 'Measured times', fr: 'Délais mesurés', es: 'Tiempos medidos' }[activeLocale];
   return [
     {
       label: specLabels.pricing ?? 'Pricing (MaxVideoAI)',
@@ -130,13 +131,15 @@ export function buildCompareSpecRows({
       subline: compareExtensionLimit(leftSpecs.extensionCombinedLimit, activeLocale),
       rightSubline: compareExtensionLimit(rightSpecs.extensionCombinedLimit, activeLocale),
     }] : []),
-    ...(leftLatency || rightLatency ? [{
+    ...(leftTime || rightTime ? [{
       kind: 'latency' as const,
-      label: specLabels.observedMedian ?? 'Observed median (30 days)',
-      left: leftLatency ? `${Math.round(leftLatency.medianDurationMs / 1000)}s` : '—',
-      right: rightLatency ? `${Math.round(rightLatency.medianDurationMs / 1000)}s` : '—',
-      subline: latencyContext(leftLatency, activeLocale),
-      rightSubline: latencyContext(rightLatency, activeLocale),
+      label: includesTrials ? trialLabel : specLabels.observedMedian ?? 'Observed median (30 days)',
+      left: leftTime?.value ?? '—',
+      right: rightTime?.value ?? '—',
+      subline: context(leftTime),
+      rightSubline: context(rightTime),
+      ...(leftTime?.lines.length && { sublines: [leftTime.context, ...leftTime.lines] }),
+      ...(rightTime?.lines.length && { rightSublines: [rightTime.context, ...rightTime.lines] }),
     }] : []),
     { label: specLabels.aspectRatios ?? 'Aspect ratios', left: leftSpecs.aspectRatios, right: rightSpecs.aspectRatios },
     { label: specLabels.fpsOptions ?? 'FPS options', left: leftSpecs.fpsOptions, right: rightSpecs.fpsOptions },

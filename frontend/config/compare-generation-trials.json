@@ -1,0 +1,134 @@
+{
+  "dreamina-seedance-2-0-mini": [
+    {"mode": "t2v", "duration": 4, "resolution": "480p", "fromDate": "2026-11-24", "toDate": "2026-12-02", "seconds": [93.4, 75.7]},
+    {"mode": "t2v", "duration": 15, "resolution": "480p", "fromDate": "2026-10-06", "toDate": "2026-10-10", "seconds": [140.1, 217.1]}
+  ],
+  "flux-3": [
+    {"mode": "t2v", "duration": 10, "resolution": "720p", "fromDate": "2026-10-20", "toDate": "2026-10-20", "seconds": [94.5, 83.1, 88.6, 91.9, 138.2, 142]}
+  ],
+  "grok-imagine-video-1-5": [
+    {"mode": "t2v", "duration": 6, "resolution": "1080p", "fromDate": "2026-09-29", "toDate": "2026-09-29", "seconds": [70.4, 102.4]},
+    {"mode": "i2v", "duration": 8, "resolution": "720p", "fromDate": "2026-10-15", "toDate": "2026-10-15", "seconds": [43]}
+  ],
+  "happy-horse-1-0": [
+    {"mode": "t2v", "duration": 10, "resolution": "720p", "fromDate": "2026-04-28", "toDate": "2026-06-21", "seconds": [202.9, 194.8, 240.3, 203.1, 142.8, 155.8], "source": "completion_log"}
+  ],
+  "happy-horse-1-1": [
+    {"mode": "t2v", "duration": 10, "resolution": "1080p", "fromDate": "2026-09-29", "toDate": "2026-09-29", "seconds": [165.8, 170.1]},
+    {"mode": "i2v", "duration": 14, "resolution": "480p", "fromDate": "2026-09-25", "toDate": "2026-09-25", "seconds": [63.4]}
+  ],
+  "kling-2-5-turbo": [
+    {"mode": "t2v", "duration": 10, "resolution": "1080p", "fromDate": "2026-02-02", "toDate": "2026-02-02", "seconds": [120.8, 127.7], "source": "completion_log"},
+    {"mode": "t2v", "duration": 5, "resolution": "1080p", "fromDate": "2026-02-02", "toDate": "2026-02-02", "seconds": [87.5], "source": "completion_log"}
+  ],
+  "kling-2-6-pro": [
+    {"mode": "t2v", "duration": 10, "resolution": "1080p", "fromDate": "2026-01-29", "toDate": "2026-03-06", "seconds": [144.1, 165.2, 146, 176.5], "source": "completion_log"}
+  ],
+  "kling-3-pro": [
+    {"mode": "i2v", "duration": 15, "resolution": "1080p", "fromDate": "2026-03-24", "toDate": "2026-05-31", "seconds": [312.6, 249.4, 258.3, 391.7, 449.3, 315.8], "source": "completion_log"}
+  ],
+  "kling-3-standard": [
+    {"mode": "t2v", "duration": 8, "resolution": "1080p", "fromDate": "2026-02-10", "toDate": "2026-03-22", "seconds": [317.6, 504.7, 451.1, 78.2], "source": "completion_log"}
+  ],
+  "kling-o3-pro": [
+    {"mode": "i2v", "duration": 5, "resolution": "1080p", "fromDate": "2026-09-24", "toDate": "2026-10-16", "seconds": [139.5, 90.8, 89.8, 94.4, 76.1, 117.3, 126, 121.5]}
+  ],
+  "kling-o3-standard": [
+    {"mode": "ref2v", "duration": 10, "resolution": "1080p", "fromDate": "2026-06-04", "toDate": "2026-06-12", "seconds": [446.2, 228.3], "source": "completion_log"},
+    {"mode": "ref2v", "duration": 12, "resolution": "1080p", "fromDate": "2026-06-02", "toDate": "2026-06-03", "seconds": [377.6, 381.1], "source": "completion_log"}
+  ],
+  "kling-v4": [
+    {"mode": "ref2v", "duration": 12, "resolution": "720p", "fromDate": "2026-10-27", "toDate": "2026-11-12", "seconds": [162.9, 184, 154.8]}
+  ],
+  "kling-v4-flash": [
+    {"mode": "t2v", "duration": 15, "resolution": "720p", "fromDate": "2026-11-06", "toDate": "2026-11-06", "seconds": [215.049, 218.007, 221.132], "source": "supplier"}
+  ],
+  "ltx-2": [
+    {"mode": "t2v", "duration": 10, "resolution": "1080p", "fromDate": "2026-01-29", "toDate": "2026-02-02", "seconds": [77, 76.2], "source": "completion_log"},
+    {"mode": "t2v", "duration": 8, "resolution": "1080p", "fromDate": "2026-02-02", "toDate": "2026-02-02", "seconds": [65], "source": "completion_log"}
+  ],
+  "ltx-2-3-fast": [
+    {"mode": "t2v", "duration": 10, "resolution": "1080p", "fromDate": "2026-03-06", "toDate": "2026-03-06", "seconds": [54, 29.5, 57.1, 26.9, 25.8], "source": "completion_log"}
+  ],
+  "ltx-2-3-pro": [
+    {"mode": "t2v", "duration": 10, "resolution": "1080p", "fromDate": "2026-03-06", "toDate": "2026-03-22", "seconds": [96.7, 113.9, 126.5, 86.7, 86.9, 87.2, 75.5, 78], "source": "completion_log"}
+  ],
+  "ltx-2-5-fast": [
+    {"mode": "i2v", "duration": 12, "resolution": "720p", "fromDate": "2026-09-25", "toDate": "2026-09-25", "seconds": [35.4, 39.8]},
+    {"mode": "i2v", "duration": 14, "resolution": "720p", "fromDate": "2026-09-24", "toDate": "2026-09-25", "seconds": [41.6, 41.5]}
+  ],
+  "ltx-2-5-pro": [
+    {"mode": "t2v", "duration": 8, "resolution": "1080p", "fromDate": "2026-09-29", "toDate": "2026-11-02", "seconds": [67.2, 63.9, 79.9, 112.3, 157.6]}
+  ],
+  "ltx-2-fast": [
+    {"mode": "t2v", "duration": 8, "resolution": "1080p", "fromDate": "2026-01-30", "toDate": "2026-02-02", "seconds": [37.8, 39.7], "source": "completion_log"},
+    {"mode": "t2v", "duration": 10, "resolution": "1080p", "fromDate": "2026-01-29", "toDate": "2026-02-02", "seconds": [47.5, 44.6], "source": "completion_log"}
+  ],
+  "luma-ray-2": [
+    {"mode": "t2v", "duration": 5, "resolution": "720p", "fromDate": "2026-04-02", "toDate": "2026-04-02", "seconds": [97, 98.9, 97, 97], "source": "completion_log"}
+  ],
+  "luma-ray-2-flash": [
+    {"mode": "t2v", "duration": 5, "resolution": "720p", "fromDate": "2026-04-02", "toDate": "2026-04-02", "seconds": [44.6, 40.4, 48.5, 42.4, 43, 50.9, 41.7], "source": "completion_log"}
+  ],
+  "luma-ray-3-2": [
+    {"mode": "v2v", "duration": 6, "resolution": "1080p", "fromDate": "2026-10-23", "toDate": "2026-10-24", "seconds": [549.3, 550.2, 552.2, 541.6, 532.9]}
+  ],
+  "magi-2": [
+    {"mode": "v2v", "duration": 4, "resolution": "1080p", "fromDate": "2026-12-17", "toDate": "2026-12-17", "seconds": [123, 137.1, 127.3, 108.4]}
+  ],
+  "minimax-h3": [
+    {"mode": "i2v", "duration": 5, "resolution": "2k", "fromDate": "2026-10-12", "toDate": "2026-10-16", "seconds": [282.1, 293.3, 332.1, 368.9, 271.7, 283.9, 305.7, 324.4, 410.6, 107, 220.5, 252.4, 258.8, 263.4, 223.8, 237.5, 289.5, 303.3, 329.3, 389.4, 248.8, 141, 220.6, 284, 289.3, 122.8, 164.8, 194, 205, 247.1, 254.4]}
+  ],
+  "minimax-hailuo-02-text": [
+    {"mode": "t2v", "duration": 6, "resolution": "512p", "fromDate": "2026-02-02", "toDate": "2026-02-02", "seconds": [125.4, 129.5], "source": "completion_log"},
+    {"mode": "t2v", "duration": 10, "resolution": "512p", "fromDate": "2026-01-29", "toDate": "2026-01-29", "seconds": [186.3], "source": "completion_log"}
+  ],
+  "pika-text-to-video": [
+    {"mode": "t2v", "duration": 5, "resolution": "720p", "fromDate": "2026-02-02", "toDate": "2026-08-27", "seconds": [318.9, 210.3], "source": "completion_log"},
+    {"mode": "t2v", "duration": 10, "resolution": "720p", "fromDate": "2026-01-29", "toDate": "2026-01-29", "seconds": [390.3], "source": "completion_log"}
+  ],
+  "seedance-1-5-pro": [
+    {"mode": "t2v", "duration": 4, "resolution": "480p", "fromDate": "2026-09-15", "toDate": "2026-09-16", "seconds": [37.4, 37.4, 45.6, 39]}
+  ],
+  "seedance-2-0": [
+    {"mode": "t2v", "duration": 8, "resolution": "720p", "fromDate": "2026-04-06", "toDate": "2026-06-24", "seconds": [139.3, 196.9, 194.2, 235.9, 442.9, 321.9, 529.5], "source": "completion_log"}
+  ],
+  "seedance-2-0-fast": [
+    {"mode": "t2v", "duration": 15, "resolution": "480p", "fromDate": "2026-10-06", "toDate": "2026-10-16", "seconds": [205.5, 214.8, 198, 211.2, 185.2]}
+  ],
+  "seedance-2-5": [
+    {"mode": "t2v", "duration": 15, "resolution": "480p", "fromDate": "2026-09-27", "toDate": "2026-10-16", "seconds": [174, 208.6, 200.3, 257.7, 210.4, 202.7, 402.6, 280.9]}
+  ],
+  "seedance-2-5-flash": [
+    {"mode": "ref2v", "duration": 4, "resolution": "720p", "fromDate": "2026-11-17", "toDate": "2026-11-18", "seconds": [130.9, 129.8, 130, 130.3, 130.4, 131.5, 103.8, 93.8, 103.6, 99.1]}
+  ],
+  "seedance-2-6": [
+    {"mode": "t2v", "duration": 5, "resolution": "720p", "fromDate": "2026-12-18", "toDate": "2026-12-18", "seconds": [186.9, 206, 174.6, 178.5, 174.7]}
+  ],
+  "sora-2": [
+    {"mode": "t2v", "duration": 8, "resolution": "720p", "fromDate": "2026-01-29", "toDate": "2026-03-22", "seconds": [116.3, 117.9, 145.1, 109.7, 112.2, 138.8, 110.1, 136.2, 102.4, 137.5, 105.7, 305.3, 137.6, 319.2, 105.5, 116.1, 113.6, 144.5, 326.4], "source": "completion_log"}
+  ],
+  "sora-2-pro": [
+    {"mode": "t2v", "duration": 8, "resolution": "720p", "fromDate": "2026-02-02", "toDate": "2026-03-25", "seconds": [254.6, 287.3, 264.8], "source": "completion_log"}
+  ],
+  "veo-3-1": [
+    {"mode": "t2v", "duration": 8, "resolution": "720p", "fromDate": "2026-02-02", "toDate": "2026-02-02", "seconds": [86.3, 84], "source": "completion_log"},
+    {"mode": "t2v", "duration": 8, "resolution": "1080p", "fromDate": "2026-02-02", "toDate": "2026-02-02", "seconds": [170.3], "source": "completion_log"}
+  ],
+  "veo-3-1-fast": [
+    {"mode": "t2v", "duration": 8, "resolution": "720p", "fromDate": "2026-01-29", "toDate": "2026-05-01", "seconds": [63.5, 75.1, 77.5, 81.7, 73.9, 130.1], "source": "completion_log"}
+  ],
+  "veo-3-1-lite": [
+    {"mode": "t2v", "duration": 8, "resolution": "720p", "fromDate": "2026-04-02", "toDate": "2026-04-02", "seconds": [60.2, 110.2, 74.6, 83, 70.6, 64.1], "source": "completion_log"}
+  ],
+  "wan-2-6": [
+    {"mode": "t2v", "duration": 10, "resolution": "720p", "fromDate": "2026-01-29", "toDate": "2026-02-02", "seconds": [244.7, 223.2], "source": "completion_log"},
+    {"mode": "t2v", "duration": 5, "resolution": "720p", "fromDate": "2026-08-27", "toDate": "2026-08-27", "seconds": [53.1], "source": "completion_log"}
+  ],
+  "wan-3": [
+    {"mode": "ref2v", "duration": 15, "resolution": "480p", "fromDate": "2026-10-21", "toDate": "2026-10-23", "seconds": [336.1, 153.5, 168.6, 171.5, 189.2, 186.5, 181.3, 185, 189.6, 178.3]}
+  ],
+  "wan-3-prime": [
+    {"mode": "i2v", "duration": 4, "resolution": "480p", "fromDate": "2026-12-03", "toDate": "2026-12-03", "seconds": [154.7, 177.7, 179.5, 182.2, 184.9, 225, 226.7, 229.5, 231.8, 243.5, 211.5, 309.6, 316, 296.1, 299.5, 300, 296.6, 299.4, 321.9, 355, 337.8]}
+  ]
+}

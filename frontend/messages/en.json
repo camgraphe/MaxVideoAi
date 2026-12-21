@@ -7119,7 +7119,7 @@
       "title": "Key Specs (Side-by-Side)",
       "subtitle": "Check duration, resolution, supported inputs and controls. Open each model’s guide for its full feature set.",
       "keyLabel": "Key spec",
-      "latencyNote": "Delivery times cover the last 30 days across different settings and queues. P90 is the time within which 90% of measured videos were delivered. A dash means the sample falls below the threshold for publishing a median.",
+      "latencyNote": "The 30-day median includes queues and requires 10 deliveries from 3 users. At 30 deliveries from 5 users we also show P90, the time within which 90% of videos arrived. Trial ranges cover at least 3 internal runs with the settings shown. Supplier times cover generation only.",
       "latencySource": "Measurement method and limitations"
     },
     "specLabels": {

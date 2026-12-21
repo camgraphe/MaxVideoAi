@@ -3,7 +3,7 @@ import { CompareReferences } from './CompareReferences';
 import { CompareFraming } from './CompareFraming.client';
 import WatchLink from 'next/link';
 import { comparisonPromptLinks } from '@/lib/examples/prompt-films';
-import { ChevronDown, Timer, Monitor, AudioLines, Ratio } from 'lucide-react';
+import { ChevronDown, Clock3, Timer, Monitor, AudioLines, Ratio } from 'lucide-react';
 import { getCompareEditorialCopy, getCompareDetailActions } from '../_lib/compare-editorial-copy';
 import { CompareSpecsTable } from './CompareSpecsTable';
 import { compareDurationLabels } from '../_lib/compare-duration-copy';
@@ -93,6 +93,11 @@ export function CompareSpecsSection({
   const promptHeading = { en: 'Videos with original prompts', fr: 'Vidéos et prompts originaux', es: 'Videos con sus prompts originales' };
   const editorialCopy = getCompareEditorialCopy(activeLocale);
   const actions = getCompareDetailActions(activeLocale);
+  const timing = specRows.find(row => row.kind === 'latency');
+  const times = timing ? [
+    { entry: left, value: timing.left, lines: timing.sublines ?? [timing.subline], side: 'left' },
+    { entry: right, value: timing.right, lines: timing.rightSublines ?? [timing.rightSubline], side: 'right' },
+  ].filter(item => item.value !== '—') : [];
   const previewRows = [
     { key: 'maxDuration', fallback: 'Max duration', Icon: Timer },
     { key: 'maxResolution', fallback: 'Max resolution', Icon: Monitor },
@@ -116,6 +121,19 @@ export function CompareSpecsSection({
                 <dt>{formatEngineName(entry)}</dt><dd>{localizeSpecDetailValue(value, activeLocale, { pending: labels.pending, supported: labels.supported, notSupported: labels.notSupported })}</dd>
               </div>)}</dl>
             </article>)}
+            {timing && times.length > 0 && (
+              <article className="compare-delivery-times">
+                <h3><span className="compare-spec-icon"><Clock3 size={18} aria-hidden="true" /></span>{timing.label}</h3>
+                <dl>
+                  {times.map(({ entry, value, lines, side }) => (
+                    <div key={entry.modelSlug} className={`compare-spec-side compare-spec-side--${side}`}>
+                      <dt>{formatEngineName(entry)}</dt>
+                      <dd>{value}{lines.map(line => line && <small key={line}>{line}</small>)}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </article>
+            )}
           </div>
         </div>
       </div>
