@@ -54,7 +54,7 @@ export function UseCaseExplorer({ buckets, controls }: UseCaseExplorerProps) {
         {active.scene && (
           <div className="hub-scene">
             <span className="hub-still">
-              <Image key={active.id} src={active.scene.poster} alt="" fill sizes="(max-width: 760px) 90vw, 560px"
+              <Image key={active.id} src={active.scene.poster} alt="" aria-hidden="true" fill sizes="(max-width: 760px) 90vw, 560px"
                 loading="lazy" fetchPriority="low" quality={52} />
             </span>
             <strong>{active.scene.question}</strong>

@@ -9,7 +9,7 @@ export function ComparisonPreview({ pair, covers, compact }: { pair: HubPair; co
         const src = covers[slug];
         return (
           <span key={slug}>
-            {src ? <Image alt="" src={src} fill sizes={compact ? '76px' : '(max-width: 639px) 46vw, (max-width: 1023px) 24vw, 224px'}
+            {src ? <Image alt="" aria-hidden="true" src={src} fill sizes={compact ? '76px' : '(max-width: 639px) 46vw, (max-width: 1023px) 24vw, 224px'}
                 quality={52} loading="lazy" fetchPriority="low" />
               : <EngineIcon engine={{ id: slug, label: index ? pair.rightName : pair.leftName }} size={42} />}
           </span>

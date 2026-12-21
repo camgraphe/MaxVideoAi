@@ -36,7 +36,7 @@ export function CompareRelatedSection({ compareCopy, locale, relatedLinks }: Com
           >
             <div className="compare-matchup-marks" aria-hidden>
               {item.models.map(model => <div key={model.id}>
-                {model.cover ? <Image fill sizes="(max-width: 700px) 48vw, 16vw" src={model.cover} alt="" loading="lazy" />
+                {model.cover ? <Image fill sizes="(max-width: 700px) 48vw, 16vw" src={model.cover} alt="" aria-hidden="true" loading="lazy" />
                   : <EngineIcon engine={model} size={48} framed={false} />}
               </div>)}
               <span>VS</span>

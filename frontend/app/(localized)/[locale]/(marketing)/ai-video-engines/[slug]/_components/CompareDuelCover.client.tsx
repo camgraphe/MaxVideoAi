@@ -23,7 +23,7 @@ export function CompareDuelCover({ side, items, name, watchLabel }: {
       data-swapped={reader?.featured[side] ? true : undefined} aria-haspopup="dialog" aria-label={[watchLabel, item.engineLabel || name, duration].filter(Boolean).join(' · ')}
       onClick={() => reader?.open(item)}>
       {failed !== item.poster && (
-        <Image key={item.poster} src={item.poster} alt="" fill sizes="(max-width: 700px) 76vw, 58vw"
+        <Image key={item.poster} src={item.poster} alt="" aria-hidden="true" fill sizes="(max-width: 700px) 76vw, 58vw"
           loading="eager" priority={side === 'left' && !reader?.featured[side]}
           unoptimized={isHappyWanGalleryReviewPoster(item.poster) || !isStablePublicMediaUrl(item.poster)} onError={() => setFailed(item.poster)} />
       )}

@@ -363,7 +363,7 @@ export function CompareEngineFamilySelect({
         {artwork && (
           <span className="compare-cover" aria-hidden="true">
             {artwork.src && failedArtwork !== artwork.src
-              ? <Image onError={() => setFailedArtwork(artwork.src)} key={artwork.src} src={artwork.src} alt="" aria-hidden="true" fill
+              ? <Image key={artwork.src} src={artwork.src} alt="" aria-hidden="true" fill onError={() => setFailedArtwork(artwork.src)}
                   sizes="(max-width: 540px) 300px, 54vw" loading="eager" fetchPriority="high" />
               : <EngineIcon engine={{ id: value, label: selectedOption?.label ?? value, brandId: selectedOption?.meta?.brandId ?? undefined }} size={58} framed={false} />}
           </span>

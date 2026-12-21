@@ -39,7 +39,7 @@ export function VersionChoices({ locale, entries, title, covers, controls }: {
           >
             {pair.src && (
               <span className="hub-still">
-                <Image src={pair.src} alt="" fill sizes="(max-width: 760px) 92vw, (max-width: 999px) 45vw, 420px"
+                <Image src={pair.src} alt="" aria-hidden="true" fill sizes="(max-width: 760px) 92vw, (max-width: 999px) 45vw, 420px"
                   quality={52} loading="lazy" fetchPriority="low" />
               </span>
             )}

@@ -17,7 +17,7 @@ export function CompareGenerateCard({ video, watchLabel, canGenerate, entry, ful
   return <article className="compare-create-card" data-side={side}>
     {video && <WatchLink href={video.href} prefetch={false} className="compare-create-film"
       aria-label={[watchLabel, video.engineLabel || formatEngineName(entry), video.duration > 0 && `${video.duration} s`].filter(Boolean).join(' · ')}>
-      <Image src={video.poster} alt="" fill sizes="(max-width: 950px) 45vw, 25vw" loading="lazy"
+      <Image src={video.poster} alt="" aria-hidden="true" fill sizes="(max-width: 950px) 45vw, 25vw" loading="lazy"
         unoptimized={isHappyWanGalleryReviewPoster(video.poster) || !isStablePublicMediaUrl(video.poster)} />
       <span><Play size={14} fill="currentColor" aria-hidden />{video.duration > 0 && `${video.duration} s`}</span>
       {video.engineLabel && video.engineLabel !== formatEngineName(entry) && <small>{video.engineLabel}</small>}
