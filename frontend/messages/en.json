@@ -6824,6 +6824,20 @@
       "signin": "Sign in",
       "signup": "Create account"
     },
+    "mcpConfirmation": {
+      "signupTitle": "Create your MaxVideoAI account",
+      "signupBody": "Confirm your email address, then authorize the connection to your assistant.",
+      "title": "Check your inbox",
+      "open": "Open the latest email from MaxVideoAI. Check your spam folder too.",
+      "confirm": "Click “Confirm my email”.",
+      "authorize": "Review the requested permissions, authorize the connection, then return to your assistant.",
+      "resend": "Resend confirmation link",
+      "edit": "Change my email address",
+      "resume": "Already confirmed? Sign in",
+      "resent": "If your email still needs confirmation, you’ll receive a new link.",
+      "failedTitle": "Invalid confirmation link",
+      "failedBody": "This link may have expired or already been used. Enter your email to request a new link or sign in if you’ve already confirmed it."
+    },
     "mcpStaging": {
       "title": "MaxVideoAI Staging — test environment",
       "body": "Website accounts and credits are separate from this test environment. For your existing MaxVideoAI account, add the production connection in your assistant.",

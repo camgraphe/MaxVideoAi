@@ -9,6 +9,8 @@ import type { AuthCopy, AuthMode } from '../_lib/login-copy';
 import type { LoginContinuation } from '../_lib/login-continuation';
 import { formatTemplate } from '../_lib/login-helpers';
 import type { AuthFieldErrors, AuthFieldName } from '../_lib/login-validation';
+import type { McpConfirmation } from '../_hooks/useMcpConfirmation';
+import { McpEmailConfirmation } from './McpEmailConfirmation.client';
 import { LoginPasswordField } from './LoginPasswordField';
 
 type SignupSuggestion = { email: string; password: string };
@@ -29,6 +31,9 @@ type LoginAuthSurfaceProps = {
   formAttention: boolean;
   signupSuggestion: SignupSuggestion | null;
   unconfirmedEmail: string | null;
+  mcpConfirmation: McpConfirmation | null;
+  resendSeconds: number;
+  onLeaveConfirmation: (action: 'edit' | 'resume') => void;
   isConfirmationResending: boolean;
   isGoogleOAuthStarting: boolean;
   isResetSending: boolean;
@@ -94,6 +99,9 @@ export function LoginAuthSurface({
   formAttention,
   signupSuggestion,
   unconfirmedEmail,
+  mcpConfirmation,
+  resendSeconds,
+  onLeaveConfirmation,
   isConfirmationResending,
   isGoogleOAuthStarting,
   isResetSending,
@@ -135,6 +143,34 @@ export function LoginAuthSurface({
   const termsError = fieldError('acceptTerms');
   const ageError = fieldError('ageConfirmed');
 
+  const stagingWarning = isMcpStaging && continuation?.kind === 'mcp' ? (
+    <div role="alert" className="rounded-input border border-border bg-bg px-3 py-2.5 text-sm text-text-primary">
+      <p className="font-medium">{authCopy.mcpStaging.title}</p>
+      <p className="mt-1 text-text-secondary">{authCopy.mcpStaging.body}</p>
+      <a href="https://maxvideoai.com/mcp" className="mt-2 inline-block underline underline-offset-4">{authCopy.mcpStaging.action}</a>
+    </div>
+  ) : null;
+  if (mcpConfirmation && continuation?.kind === 'mcp') {
+    return (
+      <McpEmailConfirmation
+        authCopy={authCopy} screen={mcpConfirmation} email={email} emailRef={emailRef}
+        emailError={emailError} onEmailChange={onEmailChange} busy={isConfirmationResending}
+        seconds={resendSeconds} status={status} error={error}
+        onResend={onResendConfirmation} onLeave={onLeaveConfirmation}
+      >
+        {stagingWarning}
+      </McpEmailConfirmation>
+    );
+  }
+
+  let heading = authCopy.modes[mode];
+  if (continuation?.kind === 'mcp') {
+    if (mode === 'signin') heading = { title: continuation.title, description: continuation.body };
+    if (mode === 'signup') {
+      heading = { title: authCopy.mcpConfirmation.signupTitle, description: authCopy.mcpConfirmation.signupBody };
+    }
+  }
+
   const renderTermsStatement = () => (
     <span className={clsx(Boolean(termsError) && 'text-state-warning')}>
       {authCopy.terms.prefix}
@@ -160,35 +196,13 @@ export function LoginAuthSurface({
       <div className="w-full max-w-md space-y-4 rounded-card border border-border bg-surface p-4 shadow-card sm:space-y-6 sm:p-6">
         <header className="space-y-3">
           <div>
-            <h1 className="text-lg font-semibold text-text-primary">
-              {mode === 'signin' && continuation?.kind === 'mcp'
-                ? continuation.title
-                : mode === 'signup'
-                ? authCopy.modes.signup.title
-                : mode === 'reset'
-                  ? authCopy.modes.reset.title
-                  : authCopy.modes.signin.title}
-            </h1>
-            <p className="text-sm text-text-secondary">
-              {mode === 'signin' && continuation?.kind === 'mcp'
-                ? continuation.body
-                : mode === 'signup'
-                ? authCopy.modes.signup.description
-                : mode === 'reset'
-                  ? authCopy.modes.reset.description
-                  : authCopy.modes.signin.description}
-            </p>
+            <h1 className="text-lg font-semibold text-text-primary">{heading.title}</h1>
+            <p className="text-sm text-text-secondary">{heading.description}</p>
           </div>
 
-          {isMcpStaging && continuation?.kind === 'mcp' ? (
-            <div role="alert" className="rounded-input border border-border bg-bg px-3 py-2.5 text-sm text-text-primary">
-              <p className="font-medium">{authCopy.mcpStaging.title}</p>
-              <p className="mt-1 text-text-secondary">{authCopy.mcpStaging.body}</p>
-              <a href="https://maxvideoai.com/mcp" className="mt-2 inline-block underline underline-offset-4">{authCopy.mcpStaging.action}</a>
-            </div>
-          ) : null}
+          {stagingWarning}
 
-          {mode !== 'reset' && continuation && !(mode === 'signin' && continuation.kind === 'mcp') ? (
+          {mode !== 'reset' && continuation && continuation.kind !== 'mcp' ? (
             <div className="flex items-start gap-2.5 rounded-input border border-border bg-bg px-3 py-2.5">
               <CheckCircle2 aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-brand" strokeWidth={1.75} />
               <div>

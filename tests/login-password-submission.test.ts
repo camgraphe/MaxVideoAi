@@ -8,18 +8,18 @@ import { deferred } from './helpers/auth-legal-client-fixture';
     '@/lib/analytics-client': 'export const dispatchAnalyticsEvent=()=>{};export const persistPendingAnalyticsEvent=()=>{};',
     '@/lib/analytics/commercial-client': 'export const resolveBrowserCommercialAnalyticsAuthContext=async()=>{};',
     '@/lib/supabaseClientLoader': 'export const loadSupabaseClient=()=>window.loadClient();',
-    './useLoginNextTarget': "export const useLoginNextTarget=()=>({authRedirectOrigin:'https://example.invalid',nextPath:'/app',nextPathReady:window.authNextReady!==false,persistNextTarget(){},safeNextPath:'/app'});",
-    './useLoginAuthenticatedRedirect': 'export const useLoginAuthenticatedRedirect=()=>({redirectFromExistingBrowserSession(){}});',
+    './useLoginNextTarget': "export const useLoginNextTarget=()=>({authRedirectOrigin:'https://example.invalid',nextPath:window.target,nextPathReady:window.authNextReady!==false,persistNextTarget(){},safeNextPath:window.target});",
+    './useLoginAuthenticatedRedirect': 'export const useLoginAuthenticatedRedirect=()=>({redirectFromExistingBrowserSession(target){window.resumed=target;return true;}});',
     './useLoginAuthHashSession': 'export const useLoginAuthHashSession=()=>{};',
-    './useLoginOAuthCodeExchange': 'export const useLoginOAuthCodeExchange=()=>{};',
   };
 
 const bundle = bundleClientFlow(`import React,{act}from'react';import{createRoot}from'react-dom/client';import{useLoginPageController}from'./app/(core)/login/_hooks/useLoginPageController';import{LoginAuthSurface}from'./app/(core)/login/_components/LoginAuthSurface';window.IS_REACT_ACT_ENVIRONMENT=true;function Page(){const state=useLoginPageController({initialMode:window.mode,initialLocale:window.locale,initialMcpConnection:false});window.controller=state;return <LoginAuthSurface {...state} isMcpStaging={false}/>;}const root=createRoot(document.getElementById('root'));window.fx={act,render:()=>root.render(<Page/>),unmount:()=>root.unmount()};`, boundaries);
 
-async function mount(mode = 'signup', locale = 'en', authNextReady = true) {
-  const dom = createClientFlowDom('/login'); const w = dom.window;
+async function mount(mode = 'signup', locale = 'en', authNextReady = true, target = '/app', path = '/login') {
+  const dom = createClientFlowDom(path); const w = dom.window; w.target = target;
   const requests: Array<ReturnType<typeof deferred<unknown>>> = [];
-  const authRequest = () => { const r=deferred<unknown>(); requests.push(r); return r.promise; };
+  const inputs: unknown[] = [];
+  const authRequest = (input: unknown) => { inputs.push(input); const r=deferred<unknown>(); requests.push(r); return r.promise; };
   const resendRequests: Array<ReturnType<typeof deferred<unknown>>> = [];
   const resendInputs: unknown[] = [];
   const client = { auth: { signUp: authRequest, signInWithPassword: authRequest, resend: (input: unknown) => { resendInputs.push(input); const r=deferred<unknown>(); resendRequests.push(r); return r.promise; } } };
@@ -32,12 +32,15 @@ async function mount(mode = 'signup', locale = 'en', authNextReady = true) {
     Object.getOwnPropertyDescriptor(w.HTMLInputElement.prototype,'value')!.set!.call(input,value);
     input.dispatchEvent(new w.Event('input',{bubbles:true}));
   });
-  await change('input[type=email]','synthetic@example.invalid'); await change('#auth-password','SyntheticPassword123!');
+  if (w.document.querySelector('#auth-password')) {
+    await change('input[type=email]', 'synthetic@example.invalid');
+    await change('#auth-password', 'SyntheticPassword123!');
+  }
   if(mode==='signup') {
     await change('#auth-confirm','SyntheticPassword123!');
     await w.fx.act(async () => { const boxes=w.document.querySelectorAll<HTMLInputElement>('input[type=checkbox]'); boxes[0].click(); boxes[1].click(); });
   }
-  return { w, requests, resendRequests, resendInputs, client, change, get consents(){return consents;},
+  return { w, inputs, requests, resendRequests, resendInputs, client, change, get consents(){return consents;},
     get submit(){return w.document.querySelector<HTMLButtonElement>('button[type=submit]')!;},
     async submitTwice() { await w.fx.act(async () => { const form=w.document.querySelector('form')!; form.dispatchEvent(new w.Event('submit',{bubbles:true,cancelable:true})); form.dispatchEvent(new w.Event('submit',{bubbles:true,cancelable:true})); }); },
     async dispose(){await w.fx.act(async()=>w.fx.unmount());w.close();}
@@ -223,4 +226,129 @@ for(const boundary of ['loader','provider']) test(`${boundary} rejection gives r
    assert.equal(f.submit.disabled,false); assert.ok(f.w.controller.error); assert.equal(f.w.controller.status,null);
    f.w.loadClient=async()=>f.client; await f.submitTwice(); assert.equal(f.requests.length,boundary==='loader'?1:2);
  }finally{await f.dispose();}
+});
+
+const consentTarget = '/oauth/consent?authorization_id=authz_fixture_123';
+const address = 'synthetic@example.invalid';
+const callback = (locale: string) =>
+  `https://example.invalid/auth/callback?next=${encodeURIComponent(consentTarget)}&lang=${locale}&flow=signup`;
+
+for (const locale of ['en', 'fr', 'es']) test(`MCP confirmation in ${locale} is identical for pending and obscured accounts`, async () => {
+  let expected: string | undefined;
+  for (const response of [
+    success,
+    { data: { user: { id: 'opaque', identities: [] }, session: null }, error: null },
+    { data: { user: null, session: null }, error: { code: 'user_already_exists', message: 'private' } },
+  ]) {
+    const f = await mount('signup', locale, true, consentTarget);
+    try {
+      await f.submitTwice();
+      await f.w.fx.act(async () => f.requests[0].resolve(response));
+      const { document, controller } = f.w;
+      const copy = controller.authCopy.mcpConfirmation;
+      assert.equal(document.activeElement?.textContent, copy.title);
+      assert.equal(document.querySelector('form, input'), null);
+      assert.equal(document.querySelector('bdi')?.textContent, address);
+      assert.equal(document.querySelectorAll('li').length, 3);
+      assert.equal(controller.password, '');
+      assert.equal(controller.confirm, '');
+      assert.equal(f.consents, 0);
+      assert.equal(f.w.localStorage.getItem('legal:signup-marketing:opaque'), null);
+      const text = document.querySelector('main')!.textContent!;
+      assert.doesNotMatch(text, /studio|private|ChatGPT|Claude/i);
+      assert.ok(text.includes(copy.confirm) && text.includes(copy.edit) && text.includes(copy.resend));
+      expected ??= text;
+      assert.equal(text, expected);
+      assert.equal((f.inputs[0] as { options: { emailRedirectTo: string } }).options.emailRedirectTo, callback(locale));
+      await f.w.fx.act(async () => controller.onLeaveConfirmation('edit'));
+      assert.equal(f.w.controller.mode, 'signup');
+      assert.equal(f.w.controller.email, address);
+      assert.ok(f.w.controller.acceptTerms && f.w.controller.ageConfirmed);
+      await f.change('#auth-email', 'corrected@example.invalid');
+      assert.equal(f.w.controller.resendSeconds, 0);
+    } finally { await f.dispose(); }
+  }
+});
+
+test('MCP cooldown, duplicate clicks, transport failure, provider throttling and explicit resume retain the OAuth request', async () => {
+  const f = await mount('signup', 'fr', true, consentTarget);
+  const { w } = f;
+  const advance = async () => w.fx.act(async () => {
+    const now = w.Date.now();
+    w.Date.now = () => now + 61_000;
+    w.document.dispatchEvent(new w.Event('visibilitychange'));
+  });
+  try {
+    await f.submitTwice();
+    await w.fx.act(async () => f.requests[0].resolve(success));
+    const button = w.document.querySelector<HTMLButtonElement>('[data-testid=resend-confirmation]')!;
+    assert.ok(button.disabled);
+    await w.fx.act(async () => w.controller.onResendConfirmation());
+    assert.equal(f.resendInputs.length, 0);
+    await advance();
+    assert.equal(button.disabled, false);
+    await w.fx.act(async () => { button.click(); button.click(); });
+    assert.equal(f.resendInputs.length, 1);
+    assert.deepEqual(JSON.parse(JSON.stringify(f.resendInputs[0])), {
+      type: 'signup', email: address, options: { emailRedirectTo: callback('fr') },
+    });
+    await w.fx.act(async () => f.resendRequests[0].reject(new Error('private')));
+    assert.equal(w.controller.error, w.controller.authCopy.feedback.confirmationUnavailable);
+    await w.fx.act(async () => button.click());
+    await w.fx.act(async () => f.resendRequests[1].resolve({ error: { status: 429 } }));
+    assert.equal(w.controller.error, w.controller.authCopy.feedback.confirmationRateLimited);
+    assert.ok(button.disabled);
+    await advance();
+    await w.fx.act(async () => button.click());
+    await w.fx.act(async () => f.resendRequests[2].resolve({ error: null }));
+    assert.equal(w.controller.status, w.controller.authCopy.mcpConfirmation.resent);
+    assert.ok(button.disabled);
+    w.document.cookie = 'sb-fixture-auth-token=fixture';
+    await w.fx.act(async () => w.controller.onLeaveConfirmation('resume'));
+    assert.equal(w.resumed, consentTarget);
+    assert.equal(f.consents, 0);
+  } finally { await f.dispose(); }
+});
+
+test('expired MCP link offers a fresh link by address only and a return to sign-in without a session', async () => {
+  const f = await mount('signin', 'es', true, consentTarget, '/login?authError=signup_link_failed#error=access_denied');
+  const { w } = f;
+  try {
+    assert.equal(w.location.href, 'https://example.invalid/login');
+    assert.equal(w.controller.mcpConfirmation, 'failed');
+    assert.equal(w.document.querySelector('#auth-password'), null);
+    const button = w.document.querySelector<HTMLButtonElement>('[data-testid=resend-confirmation]')!;
+    await w.fx.act(async () => button.click());
+    assert.equal(w.controller.fieldErrors.email, 'emailRequired');
+    assert.equal(f.resendRequests.length, 0);
+    await f.change('#auth-email', address);
+    await w.fx.act(async () => button.click());
+    assert.equal(f.requests.length, 0);
+    assert.deepEqual(JSON.parse(JSON.stringify(f.resendInputs[0])), {
+      type: 'signup', email: address, options: { emailRedirectTo: callback('es') },
+    });
+    await w.fx.act(async () => f.resendRequests[0].resolve({ error: null }));
+    assert.equal(w.controller.mcpConfirmation, 'pending');
+    await w.fx.act(async () => w.controller.onLeaveConfirmation('resume'));
+    assert.equal(w.controller.mode, 'signin');
+    assert.equal(w.controller.email, address);
+    assert.ok(w.document.querySelector('#auth-password'));
+    assert.equal(w.controller.continuation.kind, 'mcp');
+  } finally { await f.dispose(); }
+});
+
+test('MCP unconfirmed sign-in allows an immediate neutral resend and never suggests signup', async () => {
+  const f = await mount('signin', 'en', true, consentTarget);
+  try {
+    await f.submitTwice();
+    await f.w.fx.act(async () => f.requests[0].resolve({ error: { code: 'email_not_confirmed' } }));
+    assert.equal(f.w.controller.signupSuggestion, null);
+    const button = f.w.document.querySelector<HTMLButtonElement>('[data-testid=resend-confirmation]')!;
+    assert.equal(button.disabled, false);
+    await f.w.fx.act(async () => button.click());
+    await f.w.fx.act(async () => f.resendRequests[0].resolve({ error: { code: 'user_not_found', message: 'private' } }));
+    assert.equal(f.w.controller.status, f.w.controller.authCopy.mcpConfirmation.resent);
+    assert.equal(f.w.controller.error, null);
+    assert.ok(button.disabled);
+  } finally { await f.dispose(); }
 });

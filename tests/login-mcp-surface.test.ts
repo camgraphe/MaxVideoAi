@@ -13,6 +13,8 @@ function renderLogin(locale: keyof typeof AUTH_COPY, staging = false, mode: 'sig
   return renderToStaticMarkup(React.createElement(LoginAuthSurface, {
     authCopy, mode, effectiveMode: mode === 'signup' ? 'signup' : 'signin',
     continuation: { kind: 'mcp', ...authCopy.continuation.mcp }, isMcpStaging: staging,
+    mcpConfirmation: null, resendSeconds: 0, onLeaveConfirmation: noop,
+    unconfirmedEmail: null, isConfirmationResending: false, onResendConfirmation: noop, isResetSending: false,
     email: '', password: '', confirm: '', status: null, statusTone: 'info', error: null,
     fieldErrors: {}, formAttention: false, signupSuggestion: null, isGoogleOAuthStarting: false,
     acceptTerms: false, ageConfirmed: false, marketingOptIn: false, legalMinAge: 18,
@@ -46,8 +48,13 @@ test('staging consent explains separate accounts and links to setup without repl
   }
 });
 
-test('explicit signup and password reset retain their own headings during MCP setup', () => {
-  for (const mode of ['signup', 'reset'] as const) {
-    assert.ok(renderLogin('en', false, mode).includes(AUTH_COPY.en.modes[mode].title));
+test('MCP signup explains the assistant connection and reset retains its own heading', () => {
+  for (const locale of ['en', 'fr', 'es'] as const) {
+    const copy = AUTH_COPY[locale];
+    const signup = renderLogin(locale, false, 'signup');
+    assert.ok(signup.includes(copy.mcpConfirmation.signupTitle));
+    assert.ok(!signup.includes(copy.modes.signup.title));
+    assert.doesNotMatch(signup, /studio|ChatGPT|Claude/i);
+    assert.ok(renderLogin(locale, false, 'reset').includes(copy.modes.reset.title));
   }
 });

@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from 'next/server';
+import { isMcpConsentTarget } from '@/lib/mcp-oauth-continuation';
 import { safeInternalReturnTarget } from '@/lib/auth-return-target';
 import { getAuthRequestUrl } from '@/lib/auth-request-url';
 import { createSupabaseMiddlewareClient } from '@/lib/supabase-ssr';
@@ -72,9 +73,11 @@ export async function GET(req: NextRequest) {
     return markAuthRedirectResponse(NextResponse.redirect(recoveryUrl));
   }
 
-  if (providerError || code) {
+  // An expired signup link may carry its error only in the browser fragment.
+  const missingSignupCode = signupFlow && !code && isMcpConsentTarget(nextPath);
+  if (providerError || code || missingSignupCode) {
     const loginUrl = buildLoginRedirect(requestUrl.origin, nextPath);
-    if (providerError) {
+    if (providerError || missingSignupCode) {
       loginUrl.searchParams.set('authError', signupFlow ? 'signup_link_failed' : 'oauth_callback_failed');
       return markAuthRedirectResponse(NextResponse.redirect(loginUrl));
     }
