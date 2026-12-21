@@ -341,7 +341,7 @@ export function buildLlmsText(
     ? `## Selected comparisons\n\n${discovery.primaryComparisons
         .map((comparison) => {
           const question = versionChoices.find(choice => choice.slug === comparison.slug)?.en;
-          return `* [${comparison.label}](${comparison.href})${question ? ' — ' + question : ''}`;
+          return `* [${comparison.label}](${comparison.href})${question ? ' - ' + question : ''}`;
         })
         .join('\n')}`
     : null;
