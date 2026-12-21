@@ -1,0 +1,69 @@
+{
+  "slug": "seedance-2-5-vs-seedance-2-6",
+  "en": {
+    "meta": {
+      "title": "Seedance 2.5 vs Seedance 2.6 · Draft, formats and shot changes",
+      "description": "Should you switch from Seedance 2.5 to 2.6? Check Draft availability, aspect ratios, example films and prices for the same clip length.",
+      "titleBranding": "none"
+    },
+    "decisionSummary": "Keep Seedance 2.5 for a Draft preview before final rendering or a square output. Choose Seedance 2.6 to direct several shots with references in a single 16:9 or 9:16 sequence.",
+    "showReferencePrice": true,
+    "heroIntro": "Should you switch from Seedance 2.5 to 2.6? Check Draft availability, aspect ratios, example films and prices for the same clip length.",
+    "faq": {
+      "items": [
+        {
+          "question": "Do I need to switch to 2.6 for 4K?",
+          "answer": "No. Both versions offer 4K on MaxVideoAI. Check the aspect ratio first. A 1:1 project in 2.5 needs a new composition or a crop in 2.6."
+        },
+        {
+          "question": "Can I keep a 480p preview workflow?",
+          "answer": "Seedance 2.5 offers 480p. The lowest resolution for Seedance 2.6 is 720p. Compare both models at 720p before estimating the cost of several attempts."
+        }
+      ]
+    }
+  },
+  "fr": {
+    "meta": {
+      "title": "Seedance 2.5 vs Seedance 2.6 · Draft, formats et découpage",
+      "description": "Faut-il passer de Seedance 2.5 à 2.6 ? Vérifiez la disponibilité de Draft, les formats, les exemples de films et les prix à durée égale.",
+      "titleBranding": "none"
+    },
+    "decisionSummary": "Gardez Seedance 2.5 pour valider un brouillon avec Draft avant le rendu final ou pour livrer en carré. Choisissez Seedance 2.6 pour diriger plusieurs plans à partir de références dans une séquence en 16:9 ou 9:16.",
+    "showReferencePrice": true,
+    "heroIntro": "Faut-il passer de Seedance 2.5 à 2.6 ? Vérifiez la disponibilité de Draft, les formats, les exemples de films et les prix à durée égale.",
+    "faq": {
+      "items": [
+        {
+          "question": "Faut-il passer à la 2.6 pour obtenir de la 4K ?",
+          "answer": "Non. Les deux versions proposent la 4K sur MaxVideoAI. Vérifiez d’abord le cadrage. Pour reprendre en 2.6 un projet carré fait en 2.5, il faut revoir la composition ou recadrer le rendu."
+        },
+        {
+          "question": "Puis-je conserver mes essais en 480p ?",
+          "answer": "Seedance 2.5 accepte le 480p. Seedance 2.6 démarre en 720p. Comparez les deux tarifs en 720p avant de chiffrer une série d’essais."
+        }
+      ]
+    }
+  },
+  "es": {
+    "meta": {
+      "title": "Seedance 2.5 vs Seedance 2.6 · Draft, formatos y cortes",
+      "description": "¿Conviene pasar de Seedance 2.5 a 2.6? Consulta la disponibilidad de Draft, los formatos, los vídeos de ejemplo y los precios para clips de igual duración.",
+      "titleBranding": "none"
+    },
+    "decisionSummary": "Mantén Seedance 2.5 para validar un borrador con Draft antes del render final o para entregar en formato cuadrado. Elige Seedance 2.6 para dirigir varios planos con referencias en una secuencia en 16:9 o 9:16.",
+    "showReferencePrice": true,
+    "heroIntro": "¿Conviene pasar de Seedance 2.5 a 2.6? Consulta la disponibilidad de Draft, los formatos, los vídeos de ejemplo y los precios para clips de igual duración.",
+    "faq": {
+      "items": [
+        {
+          "question": "¿Necesito la versión 2.6 para generar en 4K?",
+          "answer": "No. Ambas versiones ofrecen 4K en MaxVideoAI. Comprueba primero el encuadre. Para pasar un proyecto cuadrado de 2.5 a 2.6 tendrás que cambiar la composición o recortar el resultado."
+        },
+        {
+          "question": "¿Puedo seguir haciendo pruebas en 480p?",
+          "answer": "Seedance 2.5 admite 480p. Seedance 2.6 empieza en 720p. Compara los precios en 720p antes de calcular el coste de varios intentos."
+        }
+      ]
+    }
+  }
+}

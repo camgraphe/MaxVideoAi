@@ -51,6 +51,36 @@ When a model becomes visible in a family gallery, review the family introduction
 The scaffold retargets `decision.modelSlug`, but its generated English, French, and Spanish
 decision content still requires the manual review in the checklist above before publication.
 
+## Launch comparisons for a new video model
+
+Choose a few distinct production questions, such as a version upgrade, a different
+shot control workflow or a delivery format. Check demand for established pages
+separately. A new pair can be useful before Search Console has data for it.
+
+1. Publish only reviewed pairs through `publication.compare`. Either endpoint can
+   own the pair. Both endpoints must be public and eligible. Regenerate and check
+   the registry projections. Leave unreviewed variants closed.
+2. Use the canonical sorted slug once in `content/comparisons`. Review the title,
+   description, decision and FAQ against actual settings in each language.
+   Use `scoreboardOnlyComparisons` until there are verified paired examples.
+   A gallery of independent clips is never proof of a shared prompt.
+3. Set hub order in `compare-hub.json`. Cinematic model pages can show up to two
+   additional featured current pairs, excluding links already present. Preserve
+   previous version links. Add deliberate upgrade paths to `relatedComparisons`
+   and update selected comparisons in `llms-text.ts` when appropriate.
+   Without curated links the comparison route selects published neighbors sharing
+   a model, filtered by locale. Check the actual hub, model and comparison HTML.
+4. Use the benchmark key specifications for source URLs. Check the final
+   destination for version drift. The visible sources and WebPage citations use
+   the same vetted external documents. A model profile identifies the subject.
+   Editorial assessments and third-party measurements must remain distinguishable.
+5. Run `tests/comparison-discovery.test.ts`, the comparison SEO and inventory
+   contracts and `pnpm --prefix frontend run seo:check`. Check the analytics
+   allowlist for a newly selectable ID. Inspect canonical URLs, alternates,
+   robots, sitemap, inverse redirects and links in each language. Compare
+   query-to-page distributions before and after the launch. Multiple ranking
+   URLs alone do not justify a redirect or deindexing.
+
 ## Preserve accumulated discovery when launching a successor
 
 A new model is not an instruction to replace the existing family's search intent.

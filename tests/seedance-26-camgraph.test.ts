@@ -151,7 +151,8 @@ test('release stages keep the app, localized models, gallery, sitemap and assist
     const policy = getRuntimeModelById(id)!.publication;
     const published = policy.model.published;
     if (id.endsWith('flash') && published) assert.equal(getRuntimeModelById('seedance-2-6')!.publication.model.published,true);
-    assert.equal(policy.compare.published,false);
+    assert.equal(policy.compare.published, published && id === 'seedance-2-6');
+    assert.equal(policy.compare.indexed, policy.compare.published);
     for (const prefix of ['/models/', '/fr/modeles/', '/es/modelos/']) {
       assert.equal(sitemap.includes('<loc>https://maxvideoai.com' + prefix + id + '</loc>'), published);
     }

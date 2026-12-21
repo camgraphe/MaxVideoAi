@@ -1,3 +1,4 @@
+import type { comparisonEvidenceSchema } from './compare-references';
 import type { ComparePageCopy } from './compare-page-copy';
 import { formatEngineName, formatTemplate, replaceCriteriaCount } from './compare-page-helpers';
 import { getComparisonCriteriaCount } from './compare-page-scorecard';
@@ -42,6 +43,7 @@ export function buildCompareBreadcrumbJsonLd({
 }
 
 export function buildCompareWebPageJsonLd({
+  evidence,
   compareCopy,
   comparisonCanonicalUrl,
   pairHasNativeAudio,
@@ -54,6 +56,7 @@ export function buildCompareWebPageJsonLd({
   comparisonCanonicalUrl: string;
   pairHasNativeAudio: boolean;
   left: EngineCatalogEntry;
+  evidence?: ReturnType<typeof comparisonEvidenceSchema>;
   metaOverride?: CompareMetaOverride | null;
   pairHasKling3Native4k: boolean;
   right: EngineCatalogEntry;
@@ -71,6 +74,7 @@ export function buildCompareWebPageJsonLd({
   return {
     '@context': 'https://schema.org',
     '@type': 'WebPage',
+    ...evidence,
     name: formatTemplate(
       metaOverride?.title ?? compareCopy.meta?.title ?? '{left} vs {right}: specs, pricing & quality',
       { left: formatEngineName(left), right: formatEngineName(right) }

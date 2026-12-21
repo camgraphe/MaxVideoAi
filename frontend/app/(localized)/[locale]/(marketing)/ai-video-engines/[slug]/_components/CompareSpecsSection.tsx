@@ -1,3 +1,5 @@
+import { comparisonReferences } from '../_lib/compare-references';
+import { CompareReferences } from './CompareReferences';
 import { CompareFraming } from './CompareFraming.client';
 import WatchLink from 'next/link';
 import { comparisonPromptLinks } from '@/lib/examples/prompt-films';
@@ -117,6 +119,7 @@ export function CompareSpecsSection({
           </div>
         </div>
       </div>
+      <CompareReferences locale={activeLocale} references={comparisonReferences(activeLocale, left, right, sources)} />
       <details className="compare-spec-details" data-comparison-section="specifications">
         <summary className="compare-disclosure-trigger">
           <span className="compare-disclosure-copy">

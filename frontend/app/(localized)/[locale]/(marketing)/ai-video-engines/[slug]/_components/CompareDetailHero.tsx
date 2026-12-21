@@ -58,7 +58,10 @@ export function CompareDetailHero({
         </h1>}
         <p className="compare-opening-intro">
           {pageOverride?.decisionSummary ?? copy.intro}
-          {referencePrice ? <> {referencePrice}</> : null}
+          {referencePrice ? <> {referencePrice}</> : null}{' '}
+          <a className="whitespace-nowrap text-sm underline underline-offset-4" href="#sources">
+            {activeLocale === 'es' ? 'Fuentes' : 'Sources'} <span aria-hidden>↓</span>
+          </a>
         </p>
         {pageOverride?.decisionLinks?.length ? (
           <nav aria-label={activeLocale === 'fr' ? 'Comparatifs associés' : activeLocale === 'es' ? 'Comparativas relacionadas' : 'Related comparisons'} className="compare-decision-links">

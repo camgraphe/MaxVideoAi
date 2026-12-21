@@ -481,3 +481,18 @@
   .compare-films figcaption { font-size: 12px; margin-top: 8px; }
   .compare-screening { margin-top: 20px; }
 }
+
+.compare-references {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 28px;
+  margin: 0 0 18px; font-size: 13px; scroll-margin-top: 100px;
+}
+.compare-references h3 { font-weight: 580; }
+.compare-references > div { display: flex; flex-wrap: wrap; column-gap: 12px; }
+.compare-references a { display: inline-flex; gap: 4px; align-items: center; min-height: 32px; }
+.compare-references a + a { color: var(--bronze); overflow-wrap: anywhere; }
+.compare-references a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.compare-references svg { flex: none; }
+@media (max-width: 700px) {
+  .compare-references { display: grid; }
+  .compare-references > div { justify-content: space-between; }
+}

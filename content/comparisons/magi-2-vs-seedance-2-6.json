@@ -1,0 +1,69 @@
+{
+  "slug": "magi-2-vs-seedance-2-6",
+  "en": {
+    "meta": {
+      "title": "MAGI-2 vs Seedance 2.6 · 1080p formats and 4K video",
+      "description": "See MAGI-2 and Seedance 2.6 clips, compare 1080p prices and check which formats preserve your composition across multiple shots.",
+      "titleBranding": "none"
+    },
+    "decisionSummary": "For a square or ultrawide 1080p sequence, choose MAGI-2. For a 4K film in 16:9 or 9:16, choose Seedance 2.6. Both can generate audio with the video.",
+    "showReferencePrice": true,
+    "heroIntro": "See MAGI-2 and Seedance 2.6 clips, compare 1080p prices and check which formats preserve your composition across multiple shots.",
+    "faq": {
+      "items": [
+        {
+          "question": "How do I compare prices for a scene with dialogue?",
+          "answer": "Choose 1080p, the same duration and the same audio setting. MAGI-2 outputs 1080p, so the 720p price for Seedance 2.6 covers a different deliverable."
+        },
+        {
+          "question": "Which model fits a 4:3 archive project?",
+          "answer": "MAGI-2 offers 4:3 at 1080p. With Seedance 2.6, leave room for a crop if you need to match older footage."
+        }
+      ]
+    }
+  },
+  "fr": {
+    "meta": {
+      "title": "MAGI-2 vs Seedance 2.6 · Formats 1080p et vidéo 4K",
+      "description": "Regardez les vidéos de MAGI-2 et Seedance 2.6, comparez les prix en 1080p et vérifiez les formats disponibles pour garder votre cadrage d’un plan à l’autre.",
+      "titleBranding": "none"
+    },
+    "decisionSummary": "Pour une séquence carrée ou en 21:9 en 1080p, choisissez MAGI-2. Pour un film en 4K au format 16:9 ou 9:16, choisissez Seedance 2.6. Les deux peuvent générer le son avec la vidéo.",
+    "showReferencePrice": true,
+    "heroIntro": "Regardez les vidéos de MAGI-2 et Seedance 2.6, comparez les prix en 1080p et vérifiez les formats disponibles pour garder votre cadrage d’un plan à l’autre.",
+    "faq": {
+      "items": [
+        {
+          "question": "Comment comparer les prix pour une scène dialoguée ?",
+          "answer": "Sélectionnez le 1080p, la même durée et le même réglage audio. MAGI-2 produit du 1080p. Le tarif 720p de Seedance 2.6 correspond à une autre résolution."
+        },
+        {
+          "question": "Quel modèle choisir pour des archives en 4:3 ?",
+          "answer": "MAGI-2 propose le 4:3 en 1080p. Avec Seedance 2.6, prévoyez une marge de recadrage pour raccorder votre plan aux images d’archives."
+        }
+      ]
+    }
+  },
+  "es": {
+    "meta": {
+      "title": "MAGI-2 vs Seedance 2.6 · Formatos 1080p y vídeo 4K",
+      "description": "Mira vídeos de MAGI-2 y Seedance 2.6, compara precios en 1080p y consulta qué formatos permiten mantener el encuadre entre planos.",
+      "titleBranding": "none"
+    },
+    "decisionSummary": "Para una secuencia cuadrada o en 21:9 a 1080p, elige MAGI-2. Para una película en 4K en 16:9 o 9:16, elige Seedance 2.6. Ambos pueden generar sonido con el vídeo.",
+    "showReferencePrice": true,
+    "heroIntro": "Mira vídeos de MAGI-2 y Seedance 2.6, compara precios en 1080p y consulta qué formatos permiten mantener el encuadre entre planos.",
+    "faq": {
+      "items": [
+        {
+          "question": "¿Cómo comparo los precios de una escena con diálogo?",
+          "answer": "Elige 1080p, la misma duración y el mismo ajuste de audio. MAGI-2 genera en 1080p. El precio de Seedance 2.6 en 720p corresponde a otra resolución."
+        },
+        {
+          "question": "¿Cuál elijo para un proyecto con archivo en 4:3?",
+          "answer": "MAGI-2 admite 4:3 en 1080p. Con Seedance 2.6, deja margen para recortar el plano y ajustarlo al material de archivo."
+        }
+      ]
+    }
+  }
+}

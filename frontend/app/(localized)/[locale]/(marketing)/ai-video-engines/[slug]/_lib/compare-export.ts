@@ -52,7 +52,7 @@ export function buildComparisonExport(input: {
       '',
     ] : []),
     `## ${hasLaunchReviews ? text.benchmarkDetails : headings.scores}`, text.subtitle,
-    hasLaunchReviews ? text.benchmarkFormula : text.formula,
+    input.scoreReviews?.some(({ review }) => review?.assigned) ? text.assignedFormula : hasLaunchReviews ? text.benchmarkFormula : text.formula,
     ...(hasLaunchReviews ? [text.launchCriteria] : []),
     `${text.updated}: ${leftName}: ${input.leftUpdated ?? text.missingDate}; ${rightName}: ${input.rightUpdated ?? text.missingDate}.`,
     ...(input.scoreReviews ?? []).flatMap(({ name, review }) => review ? [`${name}: ${review.disclosure[locale]}`, review.sourceUrl ?? ''] : []),

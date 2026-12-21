@@ -11583,11 +11583,13 @@
       "compare": {
         "suggestOpponents": [
           "seedance-2-5",
-          "wan-3-prime"
+          "wan-3-prime",
+          "wan-3"
         ],
         "publishedPairs": [
           "seedance-2-5",
-          "wan-3-prime"
+          "wan-3-prime",
+          "wan-3"
         ],
         "includeInHub": true
       },
@@ -21611,9 +21613,21 @@
         "includeInFamilyCopy": true
       },
       "compare": {
-        "suggestOpponents": [],
-        "publishedPairs": [],
-        "includeInHub": false
+        "suggestOpponents": [
+          "happywan",
+          "seedance-2-5",
+          "kling-v4",
+          "magi-2",
+          "wan-3"
+        ],
+        "publishedPairs": [
+          "happywan",
+          "seedance-2-5",
+          "kling-v4",
+          "magi-2",
+          "wan-3"
+        ],
+        "includeInHub": true
       },
       "app": {
         "enabled": true,

@@ -254,7 +254,13 @@
     "kling-v4-flash-vs-seedance-2-5-flash",
     "seedance-2-5-flash-vs-veo-3-1-fast",
     "ltx-2-5-fast-vs-seedance-2-5-flash",
-    "minimax-h3-vs-seedance-2-5-flash"
+    "minimax-h3-vs-seedance-2-5-flash",
+    "happywan-vs-seedance-2-6",
+    "kling-v4-vs-seedance-2-6",
+    "magi-2-vs-seedance-2-6",
+    "seedance-2-5-vs-seedance-2-6",
+    "seedance-2-6-vs-wan-3",
+    "kling-v4-vs-wan-3"
   ],
   "bestForPages": [
     {
@@ -355,7 +361,39 @@
     }
   ],
   "relatedComparisons": {
+    "happywan-vs-seedance-2-6": [
+      "happywan-vs-seedance-2-5",
+      "kling-v4-vs-seedance-2-6",
+      "magi-2-vs-seedance-2-6"
+    ],
+    "kling-v4-vs-seedance-2-6": [
+      "kling-v4-vs-seedance-2-5",
+      "seedance-2-5-vs-seedance-2-6",
+      "kling-v4-vs-wan-3"
+    ],
+    "magi-2-vs-seedance-2-6": [
+      "magi-2-vs-seedance-2-5",
+      "happywan-vs-seedance-2-6",
+      "seedance-2-6-vs-wan-3"
+    ],
+    "seedance-2-5-vs-seedance-2-6": [
+      "happywan-vs-seedance-2-6",
+      "kling-v4-vs-seedance-2-6",
+      "seedance-2-5-vs-seedance-2-5-flash"
+    ],
+    "seedance-2-6-vs-wan-3": [
+      "seedance-2-5-vs-wan-3",
+      "kling-v4-vs-wan-3",
+      "seedance-2-5-vs-seedance-2-6"
+    ],
+    "kling-v4-vs-wan-3": [
+      "wan-3-vs-wan-3-prime",
+      "kling-v4-vs-wan-3-prime",
+      "kling-v4-vs-seedance-2-6",
+      "seedance-2-6-vs-wan-3"
+    ],
     "magi-2-vs-seedance-2-5": [
+      "magi-2-vs-seedance-2-6",
       "happywan-vs-magi-2",
       "happywan-vs-seedance-2-5",
       "seedance-2-5-vs-seedance-2-5-flash"
@@ -366,6 +404,7 @@
       "happywan-vs-happywan-prime"
     ],
     "happywan-vs-seedance-2-5": [
+      "happywan-vs-seedance-2-6",
       "magi-2-vs-seedance-2-5",
       "happywan-vs-kling-v4",
       "happywan-vs-happywan-prime",
@@ -484,6 +523,7 @@
       "sora-2-vs-wan-2-6"
     ],
     "ltx-2-3-fast-vs-ltx-2-3-pro": [
+      "ltx-2-3-fast-vs-seedance-2-0",
       "ltx-2-3-pro-vs-veo-3-1",
       "ltx-2-vs-veo-3-1",
       "ltx-2-vs-sora-2",
@@ -517,6 +557,7 @@
       "dreamina-seedance-2-0-mini-vs-veo-3-1-fast"
     ],
     "dreamina-seedance-2-0-mini-vs-ltx-2-3-fast": [
+      "ltx-2-3-fast-vs-seedance-2-0",
       "dreamina-seedance-2-0-mini-vs-seedance-2-0-fast",
       "dreamina-seedance-2-0-mini-vs-seedance-2-0",
       "dreamina-seedance-2-0-mini-vs-luma-ray-3-2",
@@ -647,6 +688,7 @@
       "minimax-h3-vs-seedance-2-5"
     ],
     "seedance-2-5-vs-wan-3": [
+      "seedance-2-6-vs-wan-3",
       "wan-2-6-vs-wan-3",
       "wan-3-vs-wan-3-prime",
       "minimax-h3-vs-seedance-2-5",
@@ -674,15 +716,18 @@
       "kling-3-pro-vs-kling-3-turbo-pro"
     ],
     "kling-v4-vs-seedance-2-5": [
+      "kling-v4-vs-seedance-2-6",
       "kling-3-pro-vs-seedance-2-5",
       "kling-v4-vs-wan-3-prime",
       "kling-3-pro-vs-kling-3-standard"
     ],
     "kling-v4-vs-wan-3-prime": [
+      "kling-v4-vs-wan-3",
       "kling-v4-vs-seedance-2-5",
       "wan-3-vs-wan-3-prime"
     ],
     "seedance-2-5-vs-seedance-2-5-flash": [
+      "seedance-2-5-vs-seedance-2-6",
       "seedance-2-0-fast-vs-seedance-2-5-flash",
       "kling-v4-flash-vs-seedance-2-5-flash",
       "seedance-2-5-flash-vs-veo-3-1-fast",
@@ -1070,6 +1115,7 @@
       }
     ],
     "ltx-2-3-fast-vs-ltx-2-3-pro": [
+      "ltx-2-3-fast-vs-seedance-2-0",
       {
         "slotId": "motion-physics",
         "prompt": "Wide 16:9 cinematic action shot, a runner sprints through a rainy city street at night, water splashes realistically with each step, reflections on wet asphalt, handheld tracking camera following from the side. Dynamic motion with believable inertia and physics, no rubbery limbs, no wobbling background, stable scene geometry, minimal temporal flicker, sharp details despite fast movement, realistic motion blur.",

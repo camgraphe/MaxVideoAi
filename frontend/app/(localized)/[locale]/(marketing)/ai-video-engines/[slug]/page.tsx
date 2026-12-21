@@ -1,3 +1,5 @@
+import { compareDecision } from './_lib/compare-decision';
+import { comparisonEvidenceSchema, comparisonReferences } from './_lib/compare-references';
 import '@/styles/marketing-compare.css';
 import './_components/compare-duel.css';
 import './_components/compare-report.css';
@@ -194,7 +196,9 @@ export default async function CompareDetailPage(
     right,
   });
 
+  const decisionSummary = pageOverride?.decisionSummary ?? compareDecision(activeLocale, left, right, leftSpecs, rightSpecs);
   const webPageJsonLd = buildCompareWebPageJsonLd({
+    evidence: comparisonEvidenceSchema(activeLocale, comparisonReferences(activeLocale, left, right, routeData.specSources)),
     compareCopy,
     comparisonCanonicalUrl,
     pairHasNativeAudio,
@@ -242,7 +246,7 @@ export default async function CompareDetailPage(
       leftScoreUpdated={leftLaunchReview?.criteriaReviewedAt ?? leftScore?.last_updated ?? null}
       leftOverall={leftOverall}
       leftPricingDisplay={leftPricingDisplay}
-      pageOverride={pageOverride}
+      pageOverride={decisionSummary ? { ...pageOverride, decisionSummary } : pageOverride}
       pairHasNativeAudio={pairHasNativeAudio}
       prelaunchNotice={prelaunchNotice}
       relatedLinks={relatedLinks}

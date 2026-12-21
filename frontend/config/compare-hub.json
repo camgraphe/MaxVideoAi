@@ -1,11 +1,17 @@
 {
   "popularComparisons": [
     { "left": "happywan", "right": "seedance-2-5", "tags": ["long", "reference", "4k"] },
+    { "left": "happywan", "right": "seedance-2-6", "tags": ["long", "reference", "4k"] },
+    { "left": "kling-v4", "right": "wan-3", "tags": ["4k", "controls", "value"] },
     { "left": "magi-2", "right": "seedance-2-5", "tags": ["audio", "reference", "value"] },
     { "left": "happywan", "right": "magi-2", "tags": ["long", "reference", "value"] },
     { "left": "flux-3-max", "right": "flux-3", "tags": ["flux", "audio", "controls"] },
+    { "left": "kling-v4", "right": "seedance-2-6", "tags": ["4k", "reference", "multishot"] },
+    { "left": "seedance-2-5", "right": "seedance-2-6", "tags": ["4k", "multishot", "value"] },
     { "left": "minimax-h3", "right": "seedance-2-5", "tags": ["audio", "4k", "value"] },
     { "left": "seedance-2-5", "right": "wan-3", "tags": ["multishot", "audio", "trending"] },
+    { "left": "magi-2", "right": "seedance-2-6", "tags": ["audio", "multishot", "reference"] },
+    { "left": "seedance-2-6", "right": "wan-3", "tags": ["value", "audio", "4k"] },
     { "left": "minimax-h3-max", "right": "seedance-2-5", "tags": ["quality", "speed", "value"] },
     { "left": "happywan", "right": "happywan-prime", "tags": ["controls", "speed", "audio"] },
     { "left": "happywan", "right": "wan-3", "tags": ["reference", "long", "audio"] },

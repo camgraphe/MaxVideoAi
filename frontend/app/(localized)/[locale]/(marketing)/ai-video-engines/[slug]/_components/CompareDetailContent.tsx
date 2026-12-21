@@ -127,7 +127,7 @@ export function CompareDetailContent({
     leftName: formatEngineName(left), rightName: formatEngineName(right), metrics: comparisonMetrics, specRows,
     leftUpdated: leftScoreUpdated, rightUpdated: rightScoreUpdated, leftPricing: leftPricingDisplay,
     rightPricing: rightPricingDisplay, priceSnapshotAt, labels,
-    sources: specSources, summary: pageOverride?.quickVerdict?.body, samePromptCase: samePromptCases[0] });
+    sources: specSources, summary: pageOverride?.quickVerdict?.body ?? pageOverride?.decisionSummary, samePromptCase: samePromptCases[0] });
   const scores = { comparisonMetrics, launchEditorialReviews, engineScoreReviewsBySlug };
   const cards = (
     <CompareEngineHeroCards

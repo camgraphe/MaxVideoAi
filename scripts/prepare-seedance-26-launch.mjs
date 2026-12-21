@@ -22,6 +22,7 @@ for (const [i, id] of ids.entries()) {
     : { published };
   policy.pricing = published ? { published, featuredScenario: 'seedance-2-family' } : { published };
   policy.sitemap = { published };
+  policy.compare.published = policy.compare.indexed = published && i === 0;
 }
 if (flag) {
   if (process.env.VERCEL || process.env.CI) throw new Error('Author changes in a local checkout only.');

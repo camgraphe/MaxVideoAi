@@ -241,7 +241,7 @@ test('a noindex candidate with observed low demand gets an accurate rationale', 
   assert.deepEqual(english?.rationale, ['low_demand_outside_top_10']);
 });
 
-test('the generated inventory covers all 987 localized published comparison URLs', () => {
+test('the generated inventory covers all 1005 localized published comparison URLs', () => {
   const artifacts = generateComparisonIndexationArtifacts() as {
     document: {
       summary: {
@@ -262,14 +262,20 @@ test('the generated inventory covers all 987 localized published comparison URLs
     markdown: string;
   };
 
-  assert.equal(artifacts.document.summary.publishedSlugs, 329);
-  assert.equal(artifacts.document.summary.totalUrls, 987);
+  assert.equal(artifacts.document.summary.publishedSlugs, 335);
+  assert.equal(artifacts.document.summary.totalUrls, 1005);
   assert.equal(artifacts.document.summary.gscRowsOutsidePublishedSet, 21);
   assert.equal(artifacts.document.summary.gscRowsOutsidePublishedSetWithClicks, 2);
   assert.equal(artifacts.document.legacyGscRows.length, 21);
-  assert.equal(artifacts.document.rows.length, 987);
+  assert.equal(artifacts.document.rows.length, 1005);
   for (const slug of [
     'magi-2-vs-seedance-2-5',
+    'happywan-vs-seedance-2-6',
+    'kling-v4-vs-seedance-2-6',
+    'magi-2-vs-seedance-2-6',
+    'seedance-2-5-vs-seedance-2-6',
+    'seedance-2-6-vs-wan-3',
+    'kling-v4-vs-wan-3',
     'happywan-vs-magi-2',
     'happywan-vs-seedance-2-5',
     'happywan-vs-happywan-prime',
@@ -281,14 +287,14 @@ test('the generated inventory covers all 987 localized published comparison URLs
   }
   assert.equal(
     new Set(artifacts.document.rows.map((row) => `${row.locale}:${row.slug}`)).size,
-    987,
+    1005,
   );
   assert.equal(
     Object.values(artifacts.document.summary.byClassification).reduce(
       (sum, count) => sum + count,
       0,
     ),
-    987,
+    1005,
   );
   assert.ok(
     artifacts.document.rows
@@ -324,5 +330,5 @@ test('the generator CLI writes the JSON and Markdown audit artifacts', () => {
   assert.equal(result.status, 0, result.stderr);
   assert.ok(existsSync('docs/seo/comparison-indexation-matrix-2026-07-08.json'));
   assert.ok(existsSync('docs/seo/comparison-indexation-matrix-2026-07-08.md'));
-  assert.match(result.stdout, /"totalUrls": 987/);
+  assert.match(result.stdout, /"totalUrls": 1005/);
 });

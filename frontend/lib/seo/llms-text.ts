@@ -84,6 +84,12 @@ export const P1_PRIMARY_COMPARISONS = [
 ] as const;
 
 export const TREND_PRIMARY_COMPARISONS = [
+  { slug: 'happywan-vs-seedance-2-6', label: 'HappyWan vs Seedance 2.6' },
+  { slug: 'kling-v4-vs-seedance-2-6', label: 'Kling 4.0 vs Seedance 2.6' },
+  { slug: 'magi-2-vs-seedance-2-6', label: 'MAGI-2 vs Seedance 2.6' },
+  { slug: 'seedance-2-5-vs-seedance-2-6', label: 'Seedance 2.5 vs Seedance 2.6' },
+  { slug: 'seedance-2-6-vs-wan-3', label: 'Seedance 2.6 vs Wan 3' },
+  { slug: 'kling-v4-vs-wan-3', label: 'Kling 4.0 vs Wan 3' },
   { slug: 'magi-2-vs-seedance-2-5', label: 'MAGI-2 vs Seedance 2.5' },
   { slug: 'happywan-vs-magi-2', label: 'HappyWan vs MAGI-2' },
   { slug: 'happywan-vs-seedance-2-5', label: 'HappyWan vs Seedance 2.5' },
