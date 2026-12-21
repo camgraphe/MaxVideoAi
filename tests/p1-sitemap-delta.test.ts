@@ -13,19 +13,34 @@ const modelPaths = modelRoster
   .filter(({ surfaces }) => surfaces.modelPage.indexable && surfaces.modelPage.includeInSitemap)
   .map(({ modelSlug }) => `/models/${modelSlug}`);
 const dynamicPaths = new Set([...modelPaths, ...comparisonPaths]);
+const newComparisons = [
+  'happywan-vs-seedance-2-6',
+  'kling-v4-vs-seedance-2-6',
+  'kling-v4-vs-wan-3',
+  'magi-2-vs-seedance-2-6',
+  'seedance-2-5-vs-seedance-2-6',
+  'seedance-2-6-vs-wan-3',
+];
 
 test('P1 and subsequent candidates add the selected launch routes while retaining the historical inventory', () => {
   const releases = ['seedance-2-6','seedance-2-6-flash'].filter(slug => modelPaths.includes('/models/' + slug)).length;
   assert.equal(modelPaths.length - fixture.publishedModelCount, 19 + releases);
-  assert.equal(comparisonPaths.length - fixture.publishedComparisonCount, 23);
-  assert.equal(dynamicPaths.size - fixture.dynamicEnglishCanonicalCount, 42 + releases);
+  for (const slug of newComparisons) {
+    assert.ok(dynamicPaths.has(`/ai-video-engines/${slug}`), slug);
+    assert.deepEqual(getIndexableComparisonLocales(slug), ['en', 'fr', 'es'], slug);
+  }
+  assert.equal(comparisonPaths.length - fixture.publishedComparisonCount, 23 + newComparisons.length);
+  assert.equal(dynamicPaths.size - fixture.dynamicEnglishCanonicalCount, 42 + releases + newComparisons.length);
 
   const localizedLocCount = modelPaths.length * 3 + getHubComparisonSlugsForSitemap().reduce(
     (total, slug) => total + getIndexableComparisonLocales(slug).length,
     0,
   );
   // MAGI-2 adds one model page and two comparison pages in all three locales.
-  assert.equal(localizedLocCount - fixture.localizedLocCount, 38 - 82 + 3 + 6 + 15 + 3 + 6 + 21 + 3 + 15 + 3 + 9 + releases * 3);
+  assert.equal(
+    localizedLocCount - fixture.localizedLocCount,
+    38 - 82 + 3 + 6 + 15 + 3 + 6 + 21 + 3 + 15 + 3 + 9 + (releases + newComparisons.length) * 3,
+  );
   const v4 = modelRoster.find(model => model.modelSlug === 'kling-v4');
   assert.ok(v4);
   assert.deepEqual(v4.surfaces.modelPage, { indexable: true, includeInSitemap: true });
