@@ -1,6 +1,8 @@
 {
   "slug": "kling-v4-vs-kling-v4-flash",
   "en": {
+    "decisionSummary": "For a 30-second scene, choose Kling 4.0. Flash supports 3 to 20 seconds at 720p. Use the standard version if you need to specify the last frame.",
+    "showReferencePrice": true,
     "meta": {
       "title": "Kling 4.0 vs Kling 4.0 Flash: Controls & Pricing",
       "description": "Compare Kling 4.0 and Flash: duration, resolution, references, multi-shot prompts, video editing and current MaxVideoAI prices.",
@@ -23,6 +25,8 @@
     ]
   },
   "fr": {
+    "decisionSummary": "Pour une scène de 30 secondes, choisissez Kling 4.0. Flash génère de 3 à 20 secondes en 720p. La version standard permet aussi d’imposer la dernière image.",
+    "showReferencePrice": true,
     "meta": {
       "title": "Kling 4.0 vs Kling 4.0 Flash : contrôles et prix",
       "description": "Comparez Kling 4.0 et Flash : durée, résolution, références, prompts multi-plans, édition vidéo et tarifs MaxVideoAI.",
@@ -45,6 +49,8 @@
     ]
   },
   "es": {
+    "decisionSummary": "Para una escena de 30 segundos, elige Kling 4.0. Flash genera entre 3 y 20 segundos en 720p. La versión estándar también permite fijar el último fotograma.",
+    "showReferencePrice": true,
     "meta": {
       "title": "Kling 4.0 vs Kling 4.0 Flash: controles y precios",
       "description": "Compara Kling 4.0 y Flash: duración, resolución, referencias, prompts con varios planos, edición de video y precios de MaxVideoAI.",

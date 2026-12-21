@@ -204,6 +204,7 @@
 .marketing-site[data-pages="v3"] .hub-sections > section > p, .marketing-site[data-pages="v3"] .hub-sections .max-w-2xl p {
   font-size:16px; line-height:1.5; color:var(--hub-sub);
 }
+.marketing-site[data-pages="v3"] .hub-versions { margin-top:36px; }
 .marketing-site[data-pages="v3"] .hub-picks { gap:28px 20px; margin-top:26px; }
 .marketing-site[data-pages="v3"] .compare-popular-card {
   position:relative;

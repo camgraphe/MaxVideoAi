@@ -201,6 +201,7 @@ export default async function CompareDetailPage(
   });
 
   const webPageJsonLd = buildCompareWebPageJsonLd({
+    compareHubCanonicalUrl,
     evidence: comparisonEvidenceSchema(activeLocale, comparisonReferences(activeLocale, left, right, routeData.specSources)),
     compareCopy,
     comparisonCanonicalUrl,

@@ -138,3 +138,23 @@ test('without an exact quote, the visible price and the FAQ point to the app wit
     assert.doesNotMatch(display.headline, /\d|pending|unavailable|indisponible|no disponible/i);
   }
 });
+
+test('version comparisons only use matching H3 or HappyWan quotes, in either order', () => {
+  const quote = (modelId: string, resolution: string, totalPrice: string) => ({
+    name: modelId,
+    pricing: {
+      headline: '', subline: null, prices: [],
+      scenario: { modelId, mode: 't2v', durationSec: 5, resolution, aspectRatio: '16:9', audio: true, amountCents: 50 },
+      priceRows: [{ resolution, unitPrice: '$0.10/s', totalPrice }],
+    } satisfies ComparePricingDisplay,
+  });
+  for (const [a, b, resolution] of [['minimax-h3', 'minimax-h3-max', '768P'], ['happywan', 'happywan-prime', '480p']]) {
+    const left = quote(a, resolution, '$0.40');
+    const right = quote(b, resolution, '$0.50');
+    for (const locale of ['en', 'fr', 'es'] as const) {
+      assert.ok(formatCompareReferencePrice(left, right, locale)?.includes(resolution));
+      assert.match(formatCompareReferencePrice(right, left, locale) ?? '', /\$0\.50.*\$0\.40/);
+      assert.equal(formatCompareReferencePrice(left, quote(b, '720p', '$0.10'), locale), null);
+    }
+  }
+});

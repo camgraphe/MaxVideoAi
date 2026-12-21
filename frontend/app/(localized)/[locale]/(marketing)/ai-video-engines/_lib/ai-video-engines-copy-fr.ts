@@ -23,6 +23,7 @@ export const FR_HUB_COPY: HubCopy = {
       },
     },
     sections: {
+      versionsTitle: 'Quelle version choisir ?',
       popularTitle: 'Comparatifs populaires',
       popularIntro: 'Observez la fluidité du mouvement, les détails et la fidélité au prompt.',
       useCasesTitle: 'Comparer par cas d’usage',

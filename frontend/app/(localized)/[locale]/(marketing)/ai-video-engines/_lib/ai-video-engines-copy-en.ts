@@ -23,6 +23,7 @@ export const EN_HUB_COPY: HubCopy = {
       },
     },
     sections: {
+      versionsTitle: 'Which version should you use?',
       popularTitle: 'Popular comparisons',
       popularIntro: 'Pick the pair you want to test, then look at motion, detail and how closely each model follows the prompt.',
       useCasesTitle: 'Compare by use case',

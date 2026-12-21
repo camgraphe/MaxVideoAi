@@ -20,7 +20,10 @@ export function formatCompareReferencePrice(
   right: { name: string; pricing: ComparePricingDisplay },
   locale: AppLocale = 'en'
 ): string | null {
-  const resolution = [left, right].some(item => item.pricing.scenario?.modelId === 'magi-2') ? '1080p' : '720p';
+  const models = new Set([left.pricing.scenario?.modelId, right.pricing.scenario?.modelId]);
+  let resolution = models.has('magi-2') ? '1080p' : '720p';
+  if (models.has('minimax-h3') && models.has('minimax-h3-max')) resolution = '768P';
+  if (models.has('happywan') && models.has('happywan-prime')) resolution = '480p';
   const leftPrice = getReferencePrice(left.pricing, resolution);
   const rightPrice = getReferencePrice(right.pricing, resolution);
   if (leftPrice === null || rightPrice === null) return null;

@@ -1,6 +1,8 @@
 {
   "slug": "seedance-2-5-vs-seedance-2-5-flash",
   "en": {
+    "decisionSummary": "To finish a take in 4K, start in Draft mode on Seedance 2.5. Flash delivers up to 720p and its clips cannot go through the Draft finishing step.",
+    "showReferencePrice": true,
     "meta": {
       "title": "Seedance 2.5 Flash vs Seedance 2.5 | MaxVideoAI",
       "description": "Compare Seedance 2.5 and Flash: 4K and native Draft versus 480p/720p, reference limits and current generation prices on MaxVideoAI.",
@@ -81,6 +83,8 @@
     }
   },
   "fr": {
+    "decisionSummary": "Pour finaliser une prise en 4K, lancez-la en mode Draft sur Seedance 2.5. Flash livre jusqu’en 720p et ses clips ne donnent pas accès à la finalisation Draft.",
+    "showReferencePrice": true,
     "meta": {
       "title": "Seedance 2.5 Flash vs Seedance 2.5 | MaxVideoAI",
       "description": "Comparez Seedance 2.5 et Flash : 4K et Draft natif face au 480p/720p, limites de références et tarifs actuels sur MaxVideoAI.",
@@ -161,6 +165,8 @@
     }
   },
   "es": {
+    "decisionSummary": "Para terminar una toma en 4K, empieza en modo Draft con Seedance 2.5. Flash llega a 720p y sus clips no admiten el acabado de Draft.",
+    "showReferencePrice": true,
     "meta": {
       "title": "Seedance 2.5 Flash vs Seedance 2.5 | MaxVideoAI",
       "description": "Compara Seedance 2.5 y Flash: 4K y Draft nativo frente a 480p/720p, límites de referencias y precios actuales en MaxVideoAI.",

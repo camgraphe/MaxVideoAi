@@ -23,6 +23,8 @@ import {
 } from '@/lib/compare-hub/data';
 import { isComparisonIndexable } from '@/lib/compare-hub/indexation';
 import { loadHubCovers, popularCovers } from './_lib/compare-hub-artwork';
+import { buildHubCollection } from './_lib/compare-hub-schema';
+import { VersionChoices } from './_components/VersionChoices';
 import { ComparisonPreview } from './_components/ComparisonPreview';
 import './compare-visuals.css';
 import { CompareNowWidget } from './CompareNowWidget.client';
@@ -121,6 +123,8 @@ export default async function AiVideoEnginesPage() {
   const defaultComparison = allComparisonEntries[0];
   const enginesToggleLabel = copy.sections.enginesToggle.replace('{count}', String(engineCards.length));
   const quickStartComparisons = [
+    'happywan-vs-wan-3',
+    'happywan-vs-kling-v4',
     'kling-v4-vs-seedance-2-5',
     'minimax-h3-vs-seedance-2-5',
     'flux-3-vs-flux-3-max',
@@ -253,6 +257,7 @@ export default async function AiVideoEnginesPage() {
               );
             })}
           </div>
+          {illustrated && <VersionChoices locale={locale} entries={allComparisonEntries} title={copy.sections.versionsTitle} />}
         </section>
 
         <section id="compare-uses" className="stack-gap scroll-mt-24">
@@ -340,6 +345,10 @@ export default async function AiVideoEnginesPage() {
           </div>
         </section>
 
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(buildHubCollection(locale, copy, popularComparisons)).replace(/</g, '\\u003c') }}
+        />
         <FAQSchema questions={faqJsonLdEntries} />
       </div>
       </div>

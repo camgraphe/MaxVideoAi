@@ -23,6 +23,7 @@ export type HubCopy = {
     };
   };
   sections: {
+    versionsTitle: string;
     popularTitle: string;
     popularIntro: string;
     useCasesTitle: string;

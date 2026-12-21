@@ -44,6 +44,7 @@ export function buildCompareBreadcrumbJsonLd({
 
 export function buildCompareWebPageJsonLd({
   evidence,
+  compareHubCanonicalUrl,
   compareCopy,
   comparisonCanonicalUrl,
   pairHasNativeAudio,
@@ -55,6 +56,7 @@ export function buildCompareWebPageJsonLd({
   comparisonCanonicalUrl: string;
   pairHasNativeAudio: boolean;
   left: EngineCatalogEntry;
+  compareHubCanonicalUrl?: string;
   evidence?: ReturnType<typeof comparisonEvidenceSchema>;
   metaOverride?: CompareMetaOverride | null;
   right: EngineCatalogEntry;
@@ -70,6 +72,7 @@ export function buildCompareWebPageJsonLd({
     '@context': 'https://schema.org',
     '@type': 'WebPage',
     ...evidence,
+    ...(compareHubCanonicalUrl ? { isPartOf: { '@type': 'CollectionPage', '@id': compareHubCanonicalUrl } } : {}),
     name: formatTemplate(
       metaOverride?.title ?? compareCopy.meta?.title ?? '{left} vs {right}: specs, pricing & quality',
       { left: formatEngineName(left), right: formatEngineName(right) }

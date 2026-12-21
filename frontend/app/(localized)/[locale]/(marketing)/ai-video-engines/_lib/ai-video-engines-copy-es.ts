@@ -23,6 +23,7 @@ export const ES_HUB_COPY: HubCopy = {
       },
     },
     sections: {
+      versionsTitle: '¿Qué versión elegir?',
       popularTitle: 'Comparativas populares',
       popularIntro: 'Fíjate en el movimiento, los detalles y qué tanto se ajusta cada modelo al prompt.',
       useCasesTitle: 'Comparar por objetivo',
