@@ -6850,6 +6850,20 @@
       "signin": "Connexion",
       "signup": "Créer un compte"
     },
+    "mcpConfirmation": {
+      "signupTitle": "Créez votre compte MaxVideoAI",
+      "signupBody": "Confirmez votre adresse e-mail, puis autorisez la connexion à votre assistant.",
+      "title": "Vérifiez votre boîte mail",
+      "open": "Ouvrez le dernier e-mail de MaxVideoAI. Pensez à vérifier vos spams.",
+      "confirm": "Cliquez sur « Confirmer mon adresse e-mail ».",
+      "authorize": "Vérifiez les accès demandés, autorisez la connexion, puis revenez dans votre assistant.",
+      "resend": "Renvoyer le lien de confirmation",
+      "edit": "Modifier mon adresse e-mail",
+      "resume": "Déjà confirmé ? Se connecter",
+      "resent": "Si votre adresse reste à confirmer, vous recevrez un nouveau lien.",
+      "failedTitle": "Lien de confirmation invalide",
+      "failedBody": "Ce lien a peut-être expiré ou déjà servi. Saisissez votre adresse pour demander un nouveau lien ou connectez-vous si vous l’avez déjà confirmée."
+    },
     "mcpStaging": {
       "title": "MaxVideoAI Staging — environnement de test",
       "body": "Les comptes et crédits du site sont distincts de cet environnement de test. Pour retrouver votre compte MaxVideoAI existant, ajoutez la connexion de production dans votre assistant.",

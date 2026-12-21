@@ -27,6 +27,8 @@ import { LEGAL_MIN_AGE } from '@/lib/legal-policy';
 import { rememberSignupMarketingPreference } from '@/lib/signup-consent-preferences';
 import { submitPasswordSignupConsents } from '../_lib/login-signup-consents';
 import { requestPasswordReset } from '../_lib/login-password-reset';
+import { hasSupabaseAuthCookie } from '@/lib/supabase-session-hint';
+import { useMcpConfirmation } from './useMcpConfirmation';
 import { usePasswordAuthSubmission } from './usePasswordAuthSubmission';
 import { useLoginAutofillSync } from './useLoginAutofillSync';
 import { useLoginAuthenticatedRedirect } from './useLoginAuthenticatedRedirect';
@@ -60,7 +62,10 @@ export function useLoginPageController({
   const [status, setStatus] = useState<string | null>(null);
   const [statusTone, setStatusTone] = useState<'info' | 'success'>('info');
   const [error, setError] = useState<string | null>(null);
-  const { emailRef, passwordRef, syncInputState } = useLoginAutofillSync({ mode, setEmail, setPassword });
+  const confirmation = useMcpConfirmation(email);
+  const { emailRef, passwordRef, syncInputState } = useLoginAutofillSync({
+    mode, confirmation: confirmation.screen, setEmail, setPassword,
+  });
   const confirmRef = useRef<HTMLInputElement>(null);
   const termsRef = useRef<HTMLInputElement>(null);
   const ageRef = useRef<HTMLInputElement>(null);
@@ -97,6 +102,43 @@ export function useLoginPageController({
         nextPath: safeNextPath,
       })
     : initialMcpConnection ? { kind: 'mcp' as const, ...authCopy.continuation.mcp } : null;
+
+  const isMcp = continuation?.kind === 'mcp';
+
+  function showConfirmation(startCooldown: boolean) {
+    setStatus(null);
+    setError(null);
+    setEmail(email.trim());
+    setPassword('');
+    setConfirm('');
+    confirmation.setScreen('pending');
+    if (startCooldown) confirmation.startDelay();
+  }
+
+  async function leaveConfirmation(action: 'edit' | 'resume') {
+    if (confirmationResendPendingRef.current) return;
+    if (action === 'resume' && hasSupabaseAuthCookie()) {
+      confirmationResendPendingRef.current = true;
+      setIsConfirmationResending(true);
+      try {
+        if (await redirectFromExistingBrowserSession(safeNextPath)) return;
+      } finally {
+        confirmationResendPendingRef.current = false;
+        setIsConfirmationResending(false);
+      }
+    }
+    confirmation.setScreen(null);
+    setStatus(null);
+    setError(null);
+    setFieldErrors({});
+    setFormAttention(false);
+    if (action === 'resume') setMode('signin');
+    window.requestAnimationFrame(() => {
+      const field = action === 'resume' && email ? passwordRef.current : emailRef.current;
+      field?.focus();
+      if (action === 'edit') field?.select();
+    });
+  }
 
   const clearFieldError = useCallback((field: AuthFieldName) => {
     setFieldErrors((current) => {
@@ -170,6 +212,7 @@ export function useLoginPageController({
 
   useLoginOAuthCodeExchange({
     authCopy,
+    onSignupLinkFailure: isMcp ? confirmation.showFailedLink : undefined,
     authNavigationStartedRef,
     completeAuthenticatedRedirect,
     nextPath,
@@ -222,6 +265,7 @@ export function useLoginPageController({
       if (!isCurrent()) return;
       if (error) {
         if (error.code === 'email_not_confirmed') {
+          if (isMcp) return showConfirmation(false);
           setUnconfirmedEmail(email);
           setError(authCopy.feedback.emailNotConfirmed);
           setStatus(null);
@@ -257,7 +301,12 @@ export function useLoginPageController({
   }
 
   async function resendConfirmation() {
-    if (!unconfirmedEmail || confirmationResendPendingRef.current || passwordSubmission.pending.current) return;
+    if (confirmationResendPendingRef.current || passwordSubmission.pending.current) return;
+    if (confirmation.screen && confirmation.seconds) return;
+    // The failed-link form, like password reset, only asks for an email address.
+    if (confirmation.screen === 'failed' && !validateCurrentForm('reset')) return;
+    const address = confirmation.screen ? email.trim() : unconfirmedEmail;
+    if (!address) return;
     confirmationResendPendingRef.current = true;
     setIsConfirmationResending(true);
     setError(null);
@@ -274,16 +323,20 @@ export function useLoginPageController({
       const supabase = await loadSupabaseClient();
       const { error } = await supabase.auth.resend({
         type: 'signup',
-        email: unconfirmedEmail,
+        email: address,
         options: { emailRedirectTo },
       });
-      if (error) {
+      // Some providers explicitly report an existing or absent account. Treat
+      // those responses exactly like a neutral resend acknowledgement.
+      const opaque = confirmation.screen && (error?.code === 'user_not_found' || error?.code === 'user_already_exists' || error?.code === 'email_exists');
+      if (error && !opaque) {
         setStatus(null);
-        setError(error.status === 429 || error.code === 'over_email_send_rate_limit'
-          ? authCopy.feedback.confirmationRateLimited
-          : authCopy.feedback.confirmationUnavailable);
+        const limited = error.status === 429 || error.code === 'over_email_send_rate_limit';
+        if (limited && confirmation.screen) confirmation.startDelay();
+        setError(limited ? authCopy.feedback.confirmationRateLimited : authCopy.feedback.confirmationUnavailable);
       } else {
-        setStatus(authCopy.feedback.confirmationResent);
+        if (confirmation.screen) showConfirmation(true);
+        setStatus(confirmation.screen ? authCopy.mcpConfirmation.resent : authCopy.feedback.confirmationResent);
         setUnconfirmedEmail(null);
       }
     } catch {
@@ -367,7 +420,12 @@ export function useLoginPageController({
       });
       if (error) {
         if (!isCurrent()) return;
-        setError(error.message);
+        if (isMcp && (error.code === 'user_already_exists' || error.code === 'email_exists')) {
+          return showConfirmation(true);
+        }
+        const limited = error.status === 429 || error.code === 'over_email_send_rate_limit';
+        const message = limited ? authCopy.feedback.confirmationRateLimited : authCopy.feedback.passwordUnavailable;
+        setError(isMcp ? message : error.message);
         setStatus(null);
         return;
       }
@@ -382,6 +440,7 @@ export function useLoginPageController({
         if (!isCurrent()) return;
         if (!consentsSaved && !data.user?.identities?.length) {
           setStatusTone('info');
+          if (isMcp) return showConfirmation(true);
           setStatus(authCopy.feedback.confirmEmail);
           return;
         }
@@ -411,8 +470,11 @@ export function useLoginPageController({
         });
         completeAuthenticatedRedirect(safeNextPath, data.session.user?.id ?? data.user?.id ?? null);
       } else {
-        setStatusTone('success');
-        setStatus(authCopy.feedback.confirmEmailAfterSignup);
+        if (isMcp) showConfirmation(true);
+        else {
+          setStatusTone('success');
+          setStatus(authCopy.feedback.confirmEmailAfterSignup);
+        }
         dispatchAnalyticsEvent('sign_up_completed', {
           route_family: 'auth',
           auth_surface: 'login',
@@ -565,6 +627,9 @@ export function useLoginPageController({
     formAttention,
     signupSuggestion,
     unconfirmedEmail,
+    mcpConfirmation: confirmation.screen,
+    resendSeconds: confirmation.seconds,
+    onLeaveConfirmation: leaveConfirmation,
     isConfirmationResending,
     isGoogleOAuthStarting,
     isResetSending,

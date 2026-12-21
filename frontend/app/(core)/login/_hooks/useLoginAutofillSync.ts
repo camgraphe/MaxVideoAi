@@ -5,11 +5,12 @@ import type { AuthMode } from '../_lib/login-copy';
 
 type UseLoginAutofillSyncParams = {
   mode: AuthMode;
+  confirmation?: string | null;
   setEmail: Dispatch<SetStateAction<string>>;
   setPassword: Dispatch<SetStateAction<string>>;
 };
 
-export function useLoginAutofillSync({ mode, setEmail, setPassword }: UseLoginAutofillSyncParams) {
+export function useLoginAutofillSync({ mode, confirmation, setEmail, setPassword }: UseLoginAutofillSyncParams) {
   const emailRef = useRef<HTMLInputElement | null>(null);
   const passwordRef = useRef<HTMLInputElement | null>(null);
 
@@ -21,7 +22,7 @@ export function useLoginAutofillSync({ mode, setEmail, setPassword }: UseLoginAu
   }, [setEmail, setPassword]);
 
   useEffect(() => {
-    if (typeof window === 'undefined') return;
+    if (typeof window === 'undefined' || confirmation === 'pending') return;
     syncInputState();
     const timers = [window.setTimeout(syncInputState, 100), window.setTimeout(syncInputState, 500)];
     const handle = () => syncInputState();
@@ -38,7 +39,7 @@ export function useLoginAutofillSync({ mode, setEmail, setPassword }: UseLoginAu
       passwordEl?.removeEventListener('input', handle);
       passwordEl?.removeEventListener('change', handle);
     };
-  }, [syncInputState, mode]);
+  }, [syncInputState, mode, confirmation]);
 
   return {
     emailRef,

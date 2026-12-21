@@ -16,6 +16,7 @@ import {
 
 type UseLoginOAuthCodeExchangeOptions = {
   authCopy: AuthCopy;
+  onSignupLinkFailure?: () => void;
   authNavigationStartedRef: MutableRefObject<boolean>;
   completeAuthenticatedRedirect: (target: string, authenticatedUserId?: string | null) => void;
   nextPath: string;
@@ -30,6 +31,7 @@ type UseLoginOAuthCodeExchangeOptions = {
 
 export function useLoginOAuthCodeExchange({
   authCopy,
+  onSignupLinkFailure,
   authNavigationStartedRef,
   completeAuthenticatedRedirect,
   nextPath,
@@ -52,6 +54,7 @@ export function useLoginOAuthCodeExchange({
 
     const cleanAuthQuery = () => {
       const cleanUrl = new URL(window.location.href);
+      if (onSignupLinkFailure && authError === 'signup_link_failed') cleanUrl.hash = '';
       cleanUrl.searchParams.delete('code');
       cleanUrl.searchParams.delete('state');
       cleanUrl.searchParams.delete('authError');
@@ -63,13 +66,21 @@ export function useLoginOAuthCodeExchange({
     };
 
     const localizedCopy = AUTH_COPY[detectLocale()] ?? authCopy;
+    const reportFailure = (signup: boolean) => {
+      if (signup && onSignupLinkFailure) {
+        setError(null);
+        onSignupLinkFailure();
+        return;
+      }
+      setError(signup ? localizedCopy.feedback.signupLinkFailed : localizedCopy.oauthCallbackError);
+    };
     setMode('signin');
 
     if (authError === 'oauth_callback_failed' || authError === 'signup_link_failed') {
       cleanAuthQuery();
       clearPendingGoogleLogin();
       setStatus(null);
-      setError(authError === 'signup_link_failed' ? localizedCopy.feedback.signupLinkFailed : localizedCopy.oauthCallbackError);
+      reportFailure(authError === 'signup_link_failed');
       return;
     }
 
@@ -102,7 +113,7 @@ export function useLoginOAuthCodeExchange({
           oauthCodeExchangeStartedRef.current = false;
           clearPendingGoogleLogin();
           setStatus(null);
-          setError(signupFlow ? localizedCopy.feedback.signupLinkFailed : localizedCopy.oauthCallbackError);
+          reportFailure(signupFlow);
           return;
         }
         persistGoogleAuthCompleted(data.session.user?.created_at, data.session.user?.app_metadata, data.session.user?.id, data.session.access_token);
@@ -118,7 +129,7 @@ export function useLoginOAuthCodeExchange({
         oauthCodeExchangeStartedRef.current = false;
         clearPendingGoogleLogin();
         setStatus(null);
-        setError(signupFlow ? localizedCopy.feedback.signupLinkFailed : localizedCopy.oauthCallbackError);
+        reportFailure(signupFlow);
       });
 
     return () => {
@@ -127,6 +138,7 @@ export function useLoginOAuthCodeExchange({
     };
   }, [
     authCopy,
+    onSignupLinkFailure,
     authNavigationStartedRef,
     completeAuthenticatedRedirect,
     nextPath,

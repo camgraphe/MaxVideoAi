@@ -79,3 +79,16 @@ test('loopback origin restoration rejects other ports, external hosts and malfor
     assert.equal(response.headers.get('location'), 'http://localhost:3210/admin/playlists', host);
   }
 });
+
+test('MCP signup callback without a code handles expired links even when the error is in the fragment', async () => {
+  const next = '/oauth/consent?authorization_id=authz_fixture_123';
+  for (const suffix of ['', '&error=access_denied&error_code=otp_expired']) {
+    const response = await GET(new NextRequest(
+      `https://maxvideoai.com/auth/callback?flow=signup&next=${encodeURIComponent(next)}${suffix}`
+    ));
+    const login = new URL(response.headers.get('location')!);
+    assert.equal(login.pathname, '/login');
+    assert.equal(login.searchParams.get('next'), next);
+    assert.equal(login.searchParams.get('authError'), 'signup_link_failed');
+  }
+});
