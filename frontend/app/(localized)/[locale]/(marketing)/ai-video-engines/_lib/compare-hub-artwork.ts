@@ -1,3 +1,4 @@
+import { loadHubExampleCovers } from '@/server/compare-hub-examples';
 import { modelCover } from '@/components/marketing/model-cover';
 import { HERO_ENGINE_MEDIA } from '@/components/marketing/home/home-redesign-visuals';
 import type { HubPair } from '@/lib/compare-hub/data';
@@ -22,12 +23,18 @@ export function hubCover(slug: string): string | undefined {
   return modelCover(slug) ?? posters[slug] ?? HERO_ENGINE_MEDIA[slug]?.posterSrc;
 }
 
+export async function loadHubCovers(slugs: string[]): Promise<Record<string, string | undefined>> {
+  const covers = Object.fromEntries(slugs.map(slug => [slug, hubCover(slug)]));
+  const selected = await loadHubExampleCovers(slugs.filter(slug => !covers[slug]));
+  return { ...covers, ...selected };
+}
+
 // Rotate reviewed stills in display order when several cards feature the same model.
-export function popularCovers(pairs: HubPair[]) {
+export function popularCovers(pairs: HubPair[], covers: Record<string, string | undefined> = {}) {
   const seen = new Map<string, number>();
   return pairs.map(pair => Object.fromEntries([pair.leftSlug, pair.rightSlug].map(slug => {
     const choices = [...new Set([
-      hubCover(slug),
+      covers[slug] ?? hubCover(slug),
       HERO_ENGINE_MEDIA[slug]?.posterSrc,
       slug === 'magi-2' ? '/hero/showcase-magi-2-the-leap-10s.webp' : undefined,
       ...proofs.filter(shot => shot.modelSlug === slug && shot.kind === 'video-poster').map(shot => shot.display.url),

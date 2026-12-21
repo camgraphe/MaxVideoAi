@@ -144,3 +144,28 @@ test('the comparison hub uses approved artwork and keeps model variants distinct
   }
   assert.equal(hubCover('unknown-variant'), undefined);
 });
+
+test('hub examples allow exact model aliases, exclude siblings and reject protected or missing media', async () => {
+  const { exampleCover } = await import('../frontend/server/compare-hub-examples');
+  const { loadHubCovers } = await import('../frontend/app/(localized)/[locale]/(marketing)/ai-video-engines/_lib/compare-hub-artwork');
+  const src = 'https://media.maxvideoai.com/renders/poster.jpg';
+  const video = {
+    engineId: 'seedance-2-0-mini', visibility: 'public' as const, indexable: true,
+    videoUrl: 'https://media.maxvideoai.com/renders/video.mp4', thumbUrl: src,
+  };
+  const slug = 'dreamina-seedance-2-0-mini';
+  assert.equal(exampleCover(slug, video), src);
+  assert.equal(exampleCover(slug, { ...video, thumbUrl: src.replace('media.maxvideoai.com', 'videohub-uploads-us.s3.amazonaws.com') }), src);
+  assert.equal(exampleCover('kling-3-standard', { ...video, engineId: 'kling-3-pro' }), undefined);
+  assert.equal(exampleCover('minimax-hailuo-02-text', { ...video, engineId: 'minimax-hailuo-02-image' }), undefined);
+  assert.equal(exampleCover(slug, undefined), undefined);
+  assert.equal(exampleCover(slug, { ...video, visibility: 'private' }), undefined);
+  assert.equal(exampleCover(slug, { ...video, indexable: false }), undefined);
+  assert.equal(exampleCover(slug, { ...video, videoUrl: undefined }), undefined);
+  for (const thumbUrl of [undefined, '/api/private', src + '?token=secret', 'https://other.invalid/poster.jpg']) {
+    assert.equal(exampleCover(slug, { ...video, thumbUrl }), undefined);
+  }
+  const covers = await loadHubCovers(['kling-v4', 'gemini-omni-flash']);
+  assert.ok(covers['kling-v4']);
+  assert.equal(covers['gemini-omni-flash'], undefined);
+});

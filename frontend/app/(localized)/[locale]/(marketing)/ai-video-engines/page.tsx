@@ -22,7 +22,7 @@ import {
   isPublishedComparisonSlug,
 } from '@/lib/compare-hub/data';
 import { isComparisonIndexable } from '@/lib/compare-hub/indexation';
-import { hubCover, popularCovers } from './_lib/compare-hub-artwork';
+import { loadHubCovers, popularCovers } from './_lib/compare-hub-artwork';
 import { ComparisonPreview } from './_components/ComparisonPreview';
 import './compare-visuals.css';
 import { CompareNowWidget } from './CompareNowWidget.client';
@@ -61,13 +61,16 @@ export default async function AiVideoEnginesPage() {
   const bestForCta = getBestForCta(locale);
   const engines = getHubEngines();
   const enginesWithWaitlist = getHubEngines({ includeLimited: true, includeWaitlist: true });
-  const { scores: scoreMap, reviews: scoreReviews, launchScores } = await loadHubEngineScoreData(locale);
+  const [{ scores: scoreMap, reviews: scoreReviews, launchScores }, covers] = await Promise.all([
+    loadHubEngineScoreData(locale),
+    loadHubCovers(illustrated ? engines.map(engine => engine.modelSlug) : []),
+  ]);
   const enginesBySlug = new Map(engines.map((engine) => [engine.modelSlug, engine]));
   const isIndexablePair = (slug: string) => isComparisonIndexable(locale, slug);
 
   const engineOptions = engines.map((engine) => ({ value: engine.modelSlug, label: engine.marketingName }));
   const popularComparisons = getPopularComparisons(engines).filter((pair) => isIndexablePair(pair.slug)).slice(0, 6);
-  const pickCovers = illustrated ? popularCovers(popularComparisons) : [];
+  const pickCovers = illustrated ? popularCovers(popularComparisons, covers) : [];
   const useCaseBuckets = getUseCaseBuckets(engines).map((bucket) => ({
     id: bucket.id,
     label: copy.useCaseLabels[bucket.id] ?? bucket.id,
@@ -103,7 +106,6 @@ export default async function AiVideoEnginesPage() {
       slug: pair.slug,
       label: pair.label,
     }));
-  const covers = illustrated ? Object.fromEntries(engines.map(engine => [engine.modelSlug, hubCover(engine.modelSlug)])) : {};
   const engineMetaBySlug = Object.fromEntries(
     engines.map((engine) => [
       engine.modelSlug,
