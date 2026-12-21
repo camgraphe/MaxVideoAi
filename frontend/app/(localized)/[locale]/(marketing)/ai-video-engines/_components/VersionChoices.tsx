@@ -1,39 +1,54 @@
+import Image from 'next/image';
+import { ArrowUpRight } from 'lucide-react';
 import type { AppLocale } from '@/i18n/locales';
 import { Link } from '@/i18n/navigation';
 import { getRuntimeModelByCanonicalSlug, isRuntimeModelPublicCurrent } from '@/config/model-runtime';
 import type { HubPair } from '@/lib/compare-hub/data';
 import { versionChoices } from '@/lib/compare-hub/version-choices';
+import { HubRail, type RailLabels } from './HubRail.client';
 
-export function VersionChoices({ locale, entries, title }: {
+// Full-size stills for pairings where the picker uses a compact thumbnail.
+const featureStills: Record<string, string> = {
+  'kling-v4': '/hero/showcase-kling-v4-meter-running-18s.webp',
+  'minimax-h3-max': '/hero/showcase-minimax-h3-max-8s.webp',
+};
+
+export function VersionChoices({ locale, entries, title, covers, controls }: {
   locale: AppLocale;
   entries: Pick<HubPair, 'slug' | 'label'>[];
   title: string;
+  covers: Record<string, string | undefined>;
+  controls: RailLabels;
 }) {
   const pairs = versionChoices.flatMap(choice => {
     const pair = entries.find(entry => entry.slug === choice.slug);
     if (!pair || !pair.slug.split('-vs-').every(slug => isRuntimeModelPublicCurrent(getRuntimeModelByCanonicalSlug(slug)))) return [];
-    return [{ ...pair, question: choice[locale] }];
+    const [left, right] = pair.slug.split('-vs-');
+    return [{ ...pair, question: choice[locale], src: featureStills[right] ?? featureStills[left] ?? covers[right] ?? covers[left] }];
   });
   if (!pairs.length) return null;
   return (
-    <nav aria-label={title} className="hub-versions">
-      <h3 className="text-xl font-semibold text-text-primary">{title}</h3>
-      <div className="mt-4 grid grid-cols-1 gap-x-6 sm:grid-cols-2 lg:grid-cols-3">
+    <section id="compare-versions" aria-label={title} className="hub-versions scroll-mt-24">
+      <HubRail title={title} labels={controls}>
         {pairs.map(pair => (
           <Link
             key={pair.slug}
             prefetch={false}
             href={{ pathname: '/ai-video-engines/[slug]', params: { slug: pair.slug } }}
-            className="group flex items-center justify-between gap-3 border-t border-hairline py-4"
+            className="hub-feature"
           >
-            <span>
-              <span className="block text-xs font-semibold text-text-secondary">{pair.label}</span>
-              <span className="mt-1 block text-base font-semibold leading-snug text-text-primary group-hover:text-brand">{pair.question}</span>
-            </span>
-            <span className="text-brand" aria-hidden>→</span>
+            {pair.src && (
+              <span className="hub-still">
+                <Image src={pair.src} alt="" fill sizes="(max-width: 760px) 92vw, (max-width: 999px) 45vw, 420px"
+                  quality={52} loading="lazy" fetchPriority="low" />
+              </span>
+            )}
+            <span className="hub-feature-byline">{pair.label}</span>
+            <h3>{pair.question}</h3>
+            <ArrowUpRight aria-hidden size={19} />
           </Link>
         ))}
-      </div>
-    </nav>
+      </HubRail>
+    </section>
   );
 }

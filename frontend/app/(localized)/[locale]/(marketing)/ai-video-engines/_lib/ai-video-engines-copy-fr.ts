@@ -22,6 +22,7 @@ export const FR_HUB_COPY: HubCopy = {
         },
       },
     },
+    railControls: { previous: 'Précédent', next: 'Suivant' },
     sections: {
       versionsTitle: 'Quelle version choisir ?',
       popularTitle: 'Comparatifs populaires',

@@ -22,6 +22,7 @@ export type HubCopy = {
       modeLabels: Record<string, string>;
     };
   };
+  railControls: { previous: string; next: string };
   sections: {
     versionsTitle: string;
     popularTitle: string;

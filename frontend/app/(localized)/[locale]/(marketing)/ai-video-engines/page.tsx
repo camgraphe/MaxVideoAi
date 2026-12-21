@@ -1,3 +1,4 @@
+import { ArrowUpRight, ChevronDown, Layers, Plus, BookOpen, MessageCircle, ShieldCheck } from 'lucide-react';
 import { SeedanceLaunchLink } from '@/components/marketing/SeedanceLaunchLink';
 import './comparison-opening.css';
 import { pageSocialImage } from '@/lib/seo/social-preview-images';
@@ -23,10 +24,12 @@ import {
 } from '@/lib/compare-hub/data';
 import { isComparisonIndexable } from '@/lib/compare-hub/indexation';
 import { loadHubCovers, popularCovers } from './_lib/compare-hub-artwork';
+import { getUseCaseScene } from './_lib/compare-use-scenes';
 import { buildHubCollection } from './_lib/compare-hub-schema';
 import { VersionChoices } from './_components/VersionChoices';
 import { ComparisonPreview } from './_components/ComparisonPreview';
 import './compare-visuals.css';
+import './comparison-browse.css';
 import { CompareNowWidget } from './CompareNowWidget.client';
 import { UseCaseExplorer } from './UseCaseExplorer.client';
 import { EnginesCatalog, type EngineCatalogCard } from './EnginesCatalog.client';
@@ -77,7 +80,11 @@ export default async function AiVideoEnginesPage() {
     id: bucket.id,
     label: copy.useCaseLabels[bucket.id] ?? bucket.id,
     pairs: bucket.pairs.filter((pair) => isIndexablePair(pair.slug)),
-  }));
+  })).filter(bucket => bucket.pairs.length > 0).map(bucket => illustrated ? {
+    ...bucket,
+    scene: getUseCaseScene(bucket.id, locale),
+    images: popularCovers(bucket.pairs, covers),
+  } : bucket);
 
   const toEngineCards = (list: ReturnType<typeof getHubEngines>): EngineCatalogCard[] =>
     list.map((engine) => {
@@ -135,6 +142,14 @@ export default async function AiVideoEnginesPage() {
   }).filter((entry) => isIndexablePair(entry.slug));
   if (!quickStartComparisons.length && defaultComparison) quickStartComparisons.push(defaultComparison);
 
+  // Show quick starts once, in the searchable list. The remaining links stay in native HTML.
+  const starts = new Set(quickStartComparisons.map(pair => pair.slug));
+  const directoryEntries = illustrated
+    ? [...quickStartComparisons, ...allComparisonEntries.filter(pair => !starts.has(pair.slug))]
+    : allComparisonEntries;
+  const directoryBrands = illustrated ? Object.fromEntries(enginesWithWaitlist.map(model => [
+    model.modelSlug, { name: model.marketingName, id: model.brandId },
+  ])) : undefined;
   const shortcuts = quickStartComparisons.length ? (
     <div className="hub-shortcuts flex flex-wrap items-center justify-center gap-x-3 gap-y-2 text-xs">
       <span className="font-semibold uppercase tracking-micro text-text-muted">
@@ -257,90 +272,58 @@ export default async function AiVideoEnginesPage() {
               );
             })}
           </div>
-          {illustrated && <VersionChoices locale={locale} entries={allComparisonEntries} title={copy.sections.versionsTitle} />}
         </section>
+
+        {illustrated && (
+          <VersionChoices locale={locale} entries={allComparisonEntries} title={copy.sections.versionsTitle}
+            controls={copy.railControls} covers={covers} />
+        )}
 
         <section id="compare-uses" className="stack-gap scroll-mt-24">
-          <div className="max-w-2xl">
+          <div className="hub-section-heading">
             <h2 className="text-2xl font-semibold text-text-primary sm:text-3xl">{copy.sections.useCasesTitle}</h2>
-            <p className="mt-2 text-sm leading-relaxed text-text-secondary">{copy.sections.useCasesIntro}</p>
-          </div>
-          <UseCaseExplorer covers={illustrated ? covers : undefined} buckets={useCaseBuckets} compareLabel={copy.popularCompareLabel} />
-          {mcpLink ? (
-            <Link href={mcpLink.href} className="inline-flex text-sm font-semibold text-brand transition hover:text-brandHover">
-              {mcpLink.label} →
-            </Link>
-          ) : null}
-          <div className="hub-guides rounded-2xl border border-hairline bg-surface p-5 shadow-card">
-            <h3 className="text-base font-semibold text-text-primary">{bestForCta.title}</h3>
-            <p className="mt-2 text-sm leading-relaxed text-text-secondary">{bestForCta.body}</p>
-            <Link
-              href={{ pathname: '/ai-video-engines/best-for' }}
-              className="mt-4 inline-flex text-sm font-semibold text-brand transition hover:text-brandHover"
-            >
-              {bestForCta.label} →
+            <Link href={{ pathname: '/ai-video-engines/best-for' }} className="hub-guide-link text-sm font-semibold text-brand">
+              <BookOpen size={17} aria-hidden />{bestForCta.label}<ArrowUpRight size={16} aria-hidden />
             </Link>
           </div>
-        </section>
-
-        <section className="stack-gap">
-          <h2 className="text-2xl font-semibold text-text-primary sm:text-3xl">{copy.sections.enginesTitle}</h2>
-          <p className="text-sm text-text-secondary">{copy.sections.enginesIntro}</p>
-          <SeedanceLaunchLink locale={locale} placement="compare" />
-          <details className="group rounded-2xl border border-hairline bg-surface p-4 shadow-card">
-            <summary className="flex cursor-pointer list-none items-center justify-between rounded-xl border border-hairline bg-bg px-4 py-3 text-left transition hover:border-text-muted">
-              <span className="min-w-0">
-                <span className="block text-sm font-semibold text-text-primary">{enginesToggleLabel}</span>
-                <span className="block text-xs text-text-muted group-open:hidden">
-                  {copy.sections.enginesToggleHintClosed}
-                </span>
-                <span className="hidden text-xs text-text-muted group-open:block">
-                  {copy.sections.enginesToggleHintOpen}
-                </span>
-              </span>
-              <span
-                aria-hidden
-                className="ml-3 inline-flex h-7 w-7 items-center justify-center rounded-full border border-hairline text-text-secondary transition group-open:rotate-180"
-              >
-                ▼
-              </span>
-            </summary>
-            <div className="mt-4">
-              <EnginesCatalog cards={engineCards} extendedCards={extendedEngineCards} labels={copy.catalogLabels} />
-            </div>
-          </details>
+          <UseCaseExplorer controls={copy.railControls} buckets={useCaseBuckets} />
         </section>
 
         <section id="all-comparisons" className="stack-gap scroll-mt-24">
-          <div className="max-w-2xl">
-            <h2 className="text-2xl font-semibold text-text-primary sm:text-3xl">{copy.sections.allComparisonsTitle}</h2>
-            <p className="mt-2 text-sm leading-relaxed text-text-secondary">
-              {copy.sections.allComparisonsIntro}{' '}
-            <Link
-              href={{ pathname: '/docs/[slug]', params: { slug: 'brand-safety' } }}
-              className="font-semibold text-brand hover:text-brandHover"
-            >
-              {copy.sections.complianceLabel}
-            </Link>
-            .
-            </p>
-          </div>
-          {illustrated && shortcuts}
-          <ComparisonsDirectory
-            entries={allComparisonEntries}
-            labels={copy.listLabels}
-            initialCount={24}
-          />
+          <ComparisonsDirectory entries={directoryEntries} labels={copy.listLabels} title={copy.sections.allComparisonsTitle}
+            brands={directoryBrands} initialCount={illustrated ? 12 : 24} />
+          <details className="hub-catalog group">
+            <summary>
+              <Layers size={23} strokeWidth={1.6} aria-hidden />
+              <span>
+                <strong>{enginesToggleLabel}</strong>
+                <span>{copy.sections.enginesIntro}</span>
+              </span>
+              <ChevronDown aria-hidden size={21} />
+            </summary>
+            <EnginesCatalog cards={engineCards} extendedCards={extendedEngineCards} labels={copy.catalogLabels} />
+          </details>
+          <SeedanceLaunchLink locale={locale} placement="compare" />
         </section>
 
         <section className="compare-questions stack-gap">
-          <h2 className="text-2xl font-semibold text-text-primary sm:text-3xl">{copy.sections.faqTitle}</h2>
-          <div className="stack-gap-sm text-base leading-relaxed text-text-secondary">
-            {copy.faq.map((item) => (
-              <article key={item.question} className="rounded-card border border-hairline bg-surface p-5 shadow-card">
-                <h3 className="text-lg font-semibold text-text-primary">{item.question}</h3>
-                <p className="mt-2 text-sm text-text-secondary">{item.answer}</p>
-              </article>
+          <div>
+            <h2 className="text-2xl font-semibold text-text-primary sm:text-3xl">{copy.sections.faqTitle}</h2>
+            <div className="hub-help">
+              {mcpLink && <Link href={mcpLink.href}>
+                <MessageCircle aria-hidden size={18} />{mcpLink.label}<ArrowUpRight aria-hidden size={16} />
+              </Link>}
+              <Link href={{ pathname: '/docs/[slug]', params: { slug: 'brand-safety' } }}>
+                <ShieldCheck aria-hidden size={18} />{copy.sections.complianceLabel}<ArrowUpRight aria-hidden size={16} />
+              </Link>
+            </div>
+          </div>
+          <div className="hub-answers">
+            {copy.faq.map(item => (
+              <details key={item.question}>
+                <summary>{item.question}<Plus size={19} aria-hidden /></summary>
+                <p>{item.answer}</p>
+              </details>
             ))}
           </div>
         </section>
