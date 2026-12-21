@@ -42,7 +42,7 @@ export function CompareDetailHero({
     : null;
   return (
     <>
-      <div className="text-sm text-text-muted">
+      <div className={duel ? 'compare-back is-illustrated' : 'compare-back'}>
         <Link href={compareHubHref} className="inline-flex items-center gap-2 font-semibold text-brand hover:text-brandHover">
           <ArrowLeft className="h-4 w-4" aria-hidden />
           {compareCopy.hero?.back ?? 'Back to comparisons'}

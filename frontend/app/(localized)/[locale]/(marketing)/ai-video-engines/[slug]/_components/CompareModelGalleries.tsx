@@ -3,7 +3,7 @@ import type { CompareMetric } from '../_lib/compare-page-scorecard';
 import type { ReactNode } from 'react';
 import { CompareDuelCover } from './CompareDuelCover.client';
 import { samePromptText } from '../_lib/compare-same-prompt-copy';
-import { ArrowUpRight } from 'lucide-react';
+import { ArrowUpRight, ChartNoAxesColumn, Clapperboard, SlidersHorizontal, Tag } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
 import type { AppLocale } from '@/i18n/locales';
 import { getExamplesHref } from '@/lib/examples-links';
@@ -37,15 +37,17 @@ export function CompareModelGalleries({
   const heading = <div className="compare-gallery-heading">
     <h2 className={hero ? 'sr-only' : undefined}>{copy.examples}</h2><p>{copy.galleryNote}</p>
     {hero && <nav aria-label={actions.jump}>
-      {hasSamePrompt && <a href="#same-prompt">{samePromptText[locale].heading}</a>}
-      <a href="#scores">{actions.scores}</a>
-      <a href="#pricing">{actions.pricing}</a>
+      <a href="#scores"><ChartNoAxesColumn size={17} aria-hidden />{actions.scores}</a>
+      {hasSamePrompt && <a href="#same-prompt"><Clapperboard size={17} aria-hidden />{samePromptText[locale].heading}</a>}
+      <a href="#pricing"><Tag size={16} aria-hidden />{actions.pricing}</a>
+      <a href="#specs"><SlidersHorizontal size={16} aria-hidden />{copy.specs}</a>
     </nav>}
   </div>;
   return <section className={hero ? 'compare-galleries compare-illustrated' : 'compare-galleries'} id="examples">
     {!hero && heading}
     <CompareGalleryReader key={videos.map(video => video.id).join('/')} locale={locale} videos={videos}>
-      {hero && <div className="compare-duel-stage">
+      <div className={hero ? 'compare-duel-stage' : undefined}>
+      {hero && <>
         <div className="compare-duel-images">
           {groups.map(([side, entry]) => (
             <CompareDuelCover key={side} side={side} name={formatEngineName(entry)} watchLabel={copy.watch}
@@ -53,7 +55,7 @@ export function CompareModelGalleries({
           ))}
         </div>
         {hero}
-      </div>}
+      </>}
       <div className="compare-gallery-pair">
         {groups.map(([side, entry]) => {
           const name = formatEngineName(entry);
@@ -78,6 +80,7 @@ export function CompareModelGalleries({
               review={review} estimated={!review && engineScoreReviewsBySlug?.[entry.modelSlug] === 'editorial-estimated'} />}
           </article>;
         })}
+      </div>
       </div>
     </CompareGalleryReader>
     {hero && heading}

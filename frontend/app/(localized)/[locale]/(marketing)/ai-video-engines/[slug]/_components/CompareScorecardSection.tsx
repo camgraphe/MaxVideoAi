@@ -1,3 +1,4 @@
+import type { CompareGalleryVideo } from '../_lib/compare-gallery-data';
 import { formatScoreDate, SCORE_TEXT, type ComparisonLaunchReview } from '../_lib/compare-score-copy';
 import { getCompareEditorialCopy, getCompareDetailActions } from '../_lib/compare-editorial-copy';
 import { ChevronDown } from 'lucide-react';
@@ -19,6 +20,7 @@ import { CompareScoreActions } from './CompareScoreActions.client';
 
 
 type CompareScorecardSectionProps = {
+  galleries: { left: CompareGalleryVideo[]; right: CompareGalleryVideo[] };
   activeLocale: AppLocale;
   leftScoreReview?: BenchmarkScoreReview | null;
   rightScoreReview?: BenchmarkScoreReview | null;
@@ -43,7 +45,7 @@ type CompareScorecardSectionProps = {
 };
 
 export function CompareScorecardSection({
-  activeLocale, comparisonMarkdown, canonicalUrl, leftScoreReview, rightScoreReview,
+  galleries, activeLocale, comparisonMarkdown, canonicalUrl, leftScoreReview, rightScoreReview,
   compareCopy,
   comparisonMetrics,
   criteriaCount,
@@ -71,12 +73,65 @@ export function CompareScorecardSection({
     <>
       <div id="scores" className="compare-score-panel">
         <div className="compare-score-intro">
-          <h2 className="compare-chapter">
-            {copy.scoreTitle}
-          </h2>
+          <h2 className="compare-chapter">{copy.scoreTitle}</h2>
+          <CompareScoreActions locale={activeLocale} markdown={comparisonMarkdown} canonicalUrl={canonicalUrl} />
+        </div>
+        <div id="create" className="compare-score-stage">
+          <CompareGenerateCard
+            video={galleries.left[3] ?? galleries.left[1] ?? galleries.left[0]}
+            watchLabel={copy.watch}
+            canGenerate={leftCanGenerate}
+            entry={left}
+            fullProfileLabel={compareCopy.scorecard?.fullProfile ?? 'Full engine profile'}
+            generateButtonLabel={formatTemplate(compareCopy.scorecard?.generateWith ?? 'Generate with {engine}', {
+              engine: formatEngineName(left),
+            })}
+            generateWithLabel={generateWithLabel}
+            side="left"
+          />
+          <div className="compare-result">
+            <CompareScoreGrid left={left} right={right} metrics={mainMetrics} locale={activeLocale} leftName={leftName} rightName={rightName} missingLabel={labels.na} />
+
+            {remainingMetrics.length ? <details className="compare-more-scores" data-comparison-section="scores">
+              <summary className="compare-disclosure-trigger">
+                <span className="compare-disclosure-copy">
+                  <small className="compare-when-closed">{actions.shown.replace('{shown}', String(mainMetrics.length)).replace('{total}', String(criteriaCount))}</small>
+                  <small className="compare-when-open">{actions.shown.replace('{shown}', String(orderedMetrics.length)).replace('{total}', String(criteriaCount))}</small>
+                  <strong className="compare-when-closed">{actions.more.replace('{count}', String(remainingMetrics.length))}</strong>
+                  <strong className="compare-when-open">{actions.fewer}</strong>
+                </span>
+                <span className="compare-disclosure-arrow"><ChevronDown size={22} aria-hidden="true" /></span>
+              </summary>
+              <CompareScoreGrid left={left} right={right} metrics={remainingMetrics} locale={activeLocale} leftName={leftName} rightName={rightName} missingLabel={labels.na} />
+            </details> : null}
+
+          </div>
+          <CompareGenerateCard
+            video={galleries.right[3] ?? galleries.right[1] ?? galleries.right[0]}
+            watchLabel={copy.watch}
+            canGenerate={rightCanGenerate}
+            entry={right}
+            fullProfileLabel={compareCopy.scorecard?.fullProfile ?? 'Full engine profile'}
+            generateButtonLabel={formatTemplate(compareCopy.scorecard?.generateWith ?? 'Generate with {engine}', {
+              engine: formatEngineName(right),
+            })}
+            generateWithLabel={generateWithLabel}
+            side="right"
+          />
+        </div>
+        <div className="compare-score-footer">
+          <div>
+            <p>{text.subtitle}</p>
+            <details>
+              <summary>{{ fr: 'Calcul des notes et dates de mise à jour', es: 'Cálculo y fechas de actualización', en: 'Scoring and update dates' }[activeLocale]}</summary>
+              <p className="compare-score-dates">{text.updated}: {leftName} {leftScoreUpdated ? <time dateTime={leftScoreUpdated}>{formatScoreDate(leftScoreUpdated, activeLocale, text.missingDate)}</time> : text.missingDate} · {rightName} {rightScoreUpdated ? <time dateTime={rightScoreUpdated}>{formatScoreDate(rightScoreUpdated, activeLocale, text.missingDate)}</time> : text.missingDate}</p>
+              <p>{withLaunchEditorialReview ? text.benchmarkFormula : text.formula}</p>
+              <p>{text.pricing}</p>
+            </details>
+          </div>
           <BenchmarkMethodologyLink locale={activeLocale} variant="pill" />
-          <p>{text.subtitle}</p>
-          <p className="compare-score-dates">{text.updated}: {leftName} {leftScoreUpdated ? <time dateTime={leftScoreUpdated}>{formatScoreDate(leftScoreUpdated, activeLocale, text.missingDate)}</time> : text.missingDate} · {rightName} {rightScoreUpdated ? <time dateTime={rightScoreUpdated}>{formatScoreDate(rightScoreUpdated, activeLocale, text.missingDate)}</time> : text.missingDate}</p>
+        </div>
+        <div className="compare-reviews">
           {withLaunchEditorialReview ? (
             <details className="mt-3 text-sm leading-6 text-text-secondary">
               <summary className="cursor-pointer font-semibold text-text-primary">{text.launchReviewLabel}</summary>
@@ -105,52 +160,6 @@ export function CompareScorecardSection({
             <p className="mt-2 text-xs font-semibold text-text-muted">{scorecardProvisionalNote}</p>
           ) : null}
         </div>
-        <CompareScoreGrid left={left} right={right} metrics={mainMetrics} locale={activeLocale} leftName={leftName} rightName={rightName} missingLabel={labels.na} />
-
-        {remainingMetrics.length ? <details className="compare-more-scores" data-comparison-section="scores">
-          <summary className="compare-disclosure-trigger">
-            <span className="compare-disclosure-copy">
-              <small className="compare-when-closed">{actions.shown.replace('{shown}', String(mainMetrics.length)).replace('{total}', String(criteriaCount))}</small>
-              <small className="compare-when-open">{actions.shown.replace('{shown}', String(orderedMetrics.length)).replace('{total}', String(criteriaCount))}</small>
-              <strong className="compare-when-closed">{actions.more.replace('{count}', String(remainingMetrics.length))}</strong>
-              <strong className="compare-when-open">{actions.fewer}</strong>
-            </span>
-            <span className="compare-disclosure-arrow"><ChevronDown size={22} aria-hidden="true" /></span>
-          </summary>
-          <CompareScoreGrid left={left} right={right} metrics={remainingMetrics} locale={activeLocale} leftName={leftName} rightName={rightName} missingLabel={labels.na} />
-        </details> : null}
-
-        <div className="compare-score-footer">
-          <div>
-            <p>{withLaunchEditorialReview ? text.benchmarkFormula : text.formula}</p>
-            <p>{text.pricing}</p>
-          </div>
-          <CompareScoreActions locale={activeLocale} markdown={comparisonMarkdown} canonicalUrl={canonicalUrl} />
-        </div>
-
-      </div>
-
-      <div id="create" className="compare-generate-links mt-4 grid gap-4 sm:grid-cols-2">
-        <CompareGenerateCard
-          canGenerate={leftCanGenerate}
-          entry={left}
-          fullProfileLabel={compareCopy.scorecard?.fullProfile ?? 'Full engine profile'}
-          generateButtonLabel={formatTemplate(compareCopy.scorecard?.generateWith ?? 'Generate with {engine}', {
-            engine: formatEngineName(left),
-          })}
-          generateWithLabel={generateWithLabel}
-          side="left"
-        />
-        <CompareGenerateCard
-          canGenerate={rightCanGenerate}
-          entry={right}
-          fullProfileLabel={compareCopy.scorecard?.fullProfile ?? 'Full engine profile'}
-          generateButtonLabel={formatTemplate(compareCopy.scorecard?.generateWith ?? 'Generate with {engine}', {
-            engine: formatEngineName(right),
-          })}
-          generateWithLabel={generateWithLabel}
-          side="right"
-        />
       </div>
     </>
   );

@@ -139,16 +139,17 @@ export function CompareDetailContent({
       rightOverall={rightOverall}
     />
   );
+  const opening = { left: galleries.left.slice(0, 3), right: galleries.right.slice(0, 3) };
   const gallery = (
-    <CompareModelGalleries locale={activeLocale} left={left} right={right} galleries={galleries}
+    <CompareModelGalleries locale={activeLocale} left={left} right={right} galleries={opening}
       hero={duel ? cards : undefined} hasSamePrompt={samePromptCases.length > 0}
       {...scores} />
   );
   return (
     <div id="comparison-detail" data-model-left={left.modelSlug} data-model-right={right.modelSlug} className="compare-editorial relative isolate">
       <CompareInteractionTracking locale={activeLocale} />
-      <div className="container-page max-w-[1280px] section">
-        <div className="space-y-4 sm:space-y-5">
+      <div className="compare-canvas">
+        <div className="compare-flow">
           <CompareDetailHero
             {...pair}
             compareHubHref={compareHubHref}
@@ -163,7 +164,7 @@ export function CompareDetailContent({
             left={left} right={right} pageOverride={pageOverride} specRows={specRows} />
           {!duel && gallery}
           <section className="compare-report">
-            <CompareScorecardSection
+            <CompareScorecardSection galleries={galleries}
               leftScoreReview={leftScoreReview}
               rightScoreReview={rightScoreReview}
               comparisonMarkdown={comparisonMarkdown}
@@ -216,7 +217,7 @@ export function CompareDetailContent({
             webPageJsonLd={webPageJsonLd}
           />
 
-          <div className="text-sm text-text-muted">
+          <div className="compare-return">
             <Link href={compareHubHref} className="font-semibold text-brand hover:text-brandHover">
               {compareCopy.hero?.back ?? 'Back to comparisons'}
             </Link>

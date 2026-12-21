@@ -1,3 +1,4 @@
+import { modelCover } from '@/components/marketing/model-cover';
 import type { AppLocale } from '@/i18n/locales';
 import { isPublishedComparisonSlug } from '@/lib/compare-hub/data';
 import { isComparisonIndexable } from '@/lib/compare-hub/indexation';
@@ -7,7 +8,7 @@ import { formatEngineName, getCanonicalCompareSlug, resolveEngines } from './com
 export type RelatedComparisonLink = {
   href: { pathname: string; params: { slug: string } };
   label: string;
-  models: { id: string; label: string; brandId: string }[];
+  models: { id: string; label: string; brandId: string; cover: string | undefined }[];
 };
 
 export function buildRelatedComparisonLinks(canonicalSlug: string, locale: AppLocale): RelatedComparisonLink[] {
@@ -22,7 +23,7 @@ export function buildRelatedComparisonLinks(canonicalSlug: string, locale: AppLo
       return {
         href: { pathname: '/ai-video-engines/[slug]', params: { slug: canonicalPair } },
         models: [resolvedPair.left, resolvedPair.right].map(entry => ({
-          id: entry.engineId, brandId: entry.brandId, label: formatEngineName(entry),
+          cover: modelCover(entry.modelSlug), id: entry.engineId, brandId: entry.brandId, label: formatEngineName(entry),
         })),
         label: `${formatEngineName(resolvedPair.left)} vs ${formatEngineName(resolvedPair.right)}`,
       };

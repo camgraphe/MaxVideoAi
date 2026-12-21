@@ -1,3 +1,4 @@
+import { CompareFraming } from './CompareFraming.client';
 import WatchLink from 'next/link';
 import { comparisonPromptLinks } from '@/lib/examples/prompt-films';
 import { ChevronDown, Timer, Monitor, AudioLines, Ratio } from 'lucide-react';
@@ -35,11 +36,16 @@ export function CompareCapabilityScoreboard({ activeLocale, compareCopy, labels,
 
   return (
     <section id="capabilities" className="compare-spec-panel mx-auto max-w-[940px]">
-      <h2 className="compare-chapter">{scoreboard.title}</h2>
-      <CompareSpecsTable rows={selectCapabilityScoreboardRows(specRows)} locale={activeLocale} labels={labels}
-        leftName={formatEngineName(left)} rightName={formatEngineName(right)}
-        criterionLabel={compareCopy.keySpecs?.keyLabel ?? 'Key spec'} />
-      <p className="mt-3 text-center text-sm text-text-secondary">{scoreboard.scoreNote}</p>
+      <details>
+        <summary className="compare-disclosure-trigger">
+          <h2 className="text-xl font-semibold">{scoreboard.title}</h2>
+          <span className="compare-disclosure-arrow"><ChevronDown size={22} aria-hidden="true" /></span>
+        </summary>
+        <CompareSpecsTable rows={selectCapabilityScoreboardRows(specRows)} locale={activeLocale} labels={labels}
+          leftName={formatEngineName(left)} rightName={formatEngineName(right)}
+          criterionLabel={compareCopy.keySpecs?.keyLabel ?? 'Key spec'} />
+      </details>
+      <p className="text-sm text-text-secondary">{scoreboard.scoreNote}</p>
     </section>
   );
 }
@@ -95,24 +101,21 @@ export function CompareSpecsSection({
   });
   return (
     <section id="specs" className="compare-spec-panel">
-      <h2 className="compare-chapter">
-        {editorialCopy.specs}
-      </h2>
-      <p className="compare-summary">
-        {stripAudioReferencesForSilentPair(
-          compareCopy.keySpecs?.subtitle ??
-            'Compare key AI video model specs side-by-side (pricing, inputs, resolution, duration, aspect ratios, audio, and core controls). This is a high-level snapshot — see the full engine profile for the complete feature set and prompt examples.',
-          pairHasNativeAudio
-        )}
-      </p>
-
-      <div className="compare-spec-preview">
-        {previewRows.map(({ row, Icon }) => <article key={row.label}>
-          <h3><span className="compare-spec-icon"><Icon size={18} aria-hidden="true" /></span>{row.label}</h3>
-          <dl>{[{ entry: left, value: row.left, side: 'left' }, { entry: right, value: row.right, side: 'right' }].map(({ entry, value, side }) => <div key={entry.modelSlug} className={`compare-spec-side compare-spec-side--${side}`}>
-            <dt>{formatEngineName(entry)}</dt><dd>{localizeSpecDetailValue(value, activeLocale, { pending: labels.pending, supported: labels.supported, notSupported: labels.notSupported })}</dd>
-          </div>)}</dl>
-        </article>)}
+      <div className="compare-spec-stage">
+        <CompareFraming locale={activeLocale} />
+        <div>
+          <h2 className="compare-chapter">
+            {editorialCopy.specs}
+          </h2>
+          <div className="compare-spec-preview">
+            {previewRows.map(({ row, Icon }) => <article key={row.label}>
+              <h3><span className="compare-spec-icon"><Icon size={18} aria-hidden="true" /></span>{row.label}</h3>
+              <dl>{[{ entry: left, value: row.left, side: 'left' }, { entry: right, value: row.right, side: 'right' }].map(({ entry, value, side }) => <div key={entry.modelSlug} className={`compare-spec-side compare-spec-side--${side}`}>
+                <dt>{formatEngineName(entry)}</dt><dd>{localizeSpecDetailValue(value, activeLocale, { pending: labels.pending, supported: labels.supported, notSupported: labels.notSupported })}</dd>
+              </div>)}</dl>
+            </article>)}
+          </div>
+        </div>
       </div>
       <details className="compare-spec-details" data-comparison-section="specifications">
         <summary className="compare-disclosure-trigger">
@@ -123,25 +126,33 @@ export function CompareSpecsSection({
           </span>
           <span className="compare-disclosure-arrow"><ChevronDown size={22} aria-hidden="true" /></span>
         </summary>
-      <CompareSpecsTable rows={specRows} locale={activeLocale} labels={labels} leftName={formatEngineName(left)} rightName={formatEngineName(right)} criterionLabel={compareCopy.keySpecs?.keyLabel ?? 'Key spec'} />
-      <p className="px-4 py-3 text-xs leading-5 text-text-muted">{compareDurationLabels(activeLocale).conditions}</p>
-
-      {specRows.some((row) => row.kind === 'latency') ? (
-        <p className="mt-3 text-xs leading-5 text-text-muted">
-          {compareCopy.keySpecs?.latencyNote ??
-            'Observed production times over 30 days; settings and queues vary. P90 means 90% of measured renders finished within this time. These are not controlled speed tests.'}{' '}
-          <Link href="/benchmarks" className="font-semibold text-brand underline underline-offset-4">
-            {compareCopy.keySpecs?.latencySource ?? 'Measurement method and limitations'}
-          </Link>
+        <p className="compare-summary">
+          {stripAudioReferencesForSilentPair(
+            compareCopy.keySpecs?.subtitle ??
+              'Compare key AI video model specs side-by-side (pricing, inputs, resolution, duration, aspect ratios, audio, and core controls). This is a high-level snapshot — see the full engine profile for the complete feature set and prompt examples.',
+            pairHasNativeAudio
+          )}
         </p>
-      ) : null}
 
-      {sources.length > 0 && <div className="compare-spec-sources">
-        <p>{activeLocale === 'fr' ? 'Documentation des capacités disponibles dans MaxVideoAI.' : activeLocale === 'es' ? 'Documentación de las capacidades disponibles en MaxVideoAI.' : 'Documentation for the capabilities available in MaxVideoAI.'}</p>
-        {sources.map(source => <p key={source.name}><strong>{source.name}: </strong>{formatSourceEntries(source.urls).map((entry, index) => <span key={`${index}-${entry.label}`}>
-          {index > 0 ? ' · ' : ''}{entry.href ? <a href={entry.href} target="_blank" rel="noopener noreferrer">{entry.label}</a> : <span>{entry.label}</span>}
-        </span>)}</p>)}
-      </div>}
+        <CompareSpecsTable rows={specRows} locale={activeLocale} labels={labels} leftName={formatEngineName(left)} rightName={formatEngineName(right)} criterionLabel={compareCopy.keySpecs?.keyLabel ?? 'Key spec'} />
+        <p className="px-4 py-3 text-xs leading-5 text-text-muted">{compareDurationLabels(activeLocale).conditions}</p>
+
+        {specRows.some((row) => row.kind === 'latency') ? (
+          <p className="mt-3 text-xs leading-5 text-text-muted">
+            {compareCopy.keySpecs?.latencyNote ??
+              'Observed production times over 30 days; settings and queues vary. P90 means 90% of measured renders finished within this time. These are not controlled speed tests.'}{' '}
+            <Link href="/benchmarks" className="font-semibold text-brand underline underline-offset-4">
+              {compareCopy.keySpecs?.latencySource ?? 'Measurement method and limitations'}
+            </Link>
+          </p>
+        ) : null}
+
+        {sources.length > 0 && <div className="compare-spec-sources">
+          <p>{activeLocale === 'fr' ? 'Documentation des capacités disponibles dans MaxVideoAI.' : activeLocale === 'es' ? 'Documentación de las capacidades disponibles en MaxVideoAI.' : 'Documentation for the capabilities available in MaxVideoAI.'}</p>
+          {sources.map(source => <p key={source.name}><strong>{source.name}: </strong>{formatSourceEntries(source.urls).map((entry, index) => <span key={`${index}-${entry.label}`}>
+            {index > 0 ? ' · ' : ''}{entry.href ? <a href={entry.href} target="_blank" rel="noopener noreferrer">{entry.label}</a> : <span>{entry.label}</span>}
+          </span>)}</p>)}
+        </div>}
       </details>
 
       {primaryLinks.length || promptLinks.length ? (

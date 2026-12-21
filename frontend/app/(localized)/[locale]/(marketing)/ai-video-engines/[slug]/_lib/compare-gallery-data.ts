@@ -10,10 +10,10 @@ export type CompareGalleryVideo = {
 };
 
 /** Model identity is checked even when a public playlist contains a sibling. */
-export function selectCompareGalleryVideos(videos: GalleryVideo[], modelSlug: string, engineId: string): CompareGalleryVideo[] {
+export function selectCompareGalleryVideos(videos: GalleryVideo[], modelSlug: string, engineId: string, limit: 3 | 4 = 3): CompareGalleryVideo[] {
   const allowed = new Set([modelSlug, engineId].map(id => normalizeEngineId(id) ?? id));
   const seen = new Set<string>();
-  return videos.filter(video => {
+  const eligible = videos.filter(video => {
     const id = normalizeEngineId(video.engineId) ?? video.engineId;
     const href = buildVideoWatchPath(video.id);
     const reviewed = video.visibility === 'private' && !video.indexable
@@ -22,7 +22,13 @@ export function selectCompareGalleryVideos(videos: GalleryVideo[], modelSlug: st
     if (!allowed.has(id) || (!publicWatchable && !reviewed) || !video.videoUrl || !video.thumbUrl || seen.has(video.id)) return false;
     seen.add(video.id);
     return true;
-  }).slice(0, 3).map(video => {
+  });
+  const selected = eligible.slice(0, 3);
+  if (limit === 4 && eligible.length > 3) {
+    // The scorecard's tall crop suits portrait clips. Keep the opening order intact.
+    selected.push(eligible.slice(3).find(video => video.aspectRatio === '9:16') ?? eligible[3]);
+  }
+  return selected.map(video => {
     const href = buildVideoWatchPath(video.id);
     const original = video.videoUrl!;
     const poster = video.thumbUrl!;

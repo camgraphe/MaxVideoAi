@@ -1,3 +1,4 @@
+import Image from 'next/image';
 import { EngineIcon } from '@/components/ui/EngineIcon';
 import { ArrowUpRight } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
@@ -34,9 +35,11 @@ export function CompareRelatedSection({ compareCopy, locale, relatedLinks }: Com
             prefetch={false}
           >
             <div className="compare-matchup-marks" aria-hidden>
-              <EngineIcon engine={item.models[0]} size={36} framed={false} />
+              {item.models.map(model => <div key={model.id}>
+                {model.cover ? <Image fill sizes="(max-width: 700px) 48vw, 16vw" src={model.cover} alt="" loading="lazy" />
+                  : <EngineIcon engine={model} size={48} framed={false} />}
+              </div>)}
               <span>VS</span>
-              <EngineIcon engine={item.models[1]} size={36} framed={false} />
             </div>
             <span>{item.label}</span>
             <ArrowUpRight size={18} aria-hidden />

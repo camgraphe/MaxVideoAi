@@ -49,6 +49,8 @@ test('comparison quotes line up by resolution, preserving the exact settings, to
     assert.match(doc.querySelector('thead th:first-child')!.textContent!, /4 s/);
     assert.match(doc.querySelector('thead th:last-child')!.textContent!, /6 s/);
     assert.match(doc.querySelector('tbody tr:first-child td:last-child')!.textContent!, /\$0\.045\/s/);
+    assert.equal(doc.querySelector('input[name="compare-price-unit"]:checked')?.getAttribute('value'), 'clip');
+    assert.equal(doc.querySelectorAll('input[name="compare-price-unit"]').length, 2);
     assert.equal(doc.querySelector('time')?.dateTime, priceSnapshotAt);
     assert.ok(doc.querySelector('#pricing a[href]'));
     doc.defaultView?.close();
@@ -65,7 +67,10 @@ test('missing quotes and prelaunch labels do not turn into numeric prices', () =
     assert.equal(doc.querySelector('tbody td')?.getAttribute('rowspan'), both ? '1' : '2');
     assert.match(doc.querySelector('tbody')!.textContent!, /Indisponible/);
     assert.equal(doc.querySelectorAll('tbody strong').length, both ? 0 : 2);
-    if (both) assert.match(doc.querySelector('tbody')!.textContent!, /Pré-lancement/);
+    if (both) {
+      assert.match(doc.querySelector('tbody')!.textContent!, /Pré-lancement/);
+      assert.equal(doc.querySelector('.compare-price-unit'), null);
+    }
     doc.defaultView?.close();
   }
 });

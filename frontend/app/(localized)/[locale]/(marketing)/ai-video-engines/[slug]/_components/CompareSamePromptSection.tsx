@@ -85,8 +85,10 @@ export function CompareSamePromptSection({ cases, locale }: { cases: SamePromptC
   const copy = samePromptText[locale];
   return (
     <section id="same-prompt" aria-labelledby="same-prompt-heading" className="compare-cinema scroll-mt-24">
-      <h2 id="same-prompt-heading" className="compare-chapter">{copy.heading}</h2>
-      <p className="compare-summary">{copy.intro}</p>
+      <div className="compare-cinema-intro">
+        <h2 id="same-prompt-heading" className="compare-chapter">{copy.heading}</h2>
+        <p className="compare-summary">{copy.intro}</p>
+      </div>
       <Example example={first} locale={locale} />
       {others.length > 0 && (
         <CompareAdditionalExamples>
