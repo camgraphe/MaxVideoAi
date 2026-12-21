@@ -46,7 +46,7 @@ export const SCORE_TEXT = {
     pricing: 'For cost, compare the current quotes and settings below. This comparison excludes the price/value rating in the broader methodology.',
     source: 'Source: MaxVideoAI benchmark methodology.',
     updated: 'Score records last updated',
-    missingDate: 'date unavailable',
+    missingDate: '—',
   },
   fr: {
     launchReviewLabel: 'Note éditoriale de lancement',
@@ -60,7 +60,7 @@ export const SCORE_TEXT = {
     pricing: 'Pour le coût, comparez les devis et leurs réglages ci-dessous. Ce comparatif exclut la note prix/valeur de la méthodologie générale.',
     source: 'Source : méthodologie MaxVideoAI.',
     updated: 'Dernière mise à jour des fiches de notes',
-    missingDate: 'date indisponible',
+    missingDate: '—',
   },
   es: {
     launchReviewLabel: 'Nota editorial de lanzamiento',
@@ -74,6 +74,6 @@ export const SCORE_TEXT = {
     pricing: 'Para comparar costos, revisa las cotizaciones y los ajustes que aparecen más abajo. Estas calificaciones no incluyen la relación entre precio y calidad.',
     source: 'Fuente: metodología de MaxVideoAI.',
     updated: 'Última actualización de las fichas de notas',
-    missingDate: 'fecha no disponible',
+    missingDate: '—',
   },
 } as const;

@@ -50,7 +50,7 @@
       "items": [
         {
           "question": "When should I keep using Wan 2.5?",
-          "answer": "MaxVideoAI has closed Wan 2.5 to new generations. Its profile remains available for checking past settings (10 s, 480p, 720p, 1:1). For new clips, use LTX 2.3 Fast."
+          "answer": "For new clips, use LTX 2.3 Fast. Wan 2.5 is archived. Its profile remains available to check earlier settings (10 s, 480p, 720p, 1:1)."
         },
         {
           "question": "Why migrate a 1080p job to LTX 2.3 Fast?",
@@ -124,7 +124,7 @@
       "items": [
         {
           "question": "Quand faut-il continuer avec Wan 2.5 ?",
-          "answer": "MaxVideoAI ne permet plus de générer avec Wan 2.5. Sa fiche reste disponible pour vérifier les anciens réglages (10 s, 480p, 720p, 1:1). Pour un nouveau plan, choisissez LTX 2.3 Fast."
+          "answer": "Pour un nouveau plan, choisissez LTX 2.3 Fast. Wan 2.5 est archivé. Sa fiche reste disponible pour retrouver vos anciens réglages (10 s, 480p, 720p, 1:1)."
         },
         {
           "question": "Pourquoi migrer un projet 1080p vers LTX 2.3 Fast ?",
@@ -198,7 +198,7 @@
       "items": [
         {
           "question": "¿Cuándo conviene seguir usando Wan 2.5?",
-          "answer": "MaxVideoAI ya no permite generar con Wan 2.5. Su ficha sigue disponible para consultar los ajustes anteriores (10 s, 480p, 720p, 1:1). Para nuevos clips, elige LTX 2.3 Fast."
+          "answer": "Para nuevos clips, elige LTX 2.3 Fast. Wan 2.5 está archivado. Su ficha sigue disponible para consultar los ajustes anteriores (10 s, 480p, 720p, 1:1)."
         },
         {
           "question": "¿Por qué migrar un trabajo 1080p a LTX 2.3 Fast?",

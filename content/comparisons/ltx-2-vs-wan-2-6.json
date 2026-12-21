@@ -50,7 +50,7 @@
       "items": [
         {
           "question": "Should I keep LTX Video 2.0 Pro for 4K work?",
-          "answer": "MaxVideoAI has closed LTX Video 2.0 Pro to new generations. Its profile remains available for checking past settings (16:9, 1080p, 1440p, 4K). For new clips, use Wan 2.6."
+          "answer": "For new clips, use Wan 2.6. LTX Video 2.0 Pro is archived. Its profile remains available to check earlier settings (16:9, 1080p, 1440p, 4K)."
         },
         {
           "question": "How long are Wan 2.6 text and image clips?",
@@ -113,7 +113,7 @@
       "items": [
         {
           "question": "Faut-il garder LTX Video 2.0 Pro pour la 4K ?",
-          "answer": "MaxVideoAI ne permet plus de générer avec LTX Video 2.0 Pro. Sa fiche reste disponible pour vérifier les anciens réglages (16:9, 1080p, 1440p, 4K). Pour un nouveau plan, choisissez Wan 2.6."
+          "answer": "Pour un nouveau plan, choisissez Wan 2.6. LTX Video 2.0 Pro est archivé. Sa fiche reste disponible pour retrouver vos anciens réglages (16:9, 1080p, 1440p, 4K)."
         },
         {
           "question": "Quelle durée offrent les modes texte et image de Wan 2.6 ?",
@@ -176,7 +176,7 @@
       "items": [
         {
           "question": "¿Conviene mantener LTX Video 2.0 Pro para trabajos 4K?",
-          "answer": "MaxVideoAI ya no permite generar con LTX Video 2.0 Pro. Su ficha sigue disponible para consultar los ajustes anteriores (16:9, 1080p, 1440p, 4K). Para nuevos clips, elige Wan 2.6."
+          "answer": "Para nuevos clips, elige Wan 2.6. LTX Video 2.0 Pro está archivado. Su ficha sigue disponible para consultar los ajustes anteriores (16:9, 1080p, 1440p, 4K)."
         },
         {
           "question": "¿Cuánto duran los clips de texto e imagen de Wan 2.6?",

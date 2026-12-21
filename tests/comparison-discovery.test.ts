@@ -101,3 +101,13 @@ test('archived comparisons distinguish historical results from current generatio
     }
   }
 });
+
+test('published editorial copy keeps internal production notes out of visible answers and metadata', () => {
+  const internal = /\bpending\b|\bpendientes?\b|en attente|scorecard.only|copy de decision|decision copy|not shown yet|will be added later|MaxVideoAI (?:has closed|ne permet plus|ya no permite)/i;
+  for (const slug of getHubComparisonSlugsForSitemap()) {
+    for (const locale of ['en', 'fr', 'es'] as const) {
+      const content = getComparePageOverride(locale, slug);
+      if (content) assert.doesNotMatch(JSON.stringify(content), internal, locale + ' ' + slug);
+    }
+  }
+});

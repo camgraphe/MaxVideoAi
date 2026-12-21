@@ -45,7 +45,7 @@ test('Luma Ray 3.2 and Seedance Mini SEO comparisons have localized GEO override
     assert.ok((english.faq?.items.length ?? 0) >= 3, `EN FAQ should cover ${slug}`);
   });
 
-  assert.match(getComparePageOverride('en', 'dreamina-seedance-2-0-mini-vs-luma-ray-3-2')?.heroIntro ?? '', /scorecard-only/);
+  assert.match(getComparePageOverride('en', 'dreamina-seedance-2-0-mini-vs-luma-ray-3-2')?.heroIntro ?? '', /independent examples/);
   assert.match(getComparePageOverride('en', 'luma-ray-3-2-vs-veo-3-1-fast')?.heroIntro ?? '', /source-video control/);
 });
 

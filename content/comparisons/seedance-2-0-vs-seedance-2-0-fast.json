@@ -60,7 +60,7 @@
         },
         {
           "question": "Is Seedance 2.0 Fast always faster?",
-          "answer": "No. Clip length, resolution, references and the provider queue all affect wait times. The median and P90 reflect qualifying generations over 30 days, with settings that vary across jobs. A missing value means the sample is too small or the measurement is unavailable."
+          "answer": "No. Clip length, resolution, references and the provider queue all affect wait times. The median and P90 reflect qualifying generations over 30 days, with settings that vary across jobs. We report times only when there are enough measured runs."
         }
       ]
     }
@@ -125,7 +125,7 @@
         },
         {
           "question": "Seedance 2.0 Fast est-il toujours plus rapide ?",
-          "answer": "Non. La durée du clip, la résolution, les références et la file d’attente du fournisseur influent sur le délai. La médiane et le P90 sont calculés sur 30 jours à partir de vidéos générées avec des réglages variés. Si une valeur manque, l’échantillon est trop petit ou la mesure est indisponible."
+          "answer": "Non. La durée du clip, la résolution, les références et la file d’attente du fournisseur influent sur le délai. La médiane et le P90 sont calculés sur 30 jours à partir de vidéos générées avec des réglages variés. Nous publions les délais quand le nombre de mesures est suffisant."
         }
       ]
     }
@@ -144,7 +144,7 @@
       "description": "Compara Seedance 2.0 y Fast con videos lado a lado, precios, velocidad, diferencias de calidad y los mejores usos de cada modelo.",
       "titleBranding": "none"
     },
-    "heroIntro": "Elige Seedance 2.0 si necesitas el video final en 1080p o 4K. Usa Fast para probar prompts a menor costo en 480p o 720p. El tiempo de espera depende del modo, los ajustes y la cantidad de solicitudes pendientes.",
+    "heroIntro": "Elige Seedance 2.0 si necesitas el video final en 1080p o 4K. Usa Fast para probar prompts a menor costo en 480p o 720p. El tiempo de espera depende del modo, los ajustes y el volumen de solicitudes.",
     "quickVerdict": {
       "title": "Veredicto rápido",
       "body": "Seedance 2.0 permite crear tomas en 1080p o 4K con audio nativo y referencias. Fast cuesta menos para probar prompts en 480p o 720p y revisar el ritmo de la acción. No siempre termina antes. Los tiempos que ves aquí corresponden a videos generados con distintos ajustes."
@@ -190,7 +190,7 @@
         },
         {
           "question": "¿Seedance 2.0 Fast siempre es más rápido?",
-          "answer": "No. La duración del video, la resolución, las referencias y la carga del proveedor influyen en la espera. La mediana y el P90 se calculan a partir de videos generados en los últimos 30 días con distintos ajustes. Si falta un dato, la muestra es insuficiente o la medición no está disponible."
+          "answer": "No. La duración del video, la resolución, las referencias y la carga del proveedor influyen en la espera. La mediana y el P90 se calculan a partir de videos generados en los últimos 30 días con distintos ajustes. Publicamos los tiempos cuando contamos con suficientes mediciones."
         }
       ]
     }

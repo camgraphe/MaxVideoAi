@@ -50,7 +50,7 @@
       "items": [
         {
           "question": "Is Wan 2.5 still available for text and image generation?",
-          "answer": "MaxVideoAI has closed Wan 2.5 to new generations. Its profile remains available for checking past settings (10 s, audio, 480p, 720p, 1080p, 16:9, 9:16, 1:1). For new clips, use Seedance 2.0."
+          "answer": "For new clips, use Seedance 2.0. Wan 2.5 is archived. Its profile remains available to check earlier settings (10 s, audio, 480p, 720p, 1080p, 16:9, 9:16, 1:1)."
         },
         {
           "question": "What production tools does Seedance 2.0 add?",
@@ -113,7 +113,7 @@
       "items": [
         {
           "question": "Wan 2.5 est-il encore disponible pour générer à partir d’un texte ou d’une image ?",
-          "answer": "MaxVideoAI ne permet plus de générer avec Wan 2.5. Sa fiche reste disponible pour vérifier les anciens réglages (10 s, audio, 480p, 720p, 1080p, 16:9, 9:16, 1:1). Pour un nouveau plan, choisissez Seedance 2.0."
+          "answer": "Pour un nouveau plan, choisissez Seedance 2.0. Wan 2.5 est archivé. Sa fiche reste disponible pour retrouver vos anciens réglages (10 s, audio, 480p, 720p, 1080p, 16:9, 9:16, 1:1)."
         },
         {
           "question": "Quels outils de production Seedance 2.0 ajoute-t-il ?",
@@ -176,7 +176,7 @@
       "items": [
         {
           "question": "¿Wan 2.5 sigue disponible para generar desde texto e imagen?",
-          "answer": "MaxVideoAI ya no permite generar con Wan 2.5. Su ficha sigue disponible para consultar los ajustes anteriores (10 s, audio, 480p, 720p, 1080p, 16:9, 9:16, 1:1). Para nuevos clips, elige Seedance 2.0."
+          "answer": "Para nuevos clips, elige Seedance 2.0. Wan 2.5 está archivado. Su ficha sigue disponible para consultar los ajustes anteriores (10 s, audio, 480p, 720p, 1080p, 16:9, 9:16, 1:1)."
         },
         {
           "question": "¿Qué herramientas de producción agrega Seedance 2.0?",

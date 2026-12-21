@@ -41,6 +41,10 @@ export function buildComparisonExport(input: {
   };
   const hasLaunchReviews = editorialReviews.length > 0;
   const example = input.samePromptCase;
+  const datedScores = [
+    input.leftUpdated && `${leftName}: ${input.leftUpdated}`,
+    input.rightUpdated && `${rightName}: ${input.rightUpdated}`,
+  ].filter(Boolean);
   const proof = samePromptText[locale];
   const note = example && samePromptExampleNote(example, locale);
   return [
@@ -54,7 +58,7 @@ export function buildComparisonExport(input: {
     `## ${hasLaunchReviews ? text.benchmarkDetails : headings.scores}`, text.subtitle,
     input.scoreReviews?.some(({ review }) => review?.assigned) ? text.assignedFormula : hasLaunchReviews ? text.benchmarkFormula : text.formula,
     ...(hasLaunchReviews ? [text.launchCriteria] : []),
-    `${text.updated}: ${leftName}: ${input.leftUpdated ?? text.missingDate}; ${rightName}: ${input.rightUpdated ?? text.missingDate}.`,
+    ...(datedScores.length ? [`${text.updated}: ${datedScores.join(' · ')}.`] : []),
     ...(input.scoreReviews ?? []).flatMap(({ name, review }) => review ? [`${name}: ${review.disclosure[locale]}`, review.sourceUrl ?? ''] : []),
     `| ${headings.criterion} | ${leftName} | ${rightName} |`, '| --- | --- | --- |',
     ...orderCompareMetrics(input.metrics).map(metric => `| ${escapeCell(labelCompareMetric(metric, locale))} — ${escapeCell(describeCompareMetric(metric, locale))} | ${metricCell(metric.leftValue, metric.leftEstimated, metric.leftEvidence)} | ${metricCell(metric.rightValue, metric.rightEstimated, metric.rightEvidence)} |`),

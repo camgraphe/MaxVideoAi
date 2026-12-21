@@ -69,6 +69,10 @@ export function CompareScorecardSection({
   const remainingMetrics = orderedMetrics.slice(6);
   const leftName = formatEngineName(left);
   const rightName = formatEngineName(right);
+  const datedScores = [
+    { name: leftName, date: leftScoreUpdated },
+    { name: rightName, date: rightScoreUpdated },
+  ].filter(item => item.date);
   return (
     <>
       <div id="scores" className="compare-score-panel">
@@ -123,8 +127,15 @@ export function CompareScorecardSection({
           <div>
             <p>{text.subtitle}</p>
             <details>
-              <summary>{{ fr: 'Calcul des notes et dates de mise à jour', es: 'Cálculo y fechas de actualización', en: 'Scoring and update dates' }[activeLocale]}</summary>
-              <p className="compare-score-dates">{text.updated}: {leftName} {leftScoreUpdated ? <time dateTime={leftScoreUpdated}>{formatScoreDate(leftScoreUpdated, activeLocale, text.missingDate)}</time> : text.missingDate} · {rightName} {rightScoreUpdated ? <time dateTime={rightScoreUpdated}>{formatScoreDate(rightScoreUpdated, activeLocale, text.missingDate)}</time> : text.missingDate}</p>
+              <summary>{{ fr: 'Méthode de notation', es: 'Método de evaluación', en: 'Scoring method' }[activeLocale]}</summary>
+              {datedScores.length > 0 && (
+                <p className="compare-score-dates">
+                  {text.updated}{' '}
+                  {datedScores.map(({ name, date }, index) => date && (
+                    <span key={name}>{index > 0 && ' · '}{name} <time dateTime={date}>{formatScoreDate(date, activeLocale, text.missingDate)}</time></span>
+                  ))}
+                </p>
+              )}
               <p>{leftScoreReview?.assigned || rightScoreReview?.assigned ? text.assignedFormula : withLaunchEditorialReview ? text.benchmarkFormula : text.formula}</p>
               <p>{text.pricing}</p>
             </details>

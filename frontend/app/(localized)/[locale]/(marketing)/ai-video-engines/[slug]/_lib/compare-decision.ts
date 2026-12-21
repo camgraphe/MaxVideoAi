@@ -8,9 +8,9 @@ export function compareGenerationNotice(locale: AppLocale, left: EngineCatalogEn
   const b = formatEngineName(right);
   if (left.surfaces?.app?.enabled === false && right.surfaces?.app?.enabled === false) {
     return {
-      en: `This comparison covers earlier releases. Neither ${a} nor ${b} is available for new generations on MaxVideoAI.`,
-      fr: `Ce comparatif porte sur deux anciennes versions. Ni ${a} ni ${b} ne sont disponibles pour de nouvelles générations sur MaxVideoAI.`,
-      es: `Esta comparativa cubre dos versiones anteriores. Ni ${a} ni ${b} están disponibles para nuevas generaciones en MaxVideoAI.`,
+      en: `Compare the results and settings of two archived models, ${a} and ${b}. For new clips, choose a current model in MaxVideoAI.`,
+      fr: `Comparez les résultats et les réglages de deux modèles archivés, ${a} et ${b}. Pour un nouveau plan, choisissez un modèle actuel dans MaxVideoAI.`,
+      es: `Compara los resultados y los ajustes de dos modelos archivados, ${a} y ${b}. Para crear un clip nuevo, elige un modelo actual en MaxVideoAI.`,
     }[locale];
   }
   if (![left, right].every(isEngineGeneratable)) {
@@ -19,9 +19,9 @@ export function compareGenerationNotice(locale: AppLocale, left: EngineCatalogEn
     const current = formatEngineName(available);
     const previous = formatEngineName(unavailable);
     return {
-      en: `For a new video on MaxVideoAI, use ${current}. You can still compare ${previous} here, but it is unavailable for new generations.`,
-      fr: `Pour une nouvelle vidéo sur MaxVideoAI, choisissez ${current}. Vous pouvez toujours comparer ${previous} ici, mais il n’est plus disponible pour les nouvelles générations.`,
-      es: `Para crear un vídeo en MaxVideoAI, elige ${current}. Puedes seguir comparando ${previous} aquí, aunque ya no está disponible para nuevas generaciones.`,
+      en: `For a new video on MaxVideoAI, use ${current}. Compare your settings with those of the archived ${previous} model.`,
+      fr: `Pour une nouvelle vidéo sur MaxVideoAI, choisissez ${current}. Comparez vos réglages à ceux de ${previous}, désormais archivé.`,
+      es: `Para crear un vídeo en MaxVideoAI, elige ${current}. Compara tus ajustes con los de ${previous}, ahora archivado.`,
     }[locale];
   }
 }

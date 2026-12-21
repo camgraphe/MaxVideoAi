@@ -43,14 +43,8 @@ export function ComparePricingQuickSection({
   const resolutions = [...new Set(rows.flat().map(row => row.resolution))]
     .sort((a, b) => (parseResolutionLabel(a) ?? Infinity) - (parseResolutionLabel(b) ?? Infinity));
   const perVideo = activeLocale === 'fr' ? 'par vidéo' : activeLocale === 'es' ? 'por video' : 'per video';
-  const unavailable = {
-    fr: 'Le devis actuel ne peut pas être confirmé. Vérifiez les réglages dans l’app avant de générer.',
-    es: 'No se puede confirmar el precio actual. Revisa los ajustes en la app antes de generar.',
-    en: 'The current quote could not be confirmed. Check your settings in the app before generating.',
-  }[activeLocale];
-
   const resolutionLabel = { en: 'Resolution', fr: 'Résolution', es: 'Resolución' }[activeLocale];
-  const missing = { en: 'No quote', fr: 'Sans devis', es: 'Sin precio' }[activeLocale];
+  const missing = { en: 'Outside this quote', fr: 'Hors de ce devis', es: 'Fuera de este presupuesto' }[activeLocale];
 
   return (
     <section id="pricing" className="compare-price-panel">
@@ -104,7 +98,6 @@ export function ComparePricingQuickSection({
                     ) : index === 0 && (
                       <td rowSpan={resolutions.length || 1} className="compare-price-note">
                         {getPricingLines(display).map(line => <p key={line}>{line}</p>)}
-                        {display.quoteUnavailable && <small>{unavailable}</small>}
                       </td>
                     )}
                   </Fragment>

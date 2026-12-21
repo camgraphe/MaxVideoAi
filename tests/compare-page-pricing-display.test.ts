@@ -87,7 +87,7 @@ test('Seedance 2.0 comparison pricing exposes exact quotes without an arbitrary 
 
 test('a failed current comparison quote never falls back to catalogue amounts', async () => {
   const result = await resolvePricingDisplay(CATALOG_BY_SLUG.get('seedance-2-0')!, 'en', PRICING_ENGINES.get('seedance-2-0'), async () => []);
-  assert.equal(result.headline, 'Current price unavailable');
+  assert.equal(result.headline, 'Check the price in the app before generating');
   assert.equal(result.quoteUnavailable, true);
   assert.deepEqual(result.prices, []);
 });
@@ -97,7 +97,7 @@ test('comparison without a current pricing engine cannot display catalogue margi
     const entry = CATALOG_BY_SLUG.get(slug)!;
     assert.ok(entry, slug);
     const result = await resolvePricingDisplay(entry, 'en', undefined);
-    assert.equal(result.headline, 'Current price unavailable', slug);
+    assert.equal(result.headline, 'Check the price in the app before generating', slug);
     assert.equal(result.quoteUnavailable, true);
     assert.deepEqual(result.prices, []);
   }
@@ -108,7 +108,7 @@ test('Pika comparison archives report closed generation without requesting a cur
   assert.ok(entry);
   assert.equal(entry.surfaces?.app?.enabled, false);
   for (const [locale, headline] of [
-    ['en', 'Generation unavailable'], ['fr', 'Génération indisponible'], ['es', 'Generación no disponible'],
+    ['en', 'Archived model'], ['fr', 'Modèle archivé'], ['es', 'Modelo archivado'],
   ] as const) {
     const result = await resolvePricingDisplay(entry, locale, entry.engine, async () => {
       assert.fail('An archive must not request a current customer quote');
@@ -126,4 +126,15 @@ test('comparison speed chips hide implausible multi-hour averages from SEO specs
     formatSpeedChip({ engine: { avgDurationMs: 125_000 } } as never),
     '125s avg'
   );
+});
+
+test('without an exact quote, the visible price and the FAQ point to the app without an invented amount', async () => {
+  const entry = CATALOG_BY_SLUG.get('veo-3-1-fast')!;
+  for (const locale of ['en', 'fr', 'es'] as const) {
+    const display = await resolvePricingDisplay(entry, locale, entry.engine, async () => []);
+    assert.equal(display.quoteUnavailable, true);
+    assert.deepEqual(display.prices, []);
+    assert.deepEqual(comparePriceLines(display, locale), [display.headline]);
+    assert.doesNotMatch(display.headline, /\d|pending|unavailable|indisponible|no disponible/i);
+  }
 });

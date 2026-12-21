@@ -119,9 +119,11 @@ test('bounded discovery retains both H3 variants and Seedance 2.5 alongside Happ
   assert.equal(MARKETING_NAV_COMPARE[5]?.key, 'minimax-h3-vs-seedance-2-5');
 
   const popular = getPopularComparisons();
-  assert.equal(compareHubConfig.popularComparisons.length, 53, 'planned comparison inventory includes the HappyWan and MAGI-2 scoreboards');
-  assert.deepEqual(popular.slice(0, 5).map(({ slug }) => slug), [
-    'happywan-vs-seedance-2-5', 'magi-2-vs-seedance-2-5', 'happywan-vs-magi-2', 'flux-3-vs-flux-3-max', 'minimax-h3-vs-seedance-2-5',
+  assert.equal(compareHubConfig.popularComparisons.length, 59, 'inventory includes the six new Seedance 2.6 and Wan 3 comparisons');
+  assert.deepEqual(popular.slice(0, 9).map(({ slug }) => slug), [
+    'happywan-vs-seedance-2-5', 'happywan-vs-seedance-2-6', 'kling-v4-vs-wan-3',
+    'magi-2-vs-seedance-2-5', 'happywan-vs-magi-2', 'flux-3-vs-flux-3-max',
+    'kling-v4-vs-seedance-2-6', 'seedance-2-5-vs-seedance-2-6', 'minimax-h3-vs-seedance-2-5',
   ]);
 
   const buckets = new Map(getUseCaseBuckets().map((bucket) => [bucket.id, bucket.pairs]));

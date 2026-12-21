@@ -50,7 +50,7 @@
       "items": [
         {
           "question": "Are Kling 2.6 Pro and Wan 2.5 still available?",
-          "answer": "MaxVideoAI has closed Wan 2.5 to new generations. Its profile remains available for checking past settings (audio, 10 s, 1080p). For new clips, use Kling 2.6 Pro."
+          "answer": "For new clips, use Kling 2.6 Pro. Wan 2.5 is archived. Its profile remains available to check earlier settings (audio, 10 s, 1080p)."
         },
         {
           "question": "How did Wan 2.5 compare with Kling 2.6 Pro for simple clips?",
@@ -113,7 +113,7 @@
       "items": [
         {
           "question": "Kling 2.6 Pro et Wan 2.5 sont-ils encore disponibles ?",
-          "answer": "MaxVideoAI ne permet plus de générer avec Wan 2.5. Sa fiche reste disponible pour vérifier les anciens réglages (audio, 10 s, 1080p). Pour un nouveau plan, choisissez Kling 2.6 Pro."
+          "answer": "Pour un nouveau plan, choisissez Kling 2.6 Pro. Wan 2.5 est archivé. Sa fiche reste disponible pour retrouver vos anciens réglages (audio, 10 s, 1080p)."
         },
         {
           "question": "Que valait Wan 2.5 face à Kling 2.6 Pro pour des plans simples ?",
@@ -176,7 +176,7 @@
       "items": [
         {
           "question": "¿Kling 2.6 Pro y Wan 2.5 siguen disponibles?",
-          "answer": "MaxVideoAI ya no permite generar con Wan 2.5. Su ficha sigue disponible para consultar los ajustes anteriores (audio, 10 s, 1080p). Para nuevos clips, elige Kling 2.6 Pro."
+          "answer": "Para nuevos clips, elige Kling 2.6 Pro. Wan 2.5 está archivado. Su ficha sigue disponible para consultar los ajustes anteriores (audio, 10 s, 1080p)."
         },
         {
           "question": "¿Qué ofrecía Wan 2.5 frente a Kling 2.6 Pro para clips sencillos?",

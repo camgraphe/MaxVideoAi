@@ -61,7 +61,7 @@
         },
         {
           "question": "Is Seedance 1.5 Pro still good enough for some workflows?",
-          "answer": "Existing 1.5 Pro clips can still work for short, repeatable scenes. MaxVideoAI no longer runs new generations with 1.5 Pro. Test your established prompts on Seedance 2.0."
+          "answer": "Existing 1.5 Pro clips can still work for short, repeatable scenes. For a new shot, try your established prompts in Seedance 2.0."
         },
         {
           "question": "Which model is better for multi-shot and native audio?",
@@ -131,7 +131,7 @@
         },
         {
           "question": "Seedance 1.5 Pro est-il encore suffisant pour certains workflows ?",
-          "answer": "Les plans déjà produits avec 1.5 Pro peuvent convenir aux scènes courtes et répétitives. MaxVideoAI ne permet plus de générer avec 1.5 Pro. Testez vos prompts habituels sur Seedance 2.0."
+          "answer": "Les plans déjà produits avec 1.5 Pro peuvent convenir aux scènes courtes et répétitives. Pour un nouveau plan, reprenez vos prompts habituels dans Seedance 2.0."
         },
         {
           "question": "Quel modele est le meilleur pour le multi-shot et l audio natif ?",
@@ -201,7 +201,7 @@
         },
         {
           "question": "Sigue siendo suficiente Seedance 1.5 Pro para algunos workflows?",
-          "answer": "Los clips existentes de 1.5 Pro pueden servir para escenas cortas y repetibles. MaxVideoAI ya no permite generar con 1.5 Pro. Prueba tus prompts habituales en Seedance 2.0."
+          "answer": "Los clips existentes de 1.5 Pro pueden servir para escenas cortas y repetibles. Para un plano nuevo, prueba tus prompts habituales en Seedance 2.0."
         },
         {
           "question": "Que modelo es mejor para multi-shot y audio nativo?",

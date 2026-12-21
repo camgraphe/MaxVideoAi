@@ -124,10 +124,10 @@ export type CompareDetailLabels = {
 
 export function buildCompareDetailLabels(compareCopy: ComparePageCopy): CompareDetailLabels {
   return {
-    pending: compareCopy.labels?.pending ?? 'Data pending',
+    pending: '—',
     supported: compareCopy.labels?.supported ?? 'Supported',
     notSupported: compareCopy.labels?.notSupported ?? 'Not supported',
-    na: compareCopy.labels?.na ?? 'N/A',
+    na: '—',
     prompt: compareCopy.labels?.prompt ?? 'Prompt',
     tryPrompt: compareCopy.labels?.tryPrompt ?? 'Try this prompt:',
     tryPromptPrelaunch: compareCopy.labels?.tryPromptPrelaunch ?? 'Prompt actions:',

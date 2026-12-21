@@ -5,9 +5,9 @@ import { Pause, Play, RotateCcw, VolumeX } from 'lucide-react';
 import type { AppLocale } from '@/i18n/locales';
 
 const labels = {
-  fr: { play: 'Lire les deux', pause: 'Mettre en pause', restart: 'Relire depuis le début', muted: 'Sans son', error: 'Lecture simultanée indisponible. Utilisez les lecteurs individuels.' },
-  en: { play: 'Play both', pause: 'Pause both', restart: 'Replay from the start', muted: 'Muted', error: 'Cannot play together. Use the individual players.' },
-  es: { play: 'Reproducir ambos', pause: 'Pausar ambos', restart: 'Volver al inicio', muted: 'Sin sonido', error: 'Reproducción conjunta no disponible. Usa los controles individuales.' },
+  fr: { play: 'Lire les deux', pause: 'Mettre en pause', restart: 'Relire depuis le début', muted: 'Sans son', error: 'Lancez chaque vidéo séparément avec son bouton de lecture.' },
+  en: { play: 'Play both', pause: 'Pause both', restart: 'Replay from the start', muted: 'Muted', error: 'Use the play button on each video to watch them separately.' },
+  es: { play: 'Reproducir ambos', pause: 'Pausar ambos', restart: 'Volver al inicio', muted: 'Sin sonido', error: 'Usa el botón de reproducción de cada video para verlos por separado.' },
 };
 
 export function ComparePairPlayer({ children, locale, portrait }: {

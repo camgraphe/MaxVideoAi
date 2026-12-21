@@ -50,7 +50,7 @@
       "items": [
         {
           "question": "Does Wan 2.5 remain available beside Veo 3.1 Fast?",
-          "answer": "MaxVideoAI has closed Wan 2.5 to new generations. Its profile remains available for checking past settings (10 s, 480p, 720p, 1080p). For new clips, use Veo 3.1 Fast."
+          "answer": "For new clips, use Veo 3.1 Fast. Wan 2.5 is archived. Its profile remains available to check earlier settings (10 s, 480p, 720p, 1080p)."
         },
         {
           "question": "How did Wan 2.5 compare with Veo 3.1 Fast for simple clips?",
@@ -113,7 +113,7 @@
       "items": [
         {
           "question": "Wan 2.5 reste-t-il disponible aux côtés de Veo 3.1 Fast ?",
-          "answer": "MaxVideoAI ne permet plus de générer avec Wan 2.5. Sa fiche reste disponible pour vérifier les anciens réglages (10 s, 480p, 720p, 1080p). Pour un nouveau plan, choisissez Veo 3.1 Fast."
+          "answer": "Pour un nouveau plan, choisissez Veo 3.1 Fast. Wan 2.5 est archivé. Sa fiche reste disponible pour retrouver vos anciens réglages (10 s, 480p, 720p, 1080p)."
         },
         {
           "question": "Que valait Wan 2.5 face à Veo 3.1 Fast pour des plans simples ?",
@@ -176,7 +176,7 @@
       "items": [
         {
           "question": "¿Wan 2.5 sigue disponible junto a Veo 3.1 Fast?",
-          "answer": "MaxVideoAI ya no permite generar con Wan 2.5. Su ficha sigue disponible para consultar los ajustes anteriores (10 s, 480p, 720p, 1080p). Para nuevos clips, elige Veo 3.1 Fast."
+          "answer": "Para nuevos clips, elige Veo 3.1 Fast. Wan 2.5 está archivado. Su ficha sigue disponible para consultar los ajustes anteriores (10 s, 480p, 720p, 1080p)."
         },
         {
           "question": "¿Qué ofrecía Wan 2.5 frente a Veo 3.1 Fast para clips sencillos?",

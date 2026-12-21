@@ -65,9 +65,9 @@ test('Happy Horse 1.1 first-wave comparisons have localized GEO overrides', () =
     assert.ok((english.faq?.items.length ?? 0) >= 3, `EN FAQ should cover ${slug}`);
   });
 
-  assert.match(getComparePageOverride('en', 'dreamina-seedance-2-0-mini-vs-happy-horse-1-1')?.heroIntro ?? '', /scorecard-only/);
-  assert.match(getComparePageOverride('fr', 'dreamina-seedance-2-0-mini-vs-happy-horse-1-1')?.heroIntro ?? '', /scorecard-only/);
-  assert.match(getComparePageOverride('es', 'dreamina-seedance-2-0-mini-vs-happy-horse-1-1')?.heroIntro ?? '', /scorecard-only/);
+  assert.match(getComparePageOverride('en', 'dreamina-seedance-2-0-mini-vs-happy-horse-1-1')?.heroIntro ?? '', /independent examples/);
+  assert.match(getComparePageOverride('fr', 'dreamina-seedance-2-0-mini-vs-happy-horse-1-1')?.heroIntro ?? '', /exemples indépendants/);
+  assert.match(getComparePageOverride('es', 'dreamina-seedance-2-0-mini-vs-happy-horse-1-1')?.heroIntro ?? '', /ejemplos independientes/);
 });
 
 test('Seedance Mini vs Happy Horse stays scoreboard-only without comparison videos', async () => {

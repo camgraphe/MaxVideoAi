@@ -6,7 +6,7 @@
       "description": "Compare Seedance 2.0 Mini and Happy Horse 1.1 for batch video cost, native audio, lip-sync, references, scorecard ratings and best marketing workflows.",
       "titleBranding": "none"
     },
-    "heroIntro": "Use Seedance 2.0 Mini when you need a lower-cost Dreamina Seedance route for ecommerce batches, social variants, video edits, extension tests, and high-frequency 480p or 720p production. Use Happy Horse 1.1 when the scene depends on native synchronized audio, dialogue, lip-sync, and stronger speaking-character behavior. This Mini comparison is scorecard-only for now, so it focuses on specs, positioning, and decision guidance instead of side-by-side video renders.",
+    "heroIntro": "Seedance 2.0 Mini suits batches of 480p or 720p product videos and social clips, including edits and extensions. Choose Happy Horse 1.1 for dialogue, synchronized sound and lip sync. Compare the scores, specifications and independent examples.",
     "primaryLinksTitle": "Recommended next steps",
     "primaryLinks": [
       {
@@ -35,8 +35,8 @@
           "answer": "Choose Happy Horse 1.1 when native audio, multilingual lip-sync, speaking characters, and reference subjects are more important than the lowest per-variant cost."
         },
         {
-          "question": "Why is this Mini page scorecard-only?",
-          "answer": "Mini comparison pages use scorecards, specs, and decision copy until curated side-by-side Mini renders are ready, so this page does not show comparison videos yet."
+          "question": "How should I compare the video examples?",
+          "answer": "The gallery shows independent examples with different prompts and settings. Look at motion, framing and detail, then compare the scores and prices for your target format."
         }
       ]
     }
@@ -47,7 +47,7 @@
       "description": "Comparez Seedance 2.0 Mini et Happy Horse 1.1 pour le coût des vidéos en lot, l’audio natif, la synchronisation labiale, les références, les notes et les flux marketing.",
       "titleBranding": "none"
     },
-    "heroIntro": "Utilisez Seedance 2.0 Mini quand vous cherchez une route Dreamina Seedance moins couteuse pour batches ecommerce, variantes social, edits video, tests d extension et production frequente en 480p ou 720p. Utilisez Happy Horse 1.1 quand la scene depend d audio synchronise natif, de dialogue, de lip-sync et d un meilleur comportement de personnages parlants. Cette comparaison Mini est scorecard-only pour l instant: elle se concentre sur specs, positionnement et aide a la decision plutot que sur des videos cote-a-cote.",
+    "heroIntro": "Seedance 2.0 Mini convient aux séries de vidéos produit et aux variantes pour les réseaux sociaux en 480p ou 720p, y compris pour le montage et les extensions. Pour les dialogues et la synchronisation des lèvres, choisissez Happy Horse 1.1. Comparez les notes, les caractéristiques et les exemples indépendants.",
     "primaryLinksTitle": "Parcours recommande",
     "primaryLinks": [
       {
@@ -76,8 +76,8 @@
           "answer": "Choisissez Happy Horse 1.1 quand l audio natif, le lip-sync multilingue, les personnages parlants et les sujets de reference comptent plus que le cout par variante le plus bas."
         },
         {
-          "question": "Pourquoi cette page Mini est-elle scorecard-only ?",
-          "answer": "Les pages Mini utilisent scorecards, specs et copy de decision jusqu a ce que des renders Mini cote-a-cote soient prets, donc cette page n affiche pas encore de videos comparatives."
+          "question": "Comment comparer les exemples vidéo ?",
+          "answer": "Les vidéos des galeries utilisent des prompts et des réglages différents. Observez le mouvement, le cadrage et les détails, puis comparez les notes et les tarifs pour le format visé."
         }
       ]
     }
@@ -88,7 +88,7 @@
       "description": "Compara Seedance 2.0 Mini y Happy Horse 1.1 por costo de video por lote, audio nativo, sincronización labial, referencias, calificaciones y flujos de marketing.",
       "titleBranding": "none"
     },
-    "heroIntro": "Usa Seedance 2.0 Mini cuando buscas una ruta Dreamina Seedance de menor costo para batches ecommerce, variantes social, ediciones de video, pruebas de extensión y producción frecuente en 480p o 720p. Usa Happy Horse 1.1 cuando la escena depende de audio sincronizado nativo, diálogo, lip-sync y mejor comportamiento de personajes que hablan. Esta comparación Mini es scorecard-only por ahora: se centra en specs, posicionamiento y ayuda de decisión en lugar de videos lado a lado.",
+    "heroIntro": "Seedance 2.0 Mini permite producir, editar y extender videos de producto y variantes para redes en 480p o 720p. Para diálogos con audio y sincronización labial, elige Happy Horse 1.1. Compara las calificaciones, las especificaciones y los ejemplos independientes.",
     "primaryLinksTitle": "Siguientes pasos recomendados",
     "primaryLinks": [
       {
@@ -117,8 +117,8 @@
           "answer": "Elige Happy Horse 1.1 cuando audio nativo, lip-sync multilingue, personajes que hablan y sujetos de referencia importan más que el costo por variante más bajo."
         },
         {
-          "question": "Por que esta página Mini es scorecard-only?",
-          "answer": "Las páginas Mini usan scorecards, specs y copy de decisión hasta que haya renders Mini lado a lado listos, por eso esta página no muestra videos comparativos todavía."
+          "question": "¿Cómo comparar los ejemplos de video?",
+          "answer": "Las galerías muestran ejemplos independientes con prompts y ajustes distintos. Observa el movimiento, el encuadre y los detalles. Después, compara las calificaciones y los precios para tu formato."
         }
       ]
     }

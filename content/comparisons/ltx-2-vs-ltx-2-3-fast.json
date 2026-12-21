@@ -50,7 +50,7 @@
       "items": [
         {
           "question": "Who should stay on LTX Video 2.0 Pro?",
-          "answer": "MaxVideoAI has closed LTX Video 2.0 Pro to new generations. Its profile remains available for checking past settings (16:9, 10 s). For new clips, use LTX 2.3 Fast."
+          "answer": "For new clips, use LTX 2.3 Fast. LTX Video 2.0 Pro is archived. Its profile remains available to check earlier settings (16:9, 10 s)."
         },
         {
           "question": "Why move from LTX 2.0 Pro to LTX 2.3 Fast?",
@@ -113,7 +113,7 @@
       "items": [
         {
           "question": "Qui peut rester sur LTX Video 2.0 Pro ?",
-          "answer": "MaxVideoAI ne permet plus de générer avec LTX Video 2.0 Pro. Sa fiche reste disponible pour vérifier les anciens réglages (16:9, 10 s). Pour un nouveau plan, choisissez LTX 2.3 Fast."
+          "answer": "Pour un nouveau plan, choisissez LTX 2.3 Fast. LTX Video 2.0 Pro est archivé. Sa fiche reste disponible pour retrouver vos anciens réglages (16:9, 10 s)."
         },
         {
           "question": "Pourquoi migrer vers LTX 2.3 Fast ?",
@@ -176,7 +176,7 @@
       "items": [
         {
           "question": "¿Quién debería quedarse en LTX Video 2.0 Pro?",
-          "answer": "MaxVideoAI ya no permite generar con LTX Video 2.0 Pro. Su ficha sigue disponible para consultar los ajustes anteriores (16:9, 10 s). Para nuevos clips, elige LTX 2.3 Fast."
+          "answer": "Para nuevos clips, elige LTX 2.3 Fast. LTX Video 2.0 Pro está archivado. Su ficha sigue disponible para consultar los ajustes anteriores (16:9, 10 s)."
         },
         {
           "question": "¿Por qué migrar de LTX 2.0 Pro a LTX 2.3 Fast?",
