@@ -1,5 +1,6 @@
 import type { AppLocale } from '@/i18n/locales';
-import { Circle, Diamond } from 'lucide-react';
+import { CompareSideHeading } from './CompareSideHeading';
+import type { EngineCatalogEntry } from '../_lib/compare-page-types';
 import type { CompareMetric } from '../_lib/compare-page-scorecard';
 import { formatLaunchReviewScore, SCORE_TEXT } from '../_lib/compare-score-copy';
 
@@ -110,7 +111,7 @@ function ScoreCell({ value, side, modelName, missingLabel, locale, estimated }: 
   const valid = typeof value === 'number' && Number.isFinite(value);
   return (
     <td className={`compare-score-value compare-score-value--${side}`}>
-      <div className="compare-score-cell">
+      <div className="compare-score-cell" data-missing={!valid || undefined}>
         <span className="compare-score-mobile-name">{modelName}</span>
         <span className="compare-score-number">
           {estimated && valid ? '≈' : ''}{formatCompareScoreValue(value, missingLabel, locale)}
@@ -122,7 +123,9 @@ function ScoreCell({ value, side, modelName, missingLabel, locale, estimated }: 
   );
 }
 
-export function CompareScoreGrid({ metrics, locale, leftName, rightName, missingLabel }: {
+export function CompareScoreGrid({ metrics, locale, leftName, rightName, missingLabel, left, right }: {
+  left?: EngineCatalogEntry;
+  right?: EngineCatalogEntry;
   metrics: CompareMetric[];
   locale: AppLocale;
   leftName: string;
@@ -131,11 +134,10 @@ export function CompareScoreGrid({ metrics, locale, leftName, rightName, missing
 }) {
   return (
     <table className="compare-score-grid">
-      <colgroup><col className="compare-score-criterion-col" /><col /><col /></colgroup>
       <thead><tr>
         <th scope="col">{({ en: 'Criterion', fr: 'Critère', es: 'Criterio' } as const)[locale]} <span className="compare-score-scale">· 0–10</span></th>
-        <th scope="col" className="compare-score-model-heading compare-score-model-heading--left"><Circle size={13} fill="currentColor" className="compare-score-model-mark" aria-hidden="true" />{leftName}</th>
-        <th scope="col" className="compare-score-model-heading compare-score-model-heading--right"><Diamond size={13} fill="currentColor" className="compare-score-model-mark" aria-hidden="true" />{rightName}</th>
+        <th scope="col"><CompareSideHeading name={leftName} entry={left} /></th>
+        <th scope="col"><CompareSideHeading name={rightName} entry={right} /></th>
       </tr></thead>
       <tbody>{metrics.map((metric) => <tr key={metric.id}>
         <th scope="row"><strong>{labelCompareMetric(metric, locale)}</strong><small>{describeCompareMetric(metric, locale)}</small></th>

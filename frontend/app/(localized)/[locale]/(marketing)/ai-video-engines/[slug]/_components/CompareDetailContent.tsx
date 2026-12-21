@@ -162,7 +162,7 @@ export function CompareDetailContent({
           <CompareCapabilityScoreboard activeLocale={activeLocale} compareCopy={compareCopy} labels={labels}
             left={left} right={right} pageOverride={pageOverride} specRows={specRows} />
           {!duel && gallery}
-          <section className="mx-auto max-w-[940px]">
+          <section className="compare-report">
             <CompareScorecardSection
               leftScoreReview={leftScoreReview}
               rightScoreReview={rightScoreReview}

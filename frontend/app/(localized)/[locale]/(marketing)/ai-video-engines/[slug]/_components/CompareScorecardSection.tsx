@@ -71,12 +71,12 @@ export function CompareScorecardSection({
     <>
       <div id="scores" className="compare-score-panel">
         <div className="compare-score-intro">
-          <h2 className="text-xl font-semibold text-text-primary">
+          <h2 className="compare-chapter">
             {copy.scoreTitle}
           </h2>
+          <BenchmarkMethodologyLink locale={activeLocale} variant="pill" />
           <p>{text.subtitle}</p>
           <p className="compare-score-dates">{text.updated}: {leftName} {leftScoreUpdated ? <time dateTime={leftScoreUpdated}>{formatScoreDate(leftScoreUpdated, activeLocale, text.missingDate)}</time> : text.missingDate} · {rightName} {rightScoreUpdated ? <time dateTime={rightScoreUpdated}>{formatScoreDate(rightScoreUpdated, activeLocale, text.missingDate)}</time> : text.missingDate}</p>
-          <BenchmarkMethodologyLink locale={activeLocale} />
           {withLaunchEditorialReview ? (
             <details className="mt-3 text-sm leading-6 text-text-secondary">
               <summary className="cursor-pointer font-semibold text-text-primary">{text.launchReviewLabel}</summary>
@@ -105,7 +105,7 @@ export function CompareScorecardSection({
             <p className="mt-2 text-xs font-semibold text-text-muted">{scorecardProvisionalNote}</p>
           ) : null}
         </div>
-        <CompareScoreGrid metrics={mainMetrics} locale={activeLocale} leftName={leftName} rightName={rightName} missingLabel={labels.na} />
+        <CompareScoreGrid left={left} right={right} metrics={mainMetrics} locale={activeLocale} leftName={leftName} rightName={rightName} missingLabel={labels.na} />
 
         {remainingMetrics.length ? <details className="compare-more-scores" data-comparison-section="scores">
           <summary className="compare-disclosure-trigger">
@@ -117,7 +117,7 @@ export function CompareScorecardSection({
             </span>
             <span className="compare-disclosure-arrow"><ChevronDown size={22} aria-hidden="true" /></span>
           </summary>
-          <CompareScoreGrid metrics={remainingMetrics} locale={activeLocale} leftName={leftName} rightName={rightName} missingLabel={labels.na} />
+          <CompareScoreGrid left={left} right={right} metrics={remainingMetrics} locale={activeLocale} leftName={leftName} rightName={rightName} missingLabel={labels.na} />
         </details> : null}
 
         <div className="compare-score-footer">

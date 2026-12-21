@@ -7,6 +7,7 @@ import { formatEngineName, getCanonicalCompareSlug, resolveEngines } from './com
 export type RelatedComparisonLink = {
   href: { pathname: string; params: { slug: string } };
   label: string;
+  models: { id: string; label: string; brandId: string }[];
 };
 
 export function buildRelatedComparisonLinks(canonicalSlug: string, locale: AppLocale): RelatedComparisonLink[] {
@@ -20,6 +21,9 @@ export function buildRelatedComparisonLinks(canonicalSlug: string, locale: AppLo
       if (!isComparisonIndexable(locale, canonicalPair)) return null;
       return {
         href: { pathname: '/ai-video-engines/[slug]', params: { slug: canonicalPair } },
+        models: [resolvedPair.left, resolvedPair.right].map(entry => ({
+          id: entry.engineId, brandId: entry.brandId, label: formatEngineName(entry),
+        })),
         label: `${formatEngineName(resolvedPair.left)} vs ${formatEngineName(resolvedPair.right)}`,
       };
     })

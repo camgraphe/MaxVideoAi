@@ -35,7 +35,7 @@ export function CompareCapabilityScoreboard({ activeLocale, compareCopy, labels,
 
   return (
     <section id="capabilities" className="compare-spec-panel mx-auto max-w-[940px]">
-      <h2 className="text-center text-2xl font-semibold text-text-primary">{scoreboard.title}</h2>
+      <h2 className="compare-chapter">{scoreboard.title}</h2>
       <CompareSpecsTable rows={selectCapabilityScoreboardRows(specRows)} locale={activeLocale} labels={labels}
         leftName={formatEngineName(left)} rightName={formatEngineName(right)}
         criterionLabel={compareCopy.keySpecs?.keyLabel ?? 'Key spec'} />
@@ -95,10 +95,10 @@ export function CompareSpecsSection({
   });
   return (
     <section id="specs" className="compare-spec-panel">
-      <h2 className="text-center text-2xl font-semibold text-text-primary">
+      <h2 className="compare-chapter">
         {editorialCopy.specs}
       </h2>
-      <p className="mt-2 text-center text-sm text-text-secondary">
+      <p className="compare-summary">
         {stripAudioReferencesForSilentPair(
           compareCopy.keySpecs?.subtitle ??
             'Compare key AI video model specs side-by-side (pricing, inputs, resolution, duration, aspect ratios, audio, and core controls). This is a high-level snapshot — see the full engine profile for the complete feature set and prompt examples.',
