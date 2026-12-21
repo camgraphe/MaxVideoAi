@@ -56,7 +56,7 @@
     "faq": {
       "items": [
         {
-          "question": "¿Puedo generar un vídeo cuadrado para una ficha de producto?",
+          "question": "¿Puedo generar un video cuadrado para una ficha de producto?",
           "answer": "HappyWan admite 1:1. Seedance 2.6 ofrece 16:9 y 9:16 en MaxVideoAI. Si vas a recortar a un cuadrado, mantén el producto y el texto en el centro."
         },
         {

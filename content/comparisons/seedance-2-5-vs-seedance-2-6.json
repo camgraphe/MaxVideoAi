@@ -47,12 +47,12 @@
   "es": {
     "meta": {
       "title": "Seedance 2.5 vs Seedance 2.6 · Draft, formatos y cortes",
-      "description": "¿Conviene pasar de Seedance 2.5 a 2.6? Consulta la disponibilidad de Draft, los formatos, los vídeos de ejemplo y los precios para clips de igual duración.",
+      "description": "¿Conviene pasar de Seedance 2.5 a 2.6? Consulta la disponibilidad de Draft, los formatos, los videos de ejemplo y los precios para clips de igual duración.",
       "titleBranding": "none"
     },
     "decisionSummary": "Mantén Seedance 2.5 para validar un borrador con Draft antes del render final o para entregar en formato cuadrado. Elige Seedance 2.6 para dirigir varios planos con referencias en una secuencia en 16:9 o 9:16.",
     "showReferencePrice": true,
-    "heroIntro": "¿Conviene pasar de Seedance 2.5 a 2.6? Consulta la disponibilidad de Draft, los formatos, los vídeos de ejemplo y los precios para clips de igual duración.",
+    "heroIntro": "¿Conviene pasar de Seedance 2.5 a 2.6? Consulta la disponibilidad de Draft, los formatos, los videos de ejemplo y los precios para clips de igual duración.",
     "faq": {
       "items": [
         {
@@ -61,7 +61,7 @@
         },
         {
           "question": "¿Puedo seguir haciendo pruebas en 480p?",
-          "answer": "Seedance 2.5 admite 480p. Seedance 2.6 empieza en 720p. Compara los precios en 720p antes de calcular el coste de varios intentos."
+          "answer": "Seedance 2.5 admite 480p. Seedance 2.6 empieza en 720p. Compara los precios en 720p antes de calcular el costo de varios intentos."
         }
       ]
     }

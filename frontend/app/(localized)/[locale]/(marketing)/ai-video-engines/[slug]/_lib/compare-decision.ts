@@ -21,7 +21,7 @@ export function compareGenerationNotice(locale: AppLocale, left: EngineCatalogEn
     return {
       en: `For a new video on MaxVideoAI, use ${current}. Compare your settings with those of the archived ${previous} model.`,
       fr: `Pour une nouvelle vidéo sur MaxVideoAI, choisissez ${current}. Comparez vos réglages à ceux de ${previous}, désormais archivé.`,
-      es: `Para crear un vídeo en MaxVideoAI, elige ${current}. Compara tus ajustes con los de ${previous}, ahora archivado.`,
+      es: `Para crear un video en MaxVideoAI, elige ${current}. Compara tus ajustes con los de ${previous}, ahora archivado.`,
     }[locale];
   }
 }
