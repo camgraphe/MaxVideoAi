@@ -49,7 +49,6 @@ export function buildCompareWebPageJsonLd({
   pairHasNativeAudio,
   left,
   metaOverride,
-  pairHasKling3Native4k,
   right,
 }: {
   compareCopy: ComparePageCopy;
@@ -58,16 +57,12 @@ export function buildCompareWebPageJsonLd({
   left: EngineCatalogEntry;
   evidence?: ReturnType<typeof comparisonEvidenceSchema>;
   metaOverride?: CompareMetaOverride | null;
-  pairHasKling3Native4k: boolean;
   right: EngineCatalogEntry;
 }) {
   const criteriaCount = getComparisonCriteriaCount(pairHasNativeAudio);
   const descriptionTemplate = replaceCriteriaCount(
-    metaOverride?.description ??
-      (pairHasKling3Native4k
-        ? `Compare {left} vs {right} across native 4K delivery, iteration cost, key specs, and a scorecard across ${criteriaCount} criteria on MaxVideoAI.`
-        : compareCopy.meta?.description ??
-          `Compare {left} vs {right} with pricing, key specs, and a scorecard across ${criteriaCount} criteria on MaxVideoAI.`),
+    metaOverride?.description ?? compareCopy.meta?.description ??
+      `Compare {left} vs {right} with pricing, key specs, and a scorecard across ${criteriaCount} criteria on MaxVideoAI.`,
     criteriaCount
   );
 

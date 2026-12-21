@@ -3,7 +3,7 @@
   "en": {
     "meta": {
       "title": "LTX 2.3 Pro vs LTX 2.0 Fast: Cost or Control?",
-      "description": "Compare current LTX 2.3 Pro with available LTX 2.0 Fast on listed cost, vertical output, audio-to-video, extend, retake, and frame control.",
+      "description": "Compare current LTX 2.3 Pro with archived LTX 2.0 Fast on listed cost, vertical output, audio-to-video, extend, retake, and frame control.",
       "titleBranding": "none"
     },
     "heroIntro": "Compare current LTX 2.3 Pro with the available LTX Video 2.0 Fast workflow. The older Fast route keeps lower listed tiers for straightforward 16:9 generation, while 2.3 Pro adds 9:16, audio-to-video, extension, retake, and newer start/end-frame controls.",
@@ -46,11 +46,11 @@
     ],
     "faq": {
       "title": "FAQ",
-      "subtitle": "Answers for economical LTX Fast generation and advanced LTX 2.3 Pro control.",
+      "subtitle": "How to read earlier LTX Video 2.0 Fast results and plan a new clip with LTX 2.3 Pro.",
       "items": [
         {
           "question": "Can I keep using LTX Video 2.0 Fast on MaxVideoAI?",
-          "answer": "Yes. It remains available for lower-cost 16:9 text/image generation with audio and output at 1080p, 1440p, or 4K."
+          "answer": "MaxVideoAI has closed LTX Video 2.0 Fast to new generations. Its profile remains available for checking past settings (16:9, audio, 1080p, 1440p, 4K). For new clips, use LTX 2.3 Pro."
         },
         {
           "question": "When should I migrate to LTX 2.3 Pro?",
@@ -58,7 +58,7 @@
         },
         {
           "question": "Does LTX 2.3 Pro replace the simple Fast workflow?",
-          "answer": "Not for every job. The available 2.0 Fast route remains economical for straightforward landscape generation; 2.3 Pro earns its place through broader controls."
+          "answer": "For new generations, move to LTX 2.3 Pro. LTX Video 2.0 Fast used to cost less for simple landscape clips. Check the Pro quote before reusing a Fast prompt."
         }
       ]
     }
@@ -66,7 +66,7 @@
   "fr": {
     "meta": {
       "title": "LTX 2.3 Pro vs LTX 2.0 Fast : coût ou contrôle ?",
-      "description": "Comparez LTX 2.3 Pro actuel et LTX Video 2.0 Fast disponible : coût affiché, format vertical, Audio-vers-vidéo, extension, retake et contrôle début/fin.",
+      "description": "Comparez LTX 2.3 Pro actuel et LTX Video 2.0 Fast (archives) : coût affiché, format vertical, Audio-vers-vidéo, extension, retake et contrôle début/fin.",
       "titleBranding": "none"
     },
     "heroIntro": "L’actuel LTX 2.3 Pro mise sur le contrôle, tandis que LTX Video 2.0 Fast reste disponible pour une génération 16:9 directe à des paliers affichés plus bas. Pro ajoute le 9:16, la génération Audio-vers-vidéo, l’extension, le retake et un guidage plus récent grâce aux images de début et de fin.",
@@ -109,11 +109,11 @@
     ],
     "faq": {
       "title": "FAQ",
-      "subtitle": "Réponses sur la génération Fast économique et les contrôles avancés de LTX 2.3 Pro.",
+      "subtitle": "Comment interpréter les résultats de LTX Video 2.0 Fast et préparer un nouveau plan avec LTX 2.3 Pro.",
       "items": [
         {
           "question": "Peut-on continuer à utiliser LTX Video 2.0 Fast sur MaxVideoAI ?",
-          "answer": "Oui. Il reste disponible pour la génération 16:9 à partir d’un texte ou d’une image, avec audio, à moindre coût, en 1080p, 1440p ou 4K."
+          "answer": "MaxVideoAI ne permet plus de générer avec LTX Video 2.0 Fast. Sa fiche reste disponible pour vérifier les anciens réglages (16:9, audio, 1080p, 1440p, 4K). Pour un nouveau plan, choisissez LTX 2.3 Pro."
         },
         {
           "question": "Quand faut-il migrer vers LTX 2.3 Pro ?",
@@ -121,7 +121,7 @@
         },
         {
           "question": "LTX 2.3 Pro remplace-t-il le workflow Fast simple ?",
-          "answer": "Pas pour tous les projets. La formule 2.0 Fast disponible reste économique pour les rendus paysage directs ; 2.3 Pro se distingue par l’étendue de ses contrôles."
+          "answer": "Pour un nouveau plan, passez à LTX 2.3 Pro. LTX Video 2.0 Fast coûtait moins cher pour les plans simples en paysage. Vérifiez le devis Pro avant de reprendre un prompt Fast."
         }
       ]
     }
@@ -129,7 +129,7 @@
   "es": {
     "meta": {
       "title": "LTX 2.3 Pro vs LTX 2.0 Fast: costo o control",
-      "description": "Compara LTX 2.3 Pro actual con LTX 2.0 Fast disponible por costo publicado, salida vertical, generación desde audio, extensión, retoque y control de los cuadros.",
+      "description": "Compara LTX 2.3 Pro actual con LTX 2.0 Fast (archivo) por costo publicado, salida vertical, generación desde audio, extensión, retoque y control de los cuadros.",
       "titleBranding": "none"
     },
     "heroIntro": "Compara LTX 2.3 Pro actual con el flujo disponible de LTX Video 2.0 Fast. La ruta Fast anterior conserva precios publicados más bajos para generación 16:9 directa, mientras que 2.3 Pro suma 9:16, generación de video a partir de audio, extensión, retoque y control más reciente de los cuadros inicial y final.",
@@ -172,11 +172,11 @@
     ],
     "faq": {
       "title": "Preguntas frecuentes",
-      "subtitle": "Respuestas para generación Fast económica y controles avanzados de LTX 2.3 Pro.",
+      "subtitle": "Cómo interpretar los resultados de LTX Video 2.0 Fast y preparar un nuevo plano con LTX 2.3 Pro.",
       "items": [
         {
           "question": "¿Puedo seguir usando LTX Video 2.0 Fast en MaxVideoAI?",
-          "answer": "Sí. Sigue disponible para generación 16:9 desde texto o imagen con audio, a menor costo y con salida en 1080p, 1440p o 4K."
+          "answer": "MaxVideoAI ya no permite generar con LTX Video 2.0 Fast. Su ficha sigue disponible para consultar los ajustes anteriores (16:9, audio, 1080p, 1440p, 4K). Para nuevos clips, elige LTX 2.3 Pro."
         },
         {
           "question": "¿Cuándo conviene migrar a LTX 2.3 Pro?",
@@ -184,7 +184,7 @@
         },
         {
           "question": "¿LTX 2.3 Pro reemplaza el flujo Fast simple?",
-          "answer": "No en todos los trabajos. La ruta 2.0 Fast disponible sigue siendo económica para generación horizontal directa; 2.3 Pro se justifica por sus controles más amplios."
+          "answer": "Para generar un plano nuevo, cambia a LTX 2.3 Pro. LTX Video 2.0 Fast costaba menos para clips horizontales sencillos. Revisa el precio de Pro antes de reutilizar un prompt de Fast."
         }
       ]
     }

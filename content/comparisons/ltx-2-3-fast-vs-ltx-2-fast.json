@@ -3,7 +3,7 @@
   "en": {
     "meta": {
       "title": "LTX 2.3 Fast vs LTX 2.0 Fast: Upgrade or Stay?",
-      "description": "Compare both available LTX Fast models on vertical video, frame control, FPS, duration, and identical listed resolution price tiers.",
+      "description": "Compare LTX 2.0 Fast and LTX 2.3 Fast on vertical video, frame control, FPS, duration, and identical listed resolution price tiers.",
       "titleBranding": "none"
     },
     "heroIntro": "Compare LTX 2.3 Fast with the available LTX Video 2.0 Fast workflow. Both include audio, reach 4K, and use the same listed resolution tiers, while the current 2.3 Fast route adds vertical output, more FPS choices, and start/end-frame control.",
@@ -46,11 +46,11 @@
     ],
     "faq": {
       "title": "FAQ",
-      "subtitle": "Specific answers for staying on LTX 2.0 Fast or moving to LTX 2.3 Fast.",
+      "subtitle": "How to read earlier LTX Video 2.0 Fast results and plan a new clip with LTX 2.3 Fast.",
       "items": [
         {
           "question": "Is LTX Video 2.0 Fast still available on MaxVideoAI?",
-          "answer": "Yes. It remains available for established 16:9 text and image workflows with audio, up to 20 seconds, and 1080p, 1440p, or 4K output."
+          "answer": "MaxVideoAI has closed LTX Video 2.0 Fast to new generations. Its profile remains available for checking past settings (16:9, 20 s at 1080p, 4K at 10 s). For new clips, use LTX 2.3 Fast."
         },
         {
           "question": "What does LTX 2.3 Fast add over LTX Video 2.0 Fast?",
@@ -66,7 +66,7 @@
   "fr": {
     "meta": {
       "title": "LTX 2.3 Fast vs LTX 2.0 Fast : rester ou évoluer ?",
-      "description": "Comparez les deux modèles LTX Fast disponibles : format vertical, contrôle des images, cadence, durée et tarifs identiques par résolution.",
+      "description": "Comparez les deux modèles LTX Fast (2.0 et 2.3) : format vertical, contrôle des images, cadence, durée et tarifs identiques par résolution.",
       "titleBranding": "none"
     },
     "heroIntro": "LTX Video 2.0 Fast reste disponible pour les workflows 16:9 déjà en place. LTX 2.3 Fast propose lui aussi l’audio, une sortie jusqu’en 4K et les mêmes paliers tarifaires, puis ajoute le 9:16, davantage de cadences et le contrôle des images de début et de fin.",
@@ -109,11 +109,11 @@
     ],
     "faq": {
       "title": "FAQ",
-      "subtitle": "Réponses pour rester sur LTX 2.0 Fast ou migrer vers les contrôles de LTX 2.3 Fast.",
+      "subtitle": "Comment interpréter les résultats de LTX Video 2.0 Fast et préparer un nouveau plan avec LTX 2.3 Fast.",
       "items": [
         {
           "question": "LTX Video 2.0 Fast est-il encore disponible sur MaxVideoAI ?",
-          "answer": "Oui. Il reste disponible pour les générations 16:9 à partir d’un texte ou d’une image, avec audio, jusqu’à 20 secondes, en 1080p, 1440p ou 4K."
+          "answer": "MaxVideoAI ne permet plus de générer avec LTX Video 2.0 Fast. Sa fiche reste disponible pour vérifier les anciens réglages (16:9, 20 s à 1080p, 4K à 10 s). Pour un nouveau plan, choisissez LTX 2.3 Fast."
         },
         {
           "question": "Quels contrôles LTX 2.3 Fast ajoute-t-il ?",
@@ -129,7 +129,7 @@
   "es": {
     "meta": {
       "title": "LTX 2.3 Fast vs LTX 2.0 Fast: quedarse o migrar",
-      "description": "Compara los dos modelos LTX Fast disponibles por video vertical, control de los cuadros, fps, duración y precios publicados para cada resolución.",
+      "description": "Compara los dos modelos LTX Fast (2.0 y 2.3) por video vertical, control de los cuadros, fps, duración y precios publicados para cada resolución.",
       "titleBranding": "none"
     },
     "heroIntro": "Compara LTX 2.3 Fast con el flujo disponible de LTX Video 2.0 Fast. Ambos generan audio, llegan a 4K y comparten los mismos precios publicados por resolución; la ruta actual 2.3 Fast agrega formato vertical, más opciones de fps y control de los cuadros inicial y final.",
@@ -172,11 +172,11 @@
     ],
     "faq": {
       "title": "Preguntas frecuentes",
-      "subtitle": "Respuestas para quedarse en LTX 2.0 Fast o pasar a LTX 2.3 Fast.",
+      "subtitle": "Cómo interpretar los resultados de LTX Video 2.0 Fast y preparar un nuevo plano con LTX 2.3 Fast.",
       "items": [
         {
           "question": "¿LTX Video 2.0 Fast sigue disponible en MaxVideoAI?",
-          "answer": "Sí. Sigue disponible para flujos 16:9 de texto e imagen con audio, hasta 20 segundos y salida en 1080p, 1440p o 4K."
+          "answer": "MaxVideoAI ya no permite generar con LTX Video 2.0 Fast. Su ficha sigue disponible para consultar los ajustes anteriores (16:9, 20 s a 1080p, 4K a 10 s). Para nuevos clips, elige LTX 2.3 Fast."
         },
         {
           "question": "¿Qué agrega LTX 2.3 Fast frente a LTX Video 2.0 Fast?",

@@ -2,7 +2,7 @@ import { compareDurationDetails, compareDurationLabels } from './compare-duratio
 import { comparePriceLines } from './compare-pricing-copy';
 import type { AppLocale } from '@/i18n/locales';
 import type { ComparePageCopy } from './compare-page-copy';
-import type { ComparePageOverride } from './compare-page-overrides';
+import type { ComparePagePresentation } from './compare-page-overrides-types';
 import type { ComparePricingDisplay, CompareSpecValues, EngineCatalogEntry } from './compare-page-types';
 import {
   formatEngineName,
@@ -58,7 +58,7 @@ export function buildCompareFaqItems({
   rightPricingDisplay: ComparePricingDisplay;
   leftSpecs: CompareSpecValues;
   rightSpecs: CompareSpecValues;
-  pageOverride?: ComparePageOverride | null;
+  pageOverride?: ComparePagePresentation | null;
   pairHasKling3Native4k: boolean;
   pairHasNativeAudio: boolean;
   specLabels: Record<string, string>;
@@ -251,7 +251,7 @@ export function buildCompareFaqItems({
       ),
     },
   ];
-  return prioritizeCompareFaq(items, pageOverride?.quickVerdict?.body);
+  return prioritizeCompareFaq(items, pageOverride?.generationNotice ?? pageOverride?.quickVerdict?.body);
 
 }
 

@@ -8,7 +8,9 @@ export function replaceCriteriaCount(template: string, count: number) {
     .replace(/\b11-point scorecard\b/g, `${count}-criterion scorecard`)
     .replace(/\b11 criteria\b/g, `${count} criteria`)
     .replace(/\b11 critères\b/g, `${count} critères`)
-    .replace(/\b11 criterios\b/g, `${count} criterios`);
+    .replace(/\b11 criterios\b/g, `${count} criterios`)
+    .replace(/\b11 points\b/g, `${count} points`)
+    .replace(/\b11 puntos\b/g, `${count} puntos`);
 }
 
 export function stripAudioReferencesForSilentPair(template: string, pairHasNativeAudio: boolean) {

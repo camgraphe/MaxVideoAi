@@ -1,4 +1,4 @@
-import { compareDecision } from './_lib/compare-decision';
+import { compareDecision, compareGenerationNotice } from './_lib/compare-decision';
 import { comparisonEvidenceSchema, comparisonReferences } from './_lib/compare-references';
 import '@/styles/marketing-compare.css';
 import './_components/compare-duel.css';
@@ -170,6 +170,10 @@ export default async function CompareDetailPage(
 
   const relatedLinks = buildRelatedComparisonLinks(canonicalSlug, activeLocale);
 
+  const generationNotice = compareGenerationNotice(activeLocale, left, right);
+  const decisionSummary = generationNotice ?? pageOverride?.decisionSummary
+    ?? compareDecision(activeLocale, left, right, leftSpecs, rightSpecs);
+  const presentation = decisionSummary ? { ...pageOverride, generationNotice, decisionSummary } : pageOverride;
   const faqItems = buildCompareFaqItems({
     activeLocale,
     compareCopy,
@@ -180,7 +184,7 @@ export default async function CompareDetailPage(
     rightPricingDisplay,
     leftSpecs,
     rightSpecs,
-    pageOverride,
+    pageOverride: presentation,
     pairHasKling3Native4k,
     pairHasNativeAudio,
     specLabels,
@@ -196,7 +200,6 @@ export default async function CompareDetailPage(
     right,
   });
 
-  const decisionSummary = pageOverride?.decisionSummary ?? compareDecision(activeLocale, left, right, leftSpecs, rightSpecs);
   const webPageJsonLd = buildCompareWebPageJsonLd({
     evidence: comparisonEvidenceSchema(activeLocale, comparisonReferences(activeLocale, left, right, routeData.specSources)),
     compareCopy,
@@ -204,7 +207,6 @@ export default async function CompareDetailPage(
     pairHasNativeAudio,
     left,
     metaOverride,
-    pairHasKling3Native4k,
     right,
   });
 
@@ -246,7 +248,7 @@ export default async function CompareDetailPage(
       leftScoreUpdated={leftLaunchReview?.criteriaReviewedAt ?? leftScore?.last_updated ?? null}
       leftOverall={leftOverall}
       leftPricingDisplay={leftPricingDisplay}
-      pageOverride={decisionSummary ? { ...pageOverride, decisionSummary } : pageOverride}
+      pageOverride={presentation}
       pairHasNativeAudio={pairHasNativeAudio}
       prelaunchNotice={prelaunchNotice}
       relatedLinks={relatedLinks}

@@ -174,10 +174,14 @@ export function buildCompareDetailPageText({
       : activeLocale === 'es'
         ? `Compara {left} y {right} por especificaciones clave, precios, controles y una puntuación de ${criteriaCount} criterios.`
         : `Compare {left} and {right} by key specs, pricing, controls, and a scorecard across ${criteriaCount} criteria.`;
+  const native4kIntro = {
+    en: `Compare {left} and {right} on native 4K output, the cost of each attempt and ${criteriaCount} scoring criteria. Check which shots need 4K before generating the final version.`,
+    fr: `Comparez {left} et {right} sur la sortie en 4K native, le prix de chaque essai et ${criteriaCount} critères de notation. Vérifiez quels plans justifient un rendu final en 4K.`,
+    es: `Compara {left} y {right} por la salida en 4K nativo, el costo de cada intento y ${criteriaCount} criterios de evaluación. Revisa qué tomas necesitan 4K antes de generar la versión final.`,
+  }[activeLocale];
   const heroIntroTemplate = replaceCriteriaCount(
     pairHasKling3Native4k
-      ? (pageHeroIntro ??
-        `This page compares {left} vs {right} on MaxVideoAI across native 4K delivery, iteration cost, key specs, and a scorecard across ${criteriaCount} criteria. Use it to decide when 4K is worth the premium before opening each engine profile for full specs.`)
+      ? (pageHeroIntro ?? native4kIntro)
       : hasPrelaunchEngine
         ? (compareCopy.hero?.introPrelaunch ??
           `This page compares {left} vs {right} on MaxVideoAI using the same prompts, side-by-side prompts and renders (when available), key specs, and a scorecard across ${criteriaCount} criteria. Use it to shortlist the best fit — then open each engine profile for full specs and prompt examples.`)

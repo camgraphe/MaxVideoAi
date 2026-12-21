@@ -5,7 +5,7 @@ import { ArrowLeft } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
 import type { ComparePageCopy } from '../_lib/compare-page-copy';
 import { formatEngineName, formatTemplate } from '../_lib/compare-page-helpers';
-import type { ComparePageOverride } from '../_lib/compare-page-overrides';
+import type { ComparePagePresentation } from '../_lib/compare-page-overrides-types';
 import type { ComparePricingDisplay, EngineCatalogEntry } from '../_lib/compare-page-types';
 import { formatCompareReferencePrice } from '../_lib/compare-pricing-copy';
 
@@ -16,7 +16,7 @@ type CompareDetailHeroProps = {
   duel?: ReactNode;
   heroIntroTemplate: string;
   left: EngineCatalogEntry;
-  pageOverride?: ComparePageOverride | null;
+  pageOverride?: ComparePagePresentation | null;
   prelaunchNotice: { title: string; body: string } | null;
   pricing: { left: ComparePricingDisplay; right: ComparePricingDisplay };
   right: EngineCatalogEntry;
@@ -70,6 +70,13 @@ export function CompareDetailHero({
         ) : null}
         <details className="compare-context">
           <summary>{copy.context}<span aria-hidden="true"> +</span></summary>
+          {pageOverride?.heroIntro && pageOverride?.generationNotice ? (
+            <p className="font-semibold">{{
+              en: 'Archive · These notes reflect the features, prices and availability at the time of the comparison.',
+              fr: 'Archives · Ces notes décrivent les fonctions, les prix et la disponibilité au moment du comparatif.',
+              es: 'Archivo · Estas notas reflejan las funciones, los precios y la disponibilidad en el momento de la comparativa.',
+            }[activeLocale]}</p>
+          ) : null}
           <p>{formatTemplate(heroIntroTemplate, { left: leftName, right: rightName })}</p>
           {pageOverride?.quickVerdict ? <div><h2>{pageOverride.quickVerdict.title}</h2><p>{pageOverride.quickVerdict.body}</p></div> : null}
       {pageOverride?.topCards?.length ? (

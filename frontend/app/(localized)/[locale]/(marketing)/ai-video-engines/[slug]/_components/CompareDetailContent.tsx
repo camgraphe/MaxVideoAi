@@ -9,7 +9,7 @@ import type { SelectOption } from '@/components/ui/SelectMenu';
 import type { CompareDetailLabels, ComparePageCopy } from '../_lib/compare-page-copy';
 import type { CompareFaqItem } from '../_lib/compare-page-faq';
 import type { EngineAccent } from '../_lib/compare-page-helpers';
-import type { ComparePageOverride } from '../_lib/compare-page-overrides';
+import type { ComparePagePresentation } from '../_lib/compare-page-overrides-types';
 import type { RelatedComparisonLink } from '../_lib/compare-page-related-links';
 import type { CompareMetric } from '../_lib/compare-page-scorecard';
 import type { ComparisonLaunchReview } from '../_lib/compare-score-copy';
@@ -55,7 +55,7 @@ type CompareDetailContentProps = {
   leftScoreUpdated: string | null;
   leftOverall: number | null;
   leftPricingDisplay: ComparePricingDisplay;
-  pageOverride?: ComparePageOverride | null;
+  pageOverride?: ComparePagePresentation | null;
   pairHasNativeAudio: boolean;
   prelaunchNotice: { title: string; body: string } | null;
   relatedLinks: RelatedComparisonLink[];
@@ -127,7 +127,7 @@ export function CompareDetailContent({
     leftName: formatEngineName(left), rightName: formatEngineName(right), metrics: comparisonMetrics, specRows,
     leftUpdated: leftScoreUpdated, rightUpdated: rightScoreUpdated, leftPricing: leftPricingDisplay,
     rightPricing: rightPricingDisplay, priceSnapshotAt, labels,
-    sources: specSources, summary: pageOverride?.quickVerdict?.body ?? pageOverride?.decisionSummary, samePromptCase: samePromptCases[0] });
+    sources: specSources, summary: pageOverride?.generationNotice ?? pageOverride?.quickVerdict?.body ?? pageOverride?.decisionSummary, samePromptCase: samePromptCases[0] });
   const scores = { comparisonMetrics, launchEditorialReviews, engineScoreReviewsBySlug };
   const cards = (
     <CompareEngineHeroCards

@@ -3,7 +3,7 @@
   "en": {
     "meta": {
       "title": "LTX 2.0 Pro vs Wan 2.6: 4K, Duration & References",
-      "description": "Compare available LTX 2.0 Pro and current Wan 2.6 for 4K landscape output, broader ratios, 15-second clips, audio, and video references.",
+      "description": "Compare archived LTX 2.0 Pro and current Wan 2.6 for 4K landscape output, broader ratios, 15-second clips, audio, and video references.",
       "titleBranding": "none"
     },
     "heroIntro": "Compare available LTX Video 2.0 Pro with current Wan 2.6 Text & Image to Video. LTX favors ten-second high-resolution 16:9 work through 4K, while Wan broadens aspect ratios and reaches 15 seconds in text/image modes, with a separate silent reference-video route.",
@@ -46,11 +46,11 @@
     ],
     "faq": {
       "title": "FAQ",
-      "subtitle": "Answers for high-resolution LTX delivery and Wan text, image, or reference workflows.",
+      "subtitle": "How to read earlier LTX Video 2.0 Pro results and plan a new clip with Wan 2.6.",
       "items": [
         {
           "question": "Should I keep LTX Video 2.0 Pro for 4K work?",
-          "answer": "Yes. The available LTX route supports 1080p, 1440p, and 4K landscape output, while Wan 2.6 tops out at 1080p."
+          "answer": "MaxVideoAI has closed LTX Video 2.0 Pro to new generations. Its profile remains available for checking past settings (16:9, 1080p, 1440p, 4K). For new clips, use Wan 2.6."
         },
         {
           "question": "How long are Wan 2.6 text and image clips?",
@@ -66,7 +66,7 @@
   "fr": {
     "meta": {
       "title": "LTX 2.0 Pro vs Wan 2.6 : 4K, durée et références",
-      "description": "Comparez LTX Video 2.0 Pro disponible et Wan 2.6 actuel : paysage 4K, formats variés, clips de 15 secondes, audio et références vidéo.",
+      "description": "Comparez LTX Video 2.0 Pro (archives) et Wan 2.6 actuel : paysage 4K, formats variés, clips de 15 secondes, audio et références vidéo.",
       "titleBranding": "none"
     },
     "heroIntro": "LTX Video 2.0 Pro reste disponible pour livrer des plans 16:9 jusqu’en 4K pendant 10 secondes. L’actuel Wan 2.6 Text & Image to Video élargit les ratios et atteint 15 secondes avec audio facultatif en mode texte ou image ; son mode référence vidéo est distinct, silencieux et limité à 5 ou 10 secondes.",
@@ -109,11 +109,11 @@
     ],
     "faq": {
       "title": "FAQ",
-      "subtitle": "Réponses sur la 4K de LTX et les modes texte, image ou référence de Wan 2.6.",
+      "subtitle": "Comment interpréter les résultats de LTX Video 2.0 Pro et préparer un nouveau plan avec Wan 2.6.",
       "items": [
         {
           "question": "Faut-il garder LTX Video 2.0 Pro pour la 4K ?",
-          "answer": "Oui. Ce modèle disponible propose une sortie au format paysage en 1080p, 1440p ou 4K, tandis que Wan 2.6 atteint au maximum le 1080p."
+          "answer": "MaxVideoAI ne permet plus de générer avec LTX Video 2.0 Pro. Sa fiche reste disponible pour vérifier les anciens réglages (16:9, 1080p, 1440p, 4K). Pour un nouveau plan, choisissez Wan 2.6."
         },
         {
           "question": "Quelle durée offrent les modes texte et image de Wan 2.6 ?",
@@ -129,7 +129,7 @@
   "es": {
     "meta": {
       "title": "LTX 2.0 Pro vs Wan 2.6: 4K, duración y referencias",
-      "description": "Compara LTX 2.0 Pro disponible y Wan 2.6 actual por salida horizontal 4K, más formatos, clips de hasta 15 segundos, audio y referencias de video.",
+      "description": "Compara LTX 2.0 Pro (archivo) y Wan 2.6 actual por salida horizontal 4K, más formatos, clips de hasta 15 segundos, audio y referencias de video.",
       "titleBranding": "none"
     },
     "heroIntro": "Compara LTX Video 2.0 Pro disponible con Wan 2.6 Text & Image to Video actual. LTX favorece trabajos 16:9 de hasta diez segundos y hasta 4K; Wan amplía los formatos y llega a 15 segundos en modos de texto o imagen, además de ofrecer una ruta separada y silenciosa con videos de referencia.",
@@ -172,11 +172,11 @@
     ],
     "faq": {
       "title": "Preguntas frecuentes",
-      "subtitle": "Respuestas sobre alta resolución en LTX y los distintos modos de Wan.",
+      "subtitle": "Cómo interpretar los resultados de LTX Video 2.0 Pro y preparar un nuevo plano con Wan 2.6.",
       "items": [
         {
           "question": "¿Conviene mantener LTX Video 2.0 Pro para trabajos 4K?",
-          "answer": "Sí. La ruta LTX disponible admite salida horizontal en 1080p, 1440p y 4K, mientras que Wan 2.6 llega como máximo a 1080p."
+          "answer": "MaxVideoAI ya no permite generar con LTX Video 2.0 Pro. Su ficha sigue disponible para consultar los ajustes anteriores (16:9, 1080p, 1440p, 4K). Para nuevos clips, elige Wan 2.6."
         },
         {
           "question": "¿Cuánto duran los clips de texto e imagen de Wan 2.6?",

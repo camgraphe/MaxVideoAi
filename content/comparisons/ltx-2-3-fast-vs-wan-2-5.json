@@ -3,7 +3,7 @@
   "en": {
     "meta": {
       "title": "LTX 2.3 Fast vs Wan 2.5: Price, 4K & Upgrade",
-      "description": "Compare LTX 2.3 Fast with available Wan 2.5 on 1080p price, 4K, constrained duration, audio, square output, and lower-resolution entry tiers.",
+      "description": "Compare LTX 2.3 Fast with archived Wan 2.5 on 1080p price, 4K, constrained duration, audio, square output, and lower-resolution entry tiers.",
       "titleBranding": "none"
     },
     "heroIntro": "Compare current LTX 2.3 Fast with available Wan 2.5 Text & Image to Video. LTX reaches 4K, supports longer constrained clips, and lists a lower shared 1080p rate; Wan keeps 1:1 output and lower-resolution 480p/720p entry options for simple ten-second jobs.",
@@ -46,11 +46,11 @@
     ],
     "faq": {
       "title": "FAQ",
-      "subtitle": "Answers for Wan 2.5 continuity and migrating higher-resolution jobs to LTX 2.3 Fast.",
+      "subtitle": "How to read earlier Wan 2.5 results and plan a new clip with LTX 2.3 Fast.",
       "items": [
         {
           "question": "When should I keep using Wan 2.5?",
-          "answer": "Stay on the available model for simple ten-second text/image clips, especially when 480p, 720p, or native 1:1 output fits the channel."
+          "answer": "MaxVideoAI has closed Wan 2.5 to new generations. Its profile remains available for checking past settings (10 s, 480p, 720p, 1:1). For new clips, use LTX 2.3 Fast."
         },
         {
           "question": "Why migrate a 1080p job to LTX 2.3 Fast?",
@@ -77,7 +77,7 @@
   "fr": {
     "meta": {
       "title": "LTX 2.3 Fast vs Wan 2.5 : prix, 4K et évolution",
-      "description": "Comparez LTX 2.3 Fast et Wan 2.5 disponible : prix en 1080p, 4K, contraintes de durée, audio, format carré et paliers 480p/720p.",
+      "description": "Comparez LTX 2.3 Fast et Wan 2.5 (archives) : prix en 1080p, 4K, contraintes de durée, audio, format carré et paliers 480p/720p.",
       "titleBranding": "none"
     },
     "heroIntro": "Wan 2.5 Text & Image to Video reste disponible pour générer simplement des clips de 10 secondes, avec le format carré et des paliers d’entrée en 480p/720p. L’actuel LTX 2.3 Fast monte jusqu’en 4K, affiche un tarif 1080p plus bas et autorise des plans plus longs sous une contrainte précise.",
@@ -120,11 +120,11 @@
     ],
     "faq": {
       "title": "FAQ",
-      "subtitle": "Réponses pour rester sur Wan 2.5 ou migrer les besoins haute résolution vers LTX 2.3 Fast.",
+      "subtitle": "Comment interpréter les résultats de Wan 2.5 et préparer un nouveau plan avec LTX 2.3 Fast.",
       "items": [
         {
           "question": "Quand faut-il continuer avec Wan 2.5 ?",
-          "answer": "Gardez ce modèle disponible pour les clips simples de 10 secondes générés à partir d’un texte ou d’une image, notamment si le 480p, le 720p ou le format carré natif correspond au canal."
+          "answer": "MaxVideoAI ne permet plus de générer avec Wan 2.5. Sa fiche reste disponible pour vérifier les anciens réglages (10 s, 480p, 720p, 1:1). Pour un nouveau plan, choisissez LTX 2.3 Fast."
         },
         {
           "question": "Pourquoi migrer un projet 1080p vers LTX 2.3 Fast ?",
@@ -151,7 +151,7 @@
   "es": {
     "meta": {
       "title": "LTX 2.3 Fast vs Wan 2.5: precio, 4K y migración",
-      "description": "Compara LTX 2.3 Fast con Wan 2.5 disponible por precio en 1080p, 4K, duración restringida, audio, formato cuadrado y opciones de salida en 480p/720p.",
+      "description": "Compara LTX 2.3 Fast con Wan 2.5 (archivo) por precio en 1080p, 4K, duración restringida, audio, formato cuadrado y opciones de salida en 480p/720p.",
       "titleBranding": "none"
     },
     "heroIntro": "Compara LTX 2.3 Fast actual con Wan 2.5 Text & Image to Video disponible. LTX llega a 4K, admite clips largos con restricciones y publica un precio menor en 1080p; Wan conserva 1:1 y opciones de salida en 480p/720p para trabajos simples de diez segundos.",
@@ -194,11 +194,11 @@
     ],
     "faq": {
       "title": "Preguntas frecuentes",
-      "subtitle": "Respuestas para mantener Wan 2.5 o migrar trabajos de alta resolución a LTX 2.3 Fast.",
+      "subtitle": "Cómo interpretar los resultados de Wan 2.5 y preparar un nuevo plano con LTX 2.3 Fast.",
       "items": [
         {
           "question": "¿Cuándo conviene seguir usando Wan 2.5?",
-          "answer": "Quédate en el modelo disponible para clips simples de texto o imagen de diez segundos, sobre todo si 480p, 720p o el formato 1:1 nativo sirven para el canal."
+          "answer": "MaxVideoAI ya no permite generar con Wan 2.5. Su ficha sigue disponible para consultar los ajustes anteriores (10 s, 480p, 720p, 1:1). Para nuevos clips, elige LTX 2.3 Fast."
         },
         {
           "question": "¿Por qué migrar un trabajo 1080p a LTX 2.3 Fast?",

@@ -3,12 +3,7 @@ import { formatEngineName } from './compare-page-engine-formatting';
 import { isEngineGeneratable } from './compare-page-pricing';
 import type { CompareSpecValues, EngineCatalogEntry } from './compare-page-types';
 
-// Only compare like-for-like generation modes. Edits and extensions can have
-// different limits, and a model's overall maximum may belong to another mode.
-export function compareDecision(
-  locale: AppLocale, left: EngineCatalogEntry, right: EngineCatalogEntry,
-  leftSpecs: CompareSpecValues, rightSpecs: CompareSpecValues,
-): string | undefined {
+export function compareGenerationNotice(locale: AppLocale, left: EngineCatalogEntry, right: EngineCatalogEntry) {
   const a = formatEngineName(left);
   const b = formatEngineName(right);
   if (left.surfaces?.app?.enabled === false && right.surfaces?.app?.enabled === false) {
@@ -29,6 +24,17 @@ export function compareDecision(
       es: `Para crear un vídeo en MaxVideoAI, elige ${current}. Puedes seguir comparando ${previous} aquí, aunque ya no está disponible para nuevas generaciones.`,
     }[locale];
   }
+}
+
+// Only compare like-for-like generation modes. Edits and extensions can have
+// different limits, and a model's overall maximum may belong to another mode.
+export function compareDecision(
+  locale: AppLocale, left: EngineCatalogEntry, right: EngineCatalogEntry,
+  leftSpecs: CompareSpecValues, rightSpecs: CompareSpecValues,
+): string | undefined {
+  const a = formatEngineName(left);
+  const b = formatEngineName(right);
+  if (![left, right].every(isEngineGeneratable)) return compareGenerationNotice(locale, left, right);
   for (const mode of ['t2v', 'i2v'] as const) {
     const limit = (spec: CompareSpecValues) => Math.max(...(spec.generationDurations?.find(row => row.mode === mode)?.seconds ?? []));
     const x = limit(leftSpecs);

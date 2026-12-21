@@ -19,7 +19,18 @@ test('comparison descriptions announce the criteria actually available in the sc
   const dictionaries = JSON.stringify({ en, fr, es });
   try {
     await build({
-      stdin: { contents: 'export {buildComparePageMetadata} from "' + owners + 'compare-page-metadata";export {buildCompareWebPageJsonLd} from "' + owners + 'compare-page-schema";export {buildComparisonMetrics} from "' + owners + 'compare-page-scorecard";export {getPublishedComparisonSlugs} from "./frontend/lib/compare-hub/data";export {resolveEngines} from "' + owners + 'compare-page-routing";', resolveDir: process.cwd() },
+      stdin: {
+        contents: `
+          export {buildComparePageMetadata} from "${owners}compare-page-metadata";
+          export {buildCompareWebPageJsonLd} from "${owners}compare-page-schema";
+          export {buildComparisonMetrics} from "${owners}compare-page-scorecard";
+          export {getComparePageOverride} from "${owners}compare-page-overrides";
+          export {resolveEngines} from "${owners}compare-page-routing";
+          export {buildMetaDescription} from "./frontend/lib/seo/meta";
+          export {getPublishedComparisonSlugs} from "./frontend/lib/compare-hub/data";
+        `,
+        resolveDir: process.cwd(),
+      },
       outfile: output, bundle: true, platform: 'node', format: 'cjs', packages: 'external', tsconfig: 'frontend/tsconfig.json',
       plugins: [{ name: 'dictionary-request-boundary', setup(builder) {
         builder.onResolve({ filter: /^@\/lib\/i18n\/server$/ }, () => ({ path: 'dictionary', namespace: 'request' }));
@@ -31,7 +42,7 @@ test('comparison descriptions announce the criteria actually available in the sc
         });
       } }],
     });
-    const { buildComparePageMetadata, buildCompareWebPageJsonLd, buildComparisonMetrics, getPublishedComparisonSlugs, resolveEngines } = requireFrontend(output);
+    const { getComparePageOverride, buildMetaDescription, buildComparePageMetadata, buildCompareWebPageJsonLd, buildComparisonMetrics, getPublishedComparisonSlugs, resolveEngines } = requireFrontend(output);
     const descriptions = {
       en: 'Compare Gemini Omni Flash 1.2 and Veo 3.1 Fast for video editing, image references, native audio and current prices. Choose by workflow and output settings.',
       fr: 'Comparez Gemini Omni Flash 1.2 et Veo 3.1 Fast : édition vidéo, images de référence, audio natif et prix actuels. Choisissez selon votre projet et vos réglages.',
@@ -77,14 +88,14 @@ test('comparison descriptions announce the criteria actually available in the sc
     const left = catalog.find(entry => entry.modelSlug === 'gemini-omni-flash')!;
     const right = catalog.find(entry => entry.modelSlug === 'veo-3-1-fast')!;
     for (const pairHasNativeAudio of [true, false]) await t.test('WebPage description matches the ' + (pairHasNativeAudio ? 'audio' : 'silent') + ' scorecard', () => {
-      const schema = buildCompareWebPageJsonLd({ compareCopy: en.comparePage, comparisonCanonicalUrl: 'https://maxvideoai.com/ai-video-engines/gemini-omni-flash-vs-veo-3-1-fast', pairHasNativeAudio, left, right, pairHasKling3Native4k: false });
+      const schema = buildCompareWebPageJsonLd({ compareCopy: en.comparePage, comparisonCanonicalUrl: 'https://maxvideoai.com/ai-video-engines/gemini-omni-flash-vs-veo-3-1-fast', pairHasNativeAudio, left, right });
       const metrics = buildComparisonMetrics({ compareCopy: en.comparePage, pairHasNativeAudio, leftScore: null, rightScore: null, speedScores: { leftScore: null, rightScore: null } });
       assert.equal(metrics.length, pairHasNativeAudio ? 10 : 9);
       assert.match(schema.description, new RegExp('\\b' + metrics.length + ' criteria\\b'));
-      const authored = buildCompareWebPageJsonLd({ compareCopy: en.comparePage, comparisonCanonicalUrl: 'https://maxvideoai.com/ai-video-engines/gemini-omni-flash-vs-veo-3-1-fast', pairHasNativeAudio, left, right, pairHasKling3Native4k: false, metaOverride: { description: 'Compare {left} vs {right} with an 11-point scorecard.' } });
+      const authored = buildCompareWebPageJsonLd({ compareCopy: en.comparePage, comparisonCanonicalUrl: 'https://maxvideoai.com/ai-video-engines/gemini-omni-flash-vs-veo-3-1-fast', pairHasNativeAudio, left, right, metaOverride: { description: 'Compare {left} vs {right} with an 11-point scorecard.' } });
       assert.equal(authored.description, 'Compare Gemini Omni Flash 1.2 vs Google Veo 3.1 Fast with a ' + metrics.length + '-criterion scorecard.');
     });
-    await t.test('all published pairs keep metadata counts aligned with their real scorecard in each locale', async () => {
+    await t.test('all published pairs align localized descriptions, scorecards, schema and reversed display canonicals', async () => {
       for (const slug of getPublishedComparisonSlugs()) {
         const pair = resolveEngines(slug);
         assert.ok(pair, slug);
@@ -93,7 +104,22 @@ test('comparison descriptions announce the criteria actually available in the sc
         for (const locale of ['en', 'fr', 'es'] as const) {
           const metadata = await buildComparePageMetadata({ params: Promise.resolve({ locale, slug }) });
           const description = metadata.description ?? '';
-          const count = description.match(/\b(\d+)(?: criteria\b| critères\b| criterios\b|-point scorecard\b|-criterion scorecard\b)/)?.[1];
+          const context = locale + ' ' + slug;
+          const compareCopy = { en, fr, es }[locale].comparePage;
+          const localized: Record<string, object> = compareCopy.meta.slugOverrides;
+          const schema = buildCompareWebPageJsonLd({
+            compareCopy, left: pair.left, right: pair.right, pairHasNativeAudio,
+            comparisonCanonicalUrl: metadata.alternates.canonical,
+            metaOverride: { ...localized[slug], ...getComparePageOverride(locale, slug)?.meta },
+          });
+          assert.equal(buildMetaDescription(schema.description), description, context);
+          const reversed = await buildComparePageMetadata({
+            params: Promise.resolve({ locale, slug }),
+            searchParams: Promise.resolve({ order: pair.right.modelSlug }),
+          });
+          assert.equal(reversed.robots?.index, false, context);
+          assert.deepEqual(reversed.alternates, metadata.alternates, context);
+          const count = description.match(/\b(\d+)(?: criteria\b| critères\b| criterios\b| points\b| puntos\b|-point scorecard\b|-criterion scorecard\b)/)?.[1];
           if (count) assert.equal(Number(count), metrics.length, locale + ' ' + slug + ': ' + description);
           assert.equal(metadata.openGraph.description, description);
           assert.equal(metadata.twitter.description, description);

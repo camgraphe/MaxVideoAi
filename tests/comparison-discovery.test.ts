@@ -3,7 +3,7 @@ import test from 'node:test';
 import { getHubComparisonSlugsForSitemap, getPopularComparisons } from '../frontend/lib/compare-hub/data';
 import { getIndexableComparisonLocales, isComparisonIndexable } from '../frontend/lib/compare-hub/indexation';
 import { buildLlmsModelDiscoveryProjection } from '../frontend/lib/seo/llms-text';
-import { compareDecision } from '../frontend/app/(localized)/[locale]/(marketing)/ai-video-engines/[slug]/_lib/compare-decision';
+import { compareDecision, compareGenerationNotice } from '../frontend/app/(localized)/[locale]/(marketing)/ai-video-engines/[slug]/_lib/compare-decision';
 import { comparisonReferences, comparisonEvidenceSchema } from '../frontend/app/(localized)/[locale]/(marketing)/ai-video-engines/[slug]/_lib/compare-references';
 import { buildRelatedComparisonLinks } from '../frontend/app/(localized)/[locale]/(marketing)/ai-video-engines/[slug]/_lib/compare-page-related-links';
 import { resolveEngines } from '../frontend/app/(localized)/[locale]/(marketing)/ai-video-engines/[slug]/_lib/compare-page-routing';
@@ -78,4 +78,26 @@ test('generated answers compare like modes and never recommend a disabled engine
   assert.match(compareDecision('fr', disabled, right, a, b) ?? '', /choisissez Seedance 2.6/);
   const otherMode = { ...a, generationDurations: [{ mode: 'extend', seconds: [100] }] };
   assert.equal(compareDecision('en', left, left, a, otherMode), undefined);
+});
+
+test('archived comparisons distinguish historical results from current generation in every authored FAQ', () => {
+  const historical = {
+    en: /archived|closed .* to new generations/i,
+    fr: /archivé|ne permet plus de générer/i,
+    es: /archivado|ya no permite generar/i,
+  };
+  for (const slug of getHubComparisonSlugsForSitemap()) {
+    const { left, right } = resolveEngines(slug)!;
+    if (![left, right].some(model => model.surfaces?.app?.enabled === false)) continue;
+    for (const locale of ['en', 'fr', 'es'] as const) {
+      const notice = compareGenerationNotice(locale, left, right);
+      const context = locale + ' ' + slug;
+      assert.ok(notice?.includes(left.marketingName) && notice.includes(right.marketingName), context);
+      const faq = getComparePageOverride(locale, slug)?.faq;
+      if (faq) {
+        const answers = faq.items.slice(0, 6).flatMap(item => item.answer).join(' ');
+        assert.match(answers, historical[locale], context);
+      }
+    }
+  }
 });

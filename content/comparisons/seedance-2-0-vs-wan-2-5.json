@@ -3,7 +3,7 @@
   "en": {
     "meta": {
       "title": "Seedance 2.0 vs Wan 2.5: 4K, Audio & Upgrade",
-      "description": "Compare Seedance 2.0 and available Wan 2.5 on 4K, duration, audio, dynamic versus fixed pricing, references, editing, and motion control.",
+      "description": "Compare Seedance 2.0 and archived Wan 2.5 on 4K, duration, audio, dynamic versus fixed pricing, references, editing, and motion control.",
       "titleBranding": "none"
     },
     "heroIntro": "Compare current Seedance 2.0 with available Wan 2.5 Text & Image to Video. Wan keeps a simple fixed-resolution pricing path for ten-second text/image clips, while Seedance reaches 15 seconds and adds 4K, references, editing, extension, motion controls, and dynamic pricing.",
@@ -46,11 +46,11 @@
     ],
     "faq": {
       "title": "FAQ",
-      "subtitle": "Answers for staying with Wan 2.5 or moving to the broader Seedance workflow.",
+      "subtitle": "How to read earlier Wan 2.5 results and plan a new clip with Seedance 2.0.",
       "items": [
         {
           "question": "Is Wan 2.5 still available for text and image generation?",
-          "answer": "Yes. Wan 2.5 remains available with audio for clips up to ten seconds in 480p, 720p, or 1080p and 16:9, 9:16, or 1:1."
+          "answer": "MaxVideoAI has closed Wan 2.5 to new generations. Its profile remains available for checking past settings (10 s, audio, 480p, 720p, 1080p, 16:9, 9:16, 1:1). For new clips, use Seedance 2.0."
         },
         {
           "question": "What production tools does Seedance 2.0 add?",
@@ -66,7 +66,7 @@
   "fr": {
     "meta": {
       "title": "Seedance 2.0 vs Wan 2.5 : 4K, audio et évolution",
-      "description": "Comparez Seedance 2.0 et Wan 2.5 disponible : 4K, durée, audio, prix dynamique ou fixe, références, montage et contrôle du mouvement.",
+      "description": "Comparez Seedance 2.0 et Wan 2.5 (archives) : 4K, durée, audio, prix dynamique ou fixe, références, montage et contrôle du mouvement.",
       "titleBranding": "none"
     },
     "heroIntro": "Wan 2.5 Text & Image to Video reste disponible pour des clips de 10 secondes générés à partir d’un texte ou d’une image, avec une tarification fixe par résolution. L’actuel Seedance 2.0 va jusqu’à 15 secondes et ajoute la 4K, les références, le montage, l’extension, le contrôle du mouvement et un prix dynamique.",
@@ -109,11 +109,11 @@
     ],
     "faq": {
       "title": "FAQ",
-      "subtitle": "Réponses pour conserver Wan 2.5 ou adopter les outils étendus de Seedance 2.0.",
+      "subtitle": "Comment interpréter les résultats de Wan 2.5 et préparer un nouveau plan avec Seedance 2.0.",
       "items": [
         {
           "question": "Wan 2.5 est-il encore disponible pour générer à partir d’un texte ou d’une image ?",
-          "answer": "Oui. Wan 2.5 reste disponible avec audio pour des clips allant jusqu’à 10 secondes, en 480p, 720p ou 1080p, aux formats 16:9, 9:16 ou 1:1."
+          "answer": "MaxVideoAI ne permet plus de générer avec Wan 2.5. Sa fiche reste disponible pour vérifier les anciens réglages (10 s, audio, 480p, 720p, 1080p, 16:9, 9:16, 1:1). Pour un nouveau plan, choisissez Seedance 2.0."
         },
         {
           "question": "Quels outils de production Seedance 2.0 ajoute-t-il ?",
@@ -129,7 +129,7 @@
   "es": {
     "meta": {
       "title": "Seedance 2.0 vs Wan 2.5: 4K, audio y migración",
-      "description": "Compara Seedance 2.0 y Wan 2.5 disponible por 4K, duración, audio, precio dinámico o fijo, referencias, edición y control de movimiento.",
+      "description": "Compara Seedance 2.0 y Wan 2.5 (archivo) por 4K, duración, audio, precio dinámico o fijo, referencias, edición y control de movimiento.",
       "titleBranding": "none"
     },
     "heroIntro": "Compara Seedance 2.0 actual con Wan 2.5 Text & Image to Video disponible. Wan conserva una ruta simple de precio fijo por resolución para clips de texto o imagen de diez segundos; Seedance llega a 15 segundos y agrega 4K, referencias, edición, extensión, controles de movimiento y precio dinámico.",
@@ -172,11 +172,11 @@
     ],
     "faq": {
       "title": "Preguntas frecuentes",
-      "subtitle": "Respuestas para mantener Wan 2.5 o adoptar el flujo más amplio de Seedance.",
+      "subtitle": "Cómo interpretar los resultados de Wan 2.5 y preparar un nuevo plano con Seedance 2.0.",
       "items": [
         {
           "question": "¿Wan 2.5 sigue disponible para generar desde texto e imagen?",
-          "answer": "Sí. Wan 2.5 sigue disponible con audio para clips de hasta diez segundos en 480p, 720p o 1080p y formatos 16:9, 9:16 o 1:1."
+          "answer": "MaxVideoAI ya no permite generar con Wan 2.5. Su ficha sigue disponible para consultar los ajustes anteriores (10 s, audio, 480p, 720p, 1080p, 16:9, 9:16, 1:1). Para nuevos clips, elige Seedance 2.0."
         },
         {
           "question": "¿Qué herramientas de producción agrega Seedance 2.0?",

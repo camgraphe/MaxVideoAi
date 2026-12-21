@@ -3,7 +3,7 @@
   "en": {
     "meta": {
       "title": "LTX 2.0 Pro vs LTX 2.3 Pro: Upgrade or Stay?",
-      "description": "Compare two available LTX Pro routes on matching listed tiers, 4K, duration, vertical output, audio-to-video, extend, retake, and frame control.",
+      "description": "Compare LTX 2.0 Pro and LTX 2.3 Pro on matching listed tiers, 4K, duration, vertical output, audio-to-video, extend, retake, and frame control.",
       "titleBranding": "none"
     },
     "heroIntro": "Compare the available LTX Video 2.0 Pro workflow with current LTX 2.3 Pro. Both include audio, reach 4K, and share the same listed resolution tiers; 2.3 Pro adds 9:16, audio-to-video, extension, retake, and newer start/end-frame controls.",
@@ -46,11 +46,11 @@
     ],
     "faq": {
       "title": "FAQ",
-      "subtitle": "Answers for staying on the established Pro route or adopting LTX 2.3 Pro controls.",
+      "subtitle": "How to read earlier LTX Video 2.0 Pro results and plan a new clip with LTX 2.3 Pro.",
       "items": [
         {
           "question": "Is LTX Video 2.0 Pro still accessible on MaxVideoAI?",
-          "answer": "Yes. It remains available for ten-second 16:9 text/image generation with audio in 1080p, 1440p, or 4K."
+          "answer": "MaxVideoAI has closed LTX Video 2.0 Pro to new generations. Its profile remains available for checking past settings (16:9, 10 s, audio, 1080p, 1440p, 4K). For new clips, use LTX 2.3 Pro."
         },
         {
           "question": "Which LTX 2.3 Pro features justify an upgrade?",
@@ -66,7 +66,7 @@
   "fr": {
     "meta": {
       "title": "LTX 2.0 Pro vs LTX 2.3 Pro : rester ou évoluer ?",
-      "description": "Comparez deux modèles LTX Pro disponibles : mêmes tarifs affichés, 4K, format vertical, Audio-vers-vidéo, extension, retake et contrôle début/fin.",
+      "description": "Comparez deux modèles LTX Pro (2.0 et 2.3) : mêmes tarifs affichés, 4K, format vertical, Audio-vers-vidéo, extension, retake et contrôle début/fin.",
       "titleBranding": "none"
     },
     "heroIntro": "LTX Video 2.0 Pro reste disponible pour produire en 16:9 des clips de 10 secondes selon un processus familier. L’actuel LTX 2.3 Pro conserve l’audio, la 4K et les mêmes paliers tarifaires, puis ajoute le 9:16, l’Audio-vers-vidéo, l’extension, le retake et le contrôle début/fin.",
@@ -109,11 +109,11 @@
     ],
     "faq": {
       "title": "FAQ",
-      "subtitle": "Réponses pour rester sur LTX 2.0 Pro ou adopter les contrôles de LTX 2.3 Pro.",
+      "subtitle": "Comment interpréter les résultats de LTX Video 2.0 Pro et préparer un nouveau plan avec LTX 2.3 Pro.",
       "items": [
         {
           "question": "LTX Video 2.0 Pro est-il toujours accessible sur MaxVideoAI ?",
-          "answer": "Oui. Il reste disponible pour des générations de 10 secondes en 16:9 à partir d’un texte ou d’une image, avec audio, en 1080p, 1440p ou 4K."
+          "answer": "MaxVideoAI ne permet plus de générer avec LTX Video 2.0 Pro. Sa fiche reste disponible pour vérifier les anciens réglages (16:9, 10 s, audio, 1080p, 1440p, 4K). Pour un nouveau plan, choisissez LTX 2.3 Pro."
         },
         {
           "question": "Quelles fonctions de LTX 2.3 Pro justifient une migration ?",
@@ -129,7 +129,7 @@
   "es": {
     "meta": {
       "title": "LTX 2.0 Pro vs LTX 2.3 Pro: quedarse o migrar",
-      "description": "Compara dos rutas LTX Pro disponibles por precios publicados equivalentes, 4K, duración, formato vertical, generación desde audio, extensión y retoque.",
+      "description": "Compara dos rutas LTX Pro (2.0 y 2.3) por precios publicados equivalentes, 4K, duración, formato vertical, generación desde audio, extensión y retoque.",
       "titleBranding": "none"
     },
     "heroIntro": "Compara el flujo disponible de LTX Video 2.0 Pro con LTX 2.3 Pro actual. Ambos incluyen audio, llegan a 4K y comparten los mismos precios publicados por resolución; 2.3 Pro agrega 9:16, audio a video, extensión, retake y control más reciente de los cuadros inicial y final.",
@@ -172,11 +172,11 @@
     ],
     "faq": {
       "title": "Preguntas frecuentes",
-      "subtitle": "Respuestas para quedarse en la ruta Pro conocida o adoptar los controles de 2.3 Pro.",
+      "subtitle": "Cómo interpretar los resultados de LTX Video 2.0 Pro y preparar un nuevo plano con LTX 2.3 Pro.",
       "items": [
         {
           "question": "¿LTX Video 2.0 Pro sigue disponible en MaxVideoAI?",
-          "answer": "Sí. Sigue disponible para generar desde texto o imagen en 16:9 durante diez segundos, con audio y salida en 1080p, 1440p o 4K."
+          "answer": "MaxVideoAI ya no permite generar con LTX Video 2.0 Pro. Su ficha sigue disponible para consultar los ajustes anteriores (16:9, 10 s, audio, 1080p, 1440p, 4K). Para nuevos clips, elige LTX 2.3 Pro."
         },
         {
           "question": "¿Qué funciones de LTX 2.3 Pro justifican actualizar?",

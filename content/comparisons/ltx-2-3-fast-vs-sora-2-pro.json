@@ -58,7 +58,7 @@
         },
         {
           "question": "Should I choose LTX 2.3 Fast for 4K delivery?",
-          "answer": "Choose LTX for direct 4K output up to 10 seconds. For clips beyond 12 seconds, use its 1080p/25 fps path; choose Sora Pro when image or reference workflows and the Sora rendering style define the shot."
+          "answer": "Use LTX 2.3 Fast for 4K up to 10 seconds, or 1080p at 25 fps for longer shots. Sora 2 Pro is archived on MaxVideoAI. Use its earlier reference-based clips to compare rendering style."
         }
       ]
     }
@@ -121,7 +121,7 @@
         },
         {
           "question": "Faut-il choisir LTX 2.3 Fast pour une livraison 4K ?",
-          "answer": "Oui si vous voulez une sortie 4K directe de 10 secondes maximum. Choisissez plutôt Sora Pro lorsque les images ou références visuelles et le style de rendu Sora définissent le plan."
+          "answer": "Utilisez LTX 2.3 Fast pour la 4K jusqu’à 10 secondes et le 1080p à 25 i/s au-delà. Sora 2 Pro est archivé sur MaxVideoAI. Ses anciens plans sur référence permettent de comparer les styles de rendu."
         }
       ]
     }
@@ -184,7 +184,7 @@
         },
         {
           "question": "¿Conviene elegir LTX 2.3 Fast para entregar en 4K?",
-          "answer": "Elige LTX para una salida directa en 4K de hasta 10 segundos. Para más de 12 segundos, usa su ruta 1080p/25 fps; elige Sora Pro cuando la imagen o las referencias y el estilo Sora definan la toma."
+          "answer": "Usa LTX 2.3 Fast para 4K hasta 10 segundos o 1080p a 25 fps para planos más largos. Sora 2 Pro está archivado en MaxVideoAI. Sus clips anteriores con referencias permiten comparar estilos."
         }
       ]
     }
