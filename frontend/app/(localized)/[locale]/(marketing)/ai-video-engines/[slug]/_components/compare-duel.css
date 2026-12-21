@@ -162,11 +162,15 @@
   letter-spacing: -.068em;
   font-weight: 630;
   padding: 0;
+  border: none;
+}
+/* Keep the film visible behind the label in both themes, including on hover. */
+.marketing-site .compare-duel .compare-model-choice .compare-engine-trigger {
   color: white;
   background: transparent;
   box-shadow: none;
-  border: none;
 }
+.marketing-site .compare-duel .compare-engine-trigger:focus-visible { outline: 2px solid white; outline-offset: 3px; }
 .compare-duel .compare-engine-trigger > span:first-child > [role=img] {
   width: 1.1em !important;
   height: 1.1em !important;
@@ -188,7 +192,11 @@
 }
 .compare-duel .compare-engine-trigger [role=img] img:has(+ img) { display:none; }
 .compare-duel .compare-engine-trigger [role=img] img + img { display:block; filter:none; }
-.compare-duel .compare-engine-trigger svg { color: white; width:.65em; height:.65em; }
+.compare-duel .compare-engine-trigger svg { color: white; width:.65em; height:.65em; border-radius: 50%; }
+.compare-duel .compare-engine-trigger:is(:hover, :focus-visible, [aria-expanded=true]) svg {
+  color: #17241e;
+  background: white;
+}
 .marketing-site .compare-duel .compare-engine-trigger-action {
   position: absolute;
   clip-path: inset(50%);
