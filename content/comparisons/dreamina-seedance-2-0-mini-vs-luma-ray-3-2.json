@@ -6,7 +6,7 @@
       "description": "Compare Seedance 2.0 Mini and Luma Ray 3.2 for batch cost, audio, video editing, reframe workflows, scorecard ratings and best marketing use cases.",
       "titleBranding": "none"
     },
-    "heroIntro": "Use Seedance 2.0 Mini when the job needs lower-cost Dreamina Seedance batches, ecommerce variants, social hooks, video extension, source-video edits, and native audio tests at 480p or 720p. Use Luma Ray 3.2 when the job depends on Luma-style cinematic motion, Modify Video, Reframe, source-video preservation, guide frames, and 1080p visual control without native audio. This Mini comparison is scorecard-only for now, so it focuses on specs, positioning, and production decision guidance instead of side-by-side videos. Ray 3.2 Extend adds five new seconds forward or backward only from an eligible owned direct Luma generation. Uploaded or copied public videos do not supply that lineage. Creation keyframes and Modify guide frames remain separate and cannot be added to Extend; automatic assembly with the original is not promised.",
+    "heroIntro": "Use Seedance 2.0 Mini for lower-cost batches, edits, extensions and native audio at 480p or 720p. Luma Ray 3.2 offers cinematic motion, Modify Video, Reframe and guide frames for 1080p work without native audio. Compare the scores, specifications and independent examples. Ray 3.2 Extend adds five new seconds forward or backward only from an eligible owned direct Luma generation. Uploaded or copied public videos do not supply that lineage. Creation keyframes and Modify guide frames remain separate and cannot be added to Extend; automatic assembly with the original is not promised.",
     "primaryLinksTitle": "Recommended next steps",
     "primaryLinks": [
       {
@@ -35,8 +35,8 @@
           "answer": "Choose Luma Ray 3.2 for Modify Video, Reframe, guide-frame control, source-video preservation, cinematic motion, and 1080p visual tests where native audio is not required."
         },
         {
-          "question": "Why is this page scorecard-only?",
-          "answer": "Mini comparison pages stay scorecard-only until curated Mini side-by-side renders are selected, so this page prioritizes specs, workflow positioning, and cost tradeoffs."
+          "question": "How should I compare the video examples?",
+          "answer": "The gallery shows independent examples with different prompts and settings. Look at motion, framing and detail, then compare the scores and prices for your target format."
         },
         {
           "question": "Can I extend an uploaded or public Luma clip?",
@@ -51,7 +51,7 @@
       "description": "Comparez Seedance 2.0 Mini et Luma Ray 3.2 pour le coût par lot, l’audio, le montage vidéo, le recadrage, les notes et les meilleurs usages marketing.",
       "titleBranding": "none"
     },
-    "heroIntro": "Utilisez Seedance 2.0 Mini quand le job demande des batches Dreamina Seedance moins couteux, des variantes ecommerce, des hooks social, de l extension video, des edits depuis source video et des tests avec audio natif en 480p ou 720p. Utilisez Luma Ray 3.2 quand le job depend du mouvement cinematographique Luma, de Modify Video, Reframe, preservation de source video, guide frames et controle visuel 1080p sans audio natif. Cette comparaison Mini est scorecard-only pour l instant: elle se concentre sur specs, positionnement et aide a la decision plutot que sur des videos cote-a-cote. Extend de Ray 3.2 ajoute cinq nouvelles secondes vers l’avant ou l’arrière uniquement depuis une génération Luma directe admissible de votre compte. Imports et copies publiques ne fournissent pas cette provenance. Images clés de création et images guides Modify restent distinctes et ne s’ajoutent pas à Extend ; aucun assemblage automatique avec l’original n’est promis.",
+    "heroIntro": "Seedance 2.0 Mini permet de créer des séries de clips, de monter une vidéo ou de la prolonger en 480p ou 720p avec du son natif. Luma Ray 3.2 offre un contrôle du mouvement et du cadrage en 1080p avec Modify Video, Reframe et des images guides, sans son natif. Comparez les notes, les caractéristiques et les exemples indépendants. Extend de Ray 3.2 ajoute cinq nouvelles secondes vers l’avant ou l’arrière uniquement depuis une génération Luma directe admissible de votre compte. Imports et copies publiques ne fournissent pas cette provenance. Images clés de création et images guides Modify restent distinctes et ne s’ajoutent pas à Extend ; aucun assemblage automatique avec l’original n’est promis.",
     "primaryLinksTitle": "Parcours recommande",
     "primaryLinks": [
       {
@@ -80,8 +80,8 @@
           "answer": "Choisissez Luma Ray 3.2 pour Modify Video, Reframe, guide frames, preservation de source video, mouvement cinematographique et tests visuels 1080p quand l audio natif n est pas necessaire."
         },
         {
-          "question": "Pourquoi cette page est-elle scorecard-only ?",
-          "answer": "Les pages Mini restent scorecard-only jusqu a selection de renders Mini cote-a-cote, donc cette page priorise specs, positionnement workflow et compromis de cout."
+          "question": "Comment comparer les exemples vidéo ?",
+          "answer": "Les vidéos des galeries utilisent des prompts et des réglages différents. Observez le mouvement, le cadrage et les détails, puis comparez les notes et les tarifs pour le format visé."
         },
         {
           "question": "Puis-je prolonger un clip Luma importé ou public ?",
@@ -96,7 +96,7 @@
       "description": "Compara Seedance 2.0 Mini y Luma Ray 3.2 por costo por lote, audio, edición de video, reencuadre, calificaciones y mejores usos de marketing.",
       "titleBranding": "none"
     },
-    "heroIntro": "Usa Seedance 2.0 Mini cuando el trabajo necesita batches Dreamina Seedance de menor costo, variantes ecommerce, hooks social, extensión de video, ediciones desde video fuente y pruebas con audio nativo en 480p o 720p. Usa Luma Ray 3.2 cuando el trabajo depende del movimiento cinemático de Luma, Modify Video, Reframe, preservación de video fuente, guide frames y control visual 1080p sin audio nativo. Esta comparación Mini es scorecard-only por ahora: se centra en specs, posicionamiento y ayuda de decisión en lugar de videos lado a lado. Extend de Ray 3.2 añade cinco segundos nuevos hacia delante o atrás solo desde una generación Luma directa elegible de tu cuenta. Importaciones y copias públicas no aportan esa procedencia. Fotogramas de creación e imágenes guía Modify siguen separados y no se añaden a Extend; no se promete montaje automático con el original.",
+    "heroIntro": "Seedance 2.0 Mini permite producir series de clips, editar videos y extenderlos en 480p o 720p con audio nativo. Luma Ray 3.2 ofrece control del movimiento y del encuadre en 1080p con Modify Video, Reframe e imágenes guía, sin audio nativo. Compara las calificaciones, las especificaciones y los ejemplos independientes. Extend de Ray 3.2 añade cinco segundos nuevos hacia delante o atrás solo desde una generación Luma directa elegible de tu cuenta. Importaciones y copias públicas no aportan esa procedencia. Fotogramas de creación e imágenes guía Modify siguen separados y no se añaden a Extend; no se promete montaje automático con el original.",
     "primaryLinksTitle": "Siguientes pasos recomendados",
     "primaryLinks": [
       {
@@ -125,8 +125,8 @@
           "answer": "Elige Luma Ray 3.2 para Modify Video, Reframe, guide frames, preservación de video fuente, movimiento cinemático y pruebas visuales 1080p cuando no necesitas audio nativo."
         },
         {
-          "question": "Por que esta página es scorecard-only?",
-          "answer": "Las páginas Mini siguen scorecard-only hasta que se elijan renders Mini lado a lado, asi que esta página prioriza specs, posicionamiento de workflow y tradeoffs de costo."
+          "question": "¿Cómo comparar los ejemplos de video?",
+          "answer": "Las galerías muestran ejemplos independientes con prompts y ajustes distintos. Observa el movimiento, el encuadre y los detalles. Después, compara las calificaciones y los precios para tu formato."
         },
         {
           "question": "¿Puedo extender un clip Luma importado o público?",

@@ -217,7 +217,7 @@ export function EnginesCatalog({ cards, extendedCards, labels }: EnginesCatalogP
         </label>
       ) : null}
 
-      <div className="flex flex-wrap gap-2">
+      <div className="hub-filters flex flex-wrap gap-2">
         <SelectMenu
           options={localizedModeOptions}
           value={mode}
@@ -266,7 +266,7 @@ export function EnginesCatalog({ cards, extendedCards, labels }: EnginesCatalogP
       </div>
 
       {filtered.length ? (
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="hub-catalog-models grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {filtered.map((card) => (
             <article key={card.modelSlug} className="rounded-xl border border-hairline bg-surface p-4 shadow-card">
               <div className="flex items-start justify-between gap-3">

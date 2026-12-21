@@ -65,7 +65,9 @@ export async function computeComparePricingPoints(
     .sort((left, right) => {
       const order = (value: string) => { const index = priorities.indexOf(value.toLowerCase()); return index < 0 ? priorities.length : index; };
       return order(left) - order(right);
-    }).slice(0, 3);
+    })
+    // Keep the 4K quote when an entry-level resolution takes the third slot.
+    .filter((resolution, index) => index < 3 || resolution.toLowerCase() === '4k');
   const aspects = mode.ui.aspectRatio ?? engine.aspectRatios;
   const aspectRatio = aspects.includes('16:9') ? '16:9' : aspects[0];
   const points = await Promise.all(resolutions.map(async resolution => {

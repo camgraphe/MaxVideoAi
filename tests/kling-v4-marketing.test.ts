@@ -10,7 +10,7 @@ import { parseModelPromptingContent } from '../frontend/app/(localized)/[locale]
 import { parseModelExamplesContent } from '../frontend/app/(localized)/[locale]/(marketing)/models/[slug]/_lib/model-page-examples-content';
 import { buildModelPromptingViewModel } from '../frontend/app/(localized)/[locale]/(marketing)/models/[slug]/_lib/model-page-prompting-view-model';
 
-test('Kling v4 publishes its model, two comparisons and additive current family copy with current pricing discovery', () => {
+test('Kling v4 publishes its three registered comparisons and features two on its model page', () => {
   const registry = JSON.parse(readFileSync('frontend/config/model-registry.json', 'utf8'));
   const model = registry.models.find((entry: { id: string }) => entry.id === 'kling-v4');
   assert.ok(model, 'Kling v4 registry identity must exist');
@@ -25,7 +25,9 @@ test('Kling v4 publishes its model, two comparisons and additive current family 
   assert.equal(model.publication.pricing.published, true);
   assert.equal(model.publication.compare.published, true);
   assert.equal(model.publication.compare.indexed, true);
-  assert.deepEqual(model.publication.compare.publishedPairIds, ['seedance-2-5', 'wan-3-prime']);
+  const opponents = ['seedance-2-5', 'wan-3-prime', 'wan-3'];
+  assert.deepEqual(model.publication.compare.publishedPairIds, opponents);
+  assert.deepEqual(model.publication.compare.suggestedOpponentIds, opponents);
   assert.equal(model.publication.sitemap.published, true);
   assert.equal(model.replacement, null);
   assert.equal(model.successorId, null);

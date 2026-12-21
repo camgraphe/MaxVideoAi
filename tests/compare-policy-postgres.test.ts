@@ -181,8 +181,8 @@ test('comparison owner batches selected tariffs with real PG17 snapshot and loca
           const result = await parity(routeInput(locale), 'all active cells missing');
           assert.deepEqual(result.output.leftPricingDisplay.prices, []);
           assert.equal(result.output.leftPricingDisplay.quoteUnavailable, true);
-          assert.equal(result.output.rightPricingDisplay.headline, locale === 'fr' ? 'Prix actuel indisponible'
-            : locale === 'es' ? 'Precio actual no disponible' : 'Current price unavailable');
+          assert.equal(result.output.rightPricingDisplay.headline, locale === 'fr' ? 'Consultez le tarif dans l’application avant de générer'
+            : locale === 'es' ? 'Consulta el precio en la aplicación antes de generar' : 'Check the price in the app before generating');
         }
       } finally {
         await database.pool.query('UPDATE app_customer_tariff_state SET active=FALSE');

@@ -50,7 +50,7 @@
       "items": [
         {
           "question": "Is Pika 2.2 or Wan 2.6 better for low-cost video tests?",
-          "answer": "Pika 2.2 is the lower-cost choice at 720p and works well for short silent loops. Wan 2.6 costs more but is justified when a test needs audio, longer duration, or reference videos."
+          "answer": "Pika 2.2 cost less at 720p for short silent loops. Pika 2.2 is now an archived model. Use Wan 2.6 to test audio, longer shots or video references."
         },
         {
           "question": "What can Wan 2.6 do that Pika 2.2 cannot?",
@@ -58,7 +58,7 @@
         },
         {
           "question": "Which model should I use for a polished 1080p clip?",
-          "answer": "Both offer 1080p. Choose Pika for a straightforward silent shot at a lower price, or Wan when the final clip benefits from native audio, extra duration, or reference-video guidance."
+          "answer": "For new 1080p clips, use Wan 2.6 for native audio, longer shots or video references. Earlier Pika 2.2 clips also reached 1080p but were silent."
         }
       ]
     }
@@ -113,7 +113,7 @@
       "items": [
         {
           "question": "Pika 2.2 ou Wan 2.6 : lequel coûte le moins cher pour tester ?",
-          "answer": "Pika 2.2 est moins cher en 720p et convient aux courtes boucles silencieuses. Wan 2.6 justifie son prix lorsque le test demande du son, davantage de durée ou des vidéos de référence."
+          "answer": "Pika 2.2 coûtait moins cher en 720p pour de courtes boucles muettes. Pika 2.2 est un modèle archivé. Testez le son, les plans longs ou les références vidéo avec Wan 2.6."
         },
         {
           "question": "Que permet Wan 2.6 que Pika 2.2 ne propose pas ?",
@@ -121,7 +121,7 @@
         },
         {
           "question": "Quel modèle choisir pour un plan final en 1080p ?",
-          "answer": "Les deux proposent le 1080p. Pika suffit pour un plan silencieux simple et moins cher ; Wan est plus adapté si l’audio, la durée ou le guidage vidéo sont essentiels."
+          "answer": "Pour un nouveau plan en 1080p, Wan 2.6 permet d’ajouter du son natif, de prolonger le plan ou d’utiliser des références vidéo. Pika 2.2 atteignait aussi le 1080p, sans son."
         }
       ]
     }
@@ -176,7 +176,7 @@
       "items": [
         {
           "question": "¿Pika 2.2 o Wan 2.6 es más económico para hacer pruebas?",
-          "answer": "Pika 2.2 cuesta menos en 720p y funciona bien para loops silenciosos cortos. Wan 2.6 justifica su precio cuando la prueba requiere audio, más duración o videos de referencia."
+          "answer": "Pika 2.2 costaba menos en 720p para bucles cortos sin sonido. Pika 2.2 es un modelo archivado. Prueba el audio, las tomas largas o las referencias de video con Wan 2.6."
         },
         {
           "question": "¿Qué puede hacer Wan 2.6 que Pika 2.2 no ofrece?",
@@ -184,7 +184,7 @@
         },
         {
           "question": "¿Qué modelo conviene para una toma final en 1080p?",
-          "answer": "Los dos ofrecen 1080p. Pika sirve para una toma silenciosa simple y más económica; Wan conviene cuando el audio, la duración o la guía por video son esenciales."
+          "answer": "Para un nuevo clip en 1080p, usa Wan 2.6 por su audio nativo, mayor duración y referencias de video. Pika 2.2 también alcanzaba 1080p, sin sonido."
         }
       ]
     }

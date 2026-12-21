@@ -3,7 +3,7 @@
   "en": {
     "meta": {
       "title": "Veo 3.1 Fast vs Wan 2.5: Speed, 4K & Value",
-      "description": "Compare Google Veo 3.1 Fast and Wan 2.5 for speed, 4K, audio, controls, clip length, and legacy value before staying or upgrading.",
+      "description": "Compare Google Veo 3.1 Fast and Wan 2.5 for speed, 4K, audio, controls, clip length, and legacy value when moving from Wan to Veo.",
       "titleBranding": "none"
     },
     "heroIntro": "Compare Google Veo 3.1 Fast with Wan 2.5 Text & Image to Video when deciding between current 4K controls and an inexpensive legacy workflow. Veo Fast reaches eight seconds; available Wan 2.5 reaches 10 seconds with simpler text and image inputs.",
@@ -46,15 +46,15 @@
     ],
     "faq": {
       "title": "FAQ",
-      "subtitle": "Answers for fast Veo production, simple Wan value, and the Wan 2.6 migration path.",
+      "subtitle": "How to read earlier Wan 2.5 results and plan a new clip with Veo 3.1 Fast.",
       "items": [
         {
           "question": "Does Wan 2.5 remain available beside Veo 3.1 Fast?",
-          "answer": "Yes. Wan 2.5 remains available as a legacy text and image route for clips up to 10 seconds in 480p, 720p, or 1080p."
+          "answer": "For new clips, use Veo 3.1 Fast. Wan 2.5 is archived. Its profile remains available to check earlier settings (10 s, 480p, 720p, 1080p)."
         },
         {
-          "question": "When should I stay on Wan 2.5?",
-          "answer": "Keep Wan 2.5 for straightforward budget clips when 10 seconds and up to 1080p are enough and advanced reference or frame controls add no value."
+          "question": "How did Wan 2.5 compare with Veo 3.1 Fast for simple clips?",
+          "answer": "Wan 2.5 offered budget clips up to 10 seconds at 1080p. Veo 3.1 Fast supports 4K and more precise frame control."
         },
         {
           "question": "When is Wan 2.6 the better upgrade from Wan 2.5?",
@@ -109,15 +109,15 @@
     ],
     "faq": {
       "title": "FAQ",
-      "subtitle": "Réponses pour choisir la rapidité de Veo, la valeur de Wan 2.5 ou sa migration.",
+      "subtitle": "Comment interpréter les résultats de Wan 2.5 et préparer un nouveau plan avec Veo 3.1 Fast.",
       "items": [
         {
           "question": "Wan 2.5 reste-t-il disponible aux côtés de Veo 3.1 Fast ?",
-          "answer": "Oui. Wan 2.5 reste accessible comme ancien workflow texte et image pour des clips allant jusqu’à 10 secondes en 480p, 720p ou 1080p."
+          "answer": "Pour un nouveau plan, choisissez Veo 3.1 Fast. Wan 2.5 est archivé. Sa fiche reste disponible pour retrouver vos anciens réglages (10 s, 480p, 720p, 1080p)."
         },
         {
-          "question": "Quand faut-il rester sur Wan 2.5 ?",
-          "answer": "Conservez Wan 2.5 pour des clips économiques sans complexité lorsque 10 secondes et le 1080p suffisent, et que les références ou contrôles d’images n’apportent rien."
+          "question": "Que valait Wan 2.5 face à Veo 3.1 Fast pour des plans simples ?",
+          "answer": "Wan 2.5 permettait des plans économiques de 10 secondes en 1080p. Veo 3.1 Fast offre la 4K et un contrôle plus précis des images clés."
         },
         {
           "question": "Quand Wan 2.6 constitue-t-il la bonne évolution depuis Wan 2.5 ?",
@@ -129,7 +129,7 @@
   "es": {
     "meta": {
       "title": "Veo 3.1 Fast vs Wan 2.5: velocidad, 4K y valor",
-      "description": "Compara Google Veo 3.1 Fast y Wan 2.5 en velocidad, 4K, audio, controles y duración para decidir si conservar Wan 2.5 o migrar a un modelo actual.",
+      "description": "Compara Google Veo 3.1 Fast y Wan 2.5 en velocidad, 4K, audio, controles y duración para preparar la migración desde Wan 2.5.",
       "titleBranding": "none"
     },
     "heroIntro": "Compara Google Veo 3.1 Fast con Wan 2.5 Text & Image to Video para elegir entre controles actuales en 4K y un flujo anterior económico. Veo Fast llega a ocho segundos; Wan 2.5 sigue disponible en MaxVideoAI y llega a 10 segundos con entradas simples de texto e imagen.",
@@ -172,15 +172,15 @@
     ],
     "faq": {
       "title": "Preguntas frecuentes",
-      "subtitle": "Respuestas sobre producción rápida con Veo, la economía de Wan 2.5 y la migración a Wan 2.6.",
+      "subtitle": "Cómo interpretar los resultados de Wan 2.5 y preparar un nuevo plano con Veo 3.1 Fast.",
       "items": [
         {
           "question": "¿Wan 2.5 sigue disponible junto a Veo 3.1 Fast?",
-          "answer": "Sí. Wan 2.5 sigue disponible como ruta anterior de texto e imagen para clips de hasta 10 segundos en 480p, 720p o 1080p."
+          "answer": "Para nuevos clips, elige Veo 3.1 Fast. Wan 2.5 está archivado. Su ficha sigue disponible para consultar los ajustes anteriores (10 s, 480p, 720p, 1080p)."
         },
         {
-          "question": "¿Cuándo conviene quedarse en Wan 2.5?",
-          "answer": "Mantén Wan 2.5 para clips económicos directos cuando 10 segundos y hasta 1080p sean suficientes y los controles avanzados de referencias o fotogramas no agreguen valor."
+          "question": "¿Qué ofrecía Wan 2.5 frente a Veo 3.1 Fast para clips sencillos?",
+          "answer": "Wan 2.5 permitía clips económicos de 10 segundos en 1080p. Veo 3.1 Fast ofrece 4K y un control más preciso de los fotogramas clave."
         },
         {
           "question": "¿Cuándo es Wan 2.6 la mejor actualización desde Wan 2.5?",

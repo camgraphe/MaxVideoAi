@@ -4,7 +4,7 @@ export const FR_HUB_COPY: HubCopy = {
     hero: {
       eyebrow: 'Notes des modèles vidéo',
       title: 'Comparatifs de modèles vidéo IA',
-      intro: 'Choisissez deux modèles. Regardez leurs vidéos, vérifiez les fichiers acceptés et comparez les prix pour le plan que vous avez en tête.',
+      intro: 'Choisissez deux modèles pour comparer leurs vidéos, leurs notes et leurs tarifs.',
       compareNow: {
         left: 'Modèle A',
         right: 'Modèle B',
@@ -22,7 +22,9 @@ export const FR_HUB_COPY: HubCopy = {
         },
       },
     },
+    railControls: { previous: 'Précédent', next: 'Suivant' },
     sections: {
+      versionsTitle: 'Quelle version choisir ?',
       popularTitle: 'Comparatifs populaires',
       popularIntro: 'Observez la fluidité du mouvement, les détails et la fidélité au prompt.',
       useCasesTitle: 'Comparer par cas d’usage',
@@ -43,6 +45,11 @@ export const FR_HUB_COPY: HubCopy = {
         'Choisissez un usage pour trouver les comparatifs adaptés à votre projet.',
     },
     tagLabels: {
+      reference: 'Références',
+      controls: 'Contrôle',
+      multishot: 'Plusieurs plans',
+      '4k': '4K',
+      flux: 'FLUX',
       audio: 'Audio',
       cinematic: 'Cinéma',
       quality: 'Qualité',

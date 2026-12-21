@@ -4,7 +4,7 @@ export const EN_HUB_COPY: HubCopy = {
     hero: {
       eyebrow: 'Video model scorecards',
       title: 'Compare AI video engines',
-      intro: 'Choose two models. Watch their clips, check which inputs they accept and compare prices for the shot you have in mind.',
+      intro: 'Choose two models to compare their videos, scores and prices.',
       compareNow: {
         left: 'Engine A',
         right: 'Engine B',
@@ -22,7 +22,9 @@ export const EN_HUB_COPY: HubCopy = {
         },
       },
     },
+    railControls: { previous: 'Previous', next: 'Next' },
     sections: {
+      versionsTitle: 'Which version should you use?',
       popularTitle: 'Popular comparisons',
       popularIntro: 'Pick the pair you want to test, then look at motion, detail and how closely each model follows the prompt.',
       useCasesTitle: 'Compare by use case',
@@ -42,6 +44,11 @@ export const EN_HUB_COPY: HubCopy = {
       useCasesFallback: 'Choose a use case to find comparisons for your project.',
     },
     tagLabels: {
+      reference: 'References',
+      controls: 'Controls',
+      multishot: 'Multi-shot',
+      '4k': '4K',
+      flux: 'FLUX',
       audio: 'Audio',
       cinematic: 'Cinematic',
       quality: 'Best quality',

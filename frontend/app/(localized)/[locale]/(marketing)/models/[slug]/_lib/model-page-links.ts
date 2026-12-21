@@ -15,6 +15,12 @@ export const COMPARE_EXCLUDED_SLUGS = new Set(
 );
 
 export const CANONICAL_ONLY_COMPARE_SLUGS = new Set([
+  'happywan-vs-seedance-2-6',
+  'kling-v4-vs-seedance-2-6',
+  'magi-2-vs-seedance-2-6',
+  'seedance-2-5-vs-seedance-2-6',
+  'seedance-2-6-vs-wan-3',
+  'kling-v4-vs-wan-3',
   'happywan-vs-seedance-2-5',
   'magi-2-vs-seedance-2-5',
   'happywan-vs-magi-2',

@@ -1,0 +1,69 @@
+{
+  "slug": "kling-v4-vs-seedance-2-6",
+  "en": {
+    "meta": {
+      "title": "Kling 4.0 vs Seedance 2.6 · Directing multiple shots in 4K",
+      "description": "Compare Kling 4.0 and Seedance 2.6 for a 30-second sequence. Explore shot timing, clip extension, real examples and generation costs.",
+      "titleBranding": "none"
+    },
+    "decisionSummary": "Both support 4K. With Kling 4.0 you can set a prompt and duration for each shot. With Seedance 2.6 you can describe the cuts in one prompt and use references across the sequence.",
+    "showReferencePrice": true,
+    "heroIntro": "Compare Kling 4.0 and Seedance 2.6 for a 30-second sequence. Explore shot timing, clip extension, real examples and generation costs.",
+    "faq": {
+      "items": [
+        {
+          "question": "How would I time a cut from a wide shot to a close-up?",
+          "answer": "In Kling 4.0, give the wide shot and the close-up their own durations. In Seedance 2.6, describe what triggers the cut in the prompt, then check the timing in the output."
+        },
+        {
+          "question": "Can I continue a take after the last frame?",
+          "answer": "Seedance 2.6 has an extension mode. Kling 4.0 can edit source video, but has no dedicated extension mode on MaxVideoAI."
+        }
+      ]
+    }
+  },
+  "fr": {
+    "meta": {
+      "title": "Kling 4.0 vs Seedance 2.6 · Diriger plusieurs plans en 4K",
+      "description": "Comparez Kling 4.0 et Seedance 2.6 pour une séquence de 30 secondes. Examinez le découpage, la prolongation de vidéo, les exemples et les prix.",
+      "titleBranding": "none"
+    },
+    "decisionSummary": "Les deux proposent la 4K. Kling 4.0 permet de fixer un prompt et une durée par plan. Avec Seedance 2.6, décrivez les coupes dans un seul prompt et utilisez des références sur toute la séquence.",
+    "showReferencePrice": true,
+    "heroIntro": "Comparez Kling 4.0 et Seedance 2.6 pour une séquence de 30 secondes. Examinez le découpage, la prolongation de vidéo, les exemples et les prix.",
+    "faq": {
+      "items": [
+        {
+          "question": "Comment passer d’un plan large à un gros plan au bon moment ?",
+          "answer": "Dans Kling 4.0, donnez une durée à chaque plan. Avec Seedance 2.6, décrivez dans le prompt le geste qui déclenche la coupe, puis vérifiez le moment de la transition dans le rendu."
+        },
+        {
+          "question": "Puis-je prolonger la prise après la dernière image ?",
+          "answer": "Seedance 2.6 propose un mode de prolongation. Kling 4.0 peut modifier une vidéo source, mais ne propose pas de mode dédié à la prolongation sur MaxVideoAI."
+        }
+      ]
+    }
+  },
+  "es": {
+    "meta": {
+      "title": "Kling 4.0 vs Seedance 2.6 · Dirigir varios planos en 4K",
+      "description": "Compara Kling 4.0 y Seedance 2.6 para una secuencia de 30 segundos. Revisa el ritmo de los planos, la extensión de clips, los ejemplos y los precios.",
+      "titleBranding": "none"
+    },
+    "decisionSummary": "Ambos admiten 4K. Kling 4.0 permite definir un prompt y una duración por plano. Con Seedance 2.6 puedes describir los cortes en un solo prompt y usar referencias para toda la secuencia.",
+    "showReferencePrice": true,
+    "heroIntro": "Compara Kling 4.0 y Seedance 2.6 para una secuencia de 30 segundos. Revisa el ritmo de los planos, la extensión de clips, los ejemplos y los precios.",
+    "faq": {
+      "items": [
+        {
+          "question": "¿Cómo paso de un plano general a un primer plano en el momento justo?",
+          "answer": "En Kling 4.0, asigna una duración a cada plano. En Seedance 2.6, describe en el prompt el gesto que marca el corte y comprueba el momento de la transición en el resultado."
+        },
+        {
+          "question": "¿Puedo prolongar la toma después del último fotograma?",
+          "answer": "Seedance 2.6 tiene un modo de extensión. Kling 4.0 permite editar un video de origen, pero carece de un modo específico de extensión en MaxVideoAI."
+        }
+      ]
+    }
+  }
+}

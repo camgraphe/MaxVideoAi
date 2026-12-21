@@ -1,75 +1,77 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import Image from 'next/image';
+import { useState } from 'react';
+import { ArrowUpRight, BadgeDollarSign, Box, Clapperboard, Film, GalleryHorizontal, ImageIcon, Megaphone,
+  Smartphone, Sparkles, Type, Volume2, VolumeX, WandSparkles } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
+import { ComparisonPreview } from './_components/ComparisonPreview';
+import { HubRail, type RailLabels } from './_components/HubRail.client';
 import type { HubPair } from '@/lib/compare-hub/data';
+
+const icons: Record<string, typeof Film> = {
+  cinematic: Clapperboard, ads: Megaphone, social: Smartphone, product: Box, storyboards: GalleryHorizontal,
+  audio: Volume2, 'no-audio': VolumeX, 'best-value': BadgeDollarSign, 'best-quality': Sparkles,
+  'text-to-video': Type, 'image-to-video': ImageIcon, 'video-to-video': WandSparkles,
+};
 
 type UseCaseBucketView = {
   id: string;
   label: string;
   pairs: HubPair[];
+  scene?: { poster: string; question: string };
+  images?: Record<string, string | undefined>[];
 };
 
 type UseCaseExplorerProps = {
   buckets: UseCaseBucketView[];
-  compareLabel: string;
+  controls: RailLabels;
 };
 
-export function UseCaseExplorer({ buckets, compareLabel }: UseCaseExplorerProps) {
+export function UseCaseExplorer({ buckets, controls }: UseCaseExplorerProps) {
   const [activeId, setActiveId] = useState(buckets[0]?.id ?? '');
-
-  const activeBucket = useMemo(
-    () => buckets.find((bucket) => bucket.id === activeId) ?? buckets[0],
-    [activeId, buckets]
-  );
-
-  if (!activeBucket) {
-    return null;
-  }
+  const active = buckets.find(bucket => bucket.id === activeId) ?? buckets[0];
+  if (!active) return null;
+  const tabs = buckets.map(bucket => {
+    const Icon = icons[bucket.id] ?? Film;
+    const selected = bucket === active;
+    return (
+      <button key={bucket.id} type="button" aria-pressed={selected}
+        onClick={event => {
+          setActiveId(bucket.id);
+          event.currentTarget.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+        }}
+        className="hub-mode">
+        <Icon aria-hidden size={17} strokeWidth={1.7} />{bucket.label}
+      </button>
+    );
+  });
 
   return (
-    <div className="space-y-4 rounded-2xl border border-hairline bg-surface p-4 shadow-card sm:p-5">
-      <div className="flex flex-wrap gap-2">
-        {buckets.map((bucket) => {
-          const active = bucket.id === activeBucket.id;
-          return (
-            <button
-              key={bucket.id}
-              type="button"
-              onClick={() => setActiveId(bucket.id)}
-              className={`rounded-full border px-3 py-1 text-xs font-semibold uppercase tracking-micro transition ${
-                active
-                  ? 'border-brand bg-brand/10 text-brand'
-                  : 'border-hairline text-text-secondary hover:border-text-muted hover:text-text-primary'
-              }`}
-            >
-              {bucket.label}
-            </button>
-          );
-        })}
-      </div>
-
-      <div className="grid gap-3 sm:grid-cols-3">
-        {activeBucket.pairs.map((pair) => (
-          <article key={`${activeBucket.id}-${pair.slug}`} className="rounded-xl border border-hairline bg-bg p-4">
-            <h3 className="text-sm font-semibold text-text-primary">
-              <Link
-                href={{ pathname: '/ai-video-engines/[slug]', params: { slug: pair.slug } }}
-                prefetch={false}
-                className="hover:text-brandHover"
-              >
-                {pair.label}
-              </Link>
-            </h3>
-            <Link
+    <div className="hub-explorer">
+      <HubRail labels={controls}>{tabs}</HubRail>
+      <div className={active.scene ? 'hub-use-stage' : ''}>
+        {active.scene && (
+          <div className="hub-scene">
+            <span className="hub-still">
+              <Image key={active.id} src={active.scene.poster} alt="" aria-hidden="true" fill sizes="(max-width: 760px) 90vw, 560px"
+                loading="lazy" fetchPriority="low" quality={52} />
+            </span>
+            <strong>{active.scene.question}</strong>
+          </div>
+        )}
+        <div className="hub-use-results" aria-live="polite">
+          {active.pairs.map((pair, i) => (
+            <Link key={pair.slug}
               href={{ pathname: '/ai-video-engines/[slug]', params: { slug: pair.slug } }}
               prefetch={false}
-              className="mt-3 inline-flex text-sm font-semibold text-brand hover:text-brandHover"
-            >
-              {compareLabel}
+              className="hub-use-pair">
+              {active.images?.[i] && <ComparisonPreview pair={pair} covers={active.images[i]} compact />}
+              <span>{pair.label}</span>
+              <ArrowUpRight aria-hidden size={20} />
             </Link>
-          </article>
-        ))}
+          ))}
+        </div>
       </div>
     </div>
   );

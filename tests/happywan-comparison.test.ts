@@ -11,7 +11,7 @@ import { getComparePageOverride } from '../frontend/app/(localized)/[locale]/(ma
 import { resolveEngines } from '../frontend/app/(localized)/[locale]/(marketing)/ai-video-engines/[slug]/_lib/compare-page-routing';
 import { buildCompareSpecRows, selectCapabilityScoreboardRows } from '../frontend/app/(localized)/[locale]/(marketing)/ai-video-engines/[slug]/_lib/compare-page-spec-rows';
 import { buildSpecValues, isPending } from '../frontend/app/(localized)/[locale]/(marketing)/ai-video-engines/[slug]/_lib/compare-page-spec-values';
-import { getComparisonLaunchReview, SCORE_TEXT } from '../frontend/app/(localized)/[locale]/(marketing)/ai-video-engines/[slug]/_lib/compare-score-copy';
+import { getComparisonLaunchReview } from '../frontend/app/(localized)/[locale]/(marketing)/ai-video-engines/[slug]/_lib/compare-score-copy';
 import { computeOverall } from '../frontend/app/(localized)/[locale]/(marketing)/ai-video-engines/[slug]/_lib/compare-page-score-utils';
 import { CATALOG, EXCLUDED_ENGINE_SLUGS } from '../frontend/app/(localized)/[locale]/(marketing)/ai-video-engines/[slug]/_lib/compare-page-config';
 import { loadEngineKeySpecs, loadEngineScores } from '../frontend/app/(localized)/[locale]/(marketing)/ai-video-engines/[slug]/_lib/compare-page-data-loaders';
@@ -189,7 +189,10 @@ test('each reviewed comparison uses the standard score cells and retains localiz
             assert.match(metrics[textIndex][evidence] ?? '', model === 'happywan' ? /HOLD, CLEARED, ITEM 06/ : /GAS .* EATS/);
             assert.equal(metrics[speedIndex][value], null);
             assert.match(metrics[speedIndex][evidence] ?? '', speeds[model]);
-            assert.equal(cells[speedIndex].querySelector('.compare-score-number')?.textContent, SCORE_TEXT[locale].notEvaluated);
+            assert.equal(cells[speedIndex].querySelector('.compare-score-number')?.textContent, model === 'happywan' ? '218–240 s' : '83–167 s');
+            assert.match(cells[speedIndex].textContent ?? '', /480p/);
+            assert.doesNotMatch(cells[speedIndex].textContent ?? '', /\/10/);
+            assert.equal(cells[speedIndex].querySelector('.compare-score-track'), null);
             assert.ok(cells.every((cell, index) => index === speedIndex || cell.querySelector('.compare-score-number small')?.textContent === '/10'), model);
           } else {
             const existing = scores.get(model);
@@ -202,4 +205,23 @@ test('each reviewed comparison uses the standard score cells and retains localiz
       }
     }
   }
+});
+
+test('qualified delivery medians stay separate from the launch trials and ratings in both orders', () => {
+  const standard = getComparisonLaunchReview('happywan', 'wan-3', 'happywan')!;
+  const prime = getComparisonLaunchReview('happywan', 'happywan-prime', 'happywan-prime')!;
+  const latency = { engineId: 'happywan', modelSlug: 'happywan', medianDurationMs: 412300, p90DurationMs: 825000, asOf: '2026-12-20T14:00:00Z' };
+  const shared = { leftScore: null, rightScore: null, compareCopy: {}, activeLocale: 'fr' as const,
+    pairHasNativeAudio: true, speedScores: { leftScore: null, rightScore: null } };
+  const getSpeed = (inputs: Parameters<typeof buildComparisonMetrics>[0]) =>
+    buildComparisonMetrics(inputs).find(metric => metric.id === 'speed_stability')!;
+  const a = getSpeed({ ...shared, leftLaunchReview: standard, leftLatency: latency });
+  const b = getSpeed({ ...shared, rightLaunchReview: standard, rightLatency: latency });
+  assert.equal(a.leftValue, null);
+  assert.equal(b.rightValue, null);
+  assert.deepEqual(a.leftTiming, { value: '412 s', label: 'Médiane 30 j' });
+  assert.deepEqual(b.rightTiming, a.leftTiming);
+  const variants = getSpeed({ ...shared, leftLaunchReview: prime, rightLaunchReview: standard, rightLatency: latency });
+  assert.deepEqual(variants.leftTiming, { value: '83–167 s', label: '3 essais · 480p' });
+  assert.deepEqual(variants.rightTiming, { value: '218–240 s', label: '3 essais · 480p' });
 });

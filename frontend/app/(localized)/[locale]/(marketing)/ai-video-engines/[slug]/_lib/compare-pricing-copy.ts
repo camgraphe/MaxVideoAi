@@ -20,7 +20,10 @@ export function formatCompareReferencePrice(
   right: { name: string; pricing: ComparePricingDisplay },
   locale: AppLocale = 'en'
 ): string | null {
-  const resolution = [left, right].some(item => item.pricing.scenario?.modelId === 'magi-2') ? '1080p' : '720p';
+  const models = new Set([left.pricing.scenario?.modelId, right.pricing.scenario?.modelId]);
+  let resolution = models.has('magi-2') ? '1080p' : '720p';
+  if (models.has('minimax-h3') && models.has('minimax-h3-max')) resolution = '768P';
+  if (models.has('happywan') && models.has('happywan-prime')) resolution = '480p';
   const leftPrice = getReferencePrice(left.pricing, resolution);
   const rightPrice = getReferencePrice(right.pricing, resolution);
   if (leftPrice === null || rightPrice === null) return null;
@@ -39,8 +42,16 @@ export function compareScenarioChips(display: ComparePricingDisplay, locale: App
   return [mode, `${scenario.durationSec} s`, scenario.aspectRatio, audio].filter((value): value is string => typeof value === 'string' && value.length > 0);
 }
 
+export function compareQuoteGuidance(locale: AppLocale): string {
+  return {
+    en: 'Check the price in the app before generating',
+    fr: 'Consultez le tarif dans l’application avant de générer',
+    es: 'Consulta el precio en la aplicación antes de generar',
+  }[locale];
+}
+
 export function comparePriceLines(display: ComparePricingDisplay, locale: AppLocale): string[] {
-  if (display.quoteUnavailable) return [locale === 'fr' ? 'Devis actuel indisponible ; vérifiez les réglages avant de générer.' : locale === 'es' ? 'Precio actual no disponible; comprueba los ajustes antes de generar.' : 'Current quote unavailable; check settings before generating.'];
+  if (display.quoteUnavailable) return [compareQuoteGuidance(locale)];
   const unit = locale === 'fr' ? 'par vidéo' : locale === 'es' ? 'por video' : 'per video';
   return display.priceRows?.length
     ? [compareScenarioChips(display, locale).join(' · '), ...display.priceRows.map(row => `${row.resolution}: ${row.totalPrice} ${unit} (${row.unitPrice})`)]

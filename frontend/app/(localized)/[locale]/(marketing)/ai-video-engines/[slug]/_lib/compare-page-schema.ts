@@ -1,3 +1,4 @@
+import type { comparisonEvidenceSchema } from './compare-references';
 import type { ComparePageCopy } from './compare-page-copy';
 import { formatEngineName, formatTemplate, replaceCriteriaCount } from './compare-page-helpers';
 import { getComparisonCriteriaCount } from './compare-page-scorecard';
@@ -42,35 +43,36 @@ export function buildCompareBreadcrumbJsonLd({
 }
 
 export function buildCompareWebPageJsonLd({
+  evidence,
+  compareHubCanonicalUrl,
   compareCopy,
   comparisonCanonicalUrl,
   pairHasNativeAudio,
   left,
   metaOverride,
-  pairHasKling3Native4k,
   right,
 }: {
   compareCopy: ComparePageCopy;
   comparisonCanonicalUrl: string;
   pairHasNativeAudio: boolean;
   left: EngineCatalogEntry;
+  compareHubCanonicalUrl?: string;
+  evidence?: ReturnType<typeof comparisonEvidenceSchema>;
   metaOverride?: CompareMetaOverride | null;
-  pairHasKling3Native4k: boolean;
   right: EngineCatalogEntry;
 }) {
   const criteriaCount = getComparisonCriteriaCount(pairHasNativeAudio);
   const descriptionTemplate = replaceCriteriaCount(
-    metaOverride?.description ??
-      (pairHasKling3Native4k
-        ? `Compare {left} vs {right} across native 4K delivery, iteration cost, key specs, and a scorecard across ${criteriaCount} criteria on MaxVideoAI.`
-        : compareCopy.meta?.description ??
-          `Compare {left} vs {right} with pricing, key specs, and a scorecard across ${criteriaCount} criteria on MaxVideoAI.`),
+    metaOverride?.description ?? compareCopy.meta?.description ??
+      `Compare {left} vs {right} with pricing, key specs, and a scorecard across ${criteriaCount} criteria on MaxVideoAI.`,
     criteriaCount
   );
 
   return {
     '@context': 'https://schema.org',
     '@type': 'WebPage',
+    ...evidence,
+    ...(compareHubCanonicalUrl ? { isPartOf: { '@type': 'CollectionPage', '@id': compareHubCanonicalUrl } } : {}),
     name: formatTemplate(
       metaOverride?.title ?? compareCopy.meta?.title ?? '{left} vs {right}: specs, pricing & quality',
       { left: formatEngineName(left), right: formatEngineName(right) }

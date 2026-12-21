@@ -5,6 +5,8 @@ import { HERO_ENGINE_MEDIA } from '@/components/marketing/home/home-redesign-vis
 // Display-only covers from reviewed public model and film pages. Never feed an
 // illustration to the gallery reader or claim these are same-prompt results.
 const covers = new Map<string, string>([
+  // The Drowned Heir, reviewed public film, frame 486.
+  ['seedance-2-6', '/assets/model-examples/seedance-2-6/0c60793914d436d1c13814e7fdfa8d7e45b2dc9aa23589dcbb581ee18d91024a-486.webp'],
   ['magi-2', '/assets/model-examples/magi-2/vesper-market-v2.webp'],
   ['kling-3-pro', '/hero/showcase-kling-3-pro.webp'],
 ]);

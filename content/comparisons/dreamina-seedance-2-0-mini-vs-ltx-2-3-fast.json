@@ -6,7 +6,7 @@
       "description": "Compare LTX 2.3 Fast and Seedance 2.0 Mini for fast drafts, batch variants, specs, scorecard ratings and marketing video workflows.",
       "titleBranding": "none"
     },
-    "heroIntro": "Use LTX 2.3 Fast when you want fast LTX exploration, broader resolution headroom, and lightweight creative drafts. Use Seedance 2.0 Mini as the lower-cost Dreamina Seedance option for 480p/720p batches, ecommerce variants, UGC hooks, video editing, and extension tests. This is a scorecard/specs page for now; Mini comparison videos are not shown yet.",
+    "heroIntro": "Use LTX 2.3 Fast to test creative drafts and explore higher resolutions. Choose Seedance 2.0 Mini for economical batches of 480p or 720p product shots, social clips, edits and extensions. Compare the scores, specifications and independent examples.",
     "primaryLinksTitle": "Recommended next steps",
     "primaryLinks": [
       {
@@ -35,8 +35,8 @@
           "answer": "Choose Mini for lower-cost Seedance batches, product variants, social tests, UGC hooks, video edits, and extension workflows where 480p/720p is enough."
         },
         {
-          "question": "Why is this a scorecard-only comparison?",
-          "answer": "Mini comparison pages use scorecards, specs, and decision guidance first. Side-by-side videos will be added later after curated Mini outputs are selected."
+          "question": "How should I compare the video examples?",
+          "answer": "The gallery shows independent examples with different prompts and settings. Look at motion, framing and detail, then compare the scores and prices for your target format."
         }
       ]
     }
@@ -47,7 +47,7 @@
       "description": "Comparez LTX 2.3 Fast et Seedance 2.0 Mini pour les brouillons rapides, les variantes en lot, les caractéristiques, les notes et les flux de vidéo marketing.",
       "titleBranding": "none"
     },
-    "heroIntro": "Utilisez LTX 2.3 Fast pour l exploration LTX rapide, plus de marge sur la resolution et des drafts creatifs legers. Utilisez Seedance 2.0 Mini comme l option Dreamina Seedance moins couteuse en batches 480p/720p, variantes ecommerce, hooks UGC, edition video et tests d extension. Cette page est scorecard/specs pour l instant; les videos comparatives Mini ne sont pas affichees.",
+    "heroIntro": "LTX 2.3 Fast permet de tester rapidement plusieurs idées et de monter en résolution. Choisissez Seedance 2.0 Mini pour produire, monter ou prolonger des séries de plans produit et de clips sociaux en 480p ou 720p à moindre coût. Comparez les notes, les caractéristiques et les exemples indépendants.",
     "primaryLinksTitle": "Parcours recommande",
     "primaryLinks": [
       {
@@ -76,8 +76,8 @@
           "answer": "Choisissez Mini pour les batches Seedance moins couteux, les variantes produit, les tests social, les hooks UGC, les edits video et les extensions quand 480p/720p suffit."
         },
         {
-          "question": "Pourquoi cette comparaison est-elle scorecard-only ?",
-          "answer": "Les pages Mini utilisent d abord scorecards, specs et recommandations. Les videos cote-a-cote seront ajoutees plus tard apres selection de sorties Mini dediees."
+          "question": "Comment comparer les exemples vidéo ?",
+          "answer": "Les vidéos des galeries utilisent des prompts et des réglages différents. Observez le mouvement, le cadrage et les détails, puis comparez les notes et les tarifs pour le format visé."
         }
       ]
     }
@@ -88,7 +88,7 @@
       "description": "Compara LTX 2.3 Fast y Seedance 2.0 Mini para borradores rápidos, variantes por lote, especificaciones, calificaciones y flujos de video para marketing.",
       "titleBranding": "none"
     },
-    "heroIntro": "Usa LTX 2.3 Fast para exploración LTX rápida, más margen de resolución y borradores creativos ligeros. Usa Seedance 2.0 Mini como la opción Dreamina Seedance de menor costo en batches 480p/720p, variantes ecommerce, hooks UGC, edición de video y pruebas de extensión. Esta página es de scorecard/specs por ahora; no muestra videos comparativos de Mini todavía.",
+    "heroIntro": "LTX 2.3 Fast permite probar ideas rápidamente y trabajar a mayor resolución. Elige Seedance 2.0 Mini para producir, editar o extender series de videos de producto y clips sociales en 480p o 720p a menor costo. Compara las calificaciones, las especificaciones y los ejemplos independientes.",
     "primaryLinksTitle": "Siguientes pasos recomendados",
     "primaryLinks": [
       {
@@ -117,8 +117,8 @@
           "answer": "Elige Mini para batches Seedance de menor costo, variantes de producto, pruebas social, hooks UGC, ediciones de video y extensiones cuando 480p/720p sea suficiente."
         },
         {
-          "question": "Por que esta comparación es scorecard-only?",
-          "answer": "Las páginas Mini usan primero scorecards, specs y recomendaciones. Los videos lado a lado se agregaran más adelante cuando se elijan outputs Mini curados."
+          "question": "¿Cómo comparar los ejemplos de video?",
+          "answer": "Las galerías muestran ejemplos independientes con prompts y ajustes distintos. Observa el movimiento, el encuadre y los detalles. Después, compara las calificaciones y los precios para tu formato."
         }
       ]
     }

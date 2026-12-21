@@ -4,7 +4,7 @@ export const ES_HUB_COPY: HubCopy = {
     hero: {
       eyebrow: 'Evaluación de modelos de video',
       title: 'Comparar modelos de video con IA',
-      intro: 'Elige dos modelos. Mira sus videos, revisa qué archivos aceptan y compara precios para la toma que imaginas.',
+      intro: 'Elige dos modelos para comparar sus videos, notas y precios.',
       compareNow: {
         left: 'Modelo A',
         right: 'Modelo B',
@@ -22,7 +22,9 @@ export const ES_HUB_COPY: HubCopy = {
         },
       },
     },
+    railControls: { previous: 'Anterior', next: 'Siguiente' },
     sections: {
+      versionsTitle: '¿Qué versión elegir?',
       popularTitle: 'Comparativas populares',
       popularIntro: 'Fíjate en el movimiento, los detalles y qué tanto se ajusta cada modelo al prompt.',
       useCasesTitle: 'Comparar por objetivo',
@@ -43,6 +45,11 @@ export const ES_HUB_COPY: HubCopy = {
         'Elige un uso para encontrar las comparaciones que se ajustan a tu proyecto.',
     },
     tagLabels: {
+      reference: 'Referencias',
+      controls: 'Controles',
+      multishot: 'Varios planos',
+      '4k': '4K',
+      flux: 'FLUX',
       audio: 'Audio',
       cinematic: 'Cine',
       quality: 'Mejor calidad',

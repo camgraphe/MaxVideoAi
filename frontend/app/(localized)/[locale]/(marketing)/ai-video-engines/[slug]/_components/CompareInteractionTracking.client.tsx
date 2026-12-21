@@ -5,6 +5,18 @@ import type { AppLocale } from '@/i18n/locales';
 
 export function CompareInteractionTracking({ locale }: { locale: AppLocale }) {
   useEffect(() => {
+    const header = document.querySelector('.marketing-site > header');
+    if (!header) return;
+    const sync = () => header.toggleAttribute('data-duel-scrolled', window.scrollY > 24);
+    sync();
+    window.addEventListener('scroll', sync, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', sync);
+      header.removeAttribute('data-duel-scrolled');
+    };
+  }, []);
+
+  useEffect(() => {
     const root = document.getElementById('comparison-detail');
     if (!root) return;
     const onToggle = (event: Event) => {

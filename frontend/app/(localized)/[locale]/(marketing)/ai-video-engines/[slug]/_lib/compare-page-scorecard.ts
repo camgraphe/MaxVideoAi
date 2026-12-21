@@ -1,3 +1,4 @@
+import type { ComparisonLatency } from '@/server/benchmark-lab-metrics';
 import type { AppLocale } from '@/i18n/locales';
 import type { ComparisonLaunchReview } from './compare-score-copy';
 import type { ComparePageCopy } from './compare-page-copy';
@@ -8,6 +9,32 @@ type PairScores = {
   rightScore: number | null;
 };
 
+export type ComparisonTiming = { value: string; label: string };
+
+// Wall time includes queueing and delivery. Keep it separate from per-mode generation
+// trials and never convert either into a reliability grade or a ranking input.
+function comparisonTiming(
+  locale: AppLocale,
+  review?: ComparisonLaunchReview,
+  latency?: ComparisonLatency | null,
+): ComparisonTiming | undefined {
+  if (latency && Number.isFinite(latency.medianDurationMs) && latency.medianDurationMs > 0) {
+    return {
+      value: `${Math.round(latency.medianDurationMs / 1000)} s`,
+      label: { en: '30-day median', fr: 'Médiane 30 j', es: 'Mediana 30 días' }[locale]
+        + (latency.p90DurationMs === null ? ` · n = ${latency.sampleSize}` : ''),
+    };
+  }
+  const trial = review?.criteria.speed_stability.generationTrials;
+  if (!trial) return;
+  const times = [trial.referenceSec, trial.editSec, trial.extendSec];
+  if (!times.every(time => Number.isFinite(time) && time > 0)) return;
+  return {
+    value: `${Math.round(Math.min(...times))}–${Math.round(Math.max(...times))} s`,
+    label: `${{ en: '3 trials', fr: '3 essais', es: '3 pruebas' }[locale]} · ${trial.resolution}`,
+  };
+}
+
 export type CompareMetric = {
   id: string;
   label: string;
@@ -16,6 +43,10 @@ export type CompareMetric = {
   rightValue: number | null;
   leftEstimated?: boolean;
   rightEstimated?: boolean;
+  leftQualifier?: string;
+  rightQualifier?: string;
+  leftTiming?: ComparisonTiming;
+  rightTiming?: ComparisonTiming;
   leftEvidence?: string;
   rightEvidence?: string;
 };
@@ -34,6 +65,10 @@ export function buildComparisonMetrics({
   activeLocale = 'en',
   leftLaunchReview,
   rightLaunchReview,
+  leftLatency,
+  rightLatency,
+  leftHasAudio,
+  rightHasAudio,
 }: {
   compareCopy: ComparePageCopy;
   leftScore: EngineScore | null;
@@ -41,9 +76,16 @@ export function buildComparisonMetrics({
   pairHasNativeAudio: boolean;
   speedScores: PairScores;
   activeLocale?: AppLocale;
+  leftHasAudio?: boolean;
+  rightHasAudio?: boolean;
+  leftLatency?: ComparisonLatency | null;
+  rightLatency?: ComparisonLatency | null;
   leftLaunchReview?: ComparisonLaunchReview;
   rightLaunchReview?: ComparisonLaunchReview;
 }): CompareMetric[] {
+  const silent = { en: 'No native audio', fr: 'Sans son natif', es: 'Sin audio nativo' }[activeLocale];
+  const bothHaveTrials = leftLaunchReview?.criteria.speed_stability.generationTrials &&
+    rightLaunchReview?.criteria.speed_stability.generationTrials;
   return [
     {
       id: 'prompt_adherence',
@@ -127,10 +169,17 @@ export function buildComparisonMetrics({
     const id = metric.id as keyof ComparisonLaunchReview['criteria'];
     const leftAssessment = leftLaunchReview?.criteria[id];
     const rightAssessment = rightLaunchReview?.criteria[id];
+    const leftValue = leftAssessment ? leftAssessment.score : metric.leftValue;
+    const rightValue = rightAssessment ? rightAssessment.score : metric.rightValue;
+    const speed = id === 'speed_stability';
     return {
       ...metric,
-      leftValue: leftAssessment ? leftAssessment.score : metric.leftValue,
-      rightValue: rightAssessment ? rightAssessment.score : metric.rightValue,
+      leftValue,
+      rightValue,
+      ...(id === 'audio_lip_sync' && leftHasAudio === false && leftValue == null && { leftQualifier: silent }),
+      ...(id === 'audio_lip_sync' && rightHasAudio === false && rightValue == null && { rightQualifier: silent }),
+      ...(speed && leftValue == null && { leftTiming: comparisonTiming(activeLocale, leftLaunchReview, bothHaveTrials ? null : leftLatency) }),
+      ...(speed && rightValue == null && { rightTiming: comparisonTiming(activeLocale, rightLaunchReview, bothHaveTrials ? null : rightLatency) }),
       leftEstimated: !leftAssessment && leftScore?.reviewStatus === 'editorial-estimated',
       rightEstimated: !rightAssessment && rightScore?.reviewStatus === 'editorial-estimated',
       ...(leftAssessment && { leftEvidence: leftAssessment.notes[activeLocale] }),

@@ -27,6 +27,16 @@ test('comparison gallery deduplicates before limiting to three actual model exam
   assert.deepEqual(result.map(v=>v.id), ['a','b','c']);
 });
 
+test('the optional score poster prefers a distinct eligible portrait without changing the opening three', () => {
+  const videos = ['a', 'b', 'c', 'a', 'd', 'e'].map(id => sample(id));
+  videos.splice(3, 0, sample('private', { visibility: 'private' }), sample('other', { engineId: 'other' }));
+  const items = selectCompareGalleryVideos(videos, 'minimax-h3', 'minimax-h3', 4);
+  videos.push(sample('hidden', { aspectRatio: '9:16', visibility: 'private' }), sample('portrait', { aspectRatio: '9:16' }));
+  const withPortrait = selectCompareGalleryVideos(videos, 'minimax-h3', 'minimax-h3', 4);
+  assert.deepEqual(withPortrait.map(item => item.id), ['a', 'b', 'c', 'portrait']);
+  assert.deepEqual(items.map(item => item.id), ['a', 'b', 'c', 'd']);
+});
+
 test('comparison gallery preserves exact media identity and strips unrelated user fields', () => {
   const [item] = selectCompareGalleryVideos([sample('a clip')], 'minimax-h3', 'minimax-h3');
   assert.deepEqual(item, {

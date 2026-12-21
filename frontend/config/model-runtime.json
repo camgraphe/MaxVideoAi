@@ -695,11 +695,13 @@
           "indexed": true,
           "suggestedOpponentIds": [
             "seedance-2-5",
-            "wan-3-prime"
+            "wan-3-prime",
+            "wan-3"
           ],
           "publishedPairIds": [
             "seedance-2-5",
-            "wan-3-prime"
+            "wan-3-prime",
+            "wan-3"
           ]
         },
         "app": {
@@ -3910,10 +3912,22 @@
           "familyRank": 6
         },
         "compare": {
-          "published": false,
-          "indexed": false,
-          "suggestedOpponentIds": [],
-          "publishedPairIds": []
+          "published": true,
+          "indexed": true,
+          "suggestedOpponentIds": [
+            "happywan",
+            "seedance-2-5",
+            "kling-v4",
+            "magi-2",
+            "wan-3"
+          ],
+          "publishedPairIds": [
+            "happywan",
+            "seedance-2-5",
+            "kling-v4",
+            "magi-2",
+            "wan-3"
+          ]
         },
         "app": {
           "published": true,

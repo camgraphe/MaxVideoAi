@@ -52,7 +52,7 @@ test('comparisons quote admitted Veo durations against active tariffs without a 
     }
     await db.pool.query('DELETE FROM app_customer_tariff_cell_versions; DELETE FROM app_customer_tariff_cells');
     const missing = await resolvePricingDisplay(CATALOG_BY_SLUG.get('veo-3-1-fast')!, 'fr', PRICING_ENGINES.get('veo-3-1-fast'));
-    assert.equal(missing.headline, 'Prix actuel indisponible');
+    assert.equal(missing.headline, 'Consultez le tarif dans l’application avant de générer');
     assert.equal(missing.quoteUnavailable, true);
     assert.deepEqual(missing.prices, []);
     assert.equal(missing.scenario, undefined);

@@ -46,15 +46,15 @@
     ],
     "faq": {
       "title": "FAQ",
-      "subtitle": "Answers for two legacy routes and their current Kling and Wan successors.",
+      "subtitle": "How to read earlier Wan 2.5 results and plan a new clip with Kling 2.6 Pro.",
       "items": [
         {
           "question": "Are Kling 2.6 Pro and Wan 2.5 still available?",
-          "answer": "Yes. MaxVideoAI keeps both legacy models available for established jobs. Each supports audio and clips up to 10 seconds."
+          "answer": "For new clips, use Kling 2.6 Pro. Wan 2.5 is archived. Its profile remains available to check earlier settings (audio, 10 s, 1080p)."
         },
         {
-          "question": "Who should stay on Kling 2.6 Pro or Wan 2.5?",
-          "answer": "Stay on Kling for proven 1080p dialogue prompts. Keep Wan for simple lower-resolution drafts where its 480p and 720p price ladder is the deciding factor."
+          "question": "How did Wan 2.5 compare with Kling 2.6 Pro for simple clips?",
+          "answer": "Kling suits tested 1080p dialogue prompts. Wan 2.5 offered cheaper drafts at 480p and 720p."
         },
         {
           "question": "Which successors should legacy Kling and Wan users choose?",
@@ -109,15 +109,15 @@
     ],
     "faq": {
       "title": "FAQ",
-      "subtitle": "Réponses pour départager deux modèles historiques et leurs successeurs actuels.",
+      "subtitle": "Comment interpréter les résultats de Wan 2.5 et préparer un nouveau plan avec Kling 2.6 Pro.",
       "items": [
         {
           "question": "Kling 2.6 Pro et Wan 2.5 sont-ils encore disponibles ?",
-          "answer": "Oui. Les deux modèles historiques restent disponibles sur MaxVideoAI pour les projets établis. Chacun prend en charge l’audio et des clips allant jusqu’à 10 secondes."
+          "answer": "Pour un nouveau plan, choisissez Kling 2.6 Pro. Wan 2.5 est archivé. Sa fiche reste disponible pour retrouver vos anciens réglages (audio, 10 s, 1080p)."
         },
         {
-          "question": "Qui devrait rester sur Kling 2.6 Pro ou Wan 2.5 ?",
-          "answer": "Restez sur Kling pour des prompts de dialogue 1080p déjà éprouvés. Gardez Wan pour les brouillons simples en basse résolution lorsque ses tarifs 480p et 720p font la différence."
+          "question": "Que valait Wan 2.5 face à Kling 2.6 Pro pour des plans simples ?",
+          "answer": "Kling convient aux dialogues déjà testés en 1080p. Wan 2.5 permettait de réduire le coût des essais en 480p et 720p."
         },
         {
           "question": "Quels successeurs choisir pour les anciens workflows Kling et Wan ?",
@@ -129,7 +129,7 @@
   "es": {
     "meta": {
       "title": "Kling 2.6 Pro vs Wan 2.5: calidad, audio y precio",
-      "description": "Compara Kling 2.6 Pro y Wan 2.5 en diálogo 1080p, audio, duración y resolución para decidir si conservar estos modelos anteriores o migrar a sus sucesores.",
+      "description": "Compara Kling 2.6 Pro y Wan 2.5 en diálogo 1080p, audio, duración y resolución para migrar de Wan 2.5 a modelos más recientes.",
       "titleBranding": "none"
     },
     "heroIntro": "Compara Kling 2.6 Pro con Wan 2.5 Text & Image to Video como dos modelos anteriores que siguen disponibles en MaxVideoAI. Ambos llegan a 10 segundos con audio; Kling apunta a diálogo cinematográfico en 1080p fijo, mientras Wan ofrece una escala económica desde 480p hasta 1080p.",
@@ -172,15 +172,15 @@
     ],
     "faq": {
       "title": "Preguntas frecuentes",
-      "subtitle": "Respuestas sobre dos modelos anteriores y sus sucesores actuales de Kling y Wan.",
+      "subtitle": "Cómo interpretar los resultados de Wan 2.5 y preparar un nuevo plano con Kling 2.6 Pro.",
       "items": [
         {
           "question": "¿Kling 2.6 Pro y Wan 2.5 siguen disponibles?",
-          "answer": "Sí. MaxVideoAI mantiene ambos modelos anteriores disponibles para trabajos establecidos. Cada uno admite audio y clips de hasta 10 segundos."
+          "answer": "Para nuevos clips, elige Kling 2.6 Pro. Wan 2.5 está archivado. Su ficha sigue disponible para consultar los ajustes anteriores (audio, 10 s, 1080p)."
         },
         {
-          "question": "¿Quién debería quedarse en Kling 2.6 Pro o Wan 2.5?",
-          "answer": "Quédate en Kling para prompts de diálogo probados en 1080p. Conserva Wan para borradores simples de menor resolución cuando su escala de precio en 480p y 720p sea decisiva."
+          "question": "¿Qué ofrecía Wan 2.5 frente a Kling 2.6 Pro para clips sencillos?",
+          "answer": "Kling encaja con diálogos ya probados en 1080p. Wan 2.5 permitía reducir el costo de las pruebas en 480p y 720p."
         },
         {
           "question": "¿Qué sucesores deberían elegir quienes usan versiones anteriores de Kling y Wan?",

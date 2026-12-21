@@ -330,8 +330,8 @@
   },
   "aiVideoEngines": {
     "meta": {
-      "title": "Comparar motores de video IA: tablas de 11 criterios",
-      "description": "Compara Seedance 2.5, MAGI-2, HappyWan, Wan 3 y Kling 4.0 con videos de ejemplo, precios, audio, resolución y calificaciones en 11 criterios."
+      "title": "Comparar motores de video IA por calidad y precio",
+      "description": "Compara Seedance 2.6, MAGI-2, HappyWan, Wan 3 y Kling 4.0 con videos, precios, audio, resoluciones y calificaciones según 9 o 10 criterios."
     },
     "hero": {
       "title": "Ejecuta generadores de video IA en Europa — Sora 2, Veo 3, Pika y más",
@@ -7137,7 +7137,7 @@
       "title": "Especificaciones clave (lado a lado)",
       "subtitle": "Revisa la duración, la resolución, las referencias admitidas y los ajustes. La ficha de cada modelo detalla todas sus funciones.",
       "keyLabel": "Especificación clave",
-      "latencyNote": "Tiempos observados en producción durante 30 días; los ajustes y las colas varían. P90 indica que el 90 % de los renders medidos termina en ese plazo. No son pruebas de velocidad en condiciones idénticas.",
+      "latencyNote": "La mediana de 30 días incluye la espera y requiere 10 entregas de 3 usuarios. A partir de 30 entregas de 5 usuarios, el P90 indica el tiempo en que se entregó el 90 % de los videos. Los intervalos abarcan al menos 3 pruebas internas con los ajustes indicados. El tiempo del proveedor solo incluye la generación.",
       "latencySource": "Método de medición y límites"
     },
     "specLabels": {

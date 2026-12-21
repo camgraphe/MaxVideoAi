@@ -1,3 +1,6 @@
+import Image from 'next/image';
+import { EngineIcon } from '@/components/ui/EngineIcon';
+import { ArrowUpRight } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
 import type { AppLocale } from '@/i18n/locales';
 import { getMcpInternalLink } from '@/lib/mcp-internal-links';
@@ -15,23 +18,31 @@ export function CompareRelatedSection({ compareCopy, locale, relatedLinks }: Com
   if (!relatedLinks.length && !mcpLink) return null;
 
   return (
-    <section className="stack-gap-sm">
+    <section className="compare-related">
       {relatedLinks.length ? <>
-      <h2 className="text-2xl font-semibold text-text-primary">
+      <h2 className="compare-chapter">
         {compareCopy.related?.title ?? 'Related comparisons'}
       </h2>
-      <p className="text-sm text-text-secondary">
+      <p className="compare-summary">
         {compareCopy.related?.subtitle ?? 'Explore a few more popular side-by-side matchups.'}
       </p>
       </> : null}
-      {relatedLinks.length ? <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      {relatedLinks.length ? <div className="compare-matchups">
         {relatedLinks.map((item) => (
           <Link
             key={item.href.params.slug}
             href={item.href}
-            className="rounded-card border border-hairline bg-surface px-4 py-3 text-sm font-semibold text-text-primary transition hover:bg-surface-2"
+            prefetch={false}
           >
-            {item.label}
+            <div className="compare-matchup-marks" aria-hidden>
+              {item.models.map(model => <div key={model.id}>
+                {model.cover ? <Image fill sizes="(max-width: 700px) 48vw, 16vw" src={model.cover} alt="" aria-hidden="true" loading="lazy" />
+                  : <EngineIcon engine={model} size={48} framed={false} />}
+              </div>)}
+              <span>VS</span>
+            </div>
+            <span>{item.label}</span>
+            <ArrowUpRight size={18} aria-hidden />
           </Link>
         ))}
       </div> : null}

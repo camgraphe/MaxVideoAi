@@ -3,7 +3,7 @@
   "en": {
     "meta": {
       "title": "Veo 3.1 vs Wan 2.5: 4K, Audio, Price & Upgrade",
-      "description": "Compare Google Veo 3.1 and Wan 2.5 for 4K, audio, controls, duration, and price, then decide whether to stay on legacy Wan or upgrade.",
+      "description": "Compare Google Veo 3.1 and Wan 2.5 for 4K, audio, controls, duration, and price, including the trade-offs when migrating from Wan 2.5.",
       "titleBranding": "none"
     },
     "heroIntro": "Compare Google Veo 3.1 with Wan 2.5 Text & Image to Video for polished 4K production or lower-cost legacy clips. Wan 2.5 remains available for simple jobs up to 10 seconds, while Veo adds references, first-last-frame control, and extension.",
@@ -46,15 +46,15 @@
     ],
     "faq": {
       "title": "FAQ",
-      "subtitle": "Answers for choosing Veo controls, legacy Wan value, or the current Wan upgrade.",
+      "subtitle": "How to read earlier Wan 2.5 results and plan a new clip with Veo 3.1.",
       "items": [
         {
           "question": "Is Wan 2.5 still available on MaxVideoAI?",
-          "answer": "Yes. Wan 2.5 remains available for legacy text-to-video and image-to-video jobs up to 10 seconds in 480p, 720p, or 1080p."
+          "answer": "For new clips, use Veo 3.1. Wan 2.5 is archived. Its profile remains available to check earlier settings (10 s, 480p, 720p, 1080p)."
         },
         {
-          "question": "Who should stay on Wan 2.5 instead of choosing Veo 3.1?",
-          "answer": "Stay on Wan 2.5 when lower-cost simple clips and two extra seconds matter more than 4K, references, first-last-frame control, or extension."
+          "question": "How did Wan 2.5 compare with Veo 3.1 for simple clips?",
+          "answer": "Wan 2.5 offered budget clips up to 10 seconds at 1080p. Veo 3.1 supports 4K and more precise frame control."
         },
         {
           "question": "When should a Wan 2.5 user migrate to Wan 2.6?",
@@ -66,7 +66,7 @@
   "fr": {
     "meta": {
       "title": "Veo 3.1 vs Wan 2.5 : 4K, audio, prix et migration",
-      "description": "Comparez Google Veo 3.1 et Wan 2.5 sur la 4K, l’audio, les contrôles, la durée et le prix pour décider s’il faut rester ou migrer.",
+      "description": "Comparez Google Veo 3.1 et Wan 2.5 sur la 4K, l’audio, les contrôles, la durée et le prix pour préparer la migration depuis Wan 2.5.",
       "titleBranding": "none"
     },
     "heroIntro": "Comparez Google Veo 3.1 et Wan 2.5 Text & Image to Video pour choisir entre une production 4K soignée et le workflow plus économique du modèle historique Wan 2.5. Wan 2.5 reste disponible pour les besoins simples jusqu’à 10 secondes ; Veo ajoute les références, le contrôle de la première et de la dernière image, ainsi que l’extension.",
@@ -109,15 +109,15 @@
     ],
     "faq": {
       "title": "FAQ",
-      "subtitle": "Réponses pour choisir les contrôles Veo, la valeur de Wan 2.5 ou la migration vers Wan 2.6.",
+      "subtitle": "Comment interpréter les résultats de Wan 2.5 et préparer un nouveau plan avec Veo 3.1.",
       "items": [
         {
           "question": "Wan 2.5 est-il toujours disponible sur MaxVideoAI ?",
-          "answer": "Oui. Wan 2.5 reste disponible pour les anciens workflows texte-vers-vidéo et image-vers-vidéo jusqu’à 10 secondes, en 480p, 720p ou 1080p."
+          "answer": "Pour un nouveau plan, choisissez Veo 3.1. Wan 2.5 est archivé. Sa fiche reste disponible pour retrouver vos anciens réglages (10 s, 480p, 720p, 1080p)."
         },
         {
-          "question": "Qui devrait rester sur Wan 2.5 plutôt que choisir Veo 3.1 ?",
-          "answer": "Restez sur Wan 2.5 si des clips simples et moins chers, avec deux secondes supplémentaires, comptent davantage que la 4K, les références, le contrôle début-fin ou l’extension."
+          "question": "Que valait Wan 2.5 face à Veo 3.1 pour des plans simples ?",
+          "answer": "Wan 2.5 permettait des plans économiques de 10 secondes en 1080p. Veo 3.1 offre la 4K et un contrôle plus précis des images clés."
         },
         {
           "question": "Quand un utilisateur de Wan 2.5 devrait-il migrer vers Wan 2.6 ?",
@@ -129,7 +129,7 @@
   "es": {
     "meta": {
       "title": "Veo 3.1 vs Wan 2.5: 4K, audio, precio y migración",
-      "description": "Compara Google Veo 3.1 y Wan 2.5 en 4K, audio, controles, duración y precio para decidir si mantener el modelo anterior o migrar.",
+      "description": "Compara Google Veo 3.1 y Wan 2.5 en 4K, audio, controles, duración y precio para migrar de Wan 2.5 a un modelo con más controles.",
       "titleBranding": "none"
     },
     "heroIntro": "Compara Google Veo 3.1 con Wan 2.5 Text & Image to Video para elegir entre producción pulida en 4K y clips económicos con un modelo anterior. Wan 2.5 sigue disponible en MaxVideoAI para trabajos simples de hasta 10 segundos; Veo agrega referencias, control de primer y último fotograma y extensión.",
@@ -172,15 +172,15 @@
     ],
     "faq": {
       "title": "Preguntas frecuentes",
-      "subtitle": "Respuestas para elegir los controles de Veo, la economía de Wan 2.5 o la migración a Wan 2.6.",
+      "subtitle": "Cómo interpretar los resultados de Wan 2.5 y preparar un nuevo plano con Veo 3.1.",
       "items": [
         {
           "question": "¿Wan 2.5 sigue disponible en MaxVideoAI?",
-          "answer": "Sí. Wan 2.5 sigue disponible para trabajos de texto a video e imagen a video de hasta 10 segundos en 480p, 720p o 1080p."
+          "answer": "Para nuevos clips, elige Veo 3.1. Wan 2.5 está archivado. Su ficha sigue disponible para consultar los ajustes anteriores (10 s, 480p, 720p, 1080p)."
         },
         {
-          "question": "¿Quién debería quedarse en Wan 2.5 en vez de elegir Veo 3.1?",
-          "answer": "Quédate en Wan 2.5 cuando los clips simples de menor costo y dos segundos extra importen más que el 4K, las referencias, el control de primer y último fotograma o la extensión."
+          "question": "¿Qué ofrecía Wan 2.5 frente a Veo 3.1 para clips sencillos?",
+          "answer": "Wan 2.5 permitía clips económicos de 10 segundos en 1080p. Veo 3.1 ofrece 4K y un control más preciso de los fotogramas clave."
         },
         {
           "question": "¿Cuándo conviene migrar de Wan 2.5 a Wan 2.6?",

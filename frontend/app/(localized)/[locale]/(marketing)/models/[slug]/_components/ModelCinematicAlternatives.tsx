@@ -4,7 +4,7 @@ import { Link } from '@/i18n/navigation';
 import type { AppLocale } from '@/i18n/locales';
 import type { ModelCinematicContent } from '../_lib/model-page-cinematic-content';
 import type { ModelDecisionLink } from '../_lib/model-page-decision-data';
-import { buildCinematicAlternatives, cinematicDiscoveryCopy } from '../_lib/model-page-cinematic-discovery';
+import { buildCinematicAlternatives, cinematicDiscoveryCopy, featuredModelComparisons } from '../_lib/model-page-cinematic-discovery';
 import { CinematicArrow } from './ModelCinematicMarks';
 
 const copy = {
@@ -22,6 +22,7 @@ export function ModelCinematicAlternatives({ content, slug, family, quickLinks, 
   const shown = new Set([...links.flatMap(link => [link.href, link.compareHref]), ...familyLinks.map(link => link.href)]
     .filter((href): href is string => Boolean(href)).map(href => href.replace(/^\/(fr|es)\//, '/')));
   const remaining = quickLinks.filter(item => !shown.has(item.href.replace(/^\/(fr|es)\//, '/')));
+  const featured = featuredModelComparisons(slug, locale, [...shown, ...remaining.map(link => link.href)]);
   const mcpLink = getMcpInternalLink(locale, 'model');
   const l = copy[locale];
   return <nav id="compare" className="cinema-choice-guide" aria-labelledby="cinema-choose-title">
@@ -39,6 +40,12 @@ export function ModelCinematicAlternatives({ content, slug, family, quickLinks, 
     {familyLinks.length || remaining.length ? <div className="cinema-choice-versions">{familyLinks.length ? <span>{l.versions}</span> : null}
       {familyLinks.map(link => <Link key={link.href} href={link.href} prefetch={false}>{link.label}</Link>)}
       {remaining.map(link => <Link key={link.href} href={link.href} prefetch={false}>{link.label}</Link>)}
+    </div> : null}
+    {featured.length ? <div className="cinema-choice-versions">
+      <span>{l.compare}</span>
+      {featured.map(link => <Link key={link.href} href={link.href} prefetch={false}
+        data-analytics-event="cta_click" data-analytics-cta-name="compare_models"
+        data-analytics-cta-location="model_related" data-analytics-target-family="compare">{link.label}</Link>)}
     </div> : null}
     <div className="cinema-choice-directory">
       <Link href="/models" prefetch={false}>{l.allModels}<CinematicArrow /></Link>

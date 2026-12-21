@@ -1,3 +1,4 @@
+import { versionChoices } from '@/lib/compare-hub/version-choices';
 import { locales } from '@/i18n/locales';
 import { assistantGuides } from '@/lib/academy/assistant-guides';
 import { CANONICAL_PRODUCTION_ORIGIN } from '@/lib/siteOrigin';
@@ -84,7 +85,15 @@ export const P1_PRIMARY_COMPARISONS = [
 ] as const;
 
 export const TREND_PRIMARY_COMPARISONS = [
+  { slug: 'happywan-vs-seedance-2-6', label: 'HappyWan vs Seedance 2.6' },
+  { slug: 'kling-v4-vs-seedance-2-6', label: 'Kling 4.0 vs Seedance 2.6' },
+  { slug: 'magi-2-vs-seedance-2-6', label: 'MAGI-2 vs Seedance 2.6' },
+  { slug: 'seedance-2-5-vs-seedance-2-6', label: 'Seedance 2.5 vs Seedance 2.6' },
+  { slug: 'seedance-2-6-vs-wan-3', label: 'Seedance 2.6 vs Wan 3' },
+  { slug: 'kling-v4-vs-wan-3', label: 'Kling 4.0 vs Wan 3' },
   { slug: 'magi-2-vs-seedance-2-5', label: 'MAGI-2 vs Seedance 2.5' },
+  { slug: 'happywan-vs-happywan-prime', label: 'HappyWan vs HappyWan Prime' },
+  { slug: 'flux-3-vs-flux-3-max', label: 'FLUX 3 vs FLUX 3 Max' },
   { slug: 'happywan-vs-magi-2', label: 'HappyWan vs MAGI-2' },
   { slug: 'happywan-vs-seedance-2-5', label: 'HappyWan vs Seedance 2.5' },
   { slug: 'happywan-vs-kling-v4', label: 'HappyWan vs Kling 4.0' },
@@ -102,6 +111,8 @@ export const TREND_PRIMARY_COMPARISONS = [
 
 const ESTABLISHED_PRIMARY_COMPARISONS = [
   { slug: 'kling-v4-vs-kling-v4-flash', label: 'Kling 4.0 vs Kling 4.0 Flash' },
+  { slug: 'gemini-omni-flash-vs-veo-3-1-fast', label: 'Gemini Omni Flash 1.2 vs Veo 3.1 Fast' },
+  { slug: 'gemini-omni-flash-vs-seedance-2-0', label: 'Gemini Omni Flash 1.2 vs Seedance 2.0' },
   // Retain useful discovery paths identified in GSC, including established versions.
   { slug: 'gemini-omni-flash-vs-veo-3-1', label: 'Gemini Omni Flash 1.2 vs Veo 3.1' },
   { slug: 'seedance-2-0-vs-seedance-2-0-fast', label: 'Seedance 2.0 vs Seedance 2.0 Fast' },
@@ -225,7 +236,7 @@ ${promptStudyLinks('en').map(({ href, label }) => '* [' + label + '](https://max
 * [Character Studio](https://maxvideoai.com/tools/character-builder): Reusable AI character portraits and eight-panel character sheets, saved identities, new looks and the MaxVideoAI Recast video workflow.
 * [Consistent AI character guide](https://maxvideoai.com/blog/how-to-create-consistent-ai-characters): Reference-based identity consistency and its limits.
 * [AI character sheets](https://maxvideoai.com/blog/ai-character-sheet-generator): When to use a multi-view character reference.
-* [AI video engine comparisons](https://maxvideoai.com/ai-video-engines): Engine comparisons and benchmarks.
+* [AI video engine comparisons](https://maxvideoai.com/ai-video-engines): Compare prices at matching settings. Treat gallery clips as independent examples unless explicitly identified as a same-prompt test. Distinguish individual trials from 30-day generation time statistics.
 * [MaxVideoAI benchmarks](https://maxvideoai.com/benchmarks): Scoring method, model specifications and delivery metrics. Scores marked as editorial estimates are provisional judgments with limited evidence, not controlled tests or measured latency. Preserve that qualification when citing them.
 * [Best AI video model by use case](https://maxvideoai.com/ai-video-engines/best-for): Model recommendations by production need.
 * [MaxVideoAI blog](https://maxvideoai.com/blog): Editorial guides for AI video workflows and model access.
@@ -328,7 +339,10 @@ export function buildLlmsText(
     : null;
   const comparisonSection = discovery.primaryComparisons.length
     ? `## Selected comparisons\n\n${discovery.primaryComparisons
-        .map((comparison) => `* [${comparison.label}](${comparison.href})`)
+        .map((comparison) => {
+          const question = versionChoices.find(choice => choice.slug === comparison.slug)?.en;
+          return `* [${comparison.label}](${comparison.href})${question ? ' - ' + question : ''}`;
+        })
         .join('\n')}`
     : null;
   const sections = [BASE_LLMS_TEXT, modelSection, familySection, comparisonSection, publicationSection, guideSection,

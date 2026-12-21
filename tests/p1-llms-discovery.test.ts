@@ -6,6 +6,7 @@ import mcpPublication from '../frontend/config/mcp-publication.json' with { type
 import { buildModelFamilyDefinitions } from '../frontend/config/model-families.ts';
 import type { ModelLaunchReadinessEntry } from '../frontend/config/model-launch-readiness-schema.ts';
 import { listRuntimeModels, type RuntimeModelEntry } from '../frontend/config/model-runtime.ts';
+import { versionChoices } from '../frontend/lib/compare-hub/version-choices';
 import {
   buildLlmsModelDiscoveryProjection,
   buildLlmsText,
@@ -131,6 +132,9 @@ test('default llms output includes priority models once and drops the stale Sora
     'veo-3-1-fast-vs-veo-3-1-lite',
   ]) {
     assert.ok(text.includes(`](https://maxvideoai.com/ai-video-engines/${slug})`), slug);
+  }
+  for (const { slug, en } of versionChoices) {
+    assert.ok(text.includes(`](https://maxvideoai.com/ai-video-engines/${slug}) - ${en}\n`), slug);
   }
   const urls = [...text.matchAll(/\]\((https:\/\/[^)]+)\)/g)].map((match) => match[1]);
   assert.equal(new Set(urls).size, urls.length, 'source links must not be duplicated');

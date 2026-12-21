@@ -2,7 +2,8 @@ import { isSeedance26EngineId } from '@/lib/seedance-model-variants';
 import { getFalEngineBySlug } from '@/config/falEngines';
 import { getRuntimeModelByCanonicalSlug, listPublicCurrentRuntimeModels } from '@/config/model-runtime';
 import type { AppLocale } from '@/i18n/locales';
-import { isPublishedComparisonSlug } from '@/lib/compare-hub/data';
+import { isComparisonIndexable } from '@/lib/compare-hub/indexation';
+import { getPopularComparisons, isPublishedComparisonSlug } from '@/lib/compare-hub/data';
 import type { ModelCinematicContent } from './model-page-cinematic-content';
 import type { ModelDecisionLink } from './model-page-decision-data';
 import flashMedia from '@/config/model-cinematic-create-media.json';
@@ -79,4 +80,20 @@ export function buildCinematicAlternatives(slug: string, locale: AppLocale, choi
       href: `/${MODELS_BASE_PATH_MAP[locale]}/${choice.slug}`, compareHref,
       comparisonLabel: `${current?.marketingName ?? slug} vs ${target.marketingName}` }];
   });
+}
+
+// Supplement the authored choices with up to two featured duels. The hub
+// controls their order and the publication graph controls their eligibility.
+export function featuredModelComparisons(slug: string, locale: AppLocale, existing: readonly string[]) {
+  const current = new Set(listPublicCurrentRuntimeModels().map(model => model.slug));
+  const shown = new Set(existing.map(href => href.split(/[?#]/)[0].split('/').pop()));
+  return getPopularComparisons()
+    .filter(pair => (pair.leftSlug === slug || pair.rightSlug === slug) &&
+      current.has(pair.leftSlug) && current.has(pair.rightSlug) &&
+      !shown.has(pair.slug) && isComparisonIndexable(locale, pair.slug))
+    .slice(0, 2)
+    .map(pair => ({
+      label: pair.label,
+      href: buildCanonicalComparePath({ compareBase: COMPARE_BASE_PATH_MAP[locale], pairSlug: pair.slug }),
+    }));
 }

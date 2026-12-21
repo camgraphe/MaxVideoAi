@@ -9,6 +9,7 @@ import { CompareEngineFamilySelect } from '../_components/CompareEngineFamilySel
 
 type CompareEngineSelectorProps = {
   options: SelectOption[];
+  duel?: boolean;
   value: string;
   otherValue: string;
   side: 'left' | 'right';
@@ -17,7 +18,7 @@ type CompareEngineSelectorProps = {
   engineLaunchScores?: BenchmarkLaunchScoreDisplay;
 };
 
-export function CompareEngineSelector({ options, value, otherValue, side, engineScores, engineScoreReviews, engineLaunchScores }: CompareEngineSelectorProps) {
+export function CompareEngineSelector({ options, duel, value, otherValue, side, engineScores, engineScoreReviews, engineLaunchScores }: CompareEngineSelectorProps) {
   const router = useRouter();
   const locale = useLocale();
   const searchPlaceholder =
@@ -36,6 +37,7 @@ export function CompareEngineSelector({ options, value, otherValue, side, engine
       engineScoreReviews={engineScoreReviews}
       engineLaunchScores={engineLaunchScores}
       triggerActionLabel={changeLabel}
+      triggerIconSize={duel ? 52 : undefined}
       buttonClassName="compare-engine-trigger"
       onChange={(next) => {
         const nextValue = String(next);

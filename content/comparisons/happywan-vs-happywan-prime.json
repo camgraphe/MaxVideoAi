@@ -6,7 +6,8 @@
       "description": "Compare HappyWan and HappyWan Prime for the same 2–45 second video brief. Review shared modes, Prime’s faster inference and each variant’s current price."
     },
     "heroIntro": "Both Alibaba variants support the same Create, Modify and Extend workflows. Alibaba describes Prime as the faster option.",
-    "decisionSummary": "Start with HappyWan, the standard variant. If iteration speed matters, compare the Prime quote at the same settings.",
+    "showReferencePrice": true,
+    "decisionSummary": "HappyWan Prime finished first in three 480p trials. It saved 50.8 seconds on extension and 138.8 seconds on editing. We tested each task once per version.",
     "decisionLinks": [
       {
         "href": "/ai-video-engines/happywan-vs-seedance-2-5",
@@ -53,6 +54,10 @@
     "faq": {
       "items": [
         {
+          "question": "How much faster was HappyWan Prime in the 480p trials?",
+          "answer": "Prime finished first in all three trials. With matching inputs, Prime and HappyWan took 127.9 vs 239.9 seconds for references, 82.7 vs 221.5 seconds for editing and 166.8 vs 217.6 seconds for extension. Each mode was tested once per variant. These generation times do not predict queue time or success rates."
+        },
+        {
           "question": "Does Prime support different inputs or outputs?",
           "answer": "Alibaba lists the same modes, resolutions and up-to-45-second output range for both variants. Prime is the faster option according to Alibaba."
         },
@@ -69,7 +74,8 @@
       "description": "Comparez HappyWan et HappyWan Prime sur le même brief vidéo de 2 à 45 secondes. Retrouvez les modes communs, le positionnement de Prime et les tarifs."
     },
     "heroIntro": "Les deux variantes Alibaba proposent les mêmes modes Créer, Modifier et Prolonger. Alibaba présente Prime comme la variante plus rapide.",
-    "decisionSummary": "Commencez par HappyWan, la variante standard. Si la rapidité des essais compte, comparez le devis de Prime avec les mêmes réglages.",
+    "showReferencePrice": true,
+    "decisionSummary": "HappyWan Prime a terminé en tête lors de trois essais en 480p. Le gain a atteint 50,8 s en prolongation et 138,8 s en modification. Nous avons testé chaque tâche une fois par version.",
     "decisionLinks": [
       {
         "href": "/fr/comparatif/happywan-vs-seedance-2-5",
@@ -116,6 +122,10 @@
     "faq": {
       "items": [
         {
+          "question": "Quel temps a gagné HappyWan Prime lors des essais en 480p ?",
+          "answer": "Prime a terminé en premier dans les trois essais. À entrées identiques, Prime et HappyWan ont mis respectivement 127,9 et 239,9 s avec références, 82,7 et 221,5 s en modification et 166,8 et 217,6 s en extension. Chaque variante a été testée une fois par mode. Ces durées de génération ne prédisent ni le temps en file d’attente ni le taux de réussite."
+        },
+        {
           "question": "Prime accepte-t-il d’autres sources ou options ?",
           "answer": "Alibaba indique les mêmes modes, les mêmes résolutions et une durée maximale de 45 secondes pour les deux variantes. Prime est la variante plus rapide selon Alibaba."
         },
@@ -132,7 +142,8 @@
       "description": "Compara HappyWan y HappyWan Prime con el mismo guion de 2 a 45 segundos. Consulta los modos que comparten y el precio actual de cada variante."
     },
     "heroIntro": "Las dos variantes de Alibaba ofrecen los mismos modos Crear, Modificar y Extender. Alibaba presenta Prime como la variante más rápida.",
-    "decisionSummary": "Empieza con HappyWan, la variante estándar. Si te importa la velocidad de cada prueba, compara el presupuesto de Prime con los mismos ajustes.",
+    "showReferencePrice": true,
+    "decisionSummary": "HappyWan Prime terminó antes en tres pruebas a 480p. Ahorró 50,8 s al ampliar un clip y 138,8 s al editarlo. Probamos cada tarea una vez por versión.",
     "decisionLinks": [
       {
         "href": "/es/comparativa/happywan-vs-seedance-2-5",
@@ -178,6 +189,10 @@
     ],
     "faq": {
       "items": [
+        {
+          "question": "¿Cuánto tiempo ahorró HappyWan Prime en las pruebas a 480p?",
+          "answer": "Prime terminó primero en las tres pruebas. Con las mismas entradas, Prime y HappyWan tardaron respectivamente 127,9 y 239,9 s con referencias, 82,7 y 221,5 s en edición y 166,8 y 217,6 s en extensión. Se hizo una prueba por modo y variante. Estos tiempos de generación no predicen la espera en cola ni la tasa de éxito."
+        },
         {
           "question": "¿Prime admite otros archivos o ajustes?",
           "answer": "Alibaba indica los mismos modos, resoluciones y un máximo de 45 segundos para ambas variantes. Presenta Prime como la opción más rápida."

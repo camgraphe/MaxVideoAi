@@ -7,6 +7,8 @@ import { supportsVideoGeneration } from '@/lib/models/catalog';
 const WINDOW_DAYS = 30 as const;
 const MIN_COMPLETED_JOBS = 30;
 const MIN_DISTINCT_USERS = 5;
+const MEDIAN_MIN_JOBS = 10;
+const MEDIAN_MIN_USERS = 3;
 const COMPLETED_STATUSES = ['completed', 'success', 'succeeded', 'finished'];
 
 export type BenchmarkLatencyAggregateRow = {
@@ -14,6 +16,7 @@ export type BenchmarkLatencyAggregateRow = {
   median_duration_ms: number | string | null;
   p90_duration_ms: number | string | null;
   as_of: string | Date | null;
+  median_sample_size?: number | null;
 };
 
 export type PublicBenchmarkLatency = {
@@ -24,11 +27,20 @@ export type PublicBenchmarkLatency = {
   asOf: string;
 };
 
+// Only comparison pages opt into a smaller sample. Keep the research hub's
+// original P90 contract and never expose contributor counts.
+export type MedianOnlyLatency = Omit<PublicBenchmarkLatency, 'p90DurationMs'> & {
+  p90DurationMs: null;
+  sampleSize: number;
+};
+export type ComparisonLatency = PublicBenchmarkLatency | MedianOnlyLatency;
+
 export type PublicBenchmarkLatencySnapshot = {
   status: 'available' | 'unavailable';
   windowDays: 30;
   asOf: string | null;
   rows: PublicBenchmarkLatency[];
+  medianOnly?: MedianOnlyLatency[];
 };
 
 export type BenchmarkQuery = <TRecord = unknown>(
@@ -88,6 +100,7 @@ export async function fetchPublicBenchmarkLatency(options?: {
   queryFn?: BenchmarkQuery;
   databaseConfigured?: boolean;
   engines?: FalEngineEntry[];
+  includeMedianOnly?: boolean;
 }): Promise<PublicBenchmarkLatencySnapshot> {
   const configured = options?.databaseConfigured ?? isDatabaseConfigured();
   if (!configured) return { status: 'unavailable', windowDays: WINDOW_DAYS, asOf: null, rows: [] };
@@ -129,20 +142,23 @@ export async function fetchPublicBenchmarkLatency(options?: {
             AND LOWER(COALESCE(jobs.status, '')) = ANY($3::text[])
         ),
         eligible_engines AS (
-          SELECT engine_id
+          SELECT engine_id,
+            COUNT(*) AS sample_size,
+            COUNT(*) >= $4 AND COUNT(DISTINCT user_id) >= $5 AS publish_p90
           FROM duration_samples
           GROUP BY engine_id
-          HAVING COUNT(*) >= $4
-             AND COUNT(DISTINCT user_id) >= $5
+          HAVING COUNT(*) >= $8
+             AND COUNT(DISTINCT user_id) >= $9
         )
         SELECT
           engine_id,
           PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY duration_ms) AS median_duration_ms,
-          PERCENTILE_CONT(0.9) WITHIN GROUP (ORDER BY duration_ms) AS p90_duration_ms,
+          CASE WHEN publish_p90 THEN PERCENTILE_CONT(0.9) WITHIN GROUP (ORDER BY duration_ms) END AS p90_duration_ms,
+          CASE WHEN NOT publish_p90 THEN sample_size::int END AS median_sample_size,
           MAX(completed_at) AS as_of
         FROM duration_samples
         JOIN eligible_engines USING (engine_id)
-        GROUP BY engine_id
+        GROUP BY engine_id, publish_p90, sample_size
         ORDER BY median_duration_ms ASC
       `,
       [
@@ -153,11 +169,26 @@ export async function fetchPublicBenchmarkLatency(options?: {
         MIN_DISTINCT_USERS,
         aliases,
         canonicalEngineIds,
+        options?.includeMedianOnly ? MEDIAN_MIN_JOBS : MIN_COMPLETED_JOBS,
+        options?.includeMedianOnly ? MEDIAN_MIN_USERS : MIN_DISTINCT_USERS,
       ]
     );
     const rows = mapBenchmarkLatencyRows(rawRows, engines);
-    const asOf = rows.reduce<string | null>((latest, row) => (!latest || row.asOf > latest ? row.asOf : latest), null);
-    return { status: 'available', windowDays: WINDOW_DAYS, asOf, rows };
+    const medianOnly: MedianOnlyLatency[] = [];
+    if (options?.includeMedianOnly) {
+      const byAlias = buildCanonicalEngineByAlias(engines);
+      for (const row of rawRows) {
+        const engine = byAlias.get(row.engine_id.trim().toLowerCase());
+        const sampleSize = row.median_sample_size;
+        const medianDurationMs = toNumber(row.median_duration_ms);
+        const asOf = row.as_of instanceof Date ? row.as_of.toISOString() : row.as_of;
+        if (!engine || row.p90_duration_ms !== null || !asOf || !medianDurationMs || medianDurationMs < 0 ||
+            !sampleSize || !Number.isSafeInteger(sampleSize) || sampleSize < MEDIAN_MIN_JOBS) continue;
+        medianOnly.push({ ...engine, medianDurationMs, p90DurationMs: null, sampleSize, asOf });
+      }
+    }
+    const asOf = [...rows, ...medianOnly].reduce<string | null>((latest, row) => (!latest || row.asOf > latest ? row.asOf : latest), null);
+    return { status: 'available', windowDays: WINDOW_DAYS, asOf, rows, ...(medianOnly.length ? { medianOnly } : {}) };
   } catch (error) {
     console.warn('[benchmark-lab] latency snapshot unavailable', error);
     return { status: 'unavailable', windowDays: WINDOW_DAYS, asOf: null, rows: [] };

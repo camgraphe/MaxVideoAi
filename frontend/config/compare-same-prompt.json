@@ -13,6 +13,11 @@
   "happy-horse-1-0-vs-seedance-2-0": [
     {"promptHash": "4c8d063e0d414d12bbccf14ed72c97b410cbca78cf7ec96e5a0ba5a77120a7a3", "videoIds": ["job_b004db7d-15f7-458c-8923-9f748b1a2e0d", "job_0b9d1318-eadb-435b-954e-1a74658d6819"]}
   ],
+  "happywan-vs-happywan-prime": [
+    {"promptHash": "559cf3cdd1c6456d6acc64b9a0776f647a6d788db226767f6b37fa602818d194", "videoIds": ["job_external_fal_f75ba4933a9b2ad7dacab9a43440d5673a0939ad", "job_external_fal_e26ef896f7836eb8ba6a0ed4478c649a3d00fee4"]},
+    {"promptHash": "79b359b528d80e936380409cf0185db3597c4a728deadb84ebae9fad1200aea0", "videoIds": ["job_external_fal_6b543190ee92f60eb5cd3c9c15f17add3d0e9022", "job_external_fal_683342c7b97ca21a1f377d0d35cc6a800c326ab1"]},
+    {"promptHash": "973e5b42f163b4e8320211e2f5197349d628a34fdf63a4372c3e640ed627f8a2", "videoIds": ["job_external_fal_7a710a5191194b75679727b674fedfc6b81b7ff2", "job_external_fal_ab9402a91f06025eb030846f7ef6ffc4ec45791b"]}
+  ],
   "kling-2-5-turbo-vs-kling-2-6-pro": [
     {"promptHash": "a26d7668e862e5f94065e0a94254bfc876562120b023f8acc6297c3fd646ab7e", "videoIds": ["job_ae3eb8d1-7e4e-4977-bd1f-cf797f189902", "job_1d118936-8d52-45ef-b9fa-8d1a76eacb28"]},
     {"promptHash": "ee27b36acbf6dcf6d689d6b805776c3452f26f48ba127d4ac7f5e4b9f3d06a81", "videoIds": ["job_5cb5517a-06c1-4b5e-8420-9fc43afb7943", "job_e52f6a9d-023b-4f51-9037-361939c00177"]},

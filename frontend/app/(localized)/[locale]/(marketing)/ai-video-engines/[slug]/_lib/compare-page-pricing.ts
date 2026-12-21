@@ -1,3 +1,4 @@
+import { compareQuoteGuidance } from './compare-pricing-copy';
 import type { AppLocale } from '@/i18n/locales';
 import { computeComparePricingPoints, type ComparePricePoint } from './compare-pricing-scenarios';
 import { applyDisplayedPriceMarginCents } from '@/lib/pricing-display';
@@ -118,10 +119,6 @@ export function isEngineGeneratable(entry: EngineCatalogEntry) {
   return availability === 'available' || availability === 'limited';
 }
 
-export function getCurrentPriceUnavailableLabel(locale: AppLocale) {
-  return locale === 'fr' ? 'Prix actuel indisponible' : locale === 'es' ? 'Precio actual no disponible' : 'Current price unavailable';
-}
-
 export async function resolvePricingDisplay(
   entry: EngineCatalogEntry,
   locale: AppLocale,
@@ -130,7 +127,7 @@ export async function resolvePricingDisplay(
   preferredDurationSec?: number,
 ): Promise<ComparePricingDisplay> {
   if (entry.surfaces?.app?.enabled === false) {
-    return { headline: locale === 'fr' ? 'Génération indisponible' : locale === 'es' ? 'Generación no disponible' : 'Generation unavailable', subline: null, prices: [] };
+    return { headline: locale === 'fr' ? 'Modèle archivé' : locale === 'es' ? 'Modelo archivado' : 'Archived model', subline: null, prices: [] };
   }
   const availability = String(entry.availability ?? '').toLowerCase();
   if (availability === 'waitlist') {
@@ -148,10 +145,10 @@ export async function resolvePricingDisplay(
     if (display) {
       return display;
     }
-    return { headline: getCurrentPriceUnavailableLabel(locale), subline: null, prices: [], quoteUnavailable: true };
+    return { headline: compareQuoteGuidance(locale), subline: null, prices: [], quoteUnavailable: true };
   }
   return {
-    headline: getCurrentPriceUnavailableLabel(locale),
+    headline: compareQuoteGuidance(locale),
     quoteUnavailable: true,
     subline: null,
     prices: [],

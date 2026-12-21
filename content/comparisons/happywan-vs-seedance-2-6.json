@@ -1,0 +1,69 @@
+{
+  "slug": "happywan-vs-seedance-2-6",
+  "en": {
+    "meta": {
+      "title": "HappyWan vs Seedance 2.6 · 45 seconds or 4K?",
+      "description": "Compare HappyWan and Seedance 2.6 for a long take or a sequence of shots. Watch clips and check prices at the same duration and resolution.",
+      "titleBranding": "none"
+    },
+    "decisionSummary": "For a 40-second scene in a single generation, choose HappyWan. It goes up to 45 seconds in 1080p. Seedance 2.6 goes up to 30 seconds and offers 4K in landscape or portrait.",
+    "showReferencePrice": true,
+    "heroIntro": "Compare HappyWan and Seedance 2.6 for a long take or a sequence of shots. Watch clips and check prices at the same duration and resolution.",
+    "faq": {
+      "items": [
+        {
+          "question": "Can I generate a square video for a product feed?",
+          "answer": "HappyWan supports 1:1. Seedance 2.6 offers 16:9 and 9:16 on MaxVideoAI. For a square crop, keep the product and any text near the center."
+        },
+        {
+          "question": "How can I compare costs for a long take?",
+          "answer": "Start with the same duration, resolution and audio settings. For a 40-second scene in Seedance 2.6, budget for more than one generation."
+        }
+      ]
+    }
+  },
+  "fr": {
+    "meta": {
+      "title": "HappyWan vs Seedance 2.6 · 45 secondes ou 4K ?",
+      "description": "Comparez HappyWan et Seedance 2.6 pour un plan long ou une séquence découpée. Regardez les vidéos et vérifiez les prix à durée et résolution égales.",
+      "titleBranding": "none"
+    },
+    "decisionSummary": "Pour une scène de 40 secondes en une seule génération, choisissez HappyWan. Il va jusqu’à 45 secondes en 1080p. Seedance 2.6 va jusqu’à 30 secondes et propose la 4K en paysage ou en portrait.",
+    "showReferencePrice": true,
+    "heroIntro": "Comparez HappyWan et Seedance 2.6 pour un plan long ou une séquence découpée. Regardez les vidéos et vérifiez les prix à durée et résolution égales.",
+    "faq": {
+      "items": [
+        {
+          "question": "Puis-je générer une vidéo carrée pour une fiche produit ?",
+          "answer": "HappyWan accepte le 1:1. Sur MaxVideoAI, Seedance 2.6 propose le 16:9 et le 9:16. Si vous prévoyez un recadrage carré, gardez le produit et le texte au centre."
+        },
+        {
+          "question": "Comment chiffrer un plan long ?",
+          "answer": "Commencez par comparer des durées, résolutions et réglages audio identiques. Pour une scène de 40 secondes avec Seedance 2.6, prévoyez plusieurs générations."
+        }
+      ]
+    }
+  },
+  "es": {
+    "meta": {
+      "title": "HappyWan vs Seedance 2.6 · ¿45 segundos o 4K?",
+      "description": "Compara HappyWan y Seedance 2.6 para una toma larga o una secuencia de planos. Mira ejemplos y consulta precios con la misma duración y resolución.",
+      "titleBranding": "none"
+    },
+    "decisionSummary": "Para una escena de 40 segundos en una sola generación, elige HappyWan. Llega a 45 segundos en 1080p. Seedance 2.6 llega a 30 segundos y admite 4K en horizontal o vertical.",
+    "showReferencePrice": true,
+    "heroIntro": "Compara HappyWan y Seedance 2.6 para una toma larga o una secuencia de planos. Mira ejemplos y consulta precios con la misma duración y resolución.",
+    "faq": {
+      "items": [
+        {
+          "question": "¿Puedo generar un video cuadrado para una ficha de producto?",
+          "answer": "HappyWan admite 1:1. Seedance 2.6 ofrece 16:9 y 9:16 en MaxVideoAI. Si vas a recortar a un cuadrado, mantén el producto y el texto en el centro."
+        },
+        {
+          "question": "¿Cómo calculo el precio de una toma larga?",
+          "answer": "Empieza con la misma duración, resolución y configuración de audio. Para una escena de 40 segundos con Seedance 2.6, cuenta con más de una generación."
+        }
+      ]
+    }
+  }
+}

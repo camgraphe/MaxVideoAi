@@ -11,6 +11,7 @@
       "title": "Choose by the job",
       "body": "Both H3 and Seedance Flash accept audio-only reference briefs. H3 video inputs guide a new scene; Flash provides distinct editing and extension workflows. Keep those tasks separate when comparing results."
     },
+    "scoreExample": {"videoId": "mbp_048c8faeab1b8a6461690302697c78c3c22e0dc898ead2970d718c968ca6e959", "title": "The rising sea"},
     "topCards": [
       {
         "title": "A longer 720p scene or a short scene with 4K options",
@@ -25,8 +26,8 @@
         "body": "Use the same duration, resolution, audio choice and inputs. A source video changes the billable duration; a text-only estimate cannot price a reference-video or editing task. The current MaxVideoAI quote is shown before confirmation."
       },
       {
-        "title": "Judge complete clips",
-        "body": "Use the same brief, framing and intended output. Watch the opening, subject continuity, movement, sound and ending. Flash scores are provisional editorial estimates; the methodology explains the limited evidence. Actual delivery times remain separate."
+        "title": "The rising sea · 8 s · 720p",
+        "body": "Watch the ship as the spray clears. Check whether its bow and cabin still line up. To compare motion with MiniMax H3, keep the wave height and camera angle fixed."
       }
     ],
     "primaryLinksTitle": "Models, use cases and pricing",
@@ -77,8 +78,8 @@
           "answer": "The names Flash and Fast are not benchmark results. We do not transfer quality ratings or latency measurements between models. Compare complete clips at the same settings; measured latency needs enough real completed jobs."
         },
         {
-          "question": "How should I read the Flash scores?",
-          "answer": "The scorecard includes provisional editorial estimates for Flash, based on its own documentation and early external reports. These are not controlled MaxVideoAI results or inherited Seedance 2.5 scores. Measured delivery time needs enough completed generations."
+          "question": "How were the Seedance 2.5 Flash scores calculated?",
+          "answer": "The 8/10 overall estimate averages prompt adherence (8.1), motion (8.0) and consistency (7.9). These are editorial estimates specific to Seedance 2.5 Flash. The four 8-second 720p examples, including The rising sea, illustrate the model independently of the scores. They are not a controlled comparison."
         }
       ]
     }
@@ -94,6 +95,7 @@
       "title": "Choisir selon le travail",
       "body": "H3 et Seedance Flash acceptent tous deux des références uniquement sonores. Les vidéos fournies à H3 guident une nouvelle scène ; Flash propose des parcours distincts de modification et d’extension. Séparez ces tâches pour comparer les résultats."
     },
+    "scoreExample": {"videoId": "mbp_048c8faeab1b8a6461690302697c78c3c22e0dc898ead2970d718c968ca6e959", "title": "The rising sea"},
     "topCards": [
       {
         "title": "Une scène 720p plus longue ou une scène courte avec option 4K",
@@ -108,8 +110,8 @@
         "body": "Gardez la même durée, résolution, option audio et les mêmes entrées. Une vidéo source modifie la durée facturée : une estimation texte seul ne chiffre pas une génération avec vidéo de référence ou une modification. Le devis MaxVideoAI actuel s’affiche avant confirmation."
       },
       {
-        "title": "Évaluer les clips entiers",
-        "body": "Gardez le même brief, cadrage et objectif de sortie. Regardez le début, la continuité du sujet, le mouvement, le son et la fin. Les notes Flash sont des estimations éditoriales provisoires ; la méthode précise les limites des preuves. Les délais réels restent distincts."
+        "title": "The rising sea · 8 s · 720p",
+        "body": "Quand les embruns se dissipent, vérifiez si la proue et la cabine du bateau restent alignées. Pour comparer le mouvement avec MiniMax H3, gardez la même hauteur de vague et le même angle de caméra."
       }
     ],
     "primaryLinksTitle": "Modèles, usages et tarifs",
@@ -160,8 +162,8 @@
           "answer": "Les noms Flash et Fast ne sont pas des résultats de benchmark. Nous ne transférons pas les notes de qualité ni les mesures de délai entre modèles. Comparez des clips entiers avec les mêmes réglages ; mesurer le délai demande suffisamment de générations réelles terminées."
         },
         {
-          "question": "Comment lire les notes de Flash ?",
-          "answer": "Le tableau inclut des estimations éditoriales provisoires pour Flash, fondées sur sa documentation et de premiers retours externes. Ce ne sont ni des résultats contrôlés MaxVideoAI ni les notes de Seedance 2.5. Les délais mesurés demandent assez de générations terminées."
+          "question": "Comment les notes de Seedance 2.5 Flash sont-elles établies ?",
+          "answer": "La note globale estimée de 8/10 est la moyenne du respect du prompt (8,1), du mouvement (8,0) et de la cohérence (7,9). Ces estimations éditoriales sont propres à Seedance 2.5 Flash. Les quatre exemples de 8 secondes en 720p, dont The rising sea, illustrent le modèle. Ils ne constituent pas un essai comparatif contrôlé."
         }
       ]
     }
@@ -177,6 +179,7 @@
       "title": "Elegir según el trabajo",
       "body": "H3 y Seedance Flash admiten referencias solo de audio. Los videos de H3 guían una escena nueva; Flash ofrece edición y extensión separadas. Distingue esas tareas al comparar resultados."
     },
+    "scoreExample": {"videoId": "mbp_048c8faeab1b8a6461690302697c78c3c22e0dc898ead2970d718c968ca6e959", "title": "The rising sea"},
     "topCards": [
       {
         "title": "Una escena 720p más larga o una escena corta con opción 4K",
@@ -191,8 +194,8 @@
         "body": "Usa la misma duración, resolución, opción de audio y entradas. Un video fuente cambia la duración facturable: una estimación solo de texto no calcula una generación con video de referencia o una edición. El presupuesto actual de MaxVideoAI aparece antes de confirmar."
       },
       {
-        "title": "Evaluar los clips completos",
-        "body": "Mantén el mismo brief, encuadre y objetivo. Revisa el inicio, la continuidad del sujeto, el movimiento, el sonido y el final. Las notas de Flash son estimaciones editoriales provisionales; la metodología explica sus límites. Los tiempos reales se tratan por separado."
+        "title": "The rising sea · 8 s · 720p",
+        "body": "Cuando se despeje la espuma, comprueba si la proa y la cabina del barco siguen alineadas. Para comparar el movimiento con MiniMax H3, mantén la altura de la ola y el ángulo de cámara."
       }
     ],
     "primaryLinksTitle": "Modelos, usos y precios",
@@ -243,8 +246,8 @@
           "answer": "Los nombres Flash y Fast no son resultados de pruebas. No transferimos puntuaciones de calidad ni medidas de latencia entre modelos. Compara clips completos con los mismos ajustes; medir la latencia requiere suficientes generaciones reales terminadas."
         },
         {
-          "question": "¿Cómo interpretar las notas de Flash?",
-          "answer": "La tabla incluye estimaciones editoriales provisionales de Flash, basadas en su documentación y primeros informes externos. No son resultados controlados de MaxVideoAI ni notas heredadas de Seedance 2.5. Medir los tiempos exige suficientes generaciones completadas."
+          "question": "¿Cómo se calculan las notas de Seedance 2.5 Flash?",
+          "answer": "La nota global estimada de 8/10 es la media del seguimiento del prompt (8,1), el movimiento (8,0) y la coherencia (7,9). Son estimaciones editoriales propias de Seedance 2.5 Flash. Los cuatro ejemplos de 8 segundos en 720p, entre ellos The rising sea, ilustran el modelo. No constituyen una prueba comparativa controlada."
         }
       ]
     }

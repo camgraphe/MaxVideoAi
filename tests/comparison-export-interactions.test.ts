@@ -21,8 +21,10 @@ test('copy is self-contained and never leaks the preview origin or visit paramet
   const output = buildComparisonExport(input);
   assert.equal(publicComparisonUrl(input.path), 'https://maxvideoai.com/fr/comparatif/model-a-vs-model-b#scores');
   assert.doesNotMatch(output, /localhost|utm_source|order=|\$999/);
-  for (const fact of ['up to 10 reference images', 'Only in reference mode', 'Not supported', '720p', '8 s', '16:9', 'audio on', '$1.08', '$0.135/s', 'USD', '2026-09-01', '2026-10-18T12:00:00.000Z', 'https://fal.ai/models/example', 'date unavailable']) assert.ok(output.includes(fact), fact);
-  assert.match(output, /Current quote unavailable/);
+  for (const fact of ['up to 10 reference images', 'Only in reference mode', 'Not supported', '720p', '8 s', '16:9', 'audio on', '$1.08', '$0.135/s', 'USD', '2026-09-01', '2026-10-18T12:00:00.000Z', 'https://fal.ai/models/example']) assert.ok(output.includes(fact), fact);
+  assert.match(output, /Check the price in the app before generating/);
+  assert.match(output, /Score records last updated: Model A: 2026-09-01\./);
+  assert.doesNotMatch(output, /date unavailable|Data pending|N\/A/);
   assert.doesNotMatch(output, /Same prompt, two renders/);
 });
 

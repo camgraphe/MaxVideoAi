@@ -50,7 +50,7 @@
       "items": [
         {
           "question": "Which model is better for long, high-resolution clips?",
-          "answer": "LTX Video 2.0 Fast supports clips up to 20 seconds with 1080p, 1440p, or 4K output and native audio. Hailuo 02 stops at 10 seconds and 768P."
+          "answer": "LTX Video 2.0 Fast is archived on MaxVideoAI. It could reach 20 seconds at 1080p and 25 fps, with 1440p or 4K limited to 10 seconds. Hailuo 02 reaches 10 seconds and 768p."
         },
         {
           "question": "Which model works better for vertical or square social video?",
@@ -113,7 +113,7 @@
       "items": [
         {
           "question": "Quel modèle choisir pour des clips longs en haute résolution ?",
-          "answer": "LTX Video 2.0 Fast atteint 20 secondes avec audio et une sortie 1080p, 1440p ou 4K. Hailuo 02 s’arrête à 10 secondes et au 768P."
+          "answer": "LTX Video 2.0 Fast est archivé sur MaxVideoAI. Il atteignait 20 secondes en 1080p à 25 i/s, avec une limite de 10 secondes en 1440p ou 4K. Hailuo 02 atteint 10 secondes et 768p."
         },
         {
           "question": "Quel modèle fonctionne le mieux en vertical ou en carré ?",
@@ -176,7 +176,7 @@
       "items": [
         {
           "question": "¿Qué modelo conviene para clips largos en alta resolución?",
-          "answer": "LTX Video 2.0 Fast alcanza 20 segundos con audio y salida 1080p, 1440p o 4K. Hailuo 02 se limita a 10 segundos y 768P."
+          "answer": "LTX Video 2.0 Fast está archivado en MaxVideoAI. Alcanzaba 20 segundos en 1080p a 25 fps, con un límite de 10 segundos en 1440p o 4K. Hailuo 02 alcanza 10 segundos y 768p."
         },
         {
           "question": "¿Qué modelo funciona mejor en vertical o cuadrado?",
