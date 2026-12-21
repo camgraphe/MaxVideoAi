@@ -37,7 +37,7 @@ function normalizePrompt(value: unknown) {
   return typeof value === 'string' ? value.replace(/\r\n?/g, '\n').replace(/^[ \t\n\r]+|[ \t\n\r]+$/g, '').normalize('NFC') : '';
 }
 
-function promptFor(video: GalleryVideo) {
+export function recordedComparisonPrompt(video: GalleryVideo) {
   return normalizePrompt(asRecord(video.settingsSnapshot)?.prompt) || normalizePrompt(video.prompt);
 }
 
@@ -91,8 +91,8 @@ export function selectSamePromptExamples(
     const first = publicClip(a);
     const second = publicClip(b);
     if (!first || !second || first.videoUrl === second.videoUrl) continue;
-    const prompt = promptFor(a);
-    if (!prompt || prompt !== promptFor(b) || createHash('sha256').update(prompt).digest('hex') !== promptHash) continue;
+    const prompt = recordedComparisonPrompt(a);
+    if (!prompt || prompt !== recordedComparisonPrompt(b) || createHash('sha256').update(prompt).digest('hex') !== promptHash) continue;
     if (JSON.stringify(multiPromptFor(a)) !== JSON.stringify(multiPromptFor(b))) continue;
 
     cases.push({ promptHash, prompt, clips: [first, second] });

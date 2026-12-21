@@ -57,6 +57,34 @@ Choose a few distinct production questions, such as a version upgrade, a differe
 shot control workflow or a delivery format. Check demand for established pages
 separately. A new pair can be useful before Search Console has data for it.
 
+The video packet from `pnpm model:setup` includes the following review. After
+regenerating projections, run `pnpm model:comparisons --model <canonical-slug>`.
+The registry check summarizes coverage offline. The plan prefers existing eligible
+pairs, then ordered `suggestedOpponentIds`, featured pairs and family rank. Review
+one version in the same family where applicable and one current competitor. Check
+the actual version lineage, especially in families with multiple product lines.
+Use demand on the active versions to set editorial order. A proposal does not
+publish a pair or change a legacy URL. A missing sibling is normal for a new family.
+
+For a separate read-only media check, supply a read-only DATABASE_URL and the same
+MARKETING_MEDIA_ENABLED setting as the public reader. Run
+`pnpm --silent model:comparisons --model <slug> --public-videos --json` or repeat
+`--pair <canonical-pair-slug>` instead of `--model`. Keep that output local.
+Configured selections are unverified until this check. Review the watch links and
+source inputs. The page selector checks the two distinct public originals, model
+identities, recorded text and multi-shot instructions. A match does not establish
+identical reference files or settings. Review those separately and label differences.
+If a take is missing, plan only the missing side using the approved original prompt
+and compatible settings. Leave generation and private publication for explicit approval.
+
+After playback and rights review, add only the two public video IDs and prompt hash
+to `frontend/config/compare-same-prompt.json`, then rerun the public check. Confirm
+the anchor, both players and the two watch links in each locale. Withdrawn or
+changed sources must disappear. The legacy scoreboard flag suppresses the older
+automatic showdowns and is independent of these verified selections. Review
+Web and Google AI results per URL after 28 full days and Bing citations over a
+separate full reporting window. Keep launch cohorts separate from older pages.
+
 1. Publish only reviewed pairs through `publication.compare`. Either endpoint can
    own the pair. Both endpoints must be public and eligible. Regenerate and check
    the registry projections. Leave unreviewed variants closed.

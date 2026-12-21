@@ -262,6 +262,17 @@ function buildLaunchPacket(options, paths) {
     '8. Keep historical engine inputs in `aliases.internal` and historical URLs in `aliases.publicSlugs`.',
     '9. Keep provider IDs in provider adapters and mode definitions, never in registry aliases.',
     '',
+    ...(options.category === 'video' ? [
+      '## Comparison review',
+      '',
+      '- [ ] Choose one version upgrade or variant when available and one current competitor. Order suggestedOpponentIds by observed demand and a distinct production decision. Protect existing URLs.',
+      '- [ ] Check the registry plan below. Review unpublished proposals before adding any pair. Keep new launches separate from established search data.',
+      '- [ ] Check existing public clips first. Reuse an approved prompt and match mode, inputs, duration, aspect, resolution and audio wherever supported. Record differences and review both results.',
+      '- [ ] Select verified public originals in frontend/config/compare-same-prompt.json. When evidence is missing, record the missing side here and keep the video section hidden.',
+      '- [ ] Verify EN/FR/ES, model and hub links, FAQ, citations, llms.txt and sitemap. Compare Web, AI search and Bing citations separately after a full 28 days.',
+      '- See [Launch comparisons](../engineering/model-registry.md#launch-comparisons-for-a-new-video-model) for the read-only public audit.',
+      '',
+    ] : []),
     '## Publication notes',
     '',
     `- ${stageNote}`,
@@ -275,6 +286,7 @@ function buildLaunchPacket(options, paths) {
     'pnpm engine:catalog',
     'pnpm model:generate:write',
     'pnpm model:registry:check',
+    ...(options.category === 'video' ? [`pnpm model:comparisons --model ${options.slug}`] : []),
     '```',
   ].join('\n');
 }
@@ -337,6 +349,7 @@ async function main() {
   console.log('pnpm engine:catalog');
   console.log('pnpm model:generate:write');
   console.log('pnpm model:registry:check');
+  if (options.category === 'video') console.log(`pnpm model:comparisons --model ${options.slug}`);
 
   console.log('');
   console.log('Artifacts ready:');

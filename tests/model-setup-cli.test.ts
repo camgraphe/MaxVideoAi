@@ -172,6 +172,7 @@ test('model setup dry run prints a complete canonical registry entry and command
   assert.match(result.stdout, /pnpm engine:catalog/);
   assert.match(result.stdout, /pnpm model:generate:write/);
   assert.match(result.stdout, /pnpm model:registry:check/);
+  assert.doesNotMatch(result.stdout, /model:comparisons/);
   assert.match(result.stdout, /frontend\/config\/model-registry\.json/);
   assert.doesNotMatch(result.stdout, /new in the engine catalog, add its catalog\/config entries separately/);
 });
@@ -199,4 +200,12 @@ test('documented pnpm model setup entrypoint accepts its argument separator', ()
   const invalid = runPnpm([...requiredArgs, '--category', 'document', '--dry-run']);
   assert.equal(invalid.status, 1);
   assert.match(invalid.stderr, /--category must be video, image, audio, or multimodal\./);
+});
+
+test('video launch packets include the comparison plan and the read-only evidence review', () => {
+  const video = run([...requiredArgs, '--dry-run']);
+  assert.equal(video.status, 0, video.stderr);
+  assert.match(video.stdout, /pnpm model:comparisons --model task-ten-test-model/);
+  assert.match(setupSource, /one version upgrade or variant.*one current competitor/);
+  assert.match(setupSource, /compare-same-prompt.json/);
 });
