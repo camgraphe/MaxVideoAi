@@ -8,8 +8,8 @@
   "overview": "Try Kling 4.5 Preview in 480p Draft, then finish the take you choose in 1080p. Compare prices for 3 to 45 seconds of video with native sound.",
   "hero": {
     "title": "Kling 4.5 Preview",
-    "intro": "Start with text or an image. Describe the cuts in one prompt for a 480p Draft with sound, from 3 to 45 seconds. Check the time limit right away and finish your pick in 1080p before it runs out.",
-    "badge": "Native Draft · 480p to 1080p",
+    "intro": "Direct a 3–45 second film with sound in one prompt. Start with text or set the opening and closing frames. Watch each Draft, then check the price and time left to finish the take you want.",
+    "badge": "Draft mode · 480p to 1080p",
     "ctaPrimary": {
       "label": "Try in 480p",
       "href": "/app?engine=kling-v4-5-preview&resolution=480p"
@@ -28,13 +28,13 @@
   "decision": {
     "modelSlug": "kling-v4-5-preview",
     "hero": {
-      "eyebrow": "Native Draft · 480p to 1080p",
+      "eyebrow": "Draft mode · 480p to 1080p",
       "title": "Kling 4.5 Preview",
-      "subtitle": "Try a few takes. Finish your pick in 1080p.",
+      "subtitle": "Draft in 480p. Finish your best take in 1080p.",
       "subtitleHighlights": [
-        "Try a few takes. Finish your pick in 1080p."
+        "Draft in 480p. Finish your best take in 1080p."
       ],
-      "paragraph": "Start with text or an image. Describe the cuts in one prompt for a 480p Draft with sound, from 3 to 45 seconds. Check the time limit right away and finish your pick in 1080p before it runs out.",
+      "paragraph": "Direct a 3–45 second film with sound in one prompt. Start with text or set the opening and closing frames. Watch each Draft, then check the price and time left to finish the take you want.",
       "primaryCta": {
         "label": "Try in 480p",
         "href": "/app?engine=kling-v4-5-preview&resolution=480p"
@@ -140,7 +140,7 @@
       }
     ],
     "pricingCopy": {
-      "title": "What does one 10-second take cost?",
+      "title": "What do 10 seconds cost?",
       "subtitle": "Each Draft is a separate charge. Finishing a selected take costs the same as generating directly in 1080p.",
       "footnote": "Draft and finishing costs add up. Review and confirm the current price of each step in Create.",
       "ctaLabel": "See Kling 4.5 Preview pricing",
@@ -176,16 +176,15 @@
     "variant": "video",
     "heroAssetId": null,
     "titleLines": [
-      "Kling 4.5",
-      "Preview"
+      "Kling 4.5 Preview"
     ],
-    "subtitle": "Try a few takes. Finish your pick in 1080p.",
+    "subtitle": "Draft in 480p. Finish your best take in 1080p.",
     "primaryLabel": "Try in 480p",
-    "byline": "Native Draft · 480p to 1080p",
+    "byline": "Draft mode · 480p to 1080p",
     "overviewLabel": "Overview",
     "detailsLabel": "Settings",
     "promptingLabel": "Prompt Lab",
-    "intro": "Start with text or an image. Describe the cuts in one prompt for a 480p Draft with sound, from 3 to 45 seconds. Check the time limit right away and finish your pick in 1080p before it runs out.",
+    "intro": "Direct a 3–45 second film with sound in one prompt. Start with text or set the opening and closing frames. Watch each Draft, then check the price and time left to finish the take you want.",
     "caption": "Kling films and prompts",
     "proofLabel": "Shot breakdown",
     "examplesLabel": "Ways to start",
@@ -211,7 +210,7 @@
     ],
     "capabilities": {
       "title": "Three ways to start a short film",
-      "intro": "Choose what to fix before writing the scene. You can leave the framing to the prompt, supply the opening or define both ends.",
+      "intro": "Write the entire sequence, animate an opening image or choose both the first and last frames.",
       "diagramLabel": "How to set it up",
       "items": [
         {
@@ -307,22 +306,6 @@
       "controls": {
         "title": "One duration for the whole film",
         "body": "Create starts at 10 seconds. Change the total first, then divide that time among the shots in your prompt. Treat time cues as directions. Check where each cut actually lands."
-      },
-      "handoff": {
-        "title": "Already have a video to edit or extend?",
-        "body": "Open a mode and select your clip. Kling 4.0 can edit a 3–30 second clip with both sides at least 700 px. To continue the action in Seedance 2.6, choose a 2–30 second clip in 16:9 or 9:16.",
-        "actions": [
-          {
-            "label": "Modify with Kling 4.0",
-            "mode": "v2v",
-            "model": "kling-v4"
-          },
-          {
-            "label": "Extend with Seedance 2.6",
-            "mode": "extend",
-            "model": "seedance-2-6"
-          }
-        ]
       }
     },
     "providerCapabilities": {
@@ -378,17 +361,17 @@
       {
         "target": "capabilities",
         "title": "Try a 480p Draft",
-        "body": "Check the cuts, voices and camera moves before choosing a take."
+        "body": "Compare the timing of cuts, camera moves and dialogue."
       },
       {
         "target": "specs",
         "title": "Finish the whole take",
-        "body": "Keep the prompt, frames and duration. Fine details can vary in 1080p."
+        "body": "Keep the prompt, framing and duration. Fine details can change."
       },
       {
         "target": "decision-pricing",
         "title": "Compare prices",
-        "body": "Draft and finishing are separate charges. You can also start in 1080p."
+        "body": "Each Draft and each finish has its own price. You can also start in 1080p."
       }
     ]
   },
@@ -617,7 +600,7 @@
   "faqs": [
     {
       "question": "How do I turn a 480p Draft into a 1080p video?",
-      "answer": "Open the completed Draft in the same account and select “Finish in 1080p” to see the price and time left. In our first four tests, we had about an hour per take. The exact deadline on your take applies. After that, you keep the 480p video and can no longer finish it in 1080p."
+      "answer": "Open the completed Draft in the same account and select “Finish in 1080p” to see the price and time left. The ten Drafts we tested each gave us about an hour. Check the deadline on your own take. After that, you keep the 480p video and can no longer finish it in 1080p."
     },
     {
       "question": "Can I finish just one shot or change the prompt?",
@@ -649,7 +632,7 @@
     },
     {
       "question": "Can I edit or extend an existing clip?",
-      "answer": "Kling 4.5 Preview creates new videos and finishes its own drafts at the original length. Use Modify in Kling 4.0 to change the setting of an existing clip. A 480p draft is too small for this mode. To add a new segment, open Extend in Seedance 2.6."
+      "answer": "Kling 4.5 Preview starts from text or images. Finishing a Draft keeps its original duration. Editing existing footage, extending a video and Omni references are unavailable in this version."
     }
   ],
   "technicalOverviewTitle": "Setting up a multi-shot prompt",

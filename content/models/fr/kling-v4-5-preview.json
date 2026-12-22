@@ -8,7 +8,7 @@
   "overview": "Testez Kling 4.5 Preview en 480p et finalisez la prise retenue en 1080p. Comparez les tarifs pour 3 à 45 secondes de vidéo avec son natif.",
   "hero": {
     "title": "Kling 4.5 Preview",
-    "intro": "Partez d’un texte ou d’une image. Décrivez les plans dans un seul prompt pour obtenir 3 à 45 secondes de vidéo avec son en 480p. Vérifiez aussitôt l’heure limite pour finaliser la prise choisie en 1080p.",
+    "intro": "Décrivez en un seul prompt un film de 3 à 45 secondes avec son. Partez du texte seul ou fixez les images de début et de fin. Regardez vos essais, puis vérifiez le prix et le temps restant pour finaliser la prise choisie.",
     "badge": "Mode Draft · Du 480p au 1080p",
     "ctaPrimary": {
       "label": "Essayer en 480p",
@@ -30,11 +30,11 @@
     "hero": {
       "eyebrow": "Mode Draft · Du 480p au 1080p",
       "title": "Kling 4.5 Preview",
-      "subtitle": "Testez plusieurs prises. Finalisez votre choix en 1080p.",
+      "subtitle": "Testez en 480p. Finalisez votre meilleure prise en 1080p.",
       "subtitleHighlights": [
-        "Testez plusieurs prises. Finalisez votre choix en 1080p."
+        "Testez en 480p. Finalisez votre meilleure prise en 1080p."
       ],
-      "paragraph": "Partez d’un texte ou d’une image. Décrivez les plans dans un seul prompt pour obtenir 3 à 45 secondes de vidéo avec son en 480p. Vérifiez aussitôt l’heure limite pour finaliser la prise choisie en 1080p.",
+      "paragraph": "Décrivez en un seul prompt un film de 3 à 45 secondes avec son. Partez du texte seul ou fixez les images de début et de fin. Regardez vos essais, puis vérifiez le prix et le temps restant pour finaliser la prise choisie.",
       "primaryCta": {
         "label": "Essayer en 480p",
         "href": "/app?engine=kling-v4-5-preview&resolution=480p"
@@ -176,16 +176,15 @@
     "variant": "video",
     "heroAssetId": null,
     "titleLines": [
-      "Kling 4.5",
-      "Preview"
+      "Kling 4.5 Preview"
     ],
-    "subtitle": "Testez plusieurs prises. Finalisez votre choix en 1080p.",
+    "subtitle": "Testez en 480p. Finalisez votre meilleure prise en 1080p.",
     "primaryLabel": "Essayer en 480p",
     "byline": "Mode Draft · Du 480p au 1080p",
     "overviewLabel": "Présentation",
     "detailsLabel": "Réglages",
     "promptingLabel": "Atelier de prompts",
-    "intro": "Partez d’un texte ou d’une image. Décrivez les plans dans un seul prompt pour obtenir 3 à 45 secondes de vidéo avec son en 480p. Vérifiez aussitôt l’heure limite pour finaliser la prise choisie en 1080p.",
+    "intro": "Décrivez en un seul prompt un film de 3 à 45 secondes avec son. Partez du texte seul ou fixez les images de début et de fin. Regardez vos essais, puis vérifiez le prix et le temps restant pour finaliser la prise choisie.",
     "caption": "Films et prompts Kling",
     "proofLabel": "Découpage",
     "examplesLabel": "Points de départ",
@@ -211,7 +210,7 @@
     ],
     "capabilities": {
       "title": "Trois façons de commencer un court métrage",
-      "intro": "Choisissez d’abord ce que vous voulez fixer. Vous pouvez confier le cadrage au prompt, fournir la première image ou définir le début et la fin.",
+      "intro": "Décrivez la séquence entière, animez une première image ou choisissez les deux cadrages de début et de fin.",
       "diagramLabel": "Mode d’emploi",
       "items": [
         {
@@ -307,22 +306,6 @@
       "controls": {
         "title": "Une durée pour tout le film",
         "body": "La durée proposée au départ est de 10 secondes. Ajustez-la avant de répartir les plans dans le prompt. Les repères de temps guident le rythme. Vérifiez à quel moment le film change réellement de plan."
-      },
-      "handoff": {
-        "title": "Vous avez déjà une vidéo à modifier ou à prolonger ?",
-        "body": "Ouvrez le mode qui vous convient, puis choisissez votre vidéo. Kling 4.0 accepte un extrait de 3 à 30 s avec au moins 700 px de chaque côté. Pour continuer le mouvement avec Seedance 2.6, utilisez une vidéo de 2 à 30 s au format 16:9 ou 9:16.",
-        "actions": [
-          {
-            "label": "Modifier avec Kling 4.0",
-            "mode": "v2v",
-            "model": "kling-v4"
-          },
-          {
-            "label": "Prolonger avec Seedance 2.6",
-            "mode": "extend",
-            "model": "seedance-2-6"
-          }
-        ]
       }
     },
     "providerCapabilities": {
@@ -378,17 +361,17 @@
       {
         "target": "capabilities",
         "title": "Essayer en 480p",
-        "body": "Évaluez le rythme des coupes, les voix et les mouvements de caméra."
+        "body": "Comparez le rythme des coupes, les mouvements de caméra et les répliques."
       },
       {
         "target": "specs",
         "title": "Finaliser la prise entière",
-        "body": "Le prompt, les images et la durée restent fixes. Certains détails peuvent varier en 1080p."
+        "body": "Le prompt, le cadrage et la durée restent fixes. Certains détails peuvent changer."
       },
       {
         "target": "decision-pricing",
         "title": "Comparer les tarifs",
-        "body": "Le brouillon et la finalisation se paient séparément. Le 1080p direct est aussi possible."
+        "body": "Chaque brouillon et chaque finalisation ont un prix distinct. Le 1080p direct est aussi possible."
       }
     ]
   },
@@ -617,7 +600,7 @@
   "faqs": [
     {
       "question": "Comment passer d’un brouillon 480p à une vidéo 1080p ?",
-      "answer": "Ouvrez le brouillon terminé depuis le même compte et choisissez « Finaliser en 1080p » pour voir le tarif et le temps restant. Lors de nos quatre premiers essais, nous avons eu environ une heure par prise. Fiez-vous à l’heure limite affichée pour la vôtre. Passé ce délai, vous gardez la vidéo en 480p et l’option 1080p expire."
+      "answer": "Ouvrez le brouillon terminé depuis le même compte et choisissez « Finaliser en 1080p » pour voir le tarif et le temps restant. Pour chacun des dix brouillons testés, nous avions environ une heure. Fiez-vous à l’heure limite affichée pour la vôtre. Passé ce délai, vous gardez la vidéo en 480p et l’option 1080p expire."
     },
     {
       "question": "Peut-on finaliser un seul plan ou modifier le prompt ?",
@@ -649,7 +632,7 @@
     },
     {
       "question": "Peut-on modifier ou prolonger une vidéo existante ?",
-      "answer": "Kling 4.5 Preview crée de nouvelles vidéos et finalise ses propres brouillons à durée identique. Pour changer le décor d’un extrait, choisissez Modifier dans Kling 4.0. Pour ajouter une suite, choisissez Prolonger dans Seedance 2.6. Un brouillon 480p est trop petit pour le mode Modifier de Kling 4.0."
+      "answer": "Kling 4.5 Preview crée une vidéo à partir de texte ou d’images. La finalisation conserve la durée du brouillon. Cette version ne propose ni la modification d’une vidéo existante, ni sa prolongation, ni les références Omni."
     }
   ],
   "technicalOverviewTitle": "Préparer un découpage en plusieurs plans",

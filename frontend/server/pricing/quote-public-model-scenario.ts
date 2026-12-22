@@ -156,7 +156,7 @@ function resolveKlingV45PublicScenario(input: PublicModelQuoteInput): ManualTari
   if (mode === 'i2v' && (inputImageCount < 1 || aspectRatio !== undefined)) return null;
   try {
     return buildManualTariffCoverageScenario({
-      engine, mode, resolution, durationSec, aspectRatio, inputImageCount, hasVideoInput: false,
+      engine, mode, resolution, durationSec, aspectRatio, inputImageCount, hasVideoInput: false, addons: { audio: true },
     }, `${engine.id}:${mode}:${resolution}`);
   } catch { return null; }
 }

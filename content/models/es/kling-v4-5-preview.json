@@ -8,7 +8,7 @@
   "overview": "Prueba Kling 4.5 Preview en 480p y finaliza solo la toma que elijas en 1080p. Compara los precios de videos de 3 a 45 segundos con audio nativo.",
   "hero": {
     "title": "Kling 4.5 Preview",
-    "intro": "Empieza con texto o una imagen. Describe los planos en un solo prompt y crea de 3 a 45 segundos de video en 480p con audio. Revisa enseguida la hora límite para finalizar tu toma favorita en 1080p.",
+    "intro": "Crea un corto de 3 a 45 segundos con sonido a partir de un solo prompt. Empieza con texto o elige las imágenes de inicio y final. Revisa los borradores y consulta el precio y el tiempo que te queda para finalizar tu toma favorita.",
     "badge": "Modo Draft · De 480p a 1080p",
     "ctaPrimary": {
       "label": "Probar en 480p",
@@ -30,11 +30,11 @@
     "hero": {
       "eyebrow": "Modo Draft · De 480p a 1080p",
       "title": "Kling 4.5 Preview",
-      "subtitle": "Prueba varias tomas. Finaliza tu favorita en 1080p.",
+      "subtitle": "Prueba en 480p. Finaliza tu mejor toma en 1080p.",
       "subtitleHighlights": [
-        "Prueba varias tomas. Finaliza tu favorita en 1080p."
+        "Prueba en 480p. Finaliza tu mejor toma en 1080p."
       ],
-      "paragraph": "Empieza con texto o una imagen. Describe los planos en un solo prompt y crea de 3 a 45 segundos de video en 480p con audio. Revisa enseguida la hora límite para finalizar tu toma favorita en 1080p.",
+      "paragraph": "Crea un corto de 3 a 45 segundos con sonido a partir de un solo prompt. Empieza con texto o elige las imágenes de inicio y final. Revisa los borradores y consulta el precio y el tiempo que te queda para finalizar tu toma favorita.",
       "primaryCta": {
         "label": "Probar en 480p",
         "href": "/app?engine=kling-v4-5-preview&resolution=480p"
@@ -176,16 +176,15 @@
     "variant": "video",
     "heroAssetId": null,
     "titleLines": [
-      "Kling 4.5",
-      "Preview"
+      "Kling 4.5 Preview"
     ],
-    "subtitle": "Prueba varias tomas. Finaliza tu favorita en 1080p.",
+    "subtitle": "Prueba en 480p. Finaliza tu mejor toma en 1080p.",
     "primaryLabel": "Probar en 480p",
     "byline": "Modo Draft · De 480p a 1080p",
     "overviewLabel": "Resumen",
     "detailsLabel": "Ajustes",
     "promptingLabel": "Taller de prompts",
-    "intro": "Empieza con texto o una imagen. Describe los planos en un solo prompt y crea de 3 a 45 segundos de video en 480p con audio. Revisa enseguida la hora límite para finalizar tu toma favorita en 1080p.",
+    "intro": "Crea un corto de 3 a 45 segundos con sonido a partir de un solo prompt. Empieza con texto o elige las imágenes de inicio y final. Revisa los borradores y consulta el precio y el tiempo que te queda para finalizar tu toma favorita.",
     "caption": "Cortos y prompts de Kling",
     "proofLabel": "Desglose de planos",
     "examplesLabel": "Cómo empezar",
@@ -211,7 +210,7 @@
     ],
     "capabilities": {
       "title": "Tres maneras de empezar un cortometraje",
-      "intro": "Decide qué quieres definir desde el principio. Puedes describir el encuadre en el prompt, subir la primera imagen o elegir cómo empieza y termina la secuencia.",
+      "intro": "Describe toda la secuencia, anima una imagen inicial o elige el primer y el último fotograma.",
       "diagramLabel": "Cómo configurarlo",
       "items": [
         {
@@ -307,22 +306,6 @@
       "controls": {
         "title": "Una duración para todo el corto",
         "body": "La duración inicial es de 10 segundos. Ajústala primero y luego reparte ese tiempo entre los planos del prompt. Las indicaciones de tiempo orientan el ritmo. Revisa en qué momento ocurre cada corte."
-      },
-      "handoff": {
-        "title": "¿Ya tienes un video que quieras editar o extender?",
-        "body": "Abre el modo que necesitas y elige tu video. Kling 4.0 puede editar clips de 3 a 30 s con un mínimo de 700 px por lado. Para continuar la acción con Seedance 2.6, elige un clip de 2 a 30 s en formato 16:9 o 9:16.",
-        "actions": [
-          {
-            "label": "Editar con Kling 4.0",
-            "mode": "v2v",
-            "model": "kling-v4"
-          },
-          {
-            "label": "Extender con Seedance 2.6",
-            "mode": "extend",
-            "model": "seedance-2-6"
-          }
-        ]
       }
     },
     "providerCapabilities": {
@@ -378,17 +361,17 @@
       {
         "target": "capabilities",
         "title": "Prueba en 480p",
-        "body": "Revisa el ritmo de los cortes, las voces y los movimientos de cámara."
+        "body": "Compara el ritmo de los cortes, los movimientos de cámara y los diálogos."
       },
       {
         "target": "specs",
         "title": "Finaliza la toma completa",
-        "body": "Se mantienen el prompt, las imágenes y la duración. Algunos detalles pueden variar en 1080p."
+        "body": "El prompt, el encuadre y la duración se mantienen. Algunos detalles pueden cambiar."
       },
       {
         "target": "decision-pricing",
         "title": "Compara precios",
-        "body": "El borrador y la finalización se pagan por separado. También puedes empezar en 1080p."
+        "body": "Cada borrador y cada finalización se cobran por separado. También puedes empezar en 1080p."
       }
     ]
   },
@@ -617,7 +600,7 @@
   "faqs": [
     {
       "question": "¿Cómo paso de un borrador en 480p a un video en 1080p?",
-      "answer": "Abre el borrador terminado desde la misma cuenta y elige “Finalizar en 1080p” para ver el precio y el tiempo restante. En nuestras cuatro primeras pruebas tuvimos cerca de una hora por toma. Revisa la hora límite de tu toma. Cuando vence el plazo, conservas el video en 480p y ya no puedes finalizarlo en 1080p."
+      "answer": "Abre el borrador terminado desde la misma cuenta y elige “Finalizar en 1080p” para ver el precio y el tiempo restante. Tuvimos cerca de una hora para finalizar cada uno de los diez borradores que probamos. Revisa la hora límite de tu toma. Cuando vence el plazo, conservas el video en 480p y ya no puedes finalizarlo en 1080p."
     },
     {
       "question": "¿Puedo finalizar solo un plano o cambiar el prompt?",
@@ -649,7 +632,7 @@
     },
     {
       "question": "¿Puedo editar o extender un video existente?",
-      "answer": "Kling 4.5 Preview crea videos nuevos y finaliza sus propios borradores sin cambiar la duración. Para cambiar el escenario de un clip, usa Editar en Kling 4.0. Un borrador de 480p es demasiado pequeño para ese modo. Para agregar una continuación, abre Extender en Seedance 2.6."
+      "answer": "Kling 4.5 Preview genera videos a partir de texto o imágenes. Al finalizar un borrador, se mantiene la duración original. Esta versión no permite editar ni extender videos existentes ni usar referencias Omni."
     }
   ],
   "technicalOverviewTitle": "Cómo preparar un prompt de varios planos",

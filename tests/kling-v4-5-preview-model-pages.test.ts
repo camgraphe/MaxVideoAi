@@ -75,18 +75,14 @@ for (const locale of locales) {
     const presentation = buildCinematicPresentation(copy, examples, [], locale)!;
     assert.equal(presentation.hero, undefined, 'No public model membership means no borrowed hero');
     assert.equal(presentation.promptFilm, undefined);
-    const handoff = presentation.capabilities?.handoff;
-    assert.deepEqual(handoff?.actions.map(action => action.href), [
-      '/app?engine=kling-v4&mode=v2v&lang=' + locale,
-      '/app?engine=seedance-2-6&mode=extend&lang=' + locale,
-    ]);
-    assert.match(handoff!.body, /700 px/);
-    assert.match(handoff!.body, /16:9.*9:16/);
-    assert.ok(presentation.capabilities!.items.every(item => !['extend', 'modify', 'edit'].includes(item.id)));
+    assert.equal(presentation.capabilities?.handoff, undefined);
+    assert.deepEqual(presentation.capabilities?.items.map(item => item.id), ['create', 'image', 'frames']);
+    assert.deepEqual(copy.titleLines, ['Kling 4.5 Preview']);
     const alternatives = buildCinematicAlternatives(slug, locale, copy.alternatives!.models);
     assert.deepEqual(alternatives.map(item => item.compareHref?.split('/').pop()),
       ['kling-v4-vs-kling-v4-5-preview', 'kling-v4-5-preview-vs-seedance-2-6']);
     const { pricing } = data;
+    assert.deepEqual(pricing.scenarios.slice(0, 2).map(s => s.details?.audio), [true, true]);
     assert.deepEqual(pricing.scenarios.map(s => s.value), [99, 369, 468, 666, 1107]
       .map(amount => formatCurrencyForLocale(locale, 'USD', amount / 100)));
     const markup = renderToStaticMarkup(React.createElement(NextIntlClientProvider, { locale, messages: {} },
