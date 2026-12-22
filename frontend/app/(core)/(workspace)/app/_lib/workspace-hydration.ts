@@ -1,5 +1,5 @@
 import { VIDEO_OPERATIONS, type VideoOperation } from '@/lib/video-operation';
-import { isKlingV45EngineId } from '@/lib/kling-v4-5-preview-controls';
+import { isKlingV45EngineId, KLING_V45_DEFAULTS } from '@/lib/kling-v4-5-preview-controls';
 import { getArchivedWorkspaceEngine } from './workspace-archived-engine';
 import type { MultiPromptScene } from '@/components/Composer';
 import { LOGIN_LAST_TARGET_KEY, LOGIN_SKIP_ONBOARDING_KEY } from '@/lib/auth-storage';
@@ -204,13 +204,16 @@ export function readStoredWorkspaceForm(storageScope: string, formValue: string 
 }
 
 function buildRequestedEngineFallbackForm(engineId: string, mode: Mode): FormState {
+  // This form can be persisted before the server catalogue arrives. Keep the
+  // advertised starting quote without overwriting an existing user's duration.
+  const defaults = isKlingV45EngineId(engineId) ? KLING_V45_DEFAULTS : null;
   return {
     engineId,
     mode,
-    durationSec: 4,
-    durationOption: 4,
+    durationSec: defaults?.durationSec ?? 4,
+    durationOption: defaults ? String(defaults.durationSec) : 4,
     numFrames: undefined,
-    resolution: '720p',
+    resolution: defaults?.resolution ?? '720p',
     aspectRatio: '16:9',
     fps: 24,
     iterations: 1,
