@@ -12,7 +12,8 @@ const source=`import {useState} from 'react';import {createRoot} from 'react-dom
 import {PromptAssistanceComposer} from './components/composer/PromptAssistanceComposer.client';
 function Fixture(){const [workflow,setWorkflow]=useState('create'),[owner,setOwner]=useState('owner'),[text,setText]=useState('Old parkour prompt'),[model,setModel]=useState('seedance-2-5');
 globalThis.mode=setWorkflow;globalThis.owner=setOwner;globalThis.model=setModel;
-return <PromptAssistanceComposer context={{accountKey:owner,scopeKey:JSON.stringify([owner,'video',workflow]),contextKey:model,live:{surface:'video',workflow,engineId:model,mode:workflow==='create'?'t2v':'v2v',settings:{durationSec:5},references:[]}}} locale={globalThis.fixtureConfig.locale??"en"} modelLabel={model} draftText={text} onApplyText={setText}><textarea aria-label="Manual prompt" value={text} onChange={e=>setText(e.target.value)}/></PromptAssistanceComposer>}
+return <div data-selection={[owner,model,workflow].join('/')}>
+<PromptAssistanceComposer context={{accountKey:owner,scopeKey:JSON.stringify([owner,'video',workflow]),contextKey:model,live:{surface:'video',workflow,engineId:model,mode:workflow==='create'?'t2v':workflow==='references'||workflow==='keyframes'?'ref2v':'v2v',settings:{durationSec:5},references:[]}}} locale={globalThis.fixtureConfig.locale??"en"} modelLabel={model} draftText={text} onApplyText={setText}><textarea aria-label="Manual prompt" value={text} onChange={e=>setText(e.target.value)}/></PromptAssistanceComposer></div>}
 createRoot(document.getElementById('root')).render(<Fixture/>);`;
 
 test('failed user turns restore with a delivery notice and never relabel the prior proposal',{timeout:90_000},async()=>{
@@ -263,19 +264,34 @@ test('a model switch from Modify to Create keeps drafts without copying the conv
             return route.fulfill({status:404,json:{ok:false,error:'SESSION_NOT_FOUND'}});
           return route.fulfill({json:{ok:true,result:initialStatus}});
         });
-        const select = (model:string,mode:string,owner='owner')=>page.evaluate(([model,mode,owner])=>{
-          (globalThis as any).owner(owner);
-          (globalThis as any).model(model);
-          (globalThis as any).mode(mode);
-        },[model,mode,owner]);
+        const select = async (model:string,mode:string,owner='owner')=>{
+          await page.evaluate(([model,mode,owner])=>{
+            (globalThis as any).owner(owner);
+            (globalThis as any).model(model);
+            (globalThis as any).mode(mode);
+          },[model,mode,owner]);
+          await expect(page.locator('[data-selection]')).toHaveAttribute('data-selection',[owner,model,mode].join('/'));
+        };
+        const storedMessage = (workflow:string)=>page.evaluate(workflow=>
+          JSON.parse(sessionStorage.getItem('milo-composer:v2:'+JSON.stringify(['owner','video',workflow]))??'null')?.local?.message,workflow);
         await page.goto(fixture.url);
         await page.getByRole('tab',{name:'Assistant IA',exact:true}).click();
         const message = page.locator('[data-assistance-message]');
         await expect(message).toBeEditable();
+        await select('veo-3-1','create');
+        await message.fill('Mon idée avant de choisir une référence.');
+        await select('veo-3-1','references');
+        await expect(message).toBeEditable();
+        await expect(message).toHaveValue('Mon idée avant de choisir une référence.');
+        await message.fill('');
+        await select('veo-3-1','create');
+        await expect(message).toBeEditable();
+        await message.fill('');
         await select(currentEngine.id,'modify');
         await expect(message).toBeEditable();
         const draft = 'Garder le personnage au premier plan.\n' + 'La caméra avance doucement sous la pluie. '.repeat(20);
         await message.fill(draft);
+        assert.equal(await storedMessage('modify'),draft);
         if (browserType === webkit) await page.getByRole('tab',{name:'Prompt',exact:true}).click();
         await select(engine.id,workflow);
         if (browserType === webkit) await page.getByRole('tab',{name:'Assistant IA',exact:true}).click();
@@ -285,6 +301,8 @@ test('a model switch from Modify to Create keeps drafts without copying the conv
         await expect(message).toBeEditable();
         await expect(message).toHaveValue(draft);
         await message.fill('Un autre brouillon en mode Créer');
+        assert.equal(await storedMessage('modify'),draft);
+        assert.equal(await storedMessage('create'),'Un autre brouillon en mode Créer');
         await select(currentEngine.id,'modify');
         await expect(message).toBeEditable();
         await expect(message).toHaveValue(draft);
@@ -302,7 +320,7 @@ test('a model switch from Modify to Create keeps drafts without copying the conv
         await expect(page.getByText('Use this for the original clip.')).toHaveCount(0);
         await expect(page.locator('[data-assistance-apply]')).toHaveCount(0);
         let combined = 'Un autre brouillon en mode Créer';
-        for(const [label,text] of [['Brouillon du modèle précédent',draft],['Proposition du modèle précédent',edited]]){
+        for(const [label,text] of [['Brouillon précédent',draft],['Proposition précédente',edited]]){
           const details = page.locator('details').filter({hasText:label});
           await details.locator('summary').click();
           await expect(details.getByRole('textbox')).toHaveValue(text);

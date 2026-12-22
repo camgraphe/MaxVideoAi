@@ -5,7 +5,7 @@ export type PreviewState = {
   scope: string; fingerprint: string; revision: number; mode: 'prompt' | 'milo'; message: string;
   messages: PreviewMessage[];
   // In-memory text only. Never restore the other chat's proposal permissions or history.
-  previousModel?: { message?: string; proposal?: string };
+  previousText?: { message?: string; proposal?: string };
   applicationContext: ProposalApplicationContext | null; compatibilityRevision: number;
   review: { proposalId: number; revision: number; fingerprint: string; text: string; requestId?:string } | null;
   pending: { id: number; revision: number; applicationContext: ProposalApplicationContext | null; compatibilityRevision: number } | null;
@@ -13,7 +13,7 @@ export type PreviewState = {
   undo: { text: string; revision: number } | null;
 };
 type Action =
-  | { type: 'sync'; scope: string; fingerprint: string; keepMode?:boolean; modelChanged?:boolean; applicationContext?:ProposalApplicationContext|null }
+  | { type: 'sync'; scope: string; fingerprint: string; keepMode?:boolean; carryText?:boolean; applicationContext?:ProposalApplicationContext|null }
   | { type: 'hydrate'; scope:string; fingerprint:string; compatibilityRevision?:number; messages:PreviewMessage[]; message:string; proposal:{text:string;valid:boolean;requestId?:string;applicationContext?:ProposalApplicationContext|null}|null }
   | { type: 'newChat'; message?:string }
   | { type: 'mode'; mode: PreviewState['mode'] }
@@ -58,9 +58,9 @@ export function previewReducer(state: PreviewState, action: Action): PreviewStat
       if (action.scope !== state.scope) {
         const next = createPreviewState(action.scope, action.fingerprint, action.applicationContext);
         if (action.keepMode) next.mode = state.mode;
-        if (action.modelChanged && action.keepMode) {
+        if (action.carryText && action.keepMode) {
           next.message = state.message;
-          next.previousModel = { message: state.message, proposal: state.proposal?.text };
+          next.previousText = { message: state.message, proposal: state.proposal?.text };
         }
         return next;
       }
@@ -73,10 +73,10 @@ export function previewReducer(state: PreviewState, action: Action): PreviewStat
       // Keep an existing destination draft intact. The other text stays available on demand.
       return {
         ...state, pending: null, undo: null, review: null, messages: action.messages,
-        message: action.message || state.previousModel?.message || '',
-        previousModel: state.previousModel && {
-          message: action.message && action.message !== state.previousModel.message ? state.previousModel.message : undefined,
-          proposal: state.previousModel.proposal,
+        message: action.message || state.previousText?.message || '',
+        previousText: state.previousText && {
+          message: action.message && action.message !== state.previousText.message ? state.previousText.message : undefined,
+          proposal: state.previousText.proposal,
         },
         proposal: action.proposal ? {
           text: action.proposal.text, id: 0, requestId: action.proposal.requestId,
@@ -87,7 +87,7 @@ export function previewReducer(state: PreviewState, action: Action): PreviewStat
       };
     case 'message': return { ...state, message: action.text };
     case 'edit': return state.proposal ? { ...state, proposal: { ...state.proposal, text: action.text },review:state.review?{...state.review,text:action.text}:null } : state;
-    case 'send': return state.pending || !action.message.trim() ? state : { ...state, message: '', previousModel: undefined, review:null,pending: { id: action.id, revision: state.revision,applicationContext:state.applicationContext,compatibilityRevision:state.compatibilityRevision }, messages: [...state.messages, { id: `${action.id}-user`, role: 'user', text: action.message }] };
+    case 'send': return state.pending || !action.message.trim() ? state : { ...state, message: '', previousText: undefined, review:null,pending: { id: action.id, revision: state.revision,applicationContext:state.applicationContext,compatibilityRevision:state.compatibilityRevision }, messages: [...state.messages, { id: `${action.id}-user`, role: 'user', text: action.message }] };
     case 'reply':
       return state.pending?.id !== action.id ? state : { ...state, pending: null, review:null,proposal: action.text ? { text: action.text, id:action.id,requestId:action.requestId,revision: state.pending.revision,applicationContext:state.pending.applicationContext,compatibilityRevision:state.pending.compatibilityRevision } : state.proposal, messages: [...state.messages, { id: `${action.id}-assistant`, role: 'assistant', text: action.reply, ...(action.analysisRequest?{analysisRequest:action.analysisRequest,...(action.requestId?{analysisRequestId:action.requestId}:{})}:{}) }] };
     case 'failed': {

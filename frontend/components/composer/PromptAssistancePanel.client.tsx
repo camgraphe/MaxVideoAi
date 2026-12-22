@@ -13,7 +13,7 @@ import styles from './prompt-assistance.module.css';
 export type PromptAssistancePanelProps = {
   locale: string; modelLabel: string; messages: readonly PreviewMessage[];
   proposal: { text: string; target: 'prompt' | 'script' | 'lyrics'; stale: boolean } | null;
-  previousModel?: PreviewState['previousModel'];
+  previousText?: PreviewState['previousText'];
   dictationKey?: string;
   message: string; pending: boolean; blocked?: boolean; inputReadOnly?:boolean; sendBlocked?:boolean; showConversationControl?:boolean; maxLength?: number;
   onMessageChange: (text: string) => void; onSend: () => void;
@@ -39,7 +39,7 @@ function assistantReplyText(text: string) {
     index % 2 ? <strong key={index}>{part.slice(2, -2)}</strong> : part);
 }
 
-export function PromptAssistancePanel({ locale, dictationKey, modelLabel, messages, proposal, previousModel, message, pending, blocked, inputReadOnly, sendBlocked, showConversationControl, maxLength, settingsReview,onReview,onApplyReviewed,onMessageChange, onSend, onProposalTextChange, onApply, onCopy, references, messageRef, modelControl, conversationControl, helpControl, reasoningControl, identityStatus, entryWelcome, feedback, inputNotice, conversationContent, conversationContentVisible, conversationNotice }: PromptAssistancePanelProps) {
+export function PromptAssistancePanel({ locale, dictationKey, modelLabel, messages, proposal, previousText, message, pending, blocked, inputReadOnly, sendBlocked, showConversationControl, maxLength, settingsReview,onReview,onApplyReviewed,onMessageChange, onSend, onProposalTextChange, onApply, onCopy, references, messageRef, modelControl, conversationControl, helpControl, reasoningControl, identityStatus, entryWelcome, feedback, inputNotice, conversationContent, conversationContentVisible, conversationNotice }: PromptAssistancePanelProps) {
   const copy = promptAssistanceCopy(locale);
   const [expanded, setExpanded] = useState(false);
   const [writing, setWriting] = useState(false);
@@ -110,7 +110,7 @@ export function PromptAssistancePanel({ locale, dictationKey, modelLabel, messag
   const review=()=>{setExpanded(true);setReviewMode(true);onReview?.();};
   const togglePrompt=()=>{if(expanded){setExpanded(false);setReviewMode(false);}else if(settingsReview)review();else setExpanded(true);};
   return <div className={styles.panel} data-assistance-empty={!hasConversation || undefined}>
-    <div className={styles.assistant}><div className={styles.assistantIdentity}>{reasoningControl ?? <><Sparkles size={15} aria-hidden /><strong>Milo</strong></>}<span className={styles.assistantModel} title={identityStatus??modelLabel} role={identityStatus?'status':undefined} data-assistance-loading={identityStatus?true:undefined}>{identityStatus??<>{copy.forModel} {composerModelLabel(modelLabel)}</>}</span></div><span className={styles.assistanceActions}>{helpControl}{hasConversation || showConversationControl || previousModel?.message || previousModel?.proposal ? conversationControl : null}</span></div>
+    <div className={styles.assistant}><div className={styles.assistantIdentity}>{reasoningControl ?? <><Sparkles size={15} aria-hidden /><strong>Milo</strong></>}<span className={styles.assistantModel} title={identityStatus??modelLabel} role={identityStatus?'status':undefined} data-assistance-loading={identityStatus?true:undefined}>{identityStatus??<>{copy.forModel} {composerModelLabel(modelLabel)}</>}</span></div><span className={styles.assistanceActions}>{helpControl}{hasConversation || showConversationControl || previousText?.message || previousText?.proposal ? conversationControl : null}</span></div>
     <section aria-label={copy.history} hidden={!hasConversation}>
     <div className={`${styles.conversationStage}${reviewMode&&expanded?` ${styles.reviewStage}`:''}`} hidden={!hasTranscript}>
       <div className={styles.transcript} data-assistance-transcript hidden={expanded} ref={transcript} tabIndex={0} aria-label={copy.history}>
@@ -152,8 +152,8 @@ export function PromptAssistancePanel({ locale, dictationKey, modelLabel, messag
     {conversationNotice}
     </section>
     <div className={styles.inputSurface} data-assistance-input>
-      {recoverText(copy.previousDraft, previousModel?.message)}
-      {recoverText(copy.previousProposal, previousModel?.proposal)}
+      {recoverText(copy.previousDraft, previousText?.message)}
+      {recoverText(copy.previousProposal, previousText?.proposal)}
       <div className={styles.messageField} data-writing={writing&&canExpand||undefined} data-assistance-input-notice={inputNotice ? true : undefined}>
       {canExpand&&!inputNotice&&<button type="button" className={styles.writingSize} data-milo-resize aria-expanded={writing} aria-controls={messageId} onClick={()=>{setWriting(!writing);input.current?.focus({preventScroll:true});}}>{writingLabel}</button>}
       <label htmlFor={messageId}>{entryWelcome?.question ?? copy.message}</label>
