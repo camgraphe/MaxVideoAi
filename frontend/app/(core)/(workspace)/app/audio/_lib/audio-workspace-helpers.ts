@@ -68,7 +68,11 @@ export const AUDIO_MODE_META: Record<
   },
 };
 
-export function resolveProviderLabel(copy: AudioWorkspaceCopy, pack: AudioPackId): string {
+export function resolveProviderLabel(copy: AudioWorkspaceCopy, pack: AudioPackId, components?: unknown): string {
+  if (Array.isArray(components)) {
+    const labels = components.flatMap(item => typeof item?.label === 'string' ? [item.label] : []);
+    if (labels.length) return labels.join(' + ');
+  }
   return copy.controls.providers[AUDIO_MODE_META[pack].providerKey];
 }
 

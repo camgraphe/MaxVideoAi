@@ -54,3 +54,12 @@ and tests/mcp-audio-public-tools.test.ts. Run the Audio browser tests and the
 multitrack render fixture with synthetic sources. The connected Studio browser
 fixture archives a committed revision. Changes in a working directory alone
 are invisible to that fixture.
+
+Studio sends repeated parameter lists to Milo once for large combinations
+of narration, music and synchronized effects. Expand each variant's
+`parameterRefs` from its mode's `parameterDefinitions`. The round-trip
+test in tests/studio-audio-workflow-discovery.test.ts checks all values,
+ranges and defaults. The underlying action and quote formats are unchanged.
+The Audio advanced panel identifies the selected stack from the current
+quote. Opening a previous voice take can restore the full script or start a
+new line using a saved speaker. Direction-only takes have no reuse shortcut.

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {listAudioCapabilities} from '../frontend/src/server/agent-api/audio-capabilities';
 import {studioAudioCapabilityDetails} from '../frontend/src/server/studio/conversation-capabilities';
-import {studioAudioCapabilitySummary} from '../frontend/src/server/studio/conversation-audio-discovery';
+import {directorAudioDetails,studioAudioCapabilitySummary} from '../frontend/src/server/studio/conversation-audio-discovery';
 import {getAudioPackConfig} from '../frontend/src/lib/audio-generation';
 import {resolveAudioRenderDuration,validateAudioGenerateRequest} from '../frontend/src/server/audio/audio-generate-validation';
 import {buildAudioMixFilterGraph} from '../frontend/src/server/audio/media';
@@ -119,4 +119,16 @@ test('preservation and trimming facts are backed by the existing mux and generat
   assert.ok(args.includes('-shortest'));
   const mix=buildAudioMixFilterGraph({hasSoundDesign:true,hasMusic:true,hasVoice:true,targetDurationSec:6.75});
   assert.match(mix,/atrim=0:6\.75/,'Generated stems, including narration, can be cut to the source duration.');
+});
+
+test('Milo can recover all controls without repeating every list for each combination of stems',()=>{
+  const details = studioAudioCapabilityDetails(listAudioCapabilities(env),'audio-cinematic-voice');
+  assert.ok(details?.surface==='audio');
+  const compact = directorAudioDetails(details);
+  const mode = compact.modes[0];
+  assert.ok('parameterDefinitions' in mode);
+  assert.ok(JSON.stringify(compact).length < JSON.stringify(details).length * 0.6);
+  assert.deepEqual(mode.variants.map(({parameterRefs,...rest})=>({
+    ...rest,parameters:parameterRefs.map(id=>mode.parameterDefinitions[id]),
+  })),details.modes[0].variants);
 });

@@ -12,6 +12,7 @@ import {buildStudioDirectorInstructions, STUDIO_CREATIVE_FOLLOW_UP_INSTRUCTIONS,
 import {STUDIO_EXPORT_DIRECTOR_TOOLS} from '@/lib/studio/conversation-export-contract';
 import type { Response, ResponseCreateParamsNonStreaming, ResponseInputContent, ResponseInputItem } from 'openai/resources/responses/responses';
 import { z } from 'zod';
+import { directorAudioDetails } from './conversation-audio-discovery';
 import { actionFromTool, STUDIO_DIRECTOR_TOOLS, STUDIO_TASK_DIRECTOR_TOOLS, type StudioActionRequest, type StudioActionResult, type StudioConversationProject } from '@/lib/studio/conversation-action-contract';
 import type { ResolvedReference } from '@/server/agent-api/reference-types';
 import { AgentApiError } from '@/server/agent-api/errors';
@@ -485,7 +486,9 @@ export function createStudioConversationDirector(options: {trialView?:boolean;cl
         if (!result.ok) throw new AgentApiError(result.error.code, result.error.message, result.error.retryable, result.error.nextAction);
         return {reply: projectStudioReply(action.reply), image: null, media: {...action,reply:projectStudioReply(action.reply)}};
       }
-      input.push(...response.output as ResponseInputItem[], {type: 'function_call_output', call_id: call.call_id, output: JSON.stringify(result)});
+      const output = result.ok && result.action === 'model.details' && result.data.surface === 'audio'
+        ? {...result, data: directorAudioDetails(result.data)} : result;
+      input.push(...response.output as ResponseInputItem[], {type: 'function_call_output', call_id: call.call_id, output: JSON.stringify(output)});
     }
     if(recoveredComparison)return studioRecoveredComparisonReply(recoveredComparison,completedEdits,locale);
     if(comparisonReplayOnly)return studioRepeatedComparisonReply(comparisonReplayOnly,completedEdits,locale);

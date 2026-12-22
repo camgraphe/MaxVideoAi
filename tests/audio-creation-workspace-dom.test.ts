@@ -7,7 +7,6 @@ import test from 'node:test';
 import { build } from 'esbuild';
 import * as React from 'react';
 import { act } from 'react';
-import { createRoot } from 'react-dom/client';
 import { JSDOM } from 'jsdom';
 import { newAudioDraft } from '../frontend/src/lib/audio-creation';
 
@@ -39,7 +38,6 @@ test('actual workspace handles local intent history and retires stale asynchrono
     builder.onLoad({filter:/.*/,namespace:'fixture'},args=>({contents:mocks[args.path],loader:'js'}));
   }}] });
   await writeFile(output, compiled.outputFiles[0].contents);
-  const Workspace = require(output).default;
   const dom = new JSDOM('<div id="root"></div>', {url:'http://localhost/app/audio'});
   dom.window.HTMLMediaElement.prototype.pause = () => {};
   dom.window.HTMLMediaElement.prototype.load = () => {};
@@ -56,6 +54,9 @@ test('actual workspace handles local intent history and retires stale asynchrono
   };
   const saved = new Map(Object.keys(globals).map(key=>[key,Object.getOwnPropertyDescriptor(globalThis,key)]));
   for(const [key,value] of Object.entries(globals))Object.defineProperty(globalThis,key,{configurable:true,writable:true,value});
+  // React detects native input support when the renderer loads. Install JSDOM first.
+  const {createRoot} = frontendRequire('react-dom/client') as typeof import('react-dom/client');
+  const Workspace = require(output).default;
   const root = createRoot(dom.window.document.getElementById('root')!);
   const render = (owner:string) => act(async()=>{review.owner=owner;root.render(React.createElement(Workspace));});
   const tick = () => act(async()=>{await new Promise(resolve=>setTimeout(resolve,390));});
@@ -112,6 +113,7 @@ test('actual workspace handles local intent history and retires stale asynchrono
     const count = review.runs.length;
     await click('New line with this voice');
     assert.equal(dom.window.document.querySelector('textarea')?.value,'');
+    assert.equal(dom.window.document.activeElement, dom.window.document.querySelector('textarea'));
     assert.equal((dom.window.document.querySelector('select[aria-label=Voice]') as HTMLSelectElement).value,'Vivian');
     assert.ok(generateButton().disabled);
     assert.equal(review.runs.length,count);

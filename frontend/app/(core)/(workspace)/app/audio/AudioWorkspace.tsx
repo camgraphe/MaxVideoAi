@@ -381,6 +381,7 @@ export default function AudioWorkspace() {
               if (patch.voiceModel === 'seed-1.5' && seedAudioOutputFormat === 'ogg_opus') setSeedAudioSampleRate(48000);
               setSelection(previous => ({ ...previous, ...patch }));
             }} language={language} setLanguage={setLanguage} />}
+          quotedProviders={quote?.meta?.vendorCostComponents}
           allowSample={acceptsVoiceSample(selection.voiceModel)}
           allowFormat={selection.voiceModel === 'seed' || selection.voiceModel === 'seed-1.5'}
           allowSpeed={isMinimaxVoice(selection.voiceModel) || selection.voiceModel === 'seed' || selection.voiceModel === 'seed-1.5'}

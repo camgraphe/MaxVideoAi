@@ -31,6 +31,7 @@ type AudioOption = {
 interface AudioWorkspaceComposerSurfaceProps {
   soundtrackPicker: React.ReactNode;
   allowSample: boolean;
+  quotedProviders?: unknown;
   allowFormat: boolean;
   allowSpeed: boolean;
   activeJobId: string | null;
@@ -117,7 +118,7 @@ interface AudioWorkspaceComposerSurfaceProps {
 }
 
 export function AudioWorkspaceComposerSurface({
-  soundtrackPicker, allowSample, allowFormat, allowSpeed,
+  soundtrackPicker, allowSample, allowFormat, allowSpeed, quotedProviders,
   activeJobId,
   previewJob,
   previewResult,
@@ -267,7 +268,7 @@ export function AudioWorkspaceComposerSurface({
 
         <section className="grid gap-4 lg:grid-cols-2">
           {soundtrackPicker}
-          <AudioOptionsSection allowFormat={allowFormat} allowSpeed={allowSpeed}
+          <AudioOptionsSection quotedProviders={quotedProviders} allowFormat={allowFormat} allowSpeed={allowSpeed}
             copy={copy}
             durationOptions={durationOptions}
             exportAudioFile={exportAudioFile}

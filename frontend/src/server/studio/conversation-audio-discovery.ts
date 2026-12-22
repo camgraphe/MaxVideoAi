@@ -1,6 +1,6 @@
 import {AUDIO_CINEMATIC_MAX_DURATION_SEC,AUDIO_MIN_DURATION_SEC,getAudioPackConfig} from '@/lib/audio-generation';
 import type {listAudioCapabilities} from '@/server/agent-api/audio-capabilities';
-import type {StudioImageCapability} from '@/lib/studio/conversation-action-contract';
+import type {StudioImageCapability, StudioCapabilityDetails} from '@/lib/studio/conversation-action-contract';
 
 type AudioMode=ReturnType<typeof listAudioCapabilities>['modes'][number];
 type AudioVariant=AudioMode['variants'][number];
@@ -52,4 +52,27 @@ export function studioAudioWorkflowFacts(mode:AudioMode):StudioAudioWorkflowFact
 
 export function studioAudioCapabilitySummary(mode:AudioMode):StudioImageCapability{
   return {modelId:mode.engineId,label:mode.label,lifecycle:null,modes:[mode.mode],formats:[],audioWorkflow:studioAudioWorkflowFacts(mode)};
+}
+
+/** Send repeated ranges and preset lists once per model_details response.
+ * The saved action and the public catalog retain the full per-variant contract. */
+export function directorAudioDetails(details: Extract<StudioCapabilityDetails, {surface:'audio'}>) {
+  return {...details, modes: details.modes.map(mode => {
+    if (mode.variants.length < 10) return mode;
+    const ids = new Map<string,string>();
+    const parameterDefinitions: Record<string,typeof mode.variants[number]['parameters'][number]> = {};
+    const variants = mode.variants.map(({parameters,...variant}) => ({
+      ...variant,
+      parameterRefs: parameters.map(parameter => {
+        const signature = JSON.stringify(parameter);
+        const previous = ids.get(signature);
+        if (previous) return previous;
+        const id = parameter.key + '_' + ids.size;
+        parameterDefinitions[id] = parameter;
+        ids.set(signature,id);
+        return id;
+      }),
+    }));
+    return {...mode, parameterDefinitions, variants};
+  })};
 }

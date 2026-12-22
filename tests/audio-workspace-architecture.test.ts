@@ -302,7 +302,7 @@ test('audio workspace keeps music and cinematic modes while adding Seed Audio vo
     {
       id: 'voice_only',
       label: 'Voice Over',
-      description: 'Seed Audio narration as an audio file.',
+      description: 'Narration as an audio file.',
     },
     {
       id: 'cinematic',
@@ -316,6 +316,9 @@ test('audio workspace keeps music and cinematic modes while adding Seed Audio vo
     },
   ]);
   assert.equal(resolveProviderLabel(DEFAULT_AUDIO_WORKSPACE_COPY, 'voice_only'), 'Seed Audio 1.0');
+  assert.equal(resolveProviderLabel(DEFAULT_AUDIO_WORKSPACE_COPY, 'cinematic_voice', [
+    {label:'Mirelo SFX 2.1 Stereo'}, {label:'Qwen3 voice encoding'}, {label:'Qwen3 TTS 1.7B'},
+  ]), 'Mirelo SFX 2.1 Stereo + Qwen3 voice encoding + Qwen3 TTS 1.7B');
 });
 
 test('audio workbench uses compact named mode tabs and keeps dock padding separate from scroll content', () => {

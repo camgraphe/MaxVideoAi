@@ -56,7 +56,7 @@ type AudioOption = {
 };
 
 export function AudioOptionsSection({
-  allowFormat, allowSpeed,
+  allowFormat, allowSpeed, quotedProviders,
   copy,
   durationOptions,
   exportAudioFile,
@@ -153,6 +153,7 @@ export function AudioOptionsSection({
   showMusicModel: boolean;
   showMusicToggle: boolean;
   showSeedAudioVoice: boolean;
+  quotedProviders?: unknown;
   allowFormat: boolean;
   allowSpeed: boolean;
   showVoiceFields: boolean;
@@ -329,7 +330,7 @@ export function AudioOptionsSection({
         </div>
       ) : null}
 
-      <details className="group mt-4 rounded-[10px] border border-hairline bg-bg">
+      {Array.isArray(quotedProviders) && quotedProviders.length > 0 ? <details className="group mt-4 rounded-[10px] border border-hairline bg-bg">
         <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-4 py-3">
           <span className="inline-flex items-center gap-2 text-sm font-semibold text-text-primary">
             <UIIcon icon={SlidersHorizontal} size={16} />
@@ -340,10 +341,10 @@ export function AudioOptionsSection({
         <div className="border-t border-hairline p-4">
           <div className="rounded-[10px] border border-hairline bg-surface px-4 py-3">
             <p className="text-sm font-semibold text-text-primary">{copy.controls.providerStack}</p>
-            <p className="mt-1 text-sm text-text-secondary">{resolveProviderLabel(copy, pack)}</p>
+            <p className="mt-1 text-sm text-text-secondary">{resolveProviderLabel(copy, pack, quotedProviders)}</p>
           </div>
         </div>
-      </details>
+      </details> : null}
     </div>
   );
 }
