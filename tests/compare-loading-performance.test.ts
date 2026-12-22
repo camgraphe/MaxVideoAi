@@ -96,3 +96,25 @@ test('both pricing sides use one lazy contextual scope per comparison invocation
     }
   } finally { release(); await fixture.dispose(); }
 });
+
+test('comparison requests reuse only successful public timing aggregates for up to one minute', async () => {
+  const { createComparisonLatencyReader } = await import('../frontend/server/comparison-latency');
+  let now = 0;
+  let calls = 0;
+  const read = createComparisonLatencyReader(async () => {
+    calls++;
+    if (calls === 3) throw new Error('offline');
+    return { status: calls === 2 ? 'unavailable' : 'available', rows: [], windowDays: 30, asOf: null };
+  }, () => now);
+  const [first, concurrent] = await Promise.all([read(), read()]);
+  assert.equal(first.status, 'available');
+  assert.deepEqual(first, concurrent);
+  now = 59_999;
+  await read();
+  assert.equal(calls, 1);
+  now = 60_000;
+  assert.equal((await read()).status, 'unavailable');
+  await assert.rejects(read(), /offline/);
+  assert.equal((await read()).status, 'available');
+  assert.equal(calls, 4);
+});

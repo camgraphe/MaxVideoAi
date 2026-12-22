@@ -15,7 +15,7 @@ import { PRIMARY_VIDEO_READY_EVENT } from '@/lib/video-warmup-events';
 import { CompositePreviewDockHeader } from './CompositePreviewDockHeader';
 import { CompositePreviewDockTile } from './CompositePreviewDockTile';
 import { CompositePreviewDockToolbar } from './CompositePreviewDockToolbar';
-import { WorkspacePreviewColumn } from './WorkspacePreviewColumn';
+import { WorkspacePreviewColumn, WORKSPACE_PREVIEW_SIZES } from './WorkspacePreviewColumn';
 import {
   DEFAULT_PREVIEW_COPY,
   GRID_CLASS,
@@ -382,6 +382,7 @@ export function CompositePreviewDock({
                     <CompositePreviewDockTile
                       key={itemKey}
                       activeVideoKey={activeVideoKey}
+                      sizes={workspaceDensity ? WORKSPACE_PREVIEW_SIZES : undefined}
                       index={index}
                       isLooping={isLooping}
                       isMuted={isMuted}

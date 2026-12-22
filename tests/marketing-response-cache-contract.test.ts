@@ -25,6 +25,9 @@ test('public marketing configuration includes English routes and omits cache hea
     '/es/modelos/:path*',
     '/pricing',
     '/models/:path*',
+    '/academy/:lesson([a-z0-9-]+)?',
+    '/fr/academy/:lesson([a-z0-9-]+)?',
+    '/es/academy/:lesson([a-z0-9-]+)?',
   ]) {
     const rule = rules.find((candidate) => candidate.source === source);
     assert.ok(rule, `missing cache rule for ${source}`);

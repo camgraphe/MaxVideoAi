@@ -1853,3 +1853,27 @@ source metadata. Retired effects/manual edits cannot restore a late source.
 private signing, exact public fallback, legacy source ownership, authentication,
 uncached renewal and rejected arbitrary targets. The real workspace DOM test
 checks that completed history and results use this authenticated display route.
+
+### Academy opening screenshots and workspace posters
+
+In the Academy reader, the three-column layout starts at 1041 CSS pixels.
+`LessonText` can preload the first capture from the first two steps in that layout.
+The viewport must be at least 900 px high for step one or 1100 px for step two.
+Leave sources wider than 1920 px lazy. Prioritizing the 3840 px capture on the
+French text-to-video guide delayed its visible video poster in paired testing.
+Keep the link URL identical to the initially selected view and keep the rendered
+images lazy. Narrow layouts put the player before
+the written steps and receive no active preload. Preserve zoom, alternative
+views and the on-demand film. The SSR contract lives in `academy-render.test.ts`.
+At desktop widths the introduction has a content-sized grid row. While the
+steps stream in, spanning rails can otherwise stretch that row and move the
+text. Keep theater mode independent. `academy-reader-browser.test.ts` checks
+the intermediate and complete layouts in Chromium and WebKit.
+
+For the constrained workspace dock, `WorkspacePreviewColumn` owns the responsive
+image sizes alongside the CSS width. The server boot reader and hydrated reader
+share both. At 640 px and wider, the 56.888889 svh calculation and 583.111 px
+cap determine the upper bound. Narrow screens retain 100vw. A tile in a group
+can be smaller. The unconstrained reader keeps its independent size hint and
+signed thumbnails still bypass optimization. Check the actual request at both
+1x and 2x, including the preload, before changing these constraints.

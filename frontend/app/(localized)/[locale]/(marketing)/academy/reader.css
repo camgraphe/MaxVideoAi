@@ -17,6 +17,12 @@
   align-items: start;
 }
 .academy-reader > * { min-width: 0; }
+@media (min-width: 1041px) {
+  /* Keep the spanning rails from stretching the intro while the steps stream in. */
+  .academy-reader:not(:has(.academy-theater[aria-pressed=true])) {
+    grid-template-rows: max-content minmax(0, 1fr);
+  }
+}
 .academy-screen-link span { display: flex; align-items: center; }
 .academy-reader .academy-overview { grid-area: intro; padding-block: 22px 23px; }
 .academy-reader .academy-trail { padding: 0; min-height: 35px; gap: 8px; font-size: 13px; }

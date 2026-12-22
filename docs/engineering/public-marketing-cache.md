@@ -55,3 +55,21 @@ JSON-LD and locale routing. Recheck public/account isolation if shell data chang
 
 References: [Vercel response cache criteria](https://vercel.com/docs/caching/cdn-cache)
 and [cache header precedence](https://vercel.com/docs/caching/cache-control-headers).
+
+## Academy guides
+
+The public directory and the one-segment HTML lessons under `/academy`,
+`/fr/academy` and `/es/academy` use the same five-minute policy. The server
+renders the same guide for every visitor in a locale. Playback position, search
+and workspace state belong to the client. The Markdown downloads have their
+own headers. Keep nested routes outside the HTML rules. The old first-video
+redirect still belongs to middleware. Verify the clean URL, a chapter link,
+the redirect and an RSC request separately on a Git deployment.
+
+## Comparison statistics
+
+Comparison pages reuse only the successful public 30-day delivery aggregate
+for at most 60 seconds per warm process. Concurrent reads share the same query.
+Unavailable and rejected reads retry on the next visit. The benchmark hub's
+sample requirements, prices, public gallery selection and per-render quote
+scope remain independent. No comparison HTML caching is enabled by this change.

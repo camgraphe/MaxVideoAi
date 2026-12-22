@@ -34,6 +34,7 @@ interface CompositePreviewDockTileProps {
   registerVideo: (itemKey: string) => (element: HTMLVideoElement | null) => void;
   showGroupError: boolean;
   tileCount: number;
+  sizes?: string;
   unavailableLabel?: string;
 }
 
@@ -53,6 +54,7 @@ export function CompositePreviewDockTile({
   registerVideo,
   showGroupError,
   tileCount,
+  sizes = '(max-width: 1024px) 100vw, calc(100vw - 420px)',
   unavailableLabel = 'Preview unavailable',
 }: CompositePreviewDockTileProps) {
   const { access, refresh, retired } = useLibraryDisplayAccess(item.mediaReadAccess ?? {});
@@ -96,7 +98,7 @@ export function CompositePreviewDockTile({
                 fill
                 priority={itemKey === activeVideoKey}
                 fetchPriority={itemKey === activeVideoKey ? 'high' : undefined}
-                sizes="(max-width: 1024px) 100vw, calc(100vw - 420px)"
+                sizes={sizes}
                 className={clsx(
                   'pointer-events-none z-10 transition-opacity duration-150',
                   mediaFitClass,
@@ -146,7 +148,7 @@ export function CompositePreviewDockTile({
             fill
             priority={itemKey === activeVideoKey}
             fetchPriority={itemKey === activeVideoKey ? 'high' : undefined}
-            sizes="(max-width: 1024px) 100vw, calc(100vw - 420px)"
+            sizes={sizes}
             className={clsx('pointer-events-none', mediaFitClass)}
             onLoadingComplete={() => markReady(itemKey)}
             onError={() => { void refresh(); }}

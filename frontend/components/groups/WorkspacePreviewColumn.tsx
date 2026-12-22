@@ -1,6 +1,11 @@
 import clsx from 'clsx';
 import type { CSSProperties, ReactNode } from 'react';
 
+// Match the single preview column's sm: height constraint and upper bound.
+// Smaller screens retain their existing viewport-sized candidate.
+export const WORKSPACE_PREVIEW_SIZES =
+  '(min-width: 640px) min(100vw, calc(56.888889svh - 21.333333px), 583.111px), 100vw';
+
 const WORKSPACE_PREVIEW_WIDTH_STYLE: CSSProperties = {
   width: 'min(100%,max(1.778px,var(--workspace-preview-fluid-width)),583.111px)',
 };

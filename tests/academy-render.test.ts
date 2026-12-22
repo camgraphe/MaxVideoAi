@@ -74,6 +74,17 @@ for (const locale of locales) {
       assert.equal(page.querySelectorAll('.academy-sidebar li a').length, lessons.length);
       assert.equal(page.querySelector('.academy-sidebar [aria-current="page"]')?.getAttribute('href'), localize(academyPath(item)));
       assert.equal(page.querySelectorAll('.academy-outline li').length, item.steps.length);
+      const firstCapture = page.querySelector<HTMLImageElement>('#step-1 .academy-view img, #step-2 .academy-view img');
+      const hints = page.querySelectorAll('.academy-document link[rel="preload"][as="image"]');
+      const eligible = firstCapture && firstCapture.width <= 1920;
+      assert.equal(hints.length, eligible ? 1 : 0, item.slug);
+      if (eligible) {
+        const height = firstCapture.closest('#step-1') ? 900 : 1100;
+        assert.equal(hints[0].getAttribute('media'), `(min-width: 1041px) and (min-height: ${height}px)`);
+        assert.equal(hints[0].getAttribute('href'), firstCapture.getAttribute('src'));
+        assert.equal(hints[0].getAttribute('fetchpriority'), 'high');
+      }
+      for (const image of page.querySelectorAll('.academy-view img')) assert.equal(image.getAttribute('loading'), 'lazy');
       for (const [i, step] of item.steps.entries()) {
         const node = page.getElementById('step-' + (i + 1));
         assert.ok(node?.textContent?.includes(lessonPlainText(step.body)), item.slug);
