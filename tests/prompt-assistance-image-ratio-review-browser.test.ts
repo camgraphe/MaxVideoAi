@@ -6,6 +6,7 @@ import {chromium,webkit,expect,type Page} from '@playwright/test';
 import {listFalEngines} from '../frontend/src/config/falEngines';
 import {canonicalPromptDraft} from '../frontend/src/lib/prompt-assistance/session';
 import {startWorkspaceReferenceFixture} from './helpers/workspace-reference-browser-fixture';
+import {installSpeechFixture,finalWords} from './helpers/browser-speech-recognition';
 import {initialStatus} from './helpers/milo-status-fixture';
 import {imageRatioReviewBrowserSource as source,imageReviewHostModules as hostModules} from './helpers/image-ratio-review-browser-source';
 
@@ -156,4 +157,35 @@ test('real Image adapter refuses strong changes during review, including revert 
   }
   assert.equal(requests.length,1,name);assert.deepEqual(await page.evaluate(()=>(globalThis as any).formRuns),[],name);await page.close();
  }}finally{await browser.close();await fixture.close();}
+});
+
+test('mobile Milo keeps typed and dictated text when a reference automatically switches Image to Edit', {timeout:60_000}, async()=>{
+  const fixture = await startWorkspaceReferenceFixture({source,config:{...config,autoModeFromReferences:true},hostModules,assistanceLive:true});
+  try {
+    for(const browserType of [webkit,chromium]){
+      const browser = await browserType.launch();
+      try {
+        const page = await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+        await installSpeechFixture(page);
+        const requests = await mockServices(page);
+        await page.goto(fixture.url);
+        await page.getByRole('tab',{name:'AI assistant',exact:true}).tap();
+        const message = page.locator('[data-assistance-message]');
+        await message.fill('Un phare au crépuscule.');
+        await page.getByRole('button',{name:'Dictate',exact:true}).tap();
+        await finalWords(page,'La caméra avance vers la mer.');
+        const text = 'Un phare au crépuscule. La caméra avance vers la mer.';
+        await expect(message).toHaveValue(text);
+        await change(page,{assets:{image_urls:[{...selectedReference,status:'uploading',assetId:undefined}]}});
+        await expect.poll(()=>page.evaluate(()=>(globalThis as any).imageProbe.mode)).toBe('i2i');
+        await expect(message).toBeEditable();
+        await expect(message).toHaveValue(text);
+        await change(page,{assets:{image_urls:[selectedReference]}});
+        await expect(message).toHaveValue(text);
+        await expect(page.locator('[data-workspace-prompt]')).toHaveValue('Original synthetic manual image prompt.');
+        assert.equal(requests.length,0);
+        assert.deepEqual(await page.evaluate(()=>(globalThis as any).formRuns),[]);
+      } finally {await browser.close();}
+    }
+  } finally {await fixture.close();}
 });

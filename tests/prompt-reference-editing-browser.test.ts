@@ -32,7 +32,12 @@ test('compact references edit the correct video/audio inside the picker and pres
         for (const width of [320, 379, 390, 1440]) {
           const page = await browser.newPage({ viewport: { width, height: 844 }, hasTouch: width < 600 });
           await page.goto(fixture.url);
-          if (width === 390) await page.getByRole('tab', { name: 'AI assistant', exact: true }).click();
+          const message = page.locator('[data-assistance-message]');
+          const idea = 'Keep the actress in frame.\nChange only the last few seconds.';
+          if (width === 390) {
+            await page.getByRole('tab', { name: 'AI assistant', exact: true }).click();
+            await message.fill(idea);
+          }
           const summary = page.locator('.app-reference-selected-summary');
           await expect(summary).toHaveText(/Image 1.*Video 1.*Audio 1/s);
           assert.doesNotMatch(await summary.innerText(), /20|section|private/);
@@ -69,6 +74,7 @@ test('compact references edit the correct video/audio inside the picker and pres
             assert.equal(await page.evaluate(() => (globalThis as any).prepared), undefined);
             await picker.getByRole('button', { name: 'Close', exact: true }).click();
             assert.equal(await page.evaluate(() => document.body.style.overflow), '');
+            if (width === 390) await expect(message).toHaveValue(idea);
           }
           const many = { ...assets, reference_video_urls: Array.from({ length: 8 }, (_, i) => asset('video', i)), reference_audio_urls: Array.from({ length: 8 }, (_, i) => asset('audio', i)) };
           await page.evaluate(value => (globalThis as any).updateReferences(value), many);
@@ -97,6 +103,7 @@ test('compact references edit the correct video/audio inside the picker and pres
           assert.deepEqual(await page.evaluate(() => (globalThis as any).prepared), { field: 'reference_video_urls', index: 2, range: { startSec: 4, endSec: 9 } });
           await expect(target.locator('.app-reference-slot-label')).toContainText('5 s');
           await picker.getByRole('button', { name: 'Close', exact: true }).click();
+          if (width === 390) await expect(message).toHaveValue(idea);
           await page.getByRole('tab', { name: 'Prompt', exact: true }).click();
           await expect(page.locator('[data-workspace-prompt]')).toHaveValue('Keep this visible.');
           assert.equal(await page.evaluate(() => document.body.scrollWidth <= innerWidth), true);
