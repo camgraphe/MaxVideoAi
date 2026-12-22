@@ -3,6 +3,7 @@ import type {PromptAnalysisRequest} from './analysis-request';
 export type PreviewMessage = { id: string; role: 'user' | 'assistant'; text: string; deliveryFailed?:boolean; analysisRequestId?:string; analysisRequest?:PromptAnalysisRequest };
 export type PreviewState = {
   scope: string; fingerprint: string; revision: number; mode: 'prompt' | 'milo'; message: string;
+  draftId?: string;
   messages: PreviewMessage[];
   // In-memory text only. Never restore the other chat's proposal permissions or history.
   previousText?: { message?: string; proposal?: string };
@@ -13,8 +14,8 @@ export type PreviewState = {
   undo: { text: string; revision: number } | null;
 };
 type Action =
-  | { type: 'sync'; scope: string; fingerprint: string; keepMode?:boolean; carryText?:boolean; applicationContext?:ProposalApplicationContext|null }
-  | { type: 'hydrate'; scope:string; fingerprint:string; compatibilityRevision?:number; messages:PreviewMessage[]; message:string; proposal:{text:string;valid:boolean;requestId?:string;applicationContext?:ProposalApplicationContext|null}|null }
+  | { type: 'sync'; scope: string; fingerprint: string; keepMode?:boolean; carryText?:'reference'|'model'; applicationContext?:ProposalApplicationContext|null }
+  | { type: 'hydrate'; scope:string; draftId?:string; fingerprint:string; compatibilityRevision?:number; messages:PreviewMessage[]; message:string; proposal:{text:string;valid:boolean;requestId?:string;applicationContext?:ProposalApplicationContext|null}|null }
   | { type: 'newChat'; message?:string }
   | { type: 'mode'; mode: PreviewState['mode'] }
   | { type: 'message' | 'edit'; text: string }
@@ -60,6 +61,9 @@ export function previewReducer(state: PreviewState, action: Action): PreviewStat
         if (action.keepMode) next.mode = state.mode;
         if (action.carryText && action.keepMode) {
           next.message = state.message;
+          // Reference changes continue the same idea. A model switch out of
+          // Modify/Extend only copies text and keeps each chat independent.
+          if (action.carryText === 'reference') next.draftId = state.draftId;
           next.previousText = { message: state.message, proposal: state.proposal?.text };
         }
         return next;
@@ -67,15 +71,19 @@ export function previewReducer(state: PreviewState, action: Action): PreviewStat
       return action.fingerprint === state.fingerprint ? (state.applicationContext?.compatibilityKey===(action.applicationContext??null)?.compatibilityKey?state:{...state,applicationContext:action.applicationContext??null,review:null,compatibilityRevision:state.compatibilityRevision+1}) : { ...state, fingerprint: action.fingerprint, revision: state.revision + 1, review:null, applicationContext:action.applicationContext??null,
         compatibilityRevision:state.compatibilityRevision+(state.applicationContext?.compatibilityKey===(action.applicationContext??null)?.compatibilityKey?0:1) };
     case 'mode': return { ...state, mode: action.mode };
-    case 'newChat': return {...createPreviewState(state.scope,state.fingerprint,state.applicationContext),mode:state.mode,message:action.message??''};
-    case 'hydrate':
+    case 'newChat': return {...createPreviewState(state.scope,state.fingerprint,state.applicationContext),mode:state.mode,draftId:state.draftId,message:action.message??''};
+    case 'hydrate': {
       if (action.scope !== state.scope) return state;
-      // Keep an existing destination draft intact. The other text stays available on demand.
+      // On a return trip the active copy wins, even after clearing or sending.
+      // An unrelated saved draft still has priority over an incoming copy.
+      const linked = Boolean(state.draftId && state.draftId === action.draftId);
+      const useIncoming = linked || !action.message;
       return {
         ...state, pending: null, undo: null, review: null, messages: action.messages,
-        message: action.message || state.previousText?.message || '',
+        message: useIncoming ? state.message : action.message,
+        draftId: useIncoming ? state.draftId ?? action.draftId : action.draftId,
         previousText: state.previousText && {
-          message: action.message && action.message !== state.previousText.message ? state.previousText.message : undefined,
+          message: !useIncoming && action.message !== state.message ? state.message : undefined,
           proposal: state.previousText.proposal,
         },
         proposal: action.proposal ? {
@@ -85,6 +93,7 @@ export function previewReducer(state: PreviewState, action: Action): PreviewStat
           revision: action.proposal.valid && action.fingerprint === state.fingerprint ? state.revision : -1,
         } : null,
       };
+    }
     case 'message': return { ...state, message: action.text };
     case 'edit': return state.proposal ? { ...state, proposal: { ...state.proposal, text: action.text },review:state.review?{...state.review,text:action.text}:null } : state;
     case 'send': return state.pending || !action.message.trim() ? state : { ...state, message: '', previousText: undefined, review:null,pending: { id: action.id, revision: state.revision,applicationContext:state.applicationContext,compatibilityRevision:state.compatibilityRevision }, messages: [...state.messages, { id: `${action.id}-user`, role: 'user', text: action.message }] };

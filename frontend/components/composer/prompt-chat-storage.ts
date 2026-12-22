@@ -6,6 +6,7 @@ const reviewProofSchema=z.object({version:z.literal(1),requestId:z.string().uuid
 const pendingReviewSchema=reviewProofSchema.extend({draftFingerprint:z.string().regex(/^[a-f0-9]{64}$/)});
 const localSchema=z.object({
   message:z.string().max(PROMPT_ASSISTANCE_TEXT_MAX_CHARS),
+  draftId:z.string().uuid().optional().catch(undefined),
   proposal:z.object({text:z.string().max(PROMPT_ASSISTANCE_TEXT_MAX_CHARS),draftFingerprint:z.string().max(64),valid:z.boolean(),review:reviewProofSchema.optional().catch(undefined)}).nullable(),
   latestRequestId:z.string(),
 });
