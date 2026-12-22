@@ -63,6 +63,10 @@
 .inputSurface, .manualSurface { border: 0; border-radius: 0 0 16px 16px; background: var(--surface); }
 .inputSurface { border-top: 1px solid var(--border); padding: 12px 14px 5px; }
 .inputSurface:focus-within, .manualSurface:focus-within { border-color: var(--text-muted); }
+.previousText { font-size: 13px; color: var(--text-secondary); margin-bottom: 6px; }
+.previousText summary { cursor: pointer; padding: 8px 0; }
+.previousText textarea { display: block; width: 100%; padding: 8px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); color: var(--text-primary); }
+.previousText button { min-height: 40px; text-decoration: underline; text-underline-offset: 3px; }
 .inputSurface label { font-size: 13px; font-weight: 550; display: block; margin-bottom: 6px; }
 .messageField > textarea { display: block; width: 100%; border: 0; background: transparent; padding: 0; min-height: 46px; max-height: 120px; resize: vertical; font-size: 14px; line-height: 1.65; }
 .messageField > textarea:focus, .messageField > textarea:focus-visible { outline: none; box-shadow: none; }

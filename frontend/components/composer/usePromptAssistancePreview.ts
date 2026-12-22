@@ -23,19 +23,26 @@ export function usePromptAssistancePreview({ accountKey, scopeKey, reviewKey, co
   const [stored, dispatch] = useReducer(previewReducer, undefined, () => createPreviewState(scopeKey, fingerprint,applicationContext));
   const writingOwner=accountKey?JSON.stringify([accountKey,live?.surface??null]):null;
   const writingModeKey=accountKey&&live?.workflow?promptWritingModeStorageKey(accountKey,live.surface,live.workflow):null;
-  const previousWritingOwner=useRef<{owner:string|null}|null>(null);
-  const sync={ type: 'sync' as const, scope: scopeKey, fingerprint,applicationContext,keepMode:writingOwner!==null&&writingOwner===previousWritingOwner.current?.owner };
+  const engineId = live?.engineId;
+  const previousWritingOwner = useRef<{owner:string|null; engineId?:string} | null>(null);
+  const previousWriter = previousWritingOwner.current;
+  const keepMode = writingOwner !== null && writingOwner === previousWriter?.owner;
+  // A model selection can also move Modify or References back to Create.
+  // Allow text recovery only for the same account, surface and prompt editor.
+  const modelChanged = keepMode && target === 'prompt' && (live?.surface === 'video' || live?.surface === 'image')
+    && Boolean(previousWriter?.engineId && engineId && previousWriter.engineId !== engineId);
+  const sync = { type: 'sync' as const, scope: scopeKey, fingerprint, applicationContext, keepMode, modelChanged };
   const state = previewReducer(stored, sync);
   if (state !== stored) dispatch(sync);
   const [hydratedWritingModeKey,setHydratedWritingModeKey]=useState<string|null>(null);
   useLayoutEffect(()=>{
     const previous=previousWritingOwner.current;
-    previousWritingOwner.current={owner:writingOwner};
+    previousWritingOwner.current={owner:writingOwner,engineId};
     // A mounted workflow switch keeps its active writer. A new owner or mount
     // restores its own choice before paint and before any default can be saved.
     if(!previous||previous.owner!==writingOwner)dispatch({type:'mode',mode:readPromptWritingMode(writingModeKey)??'prompt'});
     setHydratedWritingModeKey(writingModeKey);
-  },[writingModeKey,writingOwner]);
+  },[writingModeKey,writingOwner,engineId]);
   useLayoutEffect(()=>{
     if(hydratedWritingModeKey===writingModeKey)writePromptWritingMode(writingModeKey,state.mode);
   },[hydratedWritingModeKey,writingModeKey,state.mode]);

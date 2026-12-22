@@ -55,8 +55,16 @@ for(const variant of ['immediate-reload','immediate-reload-webkit','selected-mod
    await page.getByRole('spinbutton',{name:'Width',exact:true}).fill('1536');await page.getByRole('spinbutton',{name:'Height',exact:true}).fill('1024');
    await expect.poll(()=>page.evaluate(key=>JSON.parse(localStorage.getItem(key)??'null')?.customImageSize,formKey)).toEqual({width:1536,height:1024});
    if(variant==='custom-to-nano'){
+    await page.locator('[data-workspace-prompt]').fill('Keep this manual image prompt.');
+    await page.getByRole('tab',{name:'AI assistant',exact:true}).click();
+    const message = page.getByRole('textbox',{name:'Message Milo',exact:true});
+    await message.fill('Soft window light.\nPreserve the portrait framing.');
     await page.getByRole('button',{name:/^Change model:/}).click();await page.getByRole('searchbox',{name:'Search models',exact:true}).fill('Nano Banana 2.1');
     await page.locator('[data-model-id="nano-banana-2-1"]').getByRole('button',{name:/^Choose /}).click();
+    await expect(message).toHaveValue('Soft window light.\nPreserve the portrait framing.');
+    await page.getByRole('tab',{name:'Prompt',exact:true}).click();
+    await expect(page.locator('[data-workspace-prompt]')).toHaveValue('Keep this manual image prompt.');
+    assert.equal(requests.length,0);
     await page.getByRole('button',{name:/^Resolution:/}).click();await page.getByRole('option',{name:/1K/}).click();
     await page.getByRole('button',{name:/^Format:/}).click();await page.getByRole('option',{name:/1:1/}).click();
    }
