@@ -66,7 +66,7 @@ test('actual workspace handles local intent history and retires stale asynchrono
     localStorage.setItem('maxvideoai.audio.creation.v1:a',JSON.stringify({version:1,drafts:{
       voice:{...newAudioDraft('voice'),script:'Voice draft'},
       sfx:{...newAudioDraft('sfx'),prompt:'An electric click'},
-      ambience:{...newAudioDraft('ambience'),prompt:'Gentle rain'},
+      ambience:{...newAudioDraft('ambience'),soundModel:undefined,prompt:'Gentle rain'},
     }}));
     dom.window.history.replaceState(null,'','?intent=voice&job=linked-job&reuse=1&context=studio');
     await render('a');await tick();
@@ -88,7 +88,9 @@ test('actual workspace handles local intent history and retires stale asynchrono
     assert.ok(generateButton().disabled,'old voice quote is invalidated immediately');
     await act(async()=>linkedRestore({jobId:'linked-job',status:'completed',audioUrl:'https://fixture.example/stale.mp3',settingsSnapshot:{pack:'voice_only',script:'Wrong restoration'}}));
     assert.equal(dom.window.document.querySelector('aside > article audio'),null,'retired query-job callback cannot change current result');
-    await choose('Ambiences');await choose('Sound effects');
+    await choose('Ambiences');
+    assert.equal(dom.window.document.querySelector('select')?.value,'','saved pre-upgrade ambience keeps its original route');
+    await choose('Sound effects');
     assert.equal(intent(),'sfx');
     const traverse = (direction:'back'|'forward') => act(async()=>{
       await new Promise<void>(resolve=>{dom.window.addEventListener('popstate',()=>resolve(),{once:true});dom.window.history[direction]();});
@@ -101,6 +103,19 @@ test('actual workspace handles local intent history and retires stale asynchrono
     await traverse('forward');assert.equal(intent(),'sfx');
     await act(async()=>root.render(null));
     dom.window.history.replaceState(null,'','/app/audio');
+    localStorage.setItem('maxvideoai.audio.creation.v1:a',JSON.stringify({version:1,drafts:{voice:{
+      ...newAudioDraft('voice'),voiceModel:'qwen3-1.7b',qwenVoice:'Vivian',script:'The first take',
+    }}}));
+    await render('a'); await tick();
+    await click('Generate');
+    await act(async()=>review.runs.at(-1).resolve(generateResult('same-speaker')));
+    const count = review.runs.length;
+    await click('New line with this voice');
+    assert.equal(dom.window.document.querySelector('textarea')?.value,'');
+    assert.equal((dom.window.document.querySelector('select[aria-label=Voice]') as HTMLSelectElement).value,'Vivian');
+    assert.ok(generateButton().disabled);
+    assert.equal(review.runs.length,count);
+    await act(async()=>root.render(null));
     for(const transition of ['roundtrip','remount']) {
       localStorage.setItem('maxvideoai.audio.creation.v1:a',JSON.stringify({version:1,drafts:{voice:{...newAudioDraft('voice'),script:'An owned script'}}}));
       await render('a');await tick();

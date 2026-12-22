@@ -1,3 +1,4 @@
+import { AUDIO_VOICE_MODELS, AUDIO_SOUND_MODELS, AUDIO_LYRIA3_MODEL_VALUES } from '@/lib/audio-generation';
 import * as z from 'zod/v4';
 import { AUDIO_PACK_VALUES } from '@/lib/audio-generation';
 import { montageSettingsSchema } from '@/lib/studio/montage-contract';
@@ -20,17 +21,18 @@ export const listAudioCapabilitiesOutputSchema = z.object({
   modes: z.array(z.object({
     mode: z.enum(AUDIO_PACK_VALUES), engineId: z.string(), label: z.string(), output: z.enum(['audio', 'video_or_both']), available: z.boolean(),
     variants: z.array(z.object({
+      voiceSample: z.enum(['optional', 'unsupported']).optional(),
       settingsGuide: z.object({ required: strings, optional: strings, requiredWithoutSource: strings.optional() }).optional(),
-      settings: z.object({ voiceModel: z.enum(['seed', 'minimax', 'eleven-v4']).optional(), musicEnabled: z.boolean().optional(), musicModel: z.enum(['clip', 'pro']).optional() }).passthrough(), models: z.array(z.object({ id: z.string(), name: z.string() }).passthrough()), available: z.boolean(), unavailableReason: z.string().nullable() }).passthrough()),
+      settings: z.object({ soundModel: z.enum(AUDIO_SOUND_MODELS).optional(), voiceModel: z.enum(AUDIO_VOICE_MODELS).optional(), musicEnabled: z.boolean().optional(), musicModel: z.enum(AUDIO_LYRIA3_MODEL_VALUES).optional() }).passthrough(), models: z.array(z.object({ id: z.string(), name: z.string() }).passthrough()), available: z.boolean(), unavailableReason: z.string().nullable() }).passthrough()),
     prompt: z.object({ required: z.boolean(), maxChars: z.number() }).passthrough(),
     mood: z.object({ required: z.boolean(), values: strings }).passthrough(),
     narration: z.object({ required: z.literal(true), maxChars: z.number() }).passthrough().nullable(),
     lyrics: z.object({ required: z.literal(true), maxChars: z.number() }).passthrough().nullable(),
     duration: z.object({ source: z.string(), minSeconds: z.number().optional(), maxSeconds: z.number().optional(), clipSeconds: z.number().optional(), suggestedSeconds: z.array(z.number()).optional() }).passthrough(),
-    references: z.object({ sourceVideo: z.enum(['required', 'optional', 'unsupported']), voiceSample: z.enum(['optional_seed_only', 'unsupported']), identity: z.literal('owned_asset_or_exact_job_output') }).passthrough(),
+    references: z.object({ sourceVideo: z.enum(['required', 'optional', 'unsupported']), voiceSample: z.enum(['by_variant', 'unsupported']), identity: z.literal('owned_asset_or_exact_job_output') }).passthrough(),
   }).passthrough()),
   quality: z.object({ standard: z.literal(true), high: z.literal(false) }).passthrough(),
-  options: z.object({ minimaxVoices: strings, seedVoices: strings, seedFormats: strings, seedSampleRates: z.array(z.number()), languages: strings, moods: strings, musicBpm: z.array(z.number()) }).passthrough(),
+  options: z.object({ qwenVoices: strings.optional(), minimaxVoices: strings, seedVoices: strings, seedFormats: strings, seedSampleRates: z.array(z.number()), languages: strings, moods: strings, musicBpm: z.array(z.number()) }).passthrough(),
   confirmation: z.object({ required: z.literal(true), prepareTool: z.literal('prepare_audio_generation'), confirmTool: z.literal('confirm_audio_generation'), automaticRetry: z.literal(false) }).passthrough(),
   pricingPolicyRevision: z.string(), revision: z.string(),
 }).passthrough();

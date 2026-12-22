@@ -1,3 +1,4 @@
+import { AUDIO_VOICE_MODEL_LABELS, AUDIO_SOUND_ROUTES } from '@/lib/audio-generation';
 import { findElevenVoice } from '@/lib/audio-eleven-voices';
 import type {SeedanceEditSourceFacts} from '../seedance-edit-source';
 import {seedanceEditSourceLabel} from '../seedance-edit-source-copy';
@@ -140,7 +141,10 @@ export function conversationQuotePresentation(request: NonNullable<ImageConversa
         request.settings.lyrics ? `${t('Lyrics','Paroles', "Letra")}: ${request.settings.lyrics}` : ''].filter(Boolean).join('\n\n'),
       referenceSummary,
       settings: [voice ? '' : request.settings.durationSec ? `${request.settings.durationSec} s` : '',
-        request.settings.language, findElevenVoice(request.settings.elevenVoiceId)?.name, cloned ? t('cloned voice','voix clonée', "voz clonada") : request.settings.voiceModel,
+        request.settings.language, findElevenVoice(request.settings.elevenVoiceId)?.name, request.settings.qwenVoice, request.settings.minimaxVoiceId,
+        request.settings.voiceModel ? AUDIO_VOICE_MODEL_LABELS[request.settings.voiceModel] : '',
+        request.settings.soundModel ? AUDIO_SOUND_ROUTES[request.settings.soundModel].label : '',
+        cloned ? t('voice sample','extrait vocal', 'muestra de voz') : request.settings.seedAudioVoice,
         voice ? request.settings.seedAudioOutputFormat : request.settings.musicModel, request.settings.mood,
         request.settings.musicEnabled===false ? t('no music','sans musique', "sin música") : ''].filter(Boolean).join(' · ')};
   }

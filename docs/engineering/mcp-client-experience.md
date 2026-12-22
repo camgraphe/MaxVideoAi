@@ -1825,3 +1825,31 @@ The comparison descriptor measures 1,736 UTF-8 bytes. The local policy
 fingerprint is `e3bb5390ac6db328bddea11554d4fcbfb3b4d65c7aea2e94ffa6d98153e952a8`.
 After a release, verify both an open resolution and an explicit resolution
 in a new ChatGPT conversation after tool discovery refreshes.
+
+## 22 December 2026 — Audio voice continuity (local candidate)
+
+Both profiles keep the existing three Audio tools and their publication gates.
+Use `list_audio_capabilities` with `mode: "voice_only"` for a new line. An
+authorized recording can limit discovery with `withVoiceSample: true`. For
+a prior Audio job, supply `voiceJobId` and inspect `reuse.identity`.
+Only an exact preset or the original owned sample supplies a speaker identity.
+A direction alone has no stable identity. Supply a new script and its language.
+Use a separate take for each speaker. A video soundtrack replaces audio and
+keeps the existing image stream. It provides no automatic translation or lip sync.
+
+The read is scoped to the connected owner's completed, visible Audio job.
+It omits historical text, URLs, temporary embeddings and provider request IDs.
+Preparation resolves references again and requires rights. The discovery
+filters preserve the full quote revision. Only explicit confirmation of the
+current price may launch a single attempt. A model change needs a fresh quote.
+
+The full offline inventory measured 1,544 UTF-8 bytes for instructions,
+491 for Audio discovery, 1,499 for preparation and 747 for confirmation.
+The reviewed fingerprint is
+`31bddaaa70388cef051f428ddd464c2d84b22ff9e43f605a1f0fd14d32550c5a`.
+The selection expectations and approval rules are unchanged. The local
+client check and direct/directory in-memory Audio tests exercise metadata,
+filtering and service boundaries. The production read still returned the
+former three voice variants. After a release refresh discovery and check
+a new conversation in each host before claiming host selection or playback.
+See [Audio variants](audio-variants.md) for routes and limits.

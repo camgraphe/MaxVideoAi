@@ -1,3 +1,4 @@
+import { AUDIO_VOICE_MODELS, AUDIO_SOUND_MODELS, AUDIO_QWEN_VOICES } from '@/lib/audio-generation';
 import { AUDIO_ELEVEN_VOICE_IDS } from '@/lib/audio-eleven-voices';
 import { createHash } from 'node:crypto';
 import { z } from 'zod';
@@ -20,7 +21,8 @@ export const audioGenerationSettingsSchema = z.object({
   musicModel: z.enum(AUDIO_LYRIA3_MODEL_VALUES).optional(),
   musicBpm: z.number().refine(value => (AUDIO_LYRIA3_BPM_VALUES as readonly number[]).includes(value)).optional(),
   musicEnabled: z.boolean().optional(), exportAudioFile: z.boolean().optional(),
-  voiceModel: z.enum(['seed', 'minimax', 'eleven-v4']).optional(),
+  soundModel: z.enum(AUDIO_SOUND_MODELS).optional(), qwenVoice: z.enum(AUDIO_QWEN_VOICES).optional(),
+  voiceModel: z.enum(AUDIO_VOICE_MODELS).optional(),
   elevenVoiceId: z.string().refine(value => (AUDIO_ELEVEN_VOICE_IDS as readonly string[]).includes(value)).optional(),
   elevenStability: z.number().finite().min(0).max(1).optional(), elevenSimilarityBoost: z.number().finite().min(0).max(1).optional(), minimaxVoiceId: z.enum(AUDIO_MINIMAX_VOICE_VALUES).optional(),
   voiceGender: z.enum(AUDIO_VOICE_GENDER_VALUES).optional(), voiceProfile: z.enum(AUDIO_VOICE_PROFILE_VALUES).optional(),

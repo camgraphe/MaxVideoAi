@@ -39,6 +39,7 @@ export type StudioConversationQuoteSettings = {
   quality?: string; imageWidth?: number; imageHeight?: number; outputFormat?: string;
   fps?: number; loop?: boolean; hdr?: boolean; exrExport?: boolean; enableWebSearch?: boolean;
   elevenVoiceId?: string; elevenStability?: number; elevenSimilarityBoost?: number;
+  qwenVoice?: string; minimaxVoiceId?: string; seedAudioVoice?: string; soundModel?: string;
   voiceModel?: string; musicModel?: string; seedAudioOutputFormat?: string; seedAudioSampleRate?: number;
   musicEnabled?: boolean; exportAudioFile?: boolean; language?: string;
   startTimeSec?: number; retakeMode?: string; extendPosition?: string;

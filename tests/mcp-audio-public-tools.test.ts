@@ -170,6 +170,12 @@ test('voice narration alone can reach preparation in French and English without 
     const seen: string[] = [];
     const {client,server} = await connected(true, true, profile, {
       listAudioCapabilities: async () => catalog,
+      readOwnedVoiceSettings: async (account, id) => {
+        assert.equal(account.userId,principal.userId);
+        assert.equal(id,'first-take');
+        return {settings:{voiceModel:'qwen3-1.7b',language:'english'},references:[
+          {role:'voice_sample',asset:{type:'asset',kind:'audio',assetId:'owned'}}], identity:'original_sample'};
+      },
       prepareAudioGeneration: async input => {
         const summary = normalizeAudioGenerationRequest({schemaVersion:1, references:[], outputCount:1, ...input});
         seen.push(summary.prompt);
@@ -186,6 +192,15 @@ test('voice narration alone can reach preparation in French and English without 
     const raw = await client.callTool({name:'list_audio_capabilities', arguments:{}});
     assert.notEqual(raw.isError, true);
     assert.equal(raw.structuredContent!.revision, catalog.revision, 'MCP guidance cannot invalidate an active quote');
+    const filtered = await client.callTool({name:'list_audio_capabilities',
+      arguments:{mode:'voice_only',withVoiceSample:true,voiceJobId:'first-take'}});
+    assert.notEqual(filtered.isError,true);
+    const selected = filtered.structuredContent!.modes as typeof catalog.modes;
+    assert.equal(selected.length,1);
+    assert.deepEqual(selected[0].variants.map(v=>v.settings.voiceModel),['seed-1.5','qwen3-1.7b','seed']);
+    assert.equal((filtered.structuredContent!.reuse as {identity:string}).identity,'original_sample');
+    assert.equal(filtered.structuredContent!.revision,catalog.revision);
+    assert.deepEqual(seen,[]);
     const modes = raw.structuredContent!.modes as Array<typeof catalog.modes[number]>;
     const voice = modes.find(entry => entry.mode === 'voice_only')!;
     assert.equal(voice.prompt.required, false);

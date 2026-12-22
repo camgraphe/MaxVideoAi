@@ -29,11 +29,15 @@ import {
   type AudioSeedAudioSampleRate,
   type AudioSeedAudioVoice,
   type AudioVoiceDelivery,
+  type AudioVoiceModel,
   type AudioVoiceGender,
   type AudioVoiceProfile,
 } from '@/lib/audio-generation';
 import AudioLatestRendersRail from './AudioLatestRendersRail';
 import { AudioGeneratedVideoPickerModal } from './_components/audio-generated-video-picker';
+import { newAudioDraft } from '@/lib/audio-creation';
+import { acceptsVoiceSample, isMinimaxVoice } from '@/lib/audio-generation';
+import { AudioSoundtrackPicker } from './_components/AudioSoundtrackPicker.client';
 import { AudioWorkspaceComposerSurface } from './_components/audio-workspace-composer-surface';
 import { useAudioActiveJobPolling } from './_hooks/useAudioActiveJobPolling';
 import { useAudioGenerationRunner } from './_hooks/useAudioGenerationRunner';
@@ -81,6 +85,8 @@ export default function AudioWorkspace() {
   const [intensity, setIntensity] = useState<AudioIntensity>(DEFAULT_INTENSITY);
   const [prompt, setPrompt] = useState('');
   const [script, setScript] = useState('');
+  const [selection, setSelection] = useState(() => ({ ...newAudioDraft('voice'), voiceModel: 'seed-1.5' as AudioVoiceModel }));
+  const [stereo, setStereo] = useState(true);
   const [voiceGender, setVoiceGender] = useState<AudioVoiceGender>(DEFAULT_VOICE_GENDER);
   const [voiceProfile, setVoiceProfile] = useState<AudioVoiceProfile>(DEFAULT_VOICE_PROFILE);
   const [voiceDelivery, setVoiceDelivery] = useState<AudioVoiceDelivery>(DEFAULT_VOICE_DELIVERY);
@@ -137,6 +143,7 @@ export default function AudioWorkspace() {
     setActiveJob,
     setExportAudioFile,
     setIntensity,
+    setSelection, setStereo,
     setLanguage,
     setManualDurationSec,
     setMusicBpm,
@@ -165,11 +172,11 @@ export default function AudioWorkspace() {
   const showMood = packConfig.requiresMood;
   const showIntensity = pack !== 'voice_only';
   const showVoiceFields = packConfig.includesVoice;
-  const showSeedAudioVoice = showVoiceFields && !voiceSample;
+  const showSeedAudioVoice = showVoiceFields && selection.voiceModel === 'seed' && !voiceSample;
   const showMusicToggle = packConfig.supportsMusicToggle;
   const showExportToggle = packConfig.supportsAudioExport;
   const showManualDuration = pack === 'music_only' && !sourceVideo?.url;
-  const showMusicModel = showManualDuration;
+  const showMusicModel = showManualDuration || (showMusicToggle && musicEnabled);
   const showMusicBpm = pack === 'music_only' || (showMusicToggle && musicEnabled);
   const currentOutputKind: AudioOutputKind = packConfig.audioOnly ? 'audio' : exportAudioFile ? 'both' : 'video';
   const modeOptions = useMemo(() => buildAudioModeOptions(copy), [copy]);
@@ -204,7 +211,7 @@ export default function AudioWorkspace() {
   }, [manualDurationSec, pack, script, sourceVideo?.durationSec]);
 
   const canGenerate =
-    Boolean(user) &&
+    Boolean(user) && !isUploadingVoice && !isUploadingSource &&
     (!sourceVideoRequired || !sourceVideo?.durationSec || sourceVideo.durationSec <= 10) &&
     (!sourceVideoRequired || Boolean(sourceVideo?.url)) &&
     (pack !== 'music_only' || Boolean(sourceVideo?.url) || manualDurationSec >= 3) &&
@@ -254,7 +261,7 @@ export default function AudioWorkspace() {
     copy,
     exportAudioFile,
     intensity,
-    language,
+    selection, stereo, language,
     locale,
     manualDurationSec,
     mood,
@@ -367,6 +374,16 @@ export default function AudioWorkspace() {
     <div className="flex flex-1 min-w-0 flex-col bg-bg xl:flex-row">
       <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
         <AudioWorkspaceComposerSurface
+          soundtrackPicker={<AudioSoundtrackPicker locale={locale} voice={showVoiceFields} video={sourceVideoRequired}
+            selection={selection} hasSample={Boolean(voiceSample)} stereo={stereo} setStereo={setStereo}
+            onChange={patch => {
+              if (patch.voiceModel === 'seed-1.5' && seedAudioOutputFormat === 'pcm') setSeedAudioOutputFormat('mp3');
+              if (patch.voiceModel === 'seed-1.5' && seedAudioOutputFormat === 'ogg_opus') setSeedAudioSampleRate(48000);
+              setSelection(previous => ({ ...previous, ...patch }));
+            }} language={language} setLanguage={setLanguage} />}
+          allowSample={acceptsVoiceSample(selection.voiceModel)}
+          allowFormat={selection.voiceModel === 'seed' || selection.voiceModel === 'seed-1.5'}
+          allowSpeed={isMinimaxVoice(selection.voiceModel) || selection.voiceModel === 'seed' || selection.voiceModel === 'seed-1.5'}
           activeJobId={activeJob?.jobId ?? null}
           previewJob={activeJob}
           previewResult={result}
@@ -415,7 +432,10 @@ export default function AudioWorkspace() {
           setMusicEnabled={setMusicEnabled}
           setPrompt={setPrompt}
           setScript={setScript}
-          setSeedAudioOutputFormat={setSeedAudioOutputFormat}
+          setSeedAudioOutputFormat={next => {
+            if (next === 'ogg_opus' && selection.voiceModel === 'seed-1.5') setSeedAudioSampleRate(48000);
+            setSeedAudioOutputFormat(next);
+          }}
           setSeedAudioPitch={setSeedAudioPitch}
           setSeedAudioSampleRate={setSeedAudioSampleRate}
           setSeedAudioSpeed={setSeedAudioSpeed}
@@ -436,11 +456,12 @@ export default function AudioWorkspace() {
           sourceVideoRequired={sourceVideoRequired}
           voiceInputRef={voiceInputRef}
           seedAudioOutputFormat={seedAudioOutputFormat}
-          seedAudioOutputFormatOptions={seedAudioOutputFormatOptions}
+          seedAudioOutputFormatOptions={seedAudioOutputFormatOptions.filter(o => selection.voiceModel !== 'seed-1.5' || o.value !== 'pcm')}
           seedAudioPitch={seedAudioPitch}
           seedAudioPitchOptions={seedAudioPitchOptions}
           seedAudioSampleRate={seedAudioSampleRate}
-          seedAudioSampleRateOptions={seedAudioSampleRateOptions}
+          seedAudioSampleRateOptions={seedAudioSampleRateOptions.filter(option =>
+            selection.voiceModel !== 'seed-1.5' || seedAudioOutputFormat !== 'ogg_opus' || option.value === 48000)}
           seedAudioSpeed={seedAudioSpeed}
           seedAudioSpeedOptions={seedAudioSpeedOptions}
           seedAudioVoice={seedAudioVoice}

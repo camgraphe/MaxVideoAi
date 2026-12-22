@@ -1,3 +1,4 @@
+import { AUDIO_SOUND_ROUTES } from '@/lib/audio-generation';
 import type { AudioIntensity, AudioLyria3Model, AudioMood } from '@/lib/audio-generation';
 import {
   generateGoogleVertexLyria3Track,
@@ -36,6 +37,13 @@ export async function generateMusicTrack(input: {
   preferLyria3?: boolean;
   generateGoogleVertexLyria3TrackFn?: typeof generateGoogleVertexLyria3Track;
 }): Promise<AudioProviderResult> {
+  if (input.musicModel === 'lyria-3.5') {
+    const prompt = [buildMusicPrompt(input.mood, input.intensity, input.prompt), 'Instrumental only, no vocals.',
+      input.durationSec + ' seconds.', input.musicBpm ? input.musicBpm + ' BPM.' : ''].join(' ');
+    return runAudioRoleWithFallback('music', () => ({ prompt }), {
+      candidates: [AUDIO_SOUND_ROUTES[input.musicModel]], subscribe: options?.subscribe, timeoutMs: options?.timeoutMs,
+    });
+  }
   if (options?.preferLyria3 !== false) {
     if (!options?.generateGoogleVertexLyria3TrackFn && !isGoogleVertexLyria3Configured()) {
       throw new AudioProviderError('music', [{ providerKey: GOOGLE_VERTEX_LYRIA3_PROVIDER_KEY,

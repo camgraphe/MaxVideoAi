@@ -22,7 +22,7 @@ test('every audio quote names the operation being purchased, preserving lyrics a
   }
 });
 
-test('a finished video soundtrack quote identifies its source video and cloned voice',()=>{
+test('a finished video soundtrack quote identifies its source video and reference-guided narration',()=>{
   const request=normalizeAudioGenerationRequest({schemaVersion:1,outputCount:1,surface:'audio',mode:'cinematic_voice',engineId:'audio-cinematic-voice',prompt:'Light energetic music',
     settings:{script:'Find your next adventure.',language:'english',voiceModel:'seed',durationSec:6,mood:'documentary'},
     references:[{role:'source_video',asset:{type:'asset',assetId:'ma_'+ 'a'.repeat(32),kind:'video'}},
@@ -32,7 +32,7 @@ test('a finished video soundtrack quote identifies its source video and cloned v
   assert.match(shown.direction,/Find your next adventure\./);
   assert.match(shown.direction,/Light energetic music/);
   assert.match(shown.settings,/6 s/);
-  assert.match(shown.settings,/cloned voice/);
+  assert.match(shown.settings,/Seed Audio 1\.0 · voice sample/);
   assert.match(shown.referenceSummary,/source video/);
   assert.match(shown.referenceSummary,/voice sample/);
   assert.equal(conversationQuotePresentation(request,'fr').title,'Bande-son vidéo avec voix');

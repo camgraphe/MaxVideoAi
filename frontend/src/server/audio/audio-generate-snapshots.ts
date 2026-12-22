@@ -51,6 +51,8 @@ export function buildInitialAudioSettingsSnapshot(params: {
   return {
     schemaVersion: 3,
     voiceModel: normalized.voiceModel,
+    qwenVoice: normalized.qwenVoice,
+    soundModel: normalized.soundModel,
     elevenVoiceId: normalized.elevenVoiceId,
     elevenStability: normalized.elevenStability,
     elevenSimilarityBoost: normalized.elevenSimilarityBoost,

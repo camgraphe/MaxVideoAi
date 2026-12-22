@@ -390,7 +390,7 @@ function hasMpegAudioFrame(buffer: Buffer): boolean {
     && sampleRate !== 0x03;
 }
 
-function detectOriginalAudioContainer(buffer: Buffer): { extension: string; mime: string } | null {
+export function detectOriginalAudioContainer(buffer: Buffer): { extension: string; mime: string } | null {
   if (buffer.length >= 12 && buffer.subarray(0, 4).toString() === 'RIFF' && buffer.subarray(8, 12).toString() === 'WAVE') {
     return { extension: 'wav', mime: 'audio/wav' };
   }

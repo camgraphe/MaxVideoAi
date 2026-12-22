@@ -72,17 +72,18 @@ export function studioAudioCapabilityDetails(capabilities: ReturnType<typeof lis
   if (!modes.length) return null;
   const variants=modes.flatMap(mode=>mode.variants.filter(variant=>variant.available));
   const seed=variants.some(variant=>variant.settings.voiceModel==='seed');
-  const eleven=variants.some(variant=>variant.settings.voiceModel==='eleven-v4');
-  const minimax=variants.some(variant=>variant.settings.voiceModel==='minimax');
+  const eleven=variants.some(variant=>variant.settings.voiceModel?.startsWith('eleven-'));
+  const minimax=variants.some(variant=>variant.settings.voiceModel?.startsWith('minimax'));
   const music=modes.some(mode=>mode.mode==='music_only'||mode.mode==='cinematic'||mode.mode==='cinematic_voice');
   const parameters=modes.flatMap(mode=>mode.variants.filter(variant=>variant.available).flatMap(variant=>projectAudioVariantSettings(mode.mode,variant)));
   const permits=(key: 'seedAudioOutputFormat' | 'seedAudioSampleRate',value: string | number)=>parameters.some(parameter=>parameter.key===key && parameter.values?.includes(value));
   const options={...capabilities.options,
+    qwenVoices: variants.some(v=>v.settings.voiceModel==='qwen3-1.7b') ? capabilities.options.qwenVoices : [],
     elevenVoices: eleven ? capabilities.options.elevenVoices : [],
     seedVoices: seed ? capabilities.options.seedVoices : [],minimaxVoices: minimax ? capabilities.options.minimaxVoices : [],
     seedFormats: capabilities.options.seedFormats.filter(format=>permits('seedAudioOutputFormat',format)),
     seedSampleRates: capabilities.options.seedSampleRates.filter(rate=>permits('seedAudioSampleRate',rate)),
-    languages: seed || minimax || eleven ? capabilities.options.languages : [],moods: music ? capabilities.options.moods : [],musicBpm: music ? capabilities.options.musicBpm : [],
+    languages: variants.some(v=>v.settings.voiceModel) ? capabilities.options.languages : [],moods: music ? capabilities.options.moods : [],musicBpm: music ? capabilities.options.musicBpm : [],
   };
   const references:('source_video'|'voice_sample')[]=[];
   if(modes.some(mode=>mode.references.sourceVideo!=='unsupported'))references.push('source_video');

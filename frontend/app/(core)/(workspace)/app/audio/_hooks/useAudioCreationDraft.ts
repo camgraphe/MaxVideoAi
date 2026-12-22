@@ -27,6 +27,8 @@ export function useAudioCreationDraft(userId: string | null, intent: AudioCreati
         if (raw?.version === 1) for (const key of AUDIO_CREATION_INTENTS) {
           const value = raw.drafts?.[key];
           if (!value || typeof value !== 'object') continue;
+          // An absent soundModel on a saved draft selects the original song/ambience route.
+          if (value.soundModel === undefined) drafts[key].soundModel = undefined;
           // Only known fields of the same primitive shape can enter state from storage.
           for (const field of Object.keys(drafts[key]) as Array<keyof AudioCreationDraft>) {
             if (field === 'reference') {
@@ -39,6 +41,7 @@ export function useAudioCreationDraft(userId: string | null, intent: AudioCreati
         }
         if (guest && AUDIO_CREATION_INTENTS.includes(guest.intent) && guest.draft && typeof guest.draft === 'object') {
           const key = guest.intent as AudioCreationIntent;
+          if (guest.draft.soundModel === undefined) drafts[key].soundModel = undefined;
           for (const field of Object.keys(drafts[key]) as Array<keyof AudioCreationDraft>) {
             if (field !== 'reference' && typeof guest.draft[field] === typeof drafts[key][field]) Object.assign(drafts[key], { [field]: guest.draft[field] });
           }

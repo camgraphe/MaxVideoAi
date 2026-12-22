@@ -24,7 +24,7 @@ export function readMobileAudioCatalog(capabilities = listAudioCapabilities(), w
       lyrics,
       ...(withReferences ? { references: {
         sourceVideo: entry.references.sourceVideo as 'required' | 'optional' | 'unsupported',
-        voiceSample: entry.references.voiceSample === 'optional_seed_only' ? 'optional_seed_only' as const : 'unsupported' as const,
+        voiceSample: entry.references.voiceSample === 'by_variant' ? 'by_variant' as const : 'unsupported' as const,
       }} : {}),
       duration: !withReferences && mode === 'music_only' ? { ...duration, source: 'requested' } : duration,
       variants: entry.variants.map((variant) => {
@@ -33,7 +33,8 @@ export function readMobileAudioCatalog(capabilities = listAudioCapabilities(), w
           if (value != null) settings[key] = value;
         }
         return {
-          settings,
+          settings, ...(withReferences ? {voiceSample: variant.voiceSample} : {}),
+          modelLabels: variant.models.map(model => model.name),
           available: variant.available,
           controls: projectAudioVariantSettings(mode, variant),
         };

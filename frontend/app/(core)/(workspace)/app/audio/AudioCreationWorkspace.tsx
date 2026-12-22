@@ -154,7 +154,7 @@ function OwnedAudioCreationWorkspace({ userId }: { userId: string | null }) {
       const response = await runAudioGenerate({ ...submitted, submissionId: getAudioSubmissionId(userId, inputKey, submissionIds.current), expectedQuote: { inputKey, totalCents: quote.pricing.totalCents, currency: quote.pricing.currency, expiresAt: quote.expiresAt } }, { canContinue });
       if (!stillOwned()) return;
       clearAudioSubmissionId(userId, inputKey, submissionIds.current);
-      if (sequence === restoreSequence.current) setResult({ ...response, engineLabel: copy.intents[intent][0], settingsSnapshot: { pack: submitted.pack, script: submitted.script, prompt: submitted.prompt, lyrics: submitted.lyrics, providers: response.providers, voiceModel: submitted.voiceModel, elevenVoiceId: submitted.elevenVoiceId, elevenStability: submitted.elevenStability, elevenSimilarityBoost: submitted.elevenSimilarityBoost, minimaxVoiceId: submitted.minimaxVoiceId, seedAudioVoice: submitted.seedAudioVoice, seedAudioOutputFormat: submitted.seedAudioOutputFormat, seedAudioSampleRate: Number(submitted.seedAudioSampleRate) || null, voiceDelivery: submitted.voiceDelivery, voiceProfile: submitted.voiceProfile, voiceGender: submitted.voiceGender, seedAudioSpeed: draft.speed, seedAudioVolume: draft.volume, seedAudioPitch: draft.pitch, language: draft.language, musicModel: submitted.musicModel, musicBpm: draft.bpm, refs: { voiceSampleUrl: draft.reference?.url }, measuredDurationSec: response.durationSec, requestedDurationSec: response.requestedDurationSec } });
+      if (sequence === restoreSequence.current) setResult({ ...response, engineLabel: copy.intents[intent][0], settingsSnapshot: { pack: submitted.pack, script: submitted.script, prompt: submitted.prompt, lyrics: submitted.lyrics, providers: response.providers, voiceModel: submitted.voiceModel, qwenVoice: submitted.qwenVoice, soundModel: submitted.soundModel, elevenVoiceId: submitted.elevenVoiceId, elevenStability: submitted.elevenStability, elevenSimilarityBoost: submitted.elevenSimilarityBoost, minimaxVoiceId: submitted.minimaxVoiceId, seedAudioVoice: submitted.seedAudioVoice, seedAudioOutputFormat: submitted.seedAudioOutputFormat, seedAudioSampleRate: Number(submitted.seedAudioSampleRate) || null, voiceDelivery: submitted.voiceDelivery, voiceProfile: submitted.voiceProfile, voiceGender: submitted.voiceGender, seedAudioSpeed: draft.speed, seedAudioVolume: draft.volume, seedAudioPitch: draft.pitch, language: draft.language, musicModel: submitted.musicModel, musicBpm: draft.bpm, refs: { voiceSampleUrl: draft.reference?.url }, measuredDurationSec: response.durationSec, requestedDurationSec: response.requestedDurationSec } });
       window.dispatchEvent(new CustomEvent('jobs:status', { detail: { ...response, finalPriceCents: response.pricing.totalCents } }));
       void mutate();
     } catch { if (canContinue()) { setNotice(copy.error); retry(); } }
@@ -178,7 +178,7 @@ function OwnedAudioCreationWorkspace({ userId }: { userId: string | null }) {
         await new Promise<void>((resolve, reject) => {
           const audio = new Audio(); const timeout = setTimeout(() => finish(false), 8000);
           const finish = (ok: boolean) => { clearTimeout(timeout); audio.removeAttribute('src'); audio.load(); if (ok) resolve(); else reject(new Error('duration')); };
-          audio.onloadedmetadata = () => finish(Number.isFinite(audio.duration) && audio.duration > 0 && audio.duration <= 30);
+          audio.onloadedmetadata = () => finish(Number.isFinite(audio.duration) && audio.duration >= (draft.voiceModel === 'seed' ? 0.001 : 2) && audio.duration <= 30);
           audio.onerror = () => finish(false); audio.src = url;
         });
       } finally { URL.revokeObjectURL(url); }
@@ -204,6 +204,14 @@ function OwnedAudioCreationWorkspace({ userId }: { userId: string | null }) {
     }
     updateDraft(audioCreationReusePatch(snapshot, draft, copy.reference));
   };
+  const newLine = () => {
+    const snapshot = result?.settingsSnapshot;
+    if (intent !== 'voice' || !snapshot) return;
+    const previous = audioCreationReusePatch(snapshot, draft, copy.reference);
+    // Keep any new words already written. Never carry the previous take's text into a new quote.
+    updateDraft({ ...previous, script: draft.script.trim() === snapshot.script?.trim() ? '' : draft.script });
+    document.getElementById('audio-creation-text')?.focus();
+  };
   // Cross-intent reuse waits for navigation and an owned job read, then applies once.
   const reuseRef = useRef('');
   useEffect(() => {
@@ -223,7 +231,7 @@ function OwnedAudioCreationWorkspace({ userId }: { userId: string | null }) {
         {quoteError ? <button type="button" className={styles.retry} onClick={retry}>{copy.retry}</button> : null}
         {userId ? <GenerationActionHelp hint={miloGeneration.hint}><button type="button" aria-disabled={miloGeneration.blocked || undefined} className={styles.generate} disabled={!quote || pending.includes(quote.inputKey) || uploading} onClick={() => void generate()}>{copy.generate}{price ? <span className="app-generation-price"> · {price}</span> : null}<span aria-hidden>↗</span></button></GenerationActionHelp> : <a className={styles.generate} href={buildLoginHref({ mode: 'signin', nextPath: buildAuthReturnTarget(pathname, params) })}>{copy.signIn}</a>}
       </div>
-    </div><AudioCreationResults intent={intent} copy={copy} result={result} pending={pending.length} onReuse={reuse}>
+    </div><AudioCreationResults intent={intent} copy={copy} result={result} pending={pending.length} onReuse={reuse} onNewLine={newLine}>
       {!pending.length && !result && (!userId || (!isLoading && !historyError && !jobs.length)) ? <StarterMediaShelf surface="audio" /> : null}
       <section className={styles.history}><h2>{copy.history}</h2><p className={styles.historyHint}>{copy.historyHint}</p>
         {userId && isLoading ? <p>{copy.loadingHistory}</p> : null}
@@ -253,6 +261,6 @@ function OwnedAudioCreationWorkspace({ userId }: { userId: string | null }) {
         }) : null}
       </section>
     </AudioCreationResults></div>
-    {userId ? <ReferenceLibrary key={userId} open={libraryOpen} intent={JSON.stringify([intent,draft.voiceModel])} locale={locale} userId={userId} copy={copy} onClose={() => setLibraryOpen(false)} onSelect={reference => { updateDraft({ reference }); setLibraryOpen(false); }} /> : null}
+    {userId ? <ReferenceLibrary minDuration={draft.voiceModel === 'seed' ? 0 : 2} key={userId} open={libraryOpen} intent={JSON.stringify([intent,draft.voiceModel])} locale={locale} userId={userId} copy={copy} onClose={() => setLibraryOpen(false)} onSelect={reference => { updateDraft({ reference }); setLibraryOpen(false); }} /> : null}
   </main>;
 }

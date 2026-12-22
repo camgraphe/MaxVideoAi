@@ -66,6 +66,27 @@ test('Audio auditions survive Strict Mode, load only on Play and stop when the v
     await page.getByLabel('Model', { exact: true }).selectOption('minimax');
     assert.equal(await page.getByLabel('Speed', { exact: true }).count(), 1);
     assert.equal(await page.locator('audio').count(), 0);
+    const model = page.getByLabel('Model', { exact: true });
+    const voice = page.getByLabel('Voice', { exact: true });
+    const payload = async () => JSON.parse(await page.locator('#request').innerText());
+    await model.selectOption('minimax-2.8-hd');
+    await voice.selectOption({index:1});
+    const mini = await payload();
+    assert.ok(mini.minimaxVoiceId);
+    await model.selectOption('qwen3-1.7b');
+    await voice.selectOption('Vivian');
+    assert.equal((await payload()).qwenVoice, 'Vivian');
+    assert.equal((await payload()).minimaxVoiceId, undefined);
+    await model.selectOption('seed-1.5');
+    assert.equal(await voice.isDisabled(), true);
+    assert.equal((await payload()).seedAudioVoice, undefined);
+    await model.selectOption('eleven-v4-turbo');
+    assert.equal((await payload()).elevenVoiceId, request.elevenVoiceId);
+    await model.selectOption('minimax-2.8-turbo');
+    assert.equal((await payload()).minimaxVoiceId, mini.minimaxVoiceId);
+    await model.selectOption('qwen3-1.7b');
+    assert.equal((await payload()).qwenVoice, 'Vivian');
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
     for (const [locale, modelLabel, voiceLabel] of [['fr', 'Modèle', 'Voix'], ['es', 'Modelo', 'Voz']]) {
       await page.goto(`http://127.0.0.1:${address.port}/?locale=${locale}`);
       assert.equal(await page.getByLabel(modelLabel, { exact: true }).inputValue(), 'eleven-v4');

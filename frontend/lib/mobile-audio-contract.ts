@@ -27,6 +27,8 @@ export interface MobileAudioControl {
   maxChars?: number;
 }
 export interface MobileAudioVariant {
+  voiceSample?: 'optional' | 'unsupported';
+  modelLabels?: string[];
   settings: Record<string, string | boolean>;
   available: boolean;
   controls: MobileAudioControl[];
@@ -50,7 +52,7 @@ export interface MobileAudioMode {
     clipSeconds?: number;
     suggestedSeconds?: readonly number[];
   };
-  references?: { sourceVideo: 'required' | 'optional' | 'unsupported'; voiceSample: 'optional_seed_only' | 'unsupported' };
+  references?: { sourceVideo: 'required' | 'optional' | 'unsupported'; voiceSample: 'by_variant' | 'unsupported' };
   variants: MobileAudioVariant[];
 }
 export interface MobileAudioCatalog {

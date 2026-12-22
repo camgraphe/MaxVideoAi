@@ -4634,14 +4634,14 @@
       "auth": {
         "eyebrow": "Générer de l’audio",
         "title": "Créez un compte pour générer de l’audio",
-        "body": "Créez des pistes musicales, du sound design cinématique et des voix off Seed Audio dans l’espace MaxVideoAI.",
+        "body": "Créez des pistes musicales, du sound design cinématique et des voix off dans l’espace MaxVideoAI.",
         "createAccount": "Créer un compte",
         "signIn": "Se connecter"
       },
       "hero": {
         "eyebrow": "Générer de l’audio",
         "title": "Créer de l’audio",
-        "body": "Générez de la musique avec Google Lyria 3, du sound design cinématique ou une voix off réaliste avec Seed Audio 1.0.",
+        "body": "Choisissez la musique, les effets synchronisés et la voix off de votre vidéo.",
         "history": "Historique"
       },
       "modes": {
@@ -4651,7 +4651,7 @@
         },
         "voice_only": {
           "label": "Voix off",
-          "description": "Narration Seed Audio en fichier audio."
+          "description": "Narration en fichier audio."
         },
         "cinematic": {
           "label": "Effets synchronisés",
@@ -4711,7 +4711,7 @@
         "promptMusicPlaceholder": "Décris la musique : genre, rythme, émotion, instruments, et la place qu’elle doit prendre dans le montage.",
         "promptCinematicPlaceholder": "Décris le sound design voulu : environnement, impacts, transitions, texture, et ce qui doit rester subtil.",
         "script": "Script de narration",
-        "scriptVoiceOnlyPlaceholder": "Rédige la voix off que Seed Audio doit générer.",
+        "scriptVoiceOnlyPlaceholder": "Écris le texte exact à prononcer.",
         "scriptCinematicPlaceholder": "Rédige la narration ou le dialogue à poser sur le mix audio cinématique.",
         "estimatedDuration": "~{seconds}s estimées",
         "voiceSample": "Extrait vocal",
@@ -4776,6 +4776,7 @@
           "intense": "Intense"
         },
         "musicModels": {
+          "lyria-3.5": "Google Lyria 3.5",
           "clip": "Lyria 3 Clip · 30s fixe",
           "pro": "Lyria 3 Pro · durée contrôlée"
         },

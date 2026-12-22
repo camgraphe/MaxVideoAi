@@ -1,0 +1,144 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { buildAudioCreationRequest, newAudioDraft, repairAudioCreationDraft } from '../frontend/src/lib/audio-creation';
+import { buildAudioVendorCostFacts, type AudioVoiceModel } from '../frontend/src/lib/audio-generation';
+import { audioCreationReusePatch } from '../frontend/app/(core)/(workspace)/app/audio/_lib/audio-creation-reuse';
+import { validateAudioGenerateRequest } from '../frontend/src/server/audio/audio-generate-validation';
+import { buildInitialAudioSettingsSnapshot } from '../frontend/src/server/audio/audio-generate-snapshots';
+import { generateReferenceSpeech } from '../frontend/src/server/audio/providers/reference-speech';
+import { generateMinimaxVoiceTrack, generateElevenVoiceTrack, generateAmbienceTrack, generateSongTrack } from '../frontend/src/server/audio/providers/standalone';
+import { generateMusicTrack } from '../frontend/src/server/audio/providers/music';
+import { generateSoundDesignTrack } from '../frontend/src/server/audio/providers/sound-design';
+import { listAudioCapabilities, isAudioRunCapabilityAvailable } from '../frontend/src/server/agent-api/audio-capabilities';
+import { prepareAudioGenerationInputSchema } from '../frontend/src/server/mcp/tools/prepare-audio-generation';
+import { normalizeAudioGenerationRequest } from '../frontend/src/server/agent-api/audio-normalization';
+import { readMobileAudioCatalog } from '../frontend/src/server/mobile/audio-catalog';
+import { studioAudioCapabilityDetails } from '../frontend/src/server/studio/conversation-capabilities';
+import { inspectVoiceSample } from '../frontend/src/server/audio/voice-sample';
+
+const catalog = listAudioCapabilities({ FAL_KEY: 'fixture' });
+const sample = 'https://fixture.example/owned.wav';
+const grant = 'https://fixture.example/read?private=1';
+const clip = { url: 'https://fixture.example/sound.mp3' };
+const voice = (voiceModel: AudioVoiceModel) => validateAudioGenerateRequest({pack:'voice_only',voiceModel,script:'a'.repeat(1000),language:'english'});
+
+test('direct speech catalog, controls, pricing and actual endpoint agree', async () => {
+  const cases = [
+    ['minimax-2.8-hd','fal-ai/minimax/speech-2.8-hd',10],
+    ['minimax-2.8-turbo','fal-ai/minimax/speech-2.8-turbo',6],
+    ['eleven-v4-turbo','elevenlabs/tts/eleven-v4-turbo',4],
+    ['qwen3-1.7b','fal-ai/qwen-3-tts/text-to-speech/1.7b',9],
+    ['seed-1.5','bytedance/seed-audio-1.5/text-to-audio',15],
+  ] as const;
+  const details = studioAudioCapabilityDetails(catalog,'audio-voice-only');
+  assert.ok(details?.surface==='audio');
+  const mobile = readMobileAudioCatalog(catalog,true).modes.find(m=>m.mode==='voice_only')!;
+  for (const [model,endpoint,cents] of cases) {
+    const input = voice(model);
+    assert.ok(isAudioRunCapabilityAvailable(catalog,input));
+    const facts = buildAudioVendorCostFacts({...input,durationSec:60});
+    assert.equal(facts.vendorSubtotalCents,cents);
+    assert.equal(facts.components[0].model,endpoint);
+    assert.equal(details.modes[0].variants.find(v=>v.settings.voiceModel===model)?.models[0].id,endpoint);
+    assert.ok(mobile.variants.some(v=>v.settings.voiceModel===model && v.available));
+    const calls: string[] = [];
+    const subscribe = async (id:string, payload:Record<string,unknown>) => {
+      calls.push(id);
+      if (model.startsWith('minimax')) {
+        assert.equal(payload.prompt,input.script);
+        assert.equal(payload.text,undefined);
+        assert.equal(payload.output_format,'url');
+      } else if (model==='eleven-v4-turbo') assert.equal(payload.voice,input.elevenVoiceId);
+      else if (model==='qwen3-1.7b') assert.equal(payload.voice,'Ryan');
+      else assert.ok(!('voice' in payload));
+      return {data:{audio:clip}};
+    };
+    if (model.startsWith('minimax')) await generateMinimaxVoiceTrack(input,subscribe);
+    else if (model==='eleven-v4-turbo') await generateElevenVoiceTrack(input,subscribe);
+    else await generateReferenceSpeech(input,null,subscribe);
+    assert.deepEqual(calls,[endpoint]);
+  }
+});
+
+test('voice settings survive Audio draft repair, snapshot, reuse and MCP normalization', () => {
+  for (const voiceModel of ['seed-1.5','qwen3-1.7b','minimax-2.8-hd','eleven-v4-turbo'] as const) {
+    const initial = newAudioDraft('voice');
+    const draft = repairAudioCreationDraft('voice',{...initial, voiceModel, script:'Turn left.', language:'english',
+      elevenStability:0,minimaxVoiceId:'Wise_Woman',qwenVoice:'Aiden',reference:voiceModel==='seed-1.5'?{name:'sample',url:sample}:null});
+    const body = buildAudioCreationRequest('voice',draft,'fr');
+    const normalized = validateAudioGenerateRequest(body);
+    const snapshot = buildInitialAudioSettingsSnapshot({normalized,durationSec:4,sourceJobId:null,sourceVideoUrl:null});
+    const next = {...initial,...audioCreationReusePatch(snapshot,initial,'sample'),script:'Now turn right.'};
+    const request = buildAudioCreationRequest('voice',next,'fr');
+    assert.deepEqual(request,{...body,script:'Now turn right.'});
+    const {pack,voiceSampleUrl,...settings} = request;
+    const parsed = prepareAudioGenerationInputSchema.parse({surface:'audio',engineId:'audio-voice-only',mode:pack,
+      settings,references:voiceSampleUrl?[{role:'voice_sample',asset:{kind:'audio',type:'asset',assetId:'ma_'+'a'.repeat(32)}}]:[]});
+    const canonical = normalizeAudioGenerationRequest({...parsed,prompt:'',schemaVersion:1,outputCount:1});
+    assert.equal(canonical.settings.voiceModel,voiceModel);
+    assert.equal(canonical.settings.script,next.script);
+    assert.doesNotMatch(JSON.stringify(canonical),/fixture.example/);
+  }
+});
+
+test('Qwen encoding is scoped to one take. Seed 1.5 receives a direct sample. No retry or preset fallback', async () => {
+  const body = {pack:'voice_only',script:'Turn left.',voiceSampleUrl:sample,language:'english'};
+  const qwen = validateAudioGenerateRequest({...body,voiceModel:'qwen3-1.7b'});
+  const calls:string[] = [];
+  const result = await generateReferenceSpeech(qwen,grant,async (id,input) => {
+    calls.push(id);
+    if (calls.length===1) {
+      assert.equal(input.audio_url,grant);
+      return {data:{speaker_embedding:{url:'https://fixture.example/private.safetensors'}}};
+    }
+    assert.equal(input.speaker_voice_embedding_file_url,'https://fixture.example/private.safetensors');
+    assert.equal(input.voice,undefined);
+    assert.equal(input.language,'English');
+    return {data:{audio:clip}};
+  });
+  assert.deepEqual(calls,['fal-ai/qwen-3-tts/clone-voice/1.7b','fal-ai/qwen-3-tts/text-to-speech/1.7b']);
+  assert.doesNotMatch(JSON.stringify(result),/private/);
+  let attempts=0;
+  await assert.rejects(generateReferenceSpeech(qwen,grant,async()=>{attempts++;return {data:{audio:clip}};}));
+  assert.equal(attempts,1);
+  await generateReferenceSpeech(validateAudioGenerateRequest({...body,voiceModel:'seed-1.5'}),grant,async(id,input)=>{
+    assert.equal(id,'bytedance/seed-audio-1.5/text-to-audio');
+    assert.deepEqual(input.audio_urls,[grant]);
+    assert.match(String(input.prompt),/english[\s\S]*Turn left\./);
+    return {data:{audio:clip}};
+  });
+  await assert.rejects(inspectVoiceSample('https://unowned.example/audio.wav','owner'),{code:'voice_sample_invalid'});
+  assert.throws(()=>validateAudioGenerateRequest({...body,voiceModel:'qwen3-1.7b',qwenVoice:'Ryan'}));
+  assert.throws(()=>validateAudioGenerateRequest({...body,voiceModel:'minimax-2.8-hd'}));
+  assert.throws(()=>validateAudioGenerateRequest({...body,voiceModel:'seed-1.5',seedAudioVoice:'default'}));
+  assert.throws(()=>validateAudioGenerateRequest({...body,voiceModel:'seed-1.5',seedAudioOutputFormat:'pcm'}));
+  assert.throws(()=>validateAudioGenerateRequest({...body,voiceModel:'qwen3-1.7b',voiceSampleUrl:' '}));
+});
+
+test('music, song, ambience, synchronized stereo each call the quoted route once', async () => {
+  const calls:string[]=[];
+  const subscribe=async(id:string,input:Record<string,unknown>)=>{
+    calls.push(id);
+    if (id.startsWith('mirelo')) {
+      assert.equal(input.num_samples,1);
+      assert.equal(input.preserve_speech,false);
+      return {data:{audio:[clip]}};
+    }
+    if (id!=='google/lyria-3.5') assert.equal(input.duration,60);
+    return {data:{audio:clip}};
+  };
+  const shared={durationSec:60,prompt:'Suspenseful strings',mood:'dark' as const,intensity:'standard' as const};
+  await generateSongTrack({...shared,lyrics:'[Verse]\nKeep going',soundModel:'minimax-music-3'},subscribe);
+  await generateAmbienceTrack({...shared,soundModel:'stable-audio-3'},subscribe);
+  await generateMusicTrack({...shared,musicModel:'lyria-3.5'},{subscribe});
+  await generateSoundDesignTrack({...shared,durationSec:8,model:'mirelo-ai/sfx2.1/video-to-audio',sourceVideoUrl:'fixture'},{subscribe});
+  const facts = [
+    buildAudioVendorCostFacts({pack:'song',durationSec:60,soundModel:'minimax-music-3'}),
+    buildAudioVendorCostFacts({pack:'ambience_only',durationSec:60,soundModel:'stable-audio-3'}),
+    buildAudioVendorCostFacts({pack:'music_only',durationSec:60,musicModel:'lyria-3.5'}),
+    buildAudioVendorCostFacts({pack:'cinematic',durationSec:8,soundModel:'mirelo-2.1',musicEnabled:false}),
+  ];
+  assert.deepEqual(facts.map(f=>f.vendorSubtotalCents),[12,3.76,10,16]);
+  assert.deepEqual(calls,facts.map(f=>f.components[0].model));
+  assert.throws(()=>validateAudioGenerateRequest({...shared,pack:'song',soundModel:'minimax-music-3',lyrics:'[Verse] Lost words'}));
+});

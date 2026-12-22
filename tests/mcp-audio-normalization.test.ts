@@ -60,12 +60,12 @@ test('capability discovery projects all packs and actual configured routes witho
   assert.ok(off.modes.every(mode => !mode.available));
   const fal = listAudioCapabilities({ FAL_KEY: 'not-a-real-key' });
   assert.ok(fal.modes.find(mode => mode.mode === 'song')!.available);
-  assert.ok(!fal.modes.find(mode => mode.mode === 'music_only')!.available);
+  assert.deepEqual(fal.modes.find(mode => mode.mode === 'music_only')!.variants.filter(v=>v.available).map(v=>v.settings.musicModel), ['lyria-3.5']);
   const video = fal.modes.find(mode => mode.mode === 'cinematic')!;
   assert.ok(video.variants.find(variant => variant.settings.musicEnabled === false)!.available);
   assert.ok(!video.variants.find(variant => variant.settings.musicEnabled === true)!.available);
   assert.equal(fal.modes.find(mode => mode.mode === 'sfx_only')!.duration.maxSeconds, 30);
-  assert.equal(fal.modes.find(mode => mode.mode === 'voice_only')!.references.voiceSample, 'optional_seed_only');
+  assert.equal(fal.modes.find(mode => mode.mode === 'voice_only')!.references.voiceSample, 'by_variant');
   assert.equal(fal.quality.high, false);
   assert.notEqual(fal.revision, off.revision);
   assert.equal(fal.revision, listAudioCapabilities({ FAL_KEY: 'different-secret' }).revision);

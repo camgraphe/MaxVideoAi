@@ -115,8 +115,8 @@
 .intent[aria-pressed=true] .intentCheck { background:#dfbd82; color:#261e12; border-color:#dfbd82; }
 .modelRow { border-top:1px solid var(--hairline); padding-top:16px; }
 .modelRow>strong { font-size:17px; letter-spacing:-.3px; }
-.quality { display:flex; border:1px solid var(--hairline); border-radius:8px; padding:3px; background:color-mix(in srgb,var(--audio-ink) 3%,transparent); gap:3px; }
-.quality button { border:0; padding:4px 12px; color:var(--text-secondary); font-size:11px; background:transparent; border-radius:5px; }
+.quality { display:flex; flex-wrap:wrap; border:1px solid var(--hairline); border-radius:8px; padding:3px; background:color-mix(in srgb,var(--audio-ink) 3%,transparent); gap:3px; }
+.quality button { flex:1 1 auto; border:0; padding:4px 12px; color:var(--text-secondary); font-size:11px; background:transparent; border-radius:5px; }
 .quality button[aria-pressed=true] { background:var(--audio-paper); color:var(--audio-ink); box-shadow:0 1px 4px #00000012; }
 .quality button span { display:block; font-size:8px; opacity:.8; margin-top:2px; }
 .modelIdentity { min-width:0; text-align:right; }

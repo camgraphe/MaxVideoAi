@@ -1,3 +1,4 @@
+import { inspectVoiceSample } from './voice-sample';
 import { createHash } from 'node:crypto';
 import type { PricingSnapshot } from '@maxvideoai/pricing';
 import {
@@ -15,8 +16,8 @@ import type { ResolveServerPricingPolicyDependencies } from '@/server/pricing/re
 
 export function assertAudioProviderConfigured(normalized: ReturnType<typeof validateAudioGenerateRequest>, env = process.env) {
   const music = normalized.pack === 'music_only' || normalized.musicEnabled;
-  if (music && !isGoogleVertexLyria3Configured(env)) throw new AudioGenerationError('Lyria is currently unavailable.', { status: 503, code: 'audio_provider_unavailable' });
-  if (normalized.pack !== 'music_only' && !(env.FAL_API_KEY || env.FAL_KEY)) throw new AudioGenerationError('Audio provider is currently unavailable.', { status: 503, code: 'audio_provider_unavailable' });
+  if (music && normalized.musicModel !== 'lyria-3.5' && !isGoogleVertexLyria3Configured(env)) throw new AudioGenerationError('Lyria is currently unavailable.', { status: 503, code: 'audio_provider_unavailable' });
+  if ((normalized.pack !== 'music_only' || normalized.musicModel === 'lyria-3.5') && !(env.FAL_API_KEY || env.FAL_KEY)) throw new AudioGenerationError('Audio provider is currently unavailable.', { status: 503, code: 'audio_provider_unavailable' });
 }
 
 export function audioQuoteInputKey(userId: string, normalized: unknown, durationSec: number, pricing?: PricingSnapshot) {
@@ -35,7 +36,7 @@ export function assertExpectedAudioQuote(expected: AudioGenerateRequestBody['exp
   }
 }
 
-export async function prepareAudioRun(body: AudioGenerateRequestBody, userId: string, dependencies: { pricingPolicy?: ResolveServerPricingPolicyDependencies; env?: NodeJS.ProcessEnv; inspectSourceVideo?: typeof inspectSourceVideo } = {}) {
+export async function prepareAudioRun(body: AudioGenerateRequestBody, userId: string, dependencies: { pricingPolicy?: ResolveServerPricingPolicyDependencies; env?: NodeJS.ProcessEnv; inspectSourceVideo?: typeof inspectSourceVideo; inspectVoiceSample?: typeof inspectVoiceSample } = {}) {
   const normalized = validateAudioGenerateRequest(body);
   // New quotes enforce the provider limit. Accepted legacy snapshots still use
   // the shared normalization rules that were in effect when they were reserved.
@@ -86,6 +87,8 @@ export async function prepareAudioRun(body: AudioGenerateRequestBody, userId: st
     sourceJob?.aspect_ratio ??
     resolveAudioAspectRatio(sourceProbe?.width ?? null, sourceProbe?.height ?? null) ??
     (isVideoBackedPack(normalized.pack) ? '16:9' : null);
+  const voiceSampleSeconds = normalized.voiceSampleUrl && normalized.voiceModel !== 'seed'
+    ? await (dependencies.inspectVoiceSample ?? inspectVoiceSample)(normalized.voiceSampleUrl, userId) : undefined;
   const pricingSnapshot = await computeCanonicalAudioBillingSnapshot({
     pack: normalized.pack,
     durationSec,
@@ -93,10 +96,12 @@ export async function prepareAudioRun(body: AudioGenerateRequestBody, userId: st
     voiceMode: normalized.voiceMode,
     script: normalized.script,
     voiceModel: normalized.voiceModel,
+    soundModel: normalized.soundModel,
+    voiceSampleSeconds,
     musicModel: normalized.musicModel,
     musicBpm: normalized.musicBpm,
     musicEnabled: normalized.musicEnabled,
   }, { pricingPolicy: dependencies.pricingPolicy });
   const inputKey = audioQuoteInputKey(userId, normalized, durationSec, pricingSnapshot);
-  return { normalized, packConfig, sourceJob, sourceVideoUrl, sourceProbe, durationSec, aspectRatio, pricingSnapshot, inputKey };
+  return { ...(voiceSampleSeconds ? { voiceSampleSeconds } : {}), normalized, packConfig, sourceJob, sourceVideoUrl, sourceProbe, durationSec, aspectRatio, pricingSnapshot, inputKey };
 }

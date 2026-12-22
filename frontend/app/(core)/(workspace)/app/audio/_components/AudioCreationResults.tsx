@@ -1,6 +1,8 @@
 'use client';
 
 import { audioJobMediaUrl } from '@/lib/audio-job-media';
+import { hasReusableSpeaker } from '../_lib/audio-creation-reuse';
+import { AUDIO_VOICE_MODEL_LABELS, isAudioVoiceModel } from '@/lib/audio-generation';
 import { findElevenVoice } from '@/lib/audio-eleven-voices';
 import type { ReactNode } from 'react';
 import { Download, RotateCcw } from 'lucide-react';
@@ -8,7 +10,10 @@ import type { AudioCreationIntent } from '@/lib/audio-creation';
 import type { AudioJobDetail } from '../_lib/audio-workspace-types';
 import type { AudioCreationCopy } from '../_lib/audio-creation-copy';
 import styles from './audio-creation.module.css';
-export function AudioCreationResults({ copy, result, pending, onReuse, children }: { intent: AudioCreationIntent; copy: AudioCreationCopy; result: AudioJobDetail | null; pending: number; onReuse: () => void; children?: ReactNode }) {
+export function AudioCreationResults({ intent, copy, result, pending, onReuse, onNewLine, children }: { intent: AudioCreationIntent; copy: AudioCreationCopy; result: AudioJobDetail | null; pending: number; onReuse: () => void; onNewLine?: () => void; children?: ReactNode }) {
+  const snapshot = result?.settingsSnapshot;
+  const speaker = snapshot?.refs?.voiceSampleUrl ? copy.reference
+    : findElevenVoice(snapshot?.elevenVoiceId)?.name ?? snapshot?.minimaxVoiceId ?? snapshot?.qwenVoice ?? snapshot?.seedAudioVoice;
   return <aside className={styles.results} aria-label={copy.listen}>
     <h2>{copy.listen}</h2>
     {pending > 0 ? <div className={styles.status} role="status">{copy.generating}{pending > 1 ? ` (${pending})` : ''}<small>{copy.generatingHint}</small></div> : null}
@@ -17,6 +22,11 @@ export function AudioCreationResults({ copy, result, pending, onReuse, children 
       {result.videoUrl ? <video key={result.videoUrl} controls preload="none" src={audioJobMediaUrl(result.jobId, 'video')} poster={result.thumbUrl ?? undefined} /> : null}
       {result.audioUrl ? <audio key={result.audioUrl} controls preload="none" src={audioJobMediaUrl(result.jobId, 'audio')} aria-label={copy.output} /> : null}
       <div className={styles.playerActions}><a href={audioJobMediaUrl(result.jobId, result.audioUrl ? 'audio' : 'video')} target="_blank" rel="noreferrer" download aria-label={copy.download} title={copy.download}><Download size={18} aria-hidden /></a>{result.settingsSnapshot ? <button type="button" onClick={onReuse} aria-label={copy.reuse} title={copy.reuse}><RotateCcw size={18} aria-hidden /></button> : null}</div>
+      {intent === 'voice' && onNewLine && hasReusableSpeaker(snapshot) && isAudioVoiceModel(snapshot?.voiceModel) ?
+        <div className={styles.playerActions}>
+          <small>{AUDIO_VOICE_MODEL_LABELS[snapshot.voiceModel]} · {speaker}</small>
+          <button type="button" onClick={onNewLine}>{copy.newLine}</button>
+        </div> : null}
       <details className={styles.metadata}><summary>{copy.details}</summary><dl>
         {result.settingsSnapshot?.elevenVoiceId ? <><dt>{copy.voice}</dt><dd>{findElevenVoice(result.settingsSnapshot.elevenVoiceId)?.name ?? result.settingsSnapshot.elevenVoiceId}</dd></> : null}
         <dt>Job</dt><dd>{result.jobId}</dd>

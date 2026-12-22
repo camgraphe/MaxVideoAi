@@ -1686,3 +1686,17 @@ against both supplier rate components. Public pricing simulates settings only.
 Executable quotes measure owned inputs before selecting the continuous cell.
 See `tests/happywan-pricing-contract.test.ts` for the minimum and maximum
 scenarios, fractional Edit and the inactive-tariff path.
+
+## Audio variants, 22 December 2026
+
+[Audio route contracts](audio-variants.md) describe the local candidate.
+The customer total comes from the canonical server quote. The Audio policy
+revision invalidates stale web clients. Web submission requires the current
+quote and a stable submission UUID. MCP and Studio reprice the stored request
+before claiming it. Qwen reference synthesis combines measured sample minutes
+and script characters in a single quote and reservation. Seed speech uses a
+duration estimate. Music 3 uses the requested maximum, while playback uses
+measured output duration. These vendor estimates are separate from invoices.
+Never collect a second payment for a longer result or retry a failed stage
+on another model. Admin reference scenarios append variants to preserve
+the existing scenario identifiers.

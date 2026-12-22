@@ -6,6 +6,7 @@ import { resolveMediaSourceRef } from '@/lib/media-identity';
 import type { AudioCreationDraft } from '@/lib/audio-creation';
 import type { AudioCreationCopy } from '../_lib/audio-creation-copy';
 export default function AudioReferenceLibrary({
+  minDuration = 0,
   open = true,
   userId,
   intent = 'voice',
@@ -14,6 +15,7 @@ export default function AudioReferenceLibrary({
   onClose,
   onSelect,
 }: {
+  minDuration?: number;
   open?: boolean;
   userId: string;
   intent?: string;
@@ -30,7 +32,7 @@ export default function AudioReferenceLibrary({
       intent={`audio:${intent}`}
       locale={locale}
       title={copy.library}
-      subtitle={copy.referenceHint}
+      subtitle={minDuration ? copy.sampleHint : copy.referenceHint}
       assetType="audio"
       assets={library.assets
         .filter((asset) => asset.kind === 'audio')
@@ -56,7 +58,7 @@ export default function AudioReferenceLibrary({
           !(
             /^(audio\/(mpeg|mp3|wav|x-wav|wave))$/.test(asset.mime ?? '') &&
             typeof asset.durationSec === 'number' &&
-            asset.durationSec > 0 &&
+            asset.durationSec > 0 && asset.durationSec >= minDuration &&
             asset.durationSec <= 30 &&
             typeof asset.size === 'number' &&
             asset.size <= 10 * 1024 * 1024 &&

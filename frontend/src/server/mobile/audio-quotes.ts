@@ -44,7 +44,7 @@ export async function prepareMobileAudioQuote(
   const references = input.references ?? [];
   if ((mode.references?.sourceVideo === 'required' && !references.some(ref => ref.role === 'source_video')) ||
       references.some(ref => ref.role === 'voice_sample' && (
-        mode.references?.voiceSample !== 'optional_seed_only' || input.settings.voiceModel !== 'seed'
+        mode.references?.voiceSample !== 'by_variant' || !mode.variants.some(v => v.available && v.voiceSample === 'optional' && v.settings.voiceModel === (input.settings.voiceModel ?? 'seed-1.5'))
       ))) throw new AgentApiError('REFERENCE_INVALID', 'Review the source media for this audio project.');
   const selected = mode.variants.filter((variant) =>
     Object.entries(variant.settings).every(([key, fixed]) => {

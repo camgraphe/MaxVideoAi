@@ -1,3 +1,4 @@
+import { readOwnedVoiceSettings } from '../frontend/src/server/agent-api/audio-voice-reuse';
 import { acceptReferenceRights } from '../frontend/server/reference-rights';
 import assert from 'node:assert/strict';
 import test from 'node:test';
@@ -254,6 +255,53 @@ test('Audio prepare/confirm services preserve exact quote and reservation semant
     assert.equal(results[0].jobId, results[1].jobId);
     assert.equal(executions, 1);
     assert.equal((await pg.pool.query("SELECT count(*)::int AS n FROM app_receipts WHERE job_id=$1 AND type='charge'", [results[0].jobId])).rows[0].n, 1);
+  });
+
+  await t.test('new line from one owned sample includes Qwen encoding, one debit, recovery and no script or URL leakage', async () => {
+    const principal = identity('171');
+    await seedWallet(principal, 1000);
+    await acceptReferenceRights(principal.userId, 'en');
+    const assetId = 'ma_' + 'e'.repeat(32);
+    await pg.pool.query(`INSERT INTO media_assets(id,public_id,user_id,kind,url,mime_type,size_bytes)
+      VALUES ('reuse-voice',$1,$2,'audio','https://media.maxvideoai.com/reuse.wav','audio/wav',2048)`, [assetId, principal.userId]);
+    const quoteVoice = createPrepareAudioGenerationService('https://maxvideoai.com', {
+      paidGenerationEnabled: () => true, listCapabilities: capabilities,
+      prepareRun: (body, userId) => prepareAudioRun(body, userId, { pricingPolicy, inspectVoiceSample: async () => 10 }),
+    });
+    const input = { surface: 'audio' as const, engineId: 'audio-voice-only', mode: 'voice_only' as const, prompt: '',
+      settings: { script: 'Now turn the wheel.', language: 'english' as const },
+      references: [{ role: 'voice_sample' as const, asset: { type: 'asset' as const, assetId, kind: 'audio' as const } }] };
+    const guided = await quoteVoice(input, principal);
+    assert.equal(guided.summary.settings.voiceModel, 'seed-1.5');
+    const quote = await quoteVoice({ ...input, settings: { ...input.settings, voiceModel: 'qwen3-1.7b' } }, principal);
+    assert.notEqual(quote.requestHash, guided.requestHash);
+    const stored = (await pg.pool.query('SELECT pricing_snapshot FROM mcp_generation_quotes WHERE quote_id=$1',[quote.quoteId])).rows[0].pricing_snapshot;
+    assert.equal(stored.mcpAudio.voiceSampleSeconds, 10);
+    assert.deepEqual(stored.meta.vendorCostComponents.map((c: {model:string}) => c.model),
+      ['fal-ai/qwen-3-tts/clone-voice/1.7b','fal-ai/qwen-3-tts/text-to-speech/1.7b']);
+    let calls = 0;
+    const confirm = successfulConfirm(() => calls++);
+    const first = await confirm({quoteId:quote.quoteId,confirmed:true},principal);
+    const replay = await confirm({quoteId:quote.quoteId,confirmed:true},principal);
+    assert.equal(first.jobId,replay.jobId);
+    assert.equal(calls,1);
+    const charges = await pg.pool.query("SELECT amount_cents FROM app_receipts WHERE user_id=$1 AND type='charge'",[principal.userId]);
+    assert.deepEqual(charges.rows,[{amount_cents:stored.totalCents}]);
+    const saved = await readOwnedVoiceSettings(principal, first.jobId, executor);
+    assert.deepEqual(saved.references,input.references);
+    assert.deepEqual(saved.settings,{voiceModel:'qwen3-1.7b',language:'english'});
+    assert.doesNotMatch(JSON.stringify(saved),/https|wheel/);
+    await assert.rejects(readOwnedVoiceSettings(identity('172'),first.jobId,executor),{code:'REFERENCE_NOT_FOUND'});
+    await pg.pool.query('UPDATE media_assets SET deleted_at=now() WHERE public_id=$1',[assetId]);
+    await assert.rejects(readOwnedVoiceSettings(principal,first.jobId,executor),{code:'REFERENCE_INVALID'});
+    await pg.pool.query(`INSERT INTO app_jobs(job_id,user_id,surface,status,hidden)
+      VALUES ('original-speech',$1,'audio','completed',false)`, [principal.userId]);
+    await pg.pool.query(`INSERT INTO job_outputs(id,job_id,user_id,kind,url)
+      VALUES ('original-take','original-speech',$1,'audio','https://media.maxvideoai.com/take.wav')`,[principal.userId]);
+    await pg.pool.query(`UPDATE app_jobs SET settings_snapshot=jsonb_set(settings_snapshot::jsonb,'{refs,voiceSampleUrl}',
+      '"https://media.maxvideoai.com/take.wav"') WHERE job_id=$1`,[first.jobId]);
+    assert.deepEqual((await readOwnedVoiceSettings(principal,first.jobId,executor)).references,
+      [{role:'voice_sample',asset:{kind:'audio',type:'job-output',jobId:'original-speech',outputId:'original-take'}}]);
   });
 
   await t.test('distinct quotes serialize a wallet that can fund only one attempt', async () => {

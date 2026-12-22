@@ -1,4 +1,4 @@
-import { AUDIO_PACK_VALUES, AUDIO_LYRIA3_PRO_DURATION_OPTIONS_SEC, getAudioPackConfig, buildAudioPricingPresentation, type AudioPricingInput } from '@/lib/audio-generation';
+import { AUDIO_VOICE_MODEL_LABELS, AUDIO_CHARACTER_ROUTES, AUDIO_PACK_VALUES, AUDIO_LYRIA3_PRO_DURATION_OPTIONS_SEC, getAudioPackConfig, buildAudioPricingPresentation, type AudioPricingInput } from '@/lib/audio-generation';
 import { getFalEngineById } from '@/config/falEngines';
 import { buildPublicPricingFacts } from '@/lib/pricing-public-facts';
 import type { PricingAuditScenario } from '@/lib/pricing-audit/types';
@@ -47,8 +47,19 @@ export function buildAdminAudioReferenceInputs(durationSec: number) {
         { voiceModel: 'minimax', voiceMode: 'standard', script: 'a'.repeat(1000), label: 'MiniMax Speech HD · 1,000 characters' },
         { voiceModel: 'eleven-v4', voiceMode: 'standard', script: 'a'.repeat(1000), label: 'Eleven v4 · 1,000 characters' }]
         : [{ label: config.label }];
+    if (pack === 'music_only') variants.push({musicModel:'lyria-3.5',label:'Lyria 3.5'});
+    if (pack === 'ambience_only') variants.push({soundModel:'stable-audio-3',label:'Stable Audio 3 Medium'});
+    if (pack === 'song') variants.push({soundModel:'minimax-music-3',label:'MiniMax Music 3'});
+    if (config.requiresVideo) variants.push({soundModel:'mirelo-2.1',label:'Mirelo SFX 2.1 Stereo'});
+    if (config.includesVoice) {
+      variants.push({voiceModel:'seed-1.5',voiceMode:'standard',label:'Seed Audio 1.5'});
+      for (const voiceModel of Object.keys(AUDIO_CHARACTER_ROUTES) as (keyof typeof AUDIO_CHARACTER_ROUTES)[]) {
+        variants.push({voiceModel,voiceMode:'standard',script:'a'.repeat(1000),label:AUDIO_VOICE_MODEL_LABELS[voiceModel]});
+      }
+      variants.push({voiceModel:'qwen3-1.7b',voiceMode:'clone',voiceSampleSeconds:10,script:'a'.repeat(1000),label:'Qwen3 TTS · 10 s reference'});
+    }
     return variants.map(({ label, ...variant }, index) => {
-      const seconds = pack === 'song' ? 3 : config.requiresVideo ? Math.min(10, durationSec) : pack === 'sfx_only' ? Math.min(30, durationSec)
+      const seconds = pack === 'song' && !variant.soundModel ? 3 : config.requiresVideo ? Math.min(10, durationSec) : pack === 'sfx_only' ? Math.min(30, durationSec)
         : pack === 'music_only' && variant.musicModel === 'clip' ? 30
         : pack === 'music_only' ? AUDIO_LYRIA3_PRO_DURATION_OPTIONS_SEC.find((value) => value >= durationSec) ?? 184 : durationSec;
       return { id: `audio:${pack}:${index}`, label: `${config.label}${label === config.label ? '' : ` · ${label}`}`,

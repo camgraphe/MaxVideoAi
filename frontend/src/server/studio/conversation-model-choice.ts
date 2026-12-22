@@ -1,5 +1,5 @@
 import { getModelRoster } from '@/lib/model-roster';
-import { AUDIO_PACK_VALUES, AUDIO_VOICE_MODEL_LABELS, getAudioPackConfig } from '@/lib/audio-generation';
+import { AUDIO_PACK_VALUES, AUDIO_SOUND_MODELS, AUDIO_SOUND_ROUTES, AUDIO_VOICE_MODEL_LABELS, getAudioPackConfig } from '@/lib/audio-generation';
 
 // Compare user-visible names, family names and engine IDs on word boundaries.
 function words(value: string) {
@@ -33,7 +33,7 @@ export function studioModelIdFromSpelling(value: string, selectedModelId?: strin
   return matches?.size === 1 ? [...matches][0] : value;
 }
 
-type AudioChoice = { mode?: typeof AUDIO_PACK_VALUES[number]; voiceModel?: keyof typeof AUDIO_VOICE_MODEL_LABELS; musicModel?: 'clip' | 'pro' };
+type AudioChoice = { soundModel?: typeof AUDIO_SOUND_MODELS[number]; mode?: typeof AUDIO_PACK_VALUES[number]; voiceModel?: keyof typeof AUDIO_VOICE_MODEL_LABELS; musicModel?: 'clip' | 'pro' | 'lyria-3.5' };
 const audioChoices = new Map<string, AudioChoice>();
 for (const mode of AUDIO_PACK_VALUES) {
   const pack = getAudioPackConfig(mode);
@@ -47,6 +47,25 @@ for (const [voiceModel, label] of Object.entries(AUDIO_VOICE_MODEL_LABELS)) {
   names.add(words(label.replace(/\s+\d+(?:\.\d+)*$/, '')));
 }
 
+for (const soundModel of AUDIO_SOUND_MODELS) {
+  const name = words(AUDIO_SOUND_ROUTES[soundModel].label);
+  names.add(name);
+  audioChoices.set(name, { soundModel });
+}
+for (const [voiceModel, aliases] of [
+  ['minimax-2.8-hd', ['MiniMax 2.8 HD']],
+  ['minimax-2.8-turbo', ['MiniMax 2.8 Turbo']],
+  ['eleven-v4-turbo', ['ElevenLabs v4 Turbo']],
+  ['qwen3-1.7b', ['Qwen', 'Qwen3 TTS']],
+] as const) for (const alias of aliases) {
+  names.add(words(alias));
+  audioChoices.set(words(alias), { voiceModel });
+}
+for (const name of ['Lyria 3.5', 'Google Lyria 3.5']) {
+  names.add(words(name));
+  audioChoices.set(words(name), { musicModel: 'lyria-3.5' });
+}
+audioChoices.set(words('Seed Audio'), { voiceModel: 'seed-1.5' });
 for (const musicModel of ['clip', 'pro'] as const) {
   for (const name of ['Google Lyria 3 ' + musicModel, 'Lyria 3 ' + musicModel]) {
     names.add(words(name));

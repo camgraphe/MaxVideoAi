@@ -1,4 +1,4 @@
-import { AUDIO_VOICE_MODEL_LABELS, getAudioPackConfig } from '@/lib/audio-generation';
+import { AUDIO_SOUND_ROUTES, AUDIO_VOICE_MODEL_LABELS, getAudioPackConfig } from '@/lib/audio-generation';
 import { studioReferenceDisplayLabel } from '@/lib/mobile-studio';
 import type { ConversationLocale } from '@/lib/studio/conversation-quote-presentation';
 import { getBaseEngineIncludingHidden } from '@/lib/engines';
@@ -12,6 +12,8 @@ export function studioQuoteModelLabel(request: QuoteRequest) {
   if (request.surface !== 'audio') return getBaseEngineIncludingHidden(request.engineId)?.label ?? request.engineId;
   const pack = getAudioPackConfig(request.mode);
   const voice = pack.includesVoice && request.settings.voiceModel ? AUDIO_VOICE_MODEL_LABELS[request.settings.voiceModel] : undefined;
+  const track = request.settings.soundModel ?? (request.settings.musicModel === 'lyria-3.5' ? 'lyria-3.5' : null);
+  if (track) return [pack.label, AUDIO_SOUND_ROUTES[track].label, voice].filter(Boolean).join(' · ');
   if (!voice) return pack.label;
   return request.mode === 'voice_only' ? voice : pack.label + ' · ' + voice;
 }

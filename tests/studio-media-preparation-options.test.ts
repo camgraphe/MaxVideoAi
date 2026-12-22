@@ -285,13 +285,13 @@ test('Audio rejects unsupported Clip duration instead of replacing the explicit 
 });
 
 test('Audio inspection exposes canonical settings scoped to each available variant', async () => {
-  const voiceCaps=await factories(undefined,['seed']).audio(actor,{enabled:true}).catalog();
+  const voiceCaps=await factories(undefined,['seed','seed-1.5']).audio(actor,{enabled:true}).catalog();
   const voiceDetails=studioAudioCapabilityDetails(voiceCaps,'audio-voice-only');
   assert.ok(voiceDetails?.surface==='audio');
   assert.deepEqual(voiceDetails.options.seedVoices,[]);
   assert.deepEqual(voiceDetails.options.seedFormats,[]);
   assert.deepEqual(voiceDetails.options.seedSampleRates,[]);
-  const variant=voiceDetails.modes[0].variants[0];
+  const variant=voiceDetails.modes[0].variants.find(v=>v.settings.voiceModel==='minimax')!;
   assert.deepEqual(variant.fixedOutput,{format:'mp3',sampleRate:44100});
   const preset=variant.parameters.find(parameter=>parameter.key==='minimaxVoiceId')!;
   assert.deepEqual(preset.values,voiceCaps.options.minimaxVoices);
@@ -303,7 +303,7 @@ test('Audio inspection exposes canonical settings scoped to each available varia
   const seedCaps=await factories(undefined,['minimax']).audio(actor,{enabled:true}).catalog();
   const seedDetails=studioAudioCapabilityDetails(seedCaps,'audio-voice-only');
   assert.ok(seedDetails?.surface==='audio');
-  const speed=seedDetails.modes[0].variants[0].parameters.find(parameter=>parameter.key==='seedAudioSpeed')!;
+  const speed=seedDetails.modes[0].variants.find(v=>v.settings.voiceModel==='seed')!.parameters.find(parameter=>parameter.key==='seedAudioSpeed')!;
   assert.deepEqual([speed.min,speed.max],[0.5,2]);
   const seeded=await studioMediaRequest(actor,{...voice,settings:[{name:'voiceModel',value:'seed'},{name:speed.key,value:speed.max}]} as never,input,factories(undefined,['minimax']),true);
   assert.equal(seeded.settings.seedAudioSpeed,2);

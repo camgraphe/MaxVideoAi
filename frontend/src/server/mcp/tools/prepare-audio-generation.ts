@@ -1,3 +1,4 @@
+import { AUDIO_VOICE_MODELS, AUDIO_SOUND_MODELS, AUDIO_QWEN_VOICES } from '@/lib/audio-generation';
 import { withToolErrorOutput } from '@/server/mcp/output-schemas/tool-errors';
 import { AUDIO_ELEVEN_VOICE_IDS } from '@/lib/audio-eleven-voices';
 import type { McpDistributionProfile } from '@/server/mcp/distribution-profile';
@@ -31,7 +32,7 @@ import { runAgentTool } from '@/server/mcp/tool-result';
 
 const optionalText = (max: number) => z.string().trim().max(max).optional();
 const audioGenerationSettingsSchema = z.object({
-  script: optionalText(AUDIO_SCRIPT_MAX_LENGTH),
+  script: optionalText(AUDIO_SCRIPT_MAX_LENGTH).describe('Exact new words in the desired language. For voice continuity copy reuse.settings and reuse.references from list_audio_capabilities, then set script and language.'),
   lyrics: optionalText(AUDIO_LYRICS_MAX_LENGTH),
   mood: z.enum(AUDIO_MOOD_VALUES).optional(),
   intensity: z.enum(AUDIO_INTENSITY_VALUES).optional(),
@@ -40,7 +41,8 @@ const audioGenerationSettingsSchema = z.object({
   musicBpm: z.number().refine((value) => (AUDIO_LYRIA3_BPM_VALUES as readonly number[]).includes(value)).optional(),
   musicEnabled: z.boolean().optional(),
   exportAudioFile: z.boolean().optional(),
-  voiceModel: z.enum(['seed', 'minimax', 'eleven-v4']).optional(),
+  soundModel: z.enum(AUDIO_SOUND_MODELS).optional(), qwenVoice: z.enum(AUDIO_QWEN_VOICES).optional(),
+  voiceModel: z.enum(AUDIO_VOICE_MODELS).optional().describe('Use an available variant. Only voiceSample=optional accepts voice_sample. Omit preset IDs when a sample is supplied.'),
   elevenVoiceId: z.string().refine(value => (AUDIO_ELEVEN_VOICE_IDS as readonly string[]).includes(value)).optional(),
   elevenStability: z.number().finite().min(0).max(1).optional(),
   elevenSimilarityBoost: z.number().finite().min(0).max(1).optional(),
@@ -81,7 +83,7 @@ export const prepareAudioGenerationInputSchema = z.object({
   ),
   settings: audioGenerationSettingsSchema.optional(),
   references: z.array(z.object({
-    role: z.enum(['source_video', 'voice_sample']),
+    role: z.enum(['source_video', 'voice_sample']).describe('One owned voice_sample for speech or source_video for soundtrack timing. Video soundtracks replace the source mix.'),
     asset: toolAssetRefSchema,
   }).strict()).max(2).optional(),
   outputCount: z.literal(1).optional(),

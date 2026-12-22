@@ -4,7 +4,7 @@ import { videoDurationPolicy } from '@/lib/video-workflow-capabilities';
 import { createQuoteRepository, generationQuoteCodec } from '@/server/agent-api/quote-repository';
 import { audioQuoteRepositoryForActor } from '@/server/agent-api/audio-quote-repository';
 import { draftSurface } from '@/lib/studio/image-conversation-contract';
-import { getAudioPackConfig } from '@/lib/audio-generation';
+import { getAudioPackConfig, acceptsVoiceSample, isElevenVoice, isMinimaxVoice } from '@/lib/audio-generation';
 import {
   studioActionRequestSchema,
   type StudioActionRequest,
@@ -92,11 +92,25 @@ export function studioQuoteRevision(
     const pack = getAudioPackConfig(mode);
     if (
       (model.audio?.voiceModel && !pack.includesVoice) ||
-      (model.audio?.musicModel && mode !== 'music_only')
+      (model.audio?.musicModel && mode !== 'music_only' && !request.settings.musicEnabled) ||
+      (model.audio?.voiceModel && !acceptsVoiceSample(model.audio.voiceModel) && request.references.some(r => r.role === 'voice_sample'))
     )
       return revision;
+    const voice = model.audio?.voiceModel;
+    const retained = Object.entries(request.settings).filter(([key]) => {
+      if (!voice || voice === request.settings.voiceModel) return true;
+      if (key.startsWith('eleven')) return isElevenVoice(voice);
+      if (key === 'minimaxVoiceId') return isMinimaxVoice(voice);
+      if (key === 'qwenVoice') return voice === 'qwen3-1.7b';
+      if (key === 'seedAudioVoice') return voice === 'seed';
+      if (isMinimaxVoice(voice) && ['seedAudioSpeed','seedAudioVolume','seedAudioPitch'].includes(key)) return true;
+      if (key.startsWith('seedAudio') || ['voiceDelivery','voiceGender','voiceProfile'].includes(key))
+        return voice === 'seed' || voice === 'seed-1.5';
+      return true;
+    });
     const settings = {
-      ...request.settings,
+      ...Object.fromEntries(retained),
+      ...(model.audio?.soundModel ? { soundModel: model.audio.soundModel } : {}),
       ...(model.audio?.voiceModel ? { voiceModel: model.audio.voiceModel } : {}),
       ...(model.audio?.musicModel ? { musicModel: model.audio.musicModel } : {}),
     };

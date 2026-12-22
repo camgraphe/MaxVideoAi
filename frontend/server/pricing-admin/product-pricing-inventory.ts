@@ -69,14 +69,15 @@ export async function loadAdminProductPricing(durationSec = 10): Promise<Product
       const config = getAudioPackConfig(input.pack);
       const seconds = input.durationSec;
       const facts = buildAudioPricingPresentation(input);
+      const characterBased = Boolean(input.voiceModel && input.voiceModel !== 'seed' && input.voiceModel !== 'seed-1.5');
       await capture({ id, category: 'audio', label,
-        scenario: input.pack === 'song' ? '1 chanson · durée choisie par le fournisseur'
-          : (input.voiceModel === 'minimax' || input.voiceModel === 'eleven-v4') ? `1 000 caractères${config.requiresVideo ? ` · ${seconds} s de vidéo source` : ''}` : `${seconds} s${config.requiresVideo ? ' · vidéo de référence' : ''}`,
+        scenario: input.soundModel === 'minimax-music-3' ? `1 chanson · maximum ${input.durationSec} s` : input.pack === 'song' ? '1 chanson · durée choisie par le fournisseur'
+          : characterBased ? `1 000 caractères${config.requiresVideo ? ` · ${seconds} s de vidéo source` : ''}` : `${seconds} s${config.requiresVideo ? ' · vidéo de référence' : ''}`,
         currency: 'USD', totalCents: null, supplierCents: facts.vendorSubtotalCents, supplierBasis: 'catalogue',
-        quantity: (input.voiceModel === 'minimax' || input.voiceModel === 'eleven-v4') || input.pack === 'song' ? 1 : facts.durationSec,
-        unit: input.pack === 'song' ? 'song' : (input.voiceModel === 'minimax' || input.voiceModel === 'eleven-v4') ? '1k chars' : 's',
+        quantity: characterBased || input.pack === 'song' ? 1 : facts.durationSec,
+        unit: input.pack === 'song' ? 'song' : characterBased ? '1k chars' : 's',
         policySelector: { engineId: 'audio-generation', mode: input.pack, resolution: 'audio' },
-        notes: [`Unité du fournisseur · ${facts.base.unit ?? 'audio'}.${input.voiceModel !== 'minimax' && input.voiceModel !== 'eleven-v4' && input.pack !== 'song' ? ' Le montant par seconde sert de comparaison.' : ''}`,
+        notes: [`Unité du fournisseur · ${facts.base.unit ?? 'audio'}.${!characterBased && input.pack !== 'song' ? ' Le montant par seconde sert de comparaison.' : ''}`,
           `Estimation catalogue. Contrat et facture non vérifiés. Une seule règle couvre toutes les variantes de ${input.pack}.`] },
         () => computeCanonicalAudioBillingSnapshot(input, { pricingPolicy }));
   }

@@ -1,4 +1,5 @@
 'use client';
+import { buildAudioCreationRequest, type AudioCreationDraft } from '@/lib/audio-creation';
 import { getAudioSubmissionId, clearAudioSubmissionId } from '../_lib/audio-submission-identity';
 
 import { useEffect, useRef, type Dispatch, type SetStateAction } from 'react';
@@ -33,6 +34,8 @@ interface UseAudioGenerationRunnerParams {
   copy: AudioWorkspaceCopy;
   exportAudioFile: boolean;
   intensity: AudioIntensity;
+  selection: AudioCreationDraft;
+  stereo: boolean;
   language: AudioLanguage;
   locale: string;
   manualDurationSec: number;
@@ -76,7 +79,7 @@ export function useAudioGenerationRunner({
   copy,
   exportAudioFile,
   intensity,
-  language,
+  selection, stereo, language,
   locale,
   manualDurationSec,
   mood,
@@ -112,7 +115,14 @@ export function useAudioGenerationRunner({
   voiceProfile,
   voiceSample,
 }: UseAudioGenerationRunnerParams) {
+  const voice = showVoiceFields ? buildAudioCreationRequest('voice', {
+    ...selection, language, script, voice: showSeedAudioVoice ? seedAudioVoice : 'default', voiceGender, voiceDelivery, voiceProfile,
+    outputFormat: seedAudioOutputFormat, sampleRate: seedAudioSampleRate, speed: seedAudioSpeed, volume: seedAudioVolume,
+    pitch: seedAudioPitch, reference: voiceSample,
+  }, locale) : {};
   const request = {
+        ...voice,
+        ...(stereo && (pack === 'cinematic' || pack === 'cinematic_voice') ? { soundModel: 'mirelo-2.1' as const } : {}),
         sourceVideoUrl: sourceVideo?.url ?? undefined,
         sourceJobId: sourceVideo?.jobId ?? undefined,
         pack,
@@ -122,17 +132,6 @@ export function useAudioGenerationRunner({
         musicModel: showMusicModel ? musicModel : undefined,
         musicBpm: showMusicBpm ? musicBpm : undefined,
         script: requiresScript ? script.trim() : undefined,
-        voiceSampleUrl: showVoiceFields ? voiceSample?.url : undefined,
-        voiceGender: showVoiceFields ? voiceGender : undefined,
-        voiceProfile: showVoiceFields ? voiceProfile : undefined,
-        voiceDelivery: showVoiceFields ? voiceDelivery : undefined,
-        language: showVoiceFields ? language : undefined,
-        seedAudioVoice: showSeedAudioVoice ? seedAudioVoice : undefined,
-        seedAudioOutputFormat: showVoiceFields ? seedAudioOutputFormat : undefined,
-        seedAudioSampleRate: showVoiceFields ? seedAudioSampleRate : undefined,
-        seedAudioSpeed: showVoiceFields ? seedAudioSpeed : undefined,
-        seedAudioVolume: showVoiceFields ? seedAudioVolume : undefined,
-        seedAudioPitch: showVoiceFields ? seedAudioPitch : undefined,
         durationSec: pack === 'music_only' && !sourceVideo?.url ? manualDurationSec : undefined,
         musicEnabled: showMusicToggle ? musicEnabled : undefined,
         exportAudioFile: showExportToggle ? exportAudioFile : undefined,
@@ -141,11 +140,11 @@ export function useAudioGenerationRunner({
   const owner = useRef(userId); owner.current = userId;
   const alive = useRef(true);
   useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
-  const { quote } = useAudioCreationQuote(request, userId, canGenerate);
+  const { quote, isCurrent } = useAudioCreationQuote(request, userId, canGenerate);
   const inFlight = useRef(new Set<string>());
   const submissionIds = useRef(new Map<string, string>());
   const generate = async () => {
-    if (!userId || !canGenerate || !quote || quote.expiresAt <= Date.now() || inFlight.current.has(quote.inputKey)) return;
+    if (!isCurrent() || !userId || !canGenerate || !quote || quote.expiresAt <= Date.now() || inFlight.current.has(quote.inputKey)) return;
     inFlight.current.add(quote.inputKey);
     const startedAt = Date.now();
     const pendingId = `aud_pending_${crypto.randomUUID()}`;
@@ -162,7 +161,7 @@ export function useAudioGenerationRunner({
       const response = await runAudioGenerate({ ...request, submissionId: getAudioSubmissionId(userId, quote.inputKey, submissionIds.current), expectedQuote: {
         inputKey: quote.inputKey, totalCents: quote.pricing.totalCents,
         currency: quote.pricing.currency, expiresAt: quote.expiresAt,
-      } });
+      } }, { canContinue: () => isCurrent() && quote.expiresAt > Date.now() });
       if (!alive.current || owner.current !== userId) return;
       clearAudioSubmissionId(userId, quote.inputKey, submissionIds.current);
       const nextResult: AudioResultState = {

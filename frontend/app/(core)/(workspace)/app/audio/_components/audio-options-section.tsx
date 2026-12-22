@@ -56,6 +56,7 @@ type AudioOption = {
 };
 
 export function AudioOptionsSection({
+  allowFormat, allowSpeed,
   copy,
   durationOptions,
   exportAudioFile,
@@ -152,6 +153,8 @@ export function AudioOptionsSection({
   showMusicModel: boolean;
   showMusicToggle: boolean;
   showSeedAudioVoice: boolean;
+  allowFormat: boolean;
+  allowSpeed: boolean;
   showVoiceFields: boolean;
 }) {
   return (
@@ -192,7 +195,7 @@ export function AudioOptionsSection({
             onChange={(next) => onSeedAudioVoiceChange(coerceSeedAudioVoice(String(next)) ?? DEFAULT_SEED_AUDIO_VOICE)}
           />
         ) : null}
-        {showVoiceFields ? (
+        {showVoiceFields && allowFormat ? (
           <AudioSelectControl
             label={copy.controls.seedAudioOutputFormat}
             value={seedAudioOutputFormat}
@@ -203,7 +206,7 @@ export function AudioOptionsSection({
             }
           />
         ) : null}
-        {showVoiceFields ? (
+        {showVoiceFields && allowFormat ? (
           <AudioSelectControl
             label={copy.controls.seedAudioSampleRate}
             value={seedAudioSampleRate}
@@ -223,7 +226,7 @@ export function AudioOptionsSection({
             onChange={(next) => onIntensityChange(coerceAudioIntensity(next) ?? DEFAULT_INTENSITY)}
           />
         ) : null}
-        {showVoiceFields ? (
+        {showVoiceFields && allowSpeed ? (
           <AudioSelectControl
             label={copy.controls.seedAudioSpeed}
             value={seedAudioSpeed}
@@ -237,7 +240,7 @@ export function AudioOptionsSection({
             }}
           />
         ) : null}
-        {showVoiceFields ? (
+        {showVoiceFields && allowSpeed ? (
           <AudioSelectControl
             label={copy.controls.seedAudioVolume}
             value={seedAudioVolume}
@@ -251,7 +254,7 @@ export function AudioOptionsSection({
             }}
           />
         ) : null}
-        {showVoiceFields ? (
+        {showVoiceFields && allowSpeed ? (
           <AudioSelectControl
             label={copy.controls.seedAudioPitch}
             value={seedAudioPitch}

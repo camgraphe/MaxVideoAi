@@ -29,6 +29,9 @@ export type GeneratedSourceVideo = MediaReadAccess & {
 
 export type AudioJobSettingsSnapshot = {
   providers?: Record<string, unknown> | null;
+  qwenVoice?: string | null;
+  soundModel?: string | null;
+  voiceMode?: string | null;
   voiceModel?: string | null;
   elevenVoiceId?: string | null;
   elevenStability?: number | null;

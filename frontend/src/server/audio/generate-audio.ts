@@ -1,3 +1,5 @@
+import { generateReferenceSpeech } from './providers/reference-speech';
+import { isElevenVoice, isMinimaxVoice } from '@/lib/audio-generation';
 import { audioWebSubmissionIdentity, readAudioWebSubmission, reserveAudioWebSubmission } from './audio-web-submission';
 import { buildAudioRunReservation, type ReservedAudioRun } from './audio-run-reservation';
 import { detectMediaBufferDuration } from '@/server/media/detect-has-audio';
@@ -88,8 +90,8 @@ export async function executeReservedAudioRun(params: ReservedAudioRun, options:
     });
     let soundDesign: Awaited<ReturnType<typeof generateSoundDesignTrack>> | null = null;
     let music: Awaited<ReturnType<typeof generateMusicTrack>> | null = null;
-    if (normalized.pack === 'song') music = await generateSongTrack({ prompt: normalized.prompt!, lyrics: normalized.lyrics! });
-    if (normalized.pack === 'ambience_only') soundDesign = await generateAmbienceTrack({ prompt: normalized.prompt!, durationSec });
+    if (normalized.pack === 'song') music = await generateSongTrack({ prompt: normalized.prompt!, lyrics: normalized.lyrics!, soundModel: normalized.soundModel, durationSec });
+    if (normalized.pack === 'ambience_only') soundDesign = await generateAmbienceTrack({ prompt: normalized.prompt!, durationSec, soundModel: normalized.soundModel });
     let voiceTrack: Awaited<ReturnType<typeof generateStandardVoiceTrack>> | null = null;
 
     if (normalized.pack === 'sfx_only' || normalized.pack === 'cinematic' || normalized.pack === 'cinematic_voice') {
@@ -138,8 +140,11 @@ export async function executeReservedAudioRun(params: ReservedAudioRun, options:
             ? 'Generating reference voice over…'
             : 'Generating voice over…',
       });
-      voiceTrack = normalized.voiceModel === 'eleven-v4' ? await generateElevenVoiceTrack(normalized) :
-        normalized.voiceModel === 'minimax' ? await generateMinimaxVoiceTrack(normalized) :
+      voiceTrack = normalized.voiceModel === 'seed-1.5' || normalized.voiceModel === 'qwen3-1.7b'
+        ? await generateReferenceSpeech(normalized, normalized.voiceSampleUrl
+          ? await createOwnedMediaReadUrl({ url: normalized.voiceSampleUrl, userId: params.userId, expiresInSeconds: 600 }) : null)
+        : isElevenVoice(normalized.voiceModel) ? await generateElevenVoiceTrack(normalized) :
+        isMinimaxVoice(normalized.voiceModel) ? await generateMinimaxVoiceTrack(normalized) :
         normalized.voiceMode === 'clone' && normalized.voiceSampleUrl
           ? await generateClonedVoiceTrack({
               script: normalized.script,

@@ -41,6 +41,7 @@ export function validateAudioDispatchExecution(input: {
   if (!prepared?.packConfig || execution.userId !== input.userId || execution.jobId !== input.jobId
     || !equal(prepared.normalized, normalized) || !equal(prepared.packConfig, { ...packConfig, description: prepared.packConfig.description })
     || prepared.sourceJob !== null || prepared.sourceVideoUrl !== (urls.sourceVideoUrl ?? null)
+    || prepared.voiceSampleSeconds !== evidence.voiceSampleSeconds
     || prepared.durationSec !== evidence.durationSec || prepared.aspectRatio !== evidence.aspectRatio
     || !equal(prepared.sourceProbe, evidence.sourceProbe) || prepared.inputKey !== evidence.inputKey
     || prepared.inputKey !== audioQuoteInputKey(input.userId, normalized, evidence.durationSec, prepared.pricingSnapshot)) invalid();

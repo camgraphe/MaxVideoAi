@@ -28,7 +28,7 @@ test('cinematic voice discovery identifies the existing-clip soundtrack workflow
   const workflow=details.modes[0].audioWorkflow;
   assert.ok(workflow,'The existing-clip workflow must be discoverable before choosing a video generation mode.');
   assert.equal(workflow.output,'video_with_new_soundtrack');
-  assert.deepEqual(workflow.references,{sourceVideo:'required',voiceSample:'optional_seed_only'});
+  assert.deepEqual(workflow.references,{sourceVideo:'required',voiceSample:'by_variant'});
   assert.deepEqual(workflow.video,{
     stream:'copied_without_reencoding',duration:'source_video',sourceAudio:'replaced_by_generated_mix',
     sourceDurationSec:{min:3,max:10},optionalAudioExport:true,
@@ -36,7 +36,7 @@ test('cinematic voice discovery identifies the existing-clip soundtrack workflow
   assert.equal(workflow.music,'optional');
   assert.deepEqual(workflow.narration,{scriptRequired:true,mayBeTrimmedToSourceDuration:true,lipSync:false});
   for(const variant of details.modes[0].variants){
-    assert.equal(variant.voiceSample,variant.settings.voiceModel==='seed'?'optional':'unsupported');
+    assert.equal(variant.voiceSample,['seed','seed-1.5','qwen3-1.7b'].includes(variant.settings.voiceModel??'')?'optional':'unsupported');
   }
 });
 
@@ -64,7 +64,7 @@ test('all seven packs share discovery facts between summary and details without 
   assert.equal(JSON.stringify(catalog),before,'Discovery must not mutate canonical contracts or their pricing revision.');
 });
 
-test('Seed clone availability is exact per variant and never promised for MiniMax alone',()=>{
+test('Voice reference availability is exact per variant and never promised for MiniMax alone',()=>{
   const catalog=listAudioCapabilities(env);
   for(const mode of catalog.modes){
     if(!getAudioPackConfig(mode.mode).includesVoice)continue;
@@ -73,10 +73,10 @@ test('Seed clone availability is exact per variant and never promised for MiniMa
         sourceVideoUrl:getAudioPackConfig(mode.mode).requiresVideo?'owned-source-video':undefined,
         voiceModel:variant.settings.voiceModel??undefined,musicModel:variant.settings.musicModel??undefined,
         musicEnabled:variant.settings.musicEnabled,voiceSampleUrl:'owned-voice-sample'};
-      if(variant.settings.voiceModel==='seed')assert.equal(validateAudioGenerateRequest(request).voiceMode,'clone');
+      if(['seed','seed-1.5','qwen3-1.7b'].includes(variant.settings.voiceModel??''))assert.equal(validateAudioGenerateRequest(request).voiceMode,'clone');
       else assert.throws(()=>validateAudioGenerateRequest(request),{code:'voice_reference_unsupported'});
     }
-    for(const variant of mode.variants)if(variant.settings.voiceModel==='seed')variant.available=false;
+    for(const variant of mode.variants)if(['seed','seed-1.5','qwen3-1.7b'].includes(variant.settings.voiceModel??''))variant.available=false;
     const summary=studioAudioCapabilitySummary(mode);
     const details=studioAudioCapabilityDetails(catalog,mode.engineId);
     assert.ok(details?.surface==='audio');
@@ -87,10 +87,13 @@ test('Seed clone availability is exact per variant and never promised for MiniMa
   }
 });
 
-test('unavailable music variants are not advertised as a soundtrack option',()=>{
+test('only fal Lyria 3.5 remains available without Vertex credentials',()=>{
   const catalog=listAudioCapabilities({FAL_KEY:'test-only'});
   for(const mode of catalog.modes.filter(mode=>getAudioPackConfig(mode.mode).requiresVideo)){
     assert.ok(mode.variants.some(variant=>variant.available));
+    assert.equal(studioAudioCapabilitySummary(mode).audioWorkflow?.music,'optional');
+    assert.ok(mode.variants.filter(v=>v.available && v.settings.musicEnabled).every(v=>v.settings.musicModel==='lyria-3.5'));
+    for (const v of mode.variants) if (v.settings.musicEnabled) v.available=false;
     assert.equal(studioAudioCapabilitySummary(mode).audioWorkflow?.music,'unavailable');
   }
 });

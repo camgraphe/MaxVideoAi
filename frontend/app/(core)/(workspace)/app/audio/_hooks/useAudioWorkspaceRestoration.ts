@@ -1,3 +1,5 @@
+import { newAudioDraft, type AudioCreationDraft } from '@/lib/audio-creation';
+import { audioCreationReusePatch } from '../_lib/audio-creation-reuse';
 import { audioJobMediaUrl } from '@/lib/audio-job-media';
 import { generationStage } from '@/lib/generation-observation';
 import { useCallback, useEffect, useRef, type Dispatch, type MutableRefObject, type SetStateAction } from 'react';
@@ -70,6 +72,8 @@ type UseAudioWorkspaceRestorationArgs = {
   setActiveJob: Dispatch<SetStateAction<ActiveAudioJobState | null>>;
   setExportAudioFile: Dispatch<SetStateAction<boolean>>;
   setIntensity: Dispatch<SetStateAction<AudioIntensity>>;
+  setSelection: Dispatch<SetStateAction<AudioCreationDraft>>;
+  setStereo: Dispatch<SetStateAction<boolean>>;
   setLanguage: Dispatch<SetStateAction<AudioLanguage>>;
   setManualDurationSec: Dispatch<SetStateAction<number>>;
   setMusicBpm: Dispatch<SetStateAction<AudioLyria3Bpm>>;
@@ -105,7 +109,7 @@ export function useAudioWorkspaceRestoration({
   setActiveJob,
   setExportAudioFile,
   setIntensity,
-  setLanguage,
+  setSelection, setStereo, setLanguage,
   setManualDurationSec,
   setMusicBpm,
   setMood,
@@ -250,7 +254,11 @@ export function useAudioWorkspaceRestoration({
       );
       setMusicEnabled(nextMusicEnabled);
       setExportAudioFile(nextExportAudioFile);
-      setVoiceSample(null);
+      const initial = newAudioDraft('voice');
+      const restored = detail.settingsSnapshot ? audioCreationReusePatch(detail.settingsSnapshot, initial, copy.controls.voiceSample) : {};
+      setSelection({ ...initial, ...restored, reference: null });
+      setStereo(restored.soundModel === 'mirelo-2.1');
+      setVoiceSample(restored.reference ?? null);
 
       const status =
         (detail.videoUrl || detail.audioUrl)
@@ -296,11 +304,11 @@ export function useAudioWorkspaceRestoration({
       });
     },
     [
-      hydrateSourceVideo,
+      copy.controls.voiceSample, hydrateSourceVideo,
       setActiveJob,
       setExportAudioFile,
       setIntensity,
-      setLanguage,
+      setSelection, setStereo, setLanguage,
       setManualDurationSec,
       setMusicBpm,
       setMood,

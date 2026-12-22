@@ -10,6 +10,13 @@ settings and owned `source_video` or `voice_sample` references. Some environment
 expose only narration. Do not call that a lack of music support everywhere, or
 substitute a provider, infer voice cloning, or invent a price.
 
+For a new line with the same speaker, look up the original Audio job using
+`list_audio_capabilities` with `voiceJobId` and `mode=voice_only`. Copy the
+returned settings and references. Direction alone cannot preserve a voice.
+For a recording, use `withVoiceSample=true`, one authorized speaker per take.
+Write the new words in the target language. Keep the original sample across
+takes. Voice synthesis does not translate, convert a recording or lip-sync video.
+
 Use `prepare_audio_generation` for the complete request. Show its exact price
 and wait for explicit approval before `confirm_audio_generation`, once. Recover
 the returned job with `get_generation_status` or `list_recent_generations` and

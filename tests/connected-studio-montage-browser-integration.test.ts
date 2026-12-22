@@ -62,6 +62,9 @@ test('MCP montage opens the current conversation with private playback, durable 
     const mcp = (name: string, input: unknown, token = session.access_token) => postStudioMcpRequest(runtime, {
       jsonrpc: '2.0', id: ++requestId, method: 'tools/call', params: { name, arguments: input },
     }, { token }).then(readStudioMcpResponse);
+    // Match the mobile fixture. Compile Next's route before starting the bounded authenticated command.
+    const warm = await fetch(runtime.origin + '/mcp', { headers: { Host: runtime.mcpHost }, signal: AbortSignal.timeout(90_000) });
+    await warm.arrayBuffer();
     const created = await mcp('create_studio_montage', STUDIO_CONNECTED_MONTAGE_INPUT);
     assert.notEqual(created.result.isError, true, JSON.stringify(created.result));
     const montage = created.result.structuredContent;

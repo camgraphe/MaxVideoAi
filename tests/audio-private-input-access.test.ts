@@ -115,3 +115,34 @@ test('reserved Audio signs private video and voice inputs at execution without c
   assert.deepEqual(observed.models, [expectedModel, oldModel]);
   assert.equal(JSON.parse(observed.snapshots[1]!).providers.soundDesign.model, oldModel);
 });
+
+test('reference quote probes real WAV bytes, enforces both duration boundaries and signs only for the owner', async () => {
+  const { inspectVoiceSample } = await import('../frontend/src/server/audio/voice-sample');
+  const source = `${base}/media-assets/${owner}/reference.wav`;
+  let reads = 0;
+  const inspect = (seconds: number, userId = owner) => inspectVoiceSample(source, userId, async file => {
+    reads++;
+    assertReadable(file.download_url,source);
+    const length = seconds * 16000;
+    const bytes = Buffer.alloc(44 + length);
+    bytes.write('RIFF');
+    bytes.writeUInt32LE(36 + length,4);
+    bytes.write('WAVEfmt ',8);
+    bytes.writeUInt32LE(16,16);
+    bytes.writeUInt16LE(1,20);
+    bytes.writeUInt16LE(1,22);
+    bytes.writeUInt32LE(8000,24);
+    bytes.writeUInt32LE(16000,28);
+    bytes.writeUInt16LE(2,32);
+    bytes.writeUInt16LE(16,34);
+    bytes.write('data',36);
+    bytes.writeUInt32LE(length,40);
+    return { bytes, mimeType:'audio/wav', fileName:'reference.wav' };
+  });
+  await assert.rejects(inspect(5, 'other-owner'), {code:'voice_sample_invalid'});
+  assert.equal(reads,0);
+  assert.equal(await inspect(2),2);
+  assert.equal(await inspect(30),30);
+  await assert.rejects(inspect(1),{code:'voice_sample_invalid'});
+  await assert.rejects(inspect(31),{code:'voice_sample_invalid'});
+});

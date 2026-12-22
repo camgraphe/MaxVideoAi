@@ -1,6 +1,7 @@
 import { AUDIO_ELEVEN_VOICES, AUDIO_ELEVEN_VOICE_IDS, DEFAULT_ELEVEN_VOICE_ID } from '@/lib/audio-eleven-voices';
 import { createHash } from 'node:crypto';
 import {
+  AUDIO_VOICE_MODELS, AUDIO_QWEN_VOICES, acceptsVoiceSample, isElevenVoice, isMinimaxVoice,
   AUDIO_MINIMAX_VOICE_VALUES, AUDIO_PACK_VALUES, AUDIO_MIN_DURATION_SEC, AUDIO_MAX_DURATION_SEC, AUDIO_SFX_MAX_DURATION_SEC,
   AUDIO_CINEMATIC_MAX_DURATION_SEC, AUDIO_LYRIA3_CLIP_MAX_DURATION_SEC, AUDIO_MUSIC_DURATION_OPTIONS_SEC,
   AUDIO_SCRIPT_MAX_LENGTH, AUDIO_LYRICS_MAX_LENGTH, AUDIO_PROMPT_MAX_LENGTH, AUDIO_SFX_MAX_PROMPT_LENGTH,
@@ -23,12 +24,18 @@ export type AudioSettingDetails = {
 };
 type AudioVariant=ReturnType<typeof listAudioCapabilities>['modes'][number]['variants'][number];
 function normalizeCapabilityVariant(mode: AudioPackId,variant: AudioVariant) {
-  const body=variantRequests(mode).find(body=>Object.entries(variant.settings).every(([key,value])=>body[key as keyof AudioGenerateRequestBody]===value));
-  return body ? validateAudioGenerateRequest(body) : null;
+  const {voiceModel, musicModel, soundModel, musicEnabled} = variant.settings;
+  return validateAudioGenerateRequest({
+    ...capabilityBase(mode),
+    ...(voiceModel ? {voiceModel} : {}),
+    ...(musicModel ? {musicModel, ...(mode === 'music_only' && musicModel !== 'clip' ? {durationSec:60} : {})} : {}),
+    ...(soundModel ? {soundModel, ...(mode === 'song' ? {durationSec:60} : {})} : {}),
+    ...(musicEnabled == null ? {} : {musicEnabled}),
+  });
 }
 export function projectAudioVariantFixedOutput(mode: AudioPackId,variant: AudioVariant) {
   const normalized=normalizeCapabilityVariant(mode,variant);
-  return mode==='voice_only' && (normalized?.voiceModel==='minimax' || normalized?.voiceModel==='eleven-v4')
+  return mode==='voice_only' && (normalized && (isMinimaxVoice(normalized.voiceModel) || isElevenVoice(normalized.voiceModel)))
     ? {format: normalized.seedAudioOutputFormat,sampleRate: normalized.seedAudioSampleRate} : null;
 }
 
@@ -47,47 +54,69 @@ export function projectAudioVariantSettings(mode: AudioPackId,variant: AudioVari
       max: normalized.musicModel==='clip' ? AUDIO_LYRIA3_CLIP_MAX_DURATION_SEC : AUDIO_MAX_DURATION_SEC},
   ];
   const fields:AudioSettingDetails[]=[];
+  if(normalized.soundModel)fields.push(choice('soundModel',[normalized.soundModel]));
+  if(normalized.soundModel==='minimax-music-3')fields.push({key:'durationSec',type:'number',required:true,values:null,
+    min:AUDIO_MIN_DURATION_SEC,max:AUDIO_MAX_DURATION_SEC,default:60,integer:true});
   if(config.requiresMood)fields.push(choice('mood',AUDIO_MOOD_VALUES,true));
   if(config.supportsMusicToggle)fields.push(choice('musicEnabled',[normalized.musicEnabled]));
   if(config.supportsAudioExport)fields.push(choice('exportAudioFile',[false,true]));
   if(config.requiresVideo){
     fields.push(choice('intensity',AUDIO_INTENSITY_VALUES));
-    if(normalized.musicEnabled)fields.push(choice('musicModel',AUDIO_LYRIA3_MODEL_VALUES),choice('musicBpm',AUDIO_LYRIA3_BPM_VALUES));
+    if(normalized.musicEnabled)fields.push(choice('musicModel',variant.settings.musicModel ? [variant.settings.musicModel] : ['clip','pro']),choice('musicBpm',AUDIO_LYRIA3_BPM_VALUES));
   }
   if(mode==='song')fields.push({key:'lyrics',type:'text',required:true,values:null,min:null,max:null,default:null,maxChars:AUDIO_LYRICS_MAX_LENGTH});
   if(mode==='sfx_only'||mode==='ambience_only')fields.push({key:'durationSec',type:'number',required:true,values:null,
     min:AUDIO_MIN_DURATION_SEC,max:mode==='sfx_only'?AUDIO_SFX_MAX_DURATION_SEC:AUDIO_MAX_DURATION_SEC,default:normalized.durationSec,integer:true});
   if(!config.includesVoice)return fields;
-  if (normalized.voiceModel === 'eleven-v4') return [...fields,
+  if (normalized.voiceModel === 'qwen3-1.7b') return [...fields,
     { key: 'script', type: 'text', required: true, values: null, min: null, max: null, default: null, maxChars: AUDIO_SCRIPT_MAX_LENGTH },
-    choice('voiceModel', ['eleven-v4']), choice('elevenVoiceId', AUDIO_ELEVEN_VOICE_IDS), choice('language', AUDIO_LANGUAGE_VALUES),
+    choice('voiceModel', [normalized.voiceModel]), choice('qwenVoice', AUDIO_QWEN_VOICES), choice('language', AUDIO_LANGUAGE_VALUES),
+  ];
+  if (normalized.voiceModel && isElevenVoice(normalized.voiceModel)) return [...fields,
+    { key: 'script', type: 'text', required: true, values: null, min: null, max: null, default: null, maxChars: AUDIO_SCRIPT_MAX_LENGTH },
+    choice('voiceModel', [normalized.voiceModel]), choice('elevenVoiceId', AUDIO_ELEVEN_VOICE_IDS), choice('language', AUDIO_LANGUAGE_VALUES),
     ...(['elevenStability', 'elevenSimilarityBoost'] as const).map(key => ({ key, type: 'number' as const, required: false,
       min: 0, max: 1, values: null, default: normalized[key] ?? null, step: 0.01 })),
   ];
   const voice: AudioSettingDetails[]=[...fields,
     choice('voiceModel',[normalized.voiceModel!]),choice('language',AUDIO_LANGUAGE_VALUES),
-    choice('voiceGender',AUDIO_VOICE_GENDER_VALUES),choice('voiceProfile',AUDIO_VOICE_PROFILE_VALUES),choice('voiceDelivery',AUDIO_VOICE_DELIVERY_VALUES),
+
     {key: 'script',type: 'text',required: true,values: null,min: null,max: null,default: null,maxChars: AUDIO_SCRIPT_MAX_LENGTH},
   ];
-  if (normalized.voiceModel==='minimax') voice.push(choice('minimaxVoiceId',AUDIO_MINIMAX_VOICE_VALUES));
-  else voice.push(choice('seedAudioVoice',AUDIO_SEED_AUDIO_VOICE_VALUES),choice('seedAudioOutputFormat',AUDIO_SEED_AUDIO_OUTPUT_FORMAT_VALUES),choice('seedAudioSampleRate',AUDIO_SEED_AUDIO_SAMPLE_RATE_VALUES));
+  if (isMinimaxVoice(normalized.voiceModel)) voice.push(choice('minimaxVoiceId',AUDIO_MINIMAX_VOICE_VALUES));
+  else {
+    voice.push(choice('voiceGender',AUDIO_VOICE_GENDER_VALUES),choice('voiceProfile',AUDIO_VOICE_PROFILE_VALUES),choice('voiceDelivery',AUDIO_VOICE_DELIVERY_VALUES));
+    if (normalized.voiceModel === 'seed') voice.push(choice('seedAudioVoice',AUDIO_SEED_AUDIO_VOICE_VALUES));
+    voice.push(choice('seedAudioOutputFormat',AUDIO_SEED_AUDIO_OUTPUT_FORMAT_VALUES.filter(value => normalized.voiceModel !== 'seed-1.5' || value !== 'pcm')),choice('seedAudioSampleRate',AUDIO_SEED_AUDIO_SAMPLE_RATE_VALUES));
+  }
   for (const key of ['seedAudioSpeed','seedAudioVolume','seedAudioPitch'] as const) voice.push({key,type: 'number',required: false,values: null,
     default: normalized[key],step: key==='seedAudioPitch' ? 1 : 10**-AUDIO_SEED_AUDIO_DECIMAL_PRECISION,...AUDIO_SEED_AUDIO_RANGE_CONSTRAINTS[key]});
   return voice;
 }
 
-function variantRequests(pack: AudioPackId): AudioGenerateRequestBody[] {
+function capabilityBase(pack: AudioPackId): AudioGenerateRequestBody {
   const config = getAudioPackConfig(pack);
-  const base: AudioGenerateRequestBody = { pack, prompt: 'Audio capability validation',
+  return { pack, prompt: 'Audio capability validation',
     ...(config.requiresMood ? { mood: 'dreamy' } : {}),
     ...(config.includesVoice ? { script: 'Audio capability validation' } : {}),
     ...(config.requiresVideo ? { sourceVideoUrl: 'owned-source-video', musicEnabled: false } : {}),
     ...(pack === 'song' ? { lyrics: 'Audio capability validation' } : {}),
     ...(['music_only', 'sfx_only', 'ambience_only'].includes(pack) ? { durationSec: 30 } : {}),
   };
-  const voices = config.includesVoice ? [{ ...base, voiceModel: 'seed' as const }, { ...base, voiceModel: 'minimax' as const }, { ...base, voiceModel: 'eleven-v4' as const }] : [base];
-  if (config.supportsMusicToggle) return voices.flatMap(voice => [{ ...voice, musicEnabled: false }, { ...voice, musicEnabled: true }]);
-  if (pack === 'music_only') return [{ ...base, musicModel: 'clip' }, { ...base, musicModel: 'pro', durationSec: 60 }];
+}
+
+function variantRequests(pack: AudioPackId): AudioGenerateRequestBody[] {
+  const config = getAudioPackConfig(pack);
+  const base = capabilityBase(pack);
+  if (pack === 'song') return [base, { ...base, soundModel: 'minimax-music-3', durationSec: 60 }];
+  if (pack === 'ambience_only') return [base, { ...base, soundModel: 'stable-audio-3' }];
+  if (pack === 'music_only') return AUDIO_LYRIA3_MODEL_VALUES.map(musicModel => ({ ...base, musicModel, durationSec: musicModel === 'clip' ? 30 : 60 }));
+  const voices = config.includesVoice ? AUDIO_VOICE_MODELS.map(voiceModel => ({ ...base, voiceModel })) : [base];
+  if (config.supportsMusicToggle) return voices.flatMap(voice =>
+    [voice, { ...voice, soundModel: 'mirelo-2.1' as const }].flatMap(track => [
+      { ...track, musicEnabled: false }, { ...track, musicEnabled: true },
+      { ...track, musicEnabled: true, musicModel: 'lyria-3.5' },
+    ]));
   return voices;
 }
 
@@ -110,7 +139,9 @@ export function listAudioCapabilities(env: NodeJS.ProcessEnv = process.env) {
       } catch { available = false; }
       return { settings: { ...(config.includesVoice ? { voiceModel: normalized.voiceModel } : {}),
         ...(config.supportsMusicToggle ? { musicEnabled: normalized.musicEnabled } : {}),
-        ...(mode === 'music_only' ? { musicModel: normalized.musicModel } : {}) },
+        ...(normalized.soundModel ? { soundModel: normalized.soundModel } : {}),
+        ...(mode === 'music_only' || normalized.musicModel === 'lyria-3.5' ? { musicModel: normalized.musicModel } : {}) },
+        voiceSample: available && acceptsVoiceSample(normalized.voiceModel) ? 'optional' as const : 'unsupported' as const,
         models, available, unavailableReason: available ? null : 'The configured provider route is currently unavailable.' };
     });
     return { mode, engineId: config.engineId, label: config.label, output: config.audioOnly ? 'audio' : 'video_or_both',
@@ -124,12 +155,12 @@ export function listAudioCapabilities(env: NodeJS.ProcessEnv = process.env) {
           minSeconds: AUDIO_MIN_DURATION_SEC, maxSeconds: config.requiresVideo ? AUDIO_CINEMATIC_MAX_DURATION_SEC : mode === 'sfx_only' ? AUDIO_SFX_MAX_DURATION_SEC : AUDIO_MAX_DURATION_SEC,
           ...(mode === 'music_only' ? { clipSeconds: AUDIO_LYRIA3_CLIP_MAX_DURATION_SEC, suggestedSeconds: AUDIO_MUSIC_DURATION_OPTIONS_SEC } : {}) },
       references: { sourceVideo: config.requiresVideo ? 'required' : mode === 'music_only' ? 'optional' : 'unsupported',
-        voiceSample: config.includesVoice ? 'optional_seed_only' : 'unsupported', identity: 'owned_asset_or_exact_job_output' },
+        voiceSample: variants.some(v => v.voiceSample === 'optional') ? 'by_variant' : 'unsupported', identity: 'owned_asset_or_exact_job_output' },
     };
   });
   const contract = { schemaVersion: 1, surface: 'audio', modes, quality: { standard: true, high: false },
-    defaults: { voiceModel: 'eleven-v4' as const, elevenVoiceId: DEFAULT_ELEVEN_VOICE_ID, elevenStability: 0.5, elevenSimilarityBoost: 0.75 },
-    options: { elevenVoices: AUDIO_ELEVEN_VOICES.map(voice => ({ ...voice, previewUrl: `https://maxvideoai.com/api/audio/voices/${voice.id}/preview` })), minimaxVoices: [...AUDIO_MINIMAX_VOICE_VALUES], seedVoices: [...AUDIO_SEED_AUDIO_VOICE_VALUES], seedFormats: [...AUDIO_SEED_AUDIO_OUTPUT_FORMAT_VALUES],
+    defaults: { referenceVoiceModel: 'seed-1.5' as string | null, voiceModel: 'eleven-v4' as const, elevenVoiceId: DEFAULT_ELEVEN_VOICE_ID, elevenStability: 0.5, elevenSimilarityBoost: 0.75 },
+    options: { qwenVoices: [...AUDIO_QWEN_VOICES], elevenVoices: AUDIO_ELEVEN_VOICES.map(voice => ({ ...voice, previewUrl: `https://maxvideoai.com/api/audio/voices/${voice.id}/preview` })), minimaxVoices: [...AUDIO_MINIMAX_VOICE_VALUES], seedVoices: [...AUDIO_SEED_AUDIO_VOICE_VALUES], seedFormats: [...AUDIO_SEED_AUDIO_OUTPUT_FORMAT_VALUES],
       seedSampleRates: [...AUDIO_SEED_AUDIO_SAMPLE_RATE_VALUES], languages: AUDIO_LANGUAGE_VALUES, moods: [...AUDIO_MOOD_VALUES], musicBpm: [...AUDIO_LYRIA3_BPM_VALUES] },
     confirmation: { required: true, prepareTool: 'prepare_audio_generation', confirmTool: 'confirm_audio_generation', automaticRetry: false },
     pricingPolicyRevision: AUDIO_PRICING_POLICY_REVISION };
@@ -167,7 +198,7 @@ export function listMcpAudioCapabilities(env: NodeJS.ProcessEnv = process.env): 
     return { ...mode, variants, available: variants.some(variant => variant.available),
       references: { ...mode.references, voiceSample: 'unsupported' } };
   });
-  const contract = { ...base, modes, options: { ...full.options,
+  const contract = { ...base, modes, defaults: { ...base.defaults, referenceVoiceModel: null }, options: { ...full.options, qwenVoices: [],
     minimaxVoices: [], seedVoices: [], seedFormats: [], seedSampleRates: [], moods: [], musicBpm: [] } };
   return { ...contract, revision: createHash('sha256').update(JSON.stringify(contract)).digest('hex') };
 }
@@ -179,6 +210,9 @@ export function isAudioRunCapabilityAvailable(
   const mode = capabilities.modes.find(candidate =>
     candidate.mode === run.pack && candidate.engineId === getAudioPackConfig(run.pack).engineId);
   return Boolean(mode?.variants.some(variant => variant.available
+    && variant.settings.soundModel === run.soundModel
+    && (variant.settings.musicModel === 'lyria-3.5') === (run.musicModel === 'lyria-3.5')
+    && (!run.voiceSampleUrl || variant.voiceSample === 'optional')
     && Object.entries(variant.settings).every(([key, value]) =>
       run[key as keyof ValidatedAudioGenerateRequest] === value)));
 }
