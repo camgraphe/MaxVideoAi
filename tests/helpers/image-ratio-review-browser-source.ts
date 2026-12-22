@@ -4,6 +4,7 @@ import {useEffect,useState,useMemo} from 'react';import {createRoot} from 'react
 import {I18nProvider} from './lib/i18n/I18nProvider';
 import {ImageWorkspaceComposerSurface} from './app/(core)/(workspace)/app/image/_components/ImageWorkspaceComposerSurface';
 import {DEFAULT_COPY} from './app/(core)/(workspace)/app/image/_lib/image-workspace-copy';
+import {useImageWorkspaceModeSync} from './app/(core)/(workspace)/app/image/_hooks/useImageWorkspaceModeSync';
 import {useImageComposerPersistence} from './app/(core)/(workspace)/app/image/_hooks/useImageComposerPersistence';
 const config=globalThis.fixtureConfig,noop=()=>{};globalThis.formRuns=[];
 const setters=Object.fromEntries(['setAspectRatio','setBackground','setCustomImageHeight','setCustomImageWidth','setEnableWebSearch','setError','setLimitGenerations','setMaskUrl','setMode','setNumImagesPreset','setOutputFormat','setQuality','setResolutionPreset','setSeed','setSelectedPreviewImageIndex','setStyle','setThinkingLevel','setComplexity','setWatermark'].map(key=>[key,noop]));
@@ -18,6 +19,11 @@ function Fixture(){
   const key=name==='AspectRatio'?'ratio':name[0].toLowerCase()+name.slice(1);
   return ['set'+name,value=>setState(s=>{const next=typeof value==='function'?value(s[key]):value;return s[key]===next?s:{...s,[key]:next};})];
  })),[]);
+ useImageWorkspaceModeSync({
+   autoModeFromReferences:!!config.autoModeFromReferences,
+   hasAnyReferenceSelection:!!state.assets.image_urls?.some(Boolean),mode:state.mode,
+   selectedEngine:engines.find(item=>item.id===state.engineId),setMode:storageSetters.setMode,
+ });
  const storage=config.realPersistence?useImageComposerPersistence({...state,accountId:state.owner,aspectRatio:state.ratio,engines,persistableReferenceSlots:references,...storageSetters}):null;
  if(storage&&!storage.storageHydrated)return <p>Restoring real image draft</p>;
  const engine=state.engineId===config.engine.id?config.engine:config.otherEngine;

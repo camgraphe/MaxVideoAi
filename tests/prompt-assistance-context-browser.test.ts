@@ -77,6 +77,7 @@ test('real video adapter guards subjects and drafts while scalar settings requir
   await expect(page.getByRole('tab',{name:'AI assistant',exact:true})).toHaveAttribute('aria-selected','true');
   await expect(page.locator('[data-assistance-message]')).toHaveValue('An unsent refinement');
   await expect(page.getByText('for Seedance 2.5',{exact:true})).toBeVisible();
+  await expect(page.locator('[data-workspace-prompt]')).toHaveValue('A revised scene with the original subject.');
   await expect(page.locator('[data-assistance-apply]')).toBeDisabled();
   await request();await page.evaluate(()=>(globalThis as any).changeContext({sourceAccount:{userId:'another',token:'fixture'}}));
   await expect(page.getByRole('tab',{name:'Prompt',exact:true})).toHaveAttribute('aria-selected','true');

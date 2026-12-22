@@ -2,7 +2,7 @@
 import { useEffect, useId, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { DictationButton } from '@/components/composer/DictationButton.client';
 import { ArrowUp, ArrowLeft, Eye, Sparkles } from 'lucide-react';
-import type { PreviewMessage } from '@/lib/prompt-assistance/preview-state';
+import type { PreviewMessage, PreviewState } from '@/lib/prompt-assistance/preview-state';
 import type {ApplicationSettingChange} from '@/lib/prompt-assistance/application-review';
 import {promptSettingCopy} from './prompt-assistance-settings-copy';
 import { promptAssistanceCopy } from './prompt-assistance-copy';
@@ -13,6 +13,7 @@ import styles from './prompt-assistance.module.css';
 export type PromptAssistancePanelProps = {
   locale: string; modelLabel: string; messages: readonly PreviewMessage[];
   proposal: { text: string; target: 'prompt' | 'script' | 'lyrics'; stale: boolean } | null;
+  previousText?: PreviewState['previousText'];
   dictationKey?: string;
   message: string; pending: boolean; blocked?: boolean; inputReadOnly?:boolean; sendBlocked?:boolean; showConversationControl?:boolean; maxLength?: number;
   onMessageChange: (text: string) => void; onSend: () => void;
@@ -38,7 +39,7 @@ function assistantReplyText(text: string) {
     index % 2 ? <strong key={index}>{part.slice(2, -2)}</strong> : part);
 }
 
-export function PromptAssistancePanel({ locale, dictationKey, modelLabel, messages, proposal, message, pending, blocked, inputReadOnly, sendBlocked, showConversationControl, maxLength, settingsReview,onReview,onApplyReviewed,onMessageChange, onSend, onProposalTextChange, onApply, onCopy, references, messageRef, modelControl, conversationControl, helpControl, reasoningControl, identityStatus, entryWelcome, feedback, inputNotice, conversationContent, conversationContentVisible, conversationNotice }: PromptAssistancePanelProps) {
+export function PromptAssistancePanel({ locale, dictationKey, modelLabel, messages, proposal, previousText, message, pending, blocked, inputReadOnly, sendBlocked, showConversationControl, maxLength, settingsReview,onReview,onApplyReviewed,onMessageChange, onSend, onProposalTextChange, onApply, onCopy, references, messageRef, modelControl, conversationControl, helpControl, reasoningControl, identityStatus, entryWelcome, feedback, inputNotice, conversationContent, conversationContentVisible, conversationNotice }: PromptAssistancePanelProps) {
   const copy = promptAssistanceCopy(locale);
   const [expanded, setExpanded] = useState(false);
   const [writing, setWriting] = useState(false);
@@ -82,11 +83,34 @@ export function PromptAssistancePanel({ locale, dictationKey, modelLabel, messag
   const hasTranscript = messages.length > 0 || pending || Boolean(proposal) || Boolean(conversationContentVisible);
   const hasConversation = hasTranscript || Boolean(conversationNotice);
   const reviewLabel = proposal?.target === 'script' ? copy.reviewScript : proposal?.target === 'lyrics' ? copy.reviewLyrics : copy.review;
+  const appendButton = (text: string) => {
+    const combined = message ? `${message}\n\n${text}` : text;
+    return <button type="button" disabled={inputReadOnly || message.includes(text) || combined.length > PROMPT_ASSISTANCE_TEXT_MAX_CHARS}
+      onClick={() => {
+        onMessageChange(combined);
+        setWriting(true);
+        const field = input.current;
+        field?.focus();
+        requestAnimationFrame(() => {
+          if (!field || field !== input.current || field.value !== combined) return;
+          field.setSelectionRange(combined.length, combined.length);
+          field.scrollTop = field.scrollHeight;
+        });
+      }}>{copy.appendText}</button>;
+  };
+  const recoverText = (label: string, text?: string) => {
+    if (!text?.trim() || message.includes(text) || text === proposal?.text) return null;
+    return <details className={styles.previousText}>
+      <summary>{label}</summary>
+      <textarea aria-label={label} value={text} readOnly rows={3} onFocus={event => event.currentTarget.select()} />
+      {appendButton(text)}
+    </details>;
+  };
   const proposalStatus = proposal?.stale ? settingsReview?copy.settingsReviewReady:copy.updateNeeded : tooLong && proposal ? `${proposal.text.length} / ${maxLength}` : copy.ready;
   const review=()=>{setExpanded(true);setReviewMode(true);onReview?.();};
   const togglePrompt=()=>{if(expanded){setExpanded(false);setReviewMode(false);}else if(settingsReview)review();else setExpanded(true);};
   return <div className={styles.panel} data-assistance-empty={!hasConversation || undefined}>
-    <div className={styles.assistant}><div className={styles.assistantIdentity}>{reasoningControl ?? <><Sparkles size={15} aria-hidden /><strong>Milo</strong></>}<span className={styles.assistantModel} title={identityStatus??modelLabel} role={identityStatus?'status':undefined} data-assistance-loading={identityStatus?true:undefined}>{identityStatus??<>{copy.forModel} {composerModelLabel(modelLabel)}</>}</span></div><span className={styles.assistanceActions}>{helpControl}{hasConversation||showConversationControl ? conversationControl : null}</span></div>
+    <div className={styles.assistant}><div className={styles.assistantIdentity}>{reasoningControl ?? <><Sparkles size={15} aria-hidden /><strong>Milo</strong></>}<span className={styles.assistantModel} title={identityStatus??modelLabel} role={identityStatus?'status':undefined} data-assistance-loading={identityStatus?true:undefined}>{identityStatus??<>{copy.forModel} {composerModelLabel(modelLabel)}</>}</span></div><span className={styles.assistanceActions}>{helpControl}{hasConversation || showConversationControl || previousText?.message || previousText?.proposal ? conversationControl : null}</span></div>
     <section aria-label={copy.history} hidden={!hasConversation}>
     <div className={`${styles.conversationStage}${reviewMode&&expanded?` ${styles.reviewStage}`:''}`} hidden={!hasTranscript}>
       <div className={styles.transcript} data-assistance-transcript hidden={expanded} ref={transcript} tabIndex={0} aria-label={copy.history}>
@@ -105,7 +129,10 @@ export function PromptAssistancePanel({ locale, dictationKey, modelLabel, messag
           {settingsReview?<dl data-assistance-settings-changes>{settingsReview.changes.map(change=>{const item=promptSettingCopy(change,locale);return <div key={change.key}><dt>{item.label}</dt><dd><span className="sr-only">{copy.previousSetting}: </span>{item.before}<span aria-hidden> → </span><span className="sr-only"> {copy.currentSetting}: </span><strong>{item.current}</strong></dd></div>;})}</dl>:null}
         </div>:null}
         <label className="sr-only" htmlFor={`${proposalId}-text`}>{copy.edit}</label><textarea ref={proposalEditor} id={`${proposalId}-text`} data-assistance-editor className={styles.editor} value={proposal.text} onChange={event => onProposalTextChange(event.target.value)} />
-        <div className={styles.copyRow}><span>{maxLength ? `${proposal.text.length} / ${maxLength}` : null}</span><button type="button" onClick={onCopy}>{copy.copy}</button></div>
+        <div className={styles.copyRow}><span>{maxLength ? `${proposal.text.length} / ${maxLength}` : null}</span>
+          {proposal.stale && !settingsReview && proposal.target === 'prompt' && proposal.text.trim() ? appendButton(proposal.text) : null}
+          <button type="button" onClick={onCopy}>{copy.copy}</button>
+        </div>
         {reviewMode?<div className={styles.settingsReviewActions}>
           {settingsReview&&!settingsReview.valid?<><p role="status">{copy.settingsChangedAgain}</p><button type="button" disabled={pending||blocked} onClick={onReview}>{copy.reviewChanges}</button></>:null}
           <button type="button" className={styles.confirmSettings} disabled={!settingsReview?.valid||pending||blocked||tooLong||!proposal.text.trim()} onClick={onApplyReviewed}>{copy.useCurrentSettings}</button>
@@ -125,6 +152,8 @@ export function PromptAssistancePanel({ locale, dictationKey, modelLabel, messag
     {conversationNotice}
     </section>
     <div className={styles.inputSurface} data-assistance-input>
+      {recoverText(copy.previousDraft, previousText?.message)}
+      {recoverText(copy.previousProposal, previousText?.proposal)}
       <div className={styles.messageField} data-writing={writing&&canExpand||undefined} data-assistance-input-notice={inputNotice ? true : undefined}>
       {canExpand&&!inputNotice&&<button type="button" className={styles.writingSize} data-milo-resize aria-expanded={writing} aria-controls={messageId} onClick={()=>{setWriting(!writing);input.current?.focus({preventScroll:true});}}>{writingLabel}</button>}
       <label htmlFor={messageId}>{entryWelcome?.question ?? copy.message}</label>

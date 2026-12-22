@@ -138,6 +138,9 @@ test('reference command stays beside the model while media wrap together and can
         const page=await browser.newPage({viewport:{width,height:900}});await page.goto(fixture.url);
         for(const tab of ['Prompt','AI assistant']) {
           await page.getByRole('tab',{name:tab,exact:true}).click();
+          const message = page.locator('[data-assistance-message]');
+          const idea = 'Tournage de nuit.\nUn taxi à la sortie du théâtre.';
+          if(tab === 'AI assistant') await message.fill(idea);
           const model=page.getByRole('button',{name:'Change model: Dreamina Seedance 2.0 Mini',exact:true});
           const add=page.getByRole('button',{name:'Add references',exact:true});
           let headerY:number|undefined;
@@ -169,6 +172,18 @@ test('reference command stays beside the model while media wrap together and can
           assert.deepEqual(await page.locator('.app-reference-selected-item img').evaluateAll(images=>images.map(image=>image.getAttribute('src'))),['/0.svg','/2.svg']);
           await expect(page.getByRole('dialog')).toHaveCount(0);
           await expect(add).toBeFocused();
+          if(tab === 'AI assistant'){
+            await expect(message).toHaveValue(idea);
+            await page.getByRole('button',{name:'Variant: Mini',exact:true}).click();
+            await page.getByRole('option',{name:'Fast',exact:true}).click();
+            await expect(message).toHaveValue(idea);
+            await message.fill(idea+' Un reflet dans une flaque.');
+            await page.getByRole('button',{name:'Variant: Fast',exact:true}).click();
+            await page.getByRole('option',{name:'Mini',exact:true}).click();
+            await expect(message).toHaveValue(idea+' Un reflet dans une flaque.');
+            await expect(page.locator('.app-reference-selected-item')).toHaveCount(2);
+            await expect(page.locator('[data-assistance-proposal]')).toHaveCount(0);
+          }
           await expect(page.locator('[data-workspace-prompt]')).toHaveValue('Keep my draft.');
           assert.equal(await page.evaluate(()=>document.body.scrollWidth<=innerWidth),true);
         }

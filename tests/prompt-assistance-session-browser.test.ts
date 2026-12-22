@@ -1,15 +1,19 @@
 import assert from 'node:assert/strict';
 import {createHash,randomUUID} from 'node:crypto';
 import test from 'node:test';
-import {chromium,expect} from '@playwright/test';
+import {chromium,webkit,expect} from '@playwright/test';
 import {startWorkspaceReferenceFixture} from './helpers/workspace-reference-browser-fixture';
 import {initialStatus} from './helpers/milo-status-fixture';
-import {canonicalPromptDraft} from '../frontend/src/lib/prompt-assistance/session';
+import {listFalEngines} from '../frontend/src/config/falEngines';
+import {coerceFormState} from '../frontend/app/(core)/(workspace)/app/_lib/workspace-engine-helpers';
+import {preparePickerScenario} from '../frontend/app/(core)/(workspace)/app/_lib/workspace-picker-scenario';
+import {canonicalPromptDraft,videoPromptWorkflow} from '../frontend/src/lib/prompt-assistance/session';
 const source=`import {useState} from 'react';import {createRoot} from 'react-dom/client';
 import {PromptAssistanceComposer} from './components/composer/PromptAssistanceComposer.client';
 function Fixture(){const [workflow,setWorkflow]=useState('create'),[owner,setOwner]=useState('owner'),[text,setText]=useState('Old parkour prompt'),[model,setModel]=useState('seedance-2-5');
 globalThis.mode=setWorkflow;globalThis.owner=setOwner;globalThis.model=setModel;
-return <PromptAssistanceComposer context={{accountKey:owner,scopeKey:JSON.stringify([owner,'video',workflow]),contextKey:model,live:{surface:'video',workflow,engineId:model,mode:workflow==='create'?'t2v':'v2v',settings:{durationSec:5},references:[]}}} locale="en" modelLabel={model} draftText={text} onApplyText={setText}><textarea aria-label="Manual prompt" value={text} onChange={e=>setText(e.target.value)}/></PromptAssistanceComposer>}
+return <div data-selection={[owner,model,workflow].join('/')}>
+<PromptAssistanceComposer context={{accountKey:owner,scopeKey:JSON.stringify([owner,'video',workflow]),contextKey:model,live:{surface:'video',workflow,engineId:model,mode:workflow==='create'?'t2v':workflow==='references'||workflow==='keyframes'?'ref2v':'v2v',settings:{durationSec:5},references:[]}}} locale={globalThis.fixtureConfig.locale??"en"} modelLabel={model} draftText={text} onApplyText={setText}><textarea aria-label="Manual prompt" value={text} onChange={e=>setText(e.target.value)}/></PromptAssistanceComposer></div>}
 createRoot(document.getElementById('root')).render(<Fixture/>);`;
 
 test('failed user turns restore with a delivery notice and never relabel the prior proposal',{timeout:90_000},async()=>{
@@ -95,6 +99,12 @@ test('workflow chats restore, keep local drafts and suggestions, and New chat on
   await page.reload();await page.getByRole('tab',{name:'AI assistant',exact:true}).click();
   await expect(page.getByText('Reply for create 2')).toBeVisible();await expect(page.locator('[data-assistance-apply]')).toBeEnabled();
   await page.evaluate(()=>(globalThis as any).model('veo-3'));await expect(page.locator('[data-assistance-apply]')).toBeDisabled();
+  await page.locator('[data-assistance-expand]').click();
+  await expect(page.locator('[data-assistance-editor]')).toHaveValue('A red dog runs behind a car in create.');
+  await page.getByRole('button',{name:'Add to message'}).click();
+  await expect(message).toHaveValue('A red dog runs behind a car in create.');
+  await expect(page.locator('[data-assistance-apply]')).toBeDisabled();
+  assert.equal(sent.length,3);
   await page.getByRole('button',{name:'New chat',exact:true}).click();await expect(page.getByText('Reply for create 1')).toHaveCount(0);
   await page.getByRole('tab',{name:'Prompt',exact:true}).click();await expect(page.getByRole('textbox',{name:'Manual prompt'})).toHaveValue('Old parkour prompt');
   await page.getByRole('tab',{name:'AI assistant',exact:true}).click();await message.fill('New project');await send.click();await expect.poll(()=>sent.length).toBe(4);assert.notEqual(sent[3].sessionId,sent[0].sessionId);
@@ -219,3 +229,121 @@ for(const scenario of ['expired','legacy','prepared'] as const){
   }finally{await browser.close();await fixture.close();}
  });
 }
+
+test('a model switch from Modify to Create keeps drafts without copying the conversation or applying a suggestion', {timeout:60_000}, async()=>{
+  const engines = listFalEngines().map(entry=>entry.engine);
+  const currentEngine = engines.find(engine=>engine.id==='wan-3')!;
+  const engine = engines.find(engine=>engine.id==='wan-3-prime')!;
+  const current = {
+    form:coerceFormState(currentEngine,'v2v',null), inputAssets:{}, klingElements:[], prompt:'Old parkour prompt',
+    negativePrompt:'', multiPromptEnabled:false, multiPromptScenes:[], shotType:'customize' as const, voiceIdsInput:'', cfgScale:null,
+  };
+  const next = preparePickerScenario({current,currentEngine,engine,locale:'en'});
+  const workflow = videoPromptWorkflow(next.workflow.activeManualMode,engine.id);
+  assert.equal(next.applicable,true);
+  assert.equal(workflow,'create');
+  assert.equal(next.setup.prompt,current.prompt);
+  const fixture = await startWorkspaceReferenceFixture({source,config:{locale:'fr'},assistanceLive:true});
+  try {
+    for(const browserType of [chromium,webkit]){
+      const browser = await browserType.launch();
+      try {
+        const page = await browser.newPage({viewport:{width:browserType===webkit?390:1440,height:850}});
+        const requests:string[] = [];
+        await page.route('**/api/prompt-assistance*',route=>{
+          if(route.request().method()!=='GET'){
+            const {request} = route.request().postDataJSON();
+            requests.push(request.message);
+            return route.fulfill({json:{ok:true,result:{
+              sessionId:request.sessionId, requestId:request.requestId, draftRevision:request.draftRevision,
+              target:'prompt', message:request.message, state:'complete', assistance:initialStatus,
+              reply:{reply:'Use this for the original clip.',text:'A rain shower.'},
+            }}});
+          }
+          if(new URL(route.request().url()).searchParams.has('sessionId'))
+            return route.fulfill({status:404,json:{ok:false,error:'SESSION_NOT_FOUND'}});
+          return route.fulfill({json:{ok:true,result:initialStatus}});
+        });
+        const select = async (model:string,mode:string,owner='owner')=>{
+          await page.evaluate(([model,mode,owner])=>{
+            (globalThis as any).owner(owner);
+            (globalThis as any).model(model);
+            (globalThis as any).mode(mode);
+          },[model,mode,owner]);
+          await expect(page.locator('[data-selection]')).toHaveAttribute('data-selection',[owner,model,mode].join('/'));
+        };
+        const storedMessage = (workflow:string)=>page.evaluate(workflow=>
+          JSON.parse(sessionStorage.getItem('milo-composer:v2:'+JSON.stringify(['owner','video',workflow]))??'null')?.local?.message,workflow);
+        await page.goto(fixture.url);
+        await page.getByRole('tab',{name:'Assistant IA',exact:true}).click();
+        const message = page.locator('[data-assistance-message]');
+        await expect(message).toBeEditable();
+        await select('veo-3-1','create');
+        await message.fill('Mon idée avant de choisir une référence.');
+        await select('veo-3-1','references');
+        await expect(message).toBeEditable();
+        await expect(message).toHaveValue('Mon idée avant de choisir une référence.');
+        await message.fill('');
+        await select('veo-3-1','create');
+        await expect(message).toBeEditable();
+        await message.fill('');
+        await select(currentEngine.id,'modify');
+        await expect(message).toBeEditable();
+        const draft = 'Garder le personnage au premier plan.\n' + 'La caméra avance doucement sous la pluie. '.repeat(20);
+        await message.fill(draft);
+        assert.equal(await storedMessage('modify'),draft);
+        if (browserType === webkit) await page.getByRole('tab',{name:'Prompt',exact:true}).click();
+        await select(engine.id,workflow);
+        if (browserType === webkit) await page.getByRole('tab',{name:'Assistant IA',exact:true}).click();
+        await expect(message).toBeEditable();
+        await expect(message).toHaveValue(draft);
+        await page.reload();
+        await expect(message).toBeEditable();
+        await expect(message).toHaveValue(draft);
+        await message.fill('Un autre brouillon en mode Créer');
+        assert.equal(await storedMessage('modify'),draft);
+        assert.equal(await storedMessage('create'),'Un autre brouillon en mode Créer');
+        await select(currentEngine.id,'modify');
+        await expect(message).toBeEditable();
+        await expect(message).toHaveValue(draft);
+        assert.deepEqual(requests,[]);
+        await message.fill('Décris la météo');
+        await page.getByRole('button',{name:'Envoyer à Milo'}).click();
+        await expect(page.locator('[data-assistance-apply]')).toBeEnabled();
+        await page.locator('[data-assistance-expand]').click();
+        const edited = 'Une averse en forêt.\nUn renard entre dans le champ.';
+        await page.locator('[data-assistance-editor]').fill(edited);
+        await message.fill(draft);
+        await select(engine.id,workflow);
+        await expect(message).toBeEditable();
+        await expect(message).toHaveValue('Un autre brouillon en mode Créer');
+        await expect(page.getByText('Use this for the original clip.')).toHaveCount(0);
+        await expect(page.locator('[data-assistance-apply]')).toHaveCount(0);
+        let combined = 'Un autre brouillon en mode Créer';
+        for(const [label,text] of [['Brouillon précédent',draft],['Proposition précédente',edited]]){
+          const details = page.locator('details').filter({hasText:label});
+          await details.locator('summary').click();
+          await expect(details.getByRole('textbox')).toHaveValue(text);
+          assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false);
+          if (process.env.PROMPT_ASSISTANCE_EVIDENCE_DIR && text === edited) {
+            await page.screenshot({path:`${process.env.PROMPT_ASSISTANCE_EVIDENCE_DIR}/model-switch-${browserType.name()}.png`,fullPage:true});
+          }
+          await details.getByRole('button',{name:'Ajouter au message'}).click();
+          combined += '\n\n'+text;
+          await expect(message).toHaveValue(combined);
+          await expect(message).toBeFocused();
+          await expect(details).toHaveCount(0);
+        }
+        await page.getByRole('tab',{name:'Prompt',exact:true}).click();
+        await expect(page.getByRole('textbox',{name:'Manual prompt'})).toHaveValue(current.prompt);
+        await page.getByRole('tab',{name:'Assistant IA',exact:true}).click();
+        await select(currentEngine.id,'modify','another');
+        await page.getByRole('tab',{name:'Assistant IA',exact:true}).click();
+        await expect(message).toBeEditable();
+        await expect(message).toHaveValue('');
+        await expect(page.locator('details')).toHaveCount(0);
+        assert.deepEqual(requests,['Décris la météo']);
+      } finally {await browser.close();}
+    }
+  } finally {await fixture.close();}
+});

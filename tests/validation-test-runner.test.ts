@@ -25,7 +25,7 @@ function validationPlan(args: string[] = []): ValidationPlan {
 }
 
 function withRunnerFixture(browserFiles: string[], check: (fixture: {
-  run: (args: string[]) => ReturnType<typeof spawnSync>;
+  run: (args: string[], failFile?: string) => ReturnType<typeof spawnSync>;
   calls: () => unknown[];
 }) => void): void {
   const root = mkdtempSync(join(tmpdir(), 'validation-runner-'));
@@ -46,6 +46,7 @@ export function reportTestPostgres() {}
 `);
     writeFileSync(join(root, 'bin', 'pnpm'), `#!${process.execPath}
 require('node:fs').appendFileSync(process.env.VALIDATION_FIXTURE_CALLS, JSON.stringify(process.argv.slice(2)) + '\\n');
+if (process.argv.includes(process.env.VALIDATION_FAIL_FILE)) process.exit(19);
 `, { mode: 0o755 });
     for (const file of [
       'connected-studio-mcp-route-integration.test.ts',
@@ -54,15 +55,17 @@ require('node:fs').appendFileSync(process.env.VALIDATION_FIXTURE_CALLS, JSON.str
       'connected-studio-route-integration.test.ts',
       'customer-tariff-initial-cutover-postgres.test.ts',
       'local-customer-tariff-activation-postgres.test.ts',
+      'seedance-multimodal-workflow-tariffs-postgres.test.ts',
+      'other-postgres.test.ts',
     ]) writeFileSync(join(root, 'tests', file), '');
     for (const file of browserFiles) {
       // Only generated fixtures contain the browser signature; this contract stays tools-free.
       writeFileSync(join(root, 'tests', file), `chromium.${'launch'}();`);
     }
     check({
-      run: args => spawnSync(process.execPath, ['scripts/run-validation-tests.mjs', ...args], {
+      run: (args, failFile) => spawnSync(process.execPath, ['scripts/run-validation-tests.mjs', ...args], {
         cwd: root, encoding: 'utf8', timeout: 5_000,
-        env: { ...process.env, PATH: join(root, 'bin'), VALIDATION_FIXTURE_CALLS: callsPath },
+        env: { ...process.env, PATH: join(root, 'bin'), VALIDATION_FIXTURE_CALLS: callsPath, VALIDATION_FAIL_FILE: failFile },
       }),
       calls: () => existsSync(callsPath)
         ? readFileSync(callsPath, 'utf8').trim().split('\n').map(line => JSON.parse(line))
@@ -203,6 +206,21 @@ test('Browser partitions are deterministic, disjoint and cover the complete orig
     assert.deepEqual(selected.selection, { suite: 'browser', shard, files: plan.browserShards[shard] });
   }
   assert.deepEqual(validationPlan(['--suite', 'browser']).selection, { suite: 'browser', shard: null, files: plan.browser });
+});
+
+test('integration runs the full Seedance tariff test alone and propagates failure from either batch', () => {
+  const isolated = 'tests/seedance-multimodal-workflow-tariffs-postgres.test.ts';
+  const other = 'tests/other-postgres.test.ts';
+  const args = ['exec', 'tsx', '--tsconfig', 'frontend/tsconfig.json', '--test'];
+  for (const failFile of [undefined, isolated, other]) {
+    withRunnerFixture([], fixture => {
+      const result = fixture.run(['--suite', 'integration'], failFile);
+      assert.equal(result.status, failFile ? 19 : 0, String(result.stderr));
+      const expected = ['tool bootstrap', [...args, isolated]];
+      if (failFile !== isolated) expected.push([...args, other]);
+      assert.deepEqual(fixture.calls(), expected);
+    });
+  }
 });
 
 test('Browser execution passes only its alternating partition as explicit sequential test files', () => {

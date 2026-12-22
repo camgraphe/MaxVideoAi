@@ -23,19 +23,33 @@ export function usePromptAssistancePreview({ accountKey, scopeKey, reviewKey, co
   const [stored, dispatch] = useReducer(previewReducer, undefined, () => createPreviewState(scopeKey, fingerprint,applicationContext));
   const writingOwner=accountKey?JSON.stringify([accountKey,live?.surface??null]):null;
   const writingModeKey=accountKey&&live?.workflow?promptWritingModeStorageKey(accountKey,live.surface,live.workflow):null;
-  const previousWritingOwner=useRef<{owner:string|null}|null>(null);
-  const sync={ type: 'sync' as const, scope: scopeKey, fingerprint,applicationContext,keepMode:writingOwner!==null&&writingOwner===previousWritingOwner.current?.owner };
+  const engineId = live?.engineId;
+  const workflow = live?.workflow;
+  const previousWritingOwner = useRef<{owner:string|null; engineId?:string; workflow?:string} | null>(null);
+  const previousWriter = previousWritingOwner.current;
+  const keepMode = writingOwner !== null && writingOwner === previousWriter?.owner;
+  // The reference picker can switch chats one render after the asset arrives.
+  // Keep the text across creation modes, while explicit Modify/Extend chats stay separate.
+  const creationModes = live?.surface === 'image' ? ['create', 'edit'] : ['create', 'references', 'keyframes'];
+  const referenceTransition = previousWriter?.workflow !== workflow
+    && creationModes.includes(previousWriter?.workflow ?? '') && creationModes.includes(workflow ?? '');
+  const modelChanged = previousWriter?.engineId && engineId && previousWriter.engineId !== engineId;
+  const canCarry = keepMode && target === 'prompt' && (live?.surface === 'video' || live?.surface === 'image');
+  const sync = {
+    type: 'sync', scope: scopeKey, fingerprint, applicationContext, keepMode,
+    carryText: canCarry && referenceTransition ? 'reference' : canCarry && modelChanged ? 'model' : undefined,
+  } as const;
   const state = previewReducer(stored, sync);
   if (state !== stored) dispatch(sync);
   const [hydratedWritingModeKey,setHydratedWritingModeKey]=useState<string|null>(null);
   useLayoutEffect(()=>{
     const previous=previousWritingOwner.current;
-    previousWritingOwner.current={owner:writingOwner};
+    previousWritingOwner.current={owner:writingOwner,engineId,workflow};
     // A mounted workflow switch keeps its active writer. A new owner or mount
     // restores its own choice before paint and before any default can be saved.
     if(!previous||previous.owner!==writingOwner)dispatch({type:'mode',mode:readPromptWritingMode(writingModeKey)??'prompt'});
     setHydratedWritingModeKey(writingModeKey);
-  },[writingModeKey,writingOwner]);
+  },[writingModeKey,writingOwner,engineId,workflow]);
   useLayoutEffect(()=>{
     if(hydratedWritingModeKey===writingModeKey)writePromptWritingMode(writingModeKey,state.mode);
   },[hydratedWritingModeKey,writingModeKey,state.mode]);
@@ -73,7 +87,8 @@ export function usePromptAssistancePreview({ accountKey, scopeKey, reviewKey, co
       &&snapshot.proposal.draftFingerprint===await hash(canonicalPromptDraft(originalDraft))
       ?{...expected.applicationContext,settings:proof.settings}:undefined;
     const valid=!!proposal&&proposal.draftFingerprint===draftFingerprint&&(!edited||edited.valid);
-    return ()=>dispatch({type:'hydrate',scope:scopeKey,fingerprint:expected.fingerprint,compatibilityRevision:expected.compatibilityRevision,message:local?.message??'',
+    const draftId = live.surface === 'audio' ? undefined : local?.draftId ?? crypto.randomUUID();
+    return ()=>dispatch({type:'hydrate',scope:scopeKey,draftId,fingerprint:expected.fingerprint,compatibilityRevision:expected.compatibilityRevision,message:local?.message??'',
       messages:snapshot?.turns.flatMap<PreviewMessage>(turn=>turn.reply===null
         ?[{id:`${turn.requestId}-user`,role:'user',text:turn.message,deliveryFailed:true}]
         :[{id:`${turn.requestId}-user`,role:'user',text:turn.message},{id:`${turn.requestId}-assistant`,role:'assistant',text:turn.reply,...(turn.analysisRequest?{analysisRequest:turn.analysisRequest}:{})}])??[],
@@ -97,20 +112,20 @@ export function usePromptAssistancePreview({ accountKey, scopeKey, reviewKey, co
     previousCompatibility.current={scope:scopeKey,revision:state.compatibilityRevision};
     // eslint-disable-next-line react-hooks/exhaustive-deps
   },[scopeKey,state.proposal,state.compatibilityRevision,transport.chatId]);
-  useLayoutEffect(()=>{if(PROMPT_ASSISTANCE_LIVE&&!transport.loading&&!transport.loadError)transport.saveMessage(state.message);
+  useLayoutEffect(()=>{if(PROMPT_ASSISTANCE_LIVE&&!transport.loading&&!transport.loadError)transport.saveMessage(state.message,state.draftId);
     // Persist input before any async digest or navigation.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  },[scopeKey,state.message,transport.loading,transport.loadError,transport.chatId]);
+  },[scopeKey,state.message,state.draftId,transport.loading,transport.loadError,transport.chatId]);
   useEffect(()=>{
     if(!PROMPT_ASSISTANCE_LIVE||transport.loading||transport.loadError)return;
     let cancelled=false;
     const localEpoch=transport.localEpoch();
     // Cache only the local input and suggestion edit; raw context and reference URLs stay off storage.
-    void Promise.all([hash(currentDraft),state.proposal?.applicationContext?hash(state.proposal.applicationContext.compatibilityKey):null]).then(([draftFingerprint,compatibilityFingerprint])=>{if(!cancelled)transport.saveLocal({message:state.message,proposal:state.proposal?{text:state.proposal.text,draftFingerprint,valid:state.proposal.revision===state.revision,...(compatibilityFingerprint&&state.proposal.applicationContext&&state.proposal.requestId?{review:{version:1 as const,requestId:state.proposal.requestId,compatibilityFingerprint,settings:state.proposal.applicationContext.settings,compatible:state.proposal.compatibilityRevision===state.compatibilityRevision}}:{})}:null},localEpoch);});
+    void Promise.all([hash(currentDraft),state.proposal?.applicationContext?hash(state.proposal.applicationContext.compatibilityKey):null]).then(([draftFingerprint,compatibilityFingerprint])=>{if(!cancelled)transport.saveLocal({message:state.message,draftId:state.draftId,proposal:state.proposal?{text:state.proposal.text,draftFingerprint,valid:state.proposal.revision===state.revision,...(compatibilityFingerprint&&state.proposal.applicationContext&&state.proposal.requestId?{review:{version:1 as const,requestId:state.proposal.requestId,compatibilityFingerprint,settings:state.proposal.applicationContext.settings,compatible:state.proposal.compatibilityRevision===state.compatibilityRevision}}:{})}:null},localEpoch);});
     return()=>{cancelled=true;};
     // The transport view changes without changing the local draft; avoid a save/render cycle.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  },[scopeKey,currentDraft,state.message,state.proposal,state.revision,state.compatibilityRevision,transport.loading,transport.loadError,transport.chatId]);
+  },[scopeKey,currentDraft,state.message,state.draftId,state.proposal,state.revision,state.compatibilityRevision,transport.loading,transport.loadError,transport.chatId]);
   // A scope change cancels the local fixture. A draft edit leaves its response stale.
   useEffect(() => {
     if (!state.pending || PROMPT_ASSISTANCE_LIVE) return;
