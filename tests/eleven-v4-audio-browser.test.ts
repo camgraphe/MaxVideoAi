@@ -83,6 +83,16 @@ test('Audio auditions survive Strict Mode, load only on Play and stop when the v
     await model.selectOption('eleven-v4-turbo');
     assert.equal((await payload()).elevenVoiceId, request.elevenVoiceId);
     await model.selectOption('minimax-2.8-turbo');
+    assert.ok(await model.evaluate(select => {
+      const probe = document.createElement('span');
+      probe.style.cssText = 'position:absolute;white-space:nowrap';
+      probe.style.font = getComputedStyle(select).font;
+      probe.textContent = select.selectedOptions[0].textContent;
+      document.body.appendChild(probe);
+      const fits = probe.getBoundingClientRect().width + 40 <= select.clientWidth;
+      probe.remove();
+      return fits;
+    }), 'the full model name and dropdown arrow fit on mobile');
     assert.equal((await payload()).minimaxVoiceId, mini.minimaxVoiceId);
     await model.selectOption('qwen3-1.7b');
     assert.equal((await payload()).qwenVoice, 'Vivian');
@@ -93,6 +103,10 @@ test('Audio auditions survive Strict Mode, load only on Play and stop when the v
       assert.equal(await page.getByLabel(voiceLabel, { exact: true }).locator('option').count(), 18);
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
       await page.screenshot({ path: `/tmp/maxvideoai-eleven-v4-${locale}-mobile.png`, fullPage: true });
+      const useSample = page.getByRole('button', { name: /Seed Audio 1.5/ });
+      await useSample.click();
+      assert.equal(await page.getByLabel(modelLabel, { exact: true }).inputValue(), 'seed-1.5');
+      assert.equal(await page.evaluate(() => document.activeElement?.textContent), locale === 'fr' ? 'Importer' : 'Importar');
     }
     assert.deepEqual(errors, []);
   } finally { await browser.close(); await new Promise<void>(resolve => server.close(() => resolve())); await rm(folder, { recursive: true, force: true }); }

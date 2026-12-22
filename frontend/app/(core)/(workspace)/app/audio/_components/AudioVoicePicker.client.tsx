@@ -1,4 +1,5 @@
 'use client';
+import { presetVoiceName } from '../_lib/audio-creation-reuse';
 import { AUDIO_ELEVEN_VOICES } from '@/lib/audio-eleven-voices';
 import { AUDIO_MINIMAX_VOICE_VALUES, AUDIO_QWEN_VOICES, AUDIO_SEED_AUDIO_VOICE_VALUES, AUDIO_VOICE_MODELS,
   AUDIO_VOICE_MODEL_LABELS, acceptsVoiceSample, isElevenVoice, isMinimaxVoice, type AudioVoiceModel } from '@/lib/audio-generation';
@@ -26,9 +27,9 @@ export function AudioVoicePicker({ value, hasSample, copy, onChange, separateSee
       {hasSample ? <option value="reference">{copy.reference}</option>
         : model === 'seed-1.5' ? <option value="direction">{copy.direction}</option>
         : eleven ? AUDIO_ELEVEN_VOICES.map(v => <option key={v.id} value={v.id}>{v.name} · {copy.genderLabels[v.gender]} · {copy.accentLabels[v.accent]} (EN)</option>)
-        : minimax ? AUDIO_MINIMAX_VOICE_VALUES.map(v => <option key={v} value={v}>{v === 'English_FriendlyPerson' ? 'Friendly Person · EN' : 'Wise Woman'}</option>)
-        : qwen ? AUDIO_QWEN_VOICES.map(v => <option key={v} value={v}>{v.replaceAll('_', ' ')}</option>)
-        : AUDIO_SEED_AUDIO_VOICE_VALUES.map(v => <option key={v} value={v}>{v === 'default' ? copy.auto : v.split('_')[0].replace(/^./, letter => letter.toUpperCase())}</option>)}
+        : minimax ? AUDIO_MINIMAX_VOICE_VALUES.map(v => <option key={v} value={v}>{presetVoiceName(v)}</option>)
+        : qwen ? AUDIO_QWEN_VOICES.map(v => <option key={v} value={v}>{presetVoiceName(v)}</option>)
+        : AUDIO_SEED_AUDIO_VOICE_VALUES.map(v => <option key={v} value={v}>{v === 'default' ? copy.auto : presetVoiceName(v)}</option>)}
     </select></label>}
   </>;
 }

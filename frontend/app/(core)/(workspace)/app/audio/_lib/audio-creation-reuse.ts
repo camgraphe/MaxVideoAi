@@ -3,15 +3,23 @@ import { DEFAULT_ELEVEN_VOICE_ID, findElevenVoice } from '@/lib/audio-eleven-voi
 import type { AudioCreationDraft } from '@/lib/audio-creation';
 import type { AudioJobSettingsSnapshot } from './audio-workspace-types';
 
-export function hasReusableSpeaker(snapshot?: AudioJobSettingsSnapshot | null): boolean {
-  if (!snapshot || !isAudioVoiceModel(snapshot.voiceModel)) return false;
+export function presetVoiceName(id: string) {
+  if (id === 'English_FriendlyPerson') return 'Friendly Person · EN';
+  return id.split(/_(?:mixed|en|zh|es)(?:_|$)/)[0].split('_').map(part => part.charAt(0).toUpperCase() + part.slice(1)).join(' ');
+}
+
+/** The active model alone identifies the speaker, including in old multi-provider snapshots. */
+export function reusableSpeakerName(snapshot: AudioJobSettingsSnapshot | null | undefined, referenceLabel: string) {
+  if (!snapshot || !isAudioVoiceModel(snapshot.voiceModel)) return null;
   const model = snapshot.voiceModel;
-  if (snapshot.refs?.voiceSampleUrl) return acceptsVoiceSample(model);
-  if (snapshot.voiceMode === 'clone') return false;
-  if (isElevenVoice(model)) return Boolean(snapshot.elevenVoiceId && findElevenVoice(snapshot.elevenVoiceId));
-  if (isMinimaxVoice(model)) return AUDIO_MINIMAX_VOICE_VALUES.some(id => id === snapshot.minimaxVoiceId);
-  if (model === 'qwen3-1.7b') return AUDIO_QWEN_VOICES.some(id => id === snapshot.qwenVoice);
-  return model === 'seed' && AUDIO_SEED_AUDIO_VOICE_VALUES.some(id => id !== 'default' && id === snapshot.seedAudioVoice);
+  if (snapshot.refs?.voiceSampleUrl) return acceptsVoiceSample(model) ? referenceLabel : null;
+  if (snapshot.voiceMode === 'clone') return null;
+  if (isElevenVoice(model)) return findElevenVoice(snapshot.elevenVoiceId)?.name ?? null;
+  const id = isMinimaxVoice(model) ? AUDIO_MINIMAX_VOICE_VALUES.find(v => v === snapshot.minimaxVoiceId)
+    : model === 'qwen3-1.7b' ? AUDIO_QWEN_VOICES.find(v => v === snapshot.qwenVoice)
+    : model === 'seed' ? AUDIO_SEED_AUDIO_VOICE_VALUES.find(v => v !== 'default' && v === snapshot.seedAudioVoice)
+    : null;
+  return id ? presetVoiceName(id) : null;
 }
 
 /** Historical snapshots are the source of truth for recreation, including advanced voice settings. */

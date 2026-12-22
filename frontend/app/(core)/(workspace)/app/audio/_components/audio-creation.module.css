@@ -38,6 +38,19 @@
 .settings { display:flex; flex-wrap:wrap; gap:12px; padding:10px 0 15px; }
 .settings label { font-size:11px; color:var(--text-secondary); display:flex; flex-direction:column; gap:4px; flex:1; min-width:115px; }
 .settings select,.settings input { font:inherit; font-size:13px; padding:0 10px; color:var(--audio-ink); background:var(--audio-paper); border:1px solid var(--hairline); border-radius:8px; width:100%; }
+.voiceSettings { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr)); }
+.voiceSettings label { min-width:0; }
+.useSample,.playerActions .newLine {
+  display:inline-flex; align-items:center; justify-content:center; gap:9px; padding:6px 12px;
+  color:var(--audio-ink); background:color-mix(in srgb,var(--audio-accent) 10%,transparent);
+  border:1px solid color-mix(in srgb,var(--audio-accent) 55%,var(--hairline)); border-radius:8px;
+  font-size:12px; font-weight:600; line-height:1.35;
+}
+.useSample { text-align:left; }
+.useSample small { display:block; font-size:11px; font-weight:400; color:var(--text-secondary); }
+.useSample svg,.playerActions .newLine svg { color:var(--app-accent,var(--audio-accent)); flex-shrink:0; }
+.useSample:hover,.playerActions .newLine:hover { background:color-mix(in srgb,var(--audio-accent) 18%,transparent); border-color:var(--audio-accent); }
+.playerActions .newLine { flex:1 1 200px; }
 .durationNote { font-size:12px; color:var(--text-secondary); }
 .advanced { border-top:1px solid var(--hairline); }
 .advanced summary { display:flex; justify-content:space-between; align-items:center; font-size:12px; list-style:none; }

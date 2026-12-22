@@ -1,5 +1,6 @@
 'use client';
 import { useRef } from 'react';
+import { AudioLines } from 'lucide-react';
 import { PromptAssistanceComposer, type PromptAssistanceGenerationState } from '@/components/composer/PromptAssistanceComposer.client';
 import { audioAssistanceContext } from '@/lib/prompt-assistance/client-context';
 import { PROMPT_ASSISTANCE_PREVIEW } from '@/lib/prompt-assistance/preview-state';
@@ -26,6 +27,7 @@ type Props = { locale?:string; assistanceAccountId?: string | null; intent: Audi
 export function AudioCreationEditor({ locale='en', assistanceAccountId, intent, draft, copy, onChange, onFile, uploading, onLibrary, onGenerationStateChange }: Props) {
   const assistanceEnabled = PROMPT_ASSISTANCE_PREVIEW && assistanceAccountId !== undefined;
   const input = useRef<HTMLInputElement>(null);
+  const focusImport = useRef(false);
   const eleven = isElevenVoice(draft.voiceModel);
   const qwen = draft.voiceModel === 'qwen3-1.7b';
   const supportsSample = acceptsVoiceSample(draft.voiceModel);
@@ -55,7 +57,13 @@ export function AudioCreationEditor({ locale='en', assistanceAccountId, intent, 
   return <div className={styles.editor}>
     <div className={styles.modelRow}>
       <strong>{copy.intents[intent][0]}</strong>
-      {intent === 'music' ? <div className={styles.quality} aria-label={copy.model}>
+      {spoken && !supportsSample ? <button type="button" className={styles.useSample} onClick={() => {
+        focusImport.current = true;
+        onChange({ voiceModel: 'seed-1.5', ...(draft.outputFormat === 'pcm' ? { outputFormat: 'mp3' } : {}) });
+      }}>
+        <AudioLines size={17} aria-hidden />
+        <span>{copy.sameVoice}<small>{AUDIO_VOICE_MODEL_LABELS['seed-1.5']}</small></span>
+      </button> : intent === 'music' ? <div className={styles.quality} aria-label={copy.model}>
         <button type="button" aria-pressed={draft.musicModel === 'lyria-3.5'} onClick={() => onChange({ musicModel: 'lyria-3.5' })}>Lyria 3.5<span>{copy.musicProMeta}</span></button>
         <button type="button" aria-pressed={draft.musicModel === 'clip'} onClick={() => onChange({ musicModel: 'clip', durationSec: 30 })}>{copy.musicClip}<span>{copy.musicClipMeta}</span></button>
         <button type="button" aria-pressed={draft.musicModel === 'pro'} onClick={() => onChange({ musicModel: 'pro' })}>{copy.musicPro}<span>{copy.musicProMeta}</span></button>
@@ -70,15 +78,15 @@ export function AudioCreationEditor({ locale='en', assistanceAccountId, intent, 
       onGenerationStateChange={onGenerationStateChange}
       locale={locale} modelLabel={modelName} target={spoken ? 'script' : 'prompt'} draftText={draft[key]} maxLength={max} blocked={uploading} onApplyText={text => onChange({[key]: text})}
       renderReferences={spoken && supportsSample ? (insert,manager) => <div className={styles.assistanceReferences}>
-        <button ref={node=>{if(manager)manager.current=node?()=>{node.focus();node.click();}:null;}} type="button" aria-label="Add audio reference" disabled={uploading} onClick={() => input.current?.click()}><span aria-hidden>＋</span> Reference</button>
-        {draft.reference ? <><button type="button" onClick={() => insert?.('@Audio1')} disabled={!insert}>Audio 1</button><button type="button" aria-label="Remove Audio 1" onClick={() => onChange({reference: null})}>×</button></> : null}
+        <button ref={node=>{if(manager)manager.current=node?()=>{node.focus();node.click();}:null;}} type="button" aria-label={copy.addReference} disabled={uploading} onClick={() => input.current?.click()}><span aria-hidden>＋</span> {copy.referenceButton}</button>
+        {draft.reference ? <><button type="button" onClick={() => insert?.('@Audio1')} disabled={!insert}>Audio 1</button><button type="button" aria-label={`${copy.remove} Audio 1`} onClick={() => onChange({reference: null})}>×</button></> : null}
       </div> : undefined}>{writing}</PromptAssistanceComposer> : writing}
     {song ? <div className={styles.writing}>
       <div className={styles.fieldHeading}><label htmlFor="audio-creation-lyrics">{copy.lyrics}</label><span>{draft.lyrics.length}/3500</span></div>
       <textarea id="audio-creation-lyrics" placeholder={copy.lyricsHint} aria-describedby="audio-lyrics-hint" value={draft.lyrics} maxLength={3500} rows={4} onChange={event => onChange({ lyrics: event.target.value })} />
       <p id="audio-lyrics-hint" className="sr-only">{copy.lyricsHint}</p>
     </div> : null}
-    <div className={styles.settings}>
+    <div className={spoken ? `${styles.settings} ${styles.voiceSettings}` : styles.settings}>
       {spoken ? <>
         <AudioVoicePicker value={draft} hasSample={Boolean(draft.reference)} copy={copy} onChange={patch => onChange({ ...patch, ...(patch.voiceModel === 'seed-1.5' && draft.outputFormat === 'pcm' ? {outputFormat: 'mp3'} : {}) })} />
         <label>{copy.language}<select value={draft.language} onChange={event => onChange({ language: event.target.value })}>
@@ -111,11 +119,11 @@ export function AudioCreationEditor({ locale='en', assistanceAccountId, intent, 
       </div></details> : null}
       {supportsSample ? <div className={styles.reference}>
         <input ref={input} type="file" accept="audio/mpeg,audio/wav,.mp3,.wav" hidden tabIndex={-1} onChange={event => { const file = event.target.files?.[0]; if (file) onFile(file); event.target.value = ''; }} />
-        {draft.reference ? <><div><span>{copy.reference}</span><strong>{assistanceEnabled ? 'Audio 1' : draft.reference.name}</strong></div><button type="button" onClick={() => onChange({ reference: null })}>{copy.remove}</button><AudioSourcePreview source={draft.reference} kind="audio" label={copy.reference} errorLabel={copy.previewUnavailable} retryLabel={copy.retry} /></> : <div className={styles.referenceSources}><span>{copy.reference}</span><button type="button" disabled={uploading} onClick={() => input.current?.click()}>{uploading ? copy.loading : copy.import}</button><button type="button" onClick={onLibrary}>{copy.library}</button></div>}
+        {draft.reference ? <><div><span>{copy.reference}</span><strong>{assistanceEnabled ? 'Audio 1' : draft.reference.name}</strong></div><button type="button" onClick={() => onChange({ reference: null })}>{copy.remove}</button><AudioSourcePreview source={draft.reference} kind="audio" label={copy.reference} errorLabel={copy.previewUnavailable} retryLabel={copy.retry} /></> : <div className={styles.referenceSources}><span>{copy.reference}</span><button type="button" ref={button => {
+          if (button && focusImport.current) { focusImport.current = false; button.focus(); }
+        }} disabled={uploading} onClick={() => input.current?.click()}>{uploading ? copy.loading : copy.import}</button><button type="button" onClick={onLibrary}>{copy.library}</button></div>}
         <p>{draft.voiceModel === 'seed' ? copy.referenceHint : copy.sampleHint} {qwen ? copy.encoding : null}</p>
-      </div> : <div className={styles.reference}>
-        <button type="button" onClick={() => onChange({ voiceModel: 'seed-1.5' })}>{copy.sameVoice} · Seed Audio 1.5</button>
-      </div>}
+      </div> : null}
     </> : intent === 'ambience' ? <p className={styles.note}>{copy.ambienceHint}</p> : null}
   </div>;
 }

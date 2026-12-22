@@ -111,6 +111,7 @@ test('actual workspace handles local intent history and retires stale asynchrono
     await click('Generate');
     await act(async()=>review.runs.at(-1).resolve(generateResult('same-speaker')));
     const count = review.runs.length;
+    assert.equal(dom.window.document.querySelector('aside > article strong')?.textContent,'Qwen3 TTS 1.7B · Vivian');
     await click('New line with this voice');
     assert.equal(dom.window.document.querySelector('textarea')?.value,'');
     assert.equal(dom.window.document.activeElement, dom.window.document.querySelector('textarea'));
