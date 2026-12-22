@@ -25,6 +25,7 @@
 .modelCopy { display: flex; flex-direction: column; flex: 1; min-width: 0; gap: 2px; }
 .name { font-size: 14px; line-height: 1.35; font-weight: 550; overflow-wrap: anywhere; }
 .name small { margin-left: 7px; font-size: 11px; font-weight: 400; color: var(--text-secondary); }
+.name .launch { display: inline-block; padding: 1px 5px; border-radius: 5px; color: var(--app-accent, var(--brand)); background: color-mix(in srgb, currentColor 9%, transparent); font-weight: 550; }
 .description { color: var(--text-secondary); font-size: 12px; line-height: 1.35; overflow-wrap: anywhere; }
 .adjustment { color: var(--app-accent, var(--brand)); font-size: 12px; line-height: 1.35; }
 .price { flex: 0 0 90px; inline-size: 90px; font-size: 13px; line-height: 1.35; font-variant-numeric: tabular-nums; text-align: right; overflow-wrap: anywhere; }

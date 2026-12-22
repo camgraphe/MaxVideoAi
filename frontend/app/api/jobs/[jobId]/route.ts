@@ -32,7 +32,7 @@ import { readHappyWanFalQueueTimeout } from '@/server/fal-webhook-status';
 import { applyOutputsToJobPayload, listJobOutputsByJobIds, upsertLegacyJobOutputs } from '@/server/media-library';
 import type { JobOutputRecord } from '@/server/media-library-records';
 import { readOrRepairJobDetailOutputs, withJobDetailReadAccess } from '../_lib/jobs-detail-media';
-import { isOwnedPrivateVideoOutput, requiresPrivateHappyWanOutput } from '@/server/owned-private-video-output';
+import { isOwnedPrivateVideoOutput, requiresOwnedPrivateFalOutput } from '@/server/owned-private-video-output';
 import { buildOwnedExternalFalVideoDetail, usesOwnedExternalFalVideoDetail } from '@/server/generations/external-fal-video-detail';
 import { GenerationMediaOwnershipError } from '@/server/generations/generation-media-access';
 import {
@@ -209,7 +209,7 @@ export async function GET(_req: NextRequest, props: { params: Promise<{ jobId: s
 
   let providerCompleted = false;
   let providerPercent: GenerationObservation['providerPercent'];
-  const deliveryQueued = requiresPrivateHappyWanOutput(job.engine_id, job.visibility === 'private')
+  const deliveryQueued = requiresOwnedPrivateFalOutput(job.engine_id, job.visibility === 'private')
     && hasProviderVideoCopyCheckpoint(job.settings_snapshot);
   const canPollFal = (
     !deliveryQueued &&
@@ -299,7 +299,7 @@ export async function GET(_req: NextRequest, props: { params: Promise<{ jobId: s
         let message = job.message ?? null;
         let providerVideoCopyStateJson: string | null = null;
         let failureCode: string | null = null;
-        const privateOutput = requiresPrivateHappyWanOutput(job.engine_id, job.visibility === 'private');
+        const privateOutput = requiresOwnedPrivateFalOutput(job.engine_id, job.visibility === 'private');
         if (privateOutput && typeof vUrl === 'string' && !queueResult && st && FAL_COMPLETED_STATES.has(st.toUpperCase())) {
           await updateJobFromFalWebhook({
             request_id: job.provider_job_id,
@@ -434,7 +434,7 @@ export async function GET(_req: NextRequest, props: { params: Promise<{ jobId: s
   let repairedVideoMediaFacts: GeneratedVideoFacts | undefined;
   let responseVideoUrl = normalizedVideoUrl;
   let shouldSyncJobOutputs = false;
-  const privateOutput = requiresPrivateHappyWanOutput(job.engine_id, job.visibility === 'private');
+  const privateOutput = requiresOwnedPrivateFalOutput(job.engine_id, job.visibility === 'private');
   if (surface !== 'audio' && job.status === 'completed' && responseVideoUrl) {
     const fastStartVideo = privateOutput ? null : await ensureFastStartVideo({
       jobId,

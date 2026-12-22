@@ -1,7 +1,6 @@
-import { prepareGenerationLineage } from './prepare-generation-lineage';
+import { isKlingV4FalQueueEngineId } from '@/lib/kling-v4-family';
+import { bindGenerationLineageQuote, prepareGenerationLineage } from './prepare-generation-lineage';
 import { isHappyWanEngineId } from '@/lib/happywan';
-import { fluxDraftQuoteBinding } from '@/server/flux-draft-cache';
-import { lumaLineageQuoteBinding } from '@/server/agent-api/generation-luma-lineage';
 import { normalizeVideoOperation } from '@/lib/video-operation';
 import { isBytePlusInputVideoPricingModel } from '@/server/byteplus-accounting';
 import { resolveSeedance25ModelArkEditSource } from '@/server/seedance-edit-source';
@@ -39,6 +38,7 @@ export { executeVideoGenerationLifecycle } from './video-generation-lifecycle';
 
 export type ExecuteVideoGenerationOptions = {
   seedanceWorkflow?: PreparedSeedanceWorkflow;
+  klingFinal?: import('@/server/kling-v45/source').KlingFinalReservation;
   req: NextRequest;
   body: Record<string, unknown>;
   routeContext: GenerateRouteContext;
@@ -155,7 +155,7 @@ export async function executeVideoGeneration(params: ExecuteVideoGenerationOptio
     },
   } = attachmentProcessing;
   const isBytePlus = isBytePlusInputVideoPricingModel(engine.id);
-  const isKlingV4 = ['kling-v4', 'kling-v4-flash'].includes(engine.id);
+  const isKlingV4 = isKlingV4FalQueueEngineId(engine.id);
   const isHappyWan = isHappyWanEngineId(engine.id);
   const klingV4InheritsDuration=engine.id==='kling-v4'&&mode==='v2v'&&body.durationSec===undefined&&body.durationOption==null;
   let inputVideoDurationSec: number | undefined;
@@ -342,21 +342,8 @@ export async function executeVideoGeneration(params: ExecuteVideoGenerationOptio
   }
 
   const billing = billingPreflight.preflight;
-  if (fluxDraftSource) {
-    const binding=fluxDraftQuoteBinding(fluxDraftSource);
-    billing.pricing={...billing.pricing,...binding};billing.receiptSnapshot={...billing.receiptSnapshot,...binding};
-    billing.pricingSnapshotJson=JSON.stringify(billing.receiptSnapshot);
-    if(billing.pendingReceipt)billing.pendingReceipt={...billing.pendingReceipt,snapshot:billing.receiptSnapshot,auditPricingSnapshot:billing.pricing};
-  }
-  if (lumaGenerationSource) {
-    const binding = lumaLineageQuoteBinding(lumaGenerationSource, validatedExtraInputValues.extend_direction);
-    billing.pricing = { ...billing.pricing, ...binding };
-    billing.receiptSnapshot = { ...billing.receiptSnapshot, ...binding };
-    billing.pricingSnapshotJson = JSON.stringify(billing.receiptSnapshot);
-    if (billing.pendingReceipt) billing.pendingReceipt = { ...billing.pendingReceipt,
-      snapshot: billing.receiptSnapshot, auditPricingSnapshot: billing.pricing };
-
-  }
+  const quoteError = bindGenerationLineageQuote(billing, lineage, params.klingFinal);
+  if (quoteError) return quoteError;
 
   const placeholderThumb =
     aspectRatio === '9:16'
@@ -446,6 +433,10 @@ export async function executeVideoGeneration(params: ExecuteVideoGenerationOptio
     elements,
     falInputs,
   });
+  if (params.klingFinal) {
+    falPayload.trustedKlingV45Final = params.klingFinal;
+    settingsSnapshot.klingDraftOrigin = { draftJobId: params.klingFinal.draftJobId };
+  }
   if(fluxDraftSource) {falPayload.trustedFluxDraftCache={url:fluxDraftSource.cacheUrl,fingerprint:fluxDraftSource.fingerprint,sourceJobId:fluxDraftSource.jobId,sourceOutputId:fluxDraftSource.outputId};settingsSnapshot.sourceJobId=fluxDraftSource.jobId;settingsSnapshot.sourceOutputId=fluxDraftSource.outputId;}
   if (lumaGenerationSource) { settingsSnapshot.sourceJobId = lumaGenerationSource.sourceJobId; settingsSnapshot.sourceOutputId = lumaGenerationSource.sourceOutputIdentity; }
   if (body.operation) settingsSnapshot.operation = normalizeVideoOperation(engine.id, mode, body.operation);

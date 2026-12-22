@@ -9,7 +9,7 @@ import {
 } from '@/server/provider-output-policy';
 import { ensureJobThumbnail } from '@/server/thumbnails';
 import { ensureFastStartVideo } from '@/server/video-faststart';
-import { isOwnedPrivateVideoOutput, requiresPrivateHappyWanOutput } from '@/server/owned-private-video-output';
+import { isOwnedPrivateVideoOutput, requiresOwnedPrivateFalOutput } from '@/server/owned-private-video-output';
 
 type FetchOptions = {
   jobId: string;
@@ -99,7 +99,7 @@ export async function fetchFalJobMedia(options: FetchOptions): Promise<FetchResu
   let videoMediaFacts: GeneratedVideoFacts | undefined;
   let videoUrl = extractVideoUrl(normalized);
   let thumbUrl = extractThumbUrl(normalized);
-  const ownedPrivateOutput = requiresPrivateHappyWanOutput(engineId, options.privateOutput);
+  const ownedPrivateOutput = requiresOwnedPrivateFalOutput(engineId, options.privateOutput);
   if (ownedPrivateOutput && !isOwnedPrivateVideoOutput(thumbUrl, options.userId)) thumbUrl = null;
 
   if (videoUrl) {

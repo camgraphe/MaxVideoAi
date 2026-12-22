@@ -1,3 +1,4 @@
+import { klingV45PresetInputs } from './helpers/kling-v4-5-preview-launch-presets';
 import { seedance26PresetInputs, seedance26PricingIds } from './helpers/seedance-26-launch-presets';
 import assert from 'node:assert/strict';
 import test from 'node:test';
@@ -9,7 +10,7 @@ import {
   buildPricingHubData, getExactVideoPresetInput, getImagePricePresetInput, VIDEO_PRICE_PRESETS,
 } from '../frontend/app/(localized)/[locale]/(marketing)/pricing/_lib/pricingHubData';
 
-const expectedModelRequests = 171 + seedance26PresetInputs.length;
+const expectedModelRequests = 171 + seedance26PresetInputs.length + klingV45PresetInputs.length;
 const key = (input: PublicModelQuoteInput) => JSON.stringify(Object.entries(input).sort(([a], [b]) => a.localeCompare(b)));
 const exact = (amountCents: number): PublicModelQuote => ({
   status: 'exact', amountCents, currency: 'USD', revision: 'controlled-current', scenarioLabel: 'Current scenario',
@@ -63,12 +64,13 @@ test('a hub quotes each authored exact input once through at most eight distinct
     assert.equal(requests.length, new Set(requests.map(key)).size, 'identical matrix inputs share one quote');
     assert.equal(requests.length, expectedModelRequests, 'the launch adds only the published video presets');
     assert.ok(requests.every(input => input.modelId !== 'pika-text-to-video'), 'archived Pika never enters the current quote queue');
-    assert.equal(requests.filter((input) => input.mode !== 't2i' && !['flux-3-max', 'kling-v4-flash', 'magi-2', ...seedance26PricingIds].includes(input.modelId)).length, 129);
+    assert.equal(requests.filter((input) => input.mode !== 't2i' && !['flux-3-max', 'kling-v4-flash', 'kling-v4-5-preview', 'magi-2', ...seedance26PricingIds].includes(input.modelId)).length, 129);
     assert.equal(requests.filter((input) => input.modelId === 'flux-3-max').length, 5);
     assert.equal(requests.filter((input) => input.modelId === 'kling-v4-flash').length, 2);
     assert.equal(requests.filter((input) => input.modelId === 'magi-2').length, 3);
     assert.deepEqual(requests.filter(input => seedance26PricingIds.includes(input.modelId)), seedance26PresetInputs);
-    assert.equal(requests.filter((input) => input.mode !== 't2i').length, 139 + seedance26PresetInputs.length);
+    assert.deepEqual(requests.filter(input => input.modelId === 'kling-v4-5-preview'), klingV45PresetInputs);
+    assert.equal(requests.filter((input) => input.mode !== 't2i').length, 139 + seedance26PresetInputs.length + klingV45PresetInputs.length);
     for (const modelId of ['happywan', 'happywan-prime']) {
       assert.equal(requests.filter((input) => input.modelId === modelId).length, 5);
     }

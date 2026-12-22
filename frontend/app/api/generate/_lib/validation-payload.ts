@@ -103,7 +103,7 @@ export function buildGenerateValidationPayload(params: {
   if (params.supportsAspectRatio && params.aspectRatio) {
     payload.aspect_ratio = params.aspectRatio;
   }
-  if (typeof params.audioEnabled === 'boolean' && !params.isBytePlusV1a && !isMinimaxH3) {
+  if (typeof params.audioEnabled === 'boolean' && !params.isBytePlusV1a && !isMinimaxH3 && params.engineId !== 'kling-v4-5-preview') {
     payload.generate_audio = params.audioEnabled;
   }
 

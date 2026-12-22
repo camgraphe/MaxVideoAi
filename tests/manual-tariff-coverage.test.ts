@@ -104,12 +104,12 @@ test('coverage follows all app-published models in 16 families, including recent
   const coverage = collectSellableManualTariffCoverage();
   const published = listRuntimeModels().filter((model) => model.publication.app.published);
   const additions = ['seedance-2-6', 'seedance-2-6-flash'];
-  assert.equal(published.filter(model => !additions.includes(model.id)).length, 61);
+  assert.equal(published.filter(model => !additions.includes(model.id)).length, 62);
   for (const id of additions) {
     const count = coverage.scenarios.filter(row => row.modelId === id).length;
     assert.equal(count, published.some(model => model.id === id) ? (id.endsWith('flash') ? 648 : 972) : 0, id);
   }
-  for (const id of ['kling-v4-flash', 'gpt-image-2-6-flare', 'gpt-image-2-6-sunburst', 'happywan', 'happywan-prime', 'nano-banana-3', 'magi-2'])
+  for (const id of ['kling-v4-flash', 'gpt-image-2-6-flare', 'gpt-image-2-6-sunburst', 'happywan', 'happywan-prime', 'nano-banana-3', 'magi-2', 'kling-v4-5-preview'])
     assert.ok(published.some(model => model.id === id));
   assert.ok(published.some(model => model.id === 'kling-v4'));
   assert.ok(published.some(model => model.id === 'nano-banana-2-1'));

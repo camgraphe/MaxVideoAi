@@ -45,6 +45,9 @@ export const cinematicDiscoveryCopy = {
 };
 
 const alternativesPosters: Readonly<Record<string, string>> = {
+  // The Kling 4.0 tram poster and the Seedance 2.6 Every Floor opening.
+  'kling-v4': '/assets/model-examples/kling-v4/00a65f0d00c44b9ce6a016a17135cf2f992183be9f435cee97f194eb123885ef.webp',
+  'seedance-2-6': '/assets/model-examples/cinematic-heroes/4fd5b1958b5db0577d85cc851951db4a371b894549c3652f2a7ea6f7077f4058.avif',
   'seedance-2-5-flash': flashMedia.create.poster,
   'seedance-2-5': '/hero/showcase-seedance-2-5-cat-15s.webp',
   // Compartment 9, the published Kling 4.0 Flash hero (job_external_fal_6712f839e8fdd81095934387795fdac464ae58ac).

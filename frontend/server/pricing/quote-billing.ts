@@ -4,7 +4,7 @@ import { isHappyWanEngineId } from '@/lib/happywan';
 import { isKlingImageV4EngineId } from '@/lib/image/kling-image-v4';
 import { isNewSeedreamEngineId } from '@/lib/image/seedream-pricing';
 import { isGptImage26EngineId } from '@/lib/image/gptImage26';
-import { isKlingV4FalQueueEngineId } from '@/lib/kling-v4-family';
+import { isKlingV4SubjectEngineId } from '@/lib/kling-v4-family';
 import { NANO21_ENGINE_ID } from '@/lib/nano-banana-2-1';
 import { NANO_BANANA_3_ENGINE_ID } from '@/lib/image/nano-banana-3';
 import { videoOperationTariffIdentity } from '@/lib/video-operation';
@@ -112,9 +112,10 @@ export async function computeCanonicalBillingSnapshot(
   }
   assertSeedanceWorkflowPricing(context);
   const requiresKlingImageV4Tariff = isKlingImageV4EngineId(context.engine.id);
+  const requiresKlingV45Tariff = context.engine.id === 'kling-v4-5-preview';
   const requiresNanoBanana3Tariff = context.engine.id === NANO_BANANA_3_ENGINE_ID;
-  const pricingDetails = context.engine.pricingDetails ?? (requiresKlingImageV4Tariff || requiresNanoBanana3Tariff ||
-    isKlingV4FalQueueEngineId(context.engine.id) || isGptImage26EngineId(context.engine.id) ? undefined : await getPricingDetails(context.engine.id));
+  const pricingDetails = context.engine.pricingDetails ?? (requiresKlingV45Tariff || requiresKlingImageV4Tariff || requiresNanoBanana3Tariff ||
+    isKlingV4SubjectEngineId(context.engine.id) || isGptImage26EngineId(context.engine.id) ? undefined : await getPricingDetails(context.engine.id));
   const { policy, vendorAccountId } = await resolveServerBillingPolicy(
     {
       engineId: context.engine.id,
@@ -134,7 +135,7 @@ export async function computeCanonicalBillingSnapshot(
     && context.mode === 'i2v' && [4,6].includes(context.durationSec));
   const requiresLasTariff = !context.workflowStep && isSeedance25LasInputPricing(context.engine.id, context.mode);
   const requiresEditTariff = !context.workflowStep && isSeedance25EditInputPricing(context.engine.id, context.mode);
-  const requiresKlingV4Tariff = isKlingV4FalQueueEngineId(context.engine.id);
+  const requiresKlingV4Tariff = isKlingV4SubjectEngineId(context.engine.id);
   const requiresSeedance26Tariff = isSeedance26EngineId(context.engine.id);
   const requiresSeedanceFlashTariff = context.engine.id === 'seedance-2-5-flash';
   const requiresSeedance4kTariff = context.engine.id === 'seedance-2-5' && context.resolution === '4k';
@@ -143,7 +144,7 @@ export async function computeCanonicalBillingSnapshot(
   const requiresNewSeedreamTariff = isNewSeedreamEngineId(context.engine.id);
   const requiresHappyWanTariff = isHappyWanEngineId(context.engine.id);
   const requiresMagiTariff = context.engine.id === MAGI_2_ID;
-  if (requiresSeedance26Tariff || requiresMagiTariff || requiresHappyWanTariff || requiresKlingImageV4Tariff || requiresSeedance4kTariff || requiresSeedanceFlashTariff || requiresNewSeedreamTariff || requiresGpt26Tariff || requiresKlingV4Tariff || requiresNano21Tariff || requiresNanoBanana3Tariff || requiresOperationTariff || requiresEditTariff || context.workflowStep || dependencies.loadCustomerTariffState || dependencies.loadCustomerTariffQuoteState || customerTariffsEnabledByCode()) {
+  if (requiresKlingV45Tariff || requiresSeedance26Tariff || requiresMagiTariff || requiresHappyWanTariff || requiresKlingImageV4Tariff || requiresSeedance4kTariff || requiresSeedanceFlashTariff || requiresNewSeedreamTariff || requiresGpt26Tariff || requiresKlingV4Tariff || requiresNano21Tariff || requiresNanoBanana3Tariff || requiresOperationTariff || requiresEditTariff || context.workflowStep || dependencies.loadCustomerTariffState || dependencies.loadCustomerTariffQuoteState || customerTariffsEnabledByCode()) {
     const selector = buildManualTariffScenario(context, billingFacts.facts).selector;
     const tariffState = await (dependencies.loadCustomerTariffState
       ? dependencies.loadCustomerTariffState()
@@ -181,6 +182,7 @@ export async function computeCanonicalBillingSnapshot(
       });
     }
   }
+  if (requiresKlingV45Tariff) throw new CustomerTariffUnavailableError('An active Kling 4.5 Preview customer tariff is required.');
   if (requiresMagiTariff) throw new CustomerTariffUnavailableError('An active MAGI-2 customer tariff is required.');
   if (requiresHappyWanTariff) throw new CustomerTariffUnavailableError('An active HappyWan customer tariff is required.');
   if (requiresKlingImageV4Tariff) throw new CustomerTariffUnavailableError('An active reviewed Kling Image 4.0 customer tariff is required.');

@@ -96,21 +96,25 @@ for (const locale of ['en', 'fr', 'es'] as const) {
   });
 
   test(locale + ' keeps both 2.5 paths and exposes each release only at its own stage', () => {
+    const visibleReleases = ['kling-v4-5-preview', ...visible].filter(slug => {
+      const policy = getRuntimeModelById(slug)?.publication.model;
+      return policy?.published && policy.indexable;
+    });
     const fallback = MARKETING_NAV_DROPDOWNS.models!;
     checkLinks([...fallback.items, ...fallback.sections!.flatMap(section => section.items)]);
     const classic = marketingHeaderNavigation.dropdowns.models!;
     checkLinks([...classic.items, ...classic.sections!.flatMap(section => section.items)]);
     assert.equal(classic.items.length, fallback.items.length);
-    assert.deepEqual(classic.items.slice(0, visible.length).map(item => item.key), visible);
+    assert.deepEqual(classic.items.slice(0, visibleReleases.length).map(item => item.key), visibleReleases);
     assert.equal(marketingFooterNavigation.models.length, 10);
     checkLinks(marketingFooterNavigation.models);
-    assert.deepEqual(marketingFooterNavigation.models.slice(0, visible.length).map(item => item.key), visible);
+    assert.deepEqual(marketingFooterNavigation.models.slice(0, visibleReleases.length).map(item => item.key), visibleReleases);
     const menu = cinemaHeader(locale).dropdowns.models!;
     checkLinks(menu.items);
     checkLinks(menu.panel!.columns.flatMap(column => column.items));
     checkLinks(cinemaFooter(locale).models);
-    assert.deepEqual(menu.panel!.columns[0].items.slice(0, visible.length).map(item => item.key), visible);
-    assert.deepEqual(menu.items.slice(0, visible.length).map(item => item.key), visible);
+    assert.deepEqual(menu.panel!.columns[0].items.slice(0, visibleReleases.length).map(item => item.key), visibleReleases);
+    assert.deepEqual(menu.items.slice(0, visibleReleases.length).map(item => item.key), visibleReleases);
   });
 
   test(locale + ' describes multi-shot video and vertical openings in the catalogue without borrowing scores or comparisons', () => {

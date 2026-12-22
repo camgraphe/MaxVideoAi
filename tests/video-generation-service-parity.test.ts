@@ -39,6 +39,10 @@ test('video generation has a thin HTTP adapter and an injected server orchestrat
   assert.match(adapters, /satisfies VideoGenerationAdapters/);
   assert.match(service, /prepareGenerationLineage\(params\)/);
   const lineage = readFileSync(join(root, 'frontend/src/server/video-generation/prepare-generation-lineage.ts'), 'utf8');
+  assert.match(service, /bindGenerationLineageQuote\(billing, lineage, params\.klingFinal\)/);
+  assert.match(lineage, /confirmedTotalCents/);
+  assert.match(lineage, /fluxDraftQuoteBinding/);
+  assert.match(lineage, /lumaLineageQuoteBinding/);
   assert.match(lineage, /resolveOwnedFluxDraftSource/);
   assert.match(lineage, /resolveOwnedLumaGenerationSource/);
   assert.match(lineage, /buildResponseFromExistingVideoJob/);

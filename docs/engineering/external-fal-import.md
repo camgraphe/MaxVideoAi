@@ -1,7 +1,7 @@
 # Adopt a real external Fal result
 
 The operator CLI is `frontend/scripts/import-external-fal-results.ts`. Its strict
-manifest supports FLUX 3 Max, Kling V4, Kling V4 Flash, HappyWan and HappyWan
+manifest supports FLUX 3 Max, Kling V4, Kling V4 Flash, Kling 4.5 Preview, HappyWan and HappyWan
 Prime through their respective native mode contracts. It recovers an already
 accepted Fal request and adopts an already owned durable Camgraph upload. The
 provider request, storage preparation and billing each keep their existing owner.
@@ -170,6 +170,28 @@ GET completion/result, unchanged output data and the owned media bytes. This
 format does not authorize generation, upload, billing, publication or a different
 account's assets. Flash imports retain their own model label and pending
 `examples-kling-v4-flash` placement, never a Kling 4 identity or curation slot.
+
+### Kling 4.5 Preview and Draft receipts
+
+Use `kling-v4-5-preview` for direct fal text or image generation. The original
+request includes a single prompt, a 3–45 second duration and 480p or 1080p.
+Text generation records the aspect ratio. For images, bind `start_image_url`
+and any `end_image_url` to the owned originals, in order. The reusable MaxVideoAI
+slots are `image_url` and `end_image_url`. Keep the audio track, measured duration,
+poster and short preview. Check the original file against the result before apply.
+
+For separately saved receipts, `maxvideoai-kling45-recorded-files-v1` binds the
+original `started`, `ack`, `status` and `result` files, their hashes and the time
+the envelope was assembled. The queue reader checks the versioned URL, both
+receipt identities, the input digest, completion and the live result. A 480p
+receipt must have a draft ID and an expiry later than the start. Only an ordinary
+direct 1080p generation may omit both. Keep all evidence in private storage.
+A third-party router receipt cannot establish a direct fal job.
+
+An imported job remains private and externally paid. Public reuse receives an
+independent marketing copy of the creative settings and source images. A new
+in-app Draft with its own eligible purchase is required for in-app finalization.
+See the [launch guide](../model-launch/kling-v4-5-preview/README.md).
 
 ## HappyWan and HappyWan Prime preparation
 

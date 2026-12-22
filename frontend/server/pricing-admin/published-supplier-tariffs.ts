@@ -1,4 +1,5 @@
 import rates from '@/config/published-supplier-rates.json';
+import { klingV45PricingUsage, KLING_V45_LIST_CHECKED_AT } from '@/lib/kling-v4-5-preview-pricing';
 import { klingV4FlashPricingUsage, KLING_V4_FLASH_PRICING_SOURCE } from '@/lib/kling-v4-flash-pricing';
 import type { PricingContext } from '@/lib/pricing-context';
 import type { CatalogSupplierReference } from './catalog-supplier-reference';
@@ -13,6 +14,17 @@ export type PublishedSupplierEstimate = CatalogSupplierReference & { checkedAt: 
 
 /** Only source-verified mode/provider/options are projected as published LIST. No customer math. */
 export function publishedSupplierEstimate(context: PricingContext, provider: string): PublishedSupplierEstimate | null {
+  if (context.engine.id === 'kling-v4-5-preview' && provider === 'fal') {
+    try {
+      const { amountUsd, sourceUrl, rateUsd } = klingV45PricingUsage(context, context.currency ?? 'USD');
+      return {
+        amountUsd, referenceProvider: provider, sourceLabel: 'Fal published LIST',
+        sourceUrl, checkedAt: KLING_V45_LIST_CHECKED_AT, versionedAt: null,
+        rateBreakdown: [{ label: `Kling 4.5 Preview · ${context.resolution} · audio`,
+          quantity: context.durationSec, unit: 'second', unitPriceUsd: rateUsd, amountUsd }],
+      };
+    } catch { return null; }
+  }
   if (context.engine.id === 'kling-v4-flash' && provider === 'fal') {
     try {
       const usage = klingV4FlashPricingUsage(context);

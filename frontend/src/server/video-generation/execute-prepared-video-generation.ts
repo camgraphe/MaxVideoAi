@@ -168,6 +168,7 @@ export async function executePreparedVideoGeneration(params: ExecutePreparedVide
       }
       const initialJobParams = {
         seedanceFinal: params.seedanceWorkflow?.seedanceFinal,
+        klingFinal: falPayload.trustedKlingV45Final,
         jobId,
         userId,
         pendingReceipt,

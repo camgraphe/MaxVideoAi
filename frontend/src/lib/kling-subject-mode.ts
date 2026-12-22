@@ -1,4 +1,4 @@
-import { isKlingV4FalQueueEngineId } from './kling-v4-family';
+import { isKlingV4SubjectEngineId } from './kling-v4-family';
 
 export function supportsWorkspaceKlingV3Controls(engineId?: string | null) {
   return (
@@ -19,7 +19,7 @@ export function workspaceKlingSubjectsActive({
   submissionMode: string;
 }) {
   const referenceOrEdit = submissionMode === 'ref2v' || submissionMode === 'v2v';
-  if (isKlingV4FalQueueEngineId(selectedEngineId)) return referenceOrEdit;
+  if (isKlingV4SubjectEngineId(selectedEngineId)) return referenceOrEdit;
   if (!supportsKlingV3Controls) return false;
   return selectedEngineId.startsWith('kling-o3-')
     ? referenceOrEdit

@@ -49,7 +49,7 @@ test('PAYG selects Kling V4 copy only when the pricing owner supplies a row and 
 });
 
 test('family discovery and additive copy require both publication and accepted Kling V4 media', () => {
-  const models = listRuntimeModels().map((model) => structuredClone(model));
+  const models = listRuntimeModels().filter(model => model.id !== 'kling-v4-5-preview').map((model) => structuredClone(model));
   models.find(model => model.id === 'kling-v4-flash')!.publication.examples = { published: false, current: false, includeInFamilyCopy: false };
   const closedModels = structuredClone(models);
   const closed = closedModels.find(model => model.id === 'kling-v4')!;
@@ -105,8 +105,8 @@ test('family discovery and additive copy require both publication and accepted K
 test('family onward links preserve editorial priority and use the direct Seedance and Veo destinations', () => {
   const historicalCandidates = {
     ltx: ['ltx-2-5-fast-vs-ltx-2-5-pro', 'ltx-2-5-pro-vs-seedance-2-5', 'ltx-2-5-pro-vs-veo-3-1', 'ltx-2-3-fast-vs-ltx-2-3-pro'],
-    kling: ['kling-v4-vs-seedance-2-5', 'kling-v4-vs-wan-3-prime', 'kling-3-pro-vs-kling-3-standard', 'kling-3-pro-vs-seedance-2-5', 'kling-3-pro-vs-minimax-h3', 'kling-3-pro-vs-veo-3-1'],
-    seedance: ['seedance-2-5-vs-seedance-2-5-flash', 'kling-v4-vs-seedance-2-5', 'minimax-h3-vs-seedance-2-5', 'kling-3-pro-vs-seedance-2-5', 'seedance-2-0-vs-seedance-2-0-fast', 'seedance-2-5-vs-veo-3-1'],
+    kling: ['kling-v4-vs-kling-v4-5-preview', 'kling-v4-5-preview-vs-seedance-2-6', 'kling-v4-vs-seedance-2-5', 'kling-3-pro-vs-kling-3-standard', 'kling-v4-vs-wan-3-prime', 'kling-3-pro-vs-seedance-2-5', 'kling-3-pro-vs-minimax-h3', 'kling-3-pro-vs-veo-3-1'],
+    seedance: ['kling-v4-5-preview-vs-seedance-2-6', 'seedance-2-5-vs-seedance-2-5-flash', 'kling-v4-vs-seedance-2-5', 'minimax-h3-vs-seedance-2-5', 'kling-3-pro-vs-seedance-2-5', 'seedance-2-0-vs-seedance-2-0-fast', 'seedance-2-5-vs-veo-3-1'],
     veo: ['seedance-2-5-flash-vs-veo-3-1-fast', 'gemini-omni-flash-vs-veo-3-1', 'seedance-2-5-vs-veo-3-1', 'minimax-h3-vs-veo-3-1', 'veo-3-1-vs-veo-3-1-fast'],
     hailuo: ['minimax-h3-vs-seedance-2-5-flash', 'minimax-h3-vs-minimax-h3-max', 'minimax-h3-vs-veo-3-1', 'minimax-h3-max-vs-seedance-2-5', 'minimax-hailuo-02-text-vs-veo-3-1-fast'],
     happywan: ['happywan-vs-seedance-2-5', 'happywan-vs-happywan-prime', 'happywan-vs-wan-3'],
@@ -138,10 +138,10 @@ test('the two current V4 comparisons lead the bounded family links while histori
       isKlingLanding: true, isLtxLanding: false, isSeedanceLanding: false, isVeoLanding: false,
     });
     assert.deepEqual(links.map((link) => link.href.split('/').pop()), [
+      'kling-v4-vs-kling-v4-5-preview',
+      'kling-v4-5-preview-vs-seedance-2-6',
       'kling-v4-vs-seedance-2-5',
-      'kling-v4-vs-wan-3-prime',
       'kling-3-pro-vs-kling-3-standard',
-      'kling-3-pro-vs-seedance-2-5',
     ]);
     assert.equal(getPublishedComparisonSlugs().includes('kling-3-pro-vs-kling-3-standard'), true);
     assert.equal(getPublishedComparisonSlugs().includes('kling-o3-pro-vs-kling-v4'), false);

@@ -220,7 +220,8 @@ test('catalogue streams the complete stable hero before prices and reveals exact
         }
         for(const card of cards)assert.ok(targets.has(`${catalogBase}/${card.id}`), `Missing SSR directory destination ${card.id}`);
         assert.ok(cards.every((card:any)=>card.filterMeta.priceFrom===7.31||card.filterMeta.priceFrom===null));
-        assert.ok(h.calls.every((call:any)=>call.options.requireCurrentPolicy===true&&call.options.durationSec===5&&call.options.memberTier==='member'));
+        assert.ok(h.calls.every((call:any)=>call.options.requireCurrentPolicy===true&&call.options.durationSec===undefined&&call.options.memberTier==='member'),
+          'Use the pricing helper’s reference duration for each video model');
         const metadata=await h.generateModelsMetadata({params:{locale},scope});
         const base={en:'/models',fr:'/fr/modeles',es:'/es/modelos'}[locale as 'en'|'fr'|'es'];
         assert.equal(metadata.alternates.canonical,`https://maxvideoai.com${base}${scope==='all'?'':`/${scope}`}`);

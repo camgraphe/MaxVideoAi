@@ -112,6 +112,7 @@ export function buildSpecValues(
   const extension = durations.find(({ mode }) => mode === 'extend');
   return {
     generationDurations,
+    nativeDraft: typeof specs?.nativeDraft === 'string' ? specs.nativeDraft : undefined,
     extensionDuration: extension ? formatCompareDurations(extension.seconds) : resolveModeSupported(entry, 'extend') === 'Not supported' ? 'Not supported' : undefined,
     extensionCombinedLimit: runtime?.engine.inputSchema?.constraints?.maxSourcePlusOutputDurationSec,
     textToVideo: resolveKeySpecValue(specs, 'textToVideo', resolveModeSupported(entry, 't2v')),

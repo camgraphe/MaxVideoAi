@@ -10,7 +10,7 @@ test('admin comparison includes published models and the closed launch tariff ca
   const expected = listRuntimeModels().filter((model) => model.publication.app.published);
   const rows = buildAllModelComparisonScenarios();
   const additions = ['seedance-2-6', 'seedance-2-6-flash'];
-  assert.equal(expected.filter(model => !additions.includes(model.id)).length, 61);
+  assert.equal(expected.filter(model => !additions.includes(model.id)).length, 62);
   for (const id of additions) {
     assert.equal(rows.filter(({ entry }) => entry.id === id).length, Number(expected.some(model => model.id === id)));
   }
@@ -48,6 +48,10 @@ test('admin comparison includes published models and the closed launch tariff ca
   assert.ok(rows.every(({ scenario }) => scenario.durationSec && scenario.resolution && scenario.mode));
   const quotes = quoteCanonicalAdminScenarios({ databaseRules: [], scenarios: rows.filter(({entry})=>entry.id!=='kling-v4').map(({ scenario }) => scenario) });
   assert.equal(quotes.filter((quote) => quote.status === 'quoted').length, 48);
+  const preview = rows.find(({ entry }) => entry.id === 'kling-v4-5-preview');
+  assert.equal(preview?.entry.family, 'kling');
+  assert.equal(preview?.scenario.input.audio, true);
+  assert.equal(preview?.scenario.resolution, '480p');
   const magi = rows.find(({ entry }) => entry.id === 'magi-2');
   assert.equal(magi?.entry.family, 'magi');
   const [magiQuote] = quoteCanonicalAdminScenarios({ databaseRules: [], scenarios: [magi!.scenario] });

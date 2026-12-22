@@ -177,6 +177,8 @@ test('editorial navigation promotes current models and preserves comparisons wit
     ['flux-3-max', 'ltx-2-5-pro', 'wan-3-prime'],
   );
   const expectedComparisons = [
+    'kling-v4-5-preview-vs-seedance-2-6',
+    'kling-v4-vs-kling-v4-5-preview',
     'happywan-vs-seedance-2-5',
     'happywan-vs-wan-3',
     'kling-v4-vs-seedance-2-5',
@@ -340,7 +342,7 @@ test('marketing brand logo images are decorative when brand text is visible', ()
 test('marketing footer promotes the current shared comparison selection', () => {
   assert.match(marketingFooterSource, /FOOTER_COMPARISONS\.map/);
   assert.deepEqual(FOOTER_COMPARISONS.slice(0, 2).map(item => item.key), ['happywan-vs-seedance-2-5', 'happywan-vs-wan-3']);
-  assert.ok(FOOTER_COMPARISONS.some(item => item.key === 'kling-v4-vs-seedance-2-5'));
+  assert.ok(FOOTER_COMPARISONS.some(item => item.key === 'kling-v4-5-preview-vs-seedance-2-6'));
   for (const key of ['seedance-2-0-vs-seedance-2-0-fast', 'gemini-omni-flash-vs-veo-3-1']) {
     assert.ok(FOOTER_COMPARISONS.some(item => item.key === key), 'Preserve comparisons with recorded search demand');
   }

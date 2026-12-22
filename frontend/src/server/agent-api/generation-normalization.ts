@@ -1,5 +1,7 @@
 import { KLING_IMAGE_V4_ID } from '@/lib/image/kling-image-v4';
-import { isKlingV4FalQueueEngineId } from '@/lib/kling-v4-family';
+import { isKlingV4SubjectEngineId } from '@/lib/kling-v4-family';
+import { KLING_V45_DEFAULTS, isKlingV45PromptWithinLimit } from '@/lib/kling-v4-5-preview-controls';
+import { KLING_V45_ID, KLING_V45_PROMPT_MAX_CHARS } from '@/config/fal-engines/kling-v4-5-preview';
 import { HAPPYWAN_PROMPT_MAX_CHARS, isHappyWanEngineId } from '@/lib/happywan';
 import { isGptImage26EngineId, normalizeGptImage26Settings } from '@/lib/image/gptImage26';
 import { KLING_V4_PROMPT_MAX_CHARS } from '@/config/fal-engines/kling-v4';
@@ -628,6 +630,13 @@ function normalizeOutputCount(
   return value;
 }
 
+/** Apply to each concrete candidate so an open comparison can still explore every tier. */
+export function klingV45GenerationDefaults(engineId: string, mode: string): Record<string, string | number> {
+  if (engineId !== KLING_V45_ID || (mode !== 't2v' && mode !== 'i2v')) return {};
+  const { durationSec, resolution } = KLING_V45_DEFAULTS;
+  return mode === 't2v' ? KLING_V45_DEFAULTS : { durationSec, resolution };
+}
+
 export function normalizeGenerationRequest(input: unknown): CanonicalGenerationRequest {
   return normalizeGenerationInput(input);
 }
@@ -671,14 +680,21 @@ function normalizeGenerationInput(input: unknown,comparison = false): CanonicalG
   const sourceOutputId = input.sourceOutputId === undefined ? undefined : normalizeText(input.sourceOutputId, 'sourceOutputId', 255, false);
   if ((sourceJobId || sourceOutputId) && (!((input.engineId === 'luma-ray-3-2' && mode === 'extend') || operation === 'flux-draft-enhance') || !sourceJobId || !SAFE_ID_PATTERN.test(sourceJobId))) fail('sourceJobId', 'Invalid source generation.');
   const engineId = normalizeEngineId(input.engineId);
-  const settings = normalizeSettings(input.settings, mode, engineId);
+  const settings: CanonicalGenerationRequest['settings'] = {
+    ...(!comparison ? klingV45GenerationDefaults(engineId, mode) : {}),
+    ...normalizeSettings(input.settings, mode, engineId),
+  };
   const optionalPrompt = engineId === 'kling-v4-flash' && mode === 'i2v';
   const noPrompt = operation === 'ltx23-reframe' || operation === 'flux-draft-enhance';
-  const promptLimit = isKlingV4FalQueueEngineId(engineId) ? KLING_V4_PROMPT_MAX_CHARS
+  const promptLimit = engineId === KLING_V45_ID ? KLING_V45_PROMPT_MAX_CHARS
+    : isKlingV4SubjectEngineId(engineId) ? KLING_V4_PROMPT_MAX_CHARS
     : isGptImage26EngineId(engineId) ? 32000
     : isHappyWanEngineId(engineId) ? HAPPYWAN_PROMPT_MAX_CHARS
     : MAX_CANONICAL_PROMPT_CHARS;
   const prompt = normalizeText((final || noPrompt || optionalPrompt || isH3SourceOperation(operation)) && input.prompt === undefined ? '' : input.prompt, 'prompt', promptLimit, true);
+  if (engineId === KLING_V45_ID && (!prompt || !isKlingV45PromptWithinLimit(prompt))) {
+    fail('prompt', 'Provide a prompt within the Kling 4.5 Preview text limit.');
+  }
   if (engineId === 'kling-v4' && prompt && Array.isArray(settings.multiPrompt)) fail('prompt', 'Choose a prompt or shot plan, exclusively.');
   if (!prompt && !optionalPrompt && !final && !noPrompt && !isH3SourceOperation(operation) && !Array.isArray(settings.multiPrompt)) {
     fail('prompt', 'prompt has an invalid length.');

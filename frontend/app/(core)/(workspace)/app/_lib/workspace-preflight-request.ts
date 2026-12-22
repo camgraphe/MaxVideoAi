@@ -1,4 +1,5 @@
-import { isKlingV4FalQueueEngineId } from '@/lib/kling-v4-family';
+import { isKlingV4FalQueueEngineId, isKlingV4SubjectEngineId } from '@/lib/kling-v4-family';
+import { isKlingV45EngineId } from '@/lib/kling-v4-5-preview-controls';
 import { isHappyWanEngineId } from '@/lib/happywan';
 import { getWorkspaceKlingV4ActiveAssets, getWorkspaceKlingV4MediaError } from './workspace-kling-v4-media';
 import type { KlingElementState } from '@/components/KlingElementsBuilder';
@@ -27,7 +28,8 @@ export function buildWorkspacePreflightRequest({
   voiceControlEnabled, inputAssets, klingElements = [], memberTier,
 }: WorkspacePreflightRequestOptions): PreflightClientRequest {
   const isKlingV4 = isKlingV4FalQueueEngineId(selectedEngine.id);
-  const elements = isKlingV4 ? buildKlingElementsPayload({
+  const isTake = isKlingV45EngineId(selectedEngine.id);
+  const elements = isKlingV4SubjectEngineId(selectedEngine.id) ? buildKlingElementsPayload({
     selectedEngineId: selectedEngine.id, submissionMode, supportsKlingV3Controls: false, klingElements,
   }) : undefined;
   if (elements && !elements.ok) throw new Error(elements.message);
@@ -44,7 +46,7 @@ export function buildWorkspacePreflightRequest({
   const inputs = opening && !quoteAssets[opening.primary.id]?.some(Boolean)
     ? quoteInputs.map(input => input.slotId === opening.alternate.id ? { ...input, slotId: opening.primary.id } : input)
     : quoteInputs;
-  const extraInputValues = omitUnusedMiddleFrameTime(
+  const extraInputValues = isTake ? {} : omitUnusedMiddleFrameTime(
     selectedEngine.inputSchema, filterVideoOperationValues(selectedEngine, submissionMode, form.extraInputValues), inputs,
   );
   const capability = selectedEngine.modeCaps?.[submissionMode];
@@ -77,13 +79,13 @@ export function buildWorkspacePreflightRequest({
     ...(shouldSendResolution
       ? { resolution: form.resolution as PreflightClientRequest['resolution'] }
       : {}),
-    ...(shouldSendAspectRatio
+    ...(shouldSendAspectRatio && (!isTake || submissionMode === 't2v')
       ? { aspectRatio: form.aspectRatio as PreflightClientRequest['aspectRatio'] }
       : {}),
-    ...(shouldSendFps ? { fps: form.fps } : {}),
+    ...(!isTake && shouldSendFps ? { fps: form.fps } : {}),
     ...(!isKlingV4 ? { seedLocked: Boolean(form.seedLocked), loop: form.loop } : {}),
-    ...(supportsAudioToggle ? { audio: form.audio } : {}),
-    ...(voiceControlEnabled ? { voiceControl: true } : {}),
+    ...(isTake ? { audio: true } : supportsAudioToggle ? { audio: form.audio } : {}),
+    ...(!isTake && voiceControlEnabled ? { voiceControl: true } : {}),
     inputs,
     ...(Object.keys(extraInputValues).length ? { extraInputValues } : {}),
     ...(elements?.ok && elements.klingElementsPayload ? { elements: elements.klingElementsPayload } : {}),

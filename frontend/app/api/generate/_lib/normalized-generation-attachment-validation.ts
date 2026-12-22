@@ -1,3 +1,4 @@
+import { isKlingV4FalQueueEngineId } from '@/lib/kling-v4-family';
 import type { MinimaxH3MaxPricingReference } from '@/lib/minimax-h3-max-pricing';
 import { deriveGenerationAttachmentReferences } from './attachment-references';
 import type { NormalizedAttachment } from './generation-attachment-types';
@@ -69,7 +70,7 @@ export async function validateNormalizedGenerationAttachments(
       referenceImages: undefined, reference_images: undefined, rawAudioUrl: undefined } : {}),
     attachments,
   });
-  if (['kling-v4', 'kling-v4-flash'].includes(params.engineId)) {
+  if (isKlingV4FalQueueEngineId(params.engineId)) {
     const directImages: Array<[string, unknown]> = [
       ['image_url', params.imageUrl], ['image_url', params.image_url],
       ['end_image_url', params.endImageUrl],
@@ -84,7 +85,7 @@ export async function validateNormalizedGenerationAttachments(
         metric: { errorCode: 'MEDIA_METADATA_UNVERIFIED', meta: { field: 'references' } } };
     }
   }
-  const mediaConstraints = ['kling-v4', 'kling-v4-flash'].includes(params.engineId)
+  const mediaConstraints = isKlingV4FalQueueEngineId(params.engineId)
     ? await validateKlingV4OwnedMedia({ engineId: params.engineId, mode: params.mode, userId, attachments, elements,
       referenceMediaItems: references.referenceMediaItems, trustedResolvedReferences, deps: mediaConstraintDeps })
     : await validateGenerationMediaConstraints({

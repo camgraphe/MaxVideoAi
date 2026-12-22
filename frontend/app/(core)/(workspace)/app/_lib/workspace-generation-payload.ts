@@ -1,4 +1,5 @@
-import { isKlingV4FalQueueEngineId } from '@/lib/kling-v4-family';
+import { isKlingV4FalQueueEngineId, isKlingV4SubjectEngineId } from '@/lib/kling-v4-family';
+import { isKlingV45EngineId } from '@/lib/kling-v4-5-preview-controls';
 import { isHappyWanEngineId } from '@/lib/happywan';
 import { withoutRetiredOutputControls } from '@/lib/generation-output-policy';
 import { isFluxLtxSourceOperation } from '@/lib/flux-ltx-operations';
@@ -79,6 +80,7 @@ export function buildWorkspaceGeneratePayload(
 ): WorkspaceGeneratePayloadBuildResult {
   options = { ...options, extraInputValues: withoutRetiredOutputControls(options.extraInputValues) };
   const requestMode = options.submissionMode as Mode;
+  const isTake = isKlingV45EngineId(options.selectedEngineId);
   if (options.form.engineId === 'luma-ray-3-2') options = { ...options, extraInputValues: effectiveLumaEditValues(Object.fromEntries(Object.entries(options.extraInputValues).filter(([key]) => [...(options.inputSchema?.required ?? []), ...(options.inputSchema?.optional ?? [])].some(field => field.id === key && (!field.modes || field.modes.includes(requestMode)))))) };
   if (options.form.operation || options.form.engineId === 'luma-ray-3-2') {
     const fields = [...(options.inputSchema?.required ?? []), ...(options.inputSchema?.optional ?? [])]
@@ -101,7 +103,7 @@ export function buildWorkspaceGeneratePayload(
   const resolvedDurationLabel =
     options.lumaContext.isLumaRay2GenerateWorkflow && options.lumaContext.lumaDuration
       ? options.lumaContext.lumaDuration.label
-      : options.selectedEngineId === 'kling-v4' ? options.effectiveDurationSec
+      : options.selectedEngineId === 'kling-v4' || isTake ? options.effectiveDurationSec
       : options.selectedEngineId === 'luma-ray-3-2'
         ? toLumaRay2DurationLabel(options.effectiveDurationSec) ??
           options.form.durationOption ??
@@ -148,22 +150,22 @@ export function buildWorkspaceGeneratePayload(
       ? { variant: options.selectedEngineId === 'sora-2-pro' ? 'sora2pro' : 'sora2' }
       : {}),
     ...(shouldSendDuration ? { durationOption: resolvedDurationLabel } : {}),
-    ...(shouldSendDuration && options.form.numFrames != null ? { numFrames: options.form.numFrames } : {}),
+    ...(!isTake && shouldSendDuration && options.form.numFrames != null ? { numFrames: options.form.numFrames } : {}),
     ...(shouldSendResolution ? { resolution: resolvedResolution } : {}),
-    ...(shouldSendFps ? { fps: options.form.fps } : {}),
-    ...(shouldSendAspectRatio ? { aspectRatio: options.form.aspectRatio } : {}),
+    ...(!isTake && shouldSendFps ? { fps: options.form.fps } : {}),
+    ...(shouldSendAspectRatio && (!isTake || requestMode === 't2v') ? { aspectRatio: options.form.aspectRatio } : {}),
     ...(options.supportsNegativePrompt && options.trimmedNegativePrompt
       ? { negativePrompt: options.trimmedNegativePrompt }
       : {}),
-    ...(options.supportsAudioToggle ? { audio: options.form.audio } : {}),
+    ...(isTake ? { audio: true } : options.supportsAudioToggle ? { audio: options.form.audio } : {}),
     ...(options.inputsPayload ? { inputs: options.inputsPayload } : {}),
     ...(options.primaryImageUrl ? { imageUrl: options.primaryImageUrl } : {}),
     ...(options.primaryAudioUrl ? { audioUrl: options.primaryAudioUrl } : {}),
-    ...(options.referenceImageUrls.length ? { referenceImages: options.referenceImageUrls } : {}),
+    ...(!isTake && options.referenceImageUrls.length ? { referenceImages: options.referenceImageUrls } : {}),
     ...(options.endImageUrl ? { endImageUrl: options.endImageUrl } : {}),
-    ...(Object.keys(options.extraInputValues).length ? { extraInputValues: options.extraInputValues } : {}),
-    ...(options.multiPromptPayload && options.multiPromptPayload.length ? { multiPrompt: options.multiPromptPayload } : {}),
-    ...(isKlingV4FalQueueEngineId(options.selectedEngineId) && options.klingElementsPayload ? { elements: options.klingElementsPayload } : {}),
+    ...(!isTake && Object.keys(options.extraInputValues).length ? { extraInputValues: options.extraInputValues } : {}),
+    ...(!isTake && options.multiPromptPayload?.length ? { multiPrompt: options.multiPromptPayload } : {}),
+    ...(isKlingV4SubjectEngineId(options.selectedEngineId) && options.klingElementsPayload ? { elements: options.klingElementsPayload } : {}),
     ...(options.supportsKlingV3Controls
       ? {
           shotType: options.activeMode === 'i2v' ? 'customize' : options.shotType,

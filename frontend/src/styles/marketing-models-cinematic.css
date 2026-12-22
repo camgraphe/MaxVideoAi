@@ -1047,6 +1047,10 @@ html:has(.model-cinematic-page)::-webkit-scrollbar-thumb{background:#707b8880;bo
 .marketing-site .model-cinematic-page .cinema-hero-motion{position:absolute;inset:0;z-index:-3;pointer-events:none}
 .marketing-site .model-cinematic-page .cinema-hero-motion video{opacity:0;transition:opacity .3s ease}
 .marketing-site .model-cinematic-page .cinema-hero-motion video.is-ready{opacity:1}
+/* Keep a left-of-center subject clear of the title in both the poster and moving image. */
+.marketing-site .model-cinematic-page .cinema-hero[data-subject-position="left"] .cinema-hero-image{object-position:18% center}
+@media(min-width:768px){.marketing-site .model-cinematic-page .cinema-hero[data-subject-position="left"] :is(.cinema-hero-art,.cinema-hero-motion){left:36%;mask-image:linear-gradient(90deg,transparent,#000 32%)}}
+@media(max-width:767px){.marketing-site .model-cinematic-page .cinema-hero[data-subject-position="left"] .cinema-hero-image{object-position:14% center}}
 .marketing-site .model-cinematic-page .cinema-hero-playback{position:absolute;top:20px;right:calc(var(--cinema-pad) + 52px);z-index:3;display:grid;place-items:center;place-content:center;width:44px;height:44px;padding:0;border:1px solid #ffffff60;border-radius:50%;background:#14232ec4;color:#f4f6f8;backdrop-filter:blur(8px);box-shadow:none;cursor:pointer}
 .marketing-site .model-cinematic-page .cinema-hero-playback:hover{background:#263d4bea}
 .marketing-site .model-cinematic-page .cinema-hero-playback:focus-visible{outline:2px solid #bdd0dc;outline-offset:4px}

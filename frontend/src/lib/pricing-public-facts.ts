@@ -1,4 +1,5 @@
 import { isNewSeedreamEngineId, seedreamNewModelPricingUsage } from '@/lib/image/seedream-pricing';
+import { klingV45PricingUsage } from './kling-v4-5-preview-pricing';
 import { isGptImage26EngineId } from '@/lib/image/gptImage26';
 import { calculateGptImage26ListOutputComponents } from '@/lib/image/gptImage26Pricing';
 import {
@@ -175,6 +176,14 @@ export function buildPublicPricingFacts(context: PublicPricingFactsContext): Pub
   const { engine, durationSec, resolution } = context;
   const mode = context.mode ?? (engine.modes.includes('t2i') ? 't2i' : 't2v');
   const currency = (engine.pricingDetails?.currency ?? engine.pricing?.currency ?? 'USD').toUpperCase();
+  if (engine.id === 'kling-v4-5-preview') {
+    const usage = klingV45PricingUsage(context, currency);
+    return resultFromExactFacts({
+      engineId: engine.id, currency, exactCents: usage.supplierExactCents,
+      presentedBaseCents: Math.ceil(usage.supplierExactCents), quantity: durationSec, unit: 'sec',
+      rate: usage.rateUsd, meta: usage.meta,
+    });
+  }
   if (isNewSeedreamEngineId(engine.id)) {
     const usage = seedreamNewModelPricingUsage({ ...context, mode }, currency);
     return resultFromExactFacts({ engineId: engine.id, currency, exactCents: usage.totalUsd * 100,

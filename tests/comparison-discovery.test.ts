@@ -12,6 +12,7 @@ import { getComparePageOverride } from '../frontend/app/(localized)/[locale]/(ma
 import { featuredModelComparisons } from '../frontend/app/(localized)/[locale]/(marketing)/models/[slug]/_lib/model-page-cinematic-discovery';
 
 const launches = [
+  'kling-v4-vs-kling-v4-5-preview', 'kling-v4-5-preview-vs-seedance-2-6',
   'happywan-vs-seedance-2-6', 'kling-v4-vs-seedance-2-6', 'magi-2-vs-seedance-2-6',
   'seedance-2-5-vs-seedance-2-6', 'seedance-2-6-vs-wan-3', 'kling-v4-vs-wan-3',
 ];

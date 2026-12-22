@@ -1,3 +1,4 @@
+import { buildKlingV45FalRequest, isKlingV45EngineId } from '@/lib/kling-v4-5-preview';
 import { encodeWanFlatRequest } from './video-routing/wan-request';
 import { isHappyWanEngineId } from '@/lib/happywan';
 import { buildHappyWanFalRequest } from './happywan-fal-request';
@@ -64,6 +65,7 @@ export function buildFalGenerationRequest(
     attachFalMetadata(payload, requestBody);
     return { model: defaultModel, requestBody };
   }
+  if (isKlingV45EngineId(payload.engineId)) return buildKlingV45FalRequest(payload);
   if (isKlingV4FlashEngineId(payload.engineId)) return buildKlingV4FlashFalRequest(payload);
   if (isKlingV4EngineId(payload.engineId)) return buildKlingV4FalRequest(payload);
   const operationEndpoint = videoOperationEndpoint(payload.engineId, payload.mode ?? 't2v', payload.operation);

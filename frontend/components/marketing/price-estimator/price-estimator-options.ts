@@ -159,7 +159,8 @@ function quoteCanonicalUnitRate(params: {
   pricingRules?: PricingRuleLite[];
 }) {
   // These models get their prices from the current quote API.
-  if (isSeedance26EngineId(params.engineId) || params.engineId === 'seedance-2-5-flash' || params.engineId === MAGI_2_ID || isHappyWanEngineId(params.engineId)) return null;
+  if (params.engineId === 'kling-v4-5-preview' || isSeedance26EngineId(params.engineId)
+    || params.engineId === 'seedance-2-5-flash' || params.engineId === MAGI_2_ID || isHappyWanEngineId(params.engineId)) return null;
   if (params.engineId === NANO21_ENGINE_ID || isNewSeedreamEngineId(params.engineId)) {
     // These option hints do not replace the estimator's effective API quote.
     // Never derive Nano's fixed customer amount from a partial supplier cost.

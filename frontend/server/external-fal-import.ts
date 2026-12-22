@@ -3,7 +3,7 @@ import { readGeneratedVideoFacts, type GeneratedVideoFacts } from '@/lib/generat
 import type { ExternalReferenceProof } from './external-fal-import/reference-copies';
 import { upsertJobOutputs } from './media-library/job-outputs';
 import { EXTERNAL_FAL_IMPORT_ORIGIN } from './app-job-origin';
-import { klingV4ImportSettings, isKlingExternalFalImport } from './external-fal-import/kling-v4';
+import { klingV4ImportSettings, klingV45MeasuredAspect, isKlingExternalFalImport } from './external-fal-import/kling-v4';
 import { happyWanImportSettings, isHappyWanExternalFalImport } from './external-fal-import/happywan';
 import { externalFalImportPlan, importDigest, parseExternalFalImport, type ExternalFalImport } from './external-fal-import/contract';
 import { ownedMediaStorageKeyForUrl } from './storage-read';
@@ -21,6 +21,7 @@ const verifiedPlans = new WeakSet<VerifiedImport>();
 const engineLabels: Record<ExternalFalImport['engineId'], string> = {
   'flux-3-max': 'FLUX 3 Max',
   'kling-v4': 'Kling 4.0',
+  'kling-v4-5-preview': 'Kling 4.5 Preview',
   'kling-v4-flash': 'Kling 4.0 Flash',
   happywan: 'HappyWan',
   'happywan-prime': 'HappyWan Prime',
@@ -115,6 +116,8 @@ export async function verifyExternalFalImport(value: unknown, deps: { actorUserI
     || !readGeneratedVideoFacts(video.mediaFacts, assets[0].url) || video.mediaFacts.original.sha256 !== input.videoSha256
     || video.mediaFacts.original.sizeBytes !== video.sizeBytes || video.width !== assets[0].width || video.height !== assets[0].height
     || typeof video.hasAudio !== 'boolean') throw new Error('IMPORT_VIDEO_EVIDENCE_MISMATCH');
+  if (input.engineId === 'kling-v4-5-preview' && (Math.abs(video.mediaFacts.durationSec - input.providerInput.duration) > 0.1
+    || !video.hasAudio)) throw new Error('IMPORT_KLING_PREVIEW_DURATION_OR_AUDIO_MISMATCH');
   if (isKlingExternalFalImport(input) && (!evidence.display || evidence.display.poster.url !== input.media.poster.url
     || evidence.display.poster.sha256 !== input.media.poster.sha256 || evidence.display.preview.url !== input.media.preview.url
     || evidence.display.preview.sha256 !== input.media.preview.sha256 || evidence.display.preview.hasAudio !== false
@@ -184,12 +187,15 @@ export async function applyExternalFalImport(verified: VerifiedImport, options: 
   const jobDurationSec = isHappyWanExternalFalImport(input) && input.mode === 'v2v'
     ? Math.round(video.mediaFacts.durationSec)
     : snapshot.core.durationSec;
+  const displayAspect = input.engineId === 'kling-v4-5-preview' && input.mode === 'i2v'
+    ? klingV45MeasuredAspect(video.width, video.height)
+    : snapshot.core.aspectRatio;
   await executor.query(`INSERT INTO app_jobs(job_id,user_id,surface,engine_id,engine_label,duration_sec,prompt,thumb_url,video_url,preview_video_url,
     aspect_ratio,has_audio,provider,provider_job_id,status,progress,settings_snapshot,visibility,indexable,provisional,
     payment_status,final_price_cents,pricing_snapshot,cost_breakdown_usd,currency)
     VALUES ($1,$2,'video',$3,$12,$4,$5,$6,$7,$13,$8,$9,'fal',$10,'completed',100,$11::jsonb,'private',false,false,
       'external_not_billed',NULL,NULL,NULL,NULL)`, [plan.jobId,input.ownerUserId,input.engineId,jobDurationSec,
-    input.providerInput.prompt ?? '',assets[0].thumb_url,assets[0].url,snapshot.core.aspectRatio,video.hasAudio,input.providerRequestId,JSON.stringify(snapshot),engineLabels[input.engineId],isKlingExternalFalImport(input) ? input.media.preview.url : null]);
+    input.providerInput.prompt ?? '',assets[0].thumb_url,assets[0].url,displayAspect,video.hasAudio,input.providerRequestId,JSON.stringify(snapshot),engineLabels[input.engineId],isKlingExternalFalImport(input) ? input.media.preview.url : null]);
   await upsertJobOutputs([{ id: outputId, jobId: plan.jobId, userId: input.ownerUserId, kind: 'video', url: assets[0].url,
     storageUrl: assets[0].url, thumbUrl: assets[0].thumb_url, previewUrl: isKlingExternalFalImport(input) ? input.media.preview.url : null, mimeType: 'video/mp4',
     width: video.width, height: video.height, durationSec: video.mediaFacts.durationSec, position: 0, status: 'ready',

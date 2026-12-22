@@ -1,3 +1,4 @@
+import { isKlingV4FalQueueEngineId } from '@/lib/kling-v4-family';
 import type { GenerateAttachment, GeneratePayload } from '@/lib/fal';
 import { isHappyWanEngineId } from '@/lib/happywan';
 import { isLumaRay32EngineId, isLumaRay32PublicMode } from '@/lib/luma-agents';
@@ -149,7 +150,7 @@ export function buildFalRequestParts(params: {
         ? params.loop
         : undefined,
     multiPrompt: params.multiPrompt ?? undefined,
-    shotType: params.mode === 'i2v' && !isHappyWan && !['kling-v4', 'kling-v4-flash'].includes(params.engineId) ? 'customize' : params.shotType ?? undefined,
+    shotType: params.mode === 'i2v' && !isHappyWan && !isKlingV4FalQueueEngineId(params.engineId) ? 'customize' : params.shotType ?? undefined,
     seed: typeof params.seed === 'number' ? params.seed : undefined,
     cameraFixed: typeof params.cameraFixed === 'boolean' ? params.cameraFixed : undefined,
     safetyChecker: typeof params.safetyChecker === 'boolean' ? params.safetyChecker : undefined,

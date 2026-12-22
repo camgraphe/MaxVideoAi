@@ -173,6 +173,20 @@ test('model rows apply in one action while comparison controls, information and 
     assert.equal(selection.current?.variantEngines[0]?.id, 'seedance-2-6');
     await act(async () => root.render(React.createElement(RegistrySelection, { id: 'kling-o3-pro' })));
     assert.equal(selection.current?.selectedEngine?.id, 'kling-o3-pro', 'an explicit older model remains selected');
+
+    const launch = entries.find(entry => entry.id === 'kling-v4-5-preview')!;
+    const launchEngines = [...engines, launch.engine];
+    for (const [locale, label] of [['fr', 'Nouveau'], ['en', 'New'], ['es', 'Nuevo']] as const) {
+      await act(async () => root.render(React.createElement(EnginePickerDialog, {
+        engines: launchEngines, engineId: 'kling-v4', mode: 't2v', locale, initialAll: true,
+        registryMeta: null, onSelect: () => assert.fail('opening the catalogue cannot change the active model'), onClose: () => {},
+      })));
+      const first = dom.window.document.querySelector('[data-model-id]');
+      assert.equal(first?.getAttribute('data-model-id'), launch.id);
+      assert.equal(first?.querySelector('[data-launch-badge="new"]')?.textContent, label);
+      assert.equal(first?.querySelector('button[aria-pressed]')?.getAttribute('aria-pressed'), 'false');
+      assert.ok(dom.window.document.querySelector('[data-model-id="kling-v4"] button[aria-pressed="true"]'));
+    }
   } finally {
     await act(async () => root.unmount());
     for (const [key, descriptor] of previous) descriptor ? Object.defineProperty(globalThis, key, descriptor) : Reflect.deleteProperty(globalThis, key);

@@ -24,6 +24,7 @@ import { getBenchmarkScoreReviewCopy } from '@/lib/benchmark-score-review';
 import { catalogFaq, catalogSelection, featuredMatches, featuredModels, isCatalogRefresh, launchPicks } from './catalog-selection';
 
 const TOP_PICK_IDS = [
+  'kling-v4-5-preview',
   'magi-2',
   'ltx-2-5-pro',
   'wan-3-prime',
@@ -34,6 +35,7 @@ const TOP_PICK_IDS = [
   'seedance-2-5',
 ] as const;
 const RECOMMENDED_IDS = [
+  'kling-v4-5-preview',
   'seedance-2-6',
   'magi-2',
   'seedance-2-6-flash',
@@ -128,7 +130,7 @@ export function buildDefaultModelCompareHref(modelSlug: string): ModelsGalleryCo
   if (['nano-banana', 'nano-banana-pro', 'nano-banana-2', 'gpt-image-2', 'gpt-image-2-5-flare', 'gpt-image-2-5-sunburst', 'seedream'].includes(modelSlug)) {
     return null;
   }
-  const opponent = modelSlug === 'kling-v4'
+  const opponent = modelSlug === 'kling-v4' || modelSlug === 'kling-v4-5-preview'
     ? getSuggestedOpponentSlugs(modelSlug, 2).find(slug => isPublishedComparisonSlug(buildCanonicalCompareSlug(modelSlug, slug)))
     : modelSlug === 'flux-3-max' ? 'flux-3' : modelSlug === 'seedance-2-0' ? 'kling-3-pro' : 'seedance-2-0';
   if (!opponent) return null;
@@ -163,6 +165,7 @@ function buildBadges(locale: AppLocale): ModelsCatalogDecisionBadge[] {
 function buildTopPickCopy(locale: AppLocale): Record<string, { reason: string; detail: string }> {
   return textByLocale(locale, {
     en: {
+      'kling-v4-5-preview': { reason: '480p Draft to 1080p', detail: 'Try several takes up to 45 seconds and finish only your pick' },
       'seedance-2-6': { reason: 'Multi-shot video', detail: 'Direct up to 30 seconds in 4K with one prompt and your references' },
       'seedance-2-6-flash': { reason: 'Vertical openings', detail: 'Try two opening beats in 9:16 at up to 1080p' },
       'magi-2': { reason: 'Scenes with dialogue', detail: 'Up to 30 seconds in 1080p with sound' },
@@ -180,6 +183,7 @@ function buildTopPickCopy(locale: AppLocale): Record<string, { reason: string; d
       'happy-horse-1-1': { reason: 'Best Alibaba audio route', detail: 'Text, image, and references with native audio' },
     },
     fr: {
+      'kling-v4-5-preview': { reason: 'Du brouillon 480p au 1080p', detail: 'Testez plusieurs prises de 45 s maximum et finalisez celle que vous préférez' },
       'seedance-2-6': { reason: 'Vidéo en plusieurs plans', detail: 'Un prompt et vos références pour créer jusqu’à 30 s de vidéo en 4K' },
       'seedance-2-6-flash': { reason: 'Vidéo verticale', detail: 'Comparer deux débuts en 9:16 jusqu’en 1080p' },
       'magi-2': { reason: 'Scènes dialoguées', detail: 'Jusqu’à 30 secondes en 1080p avec son' },
@@ -197,6 +201,7 @@ function buildTopPickCopy(locale: AppLocale): Record<string, { reason: string; d
       'happy-horse-1-1': { reason: 'Audio natif avec Alibaba', detail: 'Texte, image et références avec audio natif' },
     },
     es: {
+      'kling-v4-5-preview': { reason: 'Del borrador en 480p al 1080p', detail: 'Prueba varias tomas de hasta 45 s y finaliza solo tu favorita' },
       'seedance-2-6': { reason: 'Video de varios planos', detail: 'Crea hasta 30 s de video en 4K con un prompt y tus referencias' },
       'seedance-2-6-flash': { reason: 'Video vertical', detail: 'Prueba dos inicios en 9:16 hasta 1080p' },
       'magi-2': { reason: 'Escenas con diálogo', detail: 'Hasta 30 segundos en 1080p con sonido' },
@@ -402,6 +407,8 @@ export function buildModelsCatalogDecisionData({
 }): ModelsCatalogDecisionData {
   const byId = cardMap(cards);
   const comparisonCandidates = [
+    ['Kling 4.0 vs Kling 4.5 Preview', 'kling-v4', 'kling-v4-5-preview'],
+    ['Kling 4.5 Preview vs Seedance 2.6', 'kling-v4-5-preview', 'seedance-2-6'],
     ...(isCatalogRefresh() ? featuredMatches : []),
     ['Kling 4.0 vs Kling 3.0 Omni Pro', 'kling-v4', 'kling-o3-pro'],
     ['FLUX 3 Max vs FLUX 3', 'flux-3-max', 'flux-3'],

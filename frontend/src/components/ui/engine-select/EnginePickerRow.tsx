@@ -1,6 +1,7 @@
 import { currencyLocale } from '@/i18n/currency-locale';
 import { Check, Info } from 'lucide-react';
 import { EngineIcon } from '@/components/ui/EngineIcon';
+import { hasPickerLaunchBadge } from '@/lib/model-picker-policy';
 import type { EngineCaps } from '@/types/engines';
 import type { EnginePickerOption } from './model-picker-types';
 import type { ModelPickerCopy } from './model-picker-copy';
@@ -19,7 +20,9 @@ export function EnginePickerRow({ engine, label, option, chosen, current, disabl
     <button type="button" className={styles.choice} aria-label={`${copy.choose} ${label}`} aria-pressed={chosen} aria-disabled={Boolean(disabled)}
       onClick={() => { if (!disabled) onChoose(); }}>
       <EngineIcon engine={engine} size={28} />
-      <span className={styles.modelCopy}><span className={styles.name}>{label}{current ? <small>{copy.current}</small> : null}</span>
+      <span className={styles.modelCopy}><span className={styles.name}>{label}
+        {current ? <small>{copy.current}</small> : !disabled && hasPickerLaunchBadge(engine.id)
+          ? <small className={styles.launch} data-launch-badge="new">{copy.launch}</small> : null}</span>
         <span className={styles.description}>{disabled || option?.summary || engine.provider}</span>
 
       </span>

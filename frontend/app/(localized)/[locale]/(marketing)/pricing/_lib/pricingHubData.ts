@@ -381,6 +381,8 @@ function chooseEntryDuration(entry: FalEngineEntry, mode?: Mode) {
 
 function chooseEntryResolution(engine: EngineCaps) {
   const resolutions = engine.resolutions.map(String);
+  // Show the lower-priced Preview alongside the existing 1080p presets.
+  if (engine.id === 'kling-v4-5-preview' && resolutions.includes('480p')) return '480p';
   const preferred = ['720p', '768p', '1080p', '480p', '540p', '512p', '4k'];
   const normalized = new Map(resolutions.map((resolution) => [resolution.toLowerCase(), resolution]));
   const exactPreferred = preferred.map((resolution) => normalized.get(resolution)).find(Boolean);

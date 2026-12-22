@@ -14,7 +14,7 @@ import { normalizeMediaUrl } from '@/lib/media';
 import { resolveFalModelId } from '@/lib/fal-catalog';
 import { getFalClient } from '@/lib/fal-client';
 import { ensureJobThumbnail, isPlaceholderThumbnail } from '@/server/thumbnails';
-import { isOwnedPrivateVideoOutput, requiresPrivateHappyWanOutput } from '@/server/owned-private-video-output';
+import { isOwnedPrivateVideoOutput, requiresOwnedPrivateFalOutput } from '@/server/owned-private-video-output';
 import { ensureFastStartVideo } from '@/server/video-faststart';
 import { generateAndPersistJobKeyframes } from '@/server/video-keyframes';
 import { generateAndPersistJobPreviewVideo } from '@/server/video-preview';
@@ -117,7 +117,7 @@ export async function updateJobFromFalWebhook(
   const upscaleToolMediaType = effectiveEngineId ? getUpscaleToolMediaType(effectiveEngineId) : null;
   const isImageEngine = inferredEngine?.category === 'image' || upscaleToolMediaType === 'image';
   const isKlingImage = isKlingImageV4EngineId(effectiveEngineId);
-  const ownedPrivateOutput = requiresPrivateHappyWanOutput(effectiveEngineId, job.visibility === 'private');
+  const ownedPrivateOutput = requiresOwnedPrivateFalOutput(effectiveEngineId, job.visibility === 'private');
   const protectNewOutput = ownedPrivateOutput && job.status !== 'completed';
   const scheduledPrivateDelivery = Boolean(options.privateDeliveryJob) && protectNewOutput;
   if (options.privateDeliveryJob && !scheduledPrivateDelivery) return;

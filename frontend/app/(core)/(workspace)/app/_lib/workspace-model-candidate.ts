@@ -1,4 +1,6 @@
-import { isKlingV4FalQueueEngineId } from '@/lib/kling-v4-family';
+import { isKlingV4FalQueueEngineId, isKlingV4SubjectEngineId } from '@/lib/kling-v4-family';
+import { isKlingV45EngineId } from '@/lib/kling-v4-5-preview-controls';
+import { klingTakeCopy } from './workspace-kling-v45';
 import type { MultiPromptScene } from '@/components/Composer';
 import type { KlingElementAsset, KlingElementState } from '@/components/KlingElementsBuilder';
 import { resolveEngineReferenceBudget } from '@/lib/reference-budget';
@@ -148,7 +150,7 @@ function normalizedSetup(setup: WorkspaceModelSetup, engine: EngineCaps, workflo
   const cfgParam = engine.params?.cfg_scale;
   return {
     ...setup, form: { ...form, extraInputValues }, inputAssets,
-    klingElements: (workflow.supportsKlingV3Controls || isKlingV4FalQueueEngineId(engine.id)) ? setup.klingElements : [],
+    klingElements: (workflow.supportsKlingV3Controls || isKlingV4SubjectEngineId(engine.id)) ? setup.klingElements : [],
     multiPromptEnabled: (workflow.supportsKlingV3Controls || engine.id === 'kling-v4') && setup.multiPromptEnabled,
     shotType: !workflow.supportsKlingV3Controls || workflow.activeMode === 'i2v' ? 'customize' as const : setup.shotType,
     cfgScale: cfgParam ? setup.cfgScale ?? cfgParam.default : null,
@@ -159,7 +161,8 @@ function validateCandidate(engine: EngineCaps, setup: WorkspaceModelSetup, workf
   const reasons: WorkspaceModelCandidateReason[] = [];
   const modeMessage = getWorkspaceGenerationModeMessage(engine, workflow.submissionMode, locale);
   if (modeMessage) reasons.push({ code: 'unsupported-workflow', scope: 'generation', message: modeMessage });
-  if (composer.promptCharLimitExceeded) reasons.push({ code: 'prompt-too-long', scope: 'generation', message: `Prompt exceeds the ${composer.promptMaxChars}-character limit.` });
+  if (composer.promptCharLimitExceeded) reasons.push({ code: 'prompt-too-long', scope: 'generation',
+    message: isKlingV45EngineId(engine.id) ? klingTakeCopy(locale).prompt : `Prompt exceeds the ${composer.promptMaxChars}-character limit.` });
   const extraInputFields = [...summary.promotedFields, ...summary.secondaryFields];
   const validation = getStartRenderValidationMessage({
     audioWorkflowUnsupported: workflow.audioWorkflowUnsupported, audioUnsupportedMessage: 'Audio input is unsupported for this workflow.',

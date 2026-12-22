@@ -1,3 +1,4 @@
+import { captureKlingDraft } from './kling-v45/source';
 import { recoverOwnedFluxDraftCache } from './flux-draft-cache-recovery';
 import type { AppJobRow } from './fal-webhook-types';
 
@@ -8,9 +9,13 @@ export async function captureCompletedFalDraftCache(
   status: string | null | undefined,
   recover = recoverOwnedFluxDraftCache,
 ): Promise<void> {
-  if (status !== 'completed' || job.engine_id !== 'flux-3-draft' || !job.user_id) return;
+  if (status !== 'completed' || !job.user_id) return;
   try {
-    await recover({ userId: job.user_id, sourceJobId: job.job_id });
+    if (job.engine_id === 'kling-v4-5-preview') {
+      await captureKlingDraft({ userId: job.user_id, draftJobId: job.job_id });
+    } else if (job.engine_id === 'flux-3-draft') {
+      await recover({ userId: job.user_id, sourceJobId: job.job_id });
+    }
   } catch {
     console.info('[fal-webhook] optional Draft cache not qualified', { jobId: job.job_id });
   }

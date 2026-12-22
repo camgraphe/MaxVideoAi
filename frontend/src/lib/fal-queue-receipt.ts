@@ -1,3 +1,5 @@
+import { KLING_V45_ENDPOINTS } from '@/config/fal-engines/kling-v4-5-preview';
+import { KLING_V45_FINAL_ENDPOINT } from '@/lib/kling-v4-5-preview';
 import { KLING_IMAGE_V4_ENDPOINTS } from '@/lib/image/kling-image-v4';
 
 /** Server-produced queue identity. Never accept this object from a generation request. */
@@ -12,6 +14,7 @@ export type FalQueueReceipt = {
 
 const V4_ENDPOINTS = new Set([
   ...Object.values(KLING_IMAGE_V4_ENDPOINTS),
+  ...Object.values(KLING_V45_ENDPOINTS), KLING_V45_FINAL_ENDPOINT,
   'kling/v4/flash/text-to-video',
   'kling/v4/flash/image-to-video',
   'kling/v4/flash/reference-to-video',
@@ -25,7 +28,7 @@ function validReceiptUrl(value: unknown, endpoint: string, requestId: string, su
   if (typeof value !== 'string') return false;
   try {
     const url = new URL(value);
-    const roots = [endpoint, 'kling/v4'];
+    const roots = [endpoint, endpoint.startsWith('kling/v4.5-preview/') ? 'kling/v4.5-preview' : 'kling/v4'];
     return url.origin === 'https://queue.fal.run'
       && !url.username && !url.password && !url.search && !url.hash
       && url.toString() === value

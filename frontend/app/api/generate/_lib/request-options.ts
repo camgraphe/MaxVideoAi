@@ -1,3 +1,4 @@
+import { getKlingV45ControlViolation } from '@/lib/kling-v4-5-preview';
 import { getKlingV4FlashControlViolation } from '@/lib/kling-v4-flash';
 import { isKlingV4FalQueueEngineId } from '@/lib/kling-v4-family';
 import { isHappyWanEngineId } from '@/lib/happywan';
@@ -106,6 +107,10 @@ export function buildGenerateRequestOptions(params: {
   const { body, mode, isBytePlusV1a } = params; let engine = params.engine;
   try { engine = resolveVideoOperationRequestEngine(engine, mode, body); }
   catch { return { ok: false, status: 400, body: { ok: false, error: 'Invalid operation' } }; }
+  if (engine.id === 'kling-v4-5-preview') {
+    const message = getKlingV45ControlViolation(mode, body);
+    if (message) return { ok: false, status: 400, body: { ok: false, error: 'ENGINE_CONSTRAINT', message } };
+  }
   if (engine.id === 'kling-v4-flash') {
     const violation = getKlingV4FlashControlViolation(mode, body);
     if (violation) return {ok:false,status:400,body:{ok:false,error:'ENGINE_CONSTRAINT',message:violation}};
@@ -123,7 +128,7 @@ export function buildGenerateRequestOptions(params: {
   const multiPromptTotalSec = multiPrompt
     ? multiPrompt.reduce((sum: number, entry: MultiPromptEntry) => sum + (entry.duration || 0), 0)
     : 0;
-  let audioEnabled = happyWan?.audioEnabled ?? normalizeGeneratedAudioFlag(body);
+  let audioEnabled = engine.id === 'kling-v4-5-preview' ? true : happyWan?.audioEnabled ?? normalizeGeneratedAudioFlag(body);
   const isLumaRay2 = isLumaRay2EngineId(engine.id);
   const fixtureCapability = body.operation ? engine.modeCaps?.[mode] : getEngineCaps(engine.id, mode);
   const resolutionPolicy = resolveRuntimeResolutionPolicy(engine, mode);
@@ -141,8 +146,8 @@ export function buildGenerateRequestOptions(params: {
       : typeof capability.fps === 'number'
     : true;
   const supportsAspectRatio = capability ? Boolean(capability.aspectRatio && capability.aspectRatio.length) : true;
-  const defaultDurationSec = usesRuntimeSchema ? getRuntimeDurationDefault(capability, 4) : 4;
-  let durationSec = happyWan?.durationSec ?? Number(body.durationSec || body.duration || defaultDurationSec);
+  const defaultDurationSec = engine.id === 'kling-v4-5-preview' ? 10 : usesRuntimeSchema ? getRuntimeDurationDefault(capability, 4) : 4;
+  let durationSec = happyWan?.durationSec ?? Number(body.durationSec || body.duration || (engine.id === 'kling-v4-5-preview' && rawDurationOption) || defaultDurationSec);
   if (multiPromptTotalSec > 0) {
     durationSec = multiPromptTotalSec;
   }
@@ -187,7 +192,7 @@ export function buildGenerateRequestOptions(params: {
     : null;
   let aspectRatio =
     rawAspectRatio && fallbackAspectRatio
-      ? rawAspectRatio === 'auto' && !isHappyWan && !isBytePlusV1a && !(isKlingV4FalQueueEngineId(engine.id) && mode === 'ref2v')
+      ? rawAspectRatio === 'auto' && !isHappyWan && !isBytePlusV1a && engine.id !== 'kling-v4-5-preview' && !(isKlingV4FalQueueEngineId(engine.id) && mode === 'ref2v')
         ? fallbackAspectRatio
         : rawAspectRatio
       : rawAspectRatio ?? fallbackAspectRatio ?? null;

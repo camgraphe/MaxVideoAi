@@ -9,8 +9,8 @@ import { withArchivedPikaPricingCatalogue } from './helpers/historical-customer-
 
 test('cutover derives all ordinary, workflow and real input duration checkpoints with unique identities', async () => withArchivedPikaPricingCatalogue(() => {
   const cases = collectCustomerTariffCutoverCheckpoints();
-  assert.ok(cases.every(row => !['kling-image-v4', 'happywan', 'happywan-prime', 'magi-2', 'seedance-2-6', 'seedance-2-6-flash'].includes(row.scenario.modelId)));
-  assert.equal(collectInitialCustomerTariffCoverage().scenarios.some(row => ['magi-2', 'seedance-2-6', 'seedance-2-6-flash'].includes(row.modelId)), false);
+  assert.ok(cases.every(row => !['kling-image-v4', 'happywan', 'happywan-prime', 'magi-2', 'kling-v4-5-preview', 'seedance-2-6', 'seedance-2-6-flash'].includes(row.scenario.modelId)));
+  assert.equal(collectInitialCustomerTariffCoverage().scenarios.some(row => ['magi-2', 'kling-v4-5-preview', 'seedance-2-6', 'seedance-2-6-flash'].includes(row.modelId)), false);
   assert.equal(collectSellableManualTariffCoverage({ modelId: 'magi-2' }).scenarios.length, 135);
   const fourK = cases.filter(row => row.scenario.modelId === 'seedance-2-5' && row.scenario.context.resolution === '4k');
   assert.equal(fourK.filter(row => row.kind === 'ordinary').length, 810);

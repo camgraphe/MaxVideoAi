@@ -113,6 +113,12 @@ export function projectRoutedVideoSettings(engineId: string, value: unknown): Fi
     advanced = object(source.advanced),
     refs = object(source.refs);
   if (core) result.core = fields(core, coreKeys);
+  if (engineId === 'kling-v4-5-preview' && (core?.resolution ?? source.resolution) === '480p'
+    && typeof source.klingDraftExpiresAt === 'string' && /^\d{4}-\d{2}-\d{2}T/.test(source.klingDraftExpiresAt)) {
+    // Only the normalized deadline is public. The receipt and its private identifiers stay on the server.
+    const deadline = Date.parse(source.klingDraftExpiresAt);
+    if (Number.isFinite(deadline)) result.klingDraftExpiresAt = new Date(deadline).toISOString();
+  }
   if (advanced) {
     const clean = fields(advanced, advancedKeys);
     const multi = objects(advanced.multiPrompt, ['prompt', 'duration', 'durationSec']);

@@ -57,7 +57,12 @@ test('private video derivatives use the job owner and persist only durable URLs'
   const { ensureJobPreviewVideo } = await import('../frontend/server/video-preview');
   const { ensureJobKeyframes } = await import('../frontend/server/video-keyframes');
   const { ensureFastStartVideo } = await import('../frontend/server/video-faststart');
-  const { isOwnedPrivateVideoOutput } = await import('../frontend/server/owned-private-video-output');
+  const { isOwnedPrivateVideoOutput, requiresOwnedPrivateFalOutput } = await import('../frontend/server/owned-private-video-output');
+  for (const id of ['happywan', 'happywan-prime', 'kling-v4-5-preview']) {
+    assert.equal(requiresOwnedPrivateFalOutput(id, true), true);
+    assert.equal(requiresOwnedPrivateFalOutput(id, false), false);
+  }
+  assert.equal(requiresOwnedPrivateFalOutput('kling-v4', true), false);
   const { readVideoDerivativeSource } = await import('../frontend/server/video-derivative-source');
   const { detectHasAudioStream, detectVideoDimensions } = await import('../frontend/server/media/detect-has-audio');
   const canonical = base + originalPath;

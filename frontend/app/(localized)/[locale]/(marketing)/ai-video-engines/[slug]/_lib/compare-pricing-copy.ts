@@ -21,12 +21,19 @@ export function formatCompareReferencePrice(
   locale: AppLocale = 'en'
 ): string | null {
   const models = new Set([left.pricing.scenario?.modelId, right.pricing.scenario?.modelId]);
-  let resolution = models.has('magi-2') ? '1080p' : '720p';
+  let resolution = models.has('magi-2') || models.has('kling-v4-5-preview') ? '1080p' : '720p';
   if (models.has('minimax-h3') && models.has('minimax-h3-max')) resolution = '768P';
   if (models.has('happywan') && models.has('happywan-prime')) resolution = '480p';
   const leftPrice = getReferencePrice(left.pricing, resolution);
   const rightPrice = getReferencePrice(right.pricing, resolution);
   if (leftPrice === null || rightPrice === null) return null;
+  const preview = [left, right].find(side => side.pricing.scenario?.modelId === 'kling-v4-5-preview');
+  const draft = preview && getReferencePrice(preview.pricing, '480p');
+  if (preview && draft) {
+    if (locale === 'fr') return `Pour 5 s en 1080p direct à partir de texte (16:9, son activé), comptez ${leftPrice} avec ${left.name} et ${rightPrice} avec ${right.name}. Avec ${preview.name}, chaque essai en mode Draft 480p coûte ${draft} et la finalisation se paie séparément.`;
+    if (locale === 'es') return `Generar 5 s directamente en 1080p a partir de texto (16:9, con sonido) cuesta ${leftPrice} con ${left.name} y ${rightPrice} con ${right.name}. Con ${preview.name}, cada prueba en modo Draft a 480p cuesta ${draft} y la versión final se cobra por separado.`;
+    return `For 5 seconds of text-to-video generated directly in 1080p (16:9, audio on), expect ${leftPrice} with ${left.name} and ${rightPrice} with ${right.name}. Each 480p Draft with ${preview.name} costs ${draft}. Finishing a take is billed separately.`;
+  }
   if (locale === 'fr') return `Pour 5 s de vidéo à partir de texte en ${resolution} (16:9, son activé), le devis est de ${leftPrice} avec ${left.name} et de ${rightPrice} avec ${right.name}.`;
   if (locale === 'es') return `Un video de 5 s a partir de texto en ${resolution} (16:9, con sonido) cuesta aproximadamente ${leftPrice} con ${left.name} y ${rightPrice} con ${right.name}.`;
   return `On MaxVideoAI, a 5-second ${resolution} text-to-video clip (16:9, audio on) is estimated at ${leftPrice} with ${left.name} and ${rightPrice} with ${right.name}.`;

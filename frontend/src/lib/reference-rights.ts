@@ -10,6 +10,7 @@ export function usesReferenceMedia(input: unknown): boolean {
   return arrayFields.some(key => Array.isArray(body[key]) && body[key].length > 0)
     || mediaFields.some(key => typeof body[key] === 'string' && body[key].trim().length > 0)
     || Boolean(body.extraInputValues && typeof body.extraInputValues === 'object' && 'source_job_id' in body.extraInputValues && body.extraInputValues.source_job_id)
+    || Boolean(body.klingDraft && typeof body.klingDraft === 'object' && 'draftJobId' in body.klingDraft)
     || Boolean(body.seedanceWorkflow && typeof body.seedanceWorkflow === 'object' && 'draftJobId' in body.seedanceWorkflow);
 }
 

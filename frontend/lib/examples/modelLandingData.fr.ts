@@ -43,11 +43,19 @@ export const FR_SEEDANCE_FLASH_ADDITION = {
 
 // Appliqué après validation de la publication et des médias dans la famille Kling.
 export const FR_KLING_V4_ADDITION = {
-  summary: 'Kling 4.0 ajoute des scènes de 3 à 30 secondes en 720p ou 1080p, un prompt et une durée par plan, des références de sujets image ou vidéo et un mode distinct d’édition sur vidéo source. Les exemples Kling précédents gardent leur modèle d’origine et leurs réglages.',
+  summary: 'Kling 4.0 produit des scènes de 3 à 30 secondes en 720p, 1080p ou 4K SDR. Réglez la durée de chaque plan, ajoutez des références visuelles ou modifiez une vidéo existante.',
   promptPatterns: 'Avec Kling 4.0, choisissez un prompt unique ou décrivez chaque plan avec sa durée. Donnez un rôle clair à chaque référence et dirigez les dialogues, ambiances et effets dans le prompt. Le découpage multi-plans ne s’applique pas à l’édition vidéo.',
-  strengthsLimits: 'Kling 4.0 est limité au 720p et au 1080p dans ce parcours ; il ne reprend pas les options 4K des autres variantes Kling. L’audio natif n’a pas d’interrupteur. Vérifiez le rôle des références et chaque raccord avant de reprendre un réglage.',
-  faq: [{ question: 'Comment comparer Kling 4.0 aux exemples Kling précédents ?', answer: 'Conservez le nom du modèle, le prompt et les réglages associés à chaque clip d’origine. Kling 4.0 propose des générations de 3 à 30 secondes, des prompts avec durée par plan, des références visuelles et l’édition d’une vidéo source en 720p ou 1080p. Les versions précédentes ont leurs propres limites. Comparez les clips complets à réglages équivalents et vérifiez un nouveau devis avant de générer.' }],
+  strengthsLimits: 'Kling 4.0 génère du son pour chaque scène. Vérifiez le rôle de chaque référence et les raccords avant de reprendre les réglages.',
+  faq: [{ question: 'Comment comparer Kling 4.0 aux exemples des versions précédentes ?', answer: 'Repérez le modèle, le prompt et les réglages de chaque vidéo. Avec Kling 4.0, conservez la durée et choisissez le 720p, le 1080p ou la 4K SDR. Vérifiez le devis actuel à réglages équivalents avant de générer.' }],
 } satisfies Pick<LocalizedModelDescriptor, 'summary' | 'promptPatterns' | 'strengthsLimits' | 'faq'>;
+
+export const FR_KLING_V45_ADDITION = {
+  summary: 'Kling 4.5 Preview génère des vidéos sonores de 3 à 45 secondes à partir de texte ou d’une image. Testez le rythme en mode Draft 480p, puis finalisez la prise retenue en 1080p.',
+  promptPatterns: 'Avec Kling 4.5 Preview, décrivez l’action, les coupes et le son dans un seul prompt. Essayez « Une coursière à vélo dérape sous un rideau métallique qui se ferme. Au claquement du rideau, coupe sur son frère qui rattrape le colis. » Écoutez le claquement pour comparer les prises.',
+  strengthsLimits: 'Avec Kling 4.5 Preview, vous pouvez fournir une image de départ et une image de fin. La première fixe le format. La finalisation porte sur tous les plans de la prise. Pour modifier l’action ou le rythme, créez une autre prise.',
+  pricingNotes: 'Une vidéo publique en 480p illustre le rendu de Kling 4.5 Preview. Seul un brouillon éligible de votre compte peut être finalisé en 1080p. Visionnez-le sans attendre et confirmez le second devis avant l’heure limite affichée sur la prise. Le 1080p direct évite le coût du brouillon.',
+  faq: [{ question: 'Puis-je finaliser un seul plan dans un Draft de 45 secondes avec Kling 4.5 Preview ?', answer: 'La finalisation porte sur les 45 secondes. Pour choisir une prise différente par plan, générez chaque plan séparément. Vérifiez l’heure limite du brouillon retenu, confirmez le prix du 1080p et contrôlez le rendu. Certains détails peuvent changer.' }],
+} satisfies Pick<LocalizedModelDescriptor, 'summary' | 'promptPatterns' | 'strengthsLimits' | 'pricingNotes' | 'faq'>;
 
 export const FR_KLING_V4_FLASH_ADDITION = {
   summary: "Kling 4.0 Flash ajoute des scènes de 3 à 20 secondes en 720p, depuis du texte, une image de départ ou des références visuelles. Sa galerie présente des séquences multi-plans natives avec dialogues.",

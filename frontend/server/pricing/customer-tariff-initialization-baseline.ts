@@ -12,11 +12,12 @@ import { computeCanonicalBillingSnapshot } from './quote-billing';
 import { resolveServerBillingPolicy } from './resolve-pricing-policy';
 import { newVideoTariffFamily } from '@/lib/pricing-audit/video-operation-tariff-inventory';
 
-/** HappyWan, MAGI-2 and Seedance 2.6 have separate launch tariffs and no historical baseline. */
+/** Dedicated launch tariffs have no historical percentage-policy baseline. */
 export function collectInitialCustomerTariffCoverage() {
   const { scenarios, gaps } = collectSellableManualTariffCoverage();
   const hasHistoricalBaseline = ({ modelId }: { modelId: string }) =>
-    !isHappyWanEngineId(modelId) && modelId !== MAGI_2_ID && !isSeedance26EngineId(modelId);
+    !isHappyWanEngineId(modelId) && modelId !== MAGI_2_ID && !isSeedance26EngineId(modelId)
+    && modelId !== 'kling-v4-5-preview';
   return {
     scenarios: scenarios.filter(hasHistoricalBaseline),
     gaps: gaps.filter(hasHistoricalBaseline),

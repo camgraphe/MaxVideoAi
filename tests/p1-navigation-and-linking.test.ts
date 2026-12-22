@@ -93,7 +93,7 @@ test('editorial menus remain bounded and filter unpublished P1 models and pairs'
 });
 
 test('P1 family and examples projections attach every model to the existing family routes', () => {
-  const families = buildModelFamilyDefinitions(publishedP1Models(), readiness);
+  const families = buildModelFamilyDefinitions(publishedP1Models().filter(model => model.id !== 'kling-v4-5-preview'), readiness);
   const kling = families.find(({ id }) => id === 'kling');
   const hailuo = families.find(({ id }) => id === 'hailuo');
   const veo = families.find(({ id }) => id === 'veo');

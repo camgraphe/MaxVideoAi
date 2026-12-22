@@ -95,7 +95,7 @@ export async function markJobAwaitingFal(params: {
            message = COALESCE($3::text, message),
            provider_job_id = COALESCE($4, provider_job_id),
            settings_snapshot = CASE
-             WHEN provider = 'fal' AND engine_id IN ('kling-v4', 'kling-v4-flash') AND COALESCE($4, provider_job_id) IS NOT NULL
+             WHEN provider = 'fal' AND engine_id IN ('kling-v4', 'kling-v4-flash', 'kling-v4-5-preview') AND COALESCE($4, provider_job_id) IS NOT NULL
                THEN jsonb_set(COALESCE(settings_snapshot, '{}'::jsonb), '{falQueueReceiptRequired}',
                  jsonb_build_object('requestId', COALESCE($4, provider_job_id)), true)
              ELSE settings_snapshot
@@ -356,7 +356,7 @@ export async function submitFalGenerateTask(params: {
     let settledJob: PersistedVideoJob;
     try {
       const settings = `CASE
-        WHEN provider = 'fal' AND engine_id IN ('kling-v4', 'kling-v4-flash') AND COALESCE($3, provider_job_id) IS NOT NULL
+        WHEN provider = 'fal' AND engine_id IN ('kling-v4', 'kling-v4-flash', 'kling-v4-5-preview') AND COALESCE($3, provider_job_id) IS NOT NULL
           THEN jsonb_set(COALESCE(settings_snapshot, '{}'::jsonb), '{falQueueReceiptRequired}',
             jsonb_build_object('requestId', COALESCE($3, provider_job_id)), true)
         ELSE settings_snapshot END`;

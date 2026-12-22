@@ -53,7 +53,7 @@ for (const locale of ['en', 'fr', 'es'] as const) {
       assert.equal(marketingHeaderNavigation.dropdowns[key]?.panel, undefined);
     }
     const { models, examples, tools, compare, connect } = dropdowns;
-    const launches = ['seedance-2-6', 'seedance-2-6-flash'].filter(id => {
+    const launches = ['kling-v4-5-preview', 'seedance-2-6', 'seedance-2-6-flash'].filter(id => {
       const policy = listRuntimeModels().find(model => model.id === id)?.publication.model;
       return policy?.published && policy.indexable;
     });
@@ -64,7 +64,9 @@ for (const locale of ['en', 'fr', 'es'] as const) {
     assert.deepEqual(examples!.panel!.columns[2].items.map(i => i.href), models!.panel!.shortcuts.map(i => i.href));
     assert.equal(examples!.panel!.feature.href, CALIFORNIA_CURSOR_FILM.watchHref);
     assert.equal(compare!.panel!.feature.href, '/benchmarks#scorecards');
-    assert.equal(compare!.panel!.columns.slice(0, 2).flatMap(c => c.items).length, 15);
+    assert.equal(compare!.panel!.columns.slice(0, 2).flatMap(c => c.items).length, 17);
+    assert.equal(compare!.panel!.columns[0].items[0].key, 'kling-v4-5-preview-vs-seedance-2-6');
+    assert.equal(compare!.panel!.columns[1].items[0].key, 'kling-v4-vs-kling-v4-5-preview');
     const [create, , resources] = tools!.panel!.columns;
     assert.deepEqual(create.items.slice(0, 4).map(item => item.href), ['/app', '/app/image', '/app/audio', '/app/studio']);
     assert.ok(create.items.some(i => i.href === '/ai-video-prompt-generator'));

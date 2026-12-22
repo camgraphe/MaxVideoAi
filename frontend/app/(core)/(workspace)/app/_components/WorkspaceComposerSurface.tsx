@@ -1,7 +1,10 @@
 'use client';
 
 import { isVideoSourceWorkflow } from '@/lib/video-source-workflow';
-import { isKlingV4FalQueueEngineId } from '@/lib/kling-v4-family';
+import { isKlingV4SubjectEngineId } from '@/lib/kling-v4-family';
+import { isKlingV45EngineId } from '@/lib/kling-v4-5-preview-controls';
+import { klingTakeInputError } from '../_lib/workspace-kling-v45';
+import { KlingTakeSettingsNotice } from './KlingTakeSettingsNotice.client';
 
 import {videoPromptReviewKey} from '@/lib/prompt-assistance/application-review';
 import {videoPromptWorkflow} from '@/lib/prompt-assistance/session';
@@ -320,9 +323,12 @@ export function WorkspaceComposerSurface({
   const canManageKeyframes=Boolean(keyframeField&&inputSchemaSummary.assetFields.some(({field})=>field.id===keyframeField)
     &&(showFlux3MaxKeyframeEditor||inputSchemaSummary.assetFields.some(({field})=>field.id==='video_url')));
   const showOmniStudioPanel = selectedEngine.id === 'gemini-omni-flash';
-  const isKlingV4 = isKlingV4FalQueueEngineId(selectedEngine.id);
+  const isKlingV4 = isKlingV4SubjectEngineId(selectedEngine.id);
+  const isKlingV45 = isKlingV45EngineId(selectedEngine.id);
   const isFlash = selectedEngine.id === 'kling-v4-flash';
   const klingV4Error = useMemo(() => {
+    if (isKlingV45) return klingTakeInputError(form.durationSec, prompt, uiLocale)
+      ?? getWorkspaceKlingV4MediaError({ engineId: selectedEngine.id, mode: submissionMode, inputAssets, klingElements, locale: uiLocale });
     if (!isKlingV4) return null;
     const elements = buildKlingElementsPayload({
       selectedEngineId: selectedEngine.id, supportsKlingV3Controls, submissionMode, klingElements,
@@ -332,7 +338,7 @@ export function WorkspaceComposerSurface({
       return `Output duration must be 3–${isFlash ? 20 : 30} whole seconds.`;
     }
     return getWorkspaceKlingV4MediaError({ engineId: selectedEngine.id, mode: submissionMode, inputAssets, klingElements });
-  }, [isKlingV4, isFlash, selectedEngine.id, supportsKlingV3Controls, submissionMode, klingElements, multiPromptActive, form.durationSec, inputAssets]);
+  }, [isKlingV4, isKlingV45, isFlash, prompt, uiLocale, selectedEngine.id, supportsKlingV3Controls, submissionMode, klingElements, multiPromptActive, form.durationSec, inputAssets]);
   const activeKlingV4Fields = isKlingV4 ? Object.keys(getWorkspaceKlingV4ActiveAssets(submissionMode, inputAssets, selectedEngine.id)) : [];
   const hasInactiveKlingV4Media = isKlingV4 && (
     Object.entries(inputAssets).some(([field, assets]) => !activeKlingV4Fields.includes(field) && assets.some(Boolean)) ||
@@ -533,7 +539,7 @@ export function WorkspaceComposerSurface({
         onGenerate={startRender}
         generateLabel={localDraftPreview?.selected ? draftSettingsLocked ? draftCopy.generated : 'Draft 480p' : undefined}
         preflight={preflight}
-        promptField={isKlingV4 && inputSchemaSummary.promptField
+        promptField={(isKlingV4 || isKlingV45) && inputSchemaSummary.promptField
           ? { ...inputSchemaSummary.promptField, description: undefined }
           : inputSchemaSummary.promptField}
         promptRequired={inputSchemaSummary.promptRequired}
@@ -714,7 +720,9 @@ export function WorkspaceComposerSurface({
           </>
         ) : undefined}
         optionsControl={showOptionsControl ? <WorkspaceOptionsButton open={optionsOpen} onToggle={() => setOptionsOpen((value) => !value)} /> : undefined}
-        settingsNotice={<SeedanceDraftSettingsNotice controls={localDraftPreview} locale={uiLocale}
+        settingsNotice={isKlingV45
+          ? <KlingTakeSettingsNotice locale={uiLocale} resolution={form.resolution} onChange={handleResolutionChange} />
+          : <SeedanceDraftSettingsNotice controls={localDraftPreview} locale={uiLocale}
           setup={{ engineId: selectedEngine.id, mode: submissionMode, iterations: form.iterations, aspectRatio: form.aspectRatio }} />}
         settingsBar={ownedGenerationRequired && !form.extraInputValues.source_job_id ? undefined : (
           <>
@@ -730,7 +738,8 @@ export function WorkspaceComposerSurface({
                 numFrames={form.numFrames ?? undefined}
                 onNumFramesChange={handleFramesChange}
                 resolution={form.resolution}
-                resolutionDisplayLabel={localDraftPreview?.selected ? 'Draft 480p 🔒' : undefined}
+                resolutionDisplayLabel={isKlingV45 && form.resolution === '480p' ? 'Draft 480p'
+                  : localDraftPreview?.selected ? 'Draft 480p 🔒' : undefined}
                 onResolutionChange={handleResolutionChange}
                 aspectRatio={form.aspectRatio}
                 onAspectRatioChange={handleAspectRatioChange}

@@ -1,4 +1,5 @@
 import { rememberCreatePreferences } from '../_lib/workspace-create-continuity';
+import { isKlingV45EngineId } from '@/lib/kling-v4-5-preview-controls';
 import { isVideoSourceWorkflow } from '@/lib/video-source-workflow';
 import { useCallback, useEffect, useMemo } from 'react';
 import type { Dispatch, MutableRefObject, SetStateAction } from 'react';
@@ -258,9 +259,10 @@ export function useWorkspaceComposerState({
       if (multiPromptActive) return;
       setForm((current) => {
         if (!current) return current;
-        const numeric = typeof raw === 'number' ? raw : selectedEngine?.id === 'kling-v4'
+        const wholeSeconds = selectedEngine?.id === 'kling-v4' || isKlingV45EngineId(selectedEngine?.id);
+        const numeric = typeof raw === 'number' ? raw : wholeSeconds
           ? Number(raw) : Number(String(raw).replace(/[^\d.]/g, ''));
-        const durationSec = selectedEngine?.id === 'kling-v4' ? numeric : raw === 'auto' && isUnifiedSeedance && selectedEngine
+        const durationSec = wholeSeconds ? numeric : raw === 'auto' && isUnifiedSeedance && selectedEngine
           ? selectedEngine.maxDurationSec
           : Number.isFinite(numeric) ? Math.max(1, Math.round(numeric)) : current.durationSec;
         const duration = { durationSec, durationOption: raw, numFrames: null };

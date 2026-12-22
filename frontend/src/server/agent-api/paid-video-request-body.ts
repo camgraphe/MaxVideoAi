@@ -1,5 +1,5 @@
 import { isSeedance25Or26EngineId } from '@/lib/seedance-model-variants';
-import { isKlingV4FalQueueEngineId } from '@/lib/kling-v4-family';
+import { isKlingV4SubjectEngineId } from '@/lib/kling-v4-family';
 import { withoutRetiredOutputControls } from '@/lib/generation-output-policy';
 import { validateOwnedKlingElements, isElementReference } from '@/lib/kling-owned-elements';
 import { resolveVideoOperationEngine } from '@/lib/video-operation';
@@ -276,7 +276,7 @@ export function buildPaidVideoRequestBody(
     return reference;
   };
   const v4Elements = execution.request.subjects?.map(subject => {
-    if (!isKlingV4FalQueueEngineId(execution.request.engineId) || !['ref2v', 'v2v'].includes(execution.request.mode)) throw new Error('Unsupported subjects.');
+    if (!isKlingV4SubjectEngineId(execution.request.engineId) || !['ref2v', 'v2v'].includes(execution.request.mode)) throw new Error('Unsupported subjects.');
     if (subject.kind === 'video') {
       const video = subjectReference(subject.referenceSlot, 'video');
       return {videoUrl: video.url, videoAssetId: video.assetId};
@@ -420,7 +420,7 @@ export function buildPaidVideoRequestBody(
       ...(start[0] && startFieldId ? [input(start[0], startFieldId)] : []),
       ...(end[0] && endFieldId ? [input(end[0], endFieldId)] : []),
       ...(imageFieldId && (imageFieldId !== 'image_urls'
-        || isKlingV4FalQueueEngineId(execution.engine.id)
+        || isKlingV4SubjectEngineId(execution.engine.id)
         || isSeedance25Or26EngineId(execution.engine.id))
         ? referenceMedia.filter((reference) => reference.kind === 'image')
           .map((reference) => input(reference, imageFieldId))

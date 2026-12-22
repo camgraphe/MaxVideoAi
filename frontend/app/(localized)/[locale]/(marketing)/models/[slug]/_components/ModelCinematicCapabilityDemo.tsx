@@ -37,7 +37,9 @@ function ProofMedia({ asset, label, ui, locale, result = false }: { asset: Capab
           <ModelCinematicFilm video={asset.src} poster={asset.poster} title={label} mask="frame" ui={ui}
             unoptimizedPoster={unoptimizedMedia(asset.poster)} hasAudio={asset.audio} />
         </div>}
-    <figcaption><span>{label}</span>{duration ? <small>{duration}{asset.kind === 'video' ? ` · ${asset.height}p` : ''}</small> : null}</figcaption>
+    <figcaption><span>{label}</span>{duration ? <small>{duration}{asset.kind === 'video'
+      ? ` · ${asset.displayFormat ?? asset.height + 'p'}`
+      : ''}</small> : null}</figcaption>
   </figure>;
 }
 

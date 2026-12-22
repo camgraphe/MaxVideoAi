@@ -1,4 +1,4 @@
-import { isKlingV4FalQueueEngineId } from '@/lib/kling-v4-family';
+import { isKlingV4SubjectEngineId } from '@/lib/kling-v4-family';
 import { videoPreviewTiers } from '@/lib/video-resolution-height';
 import { isHappyWanEngineId } from '@/lib/happywan';
 import { verifyHappyWanReferenceFacts, type HappyWanMediaInspection } from '@/server/agent-api/happywan-reference-facts';
@@ -237,7 +237,7 @@ export async function validateStudioMediaRequest(actor: StudioGenerationActor, a
       throw new StudioPreparationInputError('PARAMETER_INVALID','Preserve the exact model, mode, duration and ordered shots from the client revision.');
     if (mode==='ref2v' && !selections.length)
       throw new AgentApiError('REFERENCE_REQUIRED','Reference-to-video requires attached or ready project reference media.');
-    if (selections.length > (isKlingV4FalQueueEngineId(action.modelId)?50:STUDIO_CONVERSATION_MAX_ATTACHMENTS))
+    if (selections.length > (isKlingV4SubjectEngineId(action.modelId)?50:STUDIO_CONVERSATION_MAX_ATTACHMENTS))
       throw new StudioPreparationInputError('REFERENCE_INVALID','Too many selected references for this Studio model.');
     const catalog = await factories.video(actor, {enabled}).catalog();
     let candidate = catalog.find(entry => entry.surface === 'video' && entry.engine.id === (action.modelId ?? 'wan-3'));
@@ -249,6 +249,9 @@ export async function validateStudioMediaRequest(actor: StudioGenerationActor, a
     }
     if (!candidate.publicModes.includes(mode) || !candidate.modeCaps[mode])
       throw new AgentApiError('MODE_UNSUPPORTED', 'The selected video model does not support this Studio mode.');
+    if (candidate.engine.id === 'kling-v4-5-preview' && mode === 'i2v' && action.aspectRatio != null) {
+      throw new StudioPreparationInputError('PARAMETER_INVALID', 'The first image sets the framing. Leave aspectRatio empty.');
+    }
     if(operation==='flux-draft-enhance') {
       if(selections.length!==1||selections[0].role!=='source')throw new AgentApiError('REFERENCE_REQUIRED','Select one attached or ready native Draft output.');
       const selected=selections[0].ref;await requireStudioMediaSource(actor,selected,input,dependencies);

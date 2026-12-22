@@ -7,7 +7,7 @@ export type PaygIconId = (typeof PAYG_ICON_IDS)[number];
 
 export const PAYG_PRICE_LOOKUP_IDS = [
   'flux-3-max', 'minimax-h3', 'seedance-2-5', 'seedance-2-5-flash',
-  'kling-v4',
+  'kling-v4-5-preview', 'kling-v4',
   'gemini-omni-flash', 'kling-3-turbo-pro', 'kling-3-turbo-standard', 'minimax-h3-max',
   'ltx-2-5-pro', 'ltx-2-5-fast',
   'wan-3-prime', 'wan-3',
@@ -24,7 +24,7 @@ export type PaygPriceLookupId = (typeof PAYG_PRICE_LOOKUP_IDS)[number];
 
 export const PAYG_EXAMPLE_COST_IDS = [
   'flux-3-max', 'minimax-h3', 'seedance-2-5', 'seedance-2-5-flash',
-  'kling-v4',
+  'kling-v4-5-preview', 'kling-v4',
   'gemini-omni-flash', 'kling-3-turbo-pro', 'kling-3-turbo-standard', 'minimax-h3-max',
   'ltx-2-5-pro',
   'wan-3-prime',
@@ -41,7 +41,7 @@ export type PaygExampleCostId = (typeof PAYG_EXAMPLE_COST_IDS)[number];
 
 export const PAYG_SUPPORTED_MODEL_IDS = [
   'flux-3-max', 'minimax-h3',
-  'kling-v4',
+  'kling-v4-5-preview', 'kling-v4',
   'gemini-omni-flash', 'kling-3-turbo-pro', 'kling-3-turbo-standard', 'minimax-h3-max',
   'seedance-2-5', 'seedance-2-5-flash', 'seedance-2-0',
   'kling-3-pro',

@@ -1,5 +1,7 @@
 import type { KlingElementState } from '@/components/KlingElementsBuilder';
 import type { Mode } from '@/types/engines';
+import { isKlingV45EngineId } from '@/lib/kling-v4-5-preview-controls';
+import { klingTakeFrameError } from './workspace-kling-v45';
 import type { ReferenceAsset } from './workspace-assets';
 
 const ACTIVE_FIELDS: Partial<Record<Mode, readonly string[]>> = {
@@ -35,6 +37,7 @@ export function getWorkspaceKlingV4MediaError({ mode, inputAssets, klingElements
   klingElements: KlingElementState[];
   locale?: string;
 }): string | null {
+  if (isKlingV45EngineId(engineId)) return klingTakeFrameError(mode, inputAssets, locale);
   const flash = engineId === 'kling-v4-flash';
   if (flash && (!['t2v','i2v','ref2v'].includes(mode) || inputAssets.end_image_url?.some(Boolean) || inputAssets.video_url?.some(Boolean))) return 'Flash supports creation with an opening image or references; remove the final frame or Modify source.';
   if (mode !== 'ref2v') return null;

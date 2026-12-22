@@ -2,6 +2,7 @@ import { isKlingImageV4EngineId, KLING_IMAGE_V4_ENDPOINTS } from '@/lib/image/kl
 import { KLING_IMAGE_V4_LIST_CHECKED_AT, klingImageV4PricingUsage, klingImageV4SupplierCost } from '@/lib/image/kling-image-v4-pricing';
 import { isNewSeedreamEngineId, seedreamNewModelPricingUsage } from '@/lib/image/seedream-pricing';
 import { klingV4FlashPricingUsage, KLING_V4_FLASH_PRICING_SOURCE } from './kling-v4-flash-pricing';
+import { klingV45PricingUsage } from './kling-v4-5-preview-pricing';
 import { isGptImage26EngineId } from '@/lib/image/gptImage26';
 import { calculateGptImage26ListOutputComponents } from '@/lib/image/gptImage26Pricing';
 import { klingV4PricingUsage, KLING_V4_PRICING_SOURCE, KLING_V4_4K_PRICING_CHECKED_AT } from './kling-v4-pricing';
@@ -142,6 +143,14 @@ function buildBillingPricingFactsInternal(
     return resultFromFacts({ engineId: engine.id, currency, vendorSubtotalExactCents: usage.totalUsd * 100,
       base: { seconds: 1, rate: usage.totalUsd, unit: 'image', amountCents: usage.totalUsd * 100 },
       factsMetadata: { manualTariffAspectRatio: null }, meta: usage.meta });
+  }
+  if (engine.id === 'kling-v4-5-preview') {
+    const usage = klingV45PricingUsage(context, currency);
+    return resultFromFacts({
+      engineId: engine.id, currency, vendorSubtotalExactCents: usage.supplierExactCents,
+      base: { seconds: durationSec, rate: usage.rateUsd, unit: 'sec', amountCents: Math.ceil(usage.supplierExactCents) },
+      meta: usage.meta,
+    });
   }
   if (engine.id === 'kling-v4-flash') {
     if (currency !== 'USD') throw new Error('Kling Flash supplier rates require USD.');

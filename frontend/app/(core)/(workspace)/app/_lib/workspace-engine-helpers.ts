@@ -1,4 +1,5 @@
 import { isKlingV4FalQueueEngineId } from '@/lib/kling-v4-family';
+import { isKlingV45EngineId } from '@/lib/kling-v4-5-preview-controls';
 import { getArchivedWorkspaceEngine } from './workspace-archived-engine';
 import { isLumaRay2EngineId } from '@/lib/luma-ray2';
 import { isLumaRay32EngineId } from '@/lib/luma-agents';
@@ -424,7 +425,9 @@ export function coerceFormState(engine: EngineCaps, mode: Mode, previous: FormSt
   const previousDurationOption = resetFastDefaultsOnEngineSwitch ? null : previous?.durationOption ?? null;
   const previousDurationSec = resetFastDefaultsOnEngineSwitch ? null : previous?.durationSec ?? null;
   const previousNumFrames = resetFastDefaultsOnEngineSwitch ? null : previous?.numFrames ?? null;
-  const previousResolution = resetFastDefaultsOnEngineSwitch ? null : previous?.resolution ?? null;
+  const isTake = isKlingV45EngineId(engine.id);
+  const previousResolution = resetFastDefaultsOnEngineSwitch || (isTake && previous?.engineId !== engine.id)
+    ? null : previous?.resolution ?? null;
   const previousFps = resetFastDefaultsOnEngineSwitch ? null : previous?.fps ?? null;
 
   const durationResult = (() => {
@@ -558,6 +561,7 @@ export function coerceFormState(engine: EngineCaps, mode: Mode, previous: FormSt
   const iterations = previous?.iterations ? Math.max(1, Math.min(4, previous.iterations)) : 1;
   const loop = supportsModeLoopControl(engine, mode) ? Boolean(previous?.loop) : undefined;
   const audio = (() => {
+    if (isTake) return true;
     const previousAudio = typeof previous?.audio === 'boolean' ? previous.audio : null;
     if (previousAudio !== null) return previousAudio;
     return resolveAudioDefault(engine, mode);
@@ -596,7 +600,7 @@ export function coerceFormState(engine: EngineCaps, mode: Mode, previous: FormSt
     seed,
     cameraFixed,
     safetyChecker,
-    extraInputValues: previous?.extraInputValues ?? {},
+    extraInputValues: isTake ? {} : previous?.extraInputValues ?? {},
   };
 }
 

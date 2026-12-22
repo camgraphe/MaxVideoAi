@@ -585,7 +585,7 @@ test('the Models menu links to the default Alibaba variant and preserves its pri
   assert.equal(happywan?.brandId, 'alibaba');
   assert.deepEqual(happywan?.href, { pathname: '/models/[slug]', params: { slug: 'happywan' } });
   const moreModels = MARKETING_NAV_DROPDOWNS.models?.sections?.find(section => section.key === 'moreModels')?.items;
-  const publishedReleases = ['seedance-2-6', 'seedance-2-6-flash'].filter(slug => {
+  const publishedReleases = ['kling-v4-5-preview', 'seedance-2-6', 'seedance-2-6-flash'].filter(slug => {
     const policy = listRuntimeModels().find(model => model.slug === slug)?.publication.model;
     return policy?.published && policy.indexable;
   });

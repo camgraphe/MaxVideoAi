@@ -50,6 +50,18 @@ export async function validateKlingV4OwnedMedia(params: {
     ref2v: { image_url: 'image', image_urls: 'image', video_urls: 'video' },
     v2v: { video_url: 'video', image_urls: 'image' },
   };
+  if (params.engineId === 'kling-v4-5-preview') {
+    delete fields.ref2v;
+    delete fields.v2v;
+    const { attachments } = params;
+    const slots = new Set(attachments.map(item => item.slotId));
+    if (attachments.some(item => item.kind !== 'image' || !item.url?.trim() || !item.assetId?.trim()
+      || !['image_url', 'end_image_url'].includes(item.slotId ?? ''))
+      || slots.size !== attachments.length || params.referenceMediaItems.length !== attachments.length
+      || (params.mode === 't2v' ? slots.size !== 0 : !slots.has('image_url'))) {
+      return rejected('references', 'Use one owned first frame and at most one last frame for image-to-video.');
+    }
+  }
   if (flash) {
     fields.i2v = { image_url: 'image' };
     delete fields.v2v;

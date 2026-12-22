@@ -26,13 +26,26 @@ test('PAYG preserves its whole localized projection with only the video quotes i
     assert.ok(fullCalls.length > videoCalls.length);
     assert.equal(otherCalls, 21);
     assert.equal(new Set(videoCalls.map(input => JSON.stringify(input))).size, videoCalls.length);
-    for (const id of ['kling-v4', 'flux-3-max', 'minimax-h3', 'seedance-2-5']) {
+    for (const id of ['kling-v4-5-preview', 'kling-v4', 'flux-3-max', 'minimax-h3', 'seedance-2-5']) {
       assert.ok(videoCalls.some(input => input.modelId === id), `${id} must receive current quotes`);
     }
     assert.deepEqual(videoCalls, fullCalls.filter(input => input.mode !== 't2i'));
     assert.deepEqual(video.video, full.video);
     const content = getPayAsYouGoContent(locale);
-    assert.deepEqual(buildPayAsYouGoPageData({ locale, content, pricingHub: video }),
+    const data = buildPayAsYouGoPageData({ locale, content, pricingHub: video });
+    const preview = 'kling-v4-5-preview';
+    const draft = video.video.rows.find(row => row.id === preview)!.quotes['entry-route'];
+    const lookup = data.priceLookups.items.find(item => item.id === preview)!;
+    const example = data.exampleCosts.items.find(item => item.id === preview)!;
+    // Audio is mandatory, so this preset has no optional audio switch.
+    assert.ok(videoCalls.some(input => input.modelId === preview && input.resolution === '480p' && input.audio !== false));
+    assert.match(lookup.context, /480p/);
+    assert.ok(!lookup.context.includes(content.common.audioOff));
+    assert.equal(lookup.price, unavailable ? content.common.liveQuote : draft.display);
+    assert.equal(example.price, lookup.price);
+    assert.equal(example.href, '/app?engine=' + preview);
+    assert.match(data.modelTesting.items.find(item => item.id === preview)!.body, /480p.*1080p/);
+    assert.deepEqual(data,
       buildPayAsYouGoPageData({ locale, content, pricingHub: full }),
       'Every hero price, scenario, row, budget, link and localized section stays identical');
   }

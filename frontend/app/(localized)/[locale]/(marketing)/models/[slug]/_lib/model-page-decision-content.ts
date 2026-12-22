@@ -6,6 +6,7 @@ const MODEL_SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const nonEmptyString = z.string().refine((value) => value.trim().length > 0, 'Expected a non-empty string');
 const modelSlugSchema = z.string().regex(MODEL_SLUG_PATTERN, 'Expected a canonical model slug');
 const linkSchema = z.object({ label: nonEmptyString, href: nonEmptyString }).strict();
+const budgetRow = z.object({ label: nonEmptyString, note: nonEmptyString }).strict();
 
 const decisionSchema = z.object({
   modelSlug: modelSlugSchema,
@@ -39,6 +40,14 @@ const decisionSchema = z.object({
     footnote: nonEmptyString,
     ctaLabel: nonEmptyString,
     ctaHref: nonEmptyString,
+    takeComparison: z.object({
+      draftLabel: nonEmptyString,
+      fullLabel: nonEmptyString,
+      directCta: linkSchema,
+      single: budgetRow,
+      selected: budgetRow,
+      direct: budgetRow,
+    }).strict().optional(),
     providerSource: linkSchema.extend({ href: z.string().url().startsWith('https://') }).optional(),
     maxDurationNote: nonEmptyString.optional(),
   }).strict(),
@@ -66,6 +75,8 @@ function links(content: ModelDecisionContent) {
     ...content.hero.quickLinks.map((link, index) => [`hero.quickLinks.${index}.href`, link.href] as const),
     ...content.decisionCards.map((card, index) => [`decisionCards.${index}.cta.href`, card.cta.href] as const),
     ['pricingCopy.ctaHref', content.pricingCopy.ctaHref],
+    ...(content.pricingCopy.takeComparison
+      ? [['pricingCopy.takeComparison.directCta.href', content.pricingCopy.takeComparison.directCta.href] as const] : []),
   ] as const;
 }
 
@@ -86,6 +97,8 @@ export function parseModelDecisionContent(
   }
   for (const [field, href] of links(result.data)) {
     if (field.startsWith('hero.quickLinks.') && href === CHARACTER_STUDIO[locale]) continue;
+    if (expectedSlug === 'kling-v4-5-preview' &&
+      href === `/app?engine=${expectedSlug}&resolution=${field === 'pricingCopy.takeComparison.directCta.href' ? '1080p' : '480p'}`) continue;
     if (![...SHARED_HREFS, ...LOCALIZED_HREFS[locale]].some((pattern) => pattern.test(href))) {
       throw new Error(`[model-decision-content] Invalid ${locale} href in ${source} at ${field}: ${JSON.stringify(href)}`);
     }

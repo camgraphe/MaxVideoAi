@@ -14,6 +14,7 @@ export type LocalRender = {
   jobId?: string;
   engineId: string;
   engineLabel: string;
+  requestedResolution?: string;
   createdAt: string;
   aspectRatio: string;
   durationSec: number;
@@ -65,6 +66,7 @@ type PersistedRender = {
   jobId?: string;
   engineId: string;
   engineLabel: string;
+  requestedResolution?: string;
   createdAt: string;
   aspectRatio: string;
   durationSec: number;
@@ -168,6 +170,7 @@ function coercePersistedRender(entry: PersistedRender): LocalRender | null {
     jobId: typeof entry.jobId === 'string' && entry.jobId.length ? entry.jobId : undefined,
     engineId,
     engineLabel,
+    ...(typeof entry.requestedResolution === 'string' ? { requestedResolution: entry.requestedResolution } : {}),
     createdAt,
     aspectRatio: typeof entry.aspectRatio === 'string' && entry.aspectRatio.length ? entry.aspectRatio : '16:9',
     durationSec,
@@ -254,6 +257,7 @@ export function serializePendingRenders(renders: LocalRender[]): string | null {
       jobId: render.jobId,
       engineId: render.engineId,
       engineLabel: render.engineLabel,
+      ...(render.requestedResolution ? { requestedResolution: render.requestedResolution } : {}),
       createdAt: render.createdAt,
       aspectRatio: render.aspectRatio,
       durationSec: render.durationSec,

@@ -7,6 +7,13 @@ export type PickerGroup = { group: 'quality' | 'balanced' | 'budget'; ids: strin
 
 type Audience = 'workspace' | 'assistant';
 
+/** Match the compact selector even before the full lazy catalogue arrives. */
+export function hasPickerLaunchBadge(engineId: string): boolean {
+  const runtime = getRuntimeModelById(engineId);
+  return Boolean(runtime?.lifecycle === 'current' && runtime.publication.app.published
+    && runtime.publication.app.launchBadge === 'new');
+}
+
 /** Editorial projection only: identities and admission continue to belong to the registry. */
 export function getPickerRecommendations(engines: EngineCaps[], mode: Mode, audience: Audience = 'workspace'): PickerGroup[] {
   const eligible = new Set(engines.filter(engine => {

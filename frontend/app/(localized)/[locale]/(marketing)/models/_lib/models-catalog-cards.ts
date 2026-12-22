@@ -161,7 +161,7 @@ export async function prepareModelsCatalogCards({
   );
   const pricingRangeMap = Promise.all(
     engines.map(async (engine) => {
-      const range = await computeMarketingPriceRange(engine.engine, { durationSec: 5, memberTier: 'member', requireCurrentPolicy: true });
+      const range = await computeMarketingPriceRange(engine.engine, { memberTier: 'member', requireCurrentPolicy: true });
       return [engine.modelSlug, range] as const;
     })
   ).then((ranges) => new Map(ranges));

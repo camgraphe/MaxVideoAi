@@ -23,6 +23,7 @@ export type GenerateAttachment = {
 
 export type GeneratePayload = {
   /** Server materialization only; never copied from a caller request. */
+  trustedKlingV45Final?: import('@/server/kling-v45/source').KlingFinalReservation;
   trustedFluxDraftCache?: {url:string;fingerprint:string;sourceJobId?:string;sourceOutputId?:string};
   operation?: import('@/lib/video-operation').VideoOperation;
   /** Set by the server after admission to the private Wan purchase pilot. */

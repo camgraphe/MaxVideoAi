@@ -47,6 +47,7 @@ test('guidance exposes exactly the reviewed engine records without pricing data'
     'kling-image-v4',
     'kling-o3-pro',
     'kling-v4',
+    'kling-v4-5-preview',
     'kling-v4-flash',
     'ltx-2-5-fast',
     'ltx-2-5-pro',
