@@ -122,6 +122,14 @@ if (suite === 'all') {
   // Preserve complete local/premerge coverage and the original isolation order.
   runTests('standard suite', standard);
   runTests('isolated Studio integrations', studioIntegration, ['--test-concurrency=1']);
+} else if (suite === 'integration') {
+  // The full 1,620-cell reconciliation can hit its deadline when sharing CPU
+  // with other PostgreSQL and FFmpeg processes. Keep it mandatory and unchanged.
+  const isolated = 'tests/seedance-multimodal-workflow-tariffs-postgres.test.ts';
+  if (!integrationSet.has(isolated)) fail(`Missing integration test: ${isolated}`);
+  runTests('isolated Seedance workflow tariffs', [isolated]);
+  const remaining = selectedFiles.filter(file => file !== isolated);
+  if (remaining.length) runTests('integration suite', remaining);
 } else {
   runTests(`${suite} suite${shard ? ` ${shard}` : ''}`, selectedFiles, ['studio', 'browser'].includes(suite) ? ['--test-concurrency=1'] : []);
 }

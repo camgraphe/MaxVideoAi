@@ -29,6 +29,12 @@ observed prolonged dependency downloads on the new image. The shared PostgreSQL
 17/FFmpeg setup and the complete tariff suite remain required; the runner pin does
 not change coverage or the aggregate Quality CI gate.
 
+The integration lane runs `seedance-multimodal-workflow-tariffs-postgres.test.ts`
+on its own before starting the other PostgreSQL and FFmpeg files. This avoids
+CPU contention during the 1,620-cell reconciliation. The original 180-second
+deadline, assertions and suite membership still apply. Either batch failing
+blocks the integration job.
+
 The browser lane runs two independent standard Ubuntu 24.04 jobs, each installing
 Chromium and WebKit so the mobile prompt and Modify navigation regressions run
 against both engines. Each job has a 50-minute total budget. The matrix uses
