@@ -1,3 +1,6 @@
+import { isGptImage26EngineId } from '@/lib/image/gptImage26';
+import { getDefaultResolution } from '@/lib/image/inputSchema';
+import { studioGpt26Resolution } from '@/lib/studio/image-defaults';
 import { editOutputSeconds, editSourceAspect } from '@/lib/video-edit-output-defaults';
 import { videoResolutionHeight } from '@/lib/video-resolution-height';
 import { videoInheritsSourceFraming } from '@/lib/video-workflow-capabilities';
@@ -157,6 +160,15 @@ export async function priceComparisonScenario(
         if (details.fps.includes(fps)) defaults.fps = fps;
         else if (details.fps.length === 1) defaults.fps = details.fps[0];
       }
+    }
+    if (actor.authMethod === 'studio-session' && (base.mode === 't2i' || base.mode === 'i2i') && isGptImage26EngineId(modelId)) {
+      const ratio = settings.aspectRatio ?? 'auto';
+      if (typeof ratio !== 'string') throw new GenerationCapabilityError('aspectRatio');
+      const resolution = studioGpt26Resolution(details.resolutions, settings, ratio, getDefaultResolution(candidate.engine, base.mode));
+      if (!resolution) throw new GenerationCapabilityError('resolution');
+      defaults.resolution = resolution;
+      delete settings.aspectRatio;
+      delete defaults.aspectRatio;
     }
     for (const [key, value] of Object.entries(defaults))
       if (

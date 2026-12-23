@@ -63,6 +63,34 @@ deployed environment. The mutation/bootstrap owner also initializes this table;
 polling and job GETs do not. This branch has not applied the migration in
 production. Keep the cron and receipts through a publication rollback.
 
+## Direct routing assessment for older models, 2026-12-23
+
+[Flare 2.5](https://developers.openai.com/api/docs/models/gpt-image-2.5-flare)
+and [Sunburst 2.5](https://developers.openai.com/api/docs/models/gpt-image-2.5-sunburst)
+both list Images generations and edits. The existing MaxVideoAI routes still use fal.
+Listing a model under a project key does not verify paid generation or edit access.
+
+Before moving 2.5, add a version-specific payload adapter and validate the model
+and slug pair in the execution gate. Map the historical named sizes, custom sizes,
+Auto, quality levels, output counts, ordered references and edit masks. Legacy
+billing keys such as `1920x1080` cannot be used blindly as 2.6 pixel presets.
+The [Images guide](https://developers.openai.com/api/docs/guides/image-generation)
+specifies how a mask applies to the first image. The current direct raster client
+omits masks. Do not lose that input or silently change the requested dimensions.
+
+Check supplier costs and customer quotes for each supported combination. Preserve
+the provider binding for existing quotes and jobs, including fal polling. Verify
+generation, editing, stored results and ambiguous responses before enabling new
+direct jobs. An uncertain submission must never trigger a second paid request.
+The product photo editor also defaults to Flare 2.5 and needs separate coverage.
+
+[OpenAI lists February 10, 2027](https://developers.openai.com/api/docs/deprecations)
+as the shutdown date for GPT Image 2 on its API. Prefer migration to 2.6 over
+building a new 2.0 adapter. That date does not establish a fal service deadline.
+For video, the same schedule lists the Videos API, Sora 2 and Sora 2 Pro as
+shut down on September 24, 2026. The historical catalog entries have no direct
+equivalent to route to.
+
 Focused verification: `openai-image-provider.test.ts`,
 `openai-image-execution.test.ts`, `openai-image-output-recovery-postgres.test.ts`
 and `openai-image-recovery-route.test.ts`; broader shared accounting, schema,
