@@ -5,6 +5,7 @@ import test from 'node:test';
 
 const root = process.cwd();
 const executorPath = join(root, 'frontend/src/server/images/execute-image-generation.ts');
+const normalizationSource = readFileSync(join(root, 'frontend/src/server/images/image-generation-normalization.ts'), 'utf8');
 const existingJobResponsePath = join(root, 'frontend/src/server/images/existing-image-job-response.ts');
 const referenceNormalizationPath = join(root, 'frontend/src/server/images/image-reference-normalization.ts');
 const requestContextPath = join(root, 'frontend/src/server/images/image-generation-request-context.ts');
@@ -172,6 +173,9 @@ test('image generation executor does not regain extracted server ownership', () 
   assert.doesNotMatch(executorSource, /status = 'failed'/, 'failed job update belongs in image-generation-failure.ts');
   assert.doesNotMatch(executorSource, /referenceImageHosts/, 'failed provider log metadata belongs in image-generation-failure.ts');
   assert.match(executorSource, /resolveImageGenerationOutputSettings\(\{/);
+  assert.match(executorSource, /resolveImageMaskUrl\(engine, mode, body\.maskUrl/);
+  assert.match(normalizationSource, /getImageInputField\(engine, 'mask_url', mode\)/);
+  assert.doesNotMatch(executorSource, /'invalid_mask_url'/, 'mask validation belongs in image-generation-normalization.ts');
   assert.doesNotMatch(executorSource, /const (?:outputFormatSetting|qualitySetting|backgroundSetting|styleSetting) =/,
     'image output enum and transparency validation belongs in image-generation-normalization.ts');
 
@@ -297,7 +301,6 @@ test('existing image job response module exposes the expected contract', () => {
 });
 
 test('Luma image style stays wired from workspace request to direct payload', () => {
-  const normalizationSource = readFileSync(join(root, 'frontend/src/server/images/image-generation-normalization.ts'), 'utf8');
   assert.match(imageGenerationTypesSource, /style\?: string/);
   const valuesSource = readFileSync(join(root, 'frontend/app/(core)/(workspace)/app/image/_hooks/useImageComposerValues.ts'), 'utf8');
   assert.match(valuesSource, /const \[style, setStyle\] = useState<string \| null>\(null\)/);

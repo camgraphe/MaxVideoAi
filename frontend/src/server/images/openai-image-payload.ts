@@ -8,7 +8,8 @@ const inputSchema = z.object({
   referenceUrls: z.array(z.string().url().refine(url => url.startsWith('https://'))).max(16),
 });
 export type OpenAIImagePayload = {
-  model: string; prompt: string; n: number; size: string; quality: string; complexity: string; output_format: string; background: string;
+  model: string; prompt: string; n: number; size: string; quality: string; complexity?: string; output_format: string; background: string;
+  mask?: { image_url: string };
   output_compression?: number;
   images?: Array<{ image_url: string }>;
 };

@@ -45,6 +45,45 @@ test('a generated image keeps its exact native identity in the action and saved 
   }
 });
 
+test('Studio defaults to direct Flare 2.6 for creation and retouch, without overriding an explicit choice', () => {
+  const legacy = candidate('gpt-image-2-5-flare');
+  const flare = candidate('gpt-image-2-6-flare');
+  const catalog = [candidate('gpt-image-2'), legacy, candidate('gpt-image-2-6-sunburst'), flare];
+  const draft = {reply: 'Review.', image: {prompt: selection.prompt, aspectRatio: '16:9'}};
+  const text = imageRequestFromDraft(draft, input, catalog);
+  assert.equal(text.engineId, flare.engine.id);
+  assert.equal(flare.engine.providerMeta?.provider, 'openai_images');
+  assert.equal(text.settings.resolution, '1536x864');
+  assert.equal(text.settings.aspectRatio, undefined);
+  const editInput = {...input, references: ['ma_' + 'a'.repeat(32)]};
+  const edit = imageRequestFromDraft({...draft, image: {...draft.image, modelId: null, aspectRatio: '9:16'}}, editInput, catalog);
+  assert.equal(edit.engineId, flare.engine.id);
+  assert.equal(edit.mode, 'i2i');
+  assert.equal(edit.settings.resolution, '864x1536');
+  assert.equal(edit.references.length, 1);
+  const explicit = {...draft, image: {...draft.image, modelId: legacy.engine.id}};
+  assert.equal(imageRequestFromDraft(explicit, input, catalog).engineId, legacy.engine.id);
+  const textOnly = {...flare, publicModes: ['t2i' as const]};
+  assert.equal(imageRequestFromDraft(draft, editInput, [legacy, textOnly]).engineId, legacy.engine.id);
+  assert.throws(() => imageRequestFromDraft(explicit, input, [flare]), {code: 'ENGINE_UNAVAILABLE'});
+});
+
+test('an unnamed retouch accepts all sixteen Flare 2.6 references and keeps the selected engine limit', () => {
+  const references = Array.from({length: 17}, (_, i) => ({
+    ref: {type: 'asset' as const, kind: 'image' as const, assetId: 'ma_' + i.toString(16).padStart(32, '0')},
+    role: 'reference' as const,
+  }));
+  const attached = {...input, references: references.map(({ref}) => ref.assetId)};
+  const image = {prompt: selection.prompt, aspectRatio: 'auto', references: references.slice(0, 16)};
+  const draft = {reply: 'Review.', image};
+  const flare = candidate('gpt-image-2-6-flare');
+  const request = imageRequestFromDraft(draft, attached, [flare]);
+  assert.equal(request.engineId, flare.engine.id);
+  assert.deepEqual(request.references.map(ref => ref.kind === 'asset' && ref.assetId), attached.references.slice(0, 16));
+  assert.throws(() => imageRequestFromDraft({...draft, image: {...image, references}}, attached, [flare]), /at most 16/);
+  assert.throws(() => imageRequestFromDraft(draft, attached, [candidate('gpt-image-2')]), {code: 'REFERENCE_INVALID'});
+});
+
 test('image preparation preserves selected model and valid settings as a canonical MCP-equivalent request', () => {
   const catalog = [candidate('gpt-image-2-5-flare'), candidate('gpt-image-2')];
   const request = imageRequestFromDraft({reply: 'Review the quote.', image: selection} as never, input, catalog);

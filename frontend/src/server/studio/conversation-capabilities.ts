@@ -1,4 +1,5 @@
 import { isKlingV4SubjectEngineId } from '@/lib/kling-v4-family';
+import { STUDIO_DEFAULT_IMAGE_MODEL_ID } from '@/lib/studio/image-defaults';
 import { getPickerRecommendations } from '@/lib/model-picker-policy';
 import { currentVideoWorkflowPreferenceRank } from '@/lib/video-workflow-review';
 import {STUDIO_CONVERSATION_MAX_ATTACHMENTS} from '@/lib/studio/conversation-creation-contract';
@@ -57,7 +58,9 @@ export function studioVisualCatalog(candidates: AgentPublicGenerationEngine[]): 
     const edits = mode === 'v2v' ? active.map(c => c.engine.id)
       .filter(id => Number.isFinite(currentVideoWorkflowPreferenceRank(id, mode)))
       .sort((a, b) => currentVideoWorkflowPreferenceRank(a, mode) - currentVideoWorkflowPreferenceRank(b, mode)) : [];
-    const ordered = [...new Set([...edits, ...picks])];
+    const imageDefault = active.some(c => c.surface === 'image' && c.engine.id === STUDIO_DEFAULT_IMAGE_MODEL_ID)
+      ? [STUDIO_DEFAULT_IMAGE_MODEL_ID] : [];
+    const ordered = [...new Set([...imageDefault, ...edits, ...picks])];
     ordered.forEach((id, index) => {
       const row = byId.get(id);
       if (row) row.priorityByMode = { ...row.priorityByMode, [mode]: index + 1 };
