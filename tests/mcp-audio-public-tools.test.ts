@@ -232,6 +232,12 @@ test('voice narration alone can reach preparation in French and English without 
       }
     }
     assert.equal((filtered.structuredContent!.reuse as {identity:string}).identity,'original_sample');
+    // A caller asking for the same speaker does not need to guess how the first take was made.
+    const resumed = await client.callTool({name:'list_audio_capabilities',
+      arguments:{mode:'voice_only',voiceJobId:'first-take'}});
+    assert.notEqual(resumed.isError,true);
+    assert.deepEqual(resumed.structuredContent!.modes, selected);
+    assert.deepEqual(resumed.structuredContent!.reuse, filtered.structuredContent!.reuse);
     assert.equal(filtered.structuredContent!.revision,catalog.revision);
     assert.ok(!('suggestions' in selected[0]),'reusing a speaker must not propose a substitution');
     const choices = await client.callTool({name:'list_audio_capabilities',arguments:{mode:'voice_only',withVoiceSample:true}});

@@ -43,14 +43,18 @@ export function registerListAudioCapabilitiesTool(
     },
     async (input) => runAgentTool(async () => {
       const catalog = await services.listAudioCapabilities!(principal);
+      const reuse = input.voiceJobId && services.readOwnedVoiceSettings
+        ? await services.readOwnedVoiceSettings(principal, input.voiceJobId) : undefined;
+      // A saved recording determines its speaker, even if the caller only knows the take ID.
+      const withSample = input.withVoiceSample || reuse?.identity === 'original_sample';
       // Enrich discovery only. Never change the revision used to confirm saved quotes.
       const modes = catalog.modes.filter(mode => !input.mode || mode.mode === input.mode).map(mode => {
-        const choices = input.voiceJobId ? null : audioDiscoveryChoices(mode, input.withVoiceSample);
+        const choices = input.voiceJobId ? null : audioDiscoveryChoices(mode, withSample);
         return {
           ...mode,
           ...(choices?.suggestions.length ? { suggestions: choices.suggestions } : {}),
-          variants: (choices?.variants ?? mode.variants).filter(v => !input.withVoiceSample || (v.available && v.voiceSample === 'optional')).map(variant => {
-            const controls = projectAudioVariantSettings(mode.mode, variant, input.withVoiceSample);
+          variants: (choices?.variants ?? mode.variants).filter(v => !withSample || (v.available && v.voiceSample === 'optional')).map(variant => {
+            const controls = projectAudioVariantSettings(mode.mode, variant, withSample);
             const omit = variant.settings.voiceModel === 'qwen3-1.7b' ? ['qwenVoice'] : ['seedAudioVoice','voiceGender'];
             const withoutSource = mode.duration.source === 'requested_or_source_video';
             const settingsGuide = {
@@ -69,8 +73,6 @@ export function registerListAudioCapabilitiesTool(
           }),
         };
       }).filter(mode => mode.variants.length);
-      const reuse = input.voiceJobId && services.readOwnedVoiceSettings
-        ? await services.readOwnedVoiceSettings(principal, input.voiceJobId) : undefined;
       if (input.voiceJobId && (!reuse || !modes.some(m => m.variants.some(v => v.available && v.settings.voiceModel === reuse.settings.voiceModel)))) {
         throw new AgentApiError('ENGINE_UNAVAILABLE', 'The original voice is unavailable for this selection. Do not substitute a different voice.');
       }

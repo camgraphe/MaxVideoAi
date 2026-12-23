@@ -112,6 +112,8 @@ Studio and MCP project the same available combinations with
 `audio-discovery-choices.ts`. Preserve the original capability revision and
 all existing variant identifiers. Only a new request receives suggestions.
 `voiceJobId` recovers the prior identity and suppresses alternatives.
+A take made from a recording automatically uses the same controls as
+`withVoiceSample=true`. No client needs to infer the source of the voice.
 
 ## Playback and handoff
 
