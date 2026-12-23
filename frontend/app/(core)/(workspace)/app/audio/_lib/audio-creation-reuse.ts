@@ -1,6 +1,7 @@
 import { acceptsVoiceSample, AUDIO_MINIMAX_VOICE_VALUES, AUDIO_QWEN_VOICES, AUDIO_SEED_AUDIO_VOICE_VALUES, isElevenVoice, isMinimaxVoice, isAudioVoiceModel, coerceAudioMusicModel, AUDIO_SOUND_MODELS } from '@/lib/audio-generation';
 import { DEFAULT_ELEVEN_VOICE_ID, findElevenVoice } from '@/lib/audio-eleven-voices';
 import type { AudioCreationDraft } from '@/lib/audio-creation';
+import type { MediaReadAccess } from '@/lib/media-read-access';
 import type { AudioJobSettingsSnapshot } from './audio-workspace-types';
 
 export function presetVoiceName(id: string) {
@@ -23,9 +24,16 @@ export function reusableSpeakerName(snapshot: AudioJobSettingsSnapshot | null | 
 }
 
 /** Historical snapshots are the source of truth for recreation, including advanced voice settings. */
-export function audioCreationReusePatch(snapshot: AudioJobSettingsSnapshot, draft: AudioCreationDraft, referenceLabel: string): Partial<AudioCreationDraft> {
-  const url = snapshot.refs?.voiceSampleUrl?.trim() || null;
-  const referenceRequired = Boolean(url) || snapshot.voiceMode === 'clone';
+export function audioCreationReusePatch(
+  snapshot: AudioJobSettingsSnapshot, draft: AudioCreationDraft, referenceLabel: string, access?: MediaReadAccess | null,
+): Partial<AudioCreationDraft> {
+  const original = snapshot.refs?.voiceSampleUrl?.trim() || null;
+  const referenceRequired = Boolean(original) || snapshot.voiceMode === 'clone';
+  const url = access === null ? null : original;
+  const ref = access?.readAccessRef;
+  const reference = !url ? null : ref
+    ? { url, name:referenceLabel, ...access, ref:ref.type === 'legacy' ? undefined : ref }
+    : draft.reference?.url === url ? draft.reference : { url, name:referenceLabel };
   const model = isAudioVoiceModel(snapshot.voiceModel) ? snapshot.voiceModel : 'seed';
   // Older drafts could retain a preset model alongside an overriding Seed sample.
   const voiceModel = referenceRequired && !acceptsVoiceSample(model) ? (url ? 'seed' : 'seed-1.5') : model;
@@ -46,7 +54,7 @@ export function audioCreationReusePatch(snapshot: AudioJobSettingsSnapshot, draf
   };
   return {
     ...speaker, voiceModel, referenceRequired,
-    reference: url ? draft.reference?.url === url ? draft.reference : { url, name: referenceLabel } : null,
+    reference,
     prompt: snapshot.prompt ?? '', script: snapshot.script ?? '', lyrics: snapshot.lyrics ?? '',
     soundModel: AUDIO_SOUND_MODELS.find(model => model === snapshot.soundModel),
     speed: snapshot.seedAudioSpeed ?? 1, volume: snapshot.seedAudioVolume ?? 1, pitch: snapshot.seedAudioPitch ?? 0,

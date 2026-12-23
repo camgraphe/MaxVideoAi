@@ -9,7 +9,7 @@ import {
   acceptsVoiceSample, AUDIO_SFX_MAX_PROMPT_LENGTH, AUDIO_PROMPT_MAX_LENGTH, AUDIO_LYRICS_MAX_LENGTH,
   AUDIO_SCRIPT_MAX_LENGTH, estimateVoiceScriptDurationSec,
 } from '@/lib/audio-generation';
-import type { AudioCreationDraft, AudioCreationIntent } from '@/lib/audio-creation';
+import { serializeAudioReference, type AudioCreationDraft, type AudioCreationIntent } from '@/lib/audio-creation';
 import type { AudioCreationCopy } from '../_lib/audio-creation-copy';
 import { audioConsoleCopy } from '../_lib/audio-console-copy';
 import { audioCreationGuide } from '../_lib/audio-creation-guide';
@@ -49,6 +49,7 @@ export function AudioCreationEditor({ lyria4Enabled, onArrangement, navigation, 
   const guide = audioCreationGuide(locale);
   const spoken = intent === 'voice';
   const song = intent === 'song';
+  const legacySample = draft.reference?.readAccessRef?.type === 'legacy';
   const character = spoken && isElevenVoice(draft.voiceModel) ? findElevenVoice(draft.elevenVoiceId) : null;
   const [comparing, setComparing] = useState<VoiceFilter | null>(null);
   const audition = useVoiceAudition(character?.id);
@@ -171,14 +172,14 @@ export function AudioCreationEditor({ lyria4Enabled, onArrangement, navigation, 
       <div className={`${styles.scriptLane} ${assistanceEnabled ? composerStyles.composer : ''}`}>
     {assistanceEnabled ? <PromptAssistanceComposer
       context={{ accountKey: assistanceAccountId ?? 'anonymous', scopeKey: JSON.stringify([assistanceAccountId, 'audio', workflow]),
-        contextKey: JSON.stringify({ ...draft, [target]: undefined }), live: audioAssistanceContext(intent, draft, target) }}
+        contextKey: JSON.stringify({ ...draft, reference: serializeAudioReference(draft.reference), [target]: undefined }), live: audioAssistanceContext(intent, draft, target) }}
       modeControl={<>{presets}{song && <select className={styles.songTarget} aria-label={guide.miloTarget}
         value={target} onChange={event => focusSong(event.target.value === 'lyrics' ? 'lyrics' : 'prompt')}>
         <option value="prompt">{guide.songStyle}</option>
         <option value="lyrics">{copy.lyrics}</option>
       </select>}</>}
       writingActions={guide.actions[writingLyrics ? 'lyrics' : spoken && !draft.script.trim() ? 'newVoice' : intent]}
-      manageableReferenceFields={spoken && draft.reference ? ['voice_sample'] : []}
+      manageableReferenceFields={spoken && draft.reference && !legacySample ? ['voice_sample'] : []}
       onGenerationStateChange={onGenerationStateChange}
       locale={locale} modelLabel={writingLyrics ? copy.lyrics : copy.intents[intent][0]} target={target}
       draftText={draft[target]} maxLength={writingLyrics ? AUDIO_LYRICS_MAX_LENGTH : max} blocked={uploading}
@@ -192,8 +193,8 @@ export function AudioCreationEditor({ lyria4Enabled, onArrangement, navigation, 
           <span aria-hidden>＋</span> {copy.referenceButton}
         </button>}
         {draft.reference ? <>
-          <button type="button" onClick={() => insert?.('@Audio1')} disabled={!insert}>Audio 1</button>
-          <button type="button" aria-label={`${copy.remove} Audio 1`} onClick={() => onChange({ reference: null, referenceRequired: false })}>×</button>
+          {legacySample ? <span>{copy.reference}</span> : <button type="button" onClick={() => insert?.('@Audio1')} disabled={!insert}>Audio 1</button>}
+          <button type="button" aria-label={`${copy.remove} ${legacySample ? copy.reference : 'Audio 1'}`} onClick={() => onChange({ reference: null, referenceRequired: false })}>×</button>
         </> : null}
       </div> : undefined}>{writing}</PromptAssistanceComposer> : writing}
     </div>

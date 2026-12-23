@@ -20,7 +20,7 @@ type ResultsProps = {
 export function AudioCreationResults({ userId, locale, lipSyncEnabled, intent, copy, result, pending, onReuse, onNewLine, children }: ResultsProps) {
   const words = audioConsoleCopy(locale);
   const snapshot = result?.settingsSnapshot;
-  const speaker = snapshot?.pack === 'voice_only' && onNewLine ? reusableSpeakerName(snapshot, copy.reference) : null;
+  const speaker = snapshot?.pack === 'voice_only' && result?.voiceSampleAccess !== null && onNewLine ? reusableSpeakerName(snapshot, copy.reference) : null;
   const voiceLabel = speaker && isAudioVoiceModel(snapshot?.voiceModel)
     ? `${AUDIO_VOICE_MODEL_LABELS[snapshot.voiceModel]} · ${speaker}` : null;
   const duration = result?.mediaFacts?.durationSec ?? snapshot?.measuredDurationSec;

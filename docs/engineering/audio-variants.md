@@ -121,7 +121,13 @@ The server measures 240 stereo peak bins from available audio bytes within
 a time and memory bound. There is no additional media fetch. Older jobs or
 failed analysis use a plain seek bar. History, sample and take playback share
 the transport and wait for Play. Use the existing owner-bound read path.
-Renew a private sample grant without changing the original stored reference.
+Reopening a voice take uses `readOwnedVoiceRecord` for both MCP and the web.
+The job detail includes `voiceSampleAccess` only for an original recording.
+This descriptor identifies the exact Media source and revision. The player
+renews access on reuse. A null descriptor means the original is unavailable.
+Keep the script, require reattachment and never substitute a preset. Legacy
+uploads can play through Media but lack a tool reference. Milo receives only
+the presence of that recording. Temporary grants stay out of storage and quotes.
 
 The video dialog resolves a unique owned job output. Studio can insert the
 measured original at frame zero, append or replace after a film is selected

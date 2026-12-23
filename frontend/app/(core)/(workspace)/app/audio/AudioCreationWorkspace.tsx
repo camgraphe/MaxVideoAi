@@ -235,12 +235,12 @@ function OwnedAudioCreationWorkspace({ userId, lipSyncEnabled, lyria4Enabled }: 
       window.history.pushState(null, '', url);
       return;
     }
-    updateDraft(audioCreationReusePatch(snapshot, draft, copy.reference));
+    updateDraft(audioCreationReusePatch(snapshot, draft, copy.reference, result?.voiceSampleAccess));
   };
   const newLine = () => {
     const snapshot = result?.settingsSnapshot;
     if (intent !== 'voice' || !snapshot) return;
-    const previous = audioCreationReusePatch(snapshot, draft, copy.reference);
+    const previous = audioCreationReusePatch(snapshot, draft, copy.reference, result?.voiceSampleAccess);
     // Keep any new words already written. Never carry the previous take's text into a new quote.
     updateDraft({ ...previous, script: draft.script.trim() === snapshot.script?.trim() ? '' : draft.script });
     const field = document.getElementById('audio-creation-text');

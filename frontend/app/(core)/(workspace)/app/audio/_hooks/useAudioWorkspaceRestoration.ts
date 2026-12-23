@@ -215,7 +215,7 @@ export function useAudioWorkspaceRestoration({
       });
 
       const initial = newAudioDraft('voice');
-      const restored = detail.settingsSnapshot ? audioCreationReusePatch(detail.settingsSnapshot, initial, copy.controls.voiceSample) : {};
+      const restored = detail.settingsSnapshot ? audioCreationReusePatch(detail.settingsSnapshot, initial, copy.controls.voiceSample, detail.voiceSampleAccess) : {};
       setPack(nextPack);
       setPrompt(detail.settingsSnapshot?.prompt ?? '');
       setMood(nextMood);
@@ -258,7 +258,7 @@ export function useAudioWorkspaceRestoration({
       setExportAudioFile(nextExportAudioFile);
       const snapshot = detail.settingsSnapshot;
       setSelection(previous => snapshot && restored.referenceRequired
-        ? { ...previous, ...audioCreationReusePatch(snapshot, previous, copy.controls.voiceSample), reference: null }
+        ? { ...previous, ...audioCreationReusePatch(snapshot, previous, copy.controls.voiceSample, detail.voiceSampleAccess), reference: null }
         : { ...initial, ...restored, reference: null });
       setStereo(restored.soundModel === 'mirelo-2.1');
       setVoiceSample(restored.reference ?? null);

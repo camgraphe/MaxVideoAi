@@ -44,15 +44,18 @@ export function audioAssistanceContext(
 ): PromptAssistanceDraftContext {
   const request=buildAudioCreationRequest(intent,draft,'en');
   const writingLyrics = intent === 'song' && target === 'lyrics';
+  // Early uploads can play through Media but have no tool reference Milo can attach.
+  const legacySample = intent === 'voice' && draft.reference?.readAccessRef?.type === 'legacy';
   return {
     surface:'audio', workflow: writingLyrics ? 'song-lyrics' : intent,
     engineId:getAudioPackConfig(AUDIO_INTENT_PACK[intent]).engineId, mode:AUDIO_INTENT_PACK[intent],
     settings:assistanceSettings({ ...request,
       ...(request.elevenVoiceId ? {voiceName:findElevenVoice(request.elevenVoiceId)?.name} : {}),
+      ...(legacySample ? {hasVoiceSample:true} : {}),
       ...(intent === 'voice' && draft.referenceRequired && !draft.reference ? {awaitingVoiceSample:true} : {}),
     }),
     ...(intent === 'song' ? { readOnlyText:writingLyrics ? { musicalDirection:draft.prompt } : { lyrics:draft.lyrics } } : {}),
-    references:intent === 'voice' && draft.reference
+    references:intent === 'voice' && !legacySample && draft.reference
       ? [{fieldId:'voice_sample',slot:0,label:'Audio 1',ref:draft.reference.ref??null}] : [],
   };
 }
