@@ -9,6 +9,8 @@ import { JSDOM } from 'jsdom';
 import { fileURLToPath } from 'node:url';
 
 import { getRuntimeModelById } from '../frontend/config/model-runtime';
+import { getHubComparisonSlugsForSitemap } from '../frontend/lib/compare-hub/data';
+import { getIndexableComparisonSlugs } from '../frontend/lib/compare-hub/indexation';
 import { ModelArchivePage } from '../frontend/app/(localized)/[locale]/(marketing)/models/[slug]/_components/ModelArchivePage';
 import { parseModelArchiveContent } from '../frontend/app/(localized)/[locale]/(marketing)/models/[slug]/_lib/model-page-archive-content';
 import { buildModelArchiveMetadata } from '../frontend/app/(localized)/[locale]/(marketing)/models/[slug]/_lib/model-page-archive-metadata';
@@ -412,8 +414,15 @@ test('rendered Pika archives preserve localized URLs and history without generat
         assert.ok(links.some(link => link.getAttribute('href') === '/app/library'));
         const examplesHref = { en: '/examples/pika', fr: '/fr/galerie/pika', es: '/es/galeria/pika' }[locale];
         assert.ok(links.some(link => link.getAttribute('href') === examplesHref));
+        const comparisonPrefix = { en: '/ai-video-engines/', fr: '/fr/comparatif/', es: '/es/comparativa/' }[locale];
+        const expectedComparisons = getIndexableComparisonSlugs(locale, getHubComparisonSlugsForSitemap())
+          .filter(pair => pair.split('-vs-').includes(model.slug))
+          .map(pair => `${comparisonPrefix}${pair}`).sort();
+        assert.ok(expectedComparisons.length > 0);
+        const archivedLinks = [...document.querySelectorAll<HTMLAnchorElement>('details[data-archived-comparisons] a[href]')];
+        assert.deepEqual(archivedLinks.map(link => link.getAttribute('href')).sort(), expectedComparisons);
         assert.deepEqual(links.map(link => link.getAttribute('href')).sort(), [
-          '/app/library', examplesHref,
+          '/app/library', examplesHref, ...expectedComparisons,
           ...archive.alternatives.map(alternative => `${prefix}${getRuntimeModelById(alternative.modelId)!.slug}`),
         ].sort());
         assert.equal(links.some(link => /\/app(?:\/image)?(?:\?|$)/.test(link.getAttribute('href') ?? '')), false,

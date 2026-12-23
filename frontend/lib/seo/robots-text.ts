@@ -1,3 +1,4 @@
+import { CANONICAL_PRODUCTION_ORIGIN } from '../siteOrigin';
 import { buildTrainingPublicRules } from './training-crawl-policy';
 
 export type RobotsSurface = 'public' | 'protocol';
@@ -47,14 +48,14 @@ const PRIVATE_PATH_RULES = [
   'Disallow: /private/',
 ];
 
-const SITEMAP_RULES = [
-  'Sitemap: https://maxvideoai.com/sitemap.xml',
-  'Sitemap: https://maxvideoai.com/sitemap-en.xml',
-  'Sitemap: https://maxvideoai.com/sitemap-fr.xml',
-  'Sitemap: https://maxvideoai.com/sitemap-es.xml',
-  'Sitemap: https://maxvideoai.com/sitemap-models.xml',
-  'Sitemap: https://maxvideoai.com/sitemap-video-pages.xml',
-  'Sitemap: https://maxvideoai.com/sitemap-video.xml',
+const PUBLIC_SITEMAP_PATHS = [
+  '/sitemap.xml',
+  '/sitemap-en.xml',
+  '/sitemap-fr.xml',
+  '/sitemap-es.xml',
+  '/sitemap-models.xml',
+  '/sitemap-video-pages.xml',
+  '/sitemap-video.xml',
 ];
 
 function group(agents: string[], rules: string[]) {
@@ -69,9 +70,11 @@ export function buildRobotsText(surface: RobotsSurface, watchCanonicals: readonl
   const blocks = [
     '# robots.txt - MaxVideoAI public site',
     [
-      '# Approved training access is limited to qualified public pages and rendering resources.',
+      '# Approved training access is limited to qualified public pages, sitemaps and rendering resources.',
       group(['GPTBot', 'ClaudeBot', 'anthropic-ai', 'Claude-Web', 'CCBot', 'Bytespider', 'cohere-ai'], [
         ...buildTrainingPublicRules(undefined, watchCanonicals),
+        // A Sitemap declaration advertises a file but does not grant access under Disallow: /.
+        ...PUBLIC_SITEMAP_PATHS.map(path => `Allow: ${path}$`),
         ...PRIVATE_PATH_RULES,
         'Disallow: /auth',
         'Disallow: /login',
@@ -109,7 +112,7 @@ export function buildRobotsText(surface: RobotsSurface, watchCanonicals: readonl
       '# Sensitive, authenticated, protocol, upload, and private-documentation areas.',
       ...PRIVATE_PATH_RULES,
     ].join('\n'),
-    ['# Sitemaps', ...SITEMAP_RULES].join('\n'),
+    ['# Sitemaps', ...PUBLIC_SITEMAP_PATHS.map(path => `Sitemap: ${CANONICAL_PRODUCTION_ORIGIN}${path}`)].join('\n'),
   ];
 
   return `${blocks.join('\n\n')}\n`;

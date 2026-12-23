@@ -1,3 +1,4 @@
+import { ModelComparisonArchive } from './ModelComparisonArchive';
 import { PageUpdate } from '@/components/seo/PageUpdate';
 import { publicPageDate } from '@/lib/seo/public-dates';
 import { getExamplesHref } from '@/lib/examples-links';
@@ -21,7 +22,7 @@ export function ModelArchivePage({ model, value, locale }: {
     const candidate = getRuntimeModelById(modelId);
     return candidate?.lifecycle === 'current' && candidate.publication.app.published && candidate.publication.model.published;
   });
-  return (
+  const overview = (
     <div className="mx-auto max-w-6xl space-y-12 px-6 py-16">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd({
         '@context': 'https://schema.org', '@type': 'WebPage', '@id': `${canonical}#webpage`,
@@ -57,4 +58,5 @@ export function ModelArchivePage({ model, value, locale }: {
       </section>
     </div>
   );
+  return <>{overview}<ModelComparisonArchive slug={model.slug} locale={locale} /></>;
 }

@@ -4,6 +4,7 @@ import '@/styles/model-utilities.css';
 import '@/styles/marketing-models.css';
 import '@/styles/marketing-models-cinematic.css';
 import '@/styles/marketing-models-specialties.css';
+import { ModelComparisonArchive } from './_components/ModelComparisonArchive';
 import { ModelArchivePage } from './_components/ModelArchivePage';
 import { buildModelArchiveMetadata } from './_lib/model-page-archive-metadata';
 import { notFound, permanentRedirect } from 'next/navigation';
@@ -363,11 +364,14 @@ export default async function ModelDetailPage(props: PageParams) {
     if (!isPublishedModelPage(engine)) {
       notFound();
     }
-    return await renderMarketingModelPage({
+    const detail = await renderMarketingModelPage({
       engine,
       detailCopy,
       localizedContent,
       locale: activeLocale,
     });
+    if (model.lifecycle !== 'deep_legacy') return detail;
+    // Some historical pages retain their original presentation.
+    return <>{detail}<ModelComparisonArchive slug={model.slug} locale={activeLocale} /></>;
   }
 }

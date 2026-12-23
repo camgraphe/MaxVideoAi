@@ -266,6 +266,15 @@ against live approved watch URLs, checks default gallery pagination and flags
 remaining gallery links through a technical watch alias. The report counts
 distinct watch pages directly linked from gallery HTML.
 
+After the document checks pass, the same responses are traversed from each
+language's homepage. Only same-origin followable anchors to audited pages
+in that locale and the shared watch pages count. An unlinked group cannot
+qualify itself by pointing to itself. For each locale the audit also requires
+a direct link in the main content of a reachable gallery for each published
+watch page. Links in a menu, alternate tags and redirects cannot satisfy this
+requirement. This pass makes no additional requests. Investigate missing
+paths at the owning page before changing any publication or indexing policy.
+
 Limits: three concurrent public GETs, 2,500 pages, 20 sitemaps, an 18-minute audit
 deadline (partial report fails explicitly before the 25-minute job limit), 30-second request
 timeouts, 5 MB per document, bounded 429/5xx retries, no redirects followed,

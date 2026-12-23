@@ -40,6 +40,24 @@ test('approved training agents can read the actual public marketing and document
   for (const agent of agents) for (const path of publicExamples) assert.equal(robots.isAllowed(origin + path, agent), true, `${agent}: ${path}`);
 });
 
+test('each public sitemap advertised to crawlers is readable at its exact URL only for training', () => {
+  const robots = robotsParser(`${origin}/robots.txt`, buildRobotsText('public'));
+  const api = robotsParser('https://api.maxvideoai.com/robots.txt', buildRobotsText('protocol'));
+  const files = ['/sitemap.xml', '/sitemap-en.xml', '/sitemap-fr.xml', '/sitemap-es.xml',
+    '/sitemap-models.xml', '/sitemap-video-pages.xml', '/sitemap-video.xml'];
+  assert.deepEqual(robots.getSitemaps().sort(), files.map(path => origin + path).sort());
+  for (const agent of agents) {
+    for (const path of files) {
+      assert.equal(robots.isAllowed(origin + path, agent), true, `${agent}: ${path}`);
+      for (const suffix of ['?token=sample', '/child', '.bak']) {
+        assert.equal(robots.isAllowed(origin + path + suffix, agent), false);
+      }
+      assert.equal(api.isAllowed('https://api.maxvideoai.com' + path, agent), false);
+    }
+    assert.equal(robots.isAllowed(origin + '/sitemap-private.xml', agent), false);
+  }
+});
+
 test('training remains closed for private, API, tokened, unknown and false-prefix targets', () => {
   const robots = robotsParser(`${origin}/robots.txt`, buildRobotsText('public'));
   for (const agent of agents) for (const path of privateExamples) assert.equal(robots.isAllowed(origin + path, agent), false, `${agent}: ${path}`);

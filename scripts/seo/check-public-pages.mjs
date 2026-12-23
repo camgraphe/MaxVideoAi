@@ -11,6 +11,7 @@ const { buildRobotsText } = createRequire(import.meta.url)('../../frontend/lib/s
 const ORIGIN = 'https://maxvideoai.com';
 const PAGE_LIMIT = 2500;
 const SITEMAP_LIMIT = 20;
+const GALLERY = /^\/(?:examples|fr\/galerie|es\/galeria)(?:\/|$)/;
 
 export function matchesPublicRobotsPolicy(text, watchCanonicals = []) {
   const normalize = value => value.split('\n').map(line => line.split('#')[0].trim()).filter(Boolean).join('\n');
@@ -81,19 +82,32 @@ export function inspectPublicPage({url, status, headers, html}) {
       } catch { errors.push('invalid-jsonld'); }
     }
     const dates = inspectDates(document, schemas);
-    const links = [...new Set([...document.querySelectorAll('a[href]')].flatMap(node => {
-      try { const target = new URL(node.href); target.hash = ''; return target.origin === new URL(url).origin ? [target.href] : []; }
-      catch { return []; }
-    }))];
+    const mainWatchLinks = new Set();
+    const current = new URL(url);
+    const gallery = GALLERY.test(current.pathname);
+    const links = new Set();
+    if (!robots.some(value => /\bnofollow\b/i.test(value))) {
+      for (const node of document.querySelectorAll('a[href]')) {
+        if (/\bnofollow\b/i.test(node.rel)) continue;
+        let target;
+        try { target = new URL(node.href); } catch { continue; }
+        if (target.origin !== current.origin || target.username || target.password) continue;
+        target.hash = '';
+        links.add(target.href);
+        if (gallery && !target.search && target.pathname.startsWith('/video/') && node.closest('main') && !node.closest('nav')) {
+          mainWatchLinks.add(target.href);
+        }
+      }
+    }
     // Only default gallery pagination is eligible here. Sort/filter URLs retain
     // their deliberate noindex policy and are covered by offline route tests.
-    const pagination = links.filter(href => {
+    const pagination = [...links].filter(href => {
       const target = new URL(href);
       return /^\/(examples|fr\/galerie|es\/galeria)(\/[^/]+)?$/.test(target.pathname)
         && [...target.searchParams.keys()].length === 1
         && /^[2-9]\d*$|^1\d+$/.test(target.searchParams.get('page') || '');
     });
-    return {url,status,canonical:canonicals[0],robots,languages,title:document.title,links,pagination,errors,dates,watchId};
+    return {url,status,canonical:canonicals[0],robots,languages,title:document.title,links:[...links],mainWatchLinks:[...mainWatchLinks],pagination,errors,dates,watchId};
   } finally { dom.window.close(); }
 }
 
@@ -112,7 +126,7 @@ export function checkHreflang(pages) {
 }
 
 export function checkWatchDiscovery(pages, watchCanonicals, robots, errors) {
-  const sources = pages.filter(page => /^\/(?:examples|fr\/galerie|es\/galeria)(?:\/|$)/.test(new URL(page.url).pathname));
+  const sources = pages.filter(page => GALLERY.test(new URL(page.url).pathname));
   const links = new Set(sources.flatMap(page => page.links ?? []));
   const allowed = new Set(robots.split('\n').map(line => line.trim()));
   const byUrl = new Map(pages.map(page => [page.url,page]));
@@ -130,6 +144,44 @@ export function checkWatchDiscovery(pages, watchCanonicals, robots, errors) {
     if (!allowed.has(`Allow: ${url.slice(ORIGIN.length)}$`)) errors.push({url,error:'missing-training-pagination-rule'});
   }
   return {watchPages:watchCanonicals.length,directFromGallery:direct,galleryPages:sources.length,pagination:pagination.length};
+}
+
+// Walk only documents already audited, without fetching arbitrary links. A
+// watch page is shared by the three locales. No alternate tags or redirects
+// can substitute for a direct, reachable card in the body of a gallery.
+export function checkInternalPaths(pages, watchCanonicals, errors) {
+  const inventory = new Map(pages.map(page => [page.url, page]));
+  const watches = new Set(watchCanonicals);
+  const localPages = {en: new Set(), fr: new Set(), es: new Set()};
+  for (const url of inventory.keys()) {
+    if (watches.has(url)) continue;
+    const prefix = new URL(url).pathname.split('/')[1];
+    localPages[prefix === 'fr' || prefix === 'es' ? prefix : 'en'].add(url);
+  }
+  const summary = {};
+  for (const [locale, local] of Object.entries(localPages)) {
+    const home = ORIGIN + (locale === 'en' ? '/' : '/' + locale);
+    const seen = new Set(local.has(home) ? [home] : []);
+    const cards = new Set();
+    // Set iteration includes values appended during the traversal.
+    for (const url of seen) {
+      const page = inventory.get(url);
+      if (!page) continue;
+      for (const target of page.links ?? []) {
+        if (local.has(target) || watches.has(target)) seen.add(target);
+      }
+      if (GALLERY.test(new URL(url).pathname)) {
+        for (const target of page.mainWatchLinks ?? []) if (watches.has(target)) cards.add(target);
+      }
+    }
+    const missing = [...local].filter(url => !seen.has(url));
+    for (const url of missing) errors.push({url, error:'unreachable-from-home', locale});
+    for (const url of watches) {
+      if (!cards.has(url)) errors.push({url, error:'no-direct-gallery-card', locale});
+    }
+    summary[locale] = {pages:local.size, reachable:local.size - missing.length, directFromGallery:cards.size};
+  }
+  return summary;
 }
 
 export async function fetchDocument(url, deadline) {
@@ -214,6 +266,8 @@ export async function auditPublicPages({readDocument, timeLimitMs = 18 * 60_000}
     if (watchCanonicals.length) {
       report.discovery = checkWatchDiscovery(report.pages, watchCanonicals, robots.html, report.errors);
     }
+    // A missing document could make an entire downstream branch look orphaned.
+    if (!report.errors.length) report.paths = checkInternalPaths(report.pages, watchCanonicals, report.errors);
   } catch (error) { report.errors.push({error:String(error)}); }
   report.completedAt = new Date().toISOString();
   return report;

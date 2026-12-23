@@ -15,6 +15,13 @@ A revision is the day of a significant change to content, evidence, an important
 
 `frontend/lib/seo/public-dates.ts` selects the latest applicable day. `iso-date.ts` accepts ISO calendar days or timezone-qualified instants, rejects future or rolled-over dates and compares in UTC. The video adapter also handles the database timestamp format and rejects the legacy epoch placeholder. Watch editorial timestamps currently come from the row's `updated_at`, which can include administrative saves. Check revision history when assessing a specific change.
 
+The localized model inputs include the historical comparison links on
+`deep_legacy` model pages. These are native disclosure sections on archive
+owners only. Only published and locally indexable comparisons qualify.
+The English tools hub also tracks its link to the approved background
+change demonstration. A change to links on the source page does not advance
+the destinations' dates.
+
 The published index has six child files. Its entries must be at least as recent as their latest dated child. Both video files cover the same canonical URLs. Count each URL once. The Next route handlers own the public XML. The auxiliary build artifact from `next-sitemap` has automatic build dates disabled. No route needs Git history or source mtimes at runtime.
 
 Comparisons display a revision separately from price and score snapshots. Only authored recommendations qualify for the extra `Article` entity. Leave an unknown first publication date unset. Commercial and legal pages can expose a genuine `lastmod` without an artificial byline. The crawler audit checks visible dates and JSON-LD on the editorial collections and pages that declare a revision.
