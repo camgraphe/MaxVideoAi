@@ -286,6 +286,8 @@ module.exports = {
   outDir: './.next/generated-sitemaps',
   // The host-aware app route owns robots.txt; next-sitemap must not overwrite it.
   generateRobotsTxt: false,
+  // This secondary build artifact must not represent build time as a content edit.
+  autoLastmod: false,
   sitemapSize: 7000,
   exclude: ['/_next/*', '/academy/download/*', ...MCP_PRIVATE_EXCLUDE_PATTERNS],
   changefreq: 'weekly',
@@ -309,7 +311,6 @@ module.exports = {
       loc,
       changefreq: config.changefreq,
       priority: config.priority,
-      lastmod: config.autoLastmod ? new Date().toISOString() : undefined,
       alternateRefs,
     };
   },

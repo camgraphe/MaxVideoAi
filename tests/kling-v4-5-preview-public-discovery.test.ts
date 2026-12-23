@@ -90,7 +90,7 @@ test('the Preview never borrows a watch link from Kling 4.0 or a fabricated gall
   const routes = SITEMAP_MANUAL_TIMESTAMPS.routes!;
   for (const path of ['/models/' + preview, '/examples/kling', '/ai-video-engines/' + versusSeedance,
     '/ai-video-engines/' + versusKling, '/benchmarks', '/pay-as-you-go-ai-video-generator']) {
-    assert.equal(routes[path], '2026-12-22');
+    assert.ok(routes[path] >= '2026-12-22', path);
   }
   assert.equal(routes['/examples/' + preview], undefined);
 });

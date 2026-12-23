@@ -10,14 +10,15 @@ type DocsMetadataUrls = ReturnType<typeof buildMetadataUrls>;
 
 type DocsJsonLdScriptsProps = {
   content: DocsContent;
+  dateModified?: string;
   metadataUrls: DocsMetadataUrls;
   site: string;
   toc: Record<string, string | undefined>;
 };
 
-export function DocsJsonLdScripts({ content, metadataUrls, site, toc }: DocsJsonLdScriptsProps) {
+export function DocsJsonLdScripts({ content, dateModified, metadataUrls, site, toc }: DocsJsonLdScriptsProps) {
   const schemas = [
-    buildDocsCollectionJsonLd({ content, metadataUrls, site, toc }),
+    buildDocsCollectionJsonLd({ content, dateModified, metadataUrls, site, toc }),
     buildDocsBreadcrumbJsonLd({ content, metadataUrls, site, toc }),
   ];
 

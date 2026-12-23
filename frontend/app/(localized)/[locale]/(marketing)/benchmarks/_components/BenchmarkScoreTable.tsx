@@ -17,6 +17,7 @@ function formatDate(value: string, locale: AppLocale): string {
     day: 'numeric',
     month: 'short',
     year: 'numeric',
+    timeZone: 'UTC',
   }).format(new Date(value));
 }
 

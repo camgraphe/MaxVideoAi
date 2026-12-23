@@ -1,3 +1,4 @@
+import { publicPageDate } from '@/lib/seo/public-dates';
 import type { AppLocale } from '@/i18n/locales';
 import type { HubPair } from '@/lib/compare-hub/data';
 import { buildMetadataUrls } from '@/lib/metadataUrls';
@@ -8,6 +9,7 @@ export function buildHubCollection(locale: AppLocale, copy: HubCopy, picks: HubP
   return {
     '@context': 'https://schema.org',
     '@type': 'CollectionPage',
+    dateModified: publicPageDate('/ai-video-engines', locale),
     '@id': url,
     url,
     inLanguage: locale,

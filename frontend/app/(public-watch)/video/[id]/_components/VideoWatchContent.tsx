@@ -1,3 +1,5 @@
+import { PageUpdate } from '@/components/seo/PageUpdate';
+import { resolveVideoSitemapDates } from '@/server/sitemaps/video-dates';
 import { academyCopy } from '@/lib/academy/copy';
 import Link from 'next/link';
 import { Suspense } from 'react';
@@ -36,7 +38,16 @@ export async function VideoWatchContent({ page, quoteContext, deferRelated = fal
     { label: 'Home', href: '/' }, { label: 'Examples', href: '/examples' },
     { label: 'HappyWan', href: '/examples/happywan' }, { label: detail.title },
   ];
-  const videoJsonLd = page?.isEligible
+  const dates = page?.isEligible ? resolveVideoSitemapDates(page.entry ?? {}, page.video) : null;
+  const webPageJsonLd = page?.isEligible && dates?.lastModified ? {
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    '@id': page.signals.canonicalUrl,
+    url: page.signals.canonicalUrl,
+    name: page.signals.title,
+    dateModified: dates.lastModified,
+  } : null;
+  const videoJsonLd = page?.isEligible && dates?.publicationDate
     ? {
         '@context': 'https://schema.org',
         '@type': 'VideoObject',
@@ -45,7 +56,7 @@ export async function VideoWatchContent({ page, quoteContext, deferRelated = fal
         name: page.signals.videoObjectName,
         description: page.signals.metaDescription,
         thumbnailUrl: [toAbsoluteUrl(page.video.thumbUrl) ?? FALLBACK_THUMB],
-        uploadDate: new Date(page.entry?.publishedAt ?? page.video.createdAt).toISOString(),
+        uploadDate: dates.publicationDate,
         duration: toDurationIso(page.signals.durationSec ?? page.video.durationSec),
         contentUrl: toAbsoluteUrl(page.video.videoUrl) ?? page.video.videoUrl ?? page.signals.canonicalUrl,
         publisher: {
@@ -85,12 +96,22 @@ export async function VideoWatchContent({ page, quoteContext, deferRelated = fal
     <article className={`${styles.dialog} ${styles.standalone}`}>
       <ExampleReaderContent detail={{...detail,posterUrl:playbackPoster}} copy={readerCopy(locale)} locale={locale} headingLevel="h1"/>
     </article>
+    {dates?.lastModified && (
+      <p className="mt-3 px-5 sm:px-0">
+        <PageUpdate
+          day={dates.lastModified}
+          locale={locale}
+          subject={dates.lastModified === dates.publicationDate?.slice(0, 10) ? 'published' : 'page'}
+        />
+      </p>
+    )}
     {study && <p className="mt-5 px-5 text-sm leading-6 sm:px-0" data-academy-guides="film">
       <span className="text-text-secondary">{academyCopy[locale].guide} · </span>
       <Link href={study.href} prefetch={false} className="font-medium underline underline-offset-4 hover:text-brand">{study.title}</Link>
     </p>}
     {page && (deferRelated ? <Suspense fallback={null}><DeferredVideoWatchRelatedExamples page={page} locale={locale}/></Suspense>
       : page.related.length > 0 && <div className="mt-8 px-5 sm:px-0"><VideoWatchRelatedExamples related={page.related} locale={locale}/></div>)}
+    {webPageJsonLd && <script type="application/ld+json" dangerouslySetInnerHTML={{__html:serializeJsonLd(webPageJsonLd)}}/>}
     {videoJsonLd && <script id={`video-jsonld-${detail.id}`} type="application/ld+json" dangerouslySetInnerHTML={{__html:serializeJsonLd(videoJsonLd)}}/>}
     {breadcrumbJsonLd && <script id={`video-breadcrumb-jsonld-${detail.id}`} type="application/ld+json" dangerouslySetInnerHTML={{__html:serializeJsonLd(breadcrumbJsonLd)}}/>}
   </div>;

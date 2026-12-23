@@ -17,6 +17,7 @@ export function EditorialStandardsView({
     day: 'numeric',
     month: 'long',
     year: 'numeric',
+    timeZone: 'UTC',
   }).format(new Date(copy.hero.reviewedDate));
 
   return (

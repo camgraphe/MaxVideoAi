@@ -4,6 +4,7 @@ import { dirname, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { createRequire } from 'node:module';
 import { JSDOM } from 'jsdom';
+import { inspectDates, sitemapDateAudit } from './public-date-audit.mjs';
 
 const { buildRobotsText } = createRequire(import.meta.url)('../../frontend/lib/seo/robots-text.ts');
 
@@ -11,9 +12,9 @@ const ORIGIN = 'https://maxvideoai.com';
 const PAGE_LIMIT = 2500;
 const SITEMAP_LIMIT = 20;
 
-export function matchesPublicRobotsPolicy(text) {
+export function matchesPublicRobotsPolicy(text, watchCanonicals = []) {
   const normalize = value => value.split('\n').map(line => line.split('#')[0].trim()).filter(Boolean).join('\n');
-  return normalize(text) === normalize(buildRobotsText('public'));
+  return normalize(text) === normalize(buildRobotsText('public', watchCanonicals));
 }
 
 // Network destinations always come from the public origin, never arbitrary hrefs.
@@ -25,16 +26,26 @@ export function publicUrl(value, origin = ORIGIN) {
   return url.href;
 }
 
-export function parseSitemap(xml, origin = ORIGIN) {
+export function parseSitemap(xml, origin = ORIGIN, auditEntries) {
   const dom = new JSDOM(xml, {contentType:'application/xml'});
   try {
     const root = dom.window.document.documentElement;
     if (!['sitemapindex', 'urlset'].includes(root.localName)) throw new Error('Invalid sitemap document');
-    const urls = [...root.children].flatMap(entry => [...entry.children]
-      .filter(child => child.localName === 'loc')
-      .map(child => publicUrl(child.textContent.trim(), origin)));
-    if (!urls.length) throw new Error('Empty sitemap');
-    return {kind:root.localName, urls};
+    const entries = [...root.children].map(entry => {
+      const fields = name => [...entry.children].filter(node => node.localName === name);
+      const loc = fields('loc');
+      const revision = fields('lastmod');
+      if (loc.length !== 1 || !loc[0].textContent.trim()) throw new Error('Expected one sitemap loc');
+      if (revision.length > 1) throw new Error('Duplicate sitemap lastmod');
+      return {
+        url: publicUrl(loc[0].textContent.trim(), origin),
+        lastmod: revision[0]?.textContent.trim(),
+        publication: entry.getElementsByTagNameNS('*', 'publication_date')[0]?.textContent.trim(),
+      };
+    });
+    if (!entries.length) throw new Error('Empty sitemap');
+    if (auditEntries) auditEntries(root.localName, entries);
+    return {kind:root.localName, urls:entries.map(entry => entry.url)};
   } finally { dom.window.close(); }
 }
 
@@ -58,9 +69,18 @@ export function inspectPublicPage({url, status, headers, html}) {
       if (Object.hasOwn(languages,node.hreflang)) errors.push('duplicate-hreflang');
       languages[node.hreflang] = node.href;
     }
+    const schemas = [];
+    let watchId;
     for (const node of document.querySelectorAll('script[type="application/ld+json"]')) {
-      try { JSON.parse(node.textContent); } catch { errors.push('invalid-jsonld'); }
+      try {
+        const schema = JSON.parse(node.textContent);
+        schemas.push(schema);
+        if (schema?.['@type'] === 'VideoObject' && schema.url === url && /^video-jsonld-[a-zA-Z0-9_-]+$/.test(node.id)) {
+          watchId = node.id.slice('video-jsonld-'.length);
+        }
+      } catch { errors.push('invalid-jsonld'); }
     }
+    const dates = inspectDates(document, schemas);
     const links = [...new Set([...document.querySelectorAll('a[href]')].flatMap(node => {
       try { const target = new URL(node.href); target.hash = ''; return target.origin === new URL(url).origin ? [target.href] : []; }
       catch { return []; }
@@ -73,7 +93,7 @@ export function inspectPublicPage({url, status, headers, html}) {
         && [...target.searchParams.keys()].length === 1
         && /^[2-9]\d*$|^1\d+$/.test(target.searchParams.get('page') || '');
     });
-    return {url,status,canonical:canonicals[0],robots,languages,title:document.title,links,pagination,errors};
+    return {url,status,canonical:canonicals[0],robots,languages,title:document.title,links,pagination,errors,dates,watchId};
   } finally { dom.window.close(); }
 }
 
@@ -91,7 +111,28 @@ export function checkHreflang(pages) {
   return errors;
 }
 
-async function fetchDocument(url, deadline) {
+export function checkWatchDiscovery(pages, watchCanonicals, robots, errors) {
+  const sources = pages.filter(page => /^\/(?:examples|fr\/galerie|es\/galeria)(?:\/|$)/.test(new URL(page.url).pathname));
+  const links = new Set(sources.flatMap(page => page.links ?? []));
+  const allowed = new Set(robots.split('\n').map(line => line.trim()));
+  const byUrl = new Map(pages.map(page => [page.url,page]));
+  let direct = 0;
+  for (const url of watchCanonicals) {
+    const id = byUrl.get(url)?.watchId;
+    if (links.has(url)) direct++;
+    if (id && url !== `${ORIGIN}/video/${id}` && links.has(`${ORIGIN}/video/${id}`)) {
+      errors.push({url,error:'gallery-links-to-watch-alias'});
+    }
+    if (!allowed.has(`Allow: ${new URL(url).pathname}$`)) errors.push({url,error:'missing-training-watch-rule'});
+  }
+  const pagination = sources.filter(({url}) => new URL(url).search);
+  for (const {url} of pagination) {
+    if (!allowed.has(`Allow: ${url.slice(ORIGIN.length)}$`)) errors.push({url,error:'missing-training-pagination-rule'});
+  }
+  return {watchPages:watchCanonicals.length,directFromGallery:direct,galleryPages:sources.length,pagination:pagination.length};
+}
+
+export async function fetchDocument(url, deadline) {
   publicUrl(url);
   for (let attempt = 0; attempt < 3; attempt++) {
     if (Date.now() >= deadline) throw new Error('audit-deadline-exceeded');
@@ -122,22 +163,28 @@ export async function auditPublicPages({readDocument, timeLimitMs = 18 * 60_000}
   const report = {capturedAt:new Date().toISOString(),origin:ORIGIN,sitemaps:[],pages:[],errors:[]};
   const sitemapQueue = [`${ORIGIN}/sitemap.xml`];
   const pageQueue = new Set();
+  const dates = sitemapDateAudit(report.errors);
   try {
     const robots = await read(`${ORIGIN}/robots.txt`);
-    report.robots = {status:robots.status,matchesSourcePolicy:matchesPublicRobotsPolicy(robots.html)};
-    if (robots.status !== 200 || !report.robots.matchesSourcePolicy) {
-      report.errors.push({url:`${ORIGIN}/robots.txt`,error:'public-robots-policy-drift'});
-    }
+    let watchCanonicals = [];
     for (const url of sitemapQueue) {
       if (sitemapQueue.length > SITEMAP_LIMIT) throw new Error('Sitemap audit limit exceeded');
       const response = await read(url);
       if (response.status !== 200) throw new Error(`Sitemap ${url}: HTTP ${response.status}`);
-      const sitemap = parseSitemap(response.html);
-      report.sitemaps.push({url,count:sitemap.urls.length});
+      let coverage;
+      const sitemap = parseSitemap(response.html, ORIGIN, (kind, entries) => {
+        coverage = dates.record(url, kind, entries);
+      });
+      report.sitemaps.push({url,count:sitemap.urls.length,...coverage});
+      if (url === `${ORIGIN}/sitemap-video-pages.xml`) watchCanonicals = sitemap.urls;
       for (const entry of sitemap.urls) {
         if (sitemap.kind === 'sitemapindex') { if (!sitemapQueue.includes(entry)) sitemapQueue.push(entry); }
         else pageQueue.add(entry);
       }
+    }
+    report.robots = {status:robots.status,matchesSourcePolicy:matchesPublicRobotsPolicy(robots.html, watchCanonicals)};
+    if (robots.status !== 200 || !report.robots.matchesSourcePolicy) {
+      report.errors.push({url:`${ORIGIN}/robots.txt`,error:'public-robots-policy-drift'});
     }
     for (const path of ['/', '/examples', '/models', '/ai-video-engines']) {
       if (!pageQueue.has(ORIGIN + path)) throw new Error(`Missing primary sitemap route: ${path}`);
@@ -151,6 +198,7 @@ export async function auditPublicPages({readDocument, timeLimitMs = 18 * 60_000}
         catch (error) { return {url,errors:[String(error)]}; }
       }));
       for (const page of batch) {
+        dates.checkPage(page);
         report.pages.push(page);
         report.errors.push(...page.errors.map(error => ({url:page.url,error})));
         // Follow only eligible native pagination and declared alternate documents.
@@ -163,6 +211,9 @@ export async function auditPublicPages({readDocument, timeLimitMs = 18 * 60_000}
       offset += batch.length;
     }
     report.errors.push(...checkHreflang(report.pages));
+    if (watchCanonicals.length) {
+      report.discovery = checkWatchDiscovery(report.pages, watchCanonicals, robots.html, report.errors);
+    }
   } catch (error) { report.errors.push({error:String(error)}); }
   report.completedAt = new Date().toISOString();
   return report;

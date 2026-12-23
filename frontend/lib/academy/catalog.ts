@@ -47,7 +47,7 @@ const available = new Set(en.filter(lesson =>
   [es, fr].every(translation => translation.some(item => item.id === lesson.id && item.slug === lesson.slug))
 ).map(lesson => lesson.slug));
 
-export const academyReviewed = '2026-12-20';
+export { ACADEMY_REVIEWED as academyReviewed } from '@/config/review-days';
 
 // Only two inline formats are authored, both also used in the portable guide.
 export function lessonPlainText(text: string) {

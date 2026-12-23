@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { inspectPublicPage, parseSitemap, checkHreflang, publicUrl, matchesPublicRobotsPolicy, auditPublicPages } from '../scripts/seo/check-public-pages.mjs';
+import { inspectPublicPage, parseSitemap, checkHreflang, publicUrl, matchesPublicRobotsPolicy, auditPublicPages, checkWatchDiscovery } from '../scripts/seo/check-public-pages.mjs';
+import { readGalleryInventory } from '../scripts/seo/gallery-links.mjs';
+import { sitemapDateAudit } from '../scripts/seo/public-date-audit.mjs';
 import { buildRobotsText } from '../frontend/lib/seo/robots-text.ts';
 
 const origin = 'https://maxvideoai.com';
@@ -66,11 +68,13 @@ test('crawl follows pages discovered by partial batches and reports a late HTTP 
     const headers = new Headers();
     if (parsed.pathname === '/robots.txt') content = buildRobotsText('public');
     else if (parsed.pathname === '/sitemap.xml') {
-      content = `<urlset>${['/','/models','/ai-video-engines','/examples'].map(path => `<url><loc>${origin}${path}</loc></url>`).join('')}</urlset>`;
+      content = `<urlset>${['/','/models','/ai-video-engines','/examples'].map(path => `<url><loc>${origin}${path}</loc><lastmod>2025-01-02</lastmod></url>`).join('')}</urlset>`;
     } else {
       const current = Number(parsed.searchParams.get('page') || 1);
       const next = parsed.pathname === '/examples' && current < 4 ? `<a href="/examples?page=${current+1}">Next</a>` : '';
-      content = `<title>Page</title><link rel="canonical" href="${target}"><h1>Page</h1>${next}`;
+      content = `<title>Page</title><link rel="canonical" href="${target}"><h1>Page</h1>${next}
+        <time datetime="2025-01-02">Jan 2</time>
+        <script type="application/ld+json">{"@type":"WebPage","dateModified":"2025-01-02"}</script>`;
       if (current === 4) headers.set('x-robots-tag','noindex');
     }
     return {status:200,headers,html:content};
@@ -85,4 +89,108 @@ test('audit deadline yields an explicit incomplete report before workflow termin
   assert.equal(report.pages.length,0);
   assert.ok(report.completedAt);
   assert.deepEqual(report.errors,[{error:'Error: audit-deadline-exceeded'}]);
+});
+
+test('page revision audit rejects malformed dates and a misleading index, even on a standalone urlset', () => {
+  const issues: {url: string; error: string}[] = [];
+  const audit = sitemapDateAudit(issues);
+  const file = origin + '/sitemap-en.xml';
+  audit.record(origin + '/sitemap.xml', 'sitemapindex', [{url:file,lastmod:'2025-02-28'}]);
+  const coverage = audit.record(file, 'urlset', [
+    {url:origin + '/blog/a',lastmod:'2025-03-01'},
+    {url:origin + '/blog/b',lastmod:'2025-02-29'},
+    {url:origin + '/blog/c'},
+    {url:origin + '/blog/d',lastmod:'2999-01-01'},
+  ]);
+  assert.equal(coverage.dated,1);
+  assert.deepEqual(issues.map(issue => issue.error), [
+    'invalid-lastmod','missing-lastmod','invalid-lastmod','index-older-than-child',
+  ]);
+  assert.throws(() => parseSitemap(`<urlset><url><loc>${origin}/</loc><lastmod/><lastmod/></url></urlset>`), /Duplicate/);
+  assert.throws(() => parseSitemap('<urlset><url><loc/></url></urlset>'), /one sitemap loc/);
+});
+
+test('public audit checks visible revision, article metadata and XML independently of other dates', () => {
+  const target = origin + '/fr/comparatif/example-vs-other';
+  function auditWith(markup: string) {
+    const issues: {url: string; error: string}[] = [];
+    const audit = sitemapDateAudit(issues);
+    audit.record(origin + '/sitemap-fr.xml','urlset',[{url:target,lastmod:'2025-03-07'}]);
+    const page = inspectPublicPage({url:target,status:200,headers:new Headers(),html:markup});
+    audit.checkPage(page);
+    return issues.map(issue => issue.error);
+  }
+  const doc = `<title>Test</title><link rel="canonical" href="${target}">
+    <meta property="article:modified_time" content="2025-03-07T01:00:00Z"><h1>Example</h1>
+    <time datetime="2025-03-07">Score</time><time datetime="2030-01-01">Offer expires</time>
+    <span data-page-update><time datetime="2025-03-07">7 mars</time></span>
+    <script type="application/ld+json">{"@type":"WebPage","dateModified":"2025-03-07",
+      "mainEntity":{"@type":"Article","datePublished":"2025-01-01","dateModified":"2025-03-07"}}</script>`;
+  assert.deepEqual(auditWith(doc),[]);
+  assert.deepEqual(auditWith(doc.replace('data-page-update','data-page-update hidden')),['missing-visible-revision']);
+  const streamed = doc.replace('<span data-page-update>', '<template id="B:7"></template><div id="S:7" hidden><span data-page-update>') +
+    '</div><script>window.someData = 1</script><script>$RC("B:7","S:7")</script>';
+  assert.deepEqual(auditWith(streamed), []);
+  assert.deepEqual(auditWith(streamed.replace('$RC','incomplete')), ['missing-visible-revision']);
+  assert.deepEqual(auditWith(doc.replace('2025-01-01','2025-03-09')),['publication-date-mismatch']);
+  assert.deepEqual(auditWith(doc.replace('2025-03-07T','2025-03-08T')),['page-lastmod-mismatch']);
+  assert.deepEqual(auditWith(doc.replace('"dateModified":"2025-03-07"','"dateModified":"2025-03-06"')),['page-lastmod-mismatch']);
+  assert.deepEqual(auditWith('<h1>Comparison</h1>'),['missing-page-revision']);
+});
+
+test('the two video maps must agree and uploadDate must describe the original video', () => {
+  const target = origin + '/video/example-film';
+  const publication = '2025-01-01T10:00:00Z';
+  function auditVideo(modified?: string, upload = publication) {
+    const issues: {url: string; error: string}[] = [];
+    const audit = sitemapDateAudit(issues);
+    if (modified) audit.record(origin + '/sitemap-video-pages.xml','urlset',[{url:target,lastmod:modified}]);
+    audit.record(origin + '/sitemap-video.xml','urlset',[{url:target,lastmod:'2025-01-05',publication}]);
+    audit.checkPage({url:target,dates:{upload,published:[],modified:['2025-01-05'],times:['2025-01-05']}});
+    return issues.map(issue => issue.error);
+  }
+  assert.deepEqual(auditVideo('2025-01-05'),[]);
+  assert.deepEqual(auditVideo('2025-01-04'),['disagreeing-video-lastmod']);
+  assert.deepEqual(auditVideo(),['missing-video-counterpart']);
+  assert.deepEqual(auditVideo('2025-01-05','2025-01-05T00:00:00Z'),['upload-date-mismatch']);
+  const robots = buildRobotsText('public',[target]);
+  assert.ok(matchesPublicRobotsPolicy(robots,[target]));
+  assert.equal(matchesPublicRobotsPolicy(robots,[]),false);
+});
+
+test('gallery synchronization accepts only unique public identities with matching sitemap and page URLs', async () => {
+  const film = origin + '/video/example-film';
+  const pageTwo = origin + '/examples?page=2';
+  const read = async (target: string) => {
+    const headers = new Headers();
+    if (target.includes('/sitemap-')) {
+      const loc = target.includes('/sitemap-video') ? film : origin + '/examples';
+      return {headers,status:200,html:`<urlset><url><loc>${loc}</loc></url></urlset>`};
+    }
+    const video = `<script type="application/ld+json" id="video-jsonld-film-id">{"@type":"VideoObject","url":"${film}","uploadDate":"2025-01-07"}</script>`;
+    const cards = `<a href="${pageTwo}">Next</a><a href="/examples?page=2&sort=date-asc">Filter</a>`;
+    return {headers,status:200,html:`<title>Film</title><link rel="canonical" href="${target}"><h1>Film</h1>${target === film ? video : cards}`};
+  };
+  assert.deepEqual(await readGalleryInventory(read), {watchSlugs:{'film-id':'example-film'},pagination:['/examples?page=2']});
+  for (const bad of ['noindex','redirect','missing-video','mismatch']) {
+    await assert.rejects(readGalleryInventory(async (target: string) => {
+      const response = await read(target);
+      if (target === film && bad === 'noindex') response.headers.set('x-robots-tag','noindex');
+      if (target === pageTwo && bad === 'redirect') response.status = 308;
+      if (target === film && bad === 'missing-video') response.html = response.html.replace('VideoObject','WebPage');
+      if (target.endsWith('/sitemap-video.xml') && bad === 'mismatch') response.html = response.html.replace('example-film','other');
+      return response;
+    }));
+  }
+});
+
+test('public watch delivery catches gallery aliases even when the sitemap is correct', () => {
+  const film = origin + '/video/example-film';
+  const pages = [{url:film,watchId:'film-id'},{url:origin + '/examples',links:[origin + '/video/film-id']}];
+  const errors: {url:string;error:string}[] = [];
+  const stats = checkWatchDiscovery(pages,[film],buildRobotsText('public',[film]),errors);
+  assert.equal(stats.directFromGallery,0);
+  assert.deepEqual(errors,[{url:film,error:'gallery-links-to-watch-alias'}]);
+  pages[1].links = [film];
+  assert.equal(checkWatchDiscovery(pages,[film],buildRobotsText('public',[film]),[]).directFromGallery,1);
 });

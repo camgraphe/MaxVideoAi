@@ -1,6 +1,7 @@
 import { notFound } from 'next/navigation';
 import { isAppLocale } from '@/i18n/locales';
-import { academyLessons } from '@/lib/academy/catalog';
+import { PageUpdate } from '@/components/seo/PageUpdate';
+import { academyLessons, academyReviewed } from '@/lib/academy/catalog';
 import { Link } from '@/i18n/navigation';
 import { academyMetadata, directorySchemas } from './_lib/seo';
 import { featuredLesson, lessonCard } from './_lib/cards';
@@ -44,6 +45,7 @@ export default async function AcademyPage({ params }: Props) {
         questions={questions.map(({ question, answer, path }) => ({ question, answer, ids: path.map(item => item.id) }))}
       >
         <CommonQuestions locale={locale} questions={questions} />
+        <p className="text-center"><PageUpdate subject="guide" day={academyReviewed} locale={locale} /></p>
         <p className="academy-docs">{copy.help} <Link href="/docs" currentLocale={locale} prefetch={false}>{copy.helpLink}</Link></p>
       </AcademyIndex>
       <Schemas items={directorySchemas(locale, lessons)} />

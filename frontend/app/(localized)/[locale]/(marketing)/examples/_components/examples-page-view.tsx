@@ -1,3 +1,4 @@
+import { PageUpdate } from '@/components/seo/PageUpdate';
 import { AcademyGuides } from '@/components/marketing/AcademyGuides';
 import { galleryPromptLinks } from '@/lib/examples/prompt-films';
 import { ExamplesPromptStarters } from './examples-prompt-starters';
@@ -33,6 +34,7 @@ type ExamplesPaginationHref = string | { pathname: '/examples'; query?: Record<s
 type ExamplesPageViewProps = {
   browseByModelLabel: string;
   breadcrumbJsonLd: unknown;
+  collectionJsonLd?: { dateModified: string } | null;
   currentModelPagesLabel: string;
   currentPage: number;
   displayTotalPages: number;
@@ -123,6 +125,7 @@ type ExamplesPageViewProps = {
 export function ExamplesPageView({
   browseByModelLabel,
   breadcrumbJsonLd,
+  collectionJsonLd,
   currentModelPagesLabel,
   currentPage,
   displayTotalPages,
@@ -200,6 +203,7 @@ export function ExamplesPageView({
       >
         <div className={clsx("space-y-6 sm:space-y-8", illustrated && styles.collection)}>
           <ExamplesIntroHero
+            update={collectionJsonLd && <PageUpdate day={collectionJsonLd.dateModified} locale={locale} subject={isModelLanding ? 'guide' : 'page'} />}
             heroLead={heroLead}
             heroSubtitle={isModelLanding || illustrated ? heroSubtitle : hubSubtitle}
             heroTitle={heroTitle}
@@ -303,7 +307,7 @@ export function ExamplesPageView({
         <ExamplesJsonLdScripts
           breadcrumbJsonLd={breadcrumbJsonLd}
           faqJsonLd={faqJsonLd}
-          itemListJson={itemListJson}
+          itemListJson={collectionJsonLd ? [collectionJsonLd, itemListJson].filter(Boolean) : itemListJson}
         />
       </div>
     </>

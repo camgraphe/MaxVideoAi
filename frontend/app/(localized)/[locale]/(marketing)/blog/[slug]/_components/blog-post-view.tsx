@@ -69,7 +69,7 @@ export function BlogPostView({
           {articleCopy.backLink}
         </TextLink>
 
-        {post.editorial ? <PublicEditorialArticleView article={post.editorial} byline={<BlogAuthorByline copy={editorialCopy} locale={locale} modifiedLabel={modifiedLabel} profile={editorialProfile} publishedLabel={publishedLabel} />} /> : <article className={acquisitionArticle ? acquisitionStyles.article : 'blog-editorial-article overflow-hidden rounded-[28px] border border-hairline bg-surface/90 shadow-card backdrop-blur'}>
+        {post.editorial ? <PublicEditorialArticleView article={post.editorial} byline={<BlogAuthorByline publishedAt={post.date} updatedAt={post.updatedAt} copy={editorialCopy} locale={locale} modifiedLabel={modifiedLabel} profile={editorialProfile} publishedLabel={publishedLabel} />} /> : <article className={acquisitionArticle ? acquisitionStyles.article : 'blog-editorial-article overflow-hidden rounded-[28px] border border-hairline bg-surface/90 shadow-card backdrop-blur'}>
           <header className={acquisitionArticle ? acquisitionStyles.header : 'relative border-b border-hairline bg-gradient-to-br from-surface to-bg/60'}>
             {post.walkthrough || acquisitionArticle ? null : post.image ? (
               <div className="relative h-64 w-full overflow-hidden bg-bg sm:h-80">
@@ -104,6 +104,8 @@ export function BlogPostView({
                 <p className="text-base leading-relaxed text-text-secondary sm:text-lg">{post.lead ?? post.description}</p>
                 <BlogCharacterStudioActions canonicalSlug={getCanonicalBlogSlug(post)} locale={locale} />
                 <BlogAuthorByline
+                  publishedAt={post.date}
+                  updatedAt={post.updatedAt}
                   copy={editorialCopy}
                   locale={locale}
                   modifiedLabel={modifiedLabel}
@@ -208,6 +210,7 @@ function RelatedPostsSection({
                   month: 'short',
                   day: 'numeric',
                   year: 'numeric',
+                  timeZone: 'UTC',
                 })}
               </p>
               <h3 className="mt-2 text-base font-semibold text-text-primary">{related.title}</h3>

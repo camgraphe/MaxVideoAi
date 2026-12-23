@@ -1,3 +1,4 @@
+import { publicPageDate } from '@/lib/seo/public-dates';
 import { compareDecision, compareGenerationNotice } from './_lib/compare-decision';
 import { comparisonEvidenceSchema, comparisonReferences } from './_lib/compare-references';
 import '@/styles/marketing-compare.css';
@@ -201,6 +202,8 @@ export default async function CompareDetailPage(
   });
 
   const webPageJsonLd = buildCompareWebPageJsonLd({
+    dateModified: publicPageDate(`/ai-video-engines/${canonicalSlug}`, activeLocale),
+    authored: authoredOverride,
     compareHubCanonicalUrl,
     evidence: comparisonEvidenceSchema(activeLocale, comparisonReferences(activeLocale, left, right, routeData.specSources)),
     compareCopy,

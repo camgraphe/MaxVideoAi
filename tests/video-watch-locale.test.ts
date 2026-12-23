@@ -91,6 +91,9 @@ test('direct watch renders active-cookie UI and action links before hydration wi
       assert.equal(compare?.getAttribute('href'), locale === 'fr' ? '/fr/comparatif/minimax-hailuo-02-vs-veo-3-1' : locale === 'es' ? '/es/comparativa/minimax-hailuo-02-vs-veo-3-1' : '/ai-video-engines/minimax-hailuo-02-vs-veo-3-1');
       assert.ok(doc.querySelector(`a[href="${examplesHref}"]:not(nav a)`), 'the related-gallery action uses the same locale');
       assert.equal(doc.querySelector('a[href="/video/related"]')?.getAttribute('href'), '/video/related');
+      const published = doc.querySelector('[data-page-update]');
+      assert.equal(published?.querySelector('time')?.getAttribute('datetime'), '2026-11-01');
+      assert.ok(published?.textContent?.includes(locale === 'fr' ? 'Vidéo publiée' : locale === 'es' ? 'Vídeo publicado' : 'Video published'));
       const currentSchemas = [...doc.querySelectorAll('script[type="application/ld+json"]')].map(script => JSON.parse(script.textContent!));
       if (schemas) assert.deepEqual(currentSchemas, schemas, 'one canonical watch and shared editorial SEO across visitor languages');
       schemas = currentSchemas;
@@ -108,4 +111,29 @@ test('direct watch renders active-cookie UI and action links before hydration wi
     ['/app/studio?example=locale-example&lang=es', '/app/studio?example=locale-example&lang=fr', '/app/studio?example=locale-example&lang=en', '/app/studio?example=locale-example&lang=fr'], 'concurrent requests and returning to the same URL read their own preference');
   const deferred = await requests.run({ cookies: { mvid_locale: 'fr' }, detail }, () => Watch({ page, deferRelated: true }));
   assert.ok(React.Children.toArray(deferred.props.children).some(node => React.isValidElement(node) && node.type === React.Suspense), 'optional related reads remain behind Suspense');
+});
+
+test('a later watch revision does not relabel the creation or upload instant', async t => {
+  globals.__watchLocaleRequests = requests;
+  t.after(() => { delete globals.__watchLocaleRequests; });
+  const Watch = await loadWatch();
+  const publishedAt = '2026-11-04T10:12:34.000Z';
+  const original = { ...detail, context: { ...detail.context, createdAt: '2026-11-01T10:00:00.000Z' } };
+  for (const [modifiedAt, day, label] of [
+    [publishedAt, '2026-11-04', 'Video published'],
+    ['2026-11-07T06:00:00Z', '2026-11-07', 'Page updated'],
+  ]) {
+    const input = { ...page, entry: { id: detail.id, publishedAt, modifiedAt } } as WatchPageData;
+    const element = await requests.run({ cookies: {}, detail: original }, () => Watch({ page: input }));
+    const dom = new JSDOM(renderToStaticMarkup(element));
+    try {
+      const doc = dom.window.document;
+      const labelNode = doc.querySelector('[data-page-update]');
+      assert.ok(labelNode?.textContent?.includes(label));
+      assert.equal(labelNode?.querySelector('time')?.dateTime, day);
+      assert.ok(doc.querySelector(`time[datetime="${original.context.createdAt}"]`));
+      const videoSchema = JSON.parse(doc.querySelector('script[id^="video-jsonld-"]')!.textContent!);
+      assert.equal(videoSchema.uploadDate, publishedAt);
+    } finally { dom.window.close(); }
+  }
 });

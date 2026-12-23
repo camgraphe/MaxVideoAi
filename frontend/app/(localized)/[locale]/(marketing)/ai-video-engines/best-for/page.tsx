@@ -1,3 +1,4 @@
+import { publicPageDate } from '@/lib/seo/public-dates';
 import type { Metadata } from 'next';
 import { GuideDirectory } from './_components/GuideDirectory';
 import type { AppLocale } from '@/i18n/locales';
@@ -128,6 +129,7 @@ function buildHubWebPageJsonLd(locale: AppLocale, copy: (typeof HUB_COPY)[AppLoc
   return {
     '@context': 'https://schema.org',
     '@type': 'CollectionPage',
+    dateModified: publicPageDate('/ai-video-engines/best-for', locale),
     name: copy.title,
     description: copy.description,
     url: getLocalizedUrl(locale, '/ai-video-engines/best-for'),

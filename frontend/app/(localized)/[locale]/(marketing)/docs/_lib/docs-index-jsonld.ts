@@ -6,17 +6,19 @@ type DocsTocCopy = Record<string, string | undefined>;
 
 type DocsJsonLdOptions = {
   content: DocsContent;
+  dateModified?: string;
   metadataUrls: DocsMetadataUrls;
   site: string;
   toc: DocsTocCopy;
 };
 
-export function buildDocsCollectionJsonLd({ content, metadataUrls, site, toc }: DocsJsonLdOptions) {
+export function buildDocsCollectionJsonLd({ content, dateModified, metadataUrls, site, toc }: DocsJsonLdOptions) {
   const jsonLdCopy = content.jsonLd ?? {};
 
   return {
     '@context': 'https://schema.org',
     '@type': 'CollectionPage',
+    dateModified,
     name: jsonLdCopy.collectionName ?? content.meta?.title ?? 'Docs — Onboarding, Brand Safety, Refunds & API Webhooks',
     '@id': metadataUrls.canonical,
     url: metadataUrls.canonical,

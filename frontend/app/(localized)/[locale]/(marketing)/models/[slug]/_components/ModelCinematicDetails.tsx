@@ -1,3 +1,5 @@
+import { PageUpdate } from '@/components/seo/PageUpdate';
+import { publicPageDate } from '@/lib/seo/public-dates';
 import { cinematicVideoPromptLinks } from '../_lib/model-page-workflow-proofs';
 import { Link } from '@/i18n/navigation';
 import type { AppLocale } from '@/i18n/locales';
@@ -74,6 +76,7 @@ export async function ModelCinematicDetails({ pricing, commercial, schema, decis
       <header className="cinema-section-heading cinema-spec-heading">
         <div>
           <h2>{tableTitle}</h2><p>{specNote}</p>
+          <PageUpdate subject="model" day={publicPageDate(`/models/${schema.engine.modelSlug}`, locale)} locale={locale} />
           {launchReview ? (
             <p>
               <Link href={{ pathname: '/benchmarks', hash: `review-${launchReview.modelSlug}` }} prefetch={false}

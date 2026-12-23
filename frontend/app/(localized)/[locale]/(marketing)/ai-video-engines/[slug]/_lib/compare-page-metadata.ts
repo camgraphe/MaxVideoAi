@@ -1,3 +1,5 @@
+import { publicPageDate } from '@/lib/seo/public-dates';
+import { hasComparisonArticle } from './compare-page-schema';
 import type { Metadata } from 'next';
 import { isPublishedComparisonSlug } from '@/lib/compare-hub/data';
 import {
@@ -119,8 +121,12 @@ export async function buildComparePageMetadata(props: {
     robots = { index: false, follow: true };
   }
 
+  const modifiedTime = publicPageDate(`/ai-video-engines/${canonicalSlug}`, locale);
   return buildSeoMetadata({
     locale,
+    ...(hasComparisonArticle(pageOverride) && modifiedTime ? {
+      openGraph: { type: 'article' as const, modifiedTime },
+    } : {}),
     title,
     description,
     englishPath: `/ai-video-engines/${canonicalSlug}`,

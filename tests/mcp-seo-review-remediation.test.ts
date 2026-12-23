@@ -250,13 +250,13 @@ test('host-aware robots blocks the configured protocol host and preserves explic
   const { GET } = await import('../frontend/app/robots.txt/route.ts');
   for (const protocolHost of ['api.maxvideoai.com', 'maxvideoai-env-character-studio-test-camgraphes-projects.vercel.app']) {
     process.env.MCP_API_HOST = protocolHost;
-    const apiResponse = GET(new Request(`https://${protocolHost}/robots.txt`, {
+    const apiResponse = await GET(new Request(`https://${protocolHost}/robots.txt`, {
       headers: { host: protocolHost, 'x-forwarded-host': 'maxvideoai.com' },
     }));
     assert.equal(await apiResponse.text(), '# MaxVideoAI protocol host\n\nUser-agent: *\nDisallow: /\n');
   }
 
-  const publicResponse = GET(
+  const publicResponse = await GET(
     new Request('https://maxvideoai.com/robots.txt', {
       headers: { host: 'maxvideoai.com', 'x-forwarded-host': 'api.maxvideoai.com' },
     }),

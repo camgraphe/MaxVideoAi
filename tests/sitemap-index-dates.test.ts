@@ -10,8 +10,7 @@ test('the sitemap index never reports a date older than its locale or model chil
   react.cache ??= (fn) => fn;
   const previousEnvironment = process.env.NODE_ENV;
   const originalDates = SITEMAP_MANUAL_TIMESTAMPS.sitemaps;
-  // Supply video dates before initializing lastmod's config maps. The test
-  // exercises the complete index builder without requiring a database.
+  // Older manual file dates must never mask newer pages in any section.
   SITEMAP_MANUAL_TIMESTAMPS.sitemaps = Object.fromEntries(
     ['en', 'fr', 'es', 'models', 'video', 'video-pages'].map((name) => [`sitemap-${name}.xml`, '2020-01-01']),
   );
@@ -19,8 +18,16 @@ test('the sitemap index never reports a date older than its locale or model chil
   try {
     const sitemap = await import('../frontend/lib/sitemapData.ts');
     const dates = await import('../frontend/lib/sitemap/lastmod.ts');
-    const xml = await sitemap.buildSitemapIndexXml();
-    const children: Record<string, string | undefined> = {};
+    let reads = 0;
+    const xml = await sitemap.buildSitemapIndexXml(async () => {
+      reads++;
+      return '2025-11-07';
+    });
+    assert.equal(reads, 1, 'both video maps share the same inventory');
+    const children: Record<string, string | undefined> = {
+      'sitemap-video.xml': '2025-11-07',
+      'sitemap-video-pages.xml': '2025-11-07',
+    };
     for (const locale of ['en', 'fr', 'es'] as const) {
       children[`sitemap-${locale}.xml`] = dates.getLatestEntryDate(await sitemap.getLocaleSitemapEntries(locale));
     }

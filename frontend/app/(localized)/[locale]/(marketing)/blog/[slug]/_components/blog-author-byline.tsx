@@ -10,9 +10,11 @@ type BlogAuthorProps = {
   modifiedLabel: string | null;
   profile: ResolvedEditorialProfile;
   publishedLabel: string;
+  publishedAt: string;
+  updatedAt?: string;
 };
 
-export function BlogAuthorByline({ copy, modifiedLabel, profile, publishedLabel }: BlogAuthorProps) {
+export function BlogAuthorByline({ copy, modifiedLabel, profile, publishedLabel, publishedAt, updatedAt }: BlogAuthorProps) {
   return (
     <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-text-secondary">
       <span>
@@ -23,13 +25,13 @@ export function BlogAuthorByline({ copy, modifiedLabel, profile, publishedLabel 
       </span>
       <span aria-hidden="true">·</span>
       <span>
-        {copy.published} {publishedLabel}
+        {copy.published} <time dateTime={publishedAt}>{publishedLabel}</time>
       </span>
       {modifiedLabel ? (
         <>
           <span aria-hidden="true">·</span>
           <span>
-            {copy.updated} {modifiedLabel}
+            {copy.updated} <time dateTime={updatedAt}>{modifiedLabel}</time>
           </span>
         </>
       ) : null}
@@ -37,7 +39,7 @@ export function BlogAuthorByline({ copy, modifiedLabel, profile, publishedLabel 
   );
 }
 
-export function BlogAuthorCard({ copy, locale, profile }: Omit<BlogAuthorProps, 'modifiedLabel' | 'publishedLabel'>) {
+export function BlogAuthorCard({ copy, locale, profile }: Pick<BlogAuthorProps, 'copy' | 'locale' | 'profile'>) {
   const standardsHref = localizePathFromEnglish(locale, '/editorial-standards');
   return (
     <section className="rounded-[24px] border border-hairline bg-surface/80 p-6 shadow-sm sm:p-7">

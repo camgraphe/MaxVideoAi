@@ -1,3 +1,4 @@
+import { publicPageDate } from '@/lib/seo/public-dates';
 import type { AppLocale } from '@/i18n/locales';
 import type { FalEngineEntry } from '@/config/falEngines';
 import type { EngineCaps } from '@/types/engines';
@@ -38,6 +39,7 @@ export function buildModelSchemaPayloads({
   resolvedBreadcrumb,
 }: BuildModelSchemaPayloadsOptions): object[] {
   const schemaPageTitle = pageTitle ?? heroTitle;
+  const locale = inLanguage.split(/[-_]/)[0] as AppLocale;
   const productSchema = buildProductSchema({
     engine,
     canonical,
@@ -46,13 +48,14 @@ export function buildModelSchemaPayloads({
     heroPosterAbsolute,
     pricingEngine,
     publicOffer,
-    locale: inLanguage.split(/[-_]/)[0] as AppLocale,
+    locale,
   });
 
   return [
     {
       '@context': 'https://schema.org',
       '@type': 'WebPage',
+      dateModified: publicPageDate(`/models/${engine.modelSlug}`, locale),
       name: schemaPageTitle,
       description,
       url: canonical,

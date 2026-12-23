@@ -1,3 +1,5 @@
+import { PageUpdate } from '@/components/seo/PageUpdate';
+import { publicPageDate } from '@/lib/seo/public-dates';
 import { Link } from '@/i18n/navigation';
 import type { AppLocale } from '@/i18n/locales';
 import { localeRegions } from '@/i18n/locales';
@@ -20,6 +22,7 @@ export function BenchmarkEditorialOwnership({
     day: 'numeric',
     month: 'long',
     year: 'numeric',
+    timeZone: 'UTC',
   }).format(new Date(methodology.effectiveDate));
 
   return (
@@ -30,6 +33,8 @@ export function BenchmarkEditorialOwnership({
           {profile.name}
         </Link>
       </span>
+      <span aria-hidden="true">·</span>
+      <PageUpdate day={publicPageDate('/benchmarks', locale, methodology.effectiveDate)} locale={locale} />
       <span aria-hidden="true">·</span>
       <span>
         {copy.ownership.methodologyVersion} v{methodology.version}

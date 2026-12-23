@@ -51,6 +51,7 @@ export function directorySchemas(locale: AppLocale, lessons: AcademyLesson[]) {
     '@context': 'https://schema.org',
     '@type': 'CollectionPage', '@id': url,
     name: academyCopy[locale].guideName,
+    dateModified: academyReviewed,
     description: academyCopy[locale].intro,
     inLanguage: locale,
     isPartOf: { '@type': 'CollectionPage', '@id': getLocalizedUrl(locale, '/docs'), name: academyCopy[locale].docs },

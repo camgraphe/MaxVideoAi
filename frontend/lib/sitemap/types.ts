@@ -9,6 +9,7 @@ export type SitemapEntry = {
 };
 
 export type CanonicalPathEntry = {
+  lastModifiedByLocale?: Partial<Record<AppLocale, string>>;
   englishPath: string;
   lastModified?: string;
   locales?: AppLocale[];
@@ -18,7 +19,6 @@ export type CanonicalPathEntry = {
 export type RouteTemplate = {
   template: string;
   isDynamic: boolean;
-  sourceFile?: string;
 };
 
 export type DynamicRouteGenerator = () => Promise<CanonicalPathEntry[]>;
@@ -33,6 +33,7 @@ export const LOCALES: AppLocale[] = ['en', 'fr', 'es'];
 
 export const BASE_EXTRA_CANONICAL_PATHS: CanonicalPathEntry[] = [
   { englishPath: '/tools/video-background-changer', locales: ['en'] },
+  { englishPath: '/return-policy', locales: ['en'], disableAlternates: true },
   { englishPath: '/legal/cookies-list', locales: ['en', 'fr', 'es'] },
   { englishPath: '/legal/mentions', locales: ['en', 'fr', 'es'] },
   { englishPath: '/legal/subprocessors', locales: ['en', 'fr', 'es'] },

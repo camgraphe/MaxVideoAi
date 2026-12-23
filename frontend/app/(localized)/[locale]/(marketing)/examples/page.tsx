@@ -1,3 +1,4 @@
+import { publicPageDate } from '@/lib/seo/public-dates';
 import { BRAND_SOCIAL_IMAGE } from '@/lib/seo/social-preview-images';
 import type { Metadata } from 'next';
 import { permanentRedirect } from 'next/navigation';
@@ -315,7 +316,12 @@ export default async function ExamplesPage(props: ExamplesPageProps) {
     modelLandingLabel: modelLanding?.label ?? selectedOption?.label,
     modelLandingSummary: modelLanding?.summary,
   });
-  const { breadcrumbJsonLd, faqJsonLd, itemListJson } = buildExamplesJsonLd({
+  const dateModified = currentPage === 1 && sort === DEFAULT_SORT
+    ? publicPageDate(modelLanding ? `/examples/${modelLanding.slug}` : '/examples', appLocale)
+    : undefined;
+  const { breadcrumbJsonLd, collectionJsonLd, faqJsonLd, itemListJson } = buildExamplesJsonLd({
+    dateModified,
+    heroTitle,
     canonicalUrl,
     faqBlock,
     galleryBasePath,
@@ -330,6 +336,7 @@ export default async function ExamplesPage(props: ExamplesPageProps) {
     <ExamplesPageView
       browseByModelLabel={browseByModelLabel}
       breadcrumbJsonLd={breadcrumbJsonLd}
+      collectionJsonLd={collectionJsonLd}
       currentModelPagesLabel={currentModelPagesLabel}
       currentPage={currentPage}
       displayTotalPages={displayTotalPages}

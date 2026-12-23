@@ -134,7 +134,9 @@ test('watch page rendering and sitemap depend on editorial approval', () => {
   assert.match(deriveSource, /editorialQaErrors/, 'watch page signals should expose editorial QA errors');
   assert.match(contentSource, /name: page\.signals\.videoObjectName/, 'VideoObject.name should use editorial copy');
   assert.match(contentSource, /description: page\.signals\.metaDescription/, 'VideoObject.description should align with OG metadata');
-  assert.match(contentSource, /page\.entry\?\.publishedAt \?\? page\.video\.createdAt/, 'VideoObject.uploadDate should align with sitemap publication date');
+  assert.match(contentSource, /resolveVideoSitemapDates\(page\.entry \?\? \{\}, page\.video\)/);
+  assert.match(contentSource, /uploadDate: dates\.publicationDate/, 'VideoObject.uploadDate should align with sitemap publication date');
+  assert.match(contentSource, /dateModified: dates\.lastModified/, 'WebPage date should align with sitemap lastmod');
   assert.match(contentSource, /url: page\.signals\.canonicalUrl/, 'VideoObject URL should use the derived production watch canonical');
   assert.match(contentSource, /mainEntityOfPage: page\.signals\.canonicalUrl/, 'VideoObject canonical should match the page');
   assert.match(pageSource, /getVideoCanonicalRedirectPath/, 'watch page should redirect legacy job URLs to approved canonical slugs');

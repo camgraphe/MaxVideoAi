@@ -17,6 +17,8 @@ type ExamplesJsonLdFaqBlock = {
 
 export function buildExamplesJsonLd({
   canonicalUrl,
+  dateModified,
+  heroTitle,
   faqBlock,
   galleryBasePath,
   galleryVideos,
@@ -25,6 +27,8 @@ export function buildExamplesJsonLd({
   modelLandingLabel,
 }: {
   canonicalUrl: string;
+  dateModified?: string;
+  heroTitle?: string;
   faqBlock: ExamplesJsonLdFaqBlock;
   galleryBasePath: string;
   galleryVideos: ExampleRouteVideo[];
@@ -66,11 +70,21 @@ export function buildExamplesJsonLd({
     itemListElement: breadcrumbItems,
   };
 
+  const collectionJsonLd = dateModified && heroTitle ? {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    '@id': canonicalUrl,
+    url: canonicalUrl,
+    name: heroTitle,
+    inLanguage: locale,
+    dateModified,
+  } : null;
   const itemListJson =
     itemListElements.length > 0
       ? {
           '@context': 'https://schema.org',
           '@type': 'ItemList',
+          ...(collectionJsonLd ? { mainEntityOfPage: { '@id': canonicalUrl } } : {}),
           name: modelLandingLabel
             ? `AI video examples for ${modelLandingLabel} on MaxVideoAI`
             : 'AI video examples on MaxVideoAI',
@@ -96,6 +110,7 @@ export function buildExamplesJsonLd({
     : null;
 
   return {
+    collectionJsonLd,
     breadcrumbJsonLd,
     faqJsonLd,
     itemListJson,

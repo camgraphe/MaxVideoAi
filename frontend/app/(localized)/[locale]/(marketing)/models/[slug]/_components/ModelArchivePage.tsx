@@ -1,3 +1,5 @@
+import { PageUpdate } from '@/components/seo/PageUpdate';
+import { publicPageDate } from '@/lib/seo/public-dates';
 import { getExamplesHref } from '@/lib/examples-links';
 import { getRuntimeModelById, type RuntimeModelEntry } from '@/config/model-runtime';
 import type { AppLocale } from '@/i18n/locales';
@@ -11,6 +13,7 @@ export function ModelArchivePage({ model, value, locale }: {
   model: RuntimeModelEntry; value: unknown; locale: AppLocale;
 }) {
   const content = parseModelArchiveContent(value);
+  const dateModified = publicPageDate(`/models/${model.slug}`, locale);
   const canonical = buildMetadataUrls(locale, buildDetailSlugMap(model.slug), {
     englishPath: `/models/${model.slug}`,
   }).canonical;
@@ -22,11 +25,12 @@ export function ModelArchivePage({ model, value, locale }: {
     <div className="mx-auto max-w-6xl space-y-12 px-6 py-16">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd({
         '@context': 'https://schema.org', '@type': 'WebPage', '@id': `${canonical}#webpage`,
-        url: canonical, name: content.title, description: content.intro, inLanguage: locale,
+        dateModified, url: canonical, name: content.title, description: content.intro, inLanguage: locale,
       }) }} />
       <header className="max-w-3xl space-y-5">
         <h1 className="text-4xl font-semibold tracking-tight md:text-5xl">{content.title}</h1>
         <p className="text-lg text-text-secondary">{content.intro}</p>
+        <PageUpdate day={dateModified} locale={locale} subject="model" />
         {content.source ? (
           <a className="inline-block underline underline-offset-4" href={content.source.href}>{content.source.label}</a>
         ) : null}

@@ -61,7 +61,7 @@ function group(agents: string[], rules: string[]) {
   return [...agents.map((agent) => `User-agent: ${agent}`), ...rules].join('\n');
 }
 
-export function buildRobotsText(surface: RobotsSurface): string {
+export function buildRobotsText(surface: RobotsSurface, watchCanonicals: readonly string[] = []): string {
   if (surface === 'protocol') {
     return '# MaxVideoAI protocol host\n\nUser-agent: *\nDisallow: /\n';
   }
@@ -70,8 +70,8 @@ export function buildRobotsText(surface: RobotsSurface): string {
     '# robots.txt - MaxVideoAI public site',
     [
       '# Approved training access is limited to qualified public pages and rendering resources.',
-      group(['GPTBot', 'ClaudeBot'], [
-        ...buildTrainingPublicRules(),
+      group(['GPTBot', 'ClaudeBot', 'anthropic-ai', 'Claude-Web', 'CCBot', 'Bytespider', 'cohere-ai'], [
+        ...buildTrainingPublicRules(undefined, watchCanonicals),
         ...PRIVATE_PATH_RULES,
         'Disallow: /auth',
         'Disallow: /login',
@@ -84,13 +84,6 @@ export function buildRobotsText(surface: RobotsSurface): string {
         'Disallow: /fr/docs/private',
         'Disallow: /es/docs/private',
       ]),
-    ].join('\n'),
-    [
-      '# Other training-only crawlers remain blocked.',
-      group(
-        ['anthropic-ai', 'Claude-Web', 'CCBot', 'Bytespider', 'cohere-ai'],
-        ['Disallow: /'],
-      ),
     ].join('\n'),
     [
       '# AI search and user-requested retrieval may read public marketing and documentation.',

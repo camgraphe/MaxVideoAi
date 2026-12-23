@@ -1,6 +1,7 @@
 import { defaultLocale, type AppLocale } from '@/i18n/locales';
 import modelRoster from '@/config/model-roster.json';
 import { localizePathFromEnglish } from '@/lib/i18n/paths';
+import { publicPageDate } from '@/lib/seo/public-dates';
 import { HREFLANG_VARIANTS } from '@/lib/seo/alternateLocales';
 import { getCanonicalPathEntries } from './sitemap/route-discovery';
 import {
@@ -9,7 +10,6 @@ import {
   getManualSitemapLastModified,
   getModelsSitemapLastModified,
   getSitemapFileName,
-  getVideoPagesSitemapLastModified,
   getVideoSitemapLastModified,
 } from './sitemap/lastmod';
 import {
@@ -24,9 +24,12 @@ export type { SitemapEntry };
 export { escapeXml, LOCALES, LOCALE_SITEMAP_PATHS };
 
 export async function getLocaleSitemapEntries(locale: AppLocale): Promise<SitemapEntry[]> {
+  return projectLocaleEntries(locale, await getCanonicalPathEntries());
+}
+
+function projectLocaleEntries(locale: AppLocale, canonicalEntries: Awaited<ReturnType<typeof getCanonicalPathEntries>>) {
   const seen = new Set<string>();
   const entries: SitemapEntry[] = [];
-  const canonicalEntries = await getCanonicalPathEntries();
 
   const addLocalizedPath = (
     englishPath: string,
@@ -45,7 +48,7 @@ export async function getLocaleSitemapEntries(locale: AppLocale): Promise<Sitema
     seen.add(url);
     entries.push({
       url,
-      lastModified: formatLastModified(lastModified),
+      lastModified: publicPageDate(englishPath, locale, lastModified),
       englishPath,
       locales: availableLocales,
       disableAlternates,
@@ -53,9 +56,19 @@ export async function getLocaleSitemapEntries(locale: AppLocale): Promise<Sitema
   };
 
   canonicalEntries.forEach((entry) => {
-    addLocalizedPath(entry.englishPath, entry.lastModified, entry.locales, entry.disableAlternates);
+    addLocalizedPath(
+      entry.englishPath, entry.lastModifiedByLocale?.[locale] ?? entry.lastModified, entry.locales, entry.disableAlternates
+    );
   });
 
+  // These collections reflect their own published translations, never the
+  // maximum timestamp from a different language or an unpublished entry.
+  for (const root of ['/docs', '/blog', '/examples', '/ai-video-engines']) {
+    const hub = entries.find((entry) => entry.englishPath === root);
+    if (hub) hub.lastModified = getLatestEntryDate(entries.filter((entry) =>
+      entry === hub || entry.englishPath.startsWith(`${root}/`)
+    ));
+  }
   return entries;
 }
 
@@ -102,11 +115,12 @@ export async function buildLocaleSitemapXml(locale: AppLocale): Promise<string> 
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${body}\n</urlset>`;
 }
 
-export async function buildSitemapIndexXml(): Promise<string> {
+export async function buildSitemapIndexXml(readVideoRevision = getVideoSitemapLastModified): Promise<string> {
   const entries: Array<{ loc: string; lastModified?: string }> = [];
 
+  const [canonicalEntries, videoRevision] = await Promise.all([getCanonicalPathEntries(), readVideoRevision()]);
   for (const locale of LOCALES) {
-    const localeEntries = await getLocaleSitemapEntries(locale);
+    const localeEntries = projectLocaleEntries(locale, canonicalEntries);
     const sitemapPath = LOCALE_SITEMAP_PATHS[locale];
     const fileName = getSitemapFileName(sitemapPath);
     const computedLastMod = getLatestEntryDate(localeEntries);
@@ -131,16 +145,16 @@ export async function buildSitemapIndexXml(): Promise<string> {
   });
 
   const videoPagesPath = '/sitemap-video-pages.xml';
-  entries.push({
-    loc: buildAbsoluteUrl(videoPagesPath),
-    lastModified: await getVideoPagesSitemapLastModified(),
-  });
-
   const videoPath = '/sitemap-video.xml';
-  entries.push({
-    loc: buildAbsoluteUrl(videoPath),
-    lastModified: await getVideoSitemapLastModified(),
-  });
+  for (const path of [videoPagesPath, videoPath]) {
+    entries.push({
+      loc: buildAbsoluteUrl(path),
+      lastModified: getLatestEntryDate([
+        { lastModified: getManualSitemapLastModified(getSitemapFileName(path)) },
+        { lastModified: videoRevision },
+      ]),
+    });
+  }
 
   const body = entries
     .map(({ loc, lastModified }) => {
@@ -160,17 +174,14 @@ export async function buildModelsSitemapXmlFromRoster(
 
   buildModelRouteEntriesFromRoster(roster, options).forEach((modelRoute) => {
     const englishPath = modelRoute.englishPath;
-    const lastModified = modelRoute.lastModified;
     const localizedEntries = (modelRoute.locales ?? []).map((locale) => ({
       locale,
       url: buildAbsoluteUrl(localizePathFromEnglish(locale, englishPath)),
     }));
-    if (!localizedEntries.some((entry) => entry.locale === 'en')) {
-      localizedEntries.push({ locale: 'en', url: buildAbsoluteUrl(englishPath) });
-    }
     const xDefaultHref =
       localizedEntries.find((entry) => entry.locale === defaultLocale)?.url ?? localizedEntries[0]?.url ?? buildAbsoluteUrl(englishPath);
     localizedEntries.forEach((record) => {
+      const lastModified = formatLastModified(modelRoute.lastModifiedByLocale?.[record.locale]);
       const hrefByLocale = new Map(localizedEntries.map((entry) => [entry.locale, entry.url] as const));
       const alternateLinks = HREFLANG_VARIANTS
         .filter((variant) => hrefByLocale.has(variant.locale))

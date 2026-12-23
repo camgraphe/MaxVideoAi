@@ -17,6 +17,7 @@ import styles from './examples-editorial.module.css';
 const illustrated = process.env.MAXVIDEOAI_PUBLIC_PAGES === 'v3';
 
 type ExamplesIntroHeroProps = {
+  update?: ReactNode;
   heroLead: string;
   heroSubtitle: string;
   heroTitle: string;
@@ -151,7 +152,7 @@ type ExamplesFaqSectionProps = {
   };
 };
 
-export function ExamplesIntroHero({ heroLead, heroSubtitle, heroTitle, heroLink }: ExamplesIntroHeroProps) {
+export function ExamplesIntroHero({ heroLead, heroSubtitle, heroTitle, heroLink, update }: ExamplesIntroHeroProps) {
   return (
     <section className={styles.hero}>
       <header className={styles.heroCopy}>
@@ -160,6 +161,7 @@ export function ExamplesIntroHero({ heroLead, heroSubtitle, heroTitle, heroLink 
           {heroSubtitle || heroLead}
           {heroLink ? <>{' '}<Link href={heroLink.href} prefetch={false} className="font-medium underline underline-offset-4">{heroLink.label}</Link></> : null}
         </p>
+        {update}
       </header>
     </section>
   );
