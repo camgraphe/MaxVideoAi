@@ -143,6 +143,7 @@ test('CI suites partition every validation file without losing expensive financi
     'tests/post-kling-app-integration-browser.test.ts',
     'tests/image-rail-layout-browser.test.ts',
     'tests/prompt-assistance-audio-browser.test.ts',
+    'tests/connected-audio-browser-integration.test.ts',
     'tests/prompt-assistance-advice-browser.test.ts',
     'tests/prompt-assistance-input-browser.test.ts',
     'tests/prompt-assistance-model-browser.test.ts',
