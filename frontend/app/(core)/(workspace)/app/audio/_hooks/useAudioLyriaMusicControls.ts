@@ -14,7 +14,7 @@ import {
   type AudioLyria3Model,
   type AudioPackId,
 } from '@/lib/audio-generation';
-import type { AudioWorkspaceCopy } from '../copy';
+import { audioMusicModelLabel, type AudioWorkspaceCopy } from '../copy';
 
 type AudioOption = {
   value: string | number | boolean;
@@ -38,7 +38,7 @@ export function useAudioLyriaMusicControls({
     () =>
       AUDIO_LYRIA3_MODEL_VALUES.map((value) => ({
         value,
-        label: copy.controls.musicModels[value],
+        label: audioMusicModelLabel(copy, value),
       })),
     [copy]
   );

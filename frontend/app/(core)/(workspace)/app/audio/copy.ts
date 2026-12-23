@@ -1,3 +1,4 @@
+import { AUDIO_SOUND_ROUTES } from '@/lib/audio-generation';
 import type {
   AudioLanguage,
   AudioLyria3Bpm,
@@ -158,10 +159,9 @@ export const DEFAULT_AUDIO_WORKSPACE_COPY = {
       intense: 'Intense',
     },
     musicModels: {
-      'lyria-3.5': 'Google Lyria 3.5',
       clip: 'Lyria 3 Clip · fixed 30s',
       pro: 'Lyria 3 Pro · duration control',
-    } satisfies Record<AudioLyria3Model, string>,
+    } satisfies Record<Exclude<AudioLyria3Model,'lyria-3.5'>, string>,
     musicBpmValues: {
       70: '70 BPM · slow',
       90: '90 BPM · relaxed',
@@ -295,6 +295,11 @@ export const DEFAULT_AUDIO_WORKSPACE_COPY = {
 } as const;
 
 export type AudioWorkspaceCopy = typeof DEFAULT_AUDIO_WORKSPACE_COPY;
+
+// The provider ID contains a dot, which next-intl reserves for nested messages.
+export function audioMusicModelLabel(copy: AudioWorkspaceCopy, model: AudioLyria3Model) {
+  return model === 'lyria-3.5' ? AUDIO_SOUND_ROUTES[model].label : copy.controls.musicModels[model];
+}
 
 export function formatAudioOutputKind(copy: AudioWorkspaceCopy, outputKind: AudioOutputKind): string {
   return copy.preview.outputKinds[outputKind] ?? copy.preview.outputKinds.video;

@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import test from 'node:test';
 
 import {
+  audioMusicModelLabel,
   buildAudioModeOptions,
   DEFAULT_AUDIO_WORKSPACE_COPY,
 } from '../frontend/app/(core)/(workspace)/app/audio/copy';
@@ -14,6 +15,23 @@ import {
 
 const root = process.cwd();
 const audioDir = join(root, 'frontend/app/(core)/(workspace)/app/audio');
+test('the Audio dictionaries keep valid message keys and a readable label for every soundtrack model', () => {
+  function checkKeys(value: unknown, path: string) {
+    if (!value || typeof value !== 'object') return;
+    for (const [key,child] of Object.entries(value)) {
+      assert.ok(!key.includes('.'), 'Invalid next-intl key in ' + path + ' · ' + key);
+      checkKeys(child,path + '.' + key);
+    }
+  }
+  for(const locale of ['en','fr','es']) {
+    const {workspace:{audio}} = JSON.parse(readFileSync(join(root,'frontend/messages',locale+'.json'),'utf8'));
+    checkKeys(audio,locale+'.workspace.audio');
+    assert.match(audioMusicModelLabel(audio,'clip'),/Clip/);
+    assert.match(audioMusicModelLabel(audio,'pro'),/Pro/);
+    assert.equal(audioMusicModelLabel(audio,'lyria-3.5'),'Google Lyria 3.5');
+  }
+});
+
 const workspacePath = join(audioDir, 'AudioWorkspace.tsx');
 const latestRendersRailPath = join(audioDir, 'AudioLatestRendersRail.tsx');
 const controlsPath = join(audioDir, '_components/audio-workspace-controls.tsx');

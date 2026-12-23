@@ -4753,7 +4753,6 @@
           "intense": "Intense"
         },
         "musicModels": {
-          "lyria-3.5": "Google Lyria 3.5",
           "clip": "Lyria 3 Clip · fixed 30s",
           "pro": "Lyria 3 Pro · duration control"
         },
