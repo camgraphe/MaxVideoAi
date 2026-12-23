@@ -56,7 +56,7 @@ type AudioOption = {
 };
 
 export function AudioOptionsSection({
-  allowFormat, allowSpeed, quotedProviders,
+  inline, allowFormat, allowSpeed, quotedProviders,
   copy,
   durationOptions,
   exportAudioFile,
@@ -153,13 +153,14 @@ export function AudioOptionsSection({
   showMusicModel: boolean;
   showMusicToggle: boolean;
   showSeedAudioVoice: boolean;
+  inline?: boolean;
   quotedProviders?: unknown;
   allowFormat: boolean;
   allowSpeed: boolean;
   showVoiceFields: boolean;
 }) {
   return (
-    <div className="rounded-[12px] border border-hairline bg-surface p-4 shadow-card lg:col-span-2">
+    <div className={inline ? 'lg:col-span-2' : 'rounded-[12px] border border-hairline bg-surface p-4 shadow-card lg:col-span-2'}>
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
         {showMood ? (
           <AudioSelectControl
@@ -330,7 +331,9 @@ export function AudioOptionsSection({
         </div>
       ) : null}
 
-      {Array.isArray(quotedProviders) && quotedProviders.length > 0 ? <details className="group mt-4 rounded-[10px] border border-hairline bg-bg">
+      {inline && Array.isArray(quotedProviders) && quotedProviders.length > 0 ?
+        <p className="mt-3 text-xs text-text-secondary">{copy.controls.providerStack} · {resolveProviderLabel(copy, pack, quotedProviders)}</p>
+      : Array.isArray(quotedProviders) && quotedProviders.length > 0 ? <details className="group mt-4 rounded-[10px] border border-hairline bg-bg">
         <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-4 py-3">
           <span className="inline-flex items-center gap-2 text-sm font-semibold text-text-primary">
             <UIIcon icon={SlidersHorizontal} size={16} />

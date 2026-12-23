@@ -1,15 +1,16 @@
 import { AUDIO_ELEVEN_VOICES, AUDIO_ELEVEN_VOICE_IDS, DEFAULT_ELEVEN_VOICE_ID } from '@/lib/audio-eleven-voices';
 import { createHash } from 'node:crypto';
 import {
-  AUDIO_VOICE_MODELS, AUDIO_QWEN_VOICES, acceptsVoiceSample, isElevenVoice, isMinimaxVoice,
+  AUDIO_ACE_MIN_DURATION_SEC, AUDIO_SMALL_SFX_MAX_DURATION_SEC, DEFAULT_MP3_SPEECH_KBPS, voiceMp3Rates, AUDIO_VOICE_MODELS, AUDIO_QWEN_VOICES, acceptsVoiceSample, isElevenVoice, isMinimaxVoice,
   AUDIO_MINIMAX_VOICE_VALUES, AUDIO_PACK_VALUES, AUDIO_MIN_DURATION_SEC, AUDIO_MAX_DURATION_SEC, AUDIO_SFX_MAX_DURATION_SEC,
   AUDIO_CINEMATIC_MAX_DURATION_SEC, AUDIO_LYRIA3_CLIP_MAX_DURATION_SEC, AUDIO_MUSIC_DURATION_OPTIONS_SEC,
   AUDIO_SCRIPT_MAX_LENGTH, AUDIO_LYRICS_MAX_LENGTH, AUDIO_PROMPT_MAX_LENGTH, AUDIO_SFX_MAX_PROMPT_LENGTH,
   AUDIO_SEED_AUDIO_VOICE_VALUES, AUDIO_SEED_AUDIO_OUTPUT_FORMAT_VALUES, AUDIO_SEED_AUDIO_SAMPLE_RATE_VALUES,
-  AUDIO_MOOD_VALUES, AUDIO_LYRIA3_BPM_VALUES, AUDIO_LYRIA3_MODEL_VALUES, AUDIO_LANGUAGE_VALUES,
+  AUDIO_MOOD_VALUES, AUDIO_LYRIA3_BPM_VALUES, AUDIO_MUSIC_MODEL_VALUES, AUDIO_LANGUAGE_VALUES,
   AUDIO_SEED_AUDIO_RANGE_CONSTRAINTS, AUDIO_SEED_AUDIO_DECIMAL_PRECISION, AUDIO_VOICE_GENDER_VALUES, AUDIO_VOICE_PROFILE_VALUES, AUDIO_VOICE_DELIVERY_VALUES, AUDIO_INTENSITY_VALUES,
   buildAudioVendorCostFacts, getAudioPackConfig, type AudioPackId, type AudioGenerateRequestBody,
 } from '@/lib/audio-generation';
+import { isLyria4Configured } from '@/server/audio/providers/gemini-lyria';
 import { assertAudioProviderConfigured } from '@/server/audio/prepare-audio';
 import { validateAudioGenerateRequest } from '@/server/audio/audio-generate-validation';
 import { assertFalModelAllowed } from '@/lib/fal-model-policy';
@@ -55,8 +56,8 @@ export function projectAudioVariantSettings(mode: AudioPackId,variant: AudioVari
   ];
   const fields:AudioSettingDetails[]=[];
   if(normalized.soundModel)fields.push(choice('soundModel',[normalized.soundModel]));
-  if(normalized.soundModel==='minimax-music-3')fields.push({key:'durationSec',type:'number',required:true,values:null,
-    min:AUDIO_MIN_DURATION_SEC,max:AUDIO_MAX_DURATION_SEC,default:60,integer:true});
+  if(normalized.soundModel==='minimax-music-3'||normalized.soundModel==='ace-step')fields.push({key:'durationSec',type:'number',required:true,values:null,
+    min:normalized.soundModel==='ace-step'?AUDIO_ACE_MIN_DURATION_SEC:AUDIO_MIN_DURATION_SEC,max:AUDIO_MAX_DURATION_SEC,default:60,integer:true});
   if(config.requiresMood)fields.push(choice('mood',AUDIO_MOOD_VALUES,true));
   if(config.supportsMusicToggle)fields.push(choice('musicEnabled',[normalized.musicEnabled]));
   if(config.supportsAudioExport)fields.push(choice('exportAudioFile',[false,true]));
@@ -66,12 +67,14 @@ export function projectAudioVariantSettings(mode: AudioPackId,variant: AudioVari
   }
   if(mode==='song')fields.push({key:'lyrics',type:'text',required:true,values:null,min:null,max:null,default:null,maxChars:AUDIO_LYRICS_MAX_LENGTH});
   if(mode==='sfx_only'||mode==='ambience_only')fields.push({key:'durationSec',type:'number',required:true,values:null,
-    min:AUDIO_MIN_DURATION_SEC,max:mode==='sfx_only'?AUDIO_SFX_MAX_DURATION_SEC:AUDIO_MAX_DURATION_SEC,default:normalized.durationSec,integer:true});
+    min:AUDIO_MIN_DURATION_SEC,max:mode==='sfx_only'?AUDIO_SFX_MAX_DURATION_SEC:normalized.soundModel==='stable-audio-3-small-sfx'?AUDIO_SMALL_SFX_MAX_DURATION_SEC:AUDIO_MAX_DURATION_SEC,default:normalized.durationSec,integer:true});
   if(!config.includesVoice)return fields;
   if (normalized.voiceModel === 'qwen3-1.7b') return [...fields,
     { key: 'script', type: 'text', required: true, values: null, min: null, max: null, default: null, maxChars: AUDIO_SCRIPT_MAX_LENGTH },
     choice('voiceModel', [normalized.voiceModel]), choice('qwenVoice', AUDIO_QWEN_VOICES), choice('language', AUDIO_LANGUAGE_VALUES),
   ];
+  const bitrates = voiceMp3Rates(normalized.voiceModel);
+  if (mode === 'voice_only' && bitrates.length) fields.push({ ...choice('voiceBitrateKbps', bitrates), default: DEFAULT_MP3_SPEECH_KBPS });
   if (normalized.voiceModel && isElevenVoice(normalized.voiceModel)) return [...fields,
     { key: 'script', type: 'text', required: true, values: null, min: null, max: null, default: null, maxChars: AUDIO_SCRIPT_MAX_LENGTH },
     choice('voiceModel', [normalized.voiceModel]), choice('elevenVoiceId', AUDIO_ELEVEN_VOICE_IDS), choice('language', AUDIO_LANGUAGE_VALUES),
@@ -108,9 +111,9 @@ function capabilityBase(pack: AudioPackId): AudioGenerateRequestBody {
 function variantRequests(pack: AudioPackId): AudioGenerateRequestBody[] {
   const config = getAudioPackConfig(pack);
   const base = capabilityBase(pack);
-  if (pack === 'song') return [base, { ...base, soundModel: 'minimax-music-3', durationSec: 60 }];
-  if (pack === 'ambience_only') return [base, { ...base, soundModel: 'stable-audio-3' }];
-  if (pack === 'music_only') return AUDIO_LYRIA3_MODEL_VALUES.map(musicModel => ({ ...base, musicModel, durationSec: musicModel === 'clip' ? 30 : 60 }));
+  if (pack === 'song') return [base, { ...base, soundModel: 'minimax-music-3', durationSec: 60 }, { ...base, soundModel: 'ace-step', durationSec: 60 }];
+  if (pack === 'ambience_only' || pack === 'sfx_only') return [base, { ...base, soundModel: 'stable-audio-3' }, { ...base, soundModel: 'stable-audio-3-small-sfx' }];
+  if (pack === 'music_only') return AUDIO_MUSIC_MODEL_VALUES.map(musicModel => ({ ...base, musicModel, durationSec: musicModel === 'clip' ? 30 : 60 }));
   const voices = config.includesVoice ? AUDIO_VOICE_MODELS.map(voiceModel => ({ ...base, voiceModel })) : [base];
   if (config.supportsMusicToggle) return voices.flatMap(voice =>
     [voice, { ...voice, soundModel: 'mirelo-2.1' as const }].flatMap(track => [
@@ -128,7 +131,7 @@ export function requiresAudioPrompt(mode: AudioPackId): boolean {
 export function listAudioCapabilities(env: NodeJS.ProcessEnv = process.env) {
   const modes = AUDIO_PACK_VALUES.map(mode => {
     const config = getAudioPackConfig(mode);
-    const variants = variantRequests(mode).map(body => {
+    const variants = variantRequests(mode).filter(body => body.musicModel !== 'lyria-4' || isLyria4Configured(env)).map(body => {
       const normalized = validateAudioGenerateRequest(body);
       const durationSec = config.requiresVideo ? AUDIO_CINEMATIC_MAX_DURATION_SEC : normalized.durationSec ?? AUDIO_MIN_DURATION_SEC;
       const models = buildAudioVendorCostFacts({ ...normalized, durationSec }).components.map(component => ({ id: component.model, name: component.label }));

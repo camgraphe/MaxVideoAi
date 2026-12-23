@@ -2,14 +2,15 @@ import { isSignedMediaUrl } from '@/lib/media';
 import type { MediaReadAccess } from '@/lib/media-read-access';
 import { AUDIO_ELEVEN_VOICE_IDS, DEFAULT_ELEVEN_VOICE_ID } from './audio-eleven-voices';
 import {
-  AUDIO_LANGUAGE_VALUES, AUDIO_QWEN_VOICES, AUDIO_VOICE_MODELS, acceptsVoiceSample, isElevenVoice, isMinimaxVoice,
-  type AudioLyria3Model, type AudioSoundModel,
+  DEFAULT_MP3_SPEECH_KBPS, voiceMp3Rates, AUDIO_LANGUAGE_VALUES, AUDIO_QWEN_VOICES, AUDIO_VOICE_MODELS, acceptsVoiceSample, isElevenVoice, isMinimaxVoice,
+  type AudioMusicModel, type AudioQualityMusicModel, type AudioSoundModel,
   AUDIO_AMBIENCE_DURATION_OPTIONS_SEC,
   AUDIO_LYRIA3_BPM_VALUES,
   AUDIO_LYRIA3_CLIP_DURATION_OPTIONS_SEC,
-  AUDIO_LYRIA3_MODEL_VALUES,
+  AUDIO_MUSIC_MODEL_VALUES,
   AUDIO_LYRIA3_PRO_DURATION_OPTIONS_SEC,
   AUDIO_MINIMAX_VOICE_VALUES,
+  AUDIO_INTENSITY_VALUES,
   AUDIO_MOOD_VALUES,
   AUDIO_SEED_AUDIO_OUTPUT_FORMAT_VALUES,
   AUDIO_SEED_AUDIO_SAMPLE_RATE_VALUES,
@@ -33,19 +34,26 @@ export const AUDIO_INTENT_PACK: Record<AudioCreationIntent, AudioPackId> = {
 };
 export type AudioCreationDraft = {
   prompt: string; script: string; lyrics: string; durationSec: number;
+  voiceBitrateKbps: number;
   elevenVoiceId: string; elevenStability: number; elevenSimilarityBoost: number;
   qwenVoice: string; soundModel?: AudioSoundModel; voiceModel: AudioVoiceModel; voice: string; minimaxVoiceId: string; speed: number; volume: number; pitch: number;
   outputFormat: string; sampleRate: number; voiceDelivery: string; voiceProfile: string; voiceGender: string;
-  language: string; musicModel: AudioLyria3Model; bpm: number; mood: string;
+  language: string; musicModel: AudioMusicModel; qualityMusicModel: AudioQualityMusicModel; bpm: number; mood: string; intensity: string;
+  /** UI intent survives reloads even if the private media grant cannot be restored. */
+  referenceRequired?: boolean;
+  /** An intentional clear is different from the first visit to a musical arrangement. */
+  arrangementEdited?: boolean;
+  catalogVoiceModel?: AudioVoiceModel;
   reference: (MediaReadAccess & { url: string; name: string; ref?: ToolAssetRef; mediaFacts?: MediaFacts }) | null;
 };
-export function newAudioDraft(intent: AudioCreationIntent): AudioCreationDraft {
+export function newAudioDraft(intent: AudioCreationIntent, qualityMusicModel: AudioQualityMusicModel = 'lyria-3.5'): AudioCreationDraft {
   return { prompt: '', script: '', lyrics: '', durationSec: intent === 'sfx' ? 8 : intent === 'ambience' ? 60 : 30,
+    arrangementEdited: false, voiceBitrateKbps: DEFAULT_MP3_SPEECH_KBPS,
     elevenVoiceId: DEFAULT_ELEVEN_VOICE_ID, elevenStability: 0.5, elevenSimilarityBoost: 0.75,
-    soundModel: intent === 'song' ? 'minimax-music-3' : intent === 'ambience' ? 'stable-audio-3' : undefined,
+    soundModel: intent === 'song' ? 'minimax-music-3' : intent === 'ambience' || intent === 'sfx' ? 'stable-audio-3' : undefined,
     qwenVoice: AUDIO_QWEN_VOICES[0], voiceModel: 'eleven-v4', voice: 'default', minimaxVoiceId: 'English_FriendlyPerson', speed: 1.06, volume: 1, pitch: 0,
     outputFormat: 'mp3', sampleRate: 24000, voiceDelivery: 'cinematic', voiceProfile: 'balanced', voiceGender: 'female',
-    language: 'auto', musicModel: 'clip', bpm: 110, mood: 'dreamy', reference: null };
+    language: 'auto', qualityMusicModel, musicModel: intent === 'music' ? qualityMusicModel : 'clip', bpm: 110, mood: 'dreamy', intensity: 'standard', referenceRequired: false, catalogVoiceModel: 'eleven-v4', reference: null };
 }
 function oneOf<T>(value: unknown, values: readonly T[], fallback: T): T {
   return values.includes(value as T) ? value as T : fallback;
@@ -54,27 +62,35 @@ function oneOf<T>(value: unknown, values: readonly T[], fallback: T): T {
 export function repairAudioCreationDraft(intent: AudioCreationIntent, draft: AudioCreationDraft): AudioCreationDraft {
   const defaults = newAudioDraft(intent);
   const hasLongMusicDuration = AUDIO_LYRIA3_PRO_DURATION_OPTIONS_SEC.includes(draft.durationSec as typeof AUDIO_LYRIA3_PRO_DURATION_OPTIONS_SEC[number]) && draft.durationSec > 30;
-  const musicModel = hasLongMusicDuration && draft.musicModel !== 'lyria-3.5'
+  const musicModel = hasLongMusicDuration && draft.musicModel !== 'lyria-3.5' && draft.musicModel !== 'lyria-4'
     ? 'pro'
-    : oneOf(draft.musicModel, AUDIO_LYRIA3_MODEL_VALUES, defaults.musicModel);
+    : oneOf(draft.musicModel, AUDIO_MUSIC_MODEL_VALUES, defaults.musicModel);
   const durationSec = intent === 'music'
     ? musicModel === 'clip'
       ? AUDIO_LYRIA3_CLIP_DURATION_OPTIONS_SEC[0]
       : oneOf(draft.durationSec, AUDIO_LYRIA3_PRO_DURATION_OPTIONS_SEC, AUDIO_LYRIA3_PRO_DURATION_OPTIONS_SEC[0])
-    : intent === 'song' && draft.soundModel === 'minimax-music-3'
+    : intent === 'song' && (draft.soundModel === 'minimax-music-3' || draft.soundModel === 'ace-step')
       ? oneOf(draft.durationSec, AUDIO_LYRIA3_PRO_DURATION_OPTIONS_SEC, 60)
     : intent === 'sfx'
       ? oneOf(draft.durationSec, AUDIO_SFX_DURATION_OPTIONS_SEC, defaults.durationSec)
       : intent === 'ambience'
         ? oneOf(draft.durationSec, AUDIO_AMBIENCE_DURATION_OPTIONS_SEC, defaults.durationSec)
         : defaults.durationSec;
+  // A sample provider ignores the catalogue MP3 control. Keep its saved value
+  // so removing a sample after a reload restores the selected voice exactly.
+  const bitrateModel = draft.reference || draft.referenceRequired ? draft.catalogVoiceModel : draft.voiceModel;
   return {
     ...draft,
     durationSec,
-    voiceModel: draft.reference && !acceptsVoiceSample(draft.voiceModel) ? 'seed' : oneOf(draft.voiceModel, AUDIO_VOICE_MODELS, defaults.voiceModel),
+    referenceRequired: intent === 'voice' && (draft.referenceRequired === true || Boolean(draft.reference)),
+    catalogVoiceModel: oneOf(draft.catalogVoiceModel, AUDIO_VOICE_MODELS, defaults.voiceModel),
+    voiceModel: draft.reference && !acceptsVoiceSample(draft.voiceModel) ? 'seed'
+      : draft.referenceRequired && !acceptsVoiceSample(draft.voiceModel) ? 'seed-1.5'
+      : oneOf(draft.voiceModel, AUDIO_VOICE_MODELS, defaults.voiceModel),
     qwenVoice: oneOf(draft.qwenVoice, AUDIO_QWEN_VOICES, defaults.qwenVoice),
-    soundModel: intent === 'song' && draft.soundModel === 'minimax-music-3' ? draft.soundModel
-      : intent === 'ambience' && draft.soundModel === 'stable-audio-3' ? draft.soundModel : undefined,
+    soundModel: intent === 'song' && (draft.soundModel === 'minimax-music-3' || draft.soundModel === 'ace-step') ? draft.soundModel
+      : (intent === 'ambience' || intent === 'sfx') && (draft.soundModel === 'stable-audio-3' || draft.soundModel === 'stable-audio-3-small-sfx') ? draft.soundModel : undefined,
+    voiceBitrateKbps: oneOf(draft.voiceBitrateKbps, voiceMp3Rates(bitrateModel), DEFAULT_MP3_SPEECH_KBPS),
     elevenVoiceId: oneOf(draft.elevenVoiceId, AUDIO_ELEVEN_VOICE_IDS, defaults.elevenVoiceId),
     elevenStability: typeof draft.elevenStability === 'number' && Number.isFinite(draft.elevenStability) && draft.elevenStability >= 0 && draft.elevenStability <= 1 ? draft.elevenStability : defaults.elevenStability,
     elevenSimilarityBoost: typeof draft.elevenSimilarityBoost === 'number' && Number.isFinite(draft.elevenSimilarityBoost) && draft.elevenSimilarityBoost >= 0 && draft.elevenSimilarityBoost <= 1 ? draft.elevenSimilarityBoost : defaults.elevenSimilarityBoost,
@@ -90,8 +106,11 @@ export function repairAudioCreationDraft(intent: AudioCreationIntent, draft: Aud
     voiceGender: oneOf(draft.voiceGender, AUDIO_VOICE_GENDER_VALUES, defaults.voiceGender),
     language: oneOf(draft.language, AUDIO_LANGUAGE_VALUES, defaults.language),
     musicModel,
+    qualityMusicModel: musicModel === 'lyria-4' || musicModel === 'lyria-3.5' ? musicModel
+      : draft.qualityMusicModel === 'lyria-4' ? 'lyria-4' : 'lyria-3.5',
     bpm: oneOf(draft.bpm, AUDIO_LYRIA3_BPM_VALUES, defaults.bpm),
     mood: oneOf(draft.mood, AUDIO_MOOD_VALUES, defaults.mood),
+    intensity: oneOf(draft.intensity, AUDIO_INTENSITY_VALUES, defaults.intensity),
   };
 }
 export function isAudioIntent(value: unknown): value is AudioCreationIntent {
@@ -102,7 +121,9 @@ export function buildAudioCreationRequest(intent: AudioCreationIntent, draft: Au
   if (intent === 'voice') {
     // Older drafts stored the previous preset alongside an overriding Seed reference.
     const voiceModel = draft.reference && !acceptsVoiceSample(draft.voiceModel) ? 'seed' : draft.voiceModel;
-    const voice = { ...base, voiceModel, script: draft.script.trim(), language: draft.language };
+    const voice = { ...base, voiceModel, script: draft.script.trim(), language: draft.language,
+      ...(draft.voiceBitrateKbps && draft.voiceBitrateKbps !== DEFAULT_MP3_SPEECH_KBPS && voiceMp3Rates(voiceModel).includes(draft.voiceBitrateKbps)
+        ? { voiceBitrateKbps: draft.voiceBitrateKbps } : {}) };
     if (isElevenVoice(voiceModel)) return { ...voice, elevenVoiceId: draft.elevenVoiceId,
       elevenStability: draft.elevenStability, elevenSimilarityBoost: draft.elevenSimilarityBoost };
     if (voiceModel === 'qwen3-1.7b') return { ...voice,
@@ -114,13 +135,14 @@ export function buildAudioCreationRequest(intent: AudioCreationIntent, draft: Au
       voiceDelivery: draft.voiceDelivery, voiceProfile: draft.voiceProfile, voiceGender: draft.voiceGender };
   }
   if (intent === 'song') return { ...base, prompt: draft.prompt.trim(), lyrics: draft.lyrics.trim(),
-    ...(draft.soundModel === 'minimax-music-3' ? { soundModel: draft.soundModel, durationSec: draft.durationSec } : {}) };
+    ...(draft.soundModel === 'minimax-music-3' || draft.soundModel === 'ace-step' ? { soundModel: draft.soundModel, durationSec: draft.durationSec } : {}) };
   if (intent === 'ambience') return { ...base, prompt: draft.prompt.trim(), durationSec: draft.durationSec, soundModel: draft.soundModel };
-  if (intent === 'music') return { ...base, prompt: draft.prompt.trim(), durationSec: draft.durationSec, musicModel: draft.musicModel, musicBpm: draft.bpm, mood: draft.mood };
-  return { ...base, prompt: draft.prompt.trim(), durationSec: draft.durationSec };
+  if (intent === 'music') return { ...base, prompt: draft.prompt.trim(), durationSec: draft.durationSec, musicModel: draft.musicModel, musicBpm: draft.bpm, mood: draft.mood,
+    ...(draft.intensity && draft.intensity !== 'standard' ? { intensity: draft.intensity } : {}) };
+  return { ...base, prompt: draft.prompt.trim(), durationSec: draft.durationSec, ...(draft.soundModel ? {soundModel: draft.soundModel} : {}) };
 }
 export function isAudioDraftReady(intent: AudioCreationIntent, draft: AudioCreationDraft) {
-  if (intent === 'voice') return draft.script.trim().length > 0 && draft.script.length <= 5000;
+  if (intent === 'voice') return (!draft.referenceRequired || Boolean(draft.reference)) && draft.script.trim().length > 0 && draft.script.length <= 5000;
   if (intent === 'song') return draft.prompt.trim().length >= 10 && draft.prompt.length <= 2000 && draft.lyrics.trim().length > 0 && draft.lyrics.length <= 3500;
   const maxPromptLength = intent === 'sfx' ? AUDIO_SFX_MAX_PROMPT_LENGTH : 2000;
   return draft.prompt.trim().length > 0 && draft.prompt.length <= maxPromptLength && draft.durationSec >= 3 && draft.durationSec <= (intent === 'sfx' ? 30 : 184);

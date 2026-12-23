@@ -29,6 +29,7 @@ import type {
 import type { AudioWorkspaceCopy } from '../copy';
 
 interface UseAudioGenerationRunnerParams {
+  canContinue?: () => boolean;
   canGenerate: boolean;
   userId: string | null;
   copy: AudioWorkspaceCopy;
@@ -74,6 +75,7 @@ interface UseAudioGenerationRunnerParams {
 }
 
 export function useAudioGenerationRunner({
+  canContinue,
   canGenerate,
   userId,
   copy,
@@ -126,7 +128,7 @@ export function useAudioGenerationRunner({
         sourceVideoUrl: sourceVideo?.url ?? undefined,
         sourceJobId: sourceVideo?.jobId ?? undefined,
         pack,
-        prompt: !showVoiceFields ? prompt.trim() : undefined,
+        prompt: !showVoiceFields || pack === 'cinematic_voice' ? prompt.trim() || undefined : undefined,
         mood: showMood ? mood : undefined,
         intensity: showIntensity ? intensity : undefined,
         musicModel: showMusicModel ? musicModel : undefined,
@@ -140,11 +142,11 @@ export function useAudioGenerationRunner({
   const owner = useRef(userId); owner.current = userId;
   const alive = useRef(true);
   useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
-  const { quote, isCurrent } = useAudioCreationQuote(request, userId, canGenerate);
+  const { quote, isCurrent, loading, error, retry } = useAudioCreationQuote(request, userId, canGenerate);
   const inFlight = useRef(new Set<string>());
   const submissionIds = useRef(new Map<string, string>());
   const generate = async () => {
-    if (!isCurrent() || !userId || !canGenerate || !quote || quote.expiresAt <= Date.now() || inFlight.current.has(quote.inputKey)) return;
+    if (canContinue?.() === false || !isCurrent() || !userId || !canGenerate || !quote || quote.expiresAt <= Date.now() || inFlight.current.has(quote.inputKey)) return;
     inFlight.current.add(quote.inputKey);
     const startedAt = Date.now();
     const pendingId = `aud_pending_${crypto.randomUUID()}`;
@@ -161,7 +163,7 @@ export function useAudioGenerationRunner({
       const response = await runAudioGenerate({ ...request, submissionId: getAudioSubmissionId(userId, quote.inputKey, submissionIds.current), expectedQuote: {
         inputKey: quote.inputKey, totalCents: quote.pricing.totalCents,
         currency: quote.pricing.currency, expiresAt: quote.expiresAt,
-      } }, { canContinue: () => isCurrent() && quote.expiresAt > Date.now() });
+      } }, { canContinue: () => canContinue?.() !== false && isCurrent() && quote.expiresAt > Date.now() });
       if (!alive.current || owner.current !== userId) return;
       clearAudioSubmissionId(userId, quote.inputKey, submissionIds.current);
       const nextResult: AudioResultState = {
@@ -216,5 +218,5 @@ export function useAudioGenerationRunner({
       if (alive.current && owner.current === userId) setPendingAudioGenerations((previous) => previous.filter((entry) => entry.id !== pendingId));
     }
   };
-  return { generate, quote, canSubmit: canGenerate && Boolean(quote) };
+  return { generate, quote, loading, error, retry, canSubmit: canGenerate && Boolean(quote) };
 }

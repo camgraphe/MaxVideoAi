@@ -20,7 +20,7 @@ export function audioWebSubmissionIdentity(userId: string, body: AudioGenerateRe
 export async function readAudioWebSubmission(identity: Identity, executor: QueryExecutor = { query }): Promise<AudioGenerateResponse | null> {
   const rows = await executor.query<{
     job_id: string; status: string; progress: number | null; audio_url: string | null; video_url: string | null; thumb_url: string | null;
-    payment_status: string; settings_snapshot: { audioSubmissionInputHash?: string; outputKind: AudioOutputKind; measuredDurationSec?: number | null;
+    payment_status: string; settings_snapshot: { waveformPeaks?: number[]; audioSubmissionInputHash?: string; outputKind: AudioOutputKind; measuredDurationSec?: number | null;
       requestedDurationSec?: number | null; providers?: Record<string, unknown>; sourceJobId?: string | null }; pricing_snapshot: PricingSnapshot;
   }>('SELECT job_id,status,progress,audio_url,video_url,thumb_url,payment_status,settings_snapshot,pricing_snapshot FROM app_jobs WHERE job_id=$1 AND user_id=$2', [identity.jobId, identity.userId]);
   const row = rows[0];
@@ -32,6 +32,7 @@ export async function readAudioWebSubmission(identity: Identity, executor: Query
   const complete = row.status === 'completed';
   return { ok: true, jobId: row.job_id, status: complete ? 'completed' : row.status === 'failed' ? 'failed' : 'pending',
     audioUrl: complete ? row.audio_url : null, videoUrl: complete ? row.video_url : null, thumbUrl: row.thumb_url,
+    ...(complete && settings.waveformPeaks ? { waveformPeaks: settings.waveformPeaks } : {}),
     outputKind: settings.outputKind, progress: row.progress ?? 0, durationSec: settings.measuredDurationSec ?? null,
     requestedDurationSec: settings.requestedDurationSec ?? null, providers: settings.providers ?? {},
     pricing: row.pricing_snapshot, paymentStatus: row.payment_status, sourceJobId: settings.sourceJobId ?? null };

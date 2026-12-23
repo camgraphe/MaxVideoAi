@@ -1,4 +1,5 @@
-import { AUDIO_VOICE_MODELS, AUDIO_SOUND_MODELS, AUDIO_QWEN_VOICES } from '@/lib/audio-generation';
+import { MP3_SPEECH_BITRATES_KBPS, AUDIO_VOICE_MODELS, AUDIO_SOUND_MODELS, AUDIO_QWEN_VOICES } from '@/lib/audio-generation';
+import { isLyria4Configured } from '@/server/audio/providers/gemini-lyria';
 import { withToolErrorOutput } from '@/server/mcp/output-schemas/tool-errors';
 import { AUDIO_ELEVEN_VOICE_IDS } from '@/lib/audio-eleven-voices';
 import type { McpDistributionProfile } from '@/server/mcp/distribution-profile';
@@ -10,7 +11,7 @@ import {
   AUDIO_INTENSITY_VALUES,
   AUDIO_LANGUAGE_VALUES,
   AUDIO_LYRIA3_BPM_VALUES,
-  AUDIO_LYRIA3_MODEL_VALUES,
+  AUDIO_LYRIA3_MODEL_VALUES, AUDIO_MUSIC_MODEL_VALUES,
   AUDIO_LYRICS_MAX_LENGTH,
   AUDIO_MINIMAX_VOICE_VALUES,
   AUDIO_MOOD_VALUES,
@@ -18,6 +19,7 @@ import {
   AUDIO_PROMPT_MAX_LENGTH,
   AUDIO_SCRIPT_MAX_LENGTH,
   AUDIO_SEED_AUDIO_OUTPUT_FORMAT_VALUES,
+  AUDIO_SEED_AUDIO_RANGE_CONSTRAINTS,
   AUDIO_SEED_AUDIO_SAMPLE_RATE_VALUES,
   AUDIO_SEED_AUDIO_VOICE_VALUES,
   AUDIO_VOICE_DELIVERY_VALUES,
@@ -31,19 +33,21 @@ import type { MaxVideoAiMcpServices } from '@/server/mcp/server';
 import { runAgentTool } from '@/server/mcp/tool-result';
 
 const optionalText = (max: number) => z.string().trim().max(max).optional();
+const { seedAudioSpeed: speed, seedAudioVolume: volume, seedAudioPitch: pitch } = AUDIO_SEED_AUDIO_RANGE_CONSTRAINTS;
 const audioGenerationSettingsSchema = z.object({
   script: optionalText(AUDIO_SCRIPT_MAX_LENGTH).describe('Exact new words in the desired language. For voice continuity copy reuse.settings and reuse.references from list_audio_capabilities, then set script and language.'),
   lyrics: optionalText(AUDIO_LYRICS_MAX_LENGTH),
   mood: z.enum(AUDIO_MOOD_VALUES).optional(),
   intensity: z.enum(AUDIO_INTENSITY_VALUES).optional(),
   durationSec: z.number().int().positive().optional(),
-  musicModel: z.enum(AUDIO_LYRIA3_MODEL_VALUES).optional(),
-  musicBpm: z.number().refine((value) => (AUDIO_LYRIA3_BPM_VALUES as readonly number[]).includes(value)).optional(),
+  musicModel: z.enum(isLyria4Configured() ? AUDIO_MUSIC_MODEL_VALUES : AUDIO_LYRIA3_MODEL_VALUES).optional(),
+  musicBpm: z.literal(AUDIO_LYRIA3_BPM_VALUES).optional(),
   musicEnabled: z.boolean().optional(),
   exportAudioFile: z.boolean().optional(),
   soundModel: z.enum(AUDIO_SOUND_MODELS).optional(), qwenVoice: z.enum(AUDIO_QWEN_VOICES).optional(),
   voiceModel: z.enum(AUDIO_VOICE_MODELS).optional().describe('Use an available variant. Only voiceSample=optional accepts voice_sample. Omit preset IDs when a sample is supplied.'),
   elevenVoiceId: z.string().refine(value => (AUDIO_ELEVEN_VOICE_IDS as readonly string[]).includes(value)).optional(),
+  voiceBitrateKbps: z.literal(MP3_SPEECH_BITRATES_KBPS).optional().describe('MP3 kb/s, voice_only only. Eleven: 32,64,96,128,192. MiniMax: 32,64,128,256. Default 128.'),
   elevenStability: z.number().finite().min(0).max(1).optional(),
   elevenSimilarityBoost: z.number().finite().min(0).max(1).optional(),
   minimaxVoiceId: z.enum(AUDIO_MINIMAX_VOICE_VALUES).optional(),
@@ -53,10 +57,10 @@ const audioGenerationSettingsSchema = z.object({
   language: z.enum(AUDIO_LANGUAGE_VALUES).optional(),
   seedAudioVoice: z.enum(AUDIO_SEED_AUDIO_VOICE_VALUES).optional(),
   seedAudioOutputFormat: z.enum(AUDIO_SEED_AUDIO_OUTPUT_FORMAT_VALUES).optional(),
-  seedAudioSampleRate: z.number().refine((value) => (AUDIO_SEED_AUDIO_SAMPLE_RATE_VALUES as readonly number[]).includes(value)).optional(),
-  seedAudioSpeed: z.number().finite().optional(),
-  seedAudioVolume: z.number().finite().optional(),
-  seedAudioPitch: z.number().finite().optional(),
+  seedAudioSampleRate: z.literal(AUDIO_SEED_AUDIO_SAMPLE_RATE_VALUES).optional(),
+  seedAudioSpeed: z.number().min(speed.min).max(speed.max).optional(),
+  seedAudioVolume: z.number().min(volume.min).max(volume.max).optional(),
+  seedAudioPitch: z.number().int().min(pitch.min).max(pitch.max).optional(),
   locale: z.string().trim().min(2).max(35).regex(/^[A-Za-z]{2,3}(?:-[A-Za-z0-9]{2,8})*$/u).optional(),
 }).strict();
 const toolAssetRefSchema = z.discriminatedUnion('type', [

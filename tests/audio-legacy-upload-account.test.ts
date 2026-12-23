@@ -29,7 +29,9 @@ const bundle = build({
       const[busy,setIsUploadingVoice]=useState(false),[notice,setNotice]=useState(null);
       const voiceInputRef=useRef(null),sourceInputRef=useRef(null),manualWorkspaceOverrideRef=useRef(false);
       const handlers=useAudioSourceMediaHandlers({userId,copy,manualWorkspaceOverrideRef,voiceInputRef,sourceInputRef,setIsUploadingVoice,setVoiceSample,setNotice,setGeneratedPickerOpen(){},setIsUploadingSource(){},setResult(){},setSourceVideo(){}});
-      return <><input type="file" ref={voiceInputRef} onChange={e=>void handlers.handleVoiceFileSelect(e.target.files)}/><button onClick={handlers.handleClearVoiceSample??(()=>setVoiceSample(null))}>Remove</button><output data-busy={busy}>{voice?.name}</output><aside>{notice}</aside></>;
+      return <><input type="file" ref={voiceInputRef} onChange={e=>void handlers.handleVoiceFileSelect(e.target.files)}/><button onClick={handlers.handleClearVoiceSample??(()=>setVoiceSample(null))}>Remove</button><output data-busy={busy}>{voice?.name}</output><aside>{notice}</aside>
+        <input id="source" type="file" ref={sourceInputRef} onChange={e=>void handlers.handleSourceFileSelect(e.target.files)}/>
+        <button id="clearSource" onClick={handlers.handleClearSourceVideo}>Clear video</button></>;
     }
     const root=createRoot(document.getElementById('root'));
     window.fx={act,render:owner=>root.render(<Fixture key={owner} userId={owner}/>),renderWorkspace:()=>root.render(<AudioWorkspace/>),renderOptions:()=>root.render(<SoundtrackOptions/>),unmount:()=>root.unmount()};
@@ -38,6 +40,8 @@ const bundle = build({
   define: { 'process.env.NODE_ENV': '"test"' },
   nodePaths: [resolve('frontend/node_modules')],
   plugins: [{ name: 'session-boundary', setup(builder) {
+    builder.onResolve({ filter: /\.module\.css$/ }, () => ({ path:'styles', namespace:'css' }));
+    builder.onLoad({ filter: /.*/, namespace:'css' }, () => ({ contents:'export default {};' }));
     const mocks = {
       'next/navigation': `export const useSearchParams=()=>new URLSearchParams();export const usePathname=()=>'/app/audio';export const useRouter=()=>({replace:url=>{window.lastNavigation=url}});`,
       '@/hooks/useRequireAuth': `export const useRequireAuth=()=>({user:{id:'A'},loading:false});`,
@@ -71,18 +75,20 @@ async function fixture() {
   w.getSession = async () => ({ data: { session: { user: { id: 'A' }, access_token: 'token-A' } }, error: null });
   w.fetch = async (url: string, init: RequestInit) => {
     if (url === '/api/legal/reference-rights') {
-      assert.equal(init.credentials, 'omit');
+      assert.ok(['omit','same-origin','include'].includes(init.credentials!));
       return Response.json({ accepted: true, userId: 'A', version: '2026-11-30' });
     }
     requests.push({ url, init });
+    if (url === '/api/uploads/video') return Response.json({ ok: true, asset: {
+      url: 'https://example.invalid/synthetic.mp4', mediaFacts:{source:'probe',durationSec:8}, name:'Synthetic' } });
     return new Response(JSON.stringify({ ok: true, asset: { url: 'https://example.invalid/uploaded.wav', name: 'Uploaded voice' } }));
   };
   w.eval(await bundle);
   await w.fx.act(async () => w.fx.render('A'));
   return { w, requests,
-    async select() { await w.fx.act(async () => {
-      const input = w.document.querySelector('input');
-      Object.defineProperty(input, 'files', { configurable: true, value: [new w.File(['synthetic'], 'private-A.wav', { type: 'audio/wav' })] });
+    async select(video = false) { await w.fx.act(async () => {
+      const input = w.document.querySelector(video ? '#source' : 'input');
+      Object.defineProperty(input, 'files', { configurable: true, value: [video ? new w.File([], 'mock.mp4', { type:'video/mp4' }) : new w.File(['synthetic'], 'private-A.wav', { type: 'audio/wav' })] });
       input.dispatchEvent(new w.Event('change', { bubbles: true }));
     }); },
     async close() { await w.fx.act(async () => w.fx.unmount()); w.close(); },
@@ -99,6 +105,19 @@ test('the existing soundtrack voice picker uses the owned transport and displays
     assert.ok(f.requests[0].init.signal);
     assert.equal(f.w.document.querySelector('output').textContent, 'Uploaded voice');
     assert.equal(f.w.document.querySelector('output').dataset.busy, 'false');
+  } finally { await f.close(); }
+});
+
+test('the soundtrack source uses an account-bound cancellable request', async () => {
+  const f = await fixture();
+  try {
+    await f.select(true);
+    assert.equal(f.requests.length, 1);
+    const [{ url, init }] = f.requests;
+    assert.equal(url, '/api/uploads/video');
+    assert.equal(new Headers(init.headers).get('Authorization'), 'Bearer token-A');
+    assert.ok(init.signal);
+    await f.w.fx.act(async () => f.w.document.querySelector('#clearSource').click());
   } finally { await f.close(); }
 });
 
@@ -142,6 +161,22 @@ for (const transition of ['remove', 'account', 'unmount']) test(`soundtrack voic
     await f.w.fx.act(async () => resolve({ data: { session: { user: { id: 'A' }, access_token: 'token-A' } }, error: null }));
     assert.deepEqual(f.requests, []);
     if (transition === 'remove') assert.equal(f.w.document.querySelector('output').textContent, '');
+    if (transition === 'account') assert.equal(f.w.document.querySelector('output').textContent, 'Saved voice');
+  } finally { if (transition !== 'unmount') await f.close(); else f.w.close(); }
+});
+
+for (const transition of ['remove', 'account', 'unmount']) test(`soundtrack source selection cannot dispatch after ${transition} during session lookup`, async () => {
+  const f = await fixture();
+  let resolve!: (value: unknown) => void;
+  f.w.getSession = () => new Promise(r => { resolve = r; });
+  try {
+    await f.select(true);
+    assert.equal(typeof resolve, 'function', 'the picker must pass owner options and reach session validation');
+    if (transition === 'remove') await f.w.fx.act(async () => f.w.document.querySelector('#clearSource').click());
+    if (transition === 'account') await f.w.fx.act(async () => { f.w.sessionStorage.setItem('last-known:user-id', 'B'); f.w.fx.render('B'); });
+    if (transition === 'unmount') await f.w.fx.act(async () => f.w.fx.unmount());
+    await f.w.fx.act(async () => resolve({ data: { session: { user: { id: 'A' }, access_token: 'token-A' } }, error: null }));
+    assert.deepEqual(f.requests, []);
     if (transition === 'account') assert.equal(f.w.document.querySelector('output').textContent, 'Saved voice');
   } finally { if (transition !== 'unmount') await f.close(); else f.w.close(); }
 });

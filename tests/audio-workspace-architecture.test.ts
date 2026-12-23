@@ -227,11 +227,20 @@ test('audio upload inputs stay hidden from keyboard traversal', () => {
 });
 
 test('audio history renders playable audio files inline', () => {
-  assert.match(latestRendersRailSource, /<audio/, 'audio history should mount an audio element for audio jobs');
-  assert.match(latestRendersRailSource, /controls/, 'audio history audio element should expose native playback controls');
-  assert.match(latestRendersRailSource, /src=\{audioJobMediaUrl\(job\.jobId, 'audio'\)\}/, 'audio history should resolve owned read access without changing the stored URL');
-  assert.doesNotMatch(latestRendersRailSource, /0:00 \//, 'audio history should not render a fake playback timestamp');
-  assert.doesNotMatch(latestRendersRailSource, /<UIIcon icon=\{Play\}/, 'audio history should not render a fake play button');
+  const history = readFileSync(join(audioDir, '_components/AudioHistoryPlayer.client.tsx'), 'utf8');
+  const transport = readFileSync(join(audioDir, '_components/AudioTakePlayer.client.tsx'), 'utf8');
+  for (const workspace of [latestRendersRailSource, readFileSync(join(audioDir, 'AudioCreationWorkspace.tsx'), 'utf8')]) {
+    assert.match(workspace, /<AudioHistoryPlayer job=\{job\}/);
+  }
+  assert.match(history, /<AudioTakePlayer compact/);
+  assert.match(history, /source=\{audioJobMediaUrl\(job\.jobId, 'audio'\)\}/, 'resolve owned access without changing the stored URL');
+  assert.match(history, /measuredDurationSec/);
+  assert.doesNotMatch(history, /job\.durationSec/, 'a requested length is not a measurement');
+  assert.match(transport, /<audio[^>]+preload="none"/);
+  assert.match(transport, /await audio\.play\(\)/);
+  assert.match(transport, /audio\.pause\(\)/);
+  assert.match(transport, /audio\.currentTime = target/);
+  assert.doesNotMatch(transport, /0:00 \//, 'audio history should not render a fake playback timestamp');
 });
 
 test('audio workspace keeps voice script duration estimates internal for pricing', () => {

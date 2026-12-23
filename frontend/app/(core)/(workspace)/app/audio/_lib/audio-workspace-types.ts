@@ -28,11 +28,13 @@ export type GeneratedSourceVideo = MediaReadAccess & {
 };
 
 export type AudioJobSettingsSnapshot = {
+  waveformPeaks?: number[];
   providers?: Record<string, unknown> | null;
   qwenVoice?: string | null;
   soundModel?: string | null;
   voiceMode?: string | null;
   voiceModel?: string | null;
+  voiceBitrateKbps?: number | null;
   elevenVoiceId?: string | null;
   elevenStability?: number | null;
   elevenSimilarityBoost?: number | null;

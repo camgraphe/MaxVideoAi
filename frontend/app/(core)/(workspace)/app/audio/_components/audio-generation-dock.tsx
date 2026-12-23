@@ -1,18 +1,16 @@
 'use client';
-
-import { AudioLines, Clock3, Coins } from 'lucide-react';
-
-import { Button } from '@/components/ui/Button';
-import { UIIcon } from '@/components/ui/UIIcon';
+import type { ReactNode } from 'react';
+import { ComposerGenerationQuote } from '@/components/composer/ComposerGenerationQuote.client';
+import { GenerationActionHelp } from '@/components/composer/GenerationActionHelp.client';
+import type { PromptAssistanceGenerationState } from '@/components/composer/PromptAssistanceComposer.client';
 import type { AudioWorkspaceCopy } from '../copy';
+import { audioCreationCopy } from '../_lib/audio-creation-copy';
+import styles from './audio-creation.module.css';
+import video from './audio-soundtrack.module.css';
 
 export function AudioGenerationDock({
-  canGenerate,
-  copy,
-  durationLabel,
-  generationHint,
-  onGenerate,
-  priceLabel,
+  canGenerate, copy, durationLabel, generationHint, onGenerate, priceLabel,
+  quality, locale, milo, loading, error, retry,
 }: {
   canGenerate: boolean;
   copy: AudioWorkspaceCopy;
@@ -20,47 +18,36 @@ export function AudioGenerationDock({
   generationHint: string;
   onGenerate: () => void;
   priceLabel: string;
+  locale: string;
+  quality?: ReactNode;
+  milo?: PromptAssistanceGenerationState;
+  loading?: boolean;
+  error?: string;
+  retry?(): void;
 }) {
+  const hasPrice = Boolean(priceLabel && priceLabel !== '-');
+  const text = audioCreationCopy(locale);
+  const wait = !hasPrice && !loading && !error ? generationHint : undefined;
   return (
-    <div className="app-audio-generation-dock fixed bottom-0 left-0 right-0 z-30 border-t border-hairline bg-bg px-4 py-3 shadow-[0_-18px_44px_rgba(15,23,42,0.08)] lg:px-7">
-      <div className="mx-auto flex w-full max-w-[980px] flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex flex-wrap items-center gap-2">
-          {durationLabel ? (
-            <div className="flex min-w-[132px] items-center gap-2 rounded-[9px] border border-hairline bg-surface px-3 py-2">
-              <span className="flex h-8 w-8 items-center justify-center rounded-[8px] bg-bg text-text-secondary">
-                <UIIcon icon={Clock3} size={19} />
-              </span>
-              <div>
-                <p className="text-xs text-text-muted">{copy.pricing.durationEyebrow}</p>
-                <p className="text-sm font-semibold text-text-primary">~ {durationLabel}</p>
-              </div>
-            </div>
-          ) : null}
-          <div className="flex min-w-[132px] items-center gap-2 rounded-[9px] border border-hairline bg-surface px-3 py-2">
-            <span className="flex h-8 w-8 items-center justify-center rounded-[8px] bg-bg text-text-secondary">
-              <UIIcon icon={Coins} size={19} />
-            </span>
-            <div>
-              <p className="text-xs text-text-muted">{copy.pricing.eyebrow}</p>
-              <p className="text-sm font-semibold text-text-primary">{priceLabel}</p>
-            </div>
-          </div>
-
+    <div className={`app-audio-generation-dock fixed bottom-0 left-0 right-0 z-30 border-t border-hairline bg-bg ${video.dock}`}>
+      <div className={video.controls} data-composer-density="workspace">
+        {quality}
+        <div className={video.description}>
+          {error ? <div role="alert">{error} <button type="button" onClick={retry}>{text.retry}</button></div> : null}
+          {hasPrice ? <span>{generationHint}</span> : null}
+          {durationLabel ? (<span aria-label={copy.pricing.durationEyebrow}>{durationLabel}</span>) : null}
         </div>
-
-        <div className="flex flex-col gap-2 sm:min-w-[360px] sm:flex-row sm:items-center sm:justify-end">
-          <p className="text-sm text-text-secondary sm:text-right">{generationHint}</p>
-          <div className="flex w-full shrink-0 sm:w-auto">
-            <Button
-              type="button"
-              size="lg"
-              onClick={onGenerate}
-              disabled={!canGenerate}
-              className="min-w-0 flex-1 rounded-input sm:min-w-[210px]"
-            >
-              <UIIcon icon={AudioLines} size={18} />
-              {copy.pricing.generate}
-            </Button>
+        <div className={`app-composer-submit ${styles.action}`}>
+          <div className="app-generation-controls">
+            <GenerationActionHelp hint={milo?.hint ?? null}>
+              <button type="button" onClick={onGenerate} disabled={!canGenerate || !hasPrice}
+                aria-disabled={milo?.blocked || undefined} className={`app-generation-action ${styles.generate}`}>
+                <span className="app-generation-label">{text.generate}</span>
+                <ComposerGenerationQuote workspace hasPrice={hasPrice} isPricing={Boolean(loading)} waitingLabel={wait}>
+                  {hasPrice && <span className="app-generation-price">{priceLabel}</span>}
+                </ComposerGenerationQuote>
+              </button>
+            </GenerationActionHelp>
           </div>
         </div>
       </div>

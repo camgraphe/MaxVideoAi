@@ -1,5 +1,13 @@
 'use client';
 
+import type { PromptAssistanceGenerationState } from '@/components/composer/PromptAssistanceComposer.client';
+import type { AudioVoiceModel } from '@/lib/audio-generation';
+import { audioSoundtrackCopy } from '../_lib/audio-soundtrack-copy';
+import { AudioQualityButtons } from './AudioQualityControl';
+import { AudioSoundtrackConsole } from './AudioSoundtrackConsole.client';
+import { AudioSoundtrackWriting } from './AudioSoundtrackWriting.client';
+import styles from './audio-creation.module.css';
+import video from './audio-soundtrack.module.css';
 import type { RefObject } from 'react';
 import { Textarea } from '@/components/ui/Input';
 import {
@@ -29,6 +37,13 @@ type AudioOption = {
 };
 
 interface AudioWorkspaceComposerSurfaceProps {
+  navigation?: React.ReactNode;
+  mix: {
+    accountId: string; locale: string; script: string; prompt: string;
+    stereo: boolean; setStereo(stereo: boolean): void; voiceModel: AudioVoiceModel; language: string;
+    milo: PromptAssistanceGenerationState; onMiloState(state: PromptAssistanceGenerationState): void;
+    loading: boolean; quoteError?: string; retry(): void; comparison?: string | null; comparisonHigher?: boolean;
+  };
   soundtrackPicker: React.ReactNode;
   allowSample: boolean;
   quotedProviders?: unknown;
@@ -118,7 +133,7 @@ interface AudioWorkspaceComposerSurfaceProps {
 }
 
 export function AudioWorkspaceComposerSurface({
-  soundtrackPicker, allowSample, allowFormat, allowSpeed, quotedProviders,
+  mix, navigation, soundtrackPicker, allowSample, allowFormat, allowSpeed, quotedProviders,
   activeJobId,
   previewJob,
   previewResult,
@@ -201,38 +216,9 @@ export function AudioWorkspaceComposerSurface({
   seedAudioVolumeOptions,
   voiceSample,
 }: AudioWorkspaceComposerSurfaceProps) {
-  return (
-    <main className="app-audio-workbench min-h-0 flex-1 overflow-y-auto px-4 py-5 lg:px-7 lg:py-6">
-      <div className="mx-auto flex w-full max-w-[980px] flex-col gap-4 pb-28">
-        {inProgressMessage ? (
-          <div
-            role="status"
-            aria-live="polite"
-            className="rounded-[10px] border border-success-border bg-success-bg px-4 py-2 text-sm font-semibold text-success shadow-card"
-          >
-            {inProgressMessage}
-          </div>
-        ) : null}
-
-        {notice ? (
-          <div role="status" aria-live="polite" className="rounded-[10px] border border-warning-border bg-warning-bg px-4 py-2 text-sm text-warning shadow-card">
-            {notice}
-          </div>
-        ) : null}
-
-        <header className="app-creation-heading">
-          <h1 className="text-xl font-semibold text-text-primary">{copy.hero.title}</h1>
-        </header>
-        <section className="app-audio-mode-section" aria-label={copy.controls.chooseType}>
-          <AudioModePicker value={pack} options={modeOptions} onChange={handlePackChange} />
-          <p className="mt-2 text-xs text-text-muted">{modeOptions.find((entry) => entry.id === pack)?.description}</p>
-        </section>
-
-        <AudioWorkspacePreview activeJob={previewJob} result={previewResult} awaitingJob={Boolean(inProgressMessage) || Boolean((activeJobId || resultJobId) && !previewJob && !previewResult)} copy={copy} />
-
-        {(sourceVideoRequired || sourceVideo) ? (
-          <AudioSourceVideoSection
-            copy={copy}
+  const source = (
+    <AudioSourceVideoSection
+            copy={copy} locale={mix.locale}
             inputRef={sourceInputRef}
             isUploading={isUploadingSource}
             onClear={onClearSourceVideo}
@@ -241,34 +227,11 @@ export function AudioWorkspaceComposerSurface({
             required={sourceVideoRequired}
             sourceVideo={sourceVideo}
           />
-        ) : null}
-
-        <section className="rounded-[12px] border border-hairline bg-surface shadow-card">
-          <label className="block p-4">
-            <div className="mb-3 flex items-center justify-between gap-3">
-              <span className="text-base font-semibold text-text-primary">{composerLabel}</span>
-              <span className="shrink-0 text-xs text-text-muted">{composerValue.length} / {composerMaxLength}</span>
-            </div>
-            <Textarea
-              rows={3}
-              value={composerValue}
-              onChange={(event) => {
-                if (composerIsScript) {
-                  setScript(event.target.value);
-                } else {
-                  setPrompt(event.target.value);
-                }
-              }}
-              placeholder={composerPlaceholder}
-              className="min-h-[96px] resize-y bg-bg pr-4 text-base leading-6"
-              maxLength={composerMaxLength}
-            />
-          </label>
-        </section>
-
-        <section className="grid gap-4 lg:grid-cols-2">
+  );
+  const options = (
+    <section className="grid gap-4 lg:grid-cols-2">
           {soundtrackPicker}
-          <AudioOptionsSection quotedProviders={quotedProviders} allowFormat={allowFormat} allowSpeed={allowSpeed}
+          <AudioOptionsSection inline={sourceVideoRequired} quotedProviders={quotedProviders} allowFormat={allowFormat} allowSpeed={allowSpeed}
             copy={copy}
             durationOptions={durationOptions}
             exportAudioFile={exportAudioFile}
@@ -308,13 +271,13 @@ export function AudioWorkspaceComposerSurface({
             seedAudioVoiceOptions={seedAudioVoiceOptions}
             seedAudioVolume={seedAudioVolume}
             seedAudioVolumeOptions={seedAudioVolumeOptions}
-            showExportToggle={showExportToggle}
-            showIntensity={showIntensity}
+            showExportToggle={!sourceVideoRequired && showExportToggle}
+            showIntensity={!sourceVideoRequired && showIntensity}
             showManualDuration={showManualDuration}
             showMood={showMood}
             showMusicBpm={showMusicBpm}
             showMusicModel={showMusicModel}
-            showMusicToggle={showMusicToggle}
+            showMusicToggle={!sourceVideoRequired && showMusicToggle}
             showSeedAudioVoice={showSeedAudioVoice}
             showVoiceFields={showVoiceFields}
           />
@@ -330,13 +293,98 @@ export function AudioWorkspaceComposerSurface({
             />
           ) : null}
         </section>
+  );
+  return (
+    <main className={`app-audio-workbench min-h-0 flex-1 overflow-y-auto ${styles.root} ${video.workspace}`}>
+      <div className={`mx-auto flex w-full flex-col ${video.body}`}>
+        {inProgressMessage ? (
+          <div
+            role="status"
+            aria-live="polite"
+            className="rounded-[10px] border border-success-border bg-success-bg px-4 py-2 text-sm font-semibold text-success shadow-card"
+          >
+            {inProgressMessage}
+          </div>
+        ) : null}
 
+        {notice ? (
+          <div role="status" aria-live="polite" className="rounded-[10px] border border-warning-border bg-warning-bg px-4 py-2 text-sm text-warning shadow-card">
+            {notice}
+          </div>
+        ) : null}
+
+        <div className={video.intro}>
+          <h1 className="sr-only">{copy.hero.title}</h1>
+          {navigation}
+          {sourceVideoRequired ? (
+            <AudioSoundtrackConsole locale={mix.locale} source={source}
+              music={musicEnabled} onMusic={setMusicEnabled} separate={exportAudioFile} onSeparate={setExportAudioFile}
+              voice={showVoiceFields} onVoice={enabled => handlePackChange(enabled ? 'cinematic_voice' : 'cinematic')}
+              intensity={intensity} onIntensity={setIntensity} />
+          ) : (
+            <>
+        <section className="app-audio-mode-section" aria-label={copy.controls.chooseType}>
+          <AudioModePicker value={pack} options={modeOptions} onChange={handlePackChange} />
+          <p className="mt-2 text-xs text-text-muted">{modeOptions.find((entry) => entry.id === pack)?.description}</p>
+        </section>
+
+              {sourceVideo ? source : null}
+            </>
+          )}
+        </div>
+
+        {sourceVideoRequired ? (
+          <AudioSoundtrackWriting accountId={mix.accountId} locale={mix.locale} busy={isUploadingVoice || isUploadingSource}
+            layers={{ voice: showVoiceFields, voiceModel:mix.voiceModel, stereo:mix.stereo, musicEnabled, musicModel,
+              durationSec:sourceVideo?.durationSec, language:mix.language, mood, intensity, musicBpm }}
+            onGenerationStateChange={mix.onMiloState} prompt={mix.prompt} script={mix.script}
+            setPrompt={setPrompt} setScript={setScript} />
+        ) : (
+          <section className="rounded-[12px] border border-hairline bg-surface shadow-card">
+          <label className="block p-4">
+            <div className="mb-3 flex items-center justify-between gap-3">
+              <span className="text-base font-semibold text-text-primary">{composerLabel}</span>
+              <span className="shrink-0 text-xs text-text-muted">{composerValue.length} / {composerMaxLength}</span>
+            </div>
+            <Textarea
+              rows={3}
+              value={composerValue}
+              onChange={(event) => {
+                if (composerIsScript) {
+                  setScript(event.target.value);
+                } else {
+                  setPrompt(event.target.value);
+                }
+              }}
+              placeholder={composerPlaceholder}
+              className="min-h-[96px] resize-y bg-bg pr-4 text-base leading-6"
+              maxLength={composerMaxLength}
+            />
+          </label>
+        </section>
+        )}
+        {sourceVideoRequired ? (
+          <details className={video.settings}>
+            <summary>{audioSoundtrackCopy(mix.locale).settings}
+              {showVoiceFields && <span> · {audioSoundtrackCopy(mix.locale).voice}</span>}
+            </summary>
+            {options}
+          </details>
+        ) : options}
+        {(!sourceVideoRequired || previewJob || previewResult || activeJobId || inProgressMessage || resultJobId) ? (
+          <AudioWorkspacePreview activeJob={previewJob} result={previewResult} awaitingJob={Boolean(inProgressMessage) || Boolean((activeJobId || resultJobId) && !previewJob && !previewResult)} copy={copy} />
+        ) : null}
         <div className="xl:hidden">
           <AudioLatestRendersRail activeJobId={activeJobId ?? resultJobId} onSelectJob={handleSelectLatestJob} variant="mobile" />
         </div>
       </div>
 
       <AudioGenerationDock
+        locale={mix.locale} milo={sourceVideoRequired ? mix.milo : undefined} loading={mix.loading}
+        error={mix.quoteError} retry={mix.retry}
+        quality={sourceVideoRequired ? <AudioQualityButtons locale={mix.locale} quality={mix.stereo}
+          titles={{quality:'Mirelo SFX 2.1 Stereo', eco:'Mirelo SFX 2.0'}} onChoose={mix.setStereo}
+          price={dockPriceLabel === '-' ? null : dockPriceLabel} comparison={mix.comparison} comparisonHigher={mix.comparisonHigher} /> : null}
         canGenerate={canGenerate}
         copy={copy}
         durationLabel={dockDurationLabel}

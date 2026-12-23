@@ -38,6 +38,7 @@ export type StudioConversationQuoteSettings = {
   audio?: boolean; durationSec?: number; resolution?: string; aspectRatio?: string;
   quality?: string; imageWidth?: number; imageHeight?: number; outputFormat?: string;
   fps?: number; loop?: boolean; hdr?: boolean; exrExport?: boolean; enableWebSearch?: boolean;
+  voiceBitrateKbps?: number;
   elevenVoiceId?: string; elevenStability?: number; elevenSimilarityBoost?: number;
   qwenVoice?: string; minimaxVoiceId?: string; seedAudioVoice?: string; soundModel?: string;
   voiceModel?: string; musicModel?: string; seedAudioOutputFormat?: string; seedAudioSampleRate?: number;
@@ -100,6 +101,7 @@ export type StudioImageCapability = {modelId: string; label: string; lifecycle: 
 type AudioCapabilities=ReturnType<typeof listAudioCapabilities>;
 type StudioAudioMode=Omit<AudioCapabilities['modes'][number],'variants'> & {
   audioWorkflow:StudioAudioWorkflowFacts;
+  suggestions: import('@/server/agent-api/audio-discovery-choices').AudioSuggestion[];
   variants: (AudioCapabilities['modes'][number]['variants'][number] & {parameters: AudioSettingDetails[];fixedOutput: ReturnType<typeof projectAudioVariantFixedOutput>;voiceSample:'optional'|'unsupported'})[];
 };
 type StudioAudioOptions={readonly [K in keyof AudioCapabilities['options']]: readonly AudioCapabilities['options'][K][number][]};

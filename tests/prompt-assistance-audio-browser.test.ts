@@ -19,7 +19,7 @@ function Fixture(){
  </main>;
 }createRoot(document.getElementById('root')).render(<Fixture/>);`;
 
-test('audio page styling preserves the shared composer focus and circular send button', {timeout:90_000}, async()=>{
+test('audio page styling preserves the shared composer focus and circular send button', {timeout:180_000}, async()=>{
  const fixture=await startWorkspaceReferenceFixture({source,config:{},assistancePreview:true});
  try {for(const browserType of [chromium,webkit]) {
   const browser=await browserType.launch({headless:true});
@@ -49,6 +49,27 @@ test('audio page styling preserves the shared composer focus and circular send b
    };
    for(const intent of ['voice','music','song','sfx','ambience']) {
     if(intent!=='voice') await page.getByRole('navigation',{name:'Audio test intent'}).getByRole('button',{name:intent,exact:true}).click();
+    if(intent==='voice'){
+     await expect(assistant).toBeVisible();
+     await expect(assistant).toContainText('Milo');
+     const field=page.locator('[data-workspace-prompt]');
+     assert.equal(await field.evaluate(el => !!el.closest('.app-prompt-surface') && !el.closest('[data-voice]')),true);
+     assert.ok((await assistant.boundingBox())!.y < (await field.boundingBox())!.y);
+    }
+    if(intent==='voice' && width===390 && theme==='light'){
+     const script=page.locator('#audio-creation-text');
+     await page.getByRole('button',{name:'Shorten',exact:true}).click();
+     assert.equal(await assistant.getAttribute('aria-selected'),'true');
+     assert.equal(await message.evaluate(el=>document.activeElement===el),true);
+     assert.match(await message.inputValue(),/shorten/i);
+     assert.equal(await script.inputValue(),'Keep this script.');
+     await message.fill('My unsent direction');
+     await page.getByRole('tab',{name:'Prompt',exact:true}).click();
+     await page.getByRole('button',{name:'Resume with Milo',exact:true}).click();
+     assert.equal(await message.inputValue(),'My unsent direction');
+     await message.fill('');
+     await page.getByRole('tab',{name:'Prompt',exact:true}).click();
+    }
     await assistant.click();await verifyShape();
     if(intent==='voice') {
      await message.fill('Keep the delivery natural.');await send.click();
@@ -61,6 +82,7 @@ test('audio page styling preserves the shared composer focus and circular send b
      await page.locator('#audio-creation-text').focus();
      assert.equal(await page.locator('#audio-creation-text').evaluate(el=>getComputedStyle(el).outlineStyle),'none');
      await expect(page.locator('#audio-creation-text')).toHaveValue('Keep this script.');
+     await page.locator('summary[aria-label="Model settings"]').click();
      const model=page.getByRole('combobox',{name:'Model',exact:true});await model.focus();
      assert.notEqual(await model.evaluate(el=>getComputedStyle(el).outlineStyle),'none','audio settings outside the composer retain focus indicators');
     }

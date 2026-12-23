@@ -33,7 +33,7 @@ export function studioModelIdFromSpelling(value: string, selectedModelId?: strin
   return matches?.size === 1 ? [...matches][0] : value;
 }
 
-type AudioChoice = { soundModel?: typeof AUDIO_SOUND_MODELS[number]; mode?: typeof AUDIO_PACK_VALUES[number]; voiceModel?: keyof typeof AUDIO_VOICE_MODEL_LABELS; musicModel?: 'clip' | 'pro' | 'lyria-3.5' };
+type AudioChoice = { soundModel?: typeof AUDIO_SOUND_MODELS[number]; mode?: typeof AUDIO_PACK_VALUES[number]; voiceModel?: keyof typeof AUDIO_VOICE_MODEL_LABELS; musicModel?: 'clip' | 'pro' | 'lyria-3.5' | 'lyria-4' };
 const audioChoices = new Map<string, AudioChoice>();
 for (const mode of AUDIO_PACK_VALUES) {
   const pack = getAudioPackConfig(mode);
@@ -60,6 +60,10 @@ for (const [voiceModel, aliases] of [
 ] as const) for (const alias of aliases) {
   names.add(words(alias));
   audioChoices.set(words(alias), { voiceModel });
+}
+for (const name of ['Lyria 4', 'Google Lyria 4']) {
+  names.add(words(name));
+  audioChoices.set(words(name), { musicModel: 'lyria-4' });
 }
 for (const name of ['Lyria 3.5', 'Google Lyria 3.5']) {
   names.add(words(name));

@@ -102,6 +102,39 @@ test('actual workspace handles local intent history and retires stale asynchrono
     assert.equal(new URLSearchParams(dom.window.location.search).get('job'),'linked-job');
     assert.equal(dom.window.document.querySelector('textarea')?.value,'Voice draft');
     await traverse('forward');assert.equal(intent(),'sfx');
+    const prompt = () => dom.window.document.querySelector<HTMLTextAreaElement>('#audio-creation-text')!.value;
+    const oneTimer = () => {
+      assert.equal(dom.window.document.querySelectorAll('input[type=range][aria-label*=uration],input[type=range][aria-label*=length]').length,1);
+      assert.equal([...dom.window.document.querySelectorAll('button')].some(el=>/^\d+ s$/.test(el.textContent??'')),false);
+    };
+    oneTimer();
+    await click('Impact');await click('Metal');await click('Close');
+    assert.match(prompt(),/An electric click.*isolated impact.*metallic.*microphone/s);
+    await click('Wood');assert.doesNotMatch(prompt(),/metallic/);
+    await choose('Music');oneTimer();
+    assert.equal(dom.window.document.querySelectorAll('nav button').length,4);
+    await click('Pop');await click('Under speech');
+    const style = prompt();
+    await click('With vocals');assert.equal(intent(),'song');oneTimer();
+    assert.equal(prompt(),style);
+    assert.ok(generateButton().disabled,'the user needs to add lyrics first');
+    await click('Duet');assert.match(prompt(),/singers/);
+    const lyrics = dom.window.document.querySelector<HTMLTextAreaElement>('#audio-creation-lyrics')!;
+    await act(async()=>{
+      Object.getOwnPropertyDescriptor(dom.window.HTMLTextAreaElement.prototype,'value')!.set!.call(lyrics,'Stay with me');
+      lyrics.dispatchEvent(new dom.window.Event('input',{bubbles:true}));
+    });
+    await click('Instrumental');assert.equal(intent(),'music');
+    assert.equal(prompt(),style);
+    assert.equal(dom.window.document.querySelector('#audio-creation-lyrics'),null);
+    await click('With vocals');
+    await choose('Ambiences');oneTimer();await click('Forest');await click('Night');
+    assert.match(prompt(),/Gentle rain.*trees.*night/s);
+    await choose('Music');
+    assert.equal(intent(),'song');
+    assert.equal(dom.window.document.querySelector<HTMLTextAreaElement>('#audio-creation-lyrics')?.value,'Stay with me');
+    assert.match(prompt(),/singers/);
+    assert.equal(review.runs.length,0,'no helper, switch or restore submits a paid job');
     await act(async()=>root.render(null));
     dom.window.history.replaceState(null,'','/app/audio');
     localStorage.setItem('maxvideoai.audio.creation.v1:a',JSON.stringify({version:1,drafts:{voice:{
@@ -111,8 +144,9 @@ test('actual workspace handles local intent history and retires stale asynchrono
     await click('Generate');
     await act(async()=>review.runs.at(-1).resolve(generateResult('same-speaker')));
     const count = review.runs.length;
-    assert.equal(dom.window.document.querySelector('aside > article strong')?.textContent,'Qwen3 TTS 1.7B · Vivian');
-    await click('New line with this voice');
+    assert.equal(dom.window.document.querySelector('aside > article strong')?.textContent,'Vivian');
+    assert.ok(dom.window.document.querySelector('button[aria-label="New line with this voice"]'));
+    await click('New line');
     assert.equal(dom.window.document.querySelector('textarea')?.value,'');
     assert.equal(dom.window.document.activeElement, dom.window.document.querySelector('textarea'));
     assert.equal((dom.window.document.querySelector('select[aria-label=Voice]') as HTMLSelectElement).value,'Vivian');

@@ -10,7 +10,7 @@ const settingTypes: Record<keyof StudioConversationQuoteSettings,'boolean'|'numb
   imageWidth:'number',imageHeight:'number',outputFormat:'string',fps:'number',loop:'boolean',
   hdr:'boolean',exrExport:'boolean',enableWebSearch:'boolean',voiceModel:'string',musicModel:'string',
   qwenVoice:'string',minimaxVoiceId:'string',seedAudioVoice:'string',soundModel:'string',
-  seedAudioOutputFormat:'string',seedAudioSampleRate:'number',elevenVoiceId:'string',elevenStability:'number',elevenSimilarityBoost:'number',
+  voiceBitrateKbps:'number',seedAudioOutputFormat:'string',seedAudioSampleRate:'number',elevenVoiceId:'string',elevenStability:'number',elevenSimilarityBoost:'number',
   musicEnabled:'boolean',exportAudioFile:'boolean',language:'string',startTimeSec:'number',retakeMode:'string',extendPosition:'string',
   keyframeIndexes:'string',reasoningLevel:'string',seed:'number',
 };

@@ -22,6 +22,9 @@ export const AUDIO_LYRIA3_CLIP_MAX_DURATION_SEC = 30;
 export const AUDIO_LYRIA3_PRO_MAX_DURATION_SEC = 184;
 export const AUDIO_LYRIA3_MODEL_VALUES = ['clip', 'pro', 'lyria-3.5'] as const;
 export type AudioLyria3Model = (typeof AUDIO_LYRIA3_MODEL_VALUES)[number];
+export const AUDIO_MUSIC_MODEL_VALUES = [...AUDIO_LYRIA3_MODEL_VALUES, 'lyria-4'] as const;
+export type AudioMusicModel = (typeof AUDIO_MUSIC_MODEL_VALUES)[number];
+export type AudioQualityMusicModel = Extract<AudioMusicModel, 'lyria-3.5' | 'lyria-4'>;
 export const DEFAULT_AUDIO_LYRIA3_MODEL: AudioLyria3Model = 'clip';
 export const AUDIO_LYRIA3_BPM_VALUES = [70, 90, 110, 130, 150] as const;
 export type AudioLyria3Bpm = (typeof AUDIO_LYRIA3_BPM_VALUES)[number];
@@ -91,12 +94,17 @@ export const AUDIO_VOICE_MODELS = ['eleven-v4', 'eleven-v4-turbo', 'minimax-2.8-
   'seed-1.5', 'qwen3-1.7b', 'seed', 'minimax'] as const;
 export type AudioVoiceModel = typeof AUDIO_VOICE_MODELS[number];
 export const AUDIO_QWEN_VOICES = ['Ryan', 'Aiden', 'Vivian', 'Serena', 'Uncle_Fu', 'Dylan', 'Eric', 'Ono_Anna', 'Sohee'] as const;
-export const AUDIO_SOUND_MODELS = ['minimax-music-3', 'stable-audio-3', 'mirelo-2.1'] as const;
+export const AUDIO_SMALL_SFX_MAX_DURATION_SEC = 120;
+export const AUDIO_ACE_MIN_DURATION_SEC = 5;
+export const AUDIO_SOUND_MODELS = ['minimax-music-3', 'ace-step', 'stable-audio-3', 'stable-audio-3-small-sfx', 'mirelo-2.1'] as const;
 export type AudioSoundModel = typeof AUDIO_SOUND_MODELS[number];
 export const AUDIO_SOUND_ROUTES = {
+  'ace-step': { model: 'fal-ai/ace-step', key: 'ace_step', label: 'ACE-Step' },
+  'stable-audio-3-small-sfx': { model: 'fal-ai/stable-audio-3/small/sfx/text-to-audio', key: 'stable_audio_3_small_sfx', label: 'Stable Audio 3 Small SFX' },
   'minimax-music-3': { model: 'minimax/music-3', key: 'minimax_music_3', label: 'MiniMax Music 3' },
   'stable-audio-3': { model: 'fal-ai/stable-audio-3/medium/text-to-audio', key: 'stable_audio_3', label: 'Stable Audio 3 Medium' },
   'mirelo-2.1': { model: 'mirelo-ai/sfx2.1/video-to-audio', key: 'mirelo_sfx_2_1', label: 'Mirelo SFX 2.1 Stereo' },
+  'lyria-4': { model: 'lyria-4', key: 'gemini_lyria_4', label: 'Google Lyria 4' },
   'lyria-3.5': { model: 'google/lyria-3.5', key: 'lyria_3_5', label: 'Google Lyria 3.5' },
 };
 export const AUDIO_SEED_15 = 'bytedance/seed-audio-1.5/text-to-audio';
@@ -109,6 +117,12 @@ export const AUDIO_CHARACTER_ROUTES = {
 };
 export const isElevenVoice = (model: unknown) => model === 'eleven-v4' || model === 'eleven-v4-turbo';
 export const isMinimaxVoice = (model: unknown) => model === 'minimax' || model === 'minimax-2.8-hd' || model === 'minimax-2.8-turbo';
+export const MP3_SPEECH_BITRATES_KBPS = [32, 64, 96, 128, 192, 256] as const;
+export const DEFAULT_MP3_SPEECH_KBPS = 128;
+/** Voice-only preserves the provider MP3. Cinematic modes have their own final mix encoder. */
+export function voiceMp3Rates(model: unknown): readonly number[] {
+  return isElevenVoice(model) ? [32, 64, 96, 128, 192] : isMinimaxVoice(model) ? [32, 64, 128, 256] : [];
+}
 export const acceptsVoiceSample = (model: unknown) => model === 'seed' || model === 'seed-1.5' || model === 'qwen3-1.7b';
 export const isAudioVoiceModel = (model: unknown): model is AudioVoiceModel => AUDIO_VOICE_MODELS.some(value => value === model);
 
@@ -133,7 +147,7 @@ export type AudioPricingInput = {
   voiceMode?: AudioVoiceMode | null;
   mood?: AudioMood | null;
   script?: string | null;
-  musicModel?: AudioLyria3Model | null;
+  musicModel?: AudioMusicModel | null;
   musicBpm?: number | null;
   musicEnabled?: boolean | null;
 };
@@ -267,6 +281,7 @@ export type AudioGenerateRequestBody = {
   qwenVoice?: string;
   voiceModel?: AudioVoiceModel;
   elevenVoiceId?: string;
+  voiceBitrateKbps?: number;
   elevenStability?: number;
   elevenSimilarityBoost?: number;
   minimaxVoiceId?: string;
@@ -302,6 +317,7 @@ export type AudioGenerateRequestBody = {
 export const AUDIO_CINEMATIC_MAX_DURATION_SEC = 10;
 
 export type AudioGenerateResponse = {
+  waveformPeaks?: number[];
   ok: true;
   jobId: string;
   videoUrl: string | null;
@@ -345,6 +361,11 @@ export function coerceAudioLyria3Model(value: unknown): AudioLyria3Model | null 
   if (typeof value !== 'string') return null;
   const normalized = value.trim().toLowerCase();
   return AUDIO_LYRIA3_MODEL_VALUES.find((entry) => entry === normalized) ?? null;
+}
+
+export function coerceAudioMusicModel(value: unknown): AudioMusicModel | null {
+  const id = typeof value === 'string' ? value.trim().toLowerCase() : '';
+  return AUDIO_MUSIC_MODEL_VALUES.find(entry => entry === id) ?? null;
 }
 
 export function coerceAudioLyria3Bpm(value: unknown): AudioLyria3Bpm | null {
@@ -434,12 +455,16 @@ function countAudioBillingCharacters(script?: string | null, fallbackDurationSec
   return 1;
 }
 
-function resolveLyria3ModelForPricing(durationSec: number, musicModel?: AudioLyria3Model | null): AudioLyria3Model {
+function resolveLyria3ModelForPricing(durationSec: number, musicModel?: AudioMusicModel | null): AudioMusicModel {
   if (musicModel) return musicModel;
   return durationSec <= AUDIO_LYRIA3_CLIP_MAX_DURATION_SEC ? 'clip' : 'pro';
 }
 
-function buildMusicVendorCostComponent(input: { durationSec: number; musicModel?: AudioLyria3Model | null }) {
+function buildMusicVendorCostComponent(input: { durationSec: number; musicModel?: AudioMusicModel | null }) {
+  if (input.musicModel === 'lyria-4') {
+    const { label, model } = AUDIO_SOUND_ROUTES['lyria-4'];
+    return { type: 'music_gemini_lyria_4', label, model, unit: 'audio', amountCents: 10 };
+  }
   if (input.musicModel === 'lyria-3.5') {
     const { label, model } = AUDIO_SOUND_ROUTES['lyria-3.5'];
     return { type: 'music_lyria_3_5', label, model, unit: 'audio', amountCents: 10 };
@@ -505,16 +530,21 @@ function buildAudioVendorCostComponents(input: {
   durationSec: number;
   voiceMode?: AudioVoiceMode | null;
   script?: string | null;
-  musicModel?: AudioLyria3Model | null;
+  musicModel?: AudioMusicModel | null;
   musicEnabled?: boolean | null;
 }) {
   if (input.soundModel === 'minimax-music-3') {
     const { label, model } = AUDIO_SOUND_ROUTES[input.soundModel];
     return [{ type: 'music_minimax_3', label, model, unit: 'sec', units: input.durationSec, amountCents: input.durationSec * 0.2 }];
   }
-  if (input.soundModel === 'stable-audio-3') {
+  if (input.soundModel === 'ace-step') {
     const { label, model } = AUDIO_SOUND_ROUTES[input.soundModel];
-    return [{ type: 'ambience_stable_audio_3', label, model, unit: 'audio', amountCents: 3.76 }];
+    return [{ type: 'music_ace_step', label, model, unit: 'sec', units: input.durationSec, amountCents: input.durationSec * 0.02 }];
+  }
+  if (input.soundModel === 'stable-audio-3' || input.soundModel === 'stable-audio-3-small-sfx') {
+    const { label, model, key } = AUDIO_SOUND_ROUTES[input.soundModel];
+    const role = input.pack === 'sfx_only' ? 'sound_design_' : 'ambience_';
+    return [{ type: role + key, label, model, unit: 'audio', amountCents: input.soundModel === 'stable-audio-3' ? 3.76 : 2.06 }];
   }
   if (input.pack === 'song') return [{ type: 'music_minimax_2_6', label: 'MiniMax Music 2.6', model: AUDIO_SONG_MODEL_ID, unit: 'audio', amountCents: 15 }];
   if (input.pack === 'ambience_only') return [{ type: 'ambience_stable_audio_25', label: 'Stable Audio 2.5', model: AUDIO_AMBIENCE_MODEL_ID, unit: 'audio', amountCents: 20 }];
@@ -596,7 +626,7 @@ export function buildAudioVendorCostFacts(input: {
   durationSec: number;
   voiceMode?: AudioVoiceMode | null;
   script?: string | null;
-  musicModel?: AudioLyria3Model | null;
+  musicModel?: AudioMusicModel | null;
   musicEnabled?: boolean | null;
 }) {
   if (input.pack === 'sfx_only' && (!Number.isFinite(input.durationSec) || input.durationSec < AUDIO_MIN_DURATION_SEC || input.durationSec > AUDIO_SFX_MAX_DURATION_SEC)) {

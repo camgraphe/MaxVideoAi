@@ -13,12 +13,15 @@ export async function generateElevenVoiceTrack(input: ValidatedAudioGenerateRequ
     text: input.script, voice: input.elevenVoiceId, stability: input.elevenStability,
     similarity_boost: input.elevenSimilarityBoost,
     ...(input.language && input.language !== 'auto' ? { language_code: languageCodes[input.language] } : {}),
-    output_format: 'mp3_44100_128', apply_text_normalization: 'auto', timestamps: true,
+    output_format: `mp3_44100_${input.voiceBitrateKbps ?? 128}`, apply_text_normalization: 'auto', timestamps: true,
   }), { candidates: [candidate], subscribe });
 }
 
 /** Exact routes: one candidate means no second paid generation after failure/timeout. */
 export async function generateSongTrack(input: { prompt: string; lyrics: string; soundModel?: AudioSoundModel; durationSec?: number }, subscribe?: AudioProviderSubscribe) {
+  if (input.soundModel === 'ace-step') return runAudioRoleWithFallback('music', () => ({
+    tags: input.prompt, lyrics: input.lyrics, duration: input.durationSec,
+  }), { candidates: [AUDIO_SOUND_ROUTES[input.soundModel]], subscribe });
   if (input.soundModel === 'minimax-music-3') return runAudioRoleWithFallback('music', () => ({
     prompt: input.prompt, lyrics: input.lyrics, duration: input.durationSec,
   }), { candidates: [AUDIO_SOUND_ROUTES[input.soundModel]], subscribe });
@@ -29,7 +32,7 @@ export async function generateSongTrack(input: { prompt: string; lyrics: string;
 }
 
 export async function generateAmbienceTrack(input: { prompt: string; durationSec: number; soundModel?: AudioSoundModel }, subscribe?: AudioProviderSubscribe) {
-  if (input.soundModel === 'stable-audio-3') return runAudioRoleWithFallback('soundDesign', () => ({
+  if (input.soundModel === 'stable-audio-3' || input.soundModel === 'stable-audio-3-small-sfx') return runAudioRoleWithFallback('soundDesign', () => ({
     prompt: input.prompt, duration: input.durationSec, negative_prompt: 'music, speech, singing', output_format: 'wav',
   }), { candidates: [AUDIO_SOUND_ROUTES[input.soundModel]], subscribe });
   return runAudioRoleWithFallback('soundDesign', () => ({
@@ -47,7 +50,7 @@ export async function generateMinimaxVoiceTrack(input: ValidatedAudioGenerateReq
     ...(modern ? { prompt: input.script } : { text: input.script }),
     voice_setting: { voice_id: input.minimaxVoiceId, speed: input.seedAudioSpeed ?? 1, vol: input.seedAudioVolume ?? 1,
       pitch: input.seedAudioPitch ?? 0, emotion: 'neutral', english_normalization: language === 'English' },
-    audio_setting: { format: 'mp3', sample_rate: 44100, channel: 1 },
+    audio_setting: { format: 'mp3', sample_rate: 44100, channel: 1, ...(input.voiceBitrateKbps ? { bitrate: input.voiceBitrateKbps * 1000 } : {}) },
     language_boost: language, output_format: 'url',
   }), { candidates: [modern ?? { key: 'minimax_speech_02_hd', label: 'MiniMax Speech-02 HD', model: AUDIO_MINIMAX_SPEECH_MODEL_ID }], subscribe });
 }

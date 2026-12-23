@@ -11,10 +11,17 @@ import { inspectSourceVideo, resolveAudioAspectRatio } from './media';
 import { loadSourceJob } from './audio-generate-jobs';
 import { AudioGenerationError, resolveAudioRenderDuration, validateAudioGenerateRequest } from './audio-generate-validation';
 import { isVideoBackedPack, readQuotedSoundDesignModel } from './audio-generate-snapshots';
+import { isLyria4Configured } from './providers/gemini-lyria';
 import { isGoogleVertexLyria3Configured } from './providers/google-vertex-lyria';
 import type { ResolveServerPricingPolicyDependencies } from '@/server/pricing/resolve-pricing-policy';
 
 export function assertAudioProviderConfigured(normalized: ReturnType<typeof validateAudioGenerateRequest>, env = process.env) {
+  if (normalized.musicModel === 'lyria-4') {
+    if (normalized.pack !== 'music_only' || !isLyria4Configured(env)) {
+      throw new AudioGenerationError('Lyria 4 is currently unavailable.', { status: 503, code: 'audio_provider_unavailable' });
+    }
+    return;
+  }
   const music = normalized.pack === 'music_only' || normalized.musicEnabled;
   if (music && normalized.musicModel !== 'lyria-3.5' && !isGoogleVertexLyria3Configured(env)) throw new AudioGenerationError('Lyria is currently unavailable.', { status: 503, code: 'audio_provider_unavailable' });
   if ((normalized.pack !== 'music_only' || normalized.musicModel === 'lyria-3.5') && !(env.FAL_API_KEY || env.FAL_KEY)) throw new AudioGenerationError('Audio provider is currently unavailable.', { status: 503, code: 'audio_provider_unavailable' });
@@ -89,7 +96,17 @@ export async function prepareAudioRun(body: AudioGenerateRequestBody, userId: st
     (isVideoBackedPack(normalized.pack) ? '16:9' : null);
   const voiceSampleSeconds = normalized.voiceSampleUrl && normalized.voiceModel !== 'seed'
     ? await (dependencies.inspectVoiceSample ?? inspectVoiceSample)(normalized.voiceSampleUrl, userId) : undefined;
-  const pricingSnapshot = await computeCanonicalAudioBillingSnapshot({
+  const pricingSnapshot = await priceMeasuredAudio(normalized, durationSec, voiceSampleSeconds, dependencies.pricingPolicy);
+  const inputKey = audioQuoteInputKey(userId, normalized, durationSec, pricingSnapshot);
+  return { ...(voiceSampleSeconds ? { voiceSampleSeconds } : {}), normalized, packConfig, sourceJob, sourceVideoUrl, sourceProbe, durationSec, aspectRatio, pricingSnapshot, inputKey };
+}
+
+/** Price already measured inputs. Display-only alternatives never re-open the media. */
+export function priceMeasuredAudio(
+  normalized: ReturnType<typeof validateAudioGenerateRequest>, durationSec: number,
+  voiceSampleSeconds?: number, pricingPolicy?: ResolveServerPricingPolicyDependencies,
+) {
+  return computeCanonicalAudioBillingSnapshot({
     pack: normalized.pack,
     durationSec,
     mood: normalized.mood ?? null,
@@ -101,7 +118,5 @@ export async function prepareAudioRun(body: AudioGenerateRequestBody, userId: st
     musicModel: normalized.musicModel,
     musicBpm: normalized.musicBpm,
     musicEnabled: normalized.musicEnabled,
-  }, { pricingPolicy: dependencies.pricingPolicy });
-  const inputKey = audioQuoteInputKey(userId, normalized, durationSec, pricingSnapshot);
-  return { ...(voiceSampleSeconds ? { voiceSampleSeconds } : {}), normalized, packConfig, sourceJob, sourceVideoUrl, sourceProbe, durationSec, aspectRatio, pricingSnapshot, inputKey };
+  }, { pricingPolicy });
 }

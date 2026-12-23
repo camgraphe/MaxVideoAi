@@ -1,4 +1,4 @@
-import { acceptsVoiceSample, AUDIO_MINIMAX_VOICE_VALUES, AUDIO_QWEN_VOICES, AUDIO_SEED_AUDIO_VOICE_VALUES, isElevenVoice, isMinimaxVoice, isAudioVoiceModel, coerceAudioLyria3Model, AUDIO_SOUND_MODELS } from '@/lib/audio-generation';
+import { acceptsVoiceSample, AUDIO_MINIMAX_VOICE_VALUES, AUDIO_QWEN_VOICES, AUDIO_SEED_AUDIO_VOICE_VALUES, isElevenVoice, isMinimaxVoice, isAudioVoiceModel, coerceAudioMusicModel, AUDIO_SOUND_MODELS } from '@/lib/audio-generation';
 import { DEFAULT_ELEVEN_VOICE_ID, findElevenVoice } from '@/lib/audio-eleven-voices';
 import type { AudioCreationDraft } from '@/lib/audio-creation';
 import type { AudioJobSettingsSnapshot } from './audio-workspace-types';
@@ -28,12 +28,19 @@ export function audioCreationReusePatch(snapshot: AudioJobSettingsSnapshot, draf
     prompt: snapshot.prompt ?? '', script: snapshot.script ?? '', lyrics: snapshot.lyrics ?? '',
     voiceModel: isAudioVoiceModel(snapshot.voiceModel) ? snapshot.voiceModel : 'seed',
     qwenVoice: snapshot.qwenVoice ?? 'Ryan', soundModel: AUDIO_SOUND_MODELS.find(model => model === snapshot.soundModel),
+    voiceBitrateKbps: snapshot.voiceBitrateKbps ?? 128,
     elevenVoiceId: snapshot.elevenVoiceId ?? DEFAULT_ELEVEN_VOICE_ID, elevenStability: snapshot.elevenStability ?? 0.5, elevenSimilarityBoost: snapshot.elevenSimilarityBoost ?? 0.75, minimaxVoiceId: snapshot.minimaxVoiceId ?? 'English_FriendlyPerson',
     voice: snapshot.seedAudioVoice ?? 'default', speed: snapshot.seedAudioSpeed ?? 1, volume: snapshot.seedAudioVolume ?? 1, pitch: snapshot.seedAudioPitch ?? 0,
     outputFormat: snapshot.seedAudioOutputFormat ?? 'mp3', sampleRate: snapshot.seedAudioSampleRate ?? 24000,
     voiceDelivery: snapshot.voiceDelivery ?? 'cinematic', voiceProfile: snapshot.voiceProfile ?? 'balanced', voiceGender: snapshot.voiceGender ?? 'female',
-    language: snapshot.language ?? 'auto', mood: snapshot.mood ?? 'dreamy',
-    durationSec: snapshot.requestedDurationSec ?? snapshot.durationSec ?? draft.durationSec, musicModel: coerceAudioLyria3Model(snapshot.musicModel) ?? 'clip', bpm: snapshot.musicBpm ?? 110,
-    reference: snapshot.refs?.voiceSampleUrl ? { url: snapshot.refs.voiceSampleUrl, name: referenceLabel } : null,
+    language: snapshot.language ?? 'auto', mood: snapshot.mood ?? 'dreamy', intensity: snapshot.intensity ?? 'standard',
+    qualityMusicModel: snapshot.musicModel === 'lyria-4' || snapshot.musicModel === 'lyria-3.5' ? snapshot.musicModel : draft.qualityMusicModel,
+    durationSec: snapshot.requestedDurationSec ?? snapshot.durationSec ?? draft.durationSec, musicModel: coerceAudioMusicModel(snapshot.musicModel) ?? 'clip', bpm: snapshot.musicBpm ?? 110,
+    referenceRequired: Boolean(snapshot.refs?.voiceSampleUrl),
+    reference: snapshot.refs?.voiceSampleUrl
+      ? draft.reference?.url === snapshot.refs.voiceSampleUrl
+        ? draft.reference
+        : { url: snapshot.refs.voiceSampleUrl, name: referenceLabel }
+      : null,
   };
 }

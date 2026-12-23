@@ -63,7 +63,7 @@ test('audio reference upload preserves a later library selection or removal', as
   try {
     const stored = () => JSON.parse(localStorage.getItem('maxvideoai.audio.creation.v1:a')!).drafts.voice.reference;
     const startUpload = async () => {
-      await act(async()=>{const input=dom.window.document.querySelector('input[type=file]')!;Object.defineProperty(input,'files',{configurable:true,value:[new File(['audio'],'upload-A.wav',{type:'audio/wav'})]});input.dispatchEvent(new dom.window.Event('change',{bubbles:true}));});
+      await act(async()=>{const input=dom.window.document.querySelector('input[type=file]');assert.ok(input,'the selected voice accepts samples');Object.defineProperty(input,'files',{configurable:true,value:[new File(['audio'],'upload-A.wav',{type:'audio/wav'})]});input.dispatchEvent(new dom.window.Event('change',{bubbles:true}));});
       assert.ok(review.uploads.length);
       const upload = review.uploads.at(-1);
       assert.equal(upload.expectedUserId, 'a');
@@ -77,7 +77,13 @@ test('audio reference upload preserves a later library selection or removal', as
       await click('Choose from Media');await click('Choose library B');
       assert.equal(upload.signal.aborted, true, 'replacing a reference must cancel its transport');
       assert.equal(stored().name,'Library B');
-      if(scenario==='remove'){await click('Remove');assert.equal(stored(),null);}
+      if(scenario==='remove'){
+        await click('Remove');
+        assert.equal(stored(),null);
+        const draft = JSON.parse(localStorage.getItem('maxvideoai.audio.creation.v1:a')!).drafts.voice;
+        assert.equal(draft.voiceModel, 'seed', 'removing a sample must return to the selected legacy voice, not the catalogue default');
+        assert.equal(draft.referenceRequired, false);
+      }
       await act(async()=>upload({url:'https://fixture.example/upload-A.wav',name:'Upload A'}));
       assert.equal(stored()?.name ?? null,scenario==='replace'?'Library B':null,'obsolete upload must not replace the later choice');
       assert.ok(!dom.window.document.body.textContent?.includes('Upload A'));

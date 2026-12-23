@@ -8,7 +8,8 @@ import {
   type AudioIntensity,
   type AudioMood,
 } from '@/lib/audio-generation';
-import { buildMusicPrompt, limitProviderPrompt } from './prompts';
+import { extractLyriaAudioDataUrl } from './lyria-output';
+import { buildInstrumentalPrompt, buildMusicPrompt, limitProviderPrompt } from './prompts';
 import type { AudioProviderResult } from './types';
 
 type GoogleServiceAccount = {
@@ -147,32 +148,16 @@ function asRecord(value: unknown): Record<string, unknown> | null {
   return value && typeof value === 'object' && !Array.isArray(value) ? (value as Record<string, unknown>) : null;
 }
 
-function extractAudioDataUrl(raw: unknown): string | null {
-  const record = asRecord(raw);
-  const outputs = Array.isArray(record?.outputs) ? record.outputs : [];
-  for (const output of outputs) {
-    const item = asRecord(output);
-    if (!item || item.type !== 'audio') continue;
-    const data = typeof item.data === 'string' && item.data.trim() ? item.data.trim() : null;
-    if (!data) continue;
-    if (data.startsWith('data:audio/')) return data;
-    const mime =
-      (typeof item.mime_type === 'string' && item.mime_type.trim()) ||
-      (typeof item.mimeType === 'string' && item.mimeType.trim()) ||
-      'audio/mpeg';
-    return `data:${mime};base64,${data}`;
-  }
-  return null;
-}
-
 function buildPrompt(input: {
   durationSec: number;
   mood: AudioMood;
   intensity: AudioIntensity;
   musicModel?: AudioLyria3Model | null;
   musicBpm?: number | null;
+  standalone?: boolean;
   prompt?: string | null;
 }) {
+  if (input.standalone) return buildInstrumentalPrompt(input);
   const base = buildMusicPrompt(input.mood, input.intensity, input.prompt);
   const durationInstruction =
     (input.musicModel ?? (input.durationSec <= AUDIO_LYRIA3_CLIP_MAX_DURATION_SEC ? 'clip' : 'pro')) === 'clip'
@@ -193,6 +178,7 @@ export async function generateGoogleVertexLyria3Track(input: {
   intensity: AudioIntensity;
   musicModel?: AudioLyria3Model | null;
   musicBpm?: number | null;
+  standalone?: boolean;
   prompt?: string | null;
 }, deps: GoogleVertexLyriaDeps = {}): Promise<AudioProviderResult> {
   if (!isGoogleVertexLyria3DurationSupported(input.durationSec)) {
@@ -233,7 +219,7 @@ export async function generateGoogleVertexLyria3Track(input: {
       const code = typeof error?.status === 'string' ? error.status : response.statusText;
       throw new Error(`Google Vertex Lyria request failed (${response.status}): ${code}`);
     }
-    const audioUrl = extractAudioDataUrl(json);
+    const audioUrl = extractLyriaAudioDataUrl(json);
     if (!audioUrl) {
       throw new Error('Google Vertex Lyria response did not include audio output.');
     }

@@ -58,6 +58,11 @@ test('central admin and public rows read changed product/audio prices without an
       assert.match(row.notes.join(' '), /GPT Image 2.*Fal/);
     }
     assert.equal(before.rows.find((row) => row.id === 'audio:song:0')?.unit, 'song');
+    assert.match(before.rows.find((row) => row.id === 'audio:song:2')!.scenario, /10 s/);
+    assert.equal(before.rows.find((row) => row.id === 'audio:sfx_only:1')?.totalCents,
+      (await computeCurrentAudioSnapshot({pack:'sfx_only', durationSec:10,soundModel:'stable-audio-3'})).totalCents);
+    assert.equal(before.rows.find((row) => row.id === 'audio:ambience_only:2')?.totalCents,
+      (await computeCurrentAudioSnapshot({pack:'ambience_only', durationSec:10,soundModel:'stable-audio-3-small-sfx'})).totalCents);
     assert.deepEqual(before.rows.find((row) => row.id === 'audio:voice_only:0')?.policySelector,
       { engineId: 'audio-generation', mode: 'voice_only', resolution: 'audio' });
     const missingTool = before.rows.find(row => row.id === 'denoise:standard')!;

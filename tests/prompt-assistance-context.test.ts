@@ -55,3 +55,69 @@ test('Every audio editor variant resolves the canonical target and guide without
     assert.ok(!('script' in draft.settings));assert.ok(!('lyrics' in draft.settings));
   }
 });
+
+test('Milo edits song lyrics in a separate chat and treats musical direction as read-only',async()=>{
+  const { audioAssistanceContext } = await import('../frontend/src/lib/prompt-assistance/client-context');
+  const { newAudioDraft } = await import('../frontend/src/lib/audio-creation');
+  const { listAudioCapabilities } = await import('../frontend/src/server/agent-api/audio-capabilities');
+  const { buildPromptAssistanceContext } = await import('../frontend/src/server/prompt-assistance/context');
+  const { promptSessionScope } = await import('../frontend/src/lib/prompt-assistance/session');
+  const audio = () => {
+    const result = listAudioCapabilities();
+    return { ...result, modes: result.modes.map(entry => ({...entry,available:true,
+      variants:entry.variants.map(variant=>({...variant,available:true}))})) };
+  };
+  for (const soundModel of ['minimax-music-3','ace-step',undefined] as const) {
+    const draft = { ...newAudioDraft('song'), soundModel, prompt:'A soft duet with piano.', lyrics:'Les toits de la ville' };
+    const style = audioAssistanceContext('song',draft);
+    const lyrics = audioAssistanceContext('song',draft,'lyrics');
+    assert.equal(promptSessionScope(style),'audio:song');
+    assert.equal(promptSessionScope(lyrics),'audio:song-lyrics');
+    assert.deepEqual(lyrics.readOnlyText,{ musicalDirection:draft.prompt });
+    assert.deepEqual(style.readOnlyText,{ lyrics:draft.lyrics });
+    assert.equal(JSON.stringify(lyrics.settings).includes(draft.lyrics),false);
+    const request = { sessionId:randomUUID(),requestId:randomUUID(),draftRevision:0,locale:'fr' as const,
+      message:'Écrire un refrain',draft:{...lyrics,target:'lyrics' as const,text:draft.lyrics} };
+    const run = (patch:object={})=>buildPromptAssistanceContext('owner',{...request,draft:{...request.draft,...patch}},{audio});
+    const result = await run();
+    assert.equal(result.target,'lyrics');
+    assert.equal(result.maxChars,3500);
+    await assert.rejects(run({text:'a'.repeat(3501)}),/DRAFT_TOO_LONG/);
+    await assert.rejects(run({target:'prompt'}));
+    await assert.rejects(run({workflow:'song'}));
+    await assert.rejects(run({readOnlyText:{lyrics:'Bad other target'}}));
+    await assert.rejects(run({readOnlyText:{musicalDirection:'a'.repeat(2001)}}));
+    await assert.rejects(run({...audioAssistanceContext('music',newAudioDraft('music')),workflow:'song-lyrics'}));
+  }
+});
+
+test('Milo separates video effects from narration and never receives source media or private locators', async () => {
+  const { soundtrackAssistanceContext } = await import('../frontend/src/lib/prompt-assistance/client-context');
+  const { listAudioCapabilities } = await import('../frontend/src/server/agent-api/audio-capabilities');
+  const { buildPromptAssistanceContext } = await import('../frontend/src/server/prompt-assistance/context');
+  const { promptSessionScope } = await import('../frontend/src/lib/prompt-assistance/session');
+  const audio = () => listAudioCapabilities({ FAL_KEY: 'test' });
+  for (const voice of [false, true]) {
+    const input = {
+      musicEnabled: true, musicModel: 'lyria-3.5' as const, stereo: true, durationSec: 8,
+      voiceModel: 'eleven-v4' as const, sourceVideoUrl:'https://private.example/film', voiceSampleUrl:'https://private.example/audio',
+      sourceJobId:'private', prompt:'private', script:'private', voice,
+    };
+    const live = soundtrackAssistanceContext(input);
+    assert.deepEqual(live.references, []);
+    assert.doesNotMatch(JSON.stringify(live),/private/);
+    assert.equal(live.settings.durationSec, 8);
+    assert.equal(live.settings.voiceModel,voice ? input.voiceModel : undefined);
+    assert.equal(promptSessionScope(live),voice ? 'audio:soundtrack-voice' : 'audio:soundtrack');
+    const target = voice ? 'script' as const : 'prompt' as const;
+    const draft = { ...live, target, text:'We made it.' };
+    const run = (patch:object={})=>buildPromptAssistanceContext('owner',{sessionId:randomUUID(),requestId:randomUUID(),
+      draftRevision:0,locale:'fr',message:'Raccourcis',draft:{...draft,...patch}},{audio});
+    const result = await run();
+    assert.equal(result.target,target);
+    assert.equal(result.maxChars, voice ? 5000 : 2000);
+    await assert.rejects(run({target:voice?'prompt':'script'}));
+    await assert.rejects(run({workflow:voice?'soundtrack':'soundtrack-voice'}));
+    await assert.rejects(run({references:[{fieldId:'source_video',slot:0,label:'Video 1',ref:null}]}));
+  }
+});

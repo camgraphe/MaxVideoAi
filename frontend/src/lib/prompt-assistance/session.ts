@@ -6,9 +6,9 @@ import {promptAnalysisRequestSchema} from './analysis-request';
 export const promptWorkflows = {
   video: ['create', 'modify', 'extend', 'reframe', 'retake', 'keyframes', 'references'],
   image: ['create', 'edit'],
-  audio: ['voice', 'music', 'song', 'sfx', 'ambience'],
+  audio: ['voice', 'music', 'song', 'song-lyrics', 'sfx', 'ambience', 'soundtrack', 'soundtrack-voice'],
 } as const;
-export const promptWorkflowSchema = z.enum(['create','modify','extend','reframe','retake','keyframes','references','edit','voice','music','song','sfx','ambience']);
+export const promptWorkflowSchema = z.enum(['create','modify','extend','reframe','retake','keyframes','references','edit','voice','music','song','song-lyrics','sfx','ambience','soundtrack','soundtrack-voice']);
 export const promptSessionScopeSchema = z.string().refine(value => Object.entries(promptWorkflows).some(([surface, workflows]) => workflows.some(workflow => value === `${surface}:${workflow}`)));
 export function videoPromptWorkflow(mode: string | null, engineId = '') {
   if (mode === 'v2v') return 'modify';

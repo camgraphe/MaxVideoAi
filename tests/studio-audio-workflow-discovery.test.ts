@@ -81,10 +81,20 @@ test('Voice reference availability is exact per variant and never promised for M
     const details=studioAudioCapabilityDetails(catalog,mode.engineId);
     assert.ok(details?.surface==='audio');
     assert.equal(summary.audioWorkflow?.references.voiceSample,'unsupported');
+    assert.doesNotMatch(summary.audioWorkflow!.purpose, /clean owned|Qwen|voice sample/);
+    assert.ok(!details.modes[0].suggestions.some(item => item.use === 'voice_sample'));
     assert.equal(details.modes[0].references.voiceSample,'unsupported');
     assert.ok(!details.references.includes('voice_sample'));
     assert.ok(details.modes[0].variants.every(variant=>variant.voiceSample==='unsupported'));
   }
+});
+
+test('the guide never recommends encoding a sample when only Seed is available for that operation', () => {
+  const voice = listAudioCapabilities(env).modes.find(mode => mode.mode === 'voice_only')!;
+  for (const variant of voice.variants) if (variant.settings.voiceModel === 'qwen3-1.7b') variant.available = false;
+  const facts = studioAudioCapabilitySummary(voice).audioWorkflow!;
+  assert.match(facts.purpose, /clean owned voice sample/);
+  assert.doesNotMatch(facts.purpose, /Qwen/);
 });
 
 test('only fal Lyria 3.5 remains available without Vertex credentials',()=>{
@@ -131,4 +141,28 @@ test('Milo can recover all controls without repeating every list for each combin
   assert.deepEqual(mode.variants.map(({parameterRefs,...rest})=>({
     ...rest,parameters:parameterRefs.map(id=>mode.parameterDefinitions[id]),
   })),details.modes[0].variants);
+});
+
+test('Milo presents the Audio choices first without publishing unavailable recipes or changing quote identities', () => {
+  const full = listAudioCapabilities({...env,GOOGLE_LYRIA_API_KEY:'test'});
+  const before = JSON.stringify(full);
+  const discover = (pack:string) => {
+    const mode = full.modes.find(entry=>entry.mode === pack)!;
+    const details = studioAudioCapabilityDetails(full,mode.engineId);
+    assert.ok(details?.surface==='audio');
+    const choices = details.modes[0].suggestions;
+    for (const suggestion of choices) for (const recipe of [suggestion.recommended,suggestion.economy]) {
+      if (!recipe) continue;
+      assert.ok(mode.variants.some(variant=>variant.available && JSON.stringify(variant.settings)===JSON.stringify(recipe)));
+    }
+    return details.modes[0];
+  };
+  assert.equal(discover('voice_only').suggestions[1].recommended?.voiceModel,'seed-1.5');
+  assert.equal(discover('music_only').suggestions[0].recommended?.musicModel,'lyria-4');
+  assert.equal(discover('sfx_only').suggestions[1].economy?.soundModel,'stable-audio-3-small-sfx');
+  assert.equal(discover('song').variants[0].settings.soundModel,'minimax-music-3');
+  assert.equal(discover('ambience_only').variants[0].settings.soundModel,'stable-audio-3');
+  assert.equal(discover('cinematic').suggestions[0].recommended?.musicEnabled,false);
+  assert.equal(discover('cinematic_voice').suggestions[0].recommended?.soundModel,'mirelo-2.1');
+  assert.equal(JSON.stringify(full),before);
 });

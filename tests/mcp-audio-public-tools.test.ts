@@ -116,9 +116,17 @@ test('the production defaults publish Audio guidance for both MCP profiles', asy
       assert.match(guidance, /explicit approval/i);
       assert.ok(Buffer.byteLength(guidance) <= 2_000);
       const settings = (tools.get('prepare_audio_generation')!.inputSchema.properties?.settings as {
-        properties: { voiceModel: { enum: string[] } };
+        properties: {
+          voiceModel: { enum: string[] }; voiceBitrateKbps: { enum: number[] }; musicBpm: { enum: number[] };
+          seedAudioSampleRate: { enum: number[] }; seedAudioPitch: {minimum:number;maximum:number};
+        };
       });
       assert.ok(settings.properties.voiceModel.enum.includes('eleven-v4'));
+      assert.deepEqual(settings.properties.voiceBitrateKbps.enum,[32,64,96,128,192,256]);
+      assert.deepEqual(settings.properties.musicBpm.enum,[70,90,110,130,150]);
+      assert.deepEqual(settings.properties.seedAudioSampleRate.enum,[8000,16000,24000,32000,44100,48000]);
+      assert.equal(settings.properties.seedAudioPitch.minimum,-12);
+      assert.equal(settings.properties.seedAudioPitch.maximum,12);
       assert.deepEqual(session.calls, [], 'publishing tools cannot prepare, charge or generate');
     });
   }
@@ -200,10 +208,20 @@ test('voice narration alone can reach preparation in French and English without 
     assert.deepEqual(selected[0].variants.map(v=>v.settings.voiceModel),['seed-1.5','qwen3-1.7b','seed']);
     assert.equal((filtered.structuredContent!.reuse as {identity:string}).identity,'original_sample');
     assert.equal(filtered.structuredContent!.revision,catalog.revision);
+    assert.ok(!('suggestions' in selected[0]),'reusing a speaker must not propose a substitution');
+    const choices = await client.callTool({name:'list_audio_capabilities',arguments:{mode:'voice_only',withVoiceSample:true}});
+    const samples = (choices.structuredContent!.modes as Array<{suggestions:unknown}>)[0].suggestions;
+    assert.deepEqual(samples,[{ use:'voice_sample',recommended:{voiceModel:'seed-1.5'},economy:{voiceModel:'qwen3-1.7b'} }]);
     assert.deepEqual(seen,[]);
     const modes = raw.structuredContent!.modes as Array<typeof catalog.modes[number]>;
     const voice = modes.find(entry => entry.mode === 'voice_only')!;
     assert.equal(voice.prompt.required, false);
+    assert.deepEqual((voice as any).suggestions[0],{use:'voice_preset',recommended:{voiceModel:'eleven-v4'},economy:{voiceModel:'eleven-v4-turbo'}});
+    assert.equal(voice.variants[0].settings.voiceModel,'eleven-v4');
+    const music = modes.find(entry=>entry.mode==='music_only')!;
+    assert.equal((music as any).suggestions[0].recommended.musicModel,'lyria-3.5');
+    assert.ok(!(music as any).suggestions.some(choice=>choice.economy),'exclude Vertex when only fal is enabled');
+    assert.equal(modes.find(entry=>entry.mode==='song')!.variants[0].settings.soundModel,'minimax-music-3');
     const eleven = voice.variants.find(entry => entry.settings.voiceModel === 'eleven-v4')!;
     const guide = (eleven as any).settingsGuide;
     assert.deepEqual(guide.required,['script']);

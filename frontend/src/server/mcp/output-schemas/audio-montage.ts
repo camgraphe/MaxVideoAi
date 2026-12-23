@@ -1,4 +1,5 @@
-import { AUDIO_VOICE_MODELS, AUDIO_SOUND_MODELS, AUDIO_LYRIA3_MODEL_VALUES } from '@/lib/audio-generation';
+import { isLyria4Configured } from '@/server/audio/providers/gemini-lyria';
+import { AUDIO_LYRIA3_MODEL_VALUES, AUDIO_VOICE_MODELS, AUDIO_SOUND_MODELS, AUDIO_MUSIC_MODEL_VALUES } from '@/lib/audio-generation';
 import * as z from 'zod/v4';
 import { AUDIO_PACK_VALUES } from '@/lib/audio-generation';
 import { montageSettingsSchema } from '@/lib/studio/montage-contract';
@@ -16,14 +17,25 @@ const audioRequest = z.object({
 }).passthrough();
 export const prepareAudioGenerationOutputSchema = z.object({ ...preparedQuoteFields, summary: audioRequest, fundingMode: z.literal('wallet') }).passthrough();
 export const confirmAudioGenerationOutputSchema = z.object({ ...generationStatusFields, surface: z.literal('audio'), retryAfterSeconds: z.number().nullable() }).passthrough();
+const variantSettings = z.object({
+  soundModel: z.enum(AUDIO_SOUND_MODELS).optional(),
+  voiceModel: z.enum(AUDIO_VOICE_MODELS).optional(),
+  musicEnabled: z.boolean().optional(),
+  musicModel: z.enum(isLyria4Configured() ? AUDIO_MUSIC_MODEL_VALUES : AUDIO_LYRIA3_MODEL_VALUES).optional(),
+}).passthrough();
 export const listAudioCapabilitiesOutputSchema = z.object({
   schemaVersion: z.literal(1), surface: z.literal('audio'),
   modes: z.array(z.object({
     mode: z.enum(AUDIO_PACK_VALUES), engineId: z.string(), label: z.string(), output: z.enum(['audio', 'video_or_both']), available: z.boolean(),
+    suggestions: z.array(z.object({
+      use: z.string(), recommended: variantSettings.optional(), economy: variantSettings.optional(),
+    })).optional(),
     variants: z.array(z.object({
       voiceSample: z.enum(['optional', 'unsupported']).optional(),
       settingsGuide: z.object({ required: strings, optional: strings, requiredWithoutSource: strings.optional() }).optional(),
-      settings: z.object({ soundModel: z.enum(AUDIO_SOUND_MODELS).optional(), voiceModel: z.enum(AUDIO_VOICE_MODELS).optional(), musicEnabled: z.boolean().optional(), musicModel: z.enum(AUDIO_LYRIA3_MODEL_VALUES).optional() }).passthrough(), models: z.array(z.object({ id: z.string(), name: z.string() }).passthrough()), available: z.boolean(), unavailableReason: z.string().nullable() }).passthrough()),
+      settings: variantSettings, models: z.array(z.object({ id: z.string(), name: z.string() }).passthrough()),
+      available: z.boolean(), unavailableReason: z.string().nullable(),
+    }).passthrough()),
     prompt: z.object({ required: z.boolean(), maxChars: z.number() }).passthrough(),
     mood: z.object({ required: z.boolean(), values: strings }).passthrough(),
     narration: z.object({ required: z.literal(true), maxChars: z.number() }).passthrough().nullable(),

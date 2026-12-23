@@ -273,3 +273,28 @@
   .panel .send { min-width: 44px; min-height: 44px; }
   .panel .sendRow { grid-template-columns: minmax(0,1fr) 44px; }
 }
+.root[data-audio-console] .tabs button { display:flex; align-items:center; gap:7px; font-size:14px; min-height:44px; }
+.root[data-audio-console] .tabs button:last-child { color:var(--app-accent,var(--text-primary)); font-weight:600; }
+.root[data-audio-console] .tabs button:last-child svg { color:var(--audio-signal); }
+.root[data-audio-console] .header .undo { padding:0; font-size:12px; }
+.root[data-audio-console] .header .undo button { color:var(--app-accent); font-weight:550; }
+@container (max-width:480px) {
+  .root[data-audio-console] .header .undo span { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+}
+.root[data-audio-console] .manualReferences .sendRow { align-items:center; }
+.root[data-audio-console] .manualReferences .inputReferences { gap:4px 16px; }
+.root[data-audio-console=assistant] .panel[data-assistance-empty] .messageField:not([data-writing]):not([data-assistance-input-notice]) { height:106px; }
+.root[data-audio-console=assistant] .assistant { border-bottom:0; }
+.root[data-audio-console=assistant] .inputSurface { border-top:0; }
+.root[data-audio-console=assistant] .miloTrigger :is(strong,svg:first-child) { display:none; }
+.writingActions { display:flex; flex-wrap:wrap; align-items:center; gap:0 18px; min-width:0; }
+.writingActions button { min-height:40px; font-size:13px; font-weight:500; text-align:left; color:var(--text-secondary); display:flex; align-items:center; gap:6px; background:transparent; padding:0; border:0; }
+.writingActions button:hover { color:var(--app-accent); text-decoration:underline; text-underline-offset:4px; }
+@container (max-width:560px) {
+  .writingActions { gap:0 12px; }
+  .writingActions button { font-size:12px; }
+  .writingActions button:nth-child(n+3) { display:none; }
+}
+@container (max-width:340px) {
+  .writingActions button:nth-child(n+2) { display:none; }
+}

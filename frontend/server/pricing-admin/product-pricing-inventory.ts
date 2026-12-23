@@ -71,7 +71,8 @@ export async function loadAdminProductPricing(durationSec = 10): Promise<Product
       const facts = buildAudioPricingPresentation(input);
       const characterBased = Boolean(input.voiceModel && input.voiceModel !== 'seed' && input.voiceModel !== 'seed-1.5');
       await capture({ id, category: 'audio', label,
-        scenario: input.soundModel === 'minimax-music-3' ? `1 chanson · maximum ${input.durationSec} s` : input.pack === 'song' ? '1 chanson · durée choisie par le fournisseur'
+        scenario: input.soundModel === 'minimax-music-3' ? `1 chanson · maximum ${input.durationSec} s`
+          : input.soundModel === 'ace-step' ? `1 chanson · durée demandée ${input.durationSec} s` : input.pack === 'song' ? '1 chanson · durée choisie par le fournisseur'
           : characterBased ? `1 000 caractères${config.requiresVideo ? ` · ${seconds} s de vidéo source` : ''}` : `${seconds} s${config.requiresVideo ? ' · vidéo de référence' : ''}`,
         currency: 'USD', totalCents: null, supplierCents: facts.vendorSubtotalCents, supplierBasis: 'catalogue',
         quantity: characterBased || input.pack === 'song' ? 1 : facts.durationSec,

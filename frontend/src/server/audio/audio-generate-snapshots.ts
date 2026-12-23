@@ -53,6 +53,7 @@ export function buildInitialAudioSettingsSnapshot(params: {
     voiceModel: normalized.voiceModel,
     qwenVoice: normalized.qwenVoice,
     soundModel: normalized.soundModel,
+    ...(normalized.voiceBitrateKbps != null ? { voiceBitrateKbps: normalized.voiceBitrateKbps } : {}),
     elevenVoiceId: normalized.elevenVoiceId,
     elevenStability: normalized.elevenStability,
     elevenSimilarityBoost: normalized.elevenSimilarityBoost,

@@ -9,7 +9,7 @@ import { useAudioCreationQuote } from '../frontend/app/(core)/(workspace)/app/au
 import { audioCreationReusePatch } from '../frontend/app/(core)/(workspace)/app/audio/_lib/audio-creation-reuse';
 import { validateAudioGenerateRequest } from '../frontend/src/server/audio/audio-generate-validation';
 import { useAudioCreationScope } from '../frontend/app/(core)/(workspace)/app/audio/_hooks/useAudioCreationScope';
-import { buildAudioCreationRequest, newAudioDraft, repairAudioCreationDraft, type AudioCreationIntent } from '../frontend/src/lib/audio-creation';
+import { buildAudioCreationRequest, isAudioDraftReady, newAudioDraft, repairAudioCreationDraft, type AudioCreationIntent } from '../frontend/src/lib/audio-creation';
 
 function environment(fetchImpl?: typeof fetch) {
   const dom = new JSDOM('<div id="root"></div>', { url: 'http://localhost/app/audio' });
@@ -271,4 +271,67 @@ test('historical Seed voice settings roundtrip through reuse, draft and validate
   assert.equal(result.voiceModel, 'seed'); assert.equal(result.seedAudioOutputFormat, 'wav'); assert.equal(result.seedAudioSampleRate, 48000);
   assert.equal(result.voiceDelivery, 'intimate'); assert.equal(result.voiceProfile, 'deep'); assert.equal(result.voiceGender, 'male'); assert.equal(result.seedAudioSpeed, 0.85);
   assert.equal(buildAudioCreationRequest('voice', initial, 'fr').seedAudioSampleRate, undefined, 'MiniMax does not receive unsupported Seed options');
+});
+
+test('choosing a reference cannot silently quote a different voice if the sample is missing', () => {
+  const draft = { ...newAudioDraft('voice'), script: 'Wait for the flare.', voiceModel: 'seed-1.5' as const };
+  assert.equal(isAudioDraftReady('voice', draft), true, 'script direction is valid when chosen on purpose');
+  const pending = repairAudioCreationDraft('voice', { ...draft, referenceRequired: true });
+  assert.equal(isAudioDraftReady('voice', pending), false);
+  const withSample = { ...pending, reference: { url: 'https://example.test/clip.mp3', name: 'Voice' } };
+  assert.equal(isAudioDraftReady('voice', withSample), true);
+  const sent = buildAudioCreationRequest('voice', withSample, 'en');
+  assert.equal(sent.voiceSampleUrl, withSample.reference.url);
+  assert.ok(!('referenceRequired' in sent));
+  const history = audioCreationReusePatch({ pack: 'voice_only', voiceModel: 'eleven-v4', script: 'A new line.' }, pending, 'Sample');
+  assert.equal(isAudioDraftReady('voice', { ...pending, ...history }), true);
+  const lost = repairAudioCreationDraft('voice', { ...draft, reference: null, referenceRequired: true, voiceModel: 'minimax' });
+  assert.equal(isAudioDraftReady('voice', lost), false);
+  assert.equal(lost.voiceModel, 'seed-1.5');
+});
+
+test('blank pre-upgrade tabs get the two current choices, intentional clears and authored historical versions stay intact', async () => {
+  const env = environment();
+  let state!: ReturnType<typeof useAudioCreationDraft>;
+  function Fixture({intent}:{intent:AudioCreationIntent}) { state=useAudioCreationDraft('existing',intent); return null; }
+  const render = (intent:AudioCreationIntent) => act(async () => env.root.render(React.createElement(Fixture,{intent})));
+  try {
+    localStorage.setItem('maxvideoai.audio.creation.v1:existing',JSON.stringify({ version:1,drafts:{
+      song:{prompt:'',lyrics:'',durationSec:30,musicModel:'clip'},
+      music:{prompt:'',durationSec:30,musicModel:'clip',bpm:110,mood:'dreamy'},
+      sfx:{prompt:'My old effect',durationSec:8},
+      ambience:{prompt:'',durationSec:90},
+    }}));
+    await render('song');
+    assert.equal(state.draft.soundModel,'minimax-music-3');
+    await render('music');
+    assert.equal(state.draft.musicModel,'lyria-3.5');
+    await act(async()=>state.update({prompt:'A lively pop trio.'}));
+    await act(async()=>state.prepareArrangement('song'));
+    await render('song');
+    assert.equal(state.draft.prompt,'A lively pop trio.');
+    await act(async()=>state.update({prompt:''}));
+    await render('music'); await act(async()=>state.prepareArrangement('song'));
+    await render('song');
+    assert.equal(state.draft.prompt,'','cleared text must not return');
+    await render('sfx');
+    assert.equal(state.draft.soundModel,undefined);
+    assert.equal(state.draft.prompt,'My old effect');
+    await render('ambience');
+    assert.equal(state.draft.soundModel,undefined);
+    assert.equal(state.draft.durationSec,90,'a manual parameter makes a historical draft intentional');
+  } finally { await env.close(); }
+});
+
+test('a saved voice sample preserves the chosen catalogue bitrate without passing MP3 settings to the reference provider', () => {
+  const draft = repairAudioCreationDraft('voice', {
+    ...newAudioDraft('voice'), voiceModel: 'seed-1.5', referenceRequired: true, script: 'A new line.',
+    reference: { url: 'https://fixture.example/voice.wav', name: 'voice' }, catalogVoiceModel: 'eleven-v4-turbo',
+    voiceBitrateKbps: 192,
+  });
+  assert.equal(draft.voiceBitrateKbps, 192);
+  assert.equal(buildAudioCreationRequest('voice', draft, 'en').voiceBitrateKbps, undefined);
+  const preset = { ...draft, voiceModel: draft.catalogVoiceModel!, reference: null, referenceRequired: false };
+  assert.equal(buildAudioCreationRequest('voice', preset, 'en').voiceBitrateKbps, 192);
+  assert.equal(repairAudioCreationDraft('voice', { ...draft, voiceBitrateKbps: 256 }).voiceBitrateKbps, 128);
 });

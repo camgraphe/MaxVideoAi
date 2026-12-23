@@ -1,4 +1,5 @@
 import type { AssetBrowserAsset } from '@/components/library/AssetLibraryBrowser';
+import { isSignedMediaUrl } from '@/lib/media';
 import type { EngineCaps } from '@/types/engines';
 import { isEngineModeRuntimeAvailable } from '@/lib/engine-mode-availability';
 import { getVideoWorkflowSourceField } from '@/lib/video-source-workflow';
@@ -41,9 +42,16 @@ export async function resolveMediaContinuationOriginal(asset: AssetBrowserAsset,
   const params = new URLSearchParams({ kind: asset.kind, jobId: asset.jobId, limit: '60' });
   const response = await fetcher(`/api/media-library/recent-outputs?${params}`, { signal: AbortSignal.timeout(10_000) });
   const payload = await response.json();
-  const found = response.ok && payload?.ok && Array.isArray(payload.outputs)
-    ? payload.outputs.find((entry: AssetBrowserAsset & { status?: string }) => entry.id && entry.url === asset.url
-      && entry.kind === asset.kind && ['ready', 'completed', 'succeeded'].includes(entry.status ?? '')) : null;
+  const matches: AssetBrowserAsset[] = response.ok && payload?.ok && Array.isArray(payload.outputs)
+    ? payload.outputs.filter((entry: AssetBrowserAsset & { status?: string }) => entry?.id && entry.url === asset.url
+      && entry.kind === asset.kind && ['ready', 'completed', 'succeeded'].includes(entry.status ?? '')) : [];
+  const found = matches[0];
   if (!found) throw new Error('Original is not ready');
+  // Audio job rows have no output id. A sibling, preview or temporary grant is not the selected take.
+  if (asset.kind === 'audio' && (matches.length !== 1 || found.jobId !== asset.jobId || isSignedMediaUrl(found.url)
+    || found.ref?.type !== 'job-output' || found.ref.kind !== 'audio' || found.ref.jobId !== asset.jobId
+    || found.ref.outputId !== found.id || (asset.sourceOutputId && asset.sourceOutputId !== found.id))) {
+    throw new Error('Cannot identify the audio original');
+  }
   return { ...asset, ...found, url: asset.url, sourceOutputId: found.id, source: 'recent' };
 }

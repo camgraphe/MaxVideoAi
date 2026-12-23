@@ -1,9 +1,10 @@
 'use client';
 
+import { AUDIO_CREATION_INTENTS, AUDIO_INTENT_PACK, type AudioCreationIntent } from '@/lib/audio-creation';
+import { getAudioPackConfig } from '@/lib/audio-generation';
 import { currencyLocale } from '@/i18n/currency-locale';
 import { audioJobMediaUrl } from '@/lib/audio-job-media';
-
-/* eslint-disable @next/next/no-img-element */
+import { AudioHistoryPlayer } from './_components/AudioHistoryPlayer.client';
 
 import deepmerge from 'deepmerge';
 import { useMemo } from 'react';
@@ -16,7 +17,7 @@ import { DEFAULT_AUDIO_WORKSPACE_COPY, formatAudioPackLabel, type AudioWorkspace
 
 type AudioLatestRendersRailProps = {
   activeJobId?: string | null;
-  onSelectJob: (jobId: string) => void;
+  onSelectJob: (jobId: string, intent?: AudioCreationIntent) => void;
   variant?: 'desktop' | 'mobile';
 };
 
@@ -99,56 +100,26 @@ function AudioJobCard({
 }) {
   const priceLabel = resolveAudioJobPrice(job, locale);
 
+  const label = job.prompt?.trim() || resolveJobLabel(job, copy);
   return (
-    <article
-      className={[
-        'overflow-hidden rounded-[10px] border bg-surface p-3 shadow-card transition',
-        active ? 'border-brand ring-1 ring-brand/30' : 'border-hairline hover:border-brand/45',
-      ].join(' ')}
-    >
-      <button type="button" className="block w-full text-left" onClick={onSelect}>
-        <div className="inline-flex rounded-[6px] border border-success-border bg-success-bg px-2 py-1 text-[10px] font-semibold uppercase tracking-micro text-success">
-          {resolveStatusLabel(job, copy)}
-        </div>
-        <div className="mt-3 rounded-[8px] bg-[linear-gradient(180deg,var(--surface),var(--bg))] px-3 py-2">
-          <span aria-hidden className="text-xl">♪</span>
-        </div>
-
-        <div className="mt-4 flex items-start justify-between gap-3">
-          <div className="min-w-0">
-            <p className="truncate text-sm font-semibold text-text-primary">{resolveJobLabel(job, copy)}</p>
-            <p className="mt-1 truncate text-xs text-text-secondary">{resolveOutputLabel(job, copy)}</p>
-          </div>
-          {priceLabel ? <span className="rounded-[6px] border border-hairline bg-bg px-2 py-1 text-xs font-semibold text-text-primary">{priceLabel}</span> : null}
-        </div>
-        <p className="mt-3 text-xs text-text-muted">{formatDateTime(job.createdAt, locale)}</p>
+    <article className="min-w-0 border-b border-hairline pb-3 text-sm">
+      <button type="button" className="block w-full text-left" aria-pressed={active} onClick={onSelect}>
+        <span className="flex items-center justify-between gap-3">
+          <strong className={active ? 'truncate text-brand' : 'truncate text-text-primary'}>{label}</strong>
+          {priceLabel && <span className="shrink-0 text-xs tabular-nums text-text-secondary">{priceLabel}</span>}
+        </span>
+        <span className="mt-1 flex flex-wrap items-center gap-x-2 text-xs text-text-secondary">
+          {resolveOutputLabel(job, copy)} · {formatDateTime(job.createdAt, locale)}
+          {job.status !== 'completed' && <span>{resolveStatusLabel(job, copy)}</span>}
+        </span>
       </button>
-
-      {job.audioUrl ? (
-        <audio
-          controls
-          preload="none"
-          src={audioJobMediaUrl(job.jobId, 'audio')}
-          aria-label={`${resolveJobLabel(job, copy)} audio`}
-          className="mt-3 h-9 w-full"
-        />
-      ) : null}
-
-      <div className="mt-3 flex gap-2">
-        <Button type="button" variant="outline" size="sm" className="flex-1" onClick={onSelect}>
-          {copy.rail.open}
-        </Button>
-        <div className="flex">
-          {job.videoUrl ? (
-            <ButtonLink linkComponent="a" href={audioJobMediaUrl(job.jobId, 'video')} target="_blank" rel="noreferrer" variant="ghost" size="sm">
-              {copy.rail.file}
-            </ButtonLink>
-          ) : job.audioUrl ? (
-            <ButtonLink linkComponent="a" href={audioJobMediaUrl(job.jobId, 'audio')} target="_blank" rel="noreferrer" variant="ghost" size="sm">
-              {copy.rail.file}
-            </ButtonLink>
-          ) : null}
-        </div>
+      {job.audioUrl && !active && job.status !== 'failed' && <AudioHistoryPlayer job={job} label={label} locale={locale} />}
+      <div className="mt-1 flex justify-between gap-2">
+        <Button type="button" variant="ghost" size="sm" onClick={onSelect}>{copy.rail.open}</Button>
+        {(job.videoUrl || job.audioUrl) && <ButtonLink linkComponent="a"
+          href={audioJobMediaUrl(job.jobId, job.videoUrl ? 'video' : 'audio')} target="_blank" rel="noreferrer" variant="ghost" size="sm">
+          {copy.rail.file}
+        </ButtonLink>}
       </div>
     </article>
   );
@@ -186,7 +157,7 @@ export default function AudioLatestRendersRail({
     <aside className={variant === 'desktop' ? 'flex min-h-0 w-full flex-1 flex-col' : 'flex flex-col'}>
       <div className="flex items-center justify-between pb-4">
         <div>
-          <h2 className="text-xl font-semibold text-text-primary">{copy.rail.title}</h2>
+          <h2 className="text-sm font-semibold text-text-primary">{copy.rail.title}</h2>
         </div>
         <ButtonLink href="/jobs" variant="ghost" size="sm" className="text-brand">
           {copy.rail.viewAll}
@@ -223,7 +194,10 @@ export default function AudioLatestRendersRail({
               key={job.jobId}
               job={job}
               active={activeJobId === job.jobId}
-              onSelect={() => onSelectJob(job.jobId)}
+              onSelect={() => onSelectJob(job.jobId, !job.videoUrl ? AUDIO_CREATION_INTENTS.find(intent => {
+                const pack = AUDIO_INTENT_PACK[intent];
+                return (job.settingsSnapshot as {pack?: string} | null)?.pack === pack || job.engineId === getAudioPackConfig(pack).engineId;
+              }) : undefined)}
               copy={copy}
               locale={locale}
             />

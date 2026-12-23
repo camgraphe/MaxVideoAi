@@ -6,6 +6,7 @@ import * as z from 'zod/v4';
 
 import { AUDIO_PACK_VALUES, AUDIO_QWEN_CLONE } from '@/lib/audio-generation';
 import { AgentApiError } from '@/server/agent-api/errors';
+import { audioDiscoveryChoices } from '@/server/agent-api/audio-discovery-choices';
 import { projectAudioVariantSettings } from '@/server/agent-api/audio-capabilities';
 import type { AgentPrincipal } from '@/server/agent-api/principal';
 import type { MaxVideoAiMcpServices } from '@/server/mcp/server';
@@ -31,7 +32,7 @@ export function registerListAudioCapabilitiesTool(
     {
       title: 'List MaxVideoAI Audio capabilities',
       description:
-        'Find available narration, voice references, music, songs, effects, ambience and video soundtrack settings. Use mode=voice_only for speech. For a new line with the same speaker, supply voiceJobId for the existing Audio job, or withVoiceSample=true for an authorized recording. Reuse the exact preset or original sample. Direction alone cannot preserve a speaker. Supply the actual target-language script. This does not translate, convert speech, dub video, lip-sync, quote, spend or generate.',
+        'Find available narration, voice references, music, songs, effects, ambience and video soundtrack settings. Start with mode=voice_only for speech, music_only for instrumental or song for sung lyrics. Suggestions compare available settings. Only a quote verifies cost. For a new line with the same speaker, supply voiceJobId for the existing Audio job, or withVoiceSample=true for an authorized recording. Reuse the exact preset or original sample. Direction alone cannot preserve a speaker. Supply the actual target-language script. This does not translate, convert speech, dub video, lip-sync, quote, spend or generate.',
       inputSchema: listAudioCapabilitiesInputSchema,
       ...(profile === 'openai-directory' ? { outputSchema: withToolErrorOutput(listAudioCapabilitiesOutputSchema) } : {}),
       annotations: {
@@ -43,24 +44,30 @@ export function registerListAudioCapabilitiesTool(
     async (input) => runAgentTool(async () => {
       const catalog = await services.listAudioCapabilities!(principal);
       // Enrich discovery only. Never change the revision used to confirm saved quotes.
-      const modes = catalog.modes.filter(mode => !input.mode || mode.mode === input.mode).map(mode => ({
-        ...mode,
-        variants: mode.variants.filter(v => !input.withVoiceSample || (v.available && v.voiceSample === 'optional')).map(variant => {
-          const controls = projectAudioVariantSettings(mode.mode, variant);
-          const withoutSource = mode.duration.source === 'requested_or_source_video';
-          const settingsGuide = {
-            required: controls.filter(field => field.required && !(withoutSource && field.key === 'durationSec')).map(field => field.key),
-            optional: controls.filter(field => !field.required).map(field => field.key),
-            ...(withoutSource ? { requiredWithoutSource: ['durationSec'] } : {}),
-          };
-          return { ...variant, settingsGuide,
-            ...(variant.voiceSample === 'optional' ? { sampleGuide: variant.settings.voiceModel === 'qwen3-1.7b'
-              ? { operation: 'encode_then_synthesize', extraModel: AUDIO_QWEN_CLONE, omit: ['qwenVoice'], billing: 'Both stages included in one quote.' }
-              : { operation: 'reference_guided_synthesis', omit: ['seedAudioVoice'] } } : {}),
-            ...(variant.settings.soundModel === 'minimax-music-3' ? { durationGuide: '3–184 seconds maximum. Put section tags on separate lines.' } : {}),
-          };
-        }),
-      })).filter(mode => mode.variants.length);
+      const modes = catalog.modes.filter(mode => !input.mode || mode.mode === input.mode).map(mode => {
+        const choices = input.voiceJobId ? null : audioDiscoveryChoices(mode, input.withVoiceSample);
+        return {
+          ...mode,
+          ...(choices?.suggestions.length ? { suggestions: choices.suggestions } : {}),
+          variants: (choices?.variants ?? mode.variants).filter(v => !input.withVoiceSample || (v.available && v.voiceSample === 'optional')).map(variant => {
+            const controls = projectAudioVariantSettings(mode.mode, variant);
+            const withoutSource = mode.duration.source === 'requested_or_source_video';
+            const settingsGuide = {
+              required: controls.filter(field => field.required && !(withoutSource && field.key === 'durationSec')).map(field => field.key),
+              optional: controls.filter(field => !field.required).map(field => field.key),
+              ...(withoutSource ? { requiredWithoutSource: ['durationSec'] } : {}),
+            };
+            return { ...variant, settingsGuide,
+              ...(variant.voiceSample === 'optional' ? { sampleGuide: variant.settings.voiceModel === 'qwen3-1.7b'
+                ? { operation: 'encode_then_synthesize', extraModel: AUDIO_QWEN_CLONE, omit: ['qwenVoice'], billing: 'Both stages included in one quote.' }
+                : { operation: 'reference_guided_synthesis', omit: ['seedAudioVoice'] } } : {}),
+              ...(variant.settings.soundModel === 'ace-step' ? { durationGuide: '5–184 seconds. Use genre tags as the prompt and put sung words in lyrics.' } : {}),
+              ...(variant.settings.soundModel === 'stable-audio-3-small-sfx' && mode.mode === 'ambience_only' ? { durationGuide: '3–120 seconds.' } : {}),
+              ...(variant.settings.soundModel === 'minimax-music-3' ? { durationGuide: '3–184 seconds maximum. Put section tags on separate lines.' } : {}),
+            };
+          }),
+        };
+      }).filter(mode => mode.variants.length);
       const reuse = input.voiceJobId && services.readOwnedVoiceSettings
         ? await services.readOwnedVoiceSettings(principal, input.voiceJobId) : undefined;
       if (input.voiceJobId && (!reuse || !modes.some(m => m.variants.some(v => v.available && v.settings.voiceModel === reuse.settings.voiceModel)))) {

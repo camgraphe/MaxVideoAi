@@ -4,14 +4,14 @@ import { useAudioCreationScope } from './useAudioCreationScope';
 import type { PricingSnapshot } from '@maxvideoai/pricing';
 import { authFetch } from '@/lib/authFetch';
 import type { AudioGenerateRequestBody } from '@/lib/audio-generation';
-export type AudioCreationQuote = { inputKey: string; pricing: PricingSnapshot; expiresAt: number };
+export type AudioCreationQuote = { inputKey: string; pricing: PricingSnapshot; comparison?: Pick<PricingSnapshot,'currency'|'totalCents'> | null; expiresAt: number };
 export type AudioCreationQuoteError = { code: string; message: string; status: number };
 class QuoteRequestError extends Error {
   detail: AudioCreationQuoteError;
   constructor(detail: AudioCreationQuoteError) { super(detail.message); this.detail = detail; }
 }
-export function useAudioCreationQuote(body: AudioGenerateRequestBody, userId: string | null, enabled: boolean) {
-  const key = JSON.stringify({ body, userId });
+export function useAudioCreationQuote(body: AudioGenerateRequestBody, userId: string | null, enabled: boolean, compare?: AudioGenerateRequestBody) {
+  const key = JSON.stringify({ body, userId, compare });
   const [attempt, setAttempt] = useState(0);
   const scope = useAudioCreationScope(JSON.stringify({ key, enabled, attempt }));
   const [state, setState] = useState<{ scope: typeof scope; quote?: AudioCreationQuote; error?: AudioCreationQuoteError } | null>(null);
@@ -23,7 +23,7 @@ export function useAudioCreationQuote(body: AudioGenerateRequestBody, userId: st
       if (!scope.isCurrent()) return;
       setState({ scope });
       try {
-        const response = await authFetch('/api/audio/quote', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: controller.signal });
+        const response = await authFetch('/api/audio/quote', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(compare ? {...body, compare} : body), signal: controller.signal });
         const data = await response.json().catch(() => null);
         if (controller.signal.aborted || !scope.isCurrent()) return;
         if (!response.ok || !data?.ok || typeof data.inputKey !== 'string' || typeof data.pricing?.currency !== 'string' || !Number.isFinite(data.pricing?.totalCents) || data.pricing.totalCents < 0 || !Number.isFinite(data.expiresAt) || data.expiresAt <= Date.now()) {

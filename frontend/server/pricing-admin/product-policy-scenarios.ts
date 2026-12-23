@@ -1,3 +1,5 @@
+import { isLyria4Configured } from '@/server/audio/providers/gemini-lyria';
+import { AUDIO_SOUND_ROUTES, AUDIO_SMALL_SFX_MAX_DURATION_SEC, AUDIO_SFX_MAX_DURATION_SEC, AUDIO_ACE_MIN_DURATION_SEC, AUDIO_CINEMATIC_MAX_DURATION_SEC } from '@/lib/audio-generation';
 import { AUDIO_VOICE_MODEL_LABELS, AUDIO_CHARACTER_ROUTES, AUDIO_PACK_VALUES, AUDIO_LYRIA3_PRO_DURATION_OPTIONS_SEC, getAudioPackConfig, buildAudioPricingPresentation, type AudioPricingInput } from '@/lib/audio-generation';
 import { getFalEngineById } from '@/config/falEngines';
 import { buildPublicPricingFacts } from '@/lib/pricing-public-facts';
@@ -37,7 +39,7 @@ function buildFinishingPolicyScenarios(): PricingAuditScenario[] {
 }
 
 /** Authored comparison inputs only; commercial amounts stay in the canonical quote. */
-export function buildAdminAudioReferenceInputs(durationSec: number) {
+export function buildAdminAudioReferenceInputs(durationSec: number, env = process.env) {
   return AUDIO_PACK_VALUES.flatMap((pack) => {
     const config = getAudioPackConfig(pack);
     const variants: Array<Partial<AudioPricingInput> & { label: string }> = pack === 'music_only'
@@ -47,9 +49,14 @@ export function buildAdminAudioReferenceInputs(durationSec: number) {
         { voiceModel: 'minimax', voiceMode: 'standard', script: 'a'.repeat(1000), label: 'MiniMax Speech HD · 1,000 characters' },
         { voiceModel: 'eleven-v4', voiceMode: 'standard', script: 'a'.repeat(1000), label: 'Eleven v4 · 1,000 characters' }]
         : [{ label: config.label }];
-    if (pack === 'music_only') variants.push({musicModel:'lyria-3.5',label:'Lyria 3.5'});
-    if (pack === 'ambience_only') variants.push({soundModel:'stable-audio-3',label:'Stable Audio 3 Medium'});
-    if (pack === 'song') variants.push({soundModel:'minimax-music-3',label:'MiniMax Music 3'});
+    // Append within each pack. Audit history keys include the original scenario index.
+    if (pack === 'music_only') {
+      variants.push({ musicModel:'lyria-3.5', label:'Lyria 3.5' });
+      if (isLyria4Configured(env)) variants.push({ musicModel:'lyria-4', label:AUDIO_SOUND_ROUTES['lyria-4'].label });
+    }
+    const sounds = pack === 'song' ? ['minimax-music-3','ace-step'] as const
+      : pack === 'ambience_only' || pack === 'sfx_only' ? ['stable-audio-3','stable-audio-3-small-sfx'] as const : [];
+    for (const soundModel of sounds) variants.push({soundModel, label:AUDIO_SOUND_ROUTES[soundModel].label});
     if (config.requiresVideo) variants.push({soundModel:'mirelo-2.1',label:'Mirelo SFX 2.1 Stereo'});
     if (config.includesVoice) {
       variants.push({voiceModel:'seed-1.5',voiceMode:'standard',label:'Seed Audio 1.5'});
@@ -59,7 +66,11 @@ export function buildAdminAudioReferenceInputs(durationSec: number) {
       variants.push({voiceModel:'qwen3-1.7b',voiceMode:'clone',voiceSampleSeconds:10,script:'a'.repeat(1000),label:'Qwen3 TTS · 10 s reference'});
     }
     return variants.map(({ label, ...variant }, index) => {
-      const seconds = pack === 'song' && !variant.soundModel ? 3 : config.requiresVideo ? Math.min(10, durationSec) : pack === 'sfx_only' ? Math.min(30, durationSec)
+      const seconds = pack === 'song' && !variant.soundModel ? 3
+        : variant.soundModel === 'ace-step' ? Math.max(AUDIO_ACE_MIN_DURATION_SEC, durationSec)
+        : config.requiresVideo ? Math.min(AUDIO_CINEMATIC_MAX_DURATION_SEC, durationSec)
+        : pack === 'sfx_only' ? Math.min(AUDIO_SFX_MAX_DURATION_SEC, durationSec)
+        : variant.soundModel === 'stable-audio-3-small-sfx' ? Math.min(AUDIO_SMALL_SFX_MAX_DURATION_SEC,durationSec)
         : pack === 'music_only' && variant.musicModel === 'clip' ? 30
         : pack === 'music_only' ? AUDIO_LYRIA3_PRO_DURATION_OPTIONS_SEC.find((value) => value >= durationSec) ?? 184 : durationSec;
       return { id: `audio:${pack}:${index}`, label: `${config.label}${label === config.label ? '' : ` · ${label}`}`,

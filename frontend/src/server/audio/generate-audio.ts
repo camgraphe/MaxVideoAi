@@ -123,6 +123,7 @@ export async function executeReservedAudioRun(params: ReservedAudioRun, options:
         message: normalized.pack === 'music_only' ? 'Generating music track…' : 'Generating music bed…',
       });
       music = await generateMusicTrack({
+        standalone: normalized.pack === 'music_only',
         durationSec,
         mood: normalized.mood!,
         intensity: normalized.intensity,
@@ -249,6 +250,7 @@ export async function executeReservedAudioRun(params: ReservedAudioRun, options:
       videoBuffer = mixed.videoBuffer;
     }
 
+    let waveformPeaks = persistedOriginal?.waveformPeaks;
     let uploadedAudioUrl: string | null = persistedOriginal?.audioUrl ?? null;
     let uploadedAudioMimeType: string | null = persistedOriginal?.mimeType ?? null;
     let uploadedVideoUrl: string | null = null;
@@ -265,6 +267,7 @@ export async function executeReservedAudioRun(params: ReservedAudioRun, options:
         audioBuffer,
       });
       uploadedAudioUrl = uploadedAudio.audioUrl;
+      waveformPeaks = uploadedAudio.waveformPeaks;
       uploadedAudioMimeType = 'audio/mp4';
     }
 
@@ -284,7 +287,7 @@ export async function executeReservedAudioRun(params: ReservedAudioRun, options:
 
     const outputBuffer = audioBuffer ?? videoBuffer;
     const measuredDurationSec = persistedOriginal?.durationSec ?? (outputBuffer ? await detectMediaBufferDuration(outputBuffer, { streamSelector: 'audio' }) : null);
-    const finalSettingsSnapshotJson = buildProviderSnapshot({ ...initialSettingsSnapshot, measuredDurationSec, durationSec: measuredDurationSec ?? durationSec, mediaFacts: measuredDurationSec ? { source: 'probe', durationSec: measuredDurationSec } : null, audioMimeType: uploadedAudioMimeType }, {
+    const finalSettingsSnapshotJson = buildProviderSnapshot({ ...initialSettingsSnapshot, waveformPeaks, measuredDurationSec, durationSec: measuredDurationSec ?? durationSec, mediaFacts: measuredDurationSec ? { source: 'probe', durationSec: measuredDurationSec } : null, audioMimeType: uploadedAudioMimeType }, {
       soundDesign:
         soundDesign
           ? {
@@ -381,6 +384,7 @@ export async function executeReservedAudioRun(params: ReservedAudioRun, options:
       durationSec: measuredDurationSec,
       requestedDurationSec: normalized.durationSec,
       mediaFacts: measuredDurationSec ? { source: 'probe', durationSec: measuredDurationSec } : null,
+      ...(waveformPeaks ? { waveformPeaks } : {}),
       providers: JSON.parse(finalSettingsSnapshotJson).providers,
       pricing: pricingSnapshot,
       paymentStatus: 'paid_wallet',

@@ -42,6 +42,7 @@ export async function readOwnedVoiceSettings(principal: AgentPrincipal, jobId: s
     : s.voiceModel === 'qwen3-1.7b' ? sample ? [] : ['qwenVoice']
     : [...controls, 'voiceProfile','voiceGender','voiceDelivery','seedAudioOutputFormat','seedAudioSampleRate',
       ...(s.voiceModel === 'seed' && !sample ? ['seedAudioVoice'] : [])];
+  if (s.pack === 'voice_only' && (isElevenVoice(s.voiceModel) || isMinimaxVoice(s.voiceModel))) keys.push('voiceBitrateKbps');
   const parsed = audioGenerationSettingsSchema.safeParse(Object.fromEntries(['voiceModel','language',...keys]
     .filter(key => s[key] != null).map(key => [key, s[key]])));
   if (!parsed.success || (!sample && keys[0]?.endsWith('Id') && !s[keys[0]]) || (!sample && s.voiceModel === 'qwen3-1.7b' && !s.qwenVoice))

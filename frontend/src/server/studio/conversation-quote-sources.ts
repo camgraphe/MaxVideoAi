@@ -12,7 +12,8 @@ export function studioQuoteModelLabel(request: QuoteRequest) {
   if (request.surface !== 'audio') return getBaseEngineIncludingHidden(request.engineId)?.label ?? request.engineId;
   const pack = getAudioPackConfig(request.mode);
   const voice = pack.includesVoice && request.settings.voiceModel ? AUDIO_VOICE_MODEL_LABELS[request.settings.voiceModel] : undefined;
-  const track = request.settings.soundModel ?? (request.settings.musicModel === 'lyria-3.5' ? 'lyria-3.5' : null);
+  const music = request.settings.musicModel;
+  const track = request.settings.soundModel ?? (music === 'lyria-3.5' || music === 'lyria-4' ? music : null);
   if (track) return [pack.label, AUDIO_SOUND_ROUTES[track].label, voice].filter(Boolean).join(' · ');
   if (!voice) return pack.label;
   return request.mode === 'voice_only' ? voice : pack.label + ' · ' + voice;

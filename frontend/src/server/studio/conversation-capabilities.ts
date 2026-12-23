@@ -1,3 +1,4 @@
+import { audioDiscoveryChoices } from '@/server/agent-api/audio-discovery-choices';
 import { isKlingV4FalQueueEngineId } from '@/lib/kling-v4-family';
 import { getPickerRecommendations } from '@/lib/model-picker-policy';
 import { currentVideoWorkflowPreferenceRank } from '@/lib/video-workflow-review';
@@ -91,8 +92,9 @@ export function studioAudioCapabilityDetails(capabilities: ReturnType<typeof lis
   return {modelId,label: modes[0].label,surface: 'audio',defaults: capabilities.defaults,options,references,outputCount: 1,
     modes: modes.map(mode=>{
       const audioWorkflow=studioAudioWorkflowFacts(mode);
-      return {...mode,audioWorkflow,references:{...mode.references,voiceSample:audioWorkflow.references.voiceSample},
-        variants:mode.variants.filter(variant=>variant.available).map(variant=>({...variant,voiceSample:studioAudioVariantVoiceSample(mode,variant),
+      const choices = audioDiscoveryChoices(mode);
+      return {...mode,audioWorkflow,suggestions:choices.suggestions,references:{...mode.references,voiceSample:audioWorkflow.references.voiceSample},
+        variants:choices.variants.filter(variant=>variant.available).map(variant=>({...variant,voiceSample:studioAudioVariantVoiceSample(mode,variant),
           parameters:projectAudioVariantSettings(mode.mode,variant),fixedOutput:projectAudioVariantFixedOutput(mode.mode,variant)}))};
     }),
   };

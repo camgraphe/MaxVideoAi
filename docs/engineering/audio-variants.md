@@ -40,13 +40,67 @@ Google Vertex. The extended MCP gate also requires a configured site executor
 or an enabled durable worker. Quoting checks server configuration. It cannot
 establish an account's remote entitlement or the perceived similarity of a voice.
 
-[Music 3](https://fal.ai/models/minimax/music-3/api) uses a maximum length,
-with section tags on separate lines. [Lyria 3.5](https://fal.ai/models/google/lyria-3.5/api)
-takes musical direction and a duration hint. The mixer targets the selected
-length. [Stable Audio 3 Medium](https://fal.ai/models/fal-ai/stable-audio-3/medium/text-to-audio/api)
-produces ambience. [Mirelo 2.1](https://fal.ai/models/mirelo-ai/sfx2.1/video-to-audio/api)
-returns one synchronized stereo effects track. Standalone effects retain
-ElevenLabs SFX v3. No new automatic fallback or retry is authorized.
+The [Google Lyria 4](https://ai.google.dev/gemini-api/docs/music-generation)
+instrumental route requires separate paid Gemini access via
+`GOOGLE_LYRIA_API_KEY`. Only the server reads it. Without this credential the
+new default stays on Lyria 3.5. Never infer access from credentials for Milo
+or Vertex. One request sends musical direction with `store: false`. Use the
+completed model output, never a user input part. See the [Interactions
+contract](https://ai.google.dev/gemini-api/docs/interactions) and the
+[supplier price](https://ai.google.dev/gemini-api/docs/pricing#lyria-4).
+No automatic fallback or retry is authorized.
+
+## Guided choices
+
+`audio-quality-options.ts` defines pairs of real settings. These are product
+recommendations for fresh drafts. Availability and the current quote decide
+what can be offered at a given moment. They carry no measured quality claim.
+An unpaired historical choice keeps its original controls and routing.
+
+| Intent | Quality | Economy | Constraint |
+| --- | --- | --- | --- |
+| Named narration | Eleven v4 or MiniMax 2.8 HD | Corresponding Turbo | Preserve the selected voice ID within the family. |
+| New reference | Seed Audio 1.5 | Qwen3 1.7B | Keep the exact original speaker sample. Disable generation while waiting for it. |
+| Instrumental | Lyria 4 when configured, otherwise [Lyria 3.5](https://fal.ai/models/google/lyria-3.5/api) | Lyria 3 Clip at 30 s, Pro for longer targets | The prompt gives a duration hint. The mixer targets the requested length. |
+| With vocals | [Music 3](https://fal.ai/models/minimax/music-3/api) | [ACE-Step](https://fal.ai/models/fal-ai/ace-step/api) | Music 3 uses a maximum. ACE-Step uses genre tags and a target of at least five seconds. Both require lyrics. |
+| Sound effect | [Stable Audio 3 Medium](https://fal.ai/models/fal-ai/stable-audio-3/medium/text-to-audio/api) | [ElevenLabs SFX v3](https://fal.ai/models/elevenlabs/sound-effects/v3/api) through 10 s, then [Stable Audio 3 Small SFX](https://fal.ai/models/fal-ai/stable-audio-3/small/sfx/text-to-audio/api) | Maximum 30 s in the app. |
+| Ambience | Stable Audio 3 Medium | Stable Audio 3 Small SFX | The Small route stops at 120 s. |
+| Existing video | [Mirelo 2.1 stereo](https://fal.ai/models/mirelo-ai/sfx2.1/video-to-audio/api) | Original synchronized effects route | Preserve source, music and narration choices when changing effects. |
+
+Standalone MP3 narration accepts the rate declared by each provider in
+`voiceMp3Rates`. Eleven uses `output_format`. MiniMax uses bits per second
+under `audio_setting`. A reference draft parks the catalogue bitrate and
+restores it with the original preset. Keep unsupported knobs off the screen
+and out of requests. A missing measurement never displays as a zero-length take.
+
+The Audio workspace keeps one duration input per intent. The sound guide
+edits only the matching line in the user's prompt. Manual edits remain
+authoritative. The two music arrangements have separate drafts. Preserve
+lyrics when switching and respect an intentional clear. A Milo action opens
+an editable, unsent message. The `song-lyrics` workflow targets only lyrics.
+The video workflows distinguish narration from the optional description of
+effects. They send no source media or access credentials to Milo.
+
+Studio and MCP project the same available combinations with
+`audio-discovery-choices.ts`. Preserve the original capability revision and
+all existing variant identifiers. Only a new request receives suggestions.
+`voiceJobId` recovers the prior identity and suppresses alternatives.
+
+## Playback and handoff
+
+The server measures 240 stereo peak bins from available audio bytes within
+a time and memory bound. There is no additional media fetch. Older jobs or
+failed analysis use a plain seek bar. History, sample and take playback share
+the transport and wait for Play. Use the existing owner-bound read path.
+Renew a private sample grant without changing the original stored reference.
+
+The video dialog resolves a unique owned job output. Studio can insert the
+measured original at frame zero, append or replace after a film is selected
+and the edit is explicitly applied. Resolve the current account's engines for
+audio-to-video or reference-to-video. Require a passage choice when the
+source exceeds the selected route. The receiving workspace owns attachment,
+editing and the next quote. Gate facial sync on the public creator tool and
+a completed voice take. No handoff starts a paid generation.
 
 Use the PostgreSQL 17 test helper with tests/audio-current-routes.test.ts,
 tests/audio-private-input-access.test.ts, tests/mcp-audio-services-postgres.test.ts

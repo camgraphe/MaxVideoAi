@@ -27,11 +27,16 @@ export async function generateSoundDesignTrack(input: {
   prompt?: string | null;
   model?: string;
 }, options?: { subscribe?: AudioProviderSubscribe }): Promise<AudioProviderResult> {
-  const compatible = input.sourceVideoUrl ? [providers.video, providers.legacyVideo, AUDIO_SOUND_ROUTES['mirelo-2.1']] : [providers.text, providers.legacyText];
+  const compatible = input.sourceVideoUrl ? [providers.video, providers.legacyVideo, AUDIO_SOUND_ROUTES['mirelo-2.1']] : [providers.text, providers.legacyText, AUDIO_SOUND_ROUTES['stable-audio-3'], AUDIO_SOUND_ROUTES['stable-audio-3-small-sfx']];
   const candidate = input.model ? compatible.find(provider => provider.model === input.model) : compatible[0];
   if (!candidate) throw new Error('The quoted sound effects model does not support this source.');
 
   const providerOptions = { candidates: [candidate], subscribe: options?.subscribe };
+  if (candidate === AUDIO_SOUND_ROUTES['stable-audio-3'] || candidate === AUDIO_SOUND_ROUTES['stable-audio-3-small-sfx']) {
+    return runAudioRoleWithFallback('soundDesign', () => ({
+      prompt: input.prompt, duration: input.durationSec, negative_prompt: 'music, speech, singing', output_format: 'wav',
+    }), providerOptions);
+  }
   if (candidate === providers.text) {
     return runAudioRoleWithFallback('soundDesign', () => ({
       text: input.prompt,

@@ -142,3 +142,35 @@ test('music, song, ambience, synchronized stereo each call the quoted route once
   assert.deepEqual(calls,facts.map(f=>f.components[0].model));
   assert.throws(()=>validateAudioGenerateRequest({...shared,pack:'song',soundModel:'minimax-music-3',lyrics:'[Verse] Lost words'}));
 });
+
+test('the MP3 dial affects the requested file, not delivery, voice identity or model pricing', async () => {
+  for (const [voiceModel, rates] of [
+    ['eleven-v4', [32,64,96,128,192]], ['eleven-v4-turbo',[32,64,96,128,192]],
+    ['minimax',[32,64,128,256]], ['minimax-2.8-hd',[32,64,128,256]], ['minimax-2.8-turbo',[32,64,128,256]],
+  ] as const) {
+    for (const voiceBitrateKbps of rates) {
+      const draft = repairAudioCreationDraft('voice', { ...newAudioDraft('voice'), script:'Never leave a friend behind.', voiceModel, voiceBitrateKbps });
+      const { pack, ...settings } = buildAudioCreationRequest('voice', draft, 'fr');
+      const parsed = prepareAudioGenerationInputSchema.parse({ surface:'audio', engineId:'audio-voice-only', mode:pack, settings, references:[] });
+      const canonical = normalizeAudioGenerationRequest({ ...parsed, prompt:'', schemaVersion:1, outputCount:1 });
+      const normalized = validateAudioGenerateRequest({ pack, ...canonical.settings });
+      const previous = validateAudioGenerateRequest({ pack, ...settings, voiceBitrateKbps:undefined });
+      assert.deepEqual(buildAudioVendorCostFacts({...normalized,durationSec:7}),buildAudioVendorCostFacts({...previous,durationSec:7}));
+      const snapshot = buildInitialAudioSettingsSnapshot({ normalized, durationSec: 7, sourceJobId:null, sourceVideoUrl:null });
+      const restored = audioCreationReusePatch(snapshot, newAudioDraft('voice'), 'sample');
+      assert.equal(restored.voiceBitrateKbps, voiceBitrateKbps);
+      const eleven = voiceModel.startsWith('eleven');
+      let calls = 0;
+      await (eleven ? generateElevenVoiceTrack : generateMinimaxVoiceTrack)(normalized, async (_id, payload) => {
+        calls++;
+        if (eleven) assert.equal(payload.output_format, 'mp3_44100_' + voiceBitrateKbps);
+        else assert.equal((payload.audio_setting as {bitrate?:number}).bitrate ?? 128000, voiceBitrateKbps * 1000);
+        return { data: { audio: clip } };
+      });
+      assert.equal(calls, 1);
+    }
+  }
+  for(const [voiceModel, value] of [['seed',128],['qwen3-1.7b',128],['eleven-v4',256],['minimax-2.8-hd',96],['minimax',-1],['eleven-v4','128']] as const)
+    assert.throws(() => validateAudioGenerateRequest({pack:'voice_only',voiceModel,script:'Take one.',voiceBitrateKbps:value as number}),
+      {code:'voice_bitrate_invalid'});
+});

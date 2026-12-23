@@ -313,7 +313,9 @@ test('Audio inspection exposes canonical settings scoped to each available varia
   assert.ok(musicDetails?.surface==='audio');
   assert.deepEqual(musicDetails.modes[0].duration,musicCaps.modes.find(mode=>mode.mode==='music_only')!.duration);
   assert.equal(musicDetails.modes[0].references.sourceVideo,'optional');
-  const duration=musicDetails.modes[0].variants[0].parameters.find(parameter=>parameter.key==='durationSec')!;
+  const musicVariants = musicDetails.modes[0].variants;
+  assert.equal(musicVariants[0].settings.musicModel, 'lyria-3.5', 'the available recommendation is shown first');
+  const duration = musicVariants.find(variant => variant.settings.musicModel === 'clip')!.parameters.find(parameter => parameter.key === 'durationSec')!;
   assert.deepEqual(duration.values,[30]);
   const clip=await studioMediaRequest(actor,{...music,settings:[{name:'musicModel',value:'clip'},{name:duration.key,value:duration.values![0]}]} as never,input,factories(undefined,['pro']),true);
   assert.equal(clip.settings.durationSec,30);

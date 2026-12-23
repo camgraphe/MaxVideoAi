@@ -27,15 +27,22 @@ export function studioAudioWorkflowFacts(mode:AudioMode):StudioAudioWorkflowFact
   const variants=mode.variants.filter(variant=>variant.available);
   const musicEnabled=variants.some(variant=>variant.settings.musicEnabled===true);
   const musicDisabled=variants.some(variant=>variant.settings.musicEnabled===false);
+  const samples = variants.filter(variant => studioAudioVariantVoiceSample(mode, variant) === 'optional');
+  const sampleGuidance = samples.length
+    ? ' Reuse an exact preset or a clean owned voice sample per speaker (MP3/WAV, 2–30 seconds, up to 10 MB). Omit presets with a sample.'
+    : ' Reuse the exact available preset for each speaker.';
+  const encoding = samples.some(variant => variant.settings.voiceModel === 'qwen3-1.7b')
+    ? ' Qwen includes temporary encoding in the quote.' : '';
   return {
     purpose:(config.requiresVideo
       ? 'Generate sound effects synchronized to the owned video, with source dialogue and singing excluded from the effects. Music and scripted voice-over are separate layers. Describe the selected layers before quoting.'
       : config.includesVoice?'Generate narration or dialogue as a standalone audio file.':config.description)
-      + (config.includesVoice ? ' Supply the new script in the target language. Reuse an exact preset or a clean owned voice sample per speaker (MP3/WAV, 2–30 seconds, up to 10 MB). Omit presets with a sample. Qwen includes temporary encoding in the quote. No speech conversion, translation or video dubbing.' : ''),
+      + (config.includesVoice ? ' Supply the new script in the target language.' + sampleGuidance + encoding
+        + ' No speech conversion, translation or video dubbing.' : ''),
     output:config.audioOnly?'audio_file':'video_with_new_soundtrack',
     references:{
       sourceVideo:mode.references.sourceVideo==='required'?'required':mode.references.sourceVideo==='optional'?'optional':'unsupported',
-      voiceSample:variants.some(variant=>studioAudioVariantVoiceSample(mode,variant)==='optional')?'by_variant':'unsupported',
+      voiceSample:samples.length?'by_variant':'unsupported',
     },
     ...(config.requiresVideo?{
       // mixAudioIntoVideo supplies only generated stems. Its mux copies 0:v:0 and replaces audio with 1:a:0.
