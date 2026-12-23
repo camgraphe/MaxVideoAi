@@ -72,7 +72,7 @@ export function AudioQualityControl(props: Props) {
     {plan ? <AudioQualityButtons locale={locale} price={price} comparison={comparison} priceRelation={priceRelation}
       quality={plan.choice === 'quality'} ecoAvailable={Boolean(plan.eco)}
       onChoose={quality => { const patch = quality ? plan.quality : plan.eco; if (patch) change(patch); }} />
-      : <span className={styles.legacy}>{text.original}</span>}
+      : <span className={styles.legacy}>{intent === 'voice' && draft.voiceModel === 'seed-1.5' ? text.directed : text.original}</span>}
     <details className={styles.expert} ref={details}
       onKeyDown={event => { if (event.key === 'Escape') dismiss(); }}
       onBlur={event => {

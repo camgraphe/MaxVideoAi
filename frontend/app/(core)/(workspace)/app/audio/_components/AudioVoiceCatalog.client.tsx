@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import { Check, Pause, Play, X } from 'lucide-react';
+import { Check, Pause, Play, SlidersHorizontal, X } from 'lucide-react';
 import { AUDIO_ELEVEN_VOICES } from '@/lib/audio-eleven-voices';
 import type { AudioCreationCopy } from '../_lib/audio-creation-copy';
 import { AudioVoicePortrait } from './AudioVoicePortrait';
@@ -10,8 +10,8 @@ import styles from './audio-voice-catalog.module.css';
 
 import { voiceCue } from '../_lib/audio-voice-cues';
 
-export function AudioVoiceCatalog({ locale, copy, voiceId, initialFilter = '', onSelect, onClose }: {
-  locale: string; copy: AudioCreationCopy; voiceId: string; initialFilter?: VoiceFilter; onSelect(id: string): void; onClose(): void;
+export function AudioVoiceCatalog({ locale, copy, voiceId, initialFilter = '', onSelect, onDirect, onClose }: {
+  locale: string; copy: AudioCreationCopy; voiceId: string; initialFilter?: VoiceFilter; onSelect(id: string): void; onDirect?(filter: VoiceFilter): void; onClose(): void;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const player = useRef<HTMLAudioElement>(null);
@@ -84,5 +84,9 @@ export function AudioVoiceCatalog({ locale, copy, voiceId, initialFilter = '', o
         </li>;
       })}
     </ul>
+    {onDirect && <button className={styles.direct} type="button" title={[copy.voiceGender, copy.delivery, copy.voiceProfile].join(' · ')}
+      onClick={() => { stop(); onDirect(gender); onClose(); }}>
+      <SlidersHorizontal size={16} aria-hidden />{audioConsoleCopy(locale).shape[gender || 'all']}
+    </button>}
   </dialog>;
 }

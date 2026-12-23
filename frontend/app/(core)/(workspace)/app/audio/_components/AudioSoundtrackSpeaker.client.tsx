@@ -5,7 +5,7 @@ import { ArrowLeft, ChevronDown, Upload, Pause, Play, Plus, X } from 'lucide-rea
 import { createPortal } from 'react-dom';
 import { findElevenVoice } from '@/lib/audio-eleven-voices';
 import { isElevenVoice, isMinimaxVoice, type AudioVoiceGender } from '@/lib/audio-generation';
-import type { AudioCreationDraft } from '@/lib/audio-creation';
+import { directedVoiceSelection, portraitVoiceSelection, type AudioCreationDraft } from '@/lib/audio-creation';
 import { audioCreationCopy } from '../_lib/audio-creation-copy';
 import { audioConsoleCopy } from '../_lib/audio-console-copy';
 import { presetVoiceName } from '@/lib/audio-voice-labels';
@@ -78,8 +78,11 @@ export function AudioSoundtrackSpeaker({ locale, selection, onChange, voiceGende
     <button type="button" disabled={busy} onClick={onImport}><Plus size={15} aria-hidden />{busy ? copy.loading : text.imported}</button>
     {audition.failed && <span role="status">{copy.previewUnavailable}</span>}
     {host && createPortal(<AudioVoiceCatalog locale={locale} copy={copy} voiceId={character?.id ?? ''}
-      onClose={() => setHost(null)} onSelect={elevenVoiceId => onChange({
-        voiceModel: isElevenVoice(voiceModel) ? voiceModel : 'eleven-v4', elevenVoiceId,
-      })} />, host)}
+      onClose={() => setHost(null)} onSelect={id => onChange(portraitVoiceSelection(selection, id))}
+      onDirect={voiceModel === 'seed-1.5' ? undefined : filter => {
+        const gender = filter || character?.gender || voiceGender;
+        setVoiceGender(gender);
+        onChange(directedVoiceSelection(selection, gender));
+      }} />, host)}
   </div>;
 }

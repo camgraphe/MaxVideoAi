@@ -7,10 +7,10 @@ import { PromptAssistanceComposer, type PromptAssistanceGenerationState } from '
 import { audioAssistanceContext } from '@/lib/prompt-assistance/client-context';
 import { PROMPT_ASSISTANCE_PREVIEW } from '@/lib/prompt-assistance/preview-state';
 import {
-  acceptsVoiceSample, AUDIO_LANGUAGE_VALUES, isElevenVoice, AUDIO_VOICE_GENDER_VALUES, AUDIO_SFX_MAX_PROMPT_LENGTH, AUDIO_PROMPT_MAX_LENGTH, AUDIO_LYRICS_MAX_LENGTH,
+  acceptsVoiceSample, coerceAudioVoiceGender, AUDIO_LANGUAGE_VALUES, isElevenVoice, AUDIO_VOICE_GENDER_VALUES, AUDIO_SFX_MAX_PROMPT_LENGTH, AUDIO_PROMPT_MAX_LENGTH, AUDIO_LYRICS_MAX_LENGTH,
   AUDIO_SCRIPT_MAX_LENGTH, estimateVoiceScriptDurationSec,
 } from '@/lib/audio-generation';
-import { serializeAudioReference, type AudioCreationDraft, type AudioCreationIntent } from '@/lib/audio-creation';
+import { directedVoiceSelection, portraitVoiceSelection, serializeAudioReference, type AudioCreationDraft, type AudioCreationIntent } from '@/lib/audio-creation';
 import type { AudioCreationCopy } from '../_lib/audio-creation-copy';
 import { audioConsoleCopy } from '../_lib/audio-console-copy';
 import { audioCreationGuide } from '../_lib/audio-creation-guide';
@@ -171,6 +171,8 @@ export function AudioCreationEditor({ seedBudget, lyria4Enabled, onArrangement, 
                 </select>
               </label>
               {importButton}
+              {!character && !usingSample && <button type="button" aria-label={copy.chooseVoice} className={styles.useSample}
+                aria-haspopup="dialog" onClick={() => openVoices()}>{text.libraryLabel}<ChevronDown size={14} aria-hidden /></button>}
             </div>
           </div>
           <AudioVoiceControls focusImport={focusImport} draft={draft} locale={locale} copy={copy} input={input} onChange={onChange}
@@ -218,7 +220,9 @@ export function AudioCreationEditor({ seedBudget, lyria4Enabled, onArrangement, 
     </div>
     <AudioVoicePreview key={intent} history={history} copy={copy} locale={locale} voiceId={character?.id}
       audition={audition} onSelect={elevenVoiceId => onChange({elevenVoiceId})} onCompare={openVoices} />
-    {character && comparing !== null && <AudioVoiceCatalog initialFilter={comparing} copy={copy} locale={locale} voiceId={character.id}
-      onSelect={elevenVoiceId => onChange({elevenVoiceId})} onClose={() => setComparing(null)} />}
+    {spoken && !usingSample && comparing !== null && <AudioVoiceCatalog initialFilter={comparing} copy={copy} locale={locale} voiceId={character?.id ?? ''}
+      onDirect={draft.voiceModel === 'seed-1.5' ? undefined : filter => onChange(directedVoiceSelection(draft,
+        filter || character?.gender || coerceAudioVoiceGender(draft.voiceGender) || 'neutral'))}
+      onSelect={id => onChange(portraitVoiceSelection(draft, id))} onClose={() => setComparing(null)} />}
   </div>;
 }

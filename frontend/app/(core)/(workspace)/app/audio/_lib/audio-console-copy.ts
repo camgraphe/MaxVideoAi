@@ -1,4 +1,6 @@
 const en = {
+  shape: { all: 'Shape a voice', female: 'Shape a feminine voice', male: 'Shape a masculine voice', neutral: 'Shape a neutral voice' },
+  directed: 'Directed voice',
   all: 'All', libraryLabel: 'Voices', quality: 'Quality', eco: 'Economy', other: 'Alternative', original: 'Original settings', samePrice: 'Same price', unavailable: 'Unavailable',
   limit: 'Up to 2 min', technical: 'Model settings', castingTab: 'Voices', rate: 'Rendering', speaker: 'Speaker',
   mySample: 'Use my own voice', characters: 'characters', expanded: 'Expand editor', collapsed: 'Reduce editor',
@@ -15,6 +17,8 @@ const en = {
   home: 'Back to voices', volume: 'Playback volume', previous: 'Previous take', nextTake: 'Next take',
 };
 const fr: typeof en = {
+  shape: { all: 'Composer une voix', female: 'Composer une voix féminine', male: 'Composer une voix masculine', neutral: 'Composer une voix neutre' },
+  directed: 'Voix dirigée',
   all: 'Toutes', libraryLabel: 'Catalogue', quality: 'Qualité', eco: 'Éco', other: 'Alternative', original: 'Réglages d’origine', samePrice: 'Même prix', unavailable: 'Indisponible',
   limit: '2 min max.', technical: 'Réglages du modèle', castingTab: 'Voix', rate: 'Rendu', speaker: 'Interprète',
   mySample: 'Utiliser ma voix', characters: 'caractères', expanded: 'Agrandir le texte', collapsed: 'Réduire le texte',
@@ -31,6 +35,8 @@ const fr: typeof en = {
   home: 'Revenir aux voix', volume: 'Volume d’écoute', previous: 'Prise précédente', nextTake: 'Prise suivante',
 };
 const es: typeof en = {
+  shape: { all: 'Diseñar una voz', female: 'Diseñar una voz femenina', male: 'Diseñar una voz masculina', neutral: 'Diseñar una voz neutra' },
+  directed: 'Voz dirigida',
   all: 'Todas', libraryLabel: 'Catálogo', quality: 'Calidad', eco: 'Ahorro', other: 'Alternativa', original: 'Ajustes originales', samePrice: 'Mismo precio', unavailable: 'No disponible',
   limit: '2 min máx.', technical: 'Ajustes del modelo', castingTab: 'Voces', rate: 'Resultado', speaker: 'Intérprete',
   mySample: 'Usar mi voz', characters: 'caracteres', expanded: 'Ampliar editor', collapsed: 'Reducir editor',

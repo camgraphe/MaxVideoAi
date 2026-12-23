@@ -263,6 +263,29 @@ test(
     await expect(generate).toBeDisabled();
     await button('Back to voices').click();
     await button('Voice · Alice').waitFor();
+    await button('Voice · Alice').click();
+    await dialog.getByRole('button', { name: 'Masculine', exact: true }).click();
+    const [directed] = await Promise.all([
+      page.waitForResponse(r => new URL(r.url()).pathname === '/api/audio/quote' && r.request().postDataJSON().voiceModel === 'seed-1.5'),
+      dialog.getByRole('button', { name: 'Shape a masculine voice' }).click(),
+    ]);
+    assert.equal(directed.status(), 200);
+    const input = directed.request().postDataJSON();
+    assert.equal(input.voiceGender, 'male');
+    assert.equal(input.elevenVoiceId, undefined);
+    assert.equal(input.script, line.trim());
+    assert.equal(input.voiceSampleUrl, undefined);
+    const directedQuote = await directed.json();
+    assert.ok(directedQuote.inputKey);
+    await expect(generate).toContainText((directedQuote.pricing.totalCents / 100).toFixed(2));
+    await expect(page.getByRole('group', {name:'Voice type'}).getByRole('button', {name:'Masculine'})).toHaveAttribute('aria-pressed','true');
+    await button('Choose a voice').click();
+    await expect(dialog.getByRole('listitem')).toHaveCount(18);
+    const restoredAlice = await checkQuote(() => dialog.getByRole('button', {name:'Select Alice'}).click(), 'voice_only', 15, 25);
+    assert.equal(restoredAlice.body.elevenVoiceId, alice);
+    assert.equal(restoredAlice.body.voiceModel, 'eleven-v4-turbo');
+    assert.equal(restoredAlice.body.voiceGender, undefined);
+    await expect(prompt).toHaveValue(line);
     await open('job=music&context=library');
     await page.locator('[data-audio-creation=music]').waitFor();
     assert.equal(new URL(page.url()).searchParams.get('context'), 'library');

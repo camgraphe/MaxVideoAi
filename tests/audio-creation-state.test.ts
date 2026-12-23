@@ -9,7 +9,7 @@ import { useAudioCreationQuote } from '../frontend/app/(core)/(workspace)/app/au
 import { audioCreationReusePatch } from '../frontend/app/(core)/(workspace)/app/audio/_lib/audio-creation-reuse';
 import { validateAudioGenerateRequest } from '../frontend/src/server/audio/audio-generate-validation';
 import { useAudioCreationScope } from '../frontend/app/(core)/(workspace)/app/audio/_hooks/useAudioCreationScope';
-import { buildAudioCreationRequest, isAudioDraftReady, newAudioDraft, repairAudioCreationDraft, type AudioCreationIntent } from '../frontend/src/lib/audio-creation';
+import { buildAudioCreationRequest, directedVoiceSelection, portraitVoiceSelection, isAudioDraftReady, newAudioDraft, repairAudioCreationDraft, type AudioCreationIntent } from '../frontend/src/lib/audio-creation';
 
 function environment(fetchImpl?: typeof fetch) {
   const dom = new JSDOM('<div id="root"></div>', { url: 'http://localhost/app/audio' });
@@ -386,4 +386,22 @@ test('a saved voice sample preserves the chosen catalogue bitrate without passin
   const preset = { ...draft, voiceModel: draft.catalogVoiceModel!, reference: null, referenceRequired: false };
   assert.equal(buildAudioCreationRequest('voice', preset, 'en').voiceBitrateKbps, 192);
   assert.equal(repairAudioCreationDraft('voice', { ...draft, voiceBitrateKbps: 256 }).voiceBitrateKbps, 128);
+});
+
+test('composing a voice guides the speaker and returns to the same named tier after reload and a recording', () => {
+  const start = { ...newAudioDraft('voice'), script:'Meet me on the bridge.', voiceModel:'eleven-v4-turbo' as const,
+    voiceBitrateKbps:192, elevenStability:0.21, elevenSimilarityBoost:0.83 };
+  const directed = repairAudioCreationDraft('voice', { ...start, ...directedVoiceSelection(start, 'male') });
+  const request = buildAudioCreationRequest('voice',directed,'fr');
+  assert.equal(request.voiceModel, 'seed-1.5');
+  assert.equal(request.voiceGender, 'male');
+  assert.equal(request.elevenVoiceId, undefined);
+  assert.equal(request.voiceBitrateKbps, undefined);
+  const withRecording = repairAudioCreationDraft('voice',{ ...directed, referenceRequired:true,
+    catalogVoiceModel:directed.voiceModel, reference:{ url:'https://fixture.example/voice.wav',name:'A' } });
+  assert.equal(buildAudioCreationRequest('voice',withRecording,'fr').voiceGender, undefined);
+  const restored = repairAudioCreationDraft('voice',{ ...withRecording, reference:null, referenceRequired:false });
+  const named = { ...restored, ...portraitVoiceSelection(restored, start.elevenVoiceId) };
+  assert.deepEqual(buildAudioCreationRequest('voice',named,'fr'), buildAudioCreationRequest('voice',start,'fr'));
+  assert.equal(portraitVoiceSelection({ ...directed, lastPortrait:{model:'eleven-v4',bitrateKbps:256} },start.elevenVoiceId).voiceBitrateKbps,128);
 });

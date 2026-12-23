@@ -22,6 +22,7 @@ import {
   type AudioGenerateRequestBody,
   type AudioPackId,
   type AudioVoiceModel,
+  type AudioVoiceGender,
 } from './audio-generation';
 import type { ToolAssetRef } from './toolbox/contract';
 import type { MediaFacts } from '@/lib/media-identity';
@@ -43,8 +44,29 @@ export type AudioCreationDraft = {
   /** An intentional clear is different from the first visit to a musical arrangement. */
   arrangementEdited?: boolean;
   catalogVoiceModel?: AudioVoiceModel;
+  /** A directed voice has no named tier or MP3 rate. Restore both when the user chooses a portrait again. */
+  lastPortrait?: { model: 'eleven-v4' | 'eleven-v4-turbo'; bitrateKbps: number };
   reference: (MediaReadAccess & { url: string; name: string; ref?: ToolAssetRef; mediaFacts?: MediaFacts }) | null;
 };
+function portraitSettings(draft: AudioCreationDraft): AudioCreationDraft['lastPortrait'] {
+  const { voiceModel, voiceBitrateKbps, lastPortrait } = draft;
+  const previous = voiceModel === 'eleven-v4' || voiceModel === 'eleven-v4-turbo'
+    ? { model: voiceModel, bitrateKbps: voiceBitrateKbps } : lastPortrait;
+  if (!previous || !isElevenVoice(previous.model)) return undefined;
+  return { model: previous.model, bitrateKbps: voiceMp3Rates(previous.model).includes(previous.bitrateKbps)
+    ? previous.bitrateKbps : DEFAULT_MP3_SPEECH_KBPS };
+}
+
+export function directedVoiceSelection(draft: AudioCreationDraft, voiceGender: AudioVoiceGender): Partial<AudioCreationDraft> {
+  return { voiceModel: 'seed-1.5', voiceGender, lastPortrait: portraitSettings(draft) };
+}
+
+export function portraitVoiceSelection(draft: AudioCreationDraft, elevenVoiceId: string): Partial<AudioCreationDraft> {
+  const previous = portraitSettings(draft);
+  return { voiceModel: previous?.model ?? 'eleven-v4', elevenVoiceId,
+    voiceBitrateKbps: previous?.bitrateKbps ?? DEFAULT_MP3_SPEECH_KBPS };
+}
+
 export function newAudioDraft(intent: AudioCreationIntent, qualityMusicModel: AudioQualityMusicModel = 'lyria-3.5'): AudioCreationDraft {
   return { prompt: '', script: '', lyrics: '', durationSec: intent === 'sfx' ? 8 : intent === 'ambience' ? 60 : 30,
     arrangementEdited: false, voiceBitrateKbps: DEFAULT_MP3_SPEECH_KBPS,
@@ -86,6 +108,7 @@ export function repairAudioCreationDraft(intent: AudioCreationIntent, draft: Aud
     durationSec,
     referenceRequired: intent === 'voice' && (draft.referenceRequired === true || Boolean(draft.reference)),
     catalogVoiceModel: oneOf(draft.catalogVoiceModel, AUDIO_VOICE_MODELS, defaults.voiceModel),
+    ...(draft.lastPortrait ? { lastPortrait: portraitSettings(draft) } : {}),
     voiceModel,
     qwenVoice: oneOf(draft.qwenVoice, AUDIO_QWEN_VOICES, defaults.qwenVoice),
     soundModel: intent === 'song' && (draft.soundModel === 'minimax-music-3' || draft.soundModel === 'ace-step') ? draft.soundModel

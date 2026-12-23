@@ -41,6 +41,17 @@ Studio, mobile and MCP expose `scriptGuide` for the default settings.
 source video. Keep the shared snapshot normalization stable for earlier jobs.
 Never trim an existing line to make it fit or automatically change its speaker.
 
+### From listening to shaping a voice
+
+Filtering the catalogue and playing its samples never modify a draft.
+Choosing **Shape a voice** uses the visible filter, or the current speaker
+when the filter is empty, as a direction for Seed Audio 1.5. This creates
+a new speaker from instructions. It does not imitate the portrait.
+The script stays editable and the price is requested again. The saved
+`lastPortrait` preference restores the prior named tier and allowed MP3
+rate when a portrait is chosen again, including after a reload or import.
+Only a deliberate generation sends the approved request.
+
 ### What identifies the voice
 
 - Audio and Studio display the same localized pronunciation, mood and speaker

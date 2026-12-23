@@ -10,6 +10,9 @@
 .catalog p { font-size: 13px; line-height: 1.45; color: var(--text-secondary); margin-top: 3px; }
 .catalog button { display: grid; place-items: center; min-width: 44px; min-height: 44px; background: transparent; padding: 0; }
 .catalog header button { align-self: flex-start; }
+.catalog .direct { display:flex; flex:none; align-items:center; justify-content:center; gap:8px; padding:0 10px; font-size:13px; font-weight:600; color:var(--audio-accent); }
+.catalog .direct:hover { text-decoration:underline; }
+.catalog:has(.direct) .rows { padding-bottom:0; }
 .filters { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 20px 14px; border-bottom: 1px solid var(--hairline); }
 .filters > * { border: 1px solid var(--hairline); border-radius: 9px; background: var(--bg); padding: 0 8px; font-size: 13px; flex: 1; min-width: 0; color: inherit; }
 .filters input { flex: 1.2; }
