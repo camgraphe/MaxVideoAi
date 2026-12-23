@@ -56,10 +56,10 @@ export function currentAudioExamples(locale: AppLocale, music: AudioQualityMusic
       ...(reference && { voiceSampleSeconds: sampleSeconds }),
       ...(intent === 'music' && { musicEnabled: true, musicBpm: draft.bpm }),
     };
-    const seconds = `${durationSec} s`;
-    const script = `${Array.from(EXAMPLE_SCRIPT).length} ${text.characters}`;
-    const basis = reference ? `${script} + ${text.sample} ${sampleSeconds} s`
-      : intent === 'voice' ? `${script} · ≈ ${seconds}`
+    const seconds = `${durationSec}\u00a0s`;
+    const script = `${Array.from(EXAMPLE_SCRIPT).length}\u00a0${text.characters}`;
+    const basis = reference ? `${script} + ${text.sample}\u00a0${sampleSeconds}\u00a0s`
+      : intent === 'voice' ? `${script} · ≈\u00a0${seconds}`
       : intent === 'song' ? `${seconds} ${text.max}` : seconds;
     return {
       id, anchorId, mode: reference ? text.reference : text[intent], basis, intent,
@@ -70,7 +70,7 @@ export function currentAudioExamples(locale: AppLocale, music: AudioQualityMusic
   const video = (id: string, mode: string): AudioExample => ({
     id, anchorId: `${id}-pricing`, mode, intent: 'video', quotes: null,
     href: `/app/audio?intent=video${id === 'audio-cinematic-voice' ? '#audio-video-voice' : ''}`,
-    basis: `${AUDIO_MIN_DURATION_SEC}–${AUDIO_CINEMATIC_MAX_DURATION_SEC} s · ${text.source}`,
+    basis: `${AUDIO_MIN_DURATION_SEC}–${AUDIO_CINEMATIC_MAX_DURATION_SEC}\u00a0s · ${text.source}`,
   });
   return [
     example('voice', 'audio-voice-only', 'audio-voice-over-pricing'),

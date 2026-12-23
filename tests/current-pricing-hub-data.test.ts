@@ -69,7 +69,7 @@ test('Pricing audio and tools project current server totals, including Character
   for (const row of data.otherSurfaces.audioRows) {
     if (row.id === 'audio-cinematic' || row.id === 'audio-cinematic-voice') {
       assert.deepEqual([row.quality, row.eco], ['Live quote', 'Live quote'], 'source-backed packs require a measured file');
-      assert.match(row.basis, /3–10 s/);
+      assert.match(row.basis, /3–10\u00a0s/);
       continue;
     }
     assert.equal(row.quality, '$4.32');
