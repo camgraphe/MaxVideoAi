@@ -13,7 +13,7 @@ A revision is the day of a significant change to content, evidence, an important
 | Benchmarks | Page revision in `sitemap-timestamps.ts`, methodology date in its own source | A substantial score release may change the page while leaving the methodology unchanged. Live latency samples never refresh it. |
 | Watch pages | `listEligibleSeoWatchVideos` and `resolveVideoSitemapDates` | Keep the original published or creation instant in `uploadDate` and `video:publication_date`. A later valid editorial revision supplies the HTML and both sitemap days. |
 
-`frontend/lib/seo/public-dates.ts` selects the latest applicable day. `iso-date.ts` accepts ISO calendar days or timezone-qualified instants, rejects future or rolled-over dates and compares in UTC. The video adapter also handles the database timestamp format and rejects the legacy epoch placeholder. Watch editorial timestamps currently come from the row's `updated_at`, which can include administrative saves. Check revision history when assessing a specific change.
+`frontend/lib/seo/public-dates.ts` selects the latest applicable day. `iso-date.ts` accepts ISO calendar days or timezone-qualified instants, rejects future or rolled-over dates and compares in UTC. The video adapter also handles the database timestamp format and rejects the legacy epoch placeholder. Watch pages use the public revision described below. An older `updated_at` value can include an administrative save. Check the original revision history when assessing a specific historical change.
 
 The localized model inputs include the historical comparison links on
 `deep_legacy` model pages. These are native disclosure sections on archive
@@ -32,7 +32,7 @@ Migration [114](../../neon/migrations/114_video_seo_public_revision.sql) adds a 
 `video_seo_pages.public_updated_at`. Keep `updated_at` for optimistic admin edits.
 A private note or an unchanged save retains the public timestamp, including when a
 legacy canonical slug is implicit or the original is a code-only watch entry.
-Changes to the public fields, eligibility or canonical path advance the public clock.
+Changes to the public fields, editorial approval or canonical path advance the public clock.
 Both XML feeds, the index, the visible date, the WebPage schema and the audit use it.
 Original upload timestamps are independent. Existing dates are retained because a
 historical save alone does not identify which fields changed.
