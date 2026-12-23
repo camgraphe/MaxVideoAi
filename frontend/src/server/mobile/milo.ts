@@ -59,18 +59,19 @@ function validateAudioDraft(
     throw invalid();
   if (readOnlyText && (Object.keys(readOnlyText).some((key) => key !== 'lyrics') || mode !== 'song'))
     throw invalid();
-  const variant = entry.variants.find(
-    (item) =>
-      item.available && Object.entries(item.settings).every(([key, fixed]) => settings[key] === fixed),
+  // Legacy effects and songs have no fixed settings. Check the controls on
+  // the same available variant so an empty legacy selector cannot win first.
+  const fields = Object.entries(settings);
+  const supported = entry.variants.some(
+    (variant) =>
+      variant.available &&
+      Object.entries(variant.settings).every(([key, fixed]) => settings[key] === fixed) &&
+      fields.every(([key, value]) => {
+        const control = variant.controls.find((item) => item.key === key);
+        return control?.type !== 'text' && acceptsMobileAudioSetting(control, value);
+      }),
   );
-  if (
-    !variant ||
-    Object.entries(settings).some(([key, value]) => {
-      const control = variant.controls.find((item) => item.key === key);
-      return control?.type === 'text' || !acceptsMobileAudioSetting(control, value);
-    })
-  )
-    throw invalid();
+  if (!supported) throw invalid();
 }
 
 async function validateCommand(input: PromptCommand, dependencies: Dependencies) {

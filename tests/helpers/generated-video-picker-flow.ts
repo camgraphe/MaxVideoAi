@@ -51,7 +51,7 @@ export async function exerciseGeneratedVideoPickers(request: typeof fetch) {
                     await w.fx.act(async () => new Promise(r => setTimeout(r, 10)));
                 if (host === 'audio') {
                     assert.equal(w.canGenerate, source !== 'long', 'actual AudioWorkspace enforces 10s against the selected output');
-                    if (source === 'long') assert.equal(w.generationHint, 'Video: up to 10 seconds');
+                    if (source === 'long') assert.equal(w.generationHint, 'Choose a video lasting 3 to 10 seconds.');
                 }
                 assert.equal(w.selected?.jobId, source === 'long' ? 'unsaved' : source, `${host} actual domain receiver accepts ${source}`);
                 assert.equal(w.selected.url, `https://media.test/${source}.mp4`);
