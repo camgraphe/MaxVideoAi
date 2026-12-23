@@ -1,12 +1,14 @@
 import { getRuntimeModelById } from '@/config/model-runtime';
-import { isGptImage26EngineId, normalizeGptImage26Settings } from '@/lib/image/gptImage26';
+import { normalizeGptImage26Settings } from '@/lib/image/gptImage26';
+import { isGptImage25EngineId } from '@/lib/image/gptImage2';
+import { directOpenAIImageModel } from './openai-image-model';
 import { isStorageConfigured } from '@/server/storage';
 import type { EngineCaps } from '@/types/engines';
 import type { ImageGenerationResponse } from '@/types/image-generation';
 import type { executeGoogleVertexImageGeneration } from './google-vertex-image-execution';
 import { OpenAIImageClient, isOpenAIImageConfigured } from './openai-image-client';
 import { OpenAIImageError } from './openai-image-error';
-import { buildOpenAIImagePayload } from './openai-image-payload';
+import { buildOpenAIImagePayload, type OpenAIImagePayload } from './openai-image-payload';
 import { prepareOpenAIImageReferences } from './openai-image-references';
 import { extractOpenAIImages, parseOpenAIImageUsage } from './openai-image-response';
 import { persistFailedImageGeneration } from './image-generation-failure';
@@ -17,15 +19,15 @@ import { recoverOpenAIImageResult, type OpenAIImageRecoveryDependencies } from '
 
 const PROVIDER_MODE = 'openai_images_direct';
 export type OpenAIImageExecutionParams = Parameters<typeof executeGoogleVertexImageGeneration>[0] & {
+  gpt25Payload?: OpenAIImagePayload;
   imagePaymentStatus?: OpenAIImagePaymentStatus;
   outputCompression?: number; complexity?: string | null; background?: string | null; preparedReferenceUrls?: string[];
   customImageSize?: {width: number; height: number} | null;
 };
 
 export function assertOpenAIImageAvailable(engine: EngineCaps): void {
-  if (engine.providerMeta?.provider !== 'openai_images') return;
-  const expected = engine.id.replace('gpt-image-2-6-', 'gpt-image-2.6-');
-  if (!isGptImage26EngineId(engine.id) || engine.providerMeta.modelSlug !== expected
+  if (engine.providerMeta?.provider !== 'openai_images' && !isGptImage25EngineId(engine.id)) return;
+  if (!directOpenAIImageModel(engine)
     || getRuntimeModelById(engine.id)?.publication.app.published !== true || !isOpenAIImageConfigured() || !isStorageConfigured()) {
     throw new ImageGenerationExecutionError('OpenAI image generation is unavailable.', { code: 'openai_image_unavailable', status: 503 });
   }
@@ -48,19 +50,24 @@ export async function executeOpenAIImageGeneration(params: OpenAIImageExecutionP
   let providerUsage: ReturnType<typeof parseOpenAIImageUsage> = null;
   try {
     (deps.assertAvailableFn ?? assertOpenAIImageAvailable)(params.engine);
-    const settings = normalizeGptImage26Settings({ resolution: params.resolution, quality: params.quality ?? undefined,
+    const is25 = isGptImage25EngineId(params.engine.id);
+    const settings = is25 ? null : normalizeGptImage26Settings({ resolution: params.resolution, quality: params.quality ?? undefined,
       complexity: params.complexity ?? undefined, outputFormat: params.outputFormat ?? undefined, outputCompression: params.outputCompression,
       background: params.background ?? undefined, numImages: params.numImages,
       customImageSize: params.customImageSize } as Parameters<typeof normalizeGptImage26Settings>[0]);
-    const referenceUrls = params.preparedReferenceUrls ?? await (deps.prepareReferencesFn ?? prepareOpenAIImageReferences)({ userId: params.userId, urls: params.combinedImageUrls });
-    const payload = buildOpenAIImagePayload({ modelId: params.engine.providerMeta?.modelSlug ?? '', mode: params.mode, prompt: params.effectivePrompt, settings, referenceUrls });
+    const payload = settings ? buildOpenAIImagePayload({
+      modelId: params.engine.providerMeta?.modelSlug ?? '', mode: params.mode, prompt: params.effectivePrompt, settings,
+      referenceUrls: params.preparedReferenceUrls ?? await (deps.prepareReferencesFn ?? prepareOpenAIImageReferences)({ userId: params.userId, urls: params.combinedImageUrls }),
+    }) : params.gpt25Payload;
+    if (!payload || payload.model !== directOpenAIImageModel(params.engine) || payload.n !== params.numImages
+      || (params.mode === 'i2i') !== Boolean(payload.images?.length)) throw new Error('Invalid OpenAI image binding.');
     await reserveOpenAIImageResult(openAIImageCompletionContext(params), deps.queryFn);
     const client = new OpenAIImageClient();
     const result = await (deps.generateFn ?? client.generate.bind(client))(params.mode, payload);
     acceptedResponse = true;
     providerJobId = result.requestId;
     providerUsage = parseOpenAIImageUsage(result.body);
-    const extracted = extractOpenAIImages(result.body, settings.outputFormat, settings.numImages);
+    const extracted = extractOpenAIImages(result.body, payload.output_format, payload.n);
     await persistOpenAIImageResult({ jobId: params.jobId, userId: params.userId, requestId: providerJobId, extracted, usage: providerUsage }, deps.queryFn);
     const recovered = await recoverOpenAIImageResult(params.jobId, params.userId, deps);
     if (!recovered) throw new OpenAIImageError('OpenAI image outputs are awaiting recovery or review.', { code: 'OPENAI_IMAGE_RESULT_PENDING', submissionState: 'uncertain', requestId: providerJobId });
@@ -68,7 +75,7 @@ export async function executeOpenAIImageGeneration(params: OpenAIImageExecutionP
     return { ok: true, jobId: params.jobId, mode: params.mode, images, description: null,
       requestId: providerJobId ?? undefined, providerJobId: providerJobId ?? undefined,
       engineId: params.engineEntry.id, engineLabel: params.engineEntry.marketingName, pricing: params.pricing,
-      paymentStatus, thumbUrl: heroThumb, aspectRatio: params.resolvedAspectRatio, resolution: settings.resolution };
+      paymentStatus, thumbUrl: heroThumb, aspectRatio: params.resolvedAspectRatio, resolution: params.resolution };
   } catch (error) {
     if (error instanceof OpenAIImageError) providerJobId ??= error.requestId;
     if (acceptedResponse || (error instanceof OpenAIImageError && error.submissionState === 'uncertain')) {

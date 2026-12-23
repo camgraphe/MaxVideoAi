@@ -19,11 +19,13 @@ import {
 } from '@/app/api/images/utils';
 import {
   parseGptImage2SizeKey,
+  isGptImage25EngineId,
   isGptImageFamilyEngineId,
   resolveGptImage2AutoInputImageSize,
   validateGptImage2CustomImageSize,
   type GptImage2ImageSize,
 } from '@/lib/image/gptImage2';
+import { prepareGpt25Payload } from './openai-image-25';
 import { STORYBOARD_EDIT_SOURCE, STORYBOARD_INCLUDED_PAYMENT_STATUS } from '@/lib/storyboard-pricing';
 import { isLumaAgentsImageEngineId } from '@/lib/luma-agents';
 import { buildResponseFromExistingJob } from './existing-image-job-response';
@@ -182,6 +184,11 @@ export async function executeImageGeneration({
     );
   }
 
+  const gpt25Payload = isGptImage25EngineId(engine.id) ? await prepareGpt25Payload({
+    userId, engine, mode, prompt: effectivePrompt, numImages, resolution, customImageSize,
+    quality, outputFormat, background, referenceUrls: combinedImageUrls, maskUrl,
+  }) : undefined;
+
   const requestedThinking = engine.id === NANO_BANANA_3_ENGINE_ID
     ? normalizeNanoBanana3Settings(body).thinkingLevel
     : nano21?.thinkingLevel.toLowerCase() ?? body.thinkingLevel;
@@ -270,7 +277,7 @@ export async function executeImageGeneration({
         ...(background ? { background } : {}),
         ...(gpt26 ? { complexity: gpt26.complexity } : {}),
         ...(style ? { style } : {}),
-        ...(maskUrl ? { maskUrl } : {}),
+        ...(maskUrl && !gpt25Payload ? { maskUrl } : {}),
         ...(enableWebSearch ? { enableWebSearch } : {}),
         ...(thinkingLevel ? { thinkingLevel } : {}),
         ...(limitGenerations ? { limitGenerations } : {}),
@@ -418,6 +425,7 @@ export async function executeImageGeneration({
       let klingQueueSubmissionStarted = false;
 
       const directProviderResponse = await executeDirectImageProviderIfAvailable({
+        gpt25Payload,
         ...(nano21 ?? {}),
         ...(gpt26 ? { outputCompression: gpt26.outputCompression, complexity: gpt26.complexity, background: gpt26.background, customImageSize: gpt26.customImageSize, preparedReferenceUrls: preparedOpenAIReferenceUrls } : {}),
         billingProductKey,

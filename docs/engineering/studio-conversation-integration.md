@@ -10,7 +10,7 @@ modèles demandés. Une demande au prix minimum conserve le tri par prix.
 
 Au stade de la préparation, si le catalogue de la session ne propose pas Flare 2.6
 pour ce mode et qu’aucun modèle n’est nommé, les anciens choix restent possibles
-dans l’ordre Flare 2.5 puis GPT Image 2 via fal. Le devis indique le modèle retenu
+dans l’ordre Flare 2.5 via OpenAI puis GPT Image 2 via fal. Le devis indique le modèle retenu
 avant confirmation. Une sélection explicite indisponible renvoie une erreur.
 Après confirmation, aucun changement de fournisseur ni nouvel essai payant automatique.
 

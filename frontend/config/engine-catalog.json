@@ -30540,13 +30540,13 @@
           "auto": 0.05268
         },
         "currency": "USD",
-        "notes": "fal.ai provider pricing varies by deterministic quality and image_size."
+        "notes": "Output cost estimate by size and quality. Actual OpenAI usage includes input tokens."
       },
       "updatedAt": "2026-09-15T00:00:00Z",
       "ttlSec": 600,
       "providerMeta": {
-        "provider": "fal.ai",
-        "modelSlug": "openai/gpt-image-2.5/flare"
+        "provider": "openai_images",
+        "modelSlug": "gpt-image-2.5-flare"
       },
       "availability": "available",
       "brandId": "openai"
@@ -30554,7 +30554,7 @@
     "modes": [
       {
         "mode": "t2i",
-        "falModelId": "openai/gpt-image-2.5/flare/text-to-image",
+        "falModelId": "gpt-image-2.5-flare",
         "ui": {
           "modes": [
             "t2i"
@@ -30579,7 +30579,7 @@
       },
       {
         "mode": "i2i",
-        "falModelId": "openai/gpt-image-2.5/flare/edit",
+        "falModelId": "gpt-image-2.5-flare",
         "ui": {
           "modes": [
             "i2i"
@@ -30935,13 +30935,13 @@
           "auto": 0.05268
         },
         "currency": "USD",
-        "notes": "fal.ai provider pricing varies by deterministic quality and image_size."
+        "notes": "Output cost estimate by size and quality. Actual OpenAI usage includes input tokens."
       },
       "updatedAt": "2026-09-15T00:00:00Z",
       "ttlSec": 600,
       "providerMeta": {
-        "provider": "fal.ai",
-        "modelSlug": "openai/gpt-image-2.5/sunburst"
+        "provider": "openai_images",
+        "modelSlug": "gpt-image-2.5-sunburst"
       },
       "availability": "available",
       "brandId": "openai"
@@ -30949,7 +30949,7 @@
     "modes": [
       {
         "mode": "t2i",
-        "falModelId": "openai/gpt-image-2.5/sunburst/text-to-image",
+        "falModelId": "gpt-image-2.5-sunburst",
         "ui": {
           "modes": [
             "t2i"
@@ -30974,7 +30974,7 @@
       },
       {
         "mode": "i2i",
-        "falModelId": "openai/gpt-image-2.5/sunburst/edit",
+        "falModelId": "gpt-image-2.5-sunburst",
         "ui": {
           "modes": [
             "i2i"
