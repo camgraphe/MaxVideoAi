@@ -1,5 +1,25 @@
 # Studio conversationnel : raccord aux services MaxVideoAI
 
+## Choix des images dans Studio et Milo
+
+Pour une création ou une retouche sans modèle imposé, Studio privilégie GPT Image
+2.6 Flare via l’API Images d’OpenAI. `frontend/lib/studio/image-defaults.ts`
+centralise ce choix pour le catalogue, les recommandations de prix et la préparation.
+Le comparateur garde les contraintes du client, le plafond de prix et l’ordre des
+modèles demandés. Une demande au prix minimum conserve le tri par prix.
+
+Au stade de la préparation, si le catalogue de la session ne propose pas Flare 2.6
+pour ce mode et qu’aucun modèle n’est nommé, les anciens choix restent possibles
+dans l’ordre Flare 2.5 via OpenAI puis GPT Image 2 via fal. Le devis indique le modèle retenu
+avant confirmation. Une sélection explicite indisponible renvoie une erreur.
+Après confirmation, aucun changement de fournisseur ni nouvel essai payant automatique.
+
+Pour les deux modèles 2.6, le comparateur et le devis traduisent le même cadrage
+en dimensions exactes. Par exemple, un portrait 9:16 sans taille imposée utilise
+864 × 1536. Une taille explicitement incompatible avec le cadrage est refusée.
+Une retouche sans modèle nommé accepte jusqu’à seize références sur Flare 2.6.
+La préparation revérifie la limite du modèle retenu et ne tronque jamais la sélection.
+
 ## Reprise après refus de contenu — 8 novembre 2026
 
 Les refus historiques `prompt`, `image_url` et `reference_image_urls.0` du content

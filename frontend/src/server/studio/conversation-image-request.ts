@@ -1,7 +1,7 @@
+import { STUDIO_DEFAULT_IMAGE_MODEL_ID, studioGpt26Resolution } from '@/lib/studio/image-defaults';
 import {isGptImage26EngineId} from '@/lib/image/gptImage26';
-import {gptImage26PixelSize,gptImage26SizeMatchesRatio} from '@/lib/image/gptImage26Dimensions';
 import type {ImageDraft,ImageTurnInput} from '@/lib/studio/image-conversation-contract';
-import {conversationSelectionSettings,imageSelectionSchema} from '@/lib/studio/conversation-creation-contract';
+import {conversationSelectionSettings,imageSelectionSchema,studioImageReferenceLimit} from '@/lib/studio/conversation-creation-contract';
 import {getDefaultResolution} from '@/lib/image/inputSchema';
 import {AgentApiError} from '@/server/agent-api/errors';
 import {studioReferenceFingerprint} from '@/server/agent-api/generation-actor';
@@ -38,21 +38,19 @@ export function imageRequestFromDraft(
       return {kind: 'asset',assetId: reference.ref.assetId,role: reference.role,...(reference.slot == null ? {} : {slot: reference.slot})};
     });
   const mode = selection.mode ?? (references.length ? "i2i" : "t2i");
-  const candidate =
-    selection.modelId ? catalog.find(entry => entry.engine.id === selection.modelId && entry.publicModes.includes(mode)) : catalog.find(
-      (entry) =>
-        entry.engine.id === "gpt-image-2-5-flare" &&
-        entry.publicModes.includes(mode),
-    ) ??
-    catalog.find(
-      (entry) =>
-        entry.engine.id === "gpt-image-2" && entry.publicModes.includes(mode),
-    );
+  const available = (id: string) =>
+    catalog.find(entry => entry.engine.id === id && entry.publicModes.includes(mode));
+  const candidate = selection.modelId
+    ? available(selection.modelId)
+    : available(STUDIO_DEFAULT_IMAGE_MODEL_ID) ?? available('gpt-image-2-5-flare') ?? available('gpt-image-2');
   if (!candidate)
     throw new AgentApiError(
       "ENGINE_UNAVAILABLE",
       "The Studio image model is unavailable.",
     );
+  const limit = studioImageReferenceLimit(candidate.engine.id);
+  if (references.length > limit)
+    throw new AgentApiError('REFERENCE_INVALID', `Choose at most ${limit} references for this image model.`);
   const ratio = selection.aspectRatio;
   const selected = conversationSelectionSettings(selection.settings);
   if (selected.aspectRatio !== undefined && selected.aspectRatio !== ratio)
@@ -70,13 +68,10 @@ export function imageRequestFromDraft(
   // Explicit dimensions describe a custom size. Preserve that saved intent on
   // resume instead of pairing it with an incompatible aspect-ratio preset.
   const hasDimensions = selected.imageWidth !== undefined || selected.imageHeight !== undefined;
-  const resolution = selected.resolution
+  const resolution = image26
+    ? studioGpt26Resolution(allowed, selected, ratio, getDefaultResolution(candidate.engine,mode))
+    : selected.resolution
     ?? (hasDimensions && details.resolutions.includes('custom') ? 'custom' : undefined)
-    ?? (image26 && ratio !== 'auto' ? allowed.find(value => {
-      if (value === 'custom' || value === 'auto') return false;
-      const size = gptImage26PixelSize(value);
-      return size && gptImage26SizeMatchesRatio(size, ratio);
-    }) : undefined)
     ?? choices[ratio]?.find((value) => allowed.includes(value))
     ?? getDefaultResolution(candidate.engine,mode) ?? details.resolutions[0];
   if (!resolution)
@@ -84,13 +79,7 @@ export function imageRequestFromDraft(
       "PARAMETER_INVALID",
       "This image format is unavailable.",
     );
-  if (image26) {
-    let pixels;
-    try { pixels = gptImage26PixelSize(String(resolution), hasDimensions ? {width: Number(selected.imageWidth), height: Number(selected.imageHeight)} : undefined); }
-    catch { throw new AgentApiError('PARAMETER_INVALID','Choose valid GPT Image 2.6 pixel dimensions.'); }
-    if (ratio !== 'auto' && (!pixels || !gptImage26SizeMatchesRatio(pixels, ratio))) throw new AgentApiError('PARAMETER_INVALID','Choose pixel dimensions matching the requested image aspect ratio.');
-    delete selected.aspectRatio;
-  }
+  if (image26) delete selected.aspectRatio;
   try {
   const request = normalizeGenerationRequest({
     schemaVersion: 1,

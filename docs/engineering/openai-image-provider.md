@@ -63,6 +63,44 @@ deployed environment. The mutation/bootstrap owner also initializes this table;
 polling and job GETs do not. This branch has not applied the migration in
 production. Keep the cron and receipts through a publication rollback.
 
+## GPT Image 2.5 direct delivery
+
+[Flare 2.5](https://developers.openai.com/api/docs/models/gpt-image-2.5-flare)
+and [Sunburst 2.5](https://developers.openai.com/api/docs/models/gpt-image-2.5-sunburst)
+use the same direct Images client, private receipt and recovery path as 2.6.
+The public model IDs, customer tariffs and canonical settings stay stable.
+Existing pending fal jobs retain their stored provider and job IDs. Never
+resubmit one as a direct request. A new confirmation uses the current route
+for the quoted model and the original verified customer price.
+
+The product photo editor emits a canonical Flare 2.5 edit with the product
+first and the optional style reference second. The Nano Banana option retains
+its own route. The editor continues to reject pixel preservation and masks.
+The general 2.5 image route allows a separate edit mask on the first input
+using the [Images edit contract](https://developers.openai.com/api/reference/resources/images/methods/edit).
+It retains public HTTPS references and signs owned storage keys for the POST only.
+
+`openai-image-25.ts` prepares one to four outputs, up to 16 ordered edit inputs
+and the legacy size presets before the image reservation. Only 2.6 sends
+complexity. The [Images guide](https://developers.openai.com/api/docs/guides/image-generation)
+requires dimensions divisible by 16. For landscape 16:9 / 1920x1080, the
+provider receives 2048x1152. Recovery stores the complete received bytes
+before reducing to 1920x1080 without cropping. Portrait 9:16 uses 864x1536.
+Automatic edit size stays automatic. List cost estimates from actual response
+tokens include text and image inputs. The existing per-size price table is not
+a supplier invoice or evidence of credit redemption.
+
+For rollback, revert the new model routing for future submissions and retain
+the direct receipt reader, including Full HD conversion, until every accepted
+batch has been recovered or reviewed. Never retry a paid POST through fal.
+
+[OpenAI lists February 10, 2027](https://developers.openai.com/api/docs/deprecations)
+as the shutdown date for GPT Image 2 on its API. Prefer migration to 2.6 over
+building a new 2.0 adapter. That date does not establish a fal service deadline.
+For video, the same schedule lists the Videos API, Sora 2 and Sora 2 Pro as
+shut down on September 24, 2026. The historical catalog entries have no direct
+equivalent to route to.
+
 Focused verification: `openai-image-provider.test.ts`,
 `openai-image-execution.test.ts`, `openai-image-output-recovery-postgres.test.ts`
 and `openai-image-recovery-route.test.ts`; broader shared accounting, schema,

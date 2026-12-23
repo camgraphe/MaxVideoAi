@@ -49,7 +49,8 @@ test('Milo catalog ranks current models for the actual mode, retaining named leg
   const list=studioVisualCatalog((await video.catalog()).reverse());
   const pictures=studioVisualCatalog((await image.catalog()).reverse());
   assert.deepEqual(list.slice(0,3).map(row=>row.modelId),['happywan','seedance-2-5','kling-v4']);
-  assert.equal(pictures[0].modelId,'nano-banana-3');
+  assert.equal(pictures[0].modelId,'gpt-image-2-6-flare');
+  assert.equal(pictures[0].priorityByMode?.t2i,1);
   assert.equal(pictures[0].priorityByMode?.i2i,1);
   const order=(rows: ReturnType<typeof studioVisualCatalog>, mode:string)=>rows.filter(row=>row.priorityByMode?.[mode])
     .sort((a,b)=>a.priorityByMode![mode]-b.priorityByMode![mode]).map(row=>row.modelId);

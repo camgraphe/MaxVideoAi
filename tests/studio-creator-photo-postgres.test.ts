@@ -32,6 +32,8 @@ test('native Milo product photo uses the trusted request origin account path and
     INSERT INTO media_assets(id,public_id,user_id,kind,url,mime_type,size_bytes,width,height,status,metadata) VALUES('image','ma_11111111111111111111111111111111','${ownerFixtureId}','image','https://cdn.maxvideoai.com/image.png','image/png',1234,1024,1024,'ready','{}')`);
   const actor={authMethod:'studio-session' as const,userId:ownerFixtureId,projectId:'film',clientId:null};
   const entry=getFalEngineById('gpt-image-2-5-flare')!;
+  assert.equal(entry.engine.providerMeta?.provider,'openai_images');
+  assert.equal(entry.modes.find(mode=>mode.mode==='i2i')?.falModelId,'gpt-image-2.5-flare');
   const catalog=[{engine:entry.engine,surface:'image' as const,publicModes:['i2i'],modeCaps:Object.fromEntries(entry.modes.map(mode=>[mode.mode,mode.ui]))}];
   const provider=new ProviderHarness(pg.pool);const destinations:string[]=[];
   const executable=()=>({executable:true as const,reason:'available' as const});
