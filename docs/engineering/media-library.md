@@ -428,12 +428,22 @@ There is no persistent byte cache, eager whole-library warmup or HTTP policy cha
 `media-library-management-browser` checks private no-store return scrolling and bounds.
 
 On 2026-12-23 the local Chromium pagination fixture started at 2056 × 1081 with
-60 results per page. It exercised widths 2044, 2056, 2068, 2056, 1875, 2056,
+30 results per page. It exercised widths 2044, 2056, 2068, 2056, 1875, 2056,
 1440 and 2056, then scrolled to 30, 200, 415, 600, 0, 180 and 0 pixels. Both
 runs requested the same 120 posters before interaction. For 180 distinct
 posters the baseline made 323 requests (143 repeats) and the updated version
 made 180 (zero repeats). This measures request churn with synthetic private
-no-store posters. It does not measure customer latency or Core Web Vitals.
+no-store posters.
+
+A separate cold-load comparison used the same fixture with synthetic assets,
+a 115 ms delay per page, five alternating runs per version and viewport, and
+a fresh browser context for each run. The table shows medians. These are local
+measurements, not field data. Every visible image decoded in both builds.
+
+| Viewport | LCP before | LCP after | CLS before and after | Initial poster requests in each build |
+| --- | ---: | ---: | ---: | ---: |
+| 390 × 844 | 204 ms | 204 ms | 0 | 14 |
+| 2056 × 1081 | 236 ms | 232 ms | 0.00005 | 120 |
 
 When pagination exceeds the retained window, React Aria can recycle a row wrapper
 for another media. `CompactThumbnail` is keyed by the media identity so its image
