@@ -11605,11 +11605,15 @@
       "compare": {
         "suggestOpponents": [
           "kling-v4",
-          "seedance-2-6"
+          "seedance-2-6",
+          "happywan",
+          "wan-3"
         ],
         "publishedPairs": [
           "kling-v4",
-          "seedance-2-6"
+          "seedance-2-6",
+          "happywan",
+          "wan-3"
         ],
         "includeInHub": true
       },

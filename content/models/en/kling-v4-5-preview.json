@@ -246,7 +246,7 @@
           "id": "image",
           "label": "First frame",
           "title": "Take the camera beyond the opening image",
-          "body": "Upload the first frame in the shape you want for the film. Describe the movement already under way, then ask for a different angle on the same action.",
+          "body": "Start with a vertical portrait. Ask for a reverse shot of the photographer, then cut back to the woman for her line. The camera can leave the opening angle while the frame stays vertical.",
           "stages": [
             "First frame",
             "Movement and cuts",

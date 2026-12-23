@@ -695,11 +695,15 @@
           "indexed": true,
           "suggestedOpponentIds": [
             "kling-v4",
-            "seedance-2-6"
+            "seedance-2-6",
+            "happywan",
+            "wan-3"
           ],
           "publishedPairIds": [
             "kling-v4",
-            "seedance-2-6"
+            "seedance-2-6",
+            "happywan",
+            "wan-3"
           ]
         },
         "app": {

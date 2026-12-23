@@ -12,7 +12,8 @@ import { deriveWatchPageSignals } from './watch-page-signals';
 import { parseSnapshot } from './watch-page-signals/snapshot';
 import type { GalleryVideo } from './videos-normalization';
 import { buildExampleRecreationSnapshot } from '@/app/(core)/(workspace)/app/_lib/workspace-example-recreation';
-import { isMagiReviewJob, magiReviewPricingContext } from './magi-2-publications';
+import { isMagiReviewJob } from './magi-2-publications';
+import { reviewedExamplePricingContext } from './reviewed-example-pricing';
 import { readPublicMarketingWatchReferences, recordedMarketingWatchRecipe } from './marketing-media/public-watch-references';
 
 /** Submitted controls describe recreation; encoded dimensions still describe the output. */
@@ -52,7 +53,7 @@ export async function projectExampleWatchDetail(video: GalleryVideo, editorial: 
   const recordedNonText = Boolean(video.hasUnsharedReferences || (marketingRecipe && video.generationMode !== 't2v'));
   const recorded = !recordedNonText && (!review || review.textOnly) ? recordedTextScenario(video, engines) : null;
   const scenario = review || recordedNonText ? recorded : recorded ?? parseExampleRecreationSettings(new URLSearchParams(buildExampleRecreationHref(video.id, video.engineId, proposed).split('?')[1]));
-  const inputContext = recordedNonText ? magiReviewPricingContext(video, engines.find(engine => engine.id === video.engineId)) : null;
+  const inputContext = recordedNonText ? reviewedExamplePricingContext(video, engines.find(engine => engine.id === video.engineId)) : null;
   const [quotes, copiedReferences, inputPrice] = await Promise.all([
     (!review && !recordedNonText) || scenario ? buildExampleComparisonQuotes(video, scenario, quote, engines) : [],
     readPublicMarketingWatchReferences(video, marketingRecipe),

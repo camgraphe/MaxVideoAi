@@ -8,6 +8,8 @@
     { "left": "flux-3-max", "right": "flux-3", "tags": ["flux", "audio", "controls"] },
     { "left": "kling-v4", "right": "kling-v4-5-preview", "tags": ["drafts", "long", "controls"] },
     { "left": "kling-v4-5-preview", "right": "seedance-2-6", "tags": ["drafts", "reference", "edit"] },
+    { "left": "happywan", "right": "kling-v4-5-preview", "tags": ["drafts", "long", "reference"] },
+    { "left": "kling-v4-5-preview", "right": "wan-3", "tags": ["drafts", "multishot", "audio"] },
     { "left": "kling-v4", "right": "seedance-2-6", "tags": ["4k", "reference", "multishot"] },
     { "left": "seedance-2-5", "right": "seedance-2-6", "tags": ["4k", "multishot", "value"] },
     { "left": "minimax-h3", "right": "seedance-2-5", "tags": ["audio", "4k", "value"] },

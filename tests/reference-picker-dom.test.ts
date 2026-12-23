@@ -228,6 +228,25 @@ test('audio source picker mounts no native video, preserves payload and portal f
 });
 
 
+test('frame help names the localized field on each reference tab', async () => {
+  const h = await harness();
+  const fields: AssetFieldConfig[] = [
+    { field: { id: 'image_url', label: 'First frame', type: 'image', maxCount: 1 }, required: true, role: 'primary' },
+    { field: { id: 'end_image_url', label: 'Last frame', type: 'image', maxCount: 1 }, required: false, role: 'frame' },
+  ];
+  try {
+    for (const [locale, expected] of Object.entries({
+      en: ['About First frame', 'About Last frame'],
+      fr: ['Aide pour « Image de début »', 'Aide pour « Image de fin »'],
+      es: ['Ayuda sobre «Imagen inicial»', 'Ayuda sobre «Imagen final»'],
+    })) {
+      await h.render(React.createElement(WorkspaceReferenceInventory, { fields, assets: {}, locale, renderField: () => null }));
+      const controls = h.doc.querySelectorAll('.app-reference-role-choice button[aria-expanded]');
+      assert.deepEqual([...controls].map(button => button.getAttribute('aria-label')), expected);
+    }
+  } finally { await h.close(); }
+});
+
 test('reference role navigation defaults to compatible images and preserves actual field/index callbacks', async () => {
   const h = await harness();
   const fields: AssetFieldConfig[] = [
