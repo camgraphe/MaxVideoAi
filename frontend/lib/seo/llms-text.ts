@@ -88,6 +88,8 @@ export const P1_PRIMARY_COMPARISONS = [
 export const TREND_PRIMARY_COMPARISONS = [
   { slug: 'kling-v4-vs-kling-v4-5-preview', label: 'Kling 4.0 vs Kling 4.5 Preview' },
   { slug: 'kling-v4-5-preview-vs-seedance-2-6', label: 'Kling 4.5 Preview vs Seedance 2.6' },
+  { slug: 'happywan-vs-kling-v4-5-preview', label: 'HappyWan vs Kling 4.5 Preview' },
+  { slug: 'kling-v4-5-preview-vs-wan-3', label: 'Kling 4.5 Preview vs Wan 3' },
   { slug: 'happywan-vs-seedance-2-6', label: 'HappyWan vs Seedance 2.6' },
   { slug: 'kling-v4-vs-seedance-2-6', label: 'Kling 4.0 vs Seedance 2.6' },
   { slug: 'magi-2-vs-seedance-2-6', label: 'MAGI-2 vs Seedance 2.6' },

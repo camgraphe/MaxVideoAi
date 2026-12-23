@@ -42,6 +42,37 @@ Les tests hors ligne vérifient l’expiration, les montants, les conflits et le
 de la requête finale. Le passage 480p vers 1080p doit être qualifié séparément
 avec autorisation de dépense avant de présenter un résultat comme finalisé.
 
+## Vérification dans Créer du 23 décembre 2026
+
+Deux prises avec une première image ont suivi le parcours de production de bout en
+bout en 480p. Le western de 12 secondes a coûté 1,19 USD et le tableau animé de
+16 secondes 1,59 USD. Chaque carte permettait de consulter un devis propre à la
+prise, respectivement 4,43 USD et 5,91 USD. Les deux dialogues ont été fermés sans
+commande. La durée réellement observée pour confirmer était proche d’une heure.
+Une clé de développement différente a bien empêché de récupérer le devis en local.
+
+Les deux MP4 avec son, les vignettes et les aperçus privés refusent les lectures
+anonymes. Les images initiales suivent le circuit habituel des images importées.
+Les deux images originales ont été créées pour publication. Vérifier le fichier
+effectivement accepté par Créer avant toute réutilisation, notamment la conversion
+du tableau en WebP. Les vignettes natives suivent le filtre de `thumbnails.ts` et
+peuvent avoir plus de pixels que la vidéo. Conserver les deux géométries mesurées.
+
+## Classement et comparatifs
+
+La [revue éditoriale](../../../data/benchmarks/kling-v4-5-preview-evidence.v1.json)
+couvre treize prises en 480p, dont une verticale écartée de la sélection publique.
+Le 9,2 sur 10 porte sur la réalisation multi-plans et les raccords sonores.
+La moyenne technique de fidélité, mouvement et cohérence est de 8,7. Les onze
+critères conservent leurs observations et leur niveau de confiance. Les temps
+d’inférence des essais restent séparés des mesures de délai en production.
+
+La fiche compare cette version à Kling 4.0 et Seedance 2.6. Le hub ajoute HappyWan
+pour les références sur 45 secondes et Wan 3 pour le son enregistré. Les quatre
+duels ont une version anglaise, française et espagnole. La sélection de Créer
+présente la version 4.5 en texte et en image. Les choix pour modifier un clip
+et les recommandations de l’assistant restent distincts.
+
 ## Films et référencement
 
 Les originaux Camgraph restent séparés de leurs [copies marketing](../../engineering/marketing-media.md).

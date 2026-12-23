@@ -180,15 +180,15 @@
     ]
   },
   "workspaceSelection": {
-    "reviewedAt": "2026-12-19",
-    "source": "Seedance 2.6 leads Quality first in Create, followed by HappyWan and Kling 4. MAGI-2 joins Wan 3 in Good balance. Small budget, Modify and image choices stay unchanged.",
+    "reviewedAt": "2026-12-23",
+    "source": "Kling 4.5 Preview joins Seedance 2.6 and HappyWan in Create after review of the original 480p films and the in-app Draft offers. Modify and image choices remain unchanged.",
     "create": [
       {
         "group": "quality",
         "ids": [
           "seedance-2-6",
-          "happywan",
-          "kling-v4"
+          "kling-v4-5-preview",
+          "happywan"
         ]
       },
       {

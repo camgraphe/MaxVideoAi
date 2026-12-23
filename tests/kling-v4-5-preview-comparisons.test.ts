@@ -6,7 +6,14 @@ import { locales } from '../frontend/i18n/locales';
 import { buildLlmsModelDiscoveryProjection } from '../frontend/lib/seo/llms-text';
 import { getPublishedComparisonSlugs } from '../frontend/lib/compare-hub/data';
 import { loadBenchmarkLabStaticData } from '../frontend/server/benchmark-lab-data';
-import { loadAppEngineScoreMap } from '../frontend/src/server/engine-scores';
+import methodology from '../data/benchmarks/benchmark-methodology.v1.json' with { type: 'json' };
+import evidence from '../data/benchmarks/kling-v4-5-preview-evidence.v1.json' with { type: 'json' };
+import scoreIndex from '../data/benchmarks/engine-scores.v1.json' with { type: 'json' };
+import films from '../frontend/config/kling-v4-5-preview-reviewed-films.json' with { type: 'json' };
+import { computeBenchmarkOverall, resolvePublishedOverall } from '../frontend/lib/benchmark-overall';
+import { computeOverall as compareOverall } from '../frontend/app/(localized)/[locale]/(marketing)/ai-video-engines/[slug]/_lib/compare-page-score-utils';
+import { computeOverall as catalogOverall, loadEngineScores as loadCatalog } from '../frontend/app/(localized)/[locale]/(marketing)/models/_lib/models-catalog-utils';
+import { loadAppEngineScoreMap, loadAppEngineScoreReviewMap } from '../frontend/src/server/engine-scores';
 import { resolvePublicModelScenario } from '../frontend/server/pricing/quote-public-model-scenario';
 import { buildBenchmarkPageData } from '../frontend/app/(localized)/[locale]/(marketing)/benchmarks/_lib/benchmark-page-data';
 import { loadHubEngineScoreData } from '../frontend/app/(localized)/[locale]/(marketing)/ai-video-engines/_lib/ai-video-engines-scores';
@@ -25,21 +32,80 @@ import { formatCompareReferencePrice } from '../frontend/app/(localized)/[locale
 import samePrompt from '../frontend/config/compare-same-prompt.json' with { type: 'json' };
 import trials from '../frontend/config/compare-generation-trials.json' with { type: 'json' };
 
-const pairs = ['kling-v4-vs-kling-v4-5-preview', 'kling-v4-5-preview-vs-seedance-2-6'];
+const pairs = [
+  'kling-v4-vs-kling-v4-5-preview', 'kling-v4-5-preview-vs-seedance-2-6',
+  'happywan-vs-kling-v4-5-preview', 'kling-v4-5-preview-vs-wan-3',
+];
+const referenceCounts: Record<string, string> = { 'kling-v4': '10', 'seedance-2-6': '30', happywan: '50', 'wan-3': '10' };
 const official = 'https://kling.ai/feature/kling-4-5-preview';
 
-test('Kling 4.5 Preview lists sourced specifications without a sibling score or trial time', async () => {
+test('the 480p editorial review has its own eleven assessments and includes the held-back take', () => {
+  const rows = scoreIndex.scores.filter(row => row.modelSlug === id);
+  assert.equal(rows.length, 1);
+  const [row] = rows;
+  const review = evidence.editorialReview;
+  assert.equal(row.evidenceFile, id + '-evidence.v1.json');
+  assert.equal(row.last_updated, evidence.reviewedAt);
+  assert.equal(evidence.modelSlug, id);
+  assert.equal(evidence.modelVersion, 'kling/v4.5-preview');
+  assert.equal(review.controlledBenchmark, false);
+  assert.equal(review.independentReviewCompleted, false);
+  assert.equal(review.promptPackCompleted, false);
+  assert.deepEqual(review.overallFields, methodology.overallFormula.fields);
+  assert.equal(review.overall, 9.2);
+  assert.equal(review.technicalMean, 8.7);
+  assert.equal(resolvePublishedOverall(row), review.overall);
+  assert.equal(computeBenchmarkOverall(row), review.technicalMean);
+  assert.equal(review.ownedQualityScoredSamples, 13);
+  assert.equal(evidence.sources.length, review.ownedQualityScoredSamples);
+  assert.equal(review.publicSamples, 12);
+  for (const [slot, film] of Object.entries(films)) {
+    const source = evidence.sources.find(item => item.id === slot);
+    assert.ok(source);
+    assert.equal(source.sha256, film.sha256);
+    assert.equal(source.resolution, '480p');
+    assert.equal(source.durationSec, film.durationSec);
+    assert.equal(source.mode, film.mode);
+  }
+  const sources = new Set(evidence.sources.map(source => source.id));
+  assert.equal(sources.size, 13);
+  assert.ok(sources.has('held-back-portrait'));
+  assert.equal(Object.keys(films).length, review.publicSamples);
+  assert.deepEqual(Object.keys(evidence.criterionAssessments).sort(), methodology.criteria.map(c => c.id).sort());
+  for (const [key, assessment] of Object.entries(evidence.criterionAssessments)) {
+    const criterion = key as keyof typeof evidence.criterionAssessments;
+    assert.equal(row[criterion], assessment.score);
+    assert.equal(row.reviewConfidence?.[criterion], assessment.confidence);
+    assert.ok(assessment.score > 0 && assessment.score <= 10 && assessment.rationale.length >= 20);
+    assert.ok(assessment.sourceIds.length && assessment.sourceIds.every(slot => sources.has(slot)));
+  }
+  assert.equal(evidence.criterionAssessments.textRendering.confidence, 'low');
+  assert.doesNotMatch(JSON.stringify(evidence), /job_|camgraph|ownerId|[?&]X-Amz-|localhost|@[a-z]+\./i);
+});
+
+test('the catalogue, Create, benchmark, hub and comparison share the editorial grade without copying trial times', async () => {
   const [data, app, hub, scores] = await Promise.all([
     loadBenchmarkLabStaticData(), loadAppEngineScoreMap(), loadHubEngineScoreData(), loadEngineScores(),
   ]);
   const page = buildBenchmarkPageData(data, { status: 'unavailable', windowDays: 30, asOf: null, rows: [] });
-  assert.equal(app[id], undefined);
-  assert.equal(hub.scores.has(id), false);
+  const [catalog, reviews] = await Promise.all([loadCatalog(), loadAppEngineScoreReviewMap()]);
+  const benchmark = page.scores.find(row => row.modelSlug === id);
+  assert.ok(benchmark?.review?.assigned);
+  assert.equal(Object.values(benchmark.metrics).filter(Number.isFinite).length, 11);
+  for (const grade of [benchmark.overall, app[id], catalogOverall(catalog.get(id)), hub.scores.get(id), compareOverall(scores.get(id))]) {
+    assert.equal(grade, 9.2);
+  }
+  for (const status of [reviews[id], hub.reviews[id], scores.get(id)?.review?.status]) {
+    assert.equal(status, 'editorial-estimated');
+  }
+  for (const locale of locales) {
+    assert.equal(benchmark.review.disclosure[locale], evidence.publicCopy[locale]);
+    assert.ok(evidence.publicCopy[locale].length < 130);
+  }
   assert.equal(hub.launchScores[id], undefined);
   assert.equal(Object.hasOwn(trials, id), false);
-  assert.equal(scores.has(id), false);
+  assert.ok(!page.launchScores.some(row => row.modelSlug === id));
   assert.ok(scores.has('kling-v4'));
-  assert.ok(![...page.scores, ...page.launchScores].some(row => row.modelSlug === id));
   const rows = page.specs.filter(row => row.modelSlug === id);
   assert.equal(rows.length, 1);
   assert.deepEqual(rows[0].inputModes, ['textToVideo', 'imageToVideo']);
@@ -65,7 +131,7 @@ test('Kling 4.5 Preview lists sourced specifications without a sibling score or 
   }
 });
 
-test('both Kling 4.5 Preview comparisons cite their sources and keep paired video disabled', async () => {
+test('all four Kling 4.5 Preview comparisons cite their sources and keep paired video disabled', async () => {
   const specs = await loadEngineKeySpecs();
   assert.ok(specs.get(id)?.sources?.includes('https://kling.ai/document-api/api/video/4-5-preview/draft-to-video'));
   assert.ok(ENGINE_OPTIONS.some(option => option.value === id && option.label === 'Kling 4.5 Preview'));
@@ -81,7 +147,7 @@ test('both Kling 4.5 Preview comparisons cite their sources and keep paired vide
       const copy = getComparePageOverride(locale, slug)!;
       assert.equal(copy.showReferencePrice, true);
       assert.match(copy.decisionSummary!, /45/);
-      assert.match(copy.decisionSummary!, /30/);
+      assert.match(copy.decisionSummary!, slug.startsWith('happywan-') ? /HappyWan/ : /30/);
       assert.match(copy.decisionSummary!, /480p/);
       assert.match(copy.decisionSummary!, /1080p/);
       assert.match(copy.decisionSummary!, /deadline|heure limite|hora límite/);
@@ -95,7 +161,10 @@ test('both Kling 4.5 Preview comparisons cite their sources and keep paired vide
       assert.equal(citations?.length, 2);
       assert.ok(citations?.some(source => source.url === official));
       const related = buildRelatedComparisonLinks(slug, locale).map(link => link.href.params.slug);
-      assert.ok(related.includes(pairs.find(other => other !== slug)!));
+      const neighbors = pairs.filter(other => other !== slug && related.includes(other));
+      assert.equal(neighbors.length, 2, 'two distinct Kling 4.5 paths from ' + slug);
+      const siblingPair = pairs.slice(0, 2).includes(slug) ? pairs.slice(0, 2) : pairs.slice(2);
+      assert.ok(neighbors.some(other => siblingPair.includes(other)));
     }
   }
 });
@@ -118,10 +187,11 @@ test('the Draft table and exports distinguish whole takes, framing images and se
         }));
         const draft = rows.find(row => row.key === 'nativeDraft')!;
         const references = rows.find(row => row.key === 'referenceImages')!;
+        assert.doesNotMatch(JSON.stringify(rows), /data pending|données en attente|datos pendientes/i);
         assert.equal(draft[preview], '480p → 1080p');
         assert.equal(draft[other], 'Not supported');
         assert.equal(references[preview], 'Not supported');
-        assert.equal(references[other], slug === pairs[0] ? '10' : '30');
+        assert.equal(references[other], referenceCounts[(other === 'left' ? left : right).modelSlug]);
         const note = getComparePageOverride(locale, slug)!.capabilityScoreboard!.scoreNote!;
         const markdown = buildComparisonExport({
           locale, path: '/ai-video-engines/' + slug, leftName: left.marketingName, rightName: right.marketingName,
@@ -136,7 +206,7 @@ test('the Draft table and exports distinguish whole takes, framing images and se
 });
 
 test('the intro compares exact 1080p quotes in either order and quotes each Draft separately', async () => {
-  for (const opponent of ['kling-v4', 'seedance-2-6']) {
+  for (const opponent of Object.keys(referenceCounts)) {
     const duration = getCompareReferenceDuration(PRICING_ENGINES.get(id), PRICING_ENGINES.get(opponent));
     assert.equal(duration, 5);
     for (const locale of locales) {
