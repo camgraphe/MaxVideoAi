@@ -3,6 +3,7 @@ import { localeRegions } from '@/i18n/locales';
 
 const labels = {
   page: { en: 'Page updated', fr: 'Page mise à jour le', es: 'Página actualizada el' },
+  published: { en: 'Video published', fr: 'Vidéo publiée le', es: 'Vídeo publicado el' },
   comparison: { en: 'Comparison updated', fr: 'Comparatif mis à jour le', es: 'Comparativa actualizada el' },
   guide: { en: 'Guide updated', fr: 'Guide mis à jour le', es: 'Guía actualizada el' },
   model: { en: 'Model page updated', fr: 'Fiche mise à jour le', es: 'Ficha actualizada el' },

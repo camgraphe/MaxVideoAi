@@ -96,8 +96,14 @@ export async function VideoWatchContent({ page, quoteContext, deferRelated = fal
     <article className={`${styles.dialog} ${styles.standalone}`}>
       <ExampleReaderContent detail={{...detail,posterUrl:playbackPoster}} copy={readerCopy(locale)} locale={locale} headingLevel="h1"/>
     </article>
-    {dates?.lastModified && dates.lastModified !== dates.publicationDate?.slice(0, 10) && (
-      <p className="mt-3 px-5 sm:px-0"><PageUpdate day={dates.lastModified} locale={locale} /></p>
+    {dates?.lastModified && (
+      <p className="mt-3 px-5 sm:px-0">
+        <PageUpdate
+          day={dates.lastModified}
+          locale={locale}
+          subject={dates.lastModified === dates.publicationDate?.slice(0, 10) ? 'published' : 'page'}
+        />
+      </p>
     )}
     {study && <p className="mt-5 px-5 text-sm leading-6 sm:px-0" data-academy-guides="film">
       <span className="text-text-secondary">{academyCopy[locale].guide} · </span>
