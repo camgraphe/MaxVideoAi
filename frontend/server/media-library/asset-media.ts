@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import sharp from 'sharp';
 import { type MediaFacts } from '@/lib/media-identity';
 import { probeMediaBuffer } from '@/server/media/detect-has-audio';
 import { type GeneratedVideoFacts } from '@/lib/generated-video-media-facts';
@@ -8,6 +9,22 @@ import { privateMediaStorageScopeForKey } from '@/server/private-media-storage';
 import { createOwnedMediaReadUrl } from '@/server/owned-media-read-access';
 import { createUploadImageThumbnail, createUploadVideoThumbnail } from '@/server/upload-thumbnails';
 import { inferMimeFromUrl, type MediaKind } from '../media-library-records';
+
+// A provider may return an error document with 200 and an image content type.
+// Decode the first frame before the first write, but always store the original bytes.
+async function verifiedImageMime(data: Buffer) {
+  try {
+    const input = sharp(data, { limitInputPixels: 100_000_000, failOn: 'error', page: 0, pages: 1 });
+    const { format, compression, width, height } = await input.metadata();
+    if (width && height && ['png', 'jpeg', 'webp', 'gif', 'tiff', 'avif', 'heif'].includes(format)) {
+      await input.resize(1, 1, { fit: 'fill' }).raw().toBuffer();
+      return format === 'heif' && compression === 'av1' ? 'image/avif' : `image/${format}`;
+    }
+  } catch {
+    // Never return decoder details or part of the private response to the caller.
+  }
+  throw new Error('INVALID_IMAGE');
+}
 
 export async function copyRemoteMedia(params: {
   userId: string;
@@ -34,6 +51,7 @@ export async function copyRemoteMedia(params: {
   const buffer = Buffer.from(await response.arrayBuffer());
   if (!buffer.length) throw new Error('EMPTY_MEDIA');
   if (params.kind === 'image') {
+    mimeType = await verifiedImageMime(buffer);
     const upload = await (dependencies.uploadImage ?? uploadImageToStorage)({
       data: buffer,
       mime: mimeType,

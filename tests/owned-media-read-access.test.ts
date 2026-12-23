@@ -229,21 +229,39 @@ test('the actual backfill reads a public anonymous original without signing and 
 
 test('library promotion fetches the authorized source and persists only the new durable original',async(t)=>{
  const {copyRemoteMedia}=await mediaPending;
- const buffer=Buffer.from('exact source image bytes');
+ const buffer=await sharp({create:{width:1088,height:608,channels:3,background:'#9d7c48'}}).png().toBuffer();
  t.mock.method(globalThis,'fetch',async (input: RequestInfo | URL)=>{
   const parsed=new URL(String(input));
   return parsed.origin===base && parsed.pathname==='/renders/images/owner/original.png' && parsed.searchParams.has('X-Amz-Signature')
-   ? new Response(buffer,{status:200,headers:{'content-type':'image/png'}})
+   ? new Response(buffer,{status:200,headers:{'content-type':'application/octet-stream'}})
    : new Response('',{status:403});
  });
  const copied=await copyRemoteMedia({userId:'owner',url:owned,kind:'image',mimeType:'image/png'}, {
   uploadImage:async input=>{
-   assert.equal(input.userId,'owner');assert.deepEqual(input.data,buffer);
+   assert.equal(input.userId,'owner');assert.deepEqual(input.data,buffer);assert.equal(input.mime,'image/png');
    return {key:'media-assets/owner/copy.png',url:`${base}/media-assets/owner/copy.png`,width:1088,height:608,size:buffer.length,mime:'image/png'};
   },
  });
  assert.deepEqual(copied,{url:`${base}/media-assets/owner/copy.png`,thumbUrl:null,mimeType:'image/png',width:1088,height:608,sizeBytes:buffer.length,sourceSha256:createHash('sha256').update(buffer).digest('hex')});
  assert.ok(!JSON.stringify(copied).includes('X-Amz-'));
+});
+
+test('library copies reject fake and truncated images before writing the original or a poster', async (t) => {
+  const { copyRemoteMedia } = await mediaPending;
+  const png = await sharp({ create: { width: 64, height: 64, channels: 3, background: '#082a33' } }).png().toBuffer();
+  const invalid = [Buffer.from('abc'), Buffer.from('<html>expired response</html>'),
+    Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12"></svg>'),
+    png.subarray(0, Math.floor(png.length / 2))];
+  let writes = 0;
+  let received = 0;
+  t.mock.method(globalThis, 'fetch', async () => new Response(invalid[received++], { headers: { 'content-type': 'image/png' } }));
+  for (let index = 0; index < invalid.length; index++) {
+    await assert.rejects(copyRemoteMedia({ userId: 'owner', url: owned, kind: 'image', createThumbnail: true }, {
+      uploadImage: async () => { writes++; throw new Error('UNEXPECTED_UPLOAD'); },
+    }), /^Error: INVALID_IMAGE$/);
+  }
+  assert.equal(received, invalid.length);
+  assert.equal(writes, 0);
 });
 
 test('historical library image reads are explicitly scoped by owner, role and exact flat key', async () => {

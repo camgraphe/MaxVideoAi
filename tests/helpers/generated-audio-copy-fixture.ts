@@ -24,7 +24,7 @@ export async function generatedAudioCopyFixture(bytes: Buffer, sourceUrl: string
     '@/server/upload-thumbnails': 'export const createUploadVideoThumbnail=()=>{throw Error("Unexpected thumbnail")};export const createUploadImageThumbnail=createUploadVideoThumbnail;',
   };
   const bundle = await build({ absWorkingDir: frontend, entryPoints: ['server/media-library/asset-media.ts'],
-    tsconfig: path.join(frontend, 'tsconfig.json'), bundle: true, platform: 'node', format: 'cjs', write: false,
+    tsconfig: path.join(frontend, 'tsconfig.json'), bundle: true, platform: 'node', format: 'cjs', write: false, external: ['sharp'],
     plugins: [{ name: 'audio-copy', setup(builder) {
       builder.onResolve({ filter: /.*/ }, args => args.path in stubs ? { path: args.path, namespace: 'fixture' } : undefined);
       builder.onLoad({ filter: /.*/, namespace: 'fixture' }, args => ({ contents: stubs[args.path], loader: 'js', resolveDir: frontend }));

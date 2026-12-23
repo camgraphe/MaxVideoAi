@@ -459,6 +459,10 @@ icon in the compact grid. The picker retains the authorized image fallback.
 Legacy source and listing queries share `legacyKindSql`, which uses recorded
 image, video or audio MIME before falling back to filename extensions. This
 prevents an audio-only MP4 from becoming a duplicate video with no poster.
+Remote image copies validate the raster type and decode the first frame before
+writing any object. The stored MIME follows the bytes. A generic content type
+is acceptable for a real image, while an error document or a broken PNG fails
+with `INVALID_IMAGE`. The original bytes and their SHA-256 remain unchanged.
 Private thumbnail grants use `useLibraryMediaAccess` with the actual account and
 no mount-time renewal. Original/read refs and original download/source URLs stay
 on the retained media DTO. An unavailable or retired lease never authorizes
