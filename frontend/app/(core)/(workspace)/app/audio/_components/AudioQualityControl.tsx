@@ -7,13 +7,13 @@ import {
   AUDIO_SMALL_SFX_MAX_DURATION_SEC, AUDIO_SOUND_ROUTES, DEFAULT_MP3_SPEECH_KBPS,
   voiceMp3Rates, type AudioMusicModel,
 } from '@/lib/audio-generation';
-import { audioQualityOptions } from '@/lib/audio-quality-options';
+import { audioQualityOptions, type AudioPriceRelation } from '@/lib/audio-quality-options';
 import type { AudioCreationCopy } from '../_lib/audio-creation-copy';
 import { audioConsoleCopy } from '../_lib/audio-console-copy';
 import { AudioVoicePicker } from './AudioVoicePicker.client';
 import styles from './audio-creation.module.css';
 
-export type AudioPricePair = { price?: string | null; comparison?: string | null; comparisonHigher?: boolean };
+export type AudioPricePair = { price?: string | null; comparison?: string | null; priceRelation?: AudioPriceRelation };
 
 type Props = AudioPricePair & {
   lyria4Enabled?: boolean;
@@ -51,7 +51,7 @@ function ExpertPicker({ intent, draft, copy, onChange, lyria4Enabled }: Props) {
 }
 
 export function AudioQualityControl(props: Props) {
-  const { draft, intent, locale, onChange, price, comparison, comparisonHigher } = props;
+  const { draft, intent, locale, onChange, price, comparison, priceRelation } = props;
   const text = audioConsoleCopy(locale);
   const plan = audioQualityOptions(intent, draft);
   const details = useRef<HTMLDetailsElement>(null);
@@ -69,7 +69,7 @@ export function AudioQualityControl(props: Props) {
     });
   };
   return <div className={styles.quality}>
-    {plan ? <AudioQualityButtons locale={locale} price={price} comparison={comparison} comparisonHigher={comparisonHigher}
+    {plan ? <AudioQualityButtons locale={locale} price={price} comparison={comparison} priceRelation={priceRelation}
       quality={plan.choice === 'quality'} ecoAvailable={Boolean(plan.eco)}
       onChoose={quality => { const patch = quality ? plan.quality : plan.eco; if (patch) change(patch); }} />
       : <span className={styles.legacy}>{text.original}</span>}
@@ -84,26 +84,27 @@ export function AudioQualityControl(props: Props) {
   </div>;
 }
 
-export function AudioQualityButtons({ quality, onChoose, locale, price, comparison, comparisonHigher,
+export function AudioQualityButtons({ quality, onChoose, locale, price, comparison, priceRelation,
   ecoAvailable = true, titles }: AudioPricePair & {
     quality: boolean; onChoose(value: boolean): void; locale: string; ecoAvailable?: boolean;
     titles?: {quality: string; eco: string};
   }) {
   const text = audioConsoleCopy(locale);
-  const reverse = price && comparison && price !== comparison && comparisonHigher === quality;
+  const same = priceRelation === 'same';
+  const saves = priceRelation === (quality ? 'lower' : 'higher');
   return <div role="group" aria-label={text.rate} className={styles.choices}>
       {(['quality','eco'] as const).map(tier => {
         const active = (tier === 'quality') === quality;
         const supported = tier === 'quality' || ecoAvailable;
         const unavailable = !supported || (!active && comparison === null);
         const value = active ? price : comparison;
-        const detail = !supported ? text.limit : unavailable ? text.unavailable : comparison === price ? null : value;
+        const detail = !supported ? text.limit : unavailable ? text.unavailable : same ? null : value;
         return <button type="button" className={styles.choice} key={tier} title={titles?.[tier]} aria-pressed={active} disabled={unavailable}
           onClick={() => { if (!active && supported) onChoose(tier === 'quality'); }}>
-          <span>{tier === 'eco' && reverse ? text.other : text[tier]}</span>
+          <span>{tier === 'eco' && priceRelation && !saves ? text.other : text[tier]}</span>
           {detail && <small>{detail}</small>}
         </button>;
       })}
-      {price && price === comparison && <small className={styles.equal}>{text.samePrice}</small>}
+      {same && <small className={styles.equal}>{text.samePrice}</small>}
     </div>;
 }

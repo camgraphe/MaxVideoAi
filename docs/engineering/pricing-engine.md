@@ -1753,8 +1753,11 @@ a second currency and amount for display. It reuses the measured sample or
 video duration, cannot introduce another media input and gives only the
 selected request an approval key. Changing selection always requires a
 new quote. A failed comparison leaves the selected quote usable. Equal
-amounts get a single equal-price indication. If the nominal economy option
-costs more, the UI labels it as an alternative.
+amounts get a single equal-price indication in the composer and public table.
+Compare the final rounded cents in the same currency. For equal, higher or
+cross-currency amounts, label the second rendering as an alternative. An
+active pack-specific rule can coexist with a different global rule. Never
+infer a component's price from the voice pack or from the versioned fallback.
 
 The standalone speech bitrate is part of request identity. It has no price
 multiplier. Music 3 duration is a cap, ACE-Step uses requested seconds and

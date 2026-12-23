@@ -1,4 +1,5 @@
 import type { AudioPricingInput, AudioQualityMusicModel } from '@/lib/audio-generation';
+import { audioPriceRelation } from '@/lib/audio-quality-options';
 import { AudioGenerationError } from '@/server/audio/audio-generate-validation';
 import { assertAudioProviderConfigured } from '@/server/audio/provider-availability';
 import { isLyria4Configured } from '@/server/audio/providers/gemini-lyria';
@@ -85,9 +86,8 @@ export async function buildCurrentOtherPricing(
     if (!quotes) return { ...row, quality: copy.liveQuote, eco: copy.liveQuote };
     const [quality, eco] = await Promise.all([quotes.quality, quotes.eco].map(input =>
       enqueue(() => dependencies.audio(input), audioTasks)));
-    const alternativeHigher = Boolean(quality && eco && quality !== 'unavailable' && eco !== 'unavailable' &&
-      (eco.currency !== quality.currency || eco.totalCents > quality.totalCents));
-    return { ...row, quality: displayPrice(quality), eco: displayPrice(eco), alternativeHigher };
+    const priceRelation = quality === 'unavailable' || eco === 'unavailable' ? undefined : audioPriceRelation(quality, eco);
+    return { ...row, quality: displayPrice(quality), eco: displayPrice(eco), priceRelation };
   }));
   const toolRows = Promise.all(base.toolRows.map(async (row) => {
     const preset = toolPresets[row.id];

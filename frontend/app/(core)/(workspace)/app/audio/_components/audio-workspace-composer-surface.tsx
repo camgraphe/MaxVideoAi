@@ -3,7 +3,7 @@
 import type { PromptAssistanceGenerationState } from '@/components/composer/PromptAssistanceComposer.client';
 import type { AudioVoiceModel } from '@/lib/audio-generation';
 import { audioSoundtrackCopy } from '../_lib/audio-soundtrack-copy';
-import { AudioQualityButtons } from './AudioQualityControl';
+import { AudioQualityButtons, type AudioPricePair } from './AudioQualityControl';
 import { AudioSoundtrackPicker, type SoundtrackVoiceControls } from './AudioSoundtrackPicker.client';
 import { AudioSoundtrackSpeaker } from './AudioSoundtrackSpeaker.client';
 import { AudioSoundtrackConsole } from './AudioSoundtrackConsole.client';
@@ -44,7 +44,7 @@ interface AudioWorkspaceComposerSurfaceProps {
     accountId: string; locale: string; script: string; prompt: string;
     stereo: boolean; setStereo(stereo: boolean): void; voiceModel: AudioVoiceModel; language: string;
     milo: PromptAssistanceGenerationState; onMiloState(state: PromptAssistanceGenerationState): void;
-    loading: boolean; quoteError?: string; retry(): void; comparison?: string | null; comparisonHigher?: boolean;
+    loading: boolean; quoteError?: string; retry(): void; comparison?: string | null; priceRelation?: AudioPricePair['priceRelation'];
   };
   voiceControls: SoundtrackVoiceControls;
   quotedProviders?: unknown;
@@ -391,7 +391,7 @@ export function AudioWorkspaceComposerSurface({
         error={mix.quoteError} retry={mix.retry}
         quality={sourceVideoRequired ? <AudioQualityButtons locale={mix.locale} quality={mix.stereo}
           titles={{quality:'Mirelo SFX 2.1 Stereo', eco:'Mirelo SFX 2.0'}} onChoose={mix.setStereo}
-          price={dockPriceLabel === '-' ? null : dockPriceLabel} comparison={mix.comparison} comparisonHigher={mix.comparisonHigher} /> : null}
+          price={dockPriceLabel === '-' ? null : dockPriceLabel} comparison={mix.comparison} priceRelation={mix.priceRelation} /> : null}
         canGenerate={canGenerate}
         copy={copy}
         durationLabel={dockDurationLabel}

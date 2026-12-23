@@ -2,6 +2,7 @@
 
 import { audioSoundtrackCopy } from './_lib/audio-soundtrack-copy';
 import { audioQuoteFeedback } from './_lib/audio-quote-feedback';
+import { audioPriceRelation } from '@/lib/audio-quality-options';
 import type { AudioCreationIntent } from '@/lib/audio-creation';
 import { audioCreationCopy } from './_lib/audio-creation-copy';
 import type { PromptAssistanceGenerationState } from '@/components/composer/PromptAssistanceComposer.client';
@@ -397,7 +398,7 @@ export default function AudioWorkspace({ navigation }: { navigation?: React.Reac
           navigation={navigation} mix={{ accountId:user.id, locale, script, prompt, stereo, setStereo, voiceModel:selection.voiceModel,
             language, milo, onMiloState, loading, quoteError:quoteError ? audioQuoteFeedback(quoteError, locale) : undefined, retry,
             comparison:audioQuote?.comparison ? formatCurrency(audioQuote.comparison.totalCents, audioQuote.comparison.currency, locale) : audioQuote?.comparison === null ? null : undefined,
-            comparisonHigher:audioQuote?.comparison ? audioQuote.comparison.totalCents > audioQuote.pricing.totalCents : undefined }}
+            priceRelation:audioPriceRelation(audioQuote?.pricing, audioQuote?.comparison) }}
           voiceControls={{ selection, language, setLanguage, voiceGender, setVoiceGender,
             voiceDelivery, setVoiceDelivery, voiceProfile, setVoiceProfile,
             onChange: patch => setSelection(previous => ({ ...previous, ...patch })) }}

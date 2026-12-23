@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { buildAudioCreationRequest, newAudioDraft, repairAudioCreationDraft, type AudioCreationIntent } from '../frontend/src/lib/audio-creation';
-import { audioQualityOptions, applyAudioDuration } from '../frontend/src/lib/audio-quality-options';
+import { audioPriceRelation, audioQualityOptions, applyAudioDuration } from '../frontend/src/lib/audio-quality-options';
 import { prepareAudioRun, assertExpectedAudioQuote } from '../frontend/src/server/audio/prepare-audio';
 import { validateAudioGenerateRequest } from '../frontend/src/server/audio/audio-generate-validation';
 import { listAudioCapabilities, isAudioRunCapabilityAvailable, projectAudioVariantSettings } from '../frontend/src/server/agent-api/audio-capabilities';
@@ -10,6 +10,15 @@ import { generateSoundDesignTrack } from '../frontend/src/server/audio/providers
 import { readQuotedSoundDesignModel } from '../frontend/src/server/audio/audio-generate-snapshots';
 import { compareAudioQuote, compareSoundtrackQuote } from '../frontend/src/server/audio/compare-audio-quote';
 import { quotePublicAudioPricingSnapshot } from '../frontend/src/lib/pricing-public-quote';
+
+test('price comparisons use rounded customer cents in a common currency', () => {
+  const quote = { totalCents: 15, currency: 'USD' };
+  assert.equal(audioPriceRelation(quote, null), undefined);
+  assert.equal(audioPriceRelation(quote, { ...quote }), 'same');
+  assert.equal(audioPriceRelation(quote, { ...quote, totalCents: 5 }), 'lower');
+  assert.equal(audioPriceRelation(quote, { ...quote, totalCents: 25 }), 'higher');
+  assert.equal(audioPriceRelation(quote, { ...quote, currency: 'EUR' }), 'different-currency');
+});
 
 const dependency = {
   inspectVoiceSample: async () => 10,

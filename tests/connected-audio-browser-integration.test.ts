@@ -191,7 +191,15 @@ test(
       assert.ok(inputKey);
       await expect(generate, { timeout: 15000 }).toBeEnabled();
       await expect(generate).toContainText((cents / 100).toFixed(2));
-      await expect(page.getByRole('group', { name: 'Rendering' })).toContainText((alternate / 100).toFixed(2));
+      const choices = page.getByRole('group', { name: 'Rendering' });
+      if (cents === alternate) {
+        await expect(choices).toContainText('Same price');
+        await expect(choices.getByRole('button', { name: 'Alternative' })).toBeEnabled();
+        await expect(choices).not.toContainText('Economy');
+        await expect(choices).not.toContainText((cents / 100).toFixed(2));
+      } else {
+        await expect(choices).toContainText((alternate / 100).toFixed(2));
+      }
       return { inputKey, body: response.request().postDataJSON() };
     };
 
@@ -228,15 +236,16 @@ test(
     await dialog.getByRole('button', { name: 'Select Alice' }).click();
     await button('Voice · Alice').waitFor();
     const line = 'The last train is still here. We can make it if we run. '.repeat(20).slice(0, 1000);
-    // A fresh database has a 20% global override. Next exercise the versioned
-    // 200% Audio margin as a live rule in this same disposable database.
+    // A fresh database starts with a global margin. Exercise a pack-specific
+    // exception and a different inherited rate, in the same disposable database.
     const inherited = await checkQuote(() => prompt.fill(line), 'voice_only', 10, 5);
     assert.equal(inherited.body.elevenVoiceId, alice);
     await prompt.clear();
     await expect(generate).toBeDisabled();
+    await runtime.database.pool.query("UPDATE app_pricing_rules SET margin_percent=0.3 WHERE id='default'");
     await runtime.database.pool.query(`INSERT INTO app_pricing_rules
-    (id,engine_id,margin_percent,margin_flat_cents,currency,effective_from)
-    VALUES ('browser-audio','audio-generation',2,0,'USD',now())`);
+      (id,engine_id,mode,resolution,compatibility_profile,margin_percent,margin_flat_cents,currency,effective_from)
+      VALUES ('browser-voice','audio-generation','voice_only','audio','audio-tripled-rounded',2,0,'USD',now())`);
     const quality = await checkQuote(() => prompt.fill(line), 'voice_only', 25, 15);
     const economy = await checkQuote(() => page.getByRole('button', { name: /^Economy/ }).click(), 'voice_only', 15, 25);
     assert.notEqual(quality.inputKey, economy.inputKey);
@@ -258,22 +267,26 @@ test(
     assert.equal(new URL(page.url()).searchParams.get('context'), 'library');
     await expect(prompt).toHaveValue('');
     await page.setViewportSize({ width: 1280, height: 800 });
-    await checkQuote(() => button('Pop').click(), 'music_only', 30, 15);
+    await checkQuote(() => button('Pop').click(), 'music_only', 15, 10);
     const style = await prompt.inputValue();
     await button('With vocals').click();
     await expect(prompt).toHaveValue(style);
     const lyrics = page.locator('#audio-creation-lyrics');
-    await checkQuote(() => lyrics.fill('Turn around, turn around, the last train is here.'), 'song', 20, 5);
+    await checkQuote(() => lyrics.fill('Turn around, turn around, the last train is here.'), 'song', 10, 5);
     await button('Instrumental').click();
     await expect(prompt).toHaveValue(style);
     await button('With vocals').click();
     await expect(lyrics).toHaveValue('Turn around, turn around, the last train is here.');
     await tab('Sound effects').click();
-    const impact = await checkQuote(() => button('Impact').click(), 'sfx_only', 15, 5);
+    const impact = await checkQuote(() => button('Impact').click(), 'sfx_only', 5, 5);
     assert.equal(impact.body.durationSec, 8);
     assert.match(impact.body.prompt, /impact/i);
+    const alternateImpact = await checkQuote(() => button('Alternative').click(), 'sfx_only', 5, 5);
+    assert.notEqual(alternateImpact.inputKey, impact.inputKey);
+    assert.notEqual(alternateImpact.body.soundModel, impact.body.soundModel);
+    assert.equal(alternateImpact.body.prompt, impact.body.prompt);
     await tab('Ambiences').click();
-    const forest = await checkQuote(() => button('Forest').click(), 'ambience_only', 15, 10);
+    const forest = await checkQuote(() => button('Forest').click(), 'ambience_only', 5, 5);
     assert.equal(forest.body.durationSec, 60);
     assert.match(forest.body.prompt, /trees/i);
     await tab('Voice over').click();

@@ -37,7 +37,7 @@ type Props = AudioPricePair & {
   copy: AudioCreationCopy; onChange(patch: Partial<AudioCreationDraft>): void; onFile(file: File): void;
   uploading: boolean; onLibrary(): void; onGenerationStateChange?(state: PromptAssistanceGenerationState): void;
 };
-export function AudioCreationEditor({ lyria4Enabled, onArrangement, navigation, history, result, price, comparison, comparisonHigher, action, locale = 'en', assistanceAccountId, intent, draft: source, copy, onChange,
+export function AudioCreationEditor({ lyria4Enabled, onArrangement, navigation, history, result, price, comparison, priceRelation, action, locale = 'en', assistanceAccountId, intent, draft: source, copy, onChange,
   onFile, uploading, onLibrary, onGenerationStateChange }: Props) {
   // A legacy reference takes priority over an old preset, just as in buildAudioCreationRequest.
   const draft = source.reference && !acceptsVoiceSample(source.voiceModel) ? { ...source, voiceModel: 'seed' as const } : source;
@@ -208,7 +208,7 @@ export function AudioCreationEditor({ lyria4Enabled, onArrangement, navigation, 
     </div>
     <div className={`app-composer-toolbar ${styles.rack}`}>
       <AudioQualityControl lyria4Enabled={lyria4Enabled} intent={intent} draft={draft} locale={locale} onChange={onChange}
-        copy={copy} price={price} comparison={comparison} comparisonHigher={comparisonHigher} />
+        copy={copy} price={price} comparison={comparison} priceRelation={priceRelation} />
     {action}
     </div>
     </div>

@@ -52,7 +52,7 @@ test('actual workspace handles local intent history and retires stale asynchrono
     nativeReplace(data, unused, url);
     dom.window.dispatchEvent(new dom.window.Event('audio-history'));
   };
-  let quoteResponse: 'normal' | 'provider' | 'higher' | 'missing' = 'normal';
+  let quoteResponse: 'normal' | 'provider' | 'higher' | 'same' | 'missing' = 'normal';
   const review = { owner:'a', runs:[] as any[], uploads:[] as any[], restores:[] as any[], refreshes:0 };
   const globals = { window:dom.window, document:dom.window.document, navigator:dom.window.navigator, localStorage:dom.window.localStorage, CustomEvent:dom.window.CustomEvent, React, IS_REACT_ACT_ENVIRONMENT:true, audioReview:review,
     Audio: class { duration=1; onloadedmetadata=()=>{}; onerror=()=>{}; set src(_value:string) {queueMicrotask(()=>this.onloadedmetadata())} removeAttribute(){} load(){} },
@@ -61,7 +61,7 @@ test('actual workspace handles local intent history and retires stale asynchrono
       return quoteResponse === 'provider'
       ? new Response(JSON.stringify({ok:false,error:'audio_provider_unavailable',message:'Provider internals'}),{status:503})
       : new Response(JSON.stringify({ok:true,inputKey:'same-config',expiresAt:Date.now()+60000,pricing:{currency:'USD',totalCents:20},
-        comparison:quoteResponse === 'higher' ? {currency:'USD',totalCents:30} : quoteResponse === 'missing' ? null : undefined}));
+        comparison:quoteResponse === 'same' ? {currency:'USD',totalCents:20} : quoteResponse === 'higher' ? {currency:'USD',totalCents:30} : quoteResponse === 'missing' ? null : undefined}));
     },
   };
   const saved = new Map(Object.keys(globals).map(key=>[key,Object.getOwnPropertyDescriptor(globalThis,key)]));
@@ -217,6 +217,19 @@ test('actual workspace handles local intent history and retires stale asynchrono
     assert.equal(generateButton().disabled, false);
     assert.match(dom.window.document.body.textContent!, /Alternative/);
     assert.equal(dom.window.document.querySelector('textarea')?.value,'Keep these words.');
+    await act(async()=>root.render(null));
+    quoteResponse = 'same';
+    await render('a'); await tick();
+    const tied = dom.window.document.querySelector('[role=group][aria-label=Rendering]')!;
+    assert.match(tied.textContent!,/Alternative/);
+    assert.match(tied.textContent!,/Same price/);
+    assert.doesNotMatch(tied.textContent!,/Economy|0[.]20/);
+    assert.match(generateButton().textContent!,/0[.]20/);
+    await click('Alternative'); await tick();
+    assert.equal(tied.querySelector('button[aria-pressed=true]')?.textContent,'Alternative');
+    assert.doesNotMatch(tied.textContent!,/Economy/);
+    assert.equal(review.runs.length,count);
+    await click('Quality'); await tick();
     await act(async()=>root.render(null));
     quoteResponse = 'missing';
     await render('a'); await tick();

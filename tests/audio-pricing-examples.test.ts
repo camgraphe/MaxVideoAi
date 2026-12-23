@@ -110,7 +110,7 @@ test('the public comparison makes no savings claim for a more expensive alternat
     audio: async input => ({ totalCents: input.voiceModel === 'eleven-v4-turbo' ? 77 : 50, currency: 'USD' }),
     product: async () => ({ totalCents: 543, currency: 'USD' }),
   });
-  assert.equal(data.audioRows[0].alternativeHigher, true);
-  assert.equal(data.audioRows[1].alternativeHigher, false);
+  assert.equal(data.audioRows[0].priceRelation, 'higher');
+  assert.equal(data.audioRows[1].priceRelation, 'same');
   assert.match(data.audioRows[0].eco, /0,77/);
 });

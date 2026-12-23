@@ -32,6 +32,8 @@ function ImageEngineName({ row }: { row: Pick<ImagePricingRow, 'engine' | 'model
 
 export function PricingOtherSurfacesSection({ data, locale }: { data: OtherSurfacePricingData<CurrentAudioPriceRow>; locale: AppLocale }) {
   const copy = getPricingHubCopy(locale);
+  const showEconomy = data.audioRows.some(row => row.priceRelation === 'lower') &&
+    !data.audioRows.some(row => row.priceRelation === 'higher' || row.priceRelation === 'different-currency');
   return (
     <section className="space-y-5" aria-labelledby="other-pricing-title">
       <div>
@@ -91,7 +93,7 @@ export function PricingOtherSurfacesSection({ data, locale }: { data: OtherSurfa
                 <th scope="col" className="py-3 pr-1 sm:pr-4">{copy.otherSurfaces.audioColumns.mode}</th>
                 <th scope="col" className="px-2 py-3 text-right sm:px-4">{copy.otherSurfaces.audioColumns.quality}</th>
                 <th scope="col" className="py-3 pl-1 text-right sm:pl-4">
-                  {data.audioRows.some(row => row.alternativeHigher) ? copy.otherSurfaces.audioColumns.other : copy.otherSurfaces.audioColumns.eco}
+                  {showEconomy ? copy.otherSurfaces.audioColumns.eco : copy.otherSurfaces.audioColumns.other}
                 </th>
               </tr>
             </thead>
@@ -104,6 +106,11 @@ export function PricingOtherSurfacesSection({ data, locale }: { data: OtherSurfa
                   </th>
                   {row.quality === row.eco && [copy.liveQuote, copy.otherSurfaces.audioColumns.unavailable].includes(row.quality) ? (
                     <td colSpan={2} className="py-3 pl-1 text-right text-text-secondary">{row.quality}</td>
+                  ) : row.priceRelation === 'same' ? (
+                    <td colSpan={2} className="py-3 pl-1 text-right tabular-nums">
+                      <span className="mr-2 inline-block text-xs text-text-secondary">{copy.otherSurfaces.audioColumns.samePrice}</span>
+                      <strong className="whitespace-nowrap font-semibold">{row.quality}</strong>
+                    </td>
                   ) : (
                     <>
                       <td className="px-2 py-3 text-right font-semibold tabular-nums sm:px-4">{row.quality}</td>

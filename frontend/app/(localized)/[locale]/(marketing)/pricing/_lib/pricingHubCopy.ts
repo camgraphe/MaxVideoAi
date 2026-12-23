@@ -129,6 +129,7 @@ type PricingHubCopy = {
       mode: string;
       quality: string;
       eco: string;
+      samePrice: string;
       unavailable: string;
       other: string;
       note: string;
@@ -315,6 +316,7 @@ const en: PricingHubCopy = {
       mode: 'Example',
       quality: 'Quality',
       eco: 'Economy',
+      samePrice: 'Same price',
       unavailable: 'Unavailable',
       other: 'Alternative',
       note: 'Prices for one take. Check the exact price in Audio before generating.',
@@ -538,6 +540,7 @@ const fr: PricingHubCopy = {
       mode: 'Exemple',
       quality: 'Qualité',
       eco: 'Éco',
+      samePrice: 'Même prix',
       unavailable: 'Indisponible',
       other: 'Alternative',
       note: 'Prix pour une prise. Vérifiez le montant exact dans Audio avant de générer.',
@@ -761,6 +764,7 @@ const es: PricingHubCopy = {
       mode: 'Ejemplo',
       quality: 'Calidad',
       eco: 'Ahorro',
+      samePrice: 'Mismo precio',
       unavailable: 'No disponible',
       other: 'Alternativa',
       note: 'Precio por toma. Comprueba el importe exacto en Audio antes de generar.',

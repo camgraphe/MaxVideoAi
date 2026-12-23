@@ -2,6 +2,17 @@ import type { AudioCreationDraft, AudioCreationIntent } from './audio-creation';
 import { AUDIO_SMALL_SFX_MAX_DURATION_SEC, isElevenVoice } from './audio-generation';
 
 export type AudioQuality = 'quality' | 'eco';
+export type AudioPriceRelation = 'lower' | 'higher' | 'same' | 'different-currency';
+type Amount = { totalCents: number; currency: string };
+
+/** Compare the alternative with the selected quote, after policy and rounding. */
+export function audioPriceRelation(selected?: Amount | null, other?: Amount | null): AudioPriceRelation | undefined {
+  if (!selected || !other) return undefined;
+  if (selected.currency !== other.currency) return 'different-currency';
+  if (selected.totalCents === other.totalCents) return 'same';
+  return other.totalCents < selected.totalCents ? 'lower' : 'higher';
+}
+
 type Patch = Partial<Pick<AudioCreationDraft,'voiceModel' | 'soundModel' | 'musicModel'>>;
 export type AudioQualityOptions = { choice: AudioQuality; quality: Patch; eco: Patch | null };
 

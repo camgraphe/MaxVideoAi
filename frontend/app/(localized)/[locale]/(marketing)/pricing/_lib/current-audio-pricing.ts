@@ -4,7 +4,7 @@ import {
   AUDIO_CINEMATIC_MAX_DURATION_SEC, AUDIO_MIN_DURATION_SEC, estimateVoiceScriptDurationSec,
   type AudioPricingInput, type AudioQualityMusicModel,
 } from '@/lib/audio-generation';
-import { audioQualityOptions } from '@/lib/audio-quality-options';
+import { audioQualityOptions, type AudioPriceRelation } from '@/lib/audio-quality-options';
 
 // A shared, measurable example for time- and character-billed speakers. Never sent to a provider.
 export const EXAMPLE_SCRIPT = 'At first light the signal flared above the river. Mara rolled under the gate, pulled her bicycle upright and raced along the towpath. Behind her, a train rattled across the stone bridge. For one perfect second she saw her brother at the window, one palm flat against the glass. She raised her hand. The train slid behind a bank of trees, and then she was alone on the road. She still had miles to go.';
@@ -19,7 +19,7 @@ type AudioExample = {
   href: string;
   quotes: { quality: AudioPricingInput; eco: AudioPricingInput } | null;
 };
-export type CurrentAudioPriceRow = Omit<AudioExample, 'quotes'> & { quality: string; eco: string; alternativeHigher?: boolean };
+export type CurrentAudioPriceRow = Omit<AudioExample, 'quotes'> & { quality: string; eco: string; priceRelation?: AudioPriceRelation };
 
 const copy = {
   en: {

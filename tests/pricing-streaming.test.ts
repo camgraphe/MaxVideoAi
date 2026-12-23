@@ -101,6 +101,11 @@ test('Pricing streams its static hero before current prices, then reveals one ex
       for (;;) { const next = await reader.read(); if (next.done) break; tail += decoder.decode(next.value, { stream: true }); }
       assert.equal(fixture.calls, 1, 'Quick start and all matrices must share one complete current hub');
       assert.match(tail, /data-pricing-content-ready/);
+      const audioTable = clean(tail).split('id="audio-pricing"')[1].split('</table>')[0];
+      const samePrice = { en:'Same price', fr:'Même prix', es:'Mismo precio' }[locale];
+      assert.equal(audioTable.split(samePrice).length - 1, 6, 'equal alternatives share one displayed amount per recipe');
+      assert.equal(audioTable.match(/4[.,]32/g)?.length, 6);
+      assert.doesNotMatch(audioTable, /Economy|Éco|Ahorro/);
       assert.match(tail, /data-pricing-quick-start-ready/);
       if (unavailable) {
         assert.equal(fixture.result.video.highlights.filter((highlight: { featured?: unknown }) => highlight.featured).length, 0);

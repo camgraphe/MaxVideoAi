@@ -19,7 +19,7 @@ import { audioCreationCopy } from './_lib/audio-creation-copy';
 import { audioQuoteFeedback } from './_lib/audio-quote-feedback';
 import { fetchJobDetail, uploadAsset } from './_lib/audio-workspace-helpers';
 import type { AudioJobDetail } from './_lib/audio-workspace-types';
-import { audioQualityOptions } from '@/lib/audio-quality-options';
+import { audioPriceRelation, audioQualityOptions } from '@/lib/audio-quality-options';
 import { useAudioCreationDraft } from './_hooks/useAudioCreationDraft';
 import { useAudioCreationQuote } from './_hooks/useAudioCreationQuote';
 import { useAudioCreationPolling } from './_hooks/useAudioCreationPolling';
@@ -303,7 +303,7 @@ function OwnedAudioCreationWorkspace({ userId, lipSyncEnabled, lyria4Enabled }: 
       <AudioCreationEditor
         lyria4Enabled={lyria4Enabled} onArrangement={chooseIntent}
         navigation={navigation}
-        comparisonHigher={quote?.comparison ? quote.comparison.totalCents > quote.pricing.totalCents : undefined}
+        priceRelation={audioPriceRelation(quote?.pricing, quote?.comparison)}
         price={price} comparison={quote?.comparison ? new Intl.NumberFormat(currencyLocale(locale), { style:'currency',currency:quote.comparison.currency }).format(quote.comparison.totalCents/100) : quote?.comparison === null ? null : undefined}
         locale={locale} onGenerationStateChange={setMiloGeneration} assistanceAccountId={userId} intent={intent}
         draft={draft} copy={copy} onChange={updateDraft} onFile={file => void addReference(file)} uploading={uploading}
