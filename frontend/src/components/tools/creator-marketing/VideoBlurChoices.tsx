@@ -29,9 +29,9 @@ export function VideoBlurChoices({ locale }: { locale: AppLocale }) {
     <h2 id="video-blur-title">{text.title}</h2>
     <div className="video-blur-grid">
       <article><Focus aria-hidden="true" size={22} /><h3>{text.focus}</h3><p>{text.focusBody}</p>
-        <Link href="/app/tools/video-focus-fix" prefetch={false}>{text.focusAction}<ArrowRight aria-hidden="true" size={17} /></Link></article>
+        <Link href={`/app/tools/video-focus-fix?lang=${locale}`} prefetch={false}>{text.focusAction}<ArrowRight aria-hidden="true" size={17} /></Link></article>
       <article><MoveHorizontal aria-hidden="true" size={22} /><h3>{text.motion}</h3><p>{text.motionBody}</p>
-        <Link href="/app/tools/fix-blur" prefetch={false}>{text.motionAction}<ArrowRight aria-hidden="true" size={17} /></Link></article>
+        <Link href={`/app/tools/fix-blur?lang=${locale}`} prefetch={false}>{text.motionAction}<ArrowRight aria-hidden="true" size={17} /></Link></article>
     </div>
   </section>;
 }

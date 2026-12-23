@@ -1,3 +1,4 @@
+import { isRecastMethod } from '@/lib/character-studio-recast-format';
 import { referenceRightsResponse } from '@/server/reference-rights';
 import { NextRequest, NextResponse } from 'next/server';
 import { FEATURES } from '@/content/feature-flags';
@@ -22,7 +23,9 @@ export function GET(request: NextRequest) {
   return runCreatorHttp(request, async () => {
     const mode = request.nextUrl.searchParams.get('mode');
     if (mode !== 'i2v' && mode !== 'ref2v' && mode !== 'v2v') return failure('PARAMETER_INVALID', 400);
-    const issue = localRecastRehearsalEnabled() ? null : recastReadiness(mode);
+    const method = request.nextUrl.searchParams.get('method') ?? 'direct';
+    if (!isRecastMethod(method) || (method === 'match' && mode !== 'v2v')) return failure('PARAMETER_INVALID', 400);
+    const issue = localRecastRehearsalEnabled() ? null : recastReadiness(mode, method);
     return issue ? failure(issue, 503) : { ready: true };
   });
 }
@@ -42,7 +45,9 @@ export function POST(request: NextRequest) {
         : ('audio' in body && body.audio) || ('product' in body && body.product)
           ? 'ref2v'
           : 'i2v';
-    const issue = localRecastRehearsalEnabled() ? null : recastReadiness(mode);
+    const method = 'method' in body ? body.method : 'direct';
+    if (!isRecastMethod(method) || (method === 'match' && mode !== 'v2v')) return failure('PARAMETER_INVALID', 400);
+    const issue = localRecastRehearsalEnabled() ? null : recastReadiness(mode, method);
     if (issue) return failure(issue, 503);
     try {
       return localRecastRehearsalEnabled()

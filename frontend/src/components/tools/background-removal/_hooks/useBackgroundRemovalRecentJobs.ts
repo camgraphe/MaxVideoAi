@@ -3,7 +3,7 @@ import { getJobStatus, useInfiniteJobs } from '@/lib/api';
 import { resolveRecentBackgroundRemovalResult } from '../_lib/background-removal-workspace-helpers';
 
 export function useBackgroundRemovalRecentJobs(user: unknown) {
-  const { stableJobs, mutate } = useInfiniteJobs(12, { surface: 'background-removal' });
+  const { stableJobs, mutate } = useInfiniteJobs(12, { surface: 'background-removal', enabled: Boolean(user) });
   const results = useMemo(
     () => stableJobs.map(resolveRecentBackgroundRemovalResult).filter((entry): entry is NonNullable<typeof entry> => Boolean(entry)),
     [stableJobs]

@@ -1,176 +1,211 @@
 /* eslint-disable @next/next/no-img-element */
+'use client';
 
-import { Download, Loader2, Pencil, Save, Send } from 'lucide-react';
+import { useState } from 'react';
+import { buildStoryboardGeneratorPrompt } from '@/lib/storyboard-generator-handoff';
+import { storyboardCuts } from '@/lib/storyboard-timing';
+import { StoryboardTiming } from './StoryboardTiming.client';
+import { isGridCount } from '@/lib/storyboard-grid';
+import { VisualBoardViewer } from './StoryboardViewer.client';
+import { boardHeading, StoryboardContinuationPreview, StoryboardSequenceNav } from './StoryboardSequence.client';
+import { StoryboardPanelEditor } from './StoryboardPanelEditor.client';
+import { Download, Play, Save } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import type { ImageGenerationResponse } from '@/types/image-generation';
+import { getStoryboardDestination, STORYBOARD_DESTINATIONS, STORYBOARD_OPENING_DESTINATION, type StoryboardDestinationId } from '@/lib/storyboard-destinations';
+import type { StoryboardExample } from '@/lib/storyboard-example';
 import type { StoryboardCopy } from '../_lib/storyboard-workspace-copy';
 import type { StoryboardOrientation } from '../_lib/storyboard-templates';
+import type { StoryboardShotPlan } from '../_lib/storyboard-shot-plan';
 import type { StoryboardRecentOutput } from '../_hooks/useStoryboardRecentOutputs';
+import type { storyboardSnapshot } from '../_lib/storyboard-revision';
+import { StoryboardVideoPrompt } from './StoryboardVideoPrompt.client';
+import { StoryboardIllustration } from './StoryboardIllustration.client';
 import { StoryboardRecentRail } from './StoryboardRecentRail';
+import { StoryboardPlanAssistant } from './StoryboardPlanAssistant.client';
+import { videoContext, type StoryboardMiloOptions } from '../_lib/storyboard-milo';
+import type { useStoryboardReview } from '../_hooks/useStoryboardReview';
+import { StoryboardDraftPreview } from './StoryboardDraftPreview.client';
+import { StoryboardShotMap } from './StoryboardShotMap';
 
 type StoryboardGeneratedImage = ImageGenerationResponse['images'][number];
 
 type StoryboardResultPanelProps = {
   activeRecentOutputId: string | null;
+  review: ReturnType<typeof useStoryboardReview>;
+  activeJobId: string | null;
+  previous?: StoryboardRecentOutput;
+  onContinue?: () => void;
+  onCancelContinue: () => void;
+  onLocate: (jobId: string) => void;
+  onOlder?: () => void;
+  historyError?: boolean;
+  board: ReturnType<typeof storyboardSnapshot>;
+  milo: StoryboardMiloOptions;
+  layout: ReturnType<typeof storyboardSnapshot>['layout'];
   copy: StoryboardCopy;
   durationSec: number;
   editInstruction: string;
   editPriceLabel: string;
   editPricingReady: boolean;
+  editPriceUnavailable: boolean;
+  retryPrice: () => void;
   frameCount: number;
   klingFirstFrame: StoryboardGeneratedImage | null;
+  canSendOpening: boolean;
   orientation: StoryboardOrientation;
-  onApplyEdit: () => void;
-  onApplyToGenerator: () => void;
+  onApplyEdit: (panels?: number[], cuts?: number[]) => void;
+  onApplyToGenerator: (opening: boolean, openingOnly: boolean, videoPrompt: string) => void;
   onDownload: () => void;
   onEditInstructionChange: (value: string) => void;
   onSave: () => void;
   onSelectRecentOutput: (output: StoryboardRecentOutput) => void;
   recentOutputs: StoryboardRecentOutput[];
   recentOutputsLoading: boolean;
-  result: ImageGenerationResponse | null;
   running: boolean;
   saveLabel: string;
   saving: boolean;
   selectedImage: StoryboardGeneratedImage | null;
-  templateImagePath: string;
+  destination: StoryboardDestinationId;
+  onDestinationChange: (value: StoryboardDestinationId) => void;
+  example: StoryboardExample;
+  usingExample: boolean;
+  onToggleExample: () => void;
+  onShowExample: () => void;
+  plan: StoryboardShotPlan;
+  cuts: number[];
+  onCutsChange: (value: number[]) => void;
+  onDirectionChange: (index: number, value: string) => void;
 };
 
-export function StoryboardResultPanel({
-  activeRecentOutputId,
-  copy,
-  durationSec,
-  editInstruction,
-  editPriceLabel,
-  editPricingReady,
-  frameCount,
-  klingFirstFrame,
-  orientation,
-  onApplyEdit,
-  onApplyToGenerator,
-  onDownload,
-  onEditInstructionChange,
-  onSave,
-  onSelectRecentOutput,
-  recentOutputs,
-  recentOutputsLoading,
-  result,
-  running,
-  saveLabel,
-  saving,
-  selectedImage,
-  templateImagePath,
-}: StoryboardResultPanelProps) {
-  const selectedWidth = typeof selectedImage?.width === 'number' ? selectedImage.width : null;
-  const selectedHeight = typeof selectedImage?.height === 'number' ? selectedImage.height : null;
-  const previewOrientation =
-    selectedWidth && selectedHeight ? (selectedWidth >= selectedHeight ? 'landscape' : 'portrait') : orientation;
-  const orientationLabel = previewOrientation === 'landscape' ? copy.landscapeLabel : copy.portraitLabel;
-  const previewFrameClass =
-    previewOrientation === 'portrait'
-      ? 'relative mx-auto flex aspect-[9/16] min-h-[520px] max-h-[720px] w-full max-w-[460px] items-center justify-center overflow-hidden rounded-[12px] border border-border bg-bg dark:border-white/[0.10] dark:bg-[#07101D]'
-      : 'relative flex aspect-[16/9] min-h-[360px] items-center justify-center overflow-hidden rounded-[12px] border border-border bg-bg dark:border-white/[0.10] dark:bg-[#07101D]';
-  const title = selectedImage ? copy.outputTitle : copy.emptyTitle;
-  const subtitle = selectedImage
-    ? result?.engineLabel ?? copy.generatedPreviewLabel
-    : `${durationSec}s · ${frameCount} ${copy.framesLabel} · ${orientationLabel}`;
+const families = Array.from(new Set(STORYBOARD_DESTINATIONS.map((entry) => entry.family)));
 
+export function StoryboardResultPanel(props: StoryboardResultPanelProps) {
+  const { activeRecentOutputId, copy, recentOutputs, recentOutputsLoading, onSelectRecentOutput, running, selectedImage } = props;
   return (
-    <section className="min-w-0 rounded-[18px] border border-border bg-surface p-5 shadow-card dark:border-white/[0.10] dark:bg-surface-glass-90 dark:shadow-[0_22px_70px_rgba(0,0,0,0.34),inset_0_1px_0_rgba(255,255,255,0.04)]">
-      <div className="flex min-h-[620px] flex-col">
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h2 className="text-lg font-semibold text-text-primary dark:text-white">{copy.previewTitle}</h2>
-            <p className="mt-1 text-sm text-text-secondary dark:text-white/[0.68]">{title} · {subtitle}</p>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            <Button type="button" variant="primary" size="sm" disabled={!selectedImage} onClick={onApplyToGenerator}>
-              <Send className="h-4 w-4" />
-              {copy.applyToGenerator}
-            </Button>
-            <Button type="button" variant="outline" size="sm" disabled={!selectedImage} onClick={onDownload}>
-              <Download className="h-4 w-4" />
-              {copy.download}
-            </Button>
-            <Button type="button" variant="outline" size="sm" disabled={!selectedImage || saving} onClick={onSave}>
-              <Save className="h-4 w-4" />
-              {saving ? copy.generating : saveLabel}
-            </Button>
-          </div>
+    <section className={`min-w-0 text-text-primary ${selectedImage ? '' : 'max-lg:row-start-1'}`} aria-busy={running}>
+      {selectedImage ? (
+        <GeneratedBoard key={selectedImage.url} {...props} selectedImage={selectedImage} />
+      ) : (
+        <div className="space-y-4">
+          {props.previous ? <StoryboardContinuationPreview copy={copy} previous={props.previous} duration={props.durationSec}
+            running={running} onBack={props.onCancelContinue} /> : <StoryboardIllustration key={"example-" + props.frameCount} cuts={props.cuts} layout={props.layout} orientation={props.orientation}
+            durationSec={props.durationSec} example={props.example} copy={copy} running={running}
+            usingExample={props.usingExample} onToggle={props.onToggleExample} />}
+          {isGridCount(props.frameCount) && <StoryboardPlanAssistant key={"plan-" + props.frameCount} copy={copy} disabled={running} milo={props.milo}
+            scene={{ ...props.milo.scene, count: props.frameCount, cuts: props.cuts, orientation: props.orientation, layout: props.layout }}
+            directions={props.plan.shots.map(shot => shot.direction ?? '')} />}
+          <StoryboardShotMap expanded={props.previous ? true : undefined} key={`${props.previous?.jobId ?? "draft"}-${props.frameCount}`} plan={props.plan} cuts={props.cuts} onCutsChange={props.onCutsChange} copy={copy} onChange={props.onDirectionChange} disabled={running} />
+          <StoryboardDraftPreview copy={copy} scene={props.milo.scene} example={props.example} destination={props.destination}
+            durationSec={props.durationSec} cuts={props.cuts} plan={props.plan} layout={props.layout} orientation={props.orientation} />
         </div>
-
-        <div className={previewFrameClass}>
-          {selectedImage ? (
-            <img src={selectedImage.url} alt="" className="h-full w-full object-contain" />
-          ) : (
-            <img src={templateImagePath} alt="" className="h-full w-full object-contain p-4" />
-          )}
-          {running ? (
-            <div className="absolute inset-0 flex items-center justify-center bg-surface-on-media-dark-60 text-on-inverse">
-              <div className="inline-flex items-center gap-2 rounded-full bg-surface-on-media-dark-70 px-4 py-2 text-sm font-semibold">
-                <Loader2 className="h-4 w-4 animate-spin" />
-                {copy.generating}
-              </div>
-            </div>
-          ) : null}
-          {!selectedImage ? (
-            <div className="absolute bottom-3 left-3 rounded-full bg-surface/90 px-3 py-1 text-xs font-semibold text-text-primary shadow-sm dark:border dark:border-white/[0.10] dark:bg-black/55 dark:text-white">
-              {frameCount} {copy.framesLabel} · {orientationLabel}
-            </div>
-          ) : null}
-        </div>
-
-        {klingFirstFrame?.url ? (
-          <div className="mt-3 flex items-center gap-3 rounded-[12px] border border-border bg-bg p-2.5 dark:border-white/[0.10] dark:bg-white/[0.035]">
-            <div className="flex h-20 w-14 shrink-0 items-center justify-center overflow-hidden rounded-[8px] border border-border bg-surface dark:border-white/[0.10] dark:bg-[#07101D]">
-              <img src={klingFirstFrame.thumbUrl ?? klingFirstFrame.url} alt="" className="h-full w-full object-cover" />
-            </div>
-            <div className="min-w-0">
-              <p className="text-sm font-semibold text-text-primary dark:text-white/[0.92]">{copy.klingFirstFrameTitle}</p>
-              <p className="mt-1 text-xs leading-5 text-text-secondary dark:text-white/[0.62]">{copy.klingFirstFrameMeta}</p>
-            </div>
-          </div>
-        ) : null}
-
-        <StoryboardRecentRail
-          activeOutputId={activeRecentOutputId}
-          copy={copy}
-          loading={recentOutputsLoading}
-          outputs={recentOutputs}
-          onSelect={onSelectRecentOutput}
-        />
-
-        {selectedImage ? (
-          <div className="mt-3 border-t border-border pt-4 dark:border-white/[0.08]">
-            <div className="flex flex-col gap-3 md:flex-row md:items-end">
-              <label className="block flex-1 space-y-2">
-                <span className="text-xs font-semibold uppercase tracking-micro text-text-muted dark:text-white/[0.50]">{copy.editLabel}</span>
-                <input
-                  value={editInstruction}
-                  onChange={(event) => onEditInstructionChange(event.currentTarget.value)}
-                  placeholder={copy.editPlaceholder}
-                  className="h-10 w-full rounded-input border border-border bg-bg px-3 text-sm text-text-primary outline-none transition placeholder:text-text-muted focus:border-brand dark:border-white/[0.12] dark:bg-white/[0.035] dark:text-white/[0.92] dark:placeholder:text-white/[0.36] dark:focus:border-white/[0.38]"
-                />
-              </label>
-              <Button
-                type="button"
-                variant="outline"
-                disabled={!editInstruction.trim() || running || !editPricingReady}
-                onClick={onApplyEdit}
-                className="min-w-[160px] justify-between"
-              >
-                <span className="inline-flex items-center gap-2">
-                  {running ? <Loader2 className="h-4 w-4 animate-spin" /> : <Pencil className="h-4 w-4" />}
-                  {copy.editAction}
-                </span>
-                <span className="text-xs text-text-secondary dark:text-white/[0.62]">{editPriceLabel}</span>
-              </Button>
-            </div>
-          </div>
-        ) : (
-          <p className="mt-3 text-xs text-text-muted dark:text-white/[0.45]">{copy.templateReferenceNote}</p>
-        )}
-      </div>
+      )}
+      {recentOutputs.length || recentOutputsLoading ? (
+        <StoryboardRecentRail activeOutputId={activeRecentOutputId} copy={copy} loading={recentOutputsLoading}
+          outputs={recentOutputs} onSelect={(output) => { if (!running) onSelectRecentOutput(output); }} />
+      ) : null}
+      {props.onOlder && <button type="button" className="min-h-11 text-sm underline underline-offset-2" onClick={props.onOlder}
+        disabled={running || recentOutputsLoading}>{copy.loadOlder}</button>}
+      {props.historyError && <p className="text-sm text-text-secondary" role="status">{copy.previousMissing}</p>}
     </section>
+  );
+}
+
+function GeneratedBoard({
+  copy, board, milo, review, durationSec, editInstruction, editPriceLabel, editPricingReady, editPriceUnavailable, retryPrice,
+  frameCount, klingFirstFrame, canSendOpening, orientation, onApplyEdit, onApplyToGenerator, onDownload, onEditInstructionChange,
+  onSave, onShowExample, onContinue, activeJobId, onLocate, recentOutputs, running, saveLabel, saving, selectedImage, destination, onDestinationChange,
+}: StoryboardResultPanelProps & { selectedImage: StoryboardGeneratedImage }) {
+  const [previewOpen, setPreviewOpen] = useState(false);
+  const { useOpening = true, openingOnly = false, cuts: cutEdits, prompts: edits = {} } = review.current ?? {};
+  const allowOpeningOnly = Boolean(canSendOpening && klingFirstFrame?.url && klingFirstFrame.url !== selectedImage.url);
+  const firstOnly = openingOnly && allowOpeningOnly;
+  const target = firstOnly ? STORYBOARD_OPENING_DESTINATION.id : destination;
+  const opening = (firstOnly || getStoryboardDestination(destination)?.opening) ? klingFirstFrame : null;
+  const attached = firstOnly || useOpening ? opening : null;
+  const cuts = isGridCount(frameCount) ? storyboardCuts(frameCount, durationSec, cutEdits ?? board.cuts) : undefined;
+  const variant = target + (attached ? '/opening' : '');
+  const suggested = buildStoryboardGeneratorPrompt({ ...board, cuts, targetModel: target, startFrameImageUrl: attached?.url });
+  const prompt = edits[variant]?.base === suggested ? edits[variant].text : suggested;
+  const modified = prompt !== suggested;
+  const updatePrompt = (text: string) => review.change({ prompts: { ...edits, [variant]: { base: suggested, text } } });
+  const portrait = orientation === 'portrait';
+  return (
+    <div id="storyboard-render" className="scroll-mt-24 space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 className="text-xl font-bold tracking-tight">{boardHeading(copy.boardLabel, durationSec, board.sequence)}</h2>
+          <p className="text-sm text-text-secondary">{frameCount} {copy.framesLabel} · {durationSec} s · {portrait ? '9:16' : '16:9'}</p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          {board.layout === 'visual' && isGridCount(frameCount) && (
+            <>
+              <Button type="button" variant="outline" size="sm" disabled={running} onClick={() => setPreviewOpen(true)}>
+                <Play className="size-4" />{copy.previewGrid}
+              </Button>
+              {previewOpen && <VisualBoardViewer src={selectedImage.url} count={frameCount} portrait={portrait}
+                cuts={cuts} directions={board.directions} copy={copy} start={0} play durationSec={durationSec} onClose={() => setPreviewOpen(false)} />}
+            </>
+          )}
+          <Button type="button" variant="outline" size="sm" onClick={onDownload}><Download className="size-4" />{copy.download}</Button>
+          <Button type="button" variant="outline" size="sm" disabled={saving} onClick={onSave}>
+            <Save className="size-4" />{saving ? copy.generating : saveLabel}
+          </Button>
+        </div>
+      </div>
+      <StoryboardSequenceNav copy={copy} sequence={board.sequence} currentJobId={activeJobId} disabled={running}
+        outputs={recentOutputs} onLocate={onLocate} />
+      <StoryboardPanelEditor copy={copy} image={selectedImage} frameCount={frameCount} portrait={portrait} cuts={cuts}
+        running={running} instruction={editInstruction} price={editPriceLabel} pricingReady={editPricingReady} unavailable={editPriceUnavailable}
+        retry={retryPrice} onInstruction={onEditInstructionChange} onApply={onApplyEdit} onContinue={onContinue} />
+      <fieldset disabled={running} className="min-w-0 space-y-3 rounded-xl border border-border bg-surface p-4 dark:bg-white/[0.04]">
+        <div className="flex flex-wrap items-end gap-3">
+          <label className="min-w-0 flex-1 basis-44 text-sm font-semibold">
+            {copy.modelStepTitle}
+            <select className="mt-1 block h-11 w-full rounded-lg border border-border bg-bg px-3 text-sm text-text-primary"
+              value={target} onChange={(event) => {
+                review.change({ openingOnly: event.target.value === STORYBOARD_OPENING_DESTINATION.id });
+                const next = getStoryboardDestination(event.target.value);
+                if (next) onDestinationChange(next.id);
+              }}>
+              {families.map((family) => (
+                <optgroup key={family} label={family}>
+                  {STORYBOARD_DESTINATIONS.filter((entry) => entry.family === family).map(({ id, label }) => (
+                    <option key={id} value={id}>{label}</option>
+                  ))}
+                </optgroup>
+              ))}
+              {allowOpeningOnly ? (
+                <optgroup label={copy.openingOnly}>
+                  <option value={STORYBOARD_OPENING_DESTINATION.id}>{STORYBOARD_OPENING_DESTINATION.label}</option>
+                </optgroup>
+              ) : null}
+            </select>
+          </label>
+        </div>
+        {firstOnly && opening ? (
+          <div className="flex items-center gap-3 rounded-lg bg-bg p-2 text-sm" role="status">
+            <img src={opening.thumbUrl ?? opening.url} alt={copy.klingFirstFrameTitle} className="h-14 w-20 shrink-0 rounded-md object-cover" />
+            <span>{copy.openingOnlyHelp}</span>
+          </div>
+        ) : opening ? (
+          <label className="flex cursor-pointer items-center gap-3 rounded-lg bg-bg p-2 text-sm">
+            <input type="checkbox" className="size-4 shrink-0" checked={useOpening} onChange={(event) => review.change({ useOpening: event.currentTarget.checked })} />
+            <img src={opening.thumbUrl ?? opening.url} alt={copy.klingFirstFrameTitle} className="h-14 w-20 rounded-md object-cover" />
+            <span>{copy.useOpening}<small className="block text-text-secondary">{copy.klingFirstFrameMeta}</small></span>
+          </label>
+        ) : null}
+        {!firstOnly ? <p className="text-xs leading-5 text-text-secondary">{copy.sendHelp}</p> : null}
+        {board.sequence?.startSec ? <p className="text-xs text-text-secondary">{copy.localShots}</p> : null}
+        {cuts && <StoryboardTiming copy={copy} cuts={cuts} disabled={modified} onChange={value => review.change({ cuts: value })} />}
+        <StoryboardVideoPrompt copy={copy} prompt={prompt} locale={milo.locale}
+          context={milo.owner ? videoContext(milo.owner, board, cuts, target, Boolean(attached), milo) : undefined}
+          expectedImages={attached && !firstOnly ? 2 : 1} changed={modified} onChange={updatePrompt}
+          onReset={() => updatePrompt(suggested)} onSend={text => onApplyToGenerator(Boolean(attached), firstOnly, text)} />
+      </fieldset>
+      <button type="button" className="text-sm text-text-secondary underline underline-offset-4" disabled={running} onClick={onShowExample}>
+        {copy.viewExample}
+      </button>
+    </div>
   );
 }

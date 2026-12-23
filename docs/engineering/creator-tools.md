@@ -106,6 +106,42 @@ requires the current web pricing-policy header. HTTP authenticates, checks origi
 checks account restrictions and bounds streamed JSON before executing a paid
 action. Ownership is rechecked server-side; browser settings are never authority.
 
+## Performance and retouch profiles (23 December 2026)
+
+`src/lib/toolbox/creator-clip-methods.ts` selects options by tool ID and open
+profile. The fresh standalone Motion Transfer and Product Video workspaces
+prefer Follow the performance and Retouch. Lip Sync keeps Short take first.
+Existing operations keep their profile and revision. A request without an
+explicit new profile keeps the previous server selection. The server still
+owns eligibility and canonical requests.
+
+`src/server/tools/creator-profiles-happywan.ts` owns four HappyWan profiles.
+Video passages must measure 2–45 s at 24–60 fps with a 100 MiB limit. Voice
+input uses MP3 or WAV up to 15 MiB. The selected asset, real media facts and
+accepted quote are rechecked before a paid start.
+
+| Profile | Mode | Timing and sound |
+| --- | --- | --- |
+| `motion-happywan-reference-v1` | ref2v | Generate whole seconds rounded up, trim only the extra video tail, then keep the selected source sound or mute. |
+| `product-video-happywan-v1` | v2v | Inherit the source duration and frame. Send no duration or aspect override. Preserve or mute source sound. |
+| `lip-photo-happywan-v1` | ref2v | Round up for generation and mux the complete selected voice over the matching video interval. |
+| `lip-video-happywan-v1` | v2v | Inherit the selected video timing. Require equal voice and picture lengths, with one frame of tolerance for explicit cuts. |
+
+The estimate accounts for the generated duration and any charged video input.
+For a 7.5 s movement, the reference method requests 8 s and delivers 7.5 s.
+An edit instead uses 7.5 s of input and 7.5 s of output. `quote-creator.ts`
+checks the engine, mode and durations before applying the existing scoped
+creator policy. `creator-finalize.ts` validates the saved timing contract.
+`tests/creator-tools-performance-postgres.test.ts` uses real reservations and
+mock provider/probe boundaries. Local FFmpeg tests exercise the selected
+media and long audio without charging a customer.
+
+Product Photo Editor maps Balanced to direct Flare 2.5 and Fine detail to
+direct Sunburst 2.5. Creative variation retains Nano Banana 2. Products with
+their own 2.6 pricing policy remain independent. Saved operations, provenance
+on filmed demonstrations and the dedicated Studio profiles keep their original
+identities.
+
 ## Results and audio
 
 An accepted provider job is not a finished tool result. Status passes through

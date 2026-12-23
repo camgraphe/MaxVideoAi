@@ -1,0 +1,174 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { getRuntimeModelById } from '../frontend/config/model-runtime';
+import { listFalEngines } from '../frontend/src/config/falEngines';
+import { STORYBOARD_DESTINATIONS, STORYBOARD_OPENING_DESTINATION, getStoryboardDestination } from '../frontend/lib/storyboard-destinations';
+import { buildStoryboardGeneratorHandoff, buildStoryboardGeneratorHandoffUrl, parseStoryboardGeneratorHandoff } from '../frontend/lib/storyboard-generator-handoff';
+import { buildWorkspaceStoryboardHandoffState } from '../frontend/app/(core)/(workspace)/app/_lib/workspace-storyboard-handoff';
+
+const engines = listFalEngines().map(({ engine }) => engine);
+const board = {
+  imageUrl: 'https://media.example/board.png', thumbUrl: 'https://media.example/thumb.webp',
+  startFrameImageUrl: 'https://media.example/opening.png', startFrameJobId: 'opening',
+  subject: 'Courier at the station', directions: ['Track the yellow coat', 'Cut to the train'],
+  dialogue: 'Wait!', durationSec: 10, frameCount: 6, orientation: 'landscape',
+} as const;
+
+for (const destination of STORYBOARD_DESTINATIONS) {
+  test(`Storyboard can open every format with an original reference in ${destination.id}`, () => {
+    const engine = engines.find((entry) => entry.id === destination.id);
+    assert.ok(engine);
+    assert.equal(getRuntimeModelById(destination.id)?.publication.app.published, true, 'the workspace must offer this model publicly');
+    assert.equal(engine.status, 'live');
+    assert.equal(engine.availability, 'available');
+    assert.equal(engine.label, destination.label);
+    for (const orientation of ['portrait', 'landscape'] as const) {
+      for (const [durationSec, frameCount] of [[6, 4], [10, 6], [15, 8]]) {
+        const payload = buildStoryboardGeneratorHandoff({
+          ...board, directions: [...board.directions], targetModel: destination.id, orientation, durationSec, frameCount,
+        });
+        const restored = parseStoryboardGeneratorHandoff(JSON.stringify(payload));
+        assert.ok(restored);
+        const { form, inputAssets, prompt } = buildWorkspaceStoryboardHandoffState(restored, engines, null);
+        assert.equal(form.mode, 'ref2v');
+        assert.equal(form.engineId, engine.id);
+        assert.equal(form.durationSec, durationSec);
+        assert.equal(form.aspectRatio, orientation === 'portrait' ? '9:16' : '16:9');
+        assert.equal(inputAssets[destination.field]?.[0]?.url, board.imageUrl);
+        assert.equal(inputAssets[destination.field]?.[0]?.previewUrl, board.thumbUrl);
+        assert.equal(inputAssets.image_url?.[0]?.url, destination.opening ? board.startFrameImageUrl : undefined);
+        assert.ok(prompt.includes(destination.cue));
+        assert.match(prompt, /Track the yellow coat/);
+        assert.match(prompt, /Wait!/);
+        const boardOnly = buildStoryboardGeneratorHandoff({ ...payload, startFrameImageUrl: null, orientation });
+        assert.deepEqual(Object.keys(buildWorkspaceStoryboardHandoffState(boardOnly, engines, null).inputAssets), [destination.field]);
+      }
+    }
+  });
+}
+
+test('mismatched destination, slot, engine, opening or unavailable mode cannot silently turn into another video task', () => {
+  assert.equal(getStoryboardDestination('kling-v4-5-preview'), undefined);
+  const original = buildStoryboardGeneratorHandoff({ ...board, directions: [], targetModel: 'happywan' });
+  for (const tampered of [
+    { engineId: 'kling-v4' }, { targetModel: 'wan-3' }, { referenceFieldId: 'image_urls' },
+    { startFrameImageUrl: board.startFrameImageUrl, startFrameFieldId: 'image_url' }, { mode: 'i2v' },
+  ]) assert.equal(parseStoryboardGeneratorHandoff(JSON.stringify({ ...original, ...tampered })), null);
+  const engine = engines.find(({ id }) => id === original.engineId)!;
+  assert.throws(() => buildWorkspaceStoryboardHandoffState(original, [{ ...engine, modes: ['i2v'] }], null));
+});
+
+test('all eight shots and speech survive long briefs on every destination', () => {
+  for (const { id } of [...STORYBOARD_DESTINATIONS, STORYBOARD_OPENING_DESTINATION]) {
+    const prompt = buildStoryboardGeneratorHandoff({
+      ...board, targetModel: id, subject: 'Café. '.repeat(400), action: 'Look around. '.repeat(200),
+      directions: Array.from({ length: 8 }, (_, i) => `Frame ${i + 1} ` + '動'.repeat(220)),
+      dialogue: '« Ne pars pas ! » ' + 'She keeps running. '.repeat(80), frameCount: 8,
+    }).prompt;
+    assert.ok(prompt.length <= 2400);
+    for (let i = 1; i <= 8; i++) assert.ok(prompt.includes(`Shot ${i}. Frame ${i}`));
+    assert.match(prompt, /« Ne pars pas ! »/);
+    assert.match(prompt, /Look around/);
+    assert.match(prompt, /Café/);
+  }
+});
+
+test('localised sound directions distinguish silence, direct speech and sound design', () => {
+  const audible = (dialogue: string) => buildStoryboardGeneratorHandoff({
+    ...board, directions: [], targetModel: 'happywan', dialogue,
+  }).audioEnabled;
+  for (const dialogue of ['Sans son', 'Pas de dialogue.', 'Sin sonido.', 'Sin diálogo', 'No audio.']) {
+    assert.equal(audible(dialogue), false, dialogue);
+  }
+  for (const dialogue of ['Sans dialogue, bruit de pluie', 'Sin diálogo, solo música', 'No speech. Ambient rain.',
+    'Elle parle face caméra, sans voix off.', 'Habla a cámara, sin voz en off.']) {
+    assert.equal(audible(dialogue), true, dialogue);
+  }
+});
+
+test('the preview and video handoff honour the last board revision without a first frame on an incompatible engine', async () => {
+  const { buildStoryboardGeneratorPrompt, extractStoryboardGeneratorDraftFromPrompt } = await import('../frontend/lib/storyboard-generator-handoff');
+  const { storyboardSnapshot, storyboardRevisionPrompt } = await import('../frontend/src/components/tools/storyboard/_lib/storyboard-revision');
+  const scene = storyboardSnapshot({ ...board, directions: [...board.directions] }, false);
+  const edit = storyboardRevisionPrompt(scene, 'Give the courier a red coat.\nUse a blue train.');
+  const restored = storyboardSnapshot(extractStoryboardGeneratorDraftFromPrompt(edit), false);
+  assert.deepEqual(restored.directions.slice(0, 2), [...board.directions]);
+  for (const { id, opening } of STORYBOARD_DESTINATIONS) {
+    const draft = { ...board, ...restored, targetModel: id };
+    const preview = buildStoryboardGeneratorPrompt(draft);
+    assert.equal(preview, buildStoryboardGeneratorHandoff(draft).prompt);
+    assert.match(preview, /Give the courier a red coat\. Use a blue train/);
+    assert.equal(preview.includes('attached clean first frame'), opening);
+  }
+});
+
+const opening = {
+  ...board, jobId: 'sheet', directions: [...board.directions], targetModel: STORYBOARD_OPENING_DESTINATION.id,
+  startFrameRef: { type: 'job-output', jobId: 'opening', outputId: 'output-a', kind: 'image' },
+  startFrameThumbUrl: 'https://media.example/first.webp', startFrameWidth: 2048, startFrameHeight: 1152,
+} as const;
+
+test('Kling 4.5 imports the separate opening and the written shot list without ever attaching the grid', () => {
+  const engine = engines.find((entry) => entry.id === opening.targetModel);
+  assert.equal(engine?.label, STORYBOARD_OPENING_DESTINATION.label);
+  assert.equal(engine?.availability, 'available');
+  assert.equal(engine.status, 'live');
+  for (const orientation of ['portrait', 'landscape'] as const) {
+    for (const [durationSec, frameCount] of [[6, 4], [10, 6], [15, 8]]) {
+      const [width, height] = orientation === 'portrait' ? [1152, 2048] : [2048, 1152];
+      const options = { ...opening, orientation, durationSec, frameCount, startFrameWidth: width, startFrameHeight: height };
+      const raw = JSON.stringify(buildStoryboardGeneratorHandoff(options));
+      assert.ok(!raw.includes(board.imageUrl) && !raw.includes(board.thumbUrl));
+      const handoff = parseStoryboardGeneratorHandoff(raw);
+      assert.ok(handoff);
+      assert.equal(handoff.version, 2);
+      assert.equal(buildStoryboardGeneratorHandoffUrl(handoff), '/app?engine=kling-v4-5-preview&mode=i2v&storyboard=1');
+      const { form, inputAssets, prompt } = buildWorkspaceStoryboardHandoffState(handoff, engines, null);
+      assert.equal(form.mode, 'i2v');
+      assert.equal(form.engineId, opening.targetModel);
+      assert.equal(form.durationSec, durationSec);
+      assert.deepEqual(Object.keys(inputAssets), ['image_url']);
+      assert.equal(inputAssets.image_url?.length, 1);
+      const asset = inputAssets.image_url?.[0];
+      assert.equal(asset?.url, opening.startFrameImageUrl);
+      assert.equal(asset?.previewUrl, opening.startFrameThumbUrl);
+      assert.equal(asset?.width, width);
+      assert.equal(asset?.height, height);
+      assert.deepEqual(asset?.ref, opening.startFrameRef);
+      assert.equal(asset?.storyboardJobId, 'opening');
+      assert.match(prompt, /Shot 1. Track the yellow coat/);
+      assert.match(prompt, /Wait!/);
+      assert.doesNotMatch(prompt, /@Image1|panel|storyboard|grid/i);
+    }
+  }
+});
+
+test('missing, reused, incompatible and forged opening handoffs fail closed', () => {
+  const valid = buildStoryboardGeneratorHandoff(opening);
+  for (const invalid of [
+    { startFrameImageUrl: ' ' }, { startFrameImageUrl: board.imageUrl }, { startFrameJobId: opening.jobId },
+    { startFrameJobId: 'other' }, { startFrameJobId: undefined, startFrameRef: undefined },
+    { startFrameJobId: undefined, startFrameRef: { ...opening.startFrameRef, jobId: opening.jobId } },
+  ]) assert.throws(() => buildStoryboardGeneratorHandoff({ ...opening, ...invalid }));
+  for (const tampered of [
+    { version: 1 }, { jobId: null, imageRef: undefined }, { jobId: 'other' }, { referenceFieldId: 'image_urls' },
+    { startFrameImageUrl: board.imageUrl }, { startFrameThumbUrl: board.thumbUrl }, { mode: 'ref2v' },
+  ]) assert.equal(parseStoryboardGeneratorHandoff(JSON.stringify({ ...valid, ...tampered })), null);
+  const knownJob = buildStoryboardGeneratorHandoff({ ...opening, startFrameRef: undefined });
+  assert.equal(parseStoryboardGeneratorHandoff(JSON.stringify(knownJob))?.jobId, 'opening');
+});
+
+test('the opening-only prompt recovers both authored and automatic shots from the selected board', async () => {
+  const { buildStoryboardPrompt } = await import('../frontend/src/components/tools/storyboard/_lib/storyboard-prompt');
+  const { buildStoryboardShotPlan } = await import('../frontend/src/components/tools/storyboard/_lib/storyboard-shot-plan');
+  const { extractStoryboardGeneratorDraftFromPrompt } = await import('../frontend/lib/storyboard-generator-handoff');
+  const { storyboardSnapshot } = await import('../frontend/src/components/tools/storyboard/_lib/storyboard-revision');
+  const brief = { ...board, directions: ['Look through the window'], action: 'Run', style: 'cinema', targetModel: 'kling' } as const;
+  const shotPlan = buildStoryboardShotPlan({ ...brief, directions: [...brief.directions] });
+  const imagePrompt = buildStoryboardPrompt({ ...brief, shotPlan });
+  const snapshot = storyboardSnapshot(extractStoryboardGeneratorDraftFromPrompt(imagePrompt), false);
+  const { prompt } = buildStoryboardGeneratorHandoff({ ...opening, ...snapshot });
+  assert.match(prompt, /Shot 1. Look through the window/);
+  assert.ok(prompt.includes(shotPlan.shots[1].framing.replace(/\.$/, '')));
+  assert.match(prompt, /Shot 6\./);
+});

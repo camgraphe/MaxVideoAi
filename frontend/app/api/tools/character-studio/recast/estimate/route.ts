@@ -3,8 +3,9 @@ import { FEATURES } from '@/content/feature-flags';
 import { readRecastPublicPrice } from '@/server/character-studio/recast-public-price';
 import type { PublicModelQuoteInput } from '@/lib/pricing-public-model-contract';
 import { validateWan3PricingDuration } from '@/lib/wan3-pricing';
-
-import { RECAST_RESOLUTIONS, RECAST_FRAMINGS } from '@/lib/character-studio-recast-format';
+import { isHappyWanSourceDuration } from '@/lib/happywan';
+import { matchRecastScenario } from '@/server/character-studio/recast-method';
+import { RECAST_RESOLUTIONS, RECAST_FRAMINGS, isRecastMethod } from '@/lib/character-studio-recast-format';
 
 const unavailable = { status: 'unavailable' } as const;
 const reply = (body: object, status = 200) =>
@@ -16,7 +17,8 @@ export async function POST(request: Request) {
   const data = await request.json().catch(() => null);
   if (
     !data ||
-    !Number.isInteger(data.seconds) ||
+    (data.method !== undefined && !isRecastMethod(data.method)) ||
+    !Number.isFinite(data.seconds) ||
     typeof data.sourceSeconds !== 'number' ||
     typeof data.audio !== 'boolean' ||
     !['v2v', 'ref2v', 'i2v'].includes(data.mode) ||
@@ -24,7 +26,13 @@ export async function POST(request: Request) {
     !RECAST_FRAMINGS.includes(data.aspectRatio ?? 'auto')
   )
     return reply(unavailable, 400);
-  const input: PublicModelQuoteInput = {
+  const match = data.method === 'match';
+  if (match && (data.mode !== 'v2v' || data.seconds !== data.sourceSeconds || !isHappyWanSourceDuration(data.seconds)
+    || (data.aspectRatio !== undefined && data.aspectRatio !== 'auto'))) return reply(unavailable, 400);
+  if (!match && !Number.isInteger(data.seconds)) return reply(unavailable, 400);
+  const input: PublicModelQuoteInput = match
+    ? matchRecastScenario(data.sourceSeconds, data.resolution ?? '720p', data.audio, data.product === true)
+    : {
     modelId: 'wan-3-prime',
     mode: data.mode,
     durationSec: data.seconds,
@@ -34,7 +42,7 @@ export async function POST(request: Request) {
     ...(data.mode !== 'i2v' ? { inputVideoDurationSec: data.sourceSeconds } : {}),
   };
   try {
-    validateWan3PricingDuration({
+    if (!match) validateWan3PricingDuration({
       mode: input.mode,
       durationSec: input.durationSec,
       inputVideoDurationSec: data.sourceSeconds,

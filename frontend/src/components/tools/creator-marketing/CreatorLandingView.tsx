@@ -1,3 +1,4 @@
+import { ToolDecision } from '@/components/tools/landing/ToolDecision';
 import React from 'react';
 import Link from 'next/link';
 import { ArrowDown, ArrowRight, ChevronDown, Plus } from 'lucide-react';
@@ -39,9 +40,9 @@ export function CreatorLandingView({ id, locale, publicReleased = isCreatorToolP
       ))}
     </div>
   );
-  const appHref = `/app/tools/${id}`;
+  const appHref = `/app/tools/${id}?lang=${locale}`;
   const cta = (location: string) => <a className="creator-primary" href={appHref} data-analytics-event="tool_cta_click" data-analytics-tool-name={id.replace(/-/g, '_')} data-analytics-tool-surface="public" data-analytics-cta-location={location}>{toolDetail.action}<ArrowRight aria-hidden="true" size={20}/></a>;
-  const motionCta = () => <Link className="creator-primary creator-primary--motion" href="/app/tools/fix-blur" prefetch={false}>{getVideoBlurChoicesCopy(locale).motionAction}<ArrowRight aria-hidden="true" size={20} /></Link>;
+  const motionCta = () => <Link className="creator-primary creator-primary--motion" href={`/app/tools/fix-blur?lang=${locale}`} prefetch={false}>{getVideoBlurChoicesCopy(locale).motionAction}<ArrowRight aria-hidden="true" size={20} /></Link>;
   return <div className="creator-tools-page" data-creator-tool={id} data-guide={guide ? 'v3' : undefined}>
     {guide && <ToolGuideBar locale={locale} active={id} current={content.name} all={labels.tools} />}
     <section className={`creator-hero${hasIllustratedHero ? '' : ' creator-hero--editorial'}`}>
@@ -79,6 +80,7 @@ export function CreatorLandingView({ id, locale, publicReleased = isCreatorToolP
       ) : null}
     </section>
 
+    {publicReleased && <ToolDecision locale={locale} id={id} />}
     <section className="creator-continuation">
       <div>
         <h2>{videoHero ? detail.productEdit.title : detail.continuationTitle}</h2>

@@ -1,5 +1,5 @@
 import { getFalEngineById } from '@/config/falEngines';
-import { listUpscaleToolEngines } from '@/config/tools-upscale-engines';
+import { UPSCALE_TOOL_ENGINES } from '@/config/tools-upscale-engines';
 import { resolveEngineIdFromModelSlug } from '@/lib/fal-catalog';
 import type { FalWebhookPayload } from './fal-webhook-mapping-types';
 import { findFirstString } from './fal-webhook-payload-search';
@@ -23,7 +23,7 @@ const PROVIDER_ENGINE_MAP: Record<string, string> = {
 };
 
 const UPSCALE_TOOL_ENGINE_BY_ID = new Map<string, { mediaType: 'image' | 'video' }>(
-  listUpscaleToolEngines().map((engine) => [engine.id, { mediaType: engine.mediaType }])
+  UPSCALE_TOOL_ENGINES.map((engine) => [engine.id, { mediaType: engine.mediaType }])
 );
 
 export async function inferEngineFromPayload(

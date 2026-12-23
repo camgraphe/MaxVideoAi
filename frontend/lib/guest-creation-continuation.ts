@@ -1,10 +1,13 @@
+import type { CreatorToolId } from '@/lib/toolbox/creator-tools';
+import type { FinishingToolId } from '@/lib/toolbox/finishing';
 import { safeInternalReturnTarget } from './auth-return-target';
 
 type Store = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
 const KEY = 'maxvideoai:guest-creation:v1';
 const TTL = 30 * 60_000;
 export const GUEST_CREATION_MAX_BYTES = 100_000;
-export type CreationSurface = '/app' | '/app/image' | '/app/audio' | '/app/studio';
+export type CreationSurface = '/app' | '/app/image' | '/app/audio' | '/app/studio' | '/app/tools/storyboard'
+  | `/app/tools/${CreatorToolId | FinishingToolId | 'subtitles' | 'upscale' | 'background-removal' | 'character-builder' | 'angle'}`;
 
 export function stageGuestCreation(storage: Store, surface: CreationSurface, payload: string, token: string, now = Date.now()) {
   if (!token || payload.length > GUEST_CREATION_MAX_BYTES) return false;
@@ -55,6 +58,10 @@ export function listenForGuestCreationLogin(surface: CreationSurface, getPayload
       if (!stageGuestCreation(sessionStorage, surface, payload, token)) return;
       // The staged form already includes these settings; rehydrating a job would overwrite edits.
       for (const key of ['job', 'from', 'engine', 'engineId', 'mode', 'reuse', 'example', 'videoPrompt']) next.searchParams.delete(key);
+      // Character and Recast share one path but have separate draft formats.
+      if (surface === '/app/tools/character-builder' && new URL(window.location.href).searchParams.get('mode') === 'recast') {
+        next.searchParams.set('mode', 'recast');
+      }
       next.searchParams.set('continueDraft', token);
       login.searchParams.set('next', `${next.pathname}${next.search}${next.hash}`);
       event.preventDefault();

@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import localFont from 'next/font/local';
 import './creator-marketing.css';
+import './subtitle-demo.css';
 
 const creatorFont = localFont({
   src: '../../../../app/(core)/_fonts/GeistLatin.woff2',

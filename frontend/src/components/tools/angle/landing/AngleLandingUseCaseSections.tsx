@@ -6,10 +6,10 @@ import { ANGLE_ORBIT_ASSETS, type AngleLandingContent } from './angle-landing-as
 import { AngleTextLink } from './AngleLandingPrimitives';
 import styles from './AngleLanding.module.css';
 
-export function AngleLandingUseCaseSections({ content }: { content: AngleLandingContent }) {
+export function AngleLandingUseCaseSections({ content, locale = 'en' }: { content: AngleLandingContent; locale?: string }) {
   const useCases = [
     { content: content.intentExamples.items[0], assets: ANGLE_ORBIT_ASSETS.product, href: '/app/image' },
-    { content: content.useCases.story, assets: ANGLE_ORBIT_ASSETS.storyboard, href: '/app/tools/storyboard' },
+    { content: content.useCases.story, assets: ANGLE_ORBIT_ASSETS.storyboard, href: `/app/tools/storyboard?lang=${locale}` },
     { content: content.intentExamples.items[2], assets: ANGLE_ORBIT_ASSETS.adCreative, href: '/examples' },
     { content: content.videoPrep, assets: ANGLE_ORBIT_ASSETS.videoPrep, href: '/ai-video-engines' },
   ] as const;
@@ -98,7 +98,7 @@ export function AngleLandingUseCaseSections({ content }: { content: AngleLanding
 
       <div className={`container-page max-w-6xl ${styles.useCaseAction}`}>
         <ButtonLink
-          href="/app/tools/angle"
+          href={`/app/tools/angle?lang=${locale}`}
           linkComponent={Link}
           size="lg"
           data-analytics-event="tool_cta_click"

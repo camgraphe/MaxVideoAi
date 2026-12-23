@@ -252,10 +252,11 @@ export async function listRecentOutputPage(params: {
             o.width, o.height, o.duration_sec, o.position, o.status, o.metadata, o.created_at,
             saved.id AS saved_asset_id,
             j.prompt AS job_prompt,
+            CASE WHEN $4::text = 'storyboard' THEN j.settings_snapshot->'storyboardSequence' END AS storyboard_sequence,
             j.duration_sec AS job_duration_sec,
             j.aspect_ratio AS job_aspect_ratio
        FROM job_outputs o
-       JOIN app_jobs j ON j.job_id = o.job_id
+       JOIN app_jobs j ON j.job_id = o.job_id AND j.user_id = o.user_id
        LEFT JOIN media_assets saved
          ON saved.user_id = $1
         AND saved.source_output_id = o.id

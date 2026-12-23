@@ -124,7 +124,7 @@ export function readBackgroundRemovalControlsFromJob(job: Job): {
   const backgroundColor = controls?.backgroundColor;
 
   return {
-    outputCodec: BACKGROUND_REMOVAL_OUTPUT_CODECS.includes(outputCodec as BackgroundRemovalOutputCodec)
+    outputCodec: BACKGROUND_REMOVAL_OUTPUT_CODECS.some(value => value === outputCodec)
       ? (outputCodec as BackgroundRemovalOutputCodec)
       : undefined,
     backgroundColor: BACKGROUND_REMOVAL_STUDIO_COLORS.includes(backgroundColor as BackgroundRemovalStudioBackgroundColor)

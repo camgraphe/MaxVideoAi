@@ -6,9 +6,10 @@ import { authFetch } from '@/lib/authFetch';
 import { CUSTOMER_PRICING_REFRESH_EVENT } from '@/lib/customer-tariff-revision';
 import type { PricingSnapshot } from '@/types/engines';
 import { STORYBOARD_EDIT_SOURCE, STORYBOARD_IMAGE_ENGINE_ID, STORYBOARD_SOURCE } from '@/lib/storyboard-pricing';
+import type { GridCount, StoryboardLayout } from '@/lib/storyboard-grid';
 import type { StoryboardTargetModel } from '../_lib/storyboard-prompt';
 import {
-  STORYBOARD_TEMPLATE_SIZES,
+  getStoryboardTemplateSize,
   STORYBOARD_TIER_OPTIONS,
   getStoryboardEditOutputConfig,
   getStoryboardOutputConfig,
@@ -22,6 +23,9 @@ export type StoryboardPriceState = Record<StoryboardTier, StoryboardPriceValue>;
 
 export type UseStoryboardPricingParams = {
   locale: string;
+  frameCount?: GridCount;
+  layout?: StoryboardLayout;
+  enabled?: boolean;
   storyboardOrientation: StoryboardOrientation;
   storyboardTier: StoryboardTier;
   targetModel: StoryboardTargetModel;
@@ -44,6 +48,9 @@ export function formatStoryboardPrice(value: StoryboardPriceValue, locale: strin
 
 export function useStoryboardPricing({
   locale,
+  layout = 'annotated',
+  frameCount = 6,
+  enabled = true,
   storyboardOrientation,
   storyboardTier,
   targetModel,
@@ -53,6 +60,9 @@ export function useStoryboardPricing({
   tierConfig: StoryboardOutputConfig;
   editOutputConfig: StoryboardOutputConfig;
   activePrice: string;
+  priceUnavailable: boolean;
+  editPriceUnavailable: boolean;
+  retryPrice: () => void;
   editPriceLabel: string;
   tierPriceLabels: Record<StoryboardTier, string>;
   generationPricingSnapshot: PricingSnapshot | null;
@@ -66,23 +76,24 @@ export function useStoryboardPricing({
     window.addEventListener(CUSTOMER_PRICING_REFRESH_EVENT, refresh);
     return () => window.removeEventListener(CUSTOMER_PRICING_REFRESH_EVENT, refresh);
   }, []);
-  const tierConfig = getStoryboardOutputConfig(storyboardTier, storyboardOrientation);
+  const tierConfig = getStoryboardOutputConfig(storyboardTier, storyboardOrientation, layout, frameCount);
   const selectedUrl = selectedImage?.url;
   const selectedWidth = selectedImage?.width ?? null;
   const selectedHeight = selectedImage?.height ?? null;
   const editOutputConfig = useMemo(() => getStoryboardEditOutputConfig({ width: selectedWidth, height: selectedHeight }),
     [selectedWidth, selectedHeight]);
-  const tierKey = `${storyboardOrientation}:${targetModel}:${referenceImageCount}:${priceRefresh}`;
+  const tierKey = `${layout}:${frameCount}:${storyboardOrientation}:${targetModel}:${referenceImageCount}:${priceRefresh}`;
   const editKey = JSON.stringify([selectedUrl, selectedWidth, selectedHeight, priceRefresh]);
   const tierPrices = tierQuotes?.key === tierKey ? tierQuotes.prices : null;
   const editPrice = editQuote?.key === editKey ? editQuote.price : null;
 
   useEffect(() => {
+    if (!enabled) return;
     let active = true;
     async function loadPrices() {
       const entries = await Promise.all(
         STORYBOARD_TIER_OPTIONS.map(async (tier) => {
-          const config = getStoryboardOutputConfig(tier, storyboardOrientation);
+          const config = getStoryboardOutputConfig(tier, storyboardOrientation, layout, frameCount);
           const response = await authFetch('/api/images/estimate', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -90,7 +101,7 @@ export function useStoryboardPricing({
               engineId: STORYBOARD_IMAGE_ENGINE_ID,
               mode: 'i2i',
               numImages: 1,
-              referenceImageSizes: [STORYBOARD_TEMPLATE_SIZES[storyboardOrientation]],
+              referenceImageSizes: [getStoryboardTemplateSize(storyboardOrientation, layout, frameCount)],
               referenceImageCount,
               resolution: config.resolution,
               customImageSize: config.customImageSize,
@@ -115,15 +126,16 @@ export function useStoryboardPricing({
       setTierQuotes({ key: tierKey, prices: Object.fromEntries(entries) as StoryboardPriceState });
     }
     void loadPrices().catch(() => {
-      if (active) setTierQuotes(null);
+      if (active) setTierQuotes({ key: tierKey, prices: { hd: null, '4k': null, ultra: null } });
     });
     return () => {
       active = false;
     };
-  }, [storyboardOrientation, targetModel, referenceImageCount, tierKey]);
+  }, [enabled, layout, frameCount, storyboardOrientation, targetModel, referenceImageCount, tierKey]);
 
   useEffect(() => {
     if (!selectedUrl) return;
+    if (!enabled) return;
     let active = true;
     async function loadEditPrice() {
       const response = await authFetch('/api/images/estimate', {
@@ -153,12 +165,12 @@ export function useStoryboardPricing({
       });
     }
     void loadEditPrice().catch(() => {
-      if (active) setEditQuote(null);
+      if (active) setEditQuote({ key: editKey, price: null });
     });
     return () => {
       active = false;
     };
-  }, [selectedUrl, selectedWidth, selectedHeight, editOutputConfig, editKey]);
+  }, [enabled, selectedUrl, selectedWidth, selectedHeight, editOutputConfig, editKey]);
 
   const tierPriceLabels = useMemo(() => Object.fromEntries(
     STORYBOARD_TIER_OPTIONS.map(tier => [tier, formatStoryboardPrice(tierPrices?.[tier] ?? null, locale)])
@@ -170,6 +182,9 @@ export function useStoryboardPricing({
     tierConfig,
     editOutputConfig,
     activePrice,
+    priceUnavailable: tierQuotes?.key === tierKey && !tierPrices?.[storyboardTier]?.pricing,
+    editPriceUnavailable: editQuote?.key === editKey && !editPrice?.pricing,
+    retryPrice: () => setPriceRefresh((value) => value + 1),
     editPriceLabel,
     tierPriceLabels,
     generationPricingSnapshot: tierPrices?.[storyboardTier]?.pricing ?? null,

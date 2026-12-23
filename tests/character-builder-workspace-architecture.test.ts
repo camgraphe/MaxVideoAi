@@ -114,7 +114,7 @@ test('character builder workspace does not regain extracted ownership', () => {
   assert.doesNotMatch(workspaceSource, /function CharacterReferenceLibraryModal\(/, 'library modal UI belongs in _components/character-builder-workspace-components.tsx');
   assert.doesNotMatch(workspaceSource, /function ResultCard\(/, 'result card UI belongs in _components/character-builder-workspace-components.tsx');
   assert.doesNotMatch(workspaceSource, /GENDER_PRESENTATION_OPTIONS\.map/, 'localized option derivation belongs in useCharacterBuilderOptions');
-  assert.doesNotMatch(workspaceSource, /useInfiniteJobs\(18, \{ surface: 'character' \}\)/, 'historical result feed belongs in useCharacterBuilderHistoricalResults');
+  assert.doesNotMatch(workspaceSource, /useInfiniteJobs\(18, \{ surface: 'character'/, 'historical result feed belongs in useCharacterBuilderHistoricalResults');
   assert.doesNotMatch(workspaceSource, /localResultUrls/, 'historical duplicate filtering belongs in useCharacterBuilderHistoricalResults');
   assert.doesNotMatch(workspaceSource, /function syncPendingRuns\(/, 'pending run polling belongs in useCharacterBuilderPendingRunsSync');
   assert.doesNotMatch(workspaceSource, /function loadFromJob\(/, 'job query hydration belongs in useCharacterBuilderJobSnapshotLoader');
@@ -329,7 +329,7 @@ test('character builder helper modules expose the expected workspace contract', 
   assert.match(optionsHookSource, /export function useCharacterBuilderOptions/, 'options hook should be exported');
   assert.match(optionsHookSource, /getAvailableCharacterFormatOptions/, 'options hook should own format option derivation');
   assert.match(historicalResultsHookSource, /export function useCharacterBuilderHistoricalResults/, 'historical results hook should be exported');
-  assert.match(historicalResultsHookSource, /useInfiniteJobs\(18, \{ surface: 'character' \}\)/, 'historical results hook should own the character feed');
+  assert.match(historicalResultsHookSource, /useInfiniteJobs\(18, \{ surface: 'character', enabled \}\)/, 'historical results hook should own the character feed');
   assert.match(pendingRunsHookSource, /export function useCharacterBuilderPendingRunsSync/, 'pending run sync hook should be exported');
   assert.match(pendingRunsHookSource, /buildRecoveredRunFromJob/, 'pending run sync hook should recover completed runs');
   assert.match(jobSnapshotHookSource, /export function useCharacterBuilderJobSnapshotLoader/, 'job snapshot loader hook should be exported');
@@ -370,6 +370,11 @@ test('visual studio keeps catalogue, composition and generation ownership separa
   const catalogue = readFileSync(join(root, 'frontend/src/lib/character-studio-catalog.ts'), 'utf8');
   assert.match(composer, /StudioVisualChoices/);
   assert.match(composer, /CharacterStudioOutputSettings/);
+  assert.match(composer, /<CharacterGenerationAction/);
+  const action = readFileSync(join(root, 'frontend/src/components/tools/character-builder/_components/CharacterGenerationAction.client.tsx'), 'utf8');
+  assert.match(action, /labels.signInToCreate/);
+  assert.match(action, /disabled=\{busy \|\| !canGenerate\}/);
+  assert.doesNotMatch(action, /authFetch|fetch\(|localStorage|runCharacterBuilderTool/);
   const outputSettings = readFileSync(join(root, 'frontend/src/components/tools/character-builder/_components/CharacterStudioOutputSettings.client.tsx'), 'utf8');
   assert.match(outputSettings, /normalizeCharacterFormatMode/);
   const advancedSettings = readFileSync(join(root, 'frontend/src/components/tools/character-builder/_components/CharacterStudioAdvancedSettings.client.tsx'), 'utf8');

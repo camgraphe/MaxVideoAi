@@ -62,11 +62,11 @@ export function AngleSourceImagePanel({
 
   return (
     <div>
-      <p className="text-xs font-semibold uppercase tracking-micro text-text-muted">{copy.sourceImage}</p>
+      <p className="text-base font-semibold text-text-primary">{copy.sourceImage}</p>
       <div
         className={clsx(
-          'mt-2 rounded-card border border-dashed bg-bg p-4 transition',
-          sourceDragActive ? 'border-brand bg-brand/5' : 'border-border'
+          'mt-3 min-w-0 rounded-lg outline-offset-2 transition',
+          sourceDragActive && 'bg-brand/5 ring-2 ring-brand'
         )}
         onDragOver={(event) => {
           event.preventDefault();
@@ -83,40 +83,31 @@ export function AngleSourceImagePanel({
       >
         <input ref={fileInputRef} type="file" accept="image/*" onChange={onFileSelect} className="hidden" />
         {sourceImage?.url ? (
-          <div className="overflow-hidden rounded-card border border-border bg-bg">
-            <div className="flex flex-wrap items-start justify-between gap-3 border-b border-border px-4 py-3">
-              <div>
-                <p className="text-sm font-medium text-text-primary">{copy.sourceReady}</p>
-                <p className="text-xs text-text-muted">
-                  {sourceImage?.width && sourceImage?.height
-                    ? `${sourceImage.width} x ${sourceImage.height}`
-                    : sourceImage.source === 'library'
-                      ? copy.sourceFromLibrary
-                      : sourceImage.source === 'example'
-                        ? copy.sourceFromExample
-                        : sourceImage.source === 'paste'
-                          ? copy.sourceFromPaste
-                          : copy.sourceFromDevice}
-                </p>
-              </div>
-              <div className="flex flex-wrap gap-2">
-                <Button type="button" variant="outline" size="sm" className="gap-2" onClick={handleUploadClick} disabled={uploading}>
-                  {uploading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
-                  {uploading ? copy.uploading : copy.replace}
-                </Button>
-                <Button type="button" variant="outline" size="sm" className="gap-2" onClick={handleLibraryClick}>
-                  <Images className="h-4 w-4" />
-                  {copy.library}
-                </Button>
-                <Button type="button" variant="outline" size="sm" className="gap-2" onClick={onRemoveSource}>
-                  <X className="h-4 w-4" />
-                  {copy.remove}
-                </Button>
-              </div>
-            </div>
-            <div className="overflow-hidden bg-bg">
+          <div className="space-y-2.5">
+            <div className="relative flex aspect-[4/3] items-center justify-center overflow-hidden rounded-lg bg-bg">
               <AngleSourcePreview key={JSON.stringify([sourceImage.url, sourceImage.readAccessOwnerId, sourceImage.readAccessRevision])} image={sourceImage} copy={copy} />
+              <button type="button" aria-label={copy.remove} onClick={onRemoveSource}
+                className="absolute right-2 top-2 grid size-8 place-items-center rounded-full bg-black/60 text-white hover:bg-black/80">
+                <X size={15} aria-hidden="true" />
+              </button>
+              <span className="sr-only">{copy.sourceReady}</span>
             </div>
+            <div className="flex flex-wrap gap-2">
+              <Button type="button" variant="outline" size="sm" className="min-h-9 flex-1 gap-1 !px-2 text-xs" onClick={handleUploadClick} disabled={uploading}>
+                {uploading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
+                {uploading ? copy.uploading : copy.replace}
+              </Button>
+              <Button type="button" variant="outline" size="sm" className="min-h-9 flex-1 gap-1 !px-2 text-xs" aria-label={copy.library} onClick={handleLibraryClick}>
+                <Images className="h-4 w-4" />
+                {copy.compactMedia}
+              </Button>
+            </div>
+            <p className="text-xs text-text-secondary">
+              {sourceImage.source === 'example' ? copy.sourceFromExample
+                : sourceImage.width && sourceImage.height ? sourceImage.width + ' × ' + sourceImage.height
+                : sourceImage.source === 'library' ? copy.sourceFromLibrary
+                : sourceImage.source === 'paste' ? copy.sourceFromPaste : copy.sourceFromDevice}
+            </p>
           </div>
         ) : (
           <div className="flex min-h-[240px] flex-col items-center justify-center gap-3 rounded-card border border-dashed border-border bg-bg px-4 text-center">

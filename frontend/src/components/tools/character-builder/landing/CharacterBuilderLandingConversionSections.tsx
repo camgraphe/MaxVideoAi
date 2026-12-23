@@ -11,10 +11,10 @@ export function CharacterBuilderRelatedSection({ content }: { content: Character
   </div></section>;
 }
 
-export function CharacterBuilderFinalCtaSection({ content }: { content: CharacterBuilderLandingContent }) {
+export function CharacterBuilderFinalCtaSection({ content, locale = 'en' }: { content: CharacterBuilderLandingContent; locale?: string }) {
   return <section className={styles.final}><div className={styles.container}>
     <p className={styles.eyebrow}>Character Studio</p><h2>{content.studio.finalTitle}</h2><p>{content.studio.finalBody}</p>
-    <Link href="/app/tools/character-builder" prefetch={false} className={styles.primary}
+    <Link href={`/app/tools/character-builder?lang=${locale}`} prefetch={false} className={styles.primary}
       data-analytics-event="tool_cta_click" data-analytics-cta-name="character_builder_try_tool_final"
       data-analytics-cta-location="tool_character_builder_final" data-analytics-tool-name="character_builder"
       data-analytics-tool-surface="public" data-analytics-target-family="app_tools">

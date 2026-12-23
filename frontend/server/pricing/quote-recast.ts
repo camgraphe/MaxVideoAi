@@ -1,3 +1,4 @@
+import { isRecastRoute } from '@/server/character-studio/recast-method';
 import { projectCanonicalQuoteToSnapshot, quoteCanonicalPricing, type PricingSnapshot } from '@maxvideoai/pricing';
 import { RECAST_PRICING_SELECTOR, RECAST_PRODUCT_ID, isValidRecastPricingRule } from '@/lib/character-recast-pricing';
 import { buildBillingPricingFacts } from '@/lib/pricing-billing-facts';
@@ -7,7 +8,8 @@ import { loadPricingPolicyOverrides } from '@/lib/pricing-rule-store';
 import { resolveServerBillingPolicy, type ResolveServerPricingPolicyDependencies } from './resolve-pricing-policy';
 
 export function buildRecastPricingFacts(context: PricingContext) {
-  if (context.engine.id !== 'wan-3-prime' || !['i2v', 'ref2v', 'v2v'].includes(context.mode ?? '')
+  if (!isRecastRoute(context.engine.id, context.mode)
+    || (context.engine.id === 'happywan' && context.inputVideoDurationSec !== context.durationSec)
     || !['480p', '720p', '1080p'].includes(context.resolution)) throw new Error('RECAST_PRICING_UNAVAILABLE');
   const result = buildBillingPricingFacts(context, context.engine.pricingDetails, 'USD');
   if (!Number.isFinite(result.facts.vendorSubtotalExactCents) || result.facts.vendorSubtotalExactCents <= 0) {
@@ -39,6 +41,7 @@ export async function computeCanonicalRecastBillingSnapshot(
       mode: context.mode, resolution: context.resolution, membershipTier: 'member', discountPercent: 0 } });
   return projectCanonicalQuoteToSnapshot({ quote, base: facts.base, addons: facts.addons, vendorAccountId,
     meta: { ...facts.meta, engineLabel: context.engine.label, engineVersion: context.engine.version,
+      ...(context.engine.id === 'happywan' ? { recastEngineId: context.engine.id } : {}),
       customerProduct: RECAST_PRODUCT_ID, providerCostExactCents: facts.facts.vendorSubtotalExactCents,
       providerCostMultiplier: 1 + policy.rule.marginPercent, ruleId: policy.sourceRuleId } });
 }

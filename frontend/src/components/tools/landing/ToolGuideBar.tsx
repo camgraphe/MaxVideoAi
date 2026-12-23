@@ -22,7 +22,7 @@ export function ToolGuideBar({ locale, active, current, all, open }: Props) {
       </nav>
       <div>
         <ToolGuideMenu locale={locale} active={active} />
-        {open && <a className="tool-journey-open" href={`/app/tools/${active}`}>{open}<ArrowUpRight size={15} aria-hidden /></a>}
+        {open && <a className="tool-journey-open" href={`/app/tools/${active}?lang=${locale}`}>{open}<ArrowUpRight size={15} aria-hidden /></a>}
       </div>
     </div>
   );

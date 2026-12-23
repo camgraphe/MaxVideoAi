@@ -1,6 +1,6 @@
 import type { StoryboardGeneratorHandoff } from '@/lib/storyboard-generator-handoff';
 import type { EngineCaps } from '@/types/engines';
-import { coerceFormState, getPreferredEngineMode } from './workspace-engine-helpers';
+import { coerceFormState } from './workspace-engine-helpers';
 import type { ReferenceAsset } from './workspace-assets';
 import type { FormState } from './workspace-form-state';
 
@@ -20,7 +20,7 @@ function buildStoryboardReferenceAsset(handoff: StoryboardGeneratorHandoff): Ref
     fieldId: handoff.referenceFieldId,
     previewUrl: handoff.thumbUrl ?? handoff.imageUrl,
     kind: 'image',
-    name: 'Storyboard reference',
+    name: handoff.mode === 'i2v' ? 'Storyboard first frame' : 'Storyboard reference',
     size: 0,
     type: 'image/png',
     url: handoff.imageUrl,
@@ -66,7 +66,13 @@ export function buildWorkspaceStoryboardHandoffState(
     throw new Error('Storyboard target model is unavailable.');
   }
 
-  const mode = engine.modes.includes(handoff.mode) ? handoff.mode : getPreferredEngineMode(engine, handoff.mode);
+  const mode = handoff.mode;
+  const fields = [...(engine.inputSchema?.required ?? []), ...(engine.inputSchema?.optional ?? [])];
+  if (!engine.modes.includes(mode) || (fields.length && !fields.some((field) =>
+    field.type === 'image' && field.id === handoff.referenceFieldId && (!field.modes || field.modes.includes(mode))
+  ))) {
+    throw new Error('This video model cannot take a storyboard reference.');
+  }
   const previousForm: FormState = {
     ...(currentForm ?? {
       engineId: engine.id,

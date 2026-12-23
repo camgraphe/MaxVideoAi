@@ -20,6 +20,7 @@ const NORMALIZED_REFERENCE_FETCH_TIMEOUT_MS = Number.parseInt(
 );
 
 export type StoredAssetInfo = {
+  storyboardDigest?: string;
   mime?: string | null;
   width?: number | null;
   height?: number | null;

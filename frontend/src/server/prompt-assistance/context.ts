@@ -1,3 +1,5 @@
+import { getStoryboardVideoTarget } from '@/lib/storyboard-destinations';
+import { STORYBOARD_IMAGE_ENGINE_ID } from '@/lib/storyboard-pricing';
 import {promptAssistanceRequestSchema,type PromptAssistanceRequest} from '@/lib/prompt-assistance/contract';
 import {listPublicAgentCatalogEngines,type AgentModelCatalogDeps} from '@/server/agent-api/model-catalog';
 import {projectAgentModelModeDetails} from '@/server/agent-api/model-details';
@@ -17,6 +19,11 @@ import {projectSeedance25ModeAvailability} from '@/server/engine-mode-availabili
 
 export async function buildPromptAssistanceContext(userId:string,raw:PromptAssistanceRequest,deps:{catalog?:AgentModelCatalogDeps;resolveMedia?:typeof resolveStudioMedia;audio?:typeof listAudioCapabilities}={}) {
   const {draft}=promptAssistanceRequestSchema.parse(raw);
+  if (draft.workflow === 'storyboard') {
+    const target = getStoryboardVideoTarget(draft.engineId);
+    if (draft.surface === 'image' ? draft.engineId !== STORYBOARD_IMAGE_ENGINE_ID || draft.mode !== 'i2i'
+      : !target || target.id !== draft.engineId || draft.mode !== target.mode) throw new Error('MODEL_UNAVAILABLE');
+  }
   let model:{id:string;label:string},capabilities:unknown,maxChars:number,mode=draft.mode;
   let engine:EngineCaps|undefined,fields:EngineInputField[]=[],operation:string|undefined,selectedMode:Mode|undefined,videoCapabilities:AgentModelModeDetails|undefined;
   if(draft.surface==='audio') {
@@ -60,6 +67,7 @@ export async function buildPromptAssistanceContext(userId:string,raw:PromptAssis
     }
   }
   if(new Set(draft.references.map(item=>`${item.fieldId}:${item.slot}`)).size!==draft.references.length)throw new Error('REFERENCE_INVALID');
+  if (draft.workflow === 'storyboard') maxChars = Math.min(maxChars, draft.surface === 'image' ? 1600 : 2400);
   if(maxChars===0)throw new Error('TARGET_UNSUPPORTED');
   if(draft.text.length>maxChars)throw new Error('DRAFT_TOO_LONG');
   const resolved=await Promise.all(draft.references.map(async reference=>{

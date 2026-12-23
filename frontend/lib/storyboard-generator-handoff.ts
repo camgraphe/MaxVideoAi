@@ -1,16 +1,19 @@
+import { readStoryboardCuts, SHOT_TIMING_KEY, shotTime, storyboardCuts } from './storyboard-timing';
+import { isGridCount, storyboardGrid, VISUAL_BOARD_MARKER, visualBoardOrder, type StoryboardLayout } from './storyboard-grid';
+import { getStoryboardVideoTarget, type StoryboardVideoTarget } from './storyboard-destinations';
 import type { ToolAssetRef } from '@/lib/toolbox/contract';
 import { storyboardImageRef } from '@/lib/storyboard-reference-identity';
 
 export const STORYBOARD_GENERATOR_HANDOFF_STORAGE_KEY = 'maxvideoai.storyboard.generatorHandoff.v1';
 
-export type StoryboardGeneratorTargetModel = 'seedance' | 'kling';
+export type StoryboardGeneratorTargetModel = StoryboardVideoTarget['id'] | 'seedance' | 'kling';
 export type StoryboardGeneratorOrientation = 'landscape' | 'portrait';
 
 export type StoryboardGeneratorHandoff = {
-  version: 1;
-  engineId: 'seedance-2-0' | 'kling-o3-pro';
-  mode: 'ref2v';
-  referenceFieldId: 'image_urls';
+  version: 1 | 2;
+  engineId: StoryboardVideoTarget['id'];
+  mode: StoryboardVideoTarget['mode'];
+  referenceFieldId: StoryboardVideoTarget['field'];
   imageUrl: string;
   thumbUrl?: string | null;
   jobId?: string | null;
@@ -35,6 +38,7 @@ export type StoryboardGeneratorHandoff = {
 
 export type BuildStoryboardGeneratorHandoffOptions = {
   targetModel: StoryboardGeneratorTargetModel;
+  videoPrompt?: string;
   imageUrl?: string | null;
   thumbUrl?: string | null;
   jobId?: string | null;
@@ -48,6 +52,12 @@ export type BuildStoryboardGeneratorHandoffOptions = {
   subject?: string | null;
   action?: string | null;
   dialogue?: string | null;
+  directions?: string[];
+  cuts?: number[];
+  layout?: StoryboardLayout;
+  plannedFraming?: string[];
+  soundByShot?: string[];
+  revision?: string;
   durationSec: number;
   frameCount: number;
   orientation: StoryboardGeneratorOrientation;
@@ -56,10 +66,17 @@ export type BuildStoryboardGeneratorHandoffOptions = {
 };
 
 export type StoryboardGeneratorHandoffDraft = {
-  targetModel?: StoryboardGeneratorTargetModel | null;
+  sequence?: import('./storyboard-sequence').StoryboardSequence;
+  targetModel?: 'seedance' | 'kling' | null;
   subject?: string | null;
   action?: string | null;
   dialogue?: string | null;
+  directions?: string[];
+  cuts?: number[];
+  layout?: StoryboardLayout;
+  plannedFraming?: string[];
+  soundByShot?: string[];
+  revision?: string;
   durationSec?: number | null;
   frameCount?: number | null;
   orientation?: StoryboardGeneratorOrientation | null;
@@ -73,7 +90,7 @@ export type StoryboardGeneratorDraftContext = {
   height?: number | null;
 };
 
-const STORYBOARD_GENERATOR_PROMPT_MAX_CHARS = 2400;
+export const STORYBOARD_GENERATOR_PROMPT_MAX_CHARS = 2400;
 const STORYBOARD_GENERATOR_SUBJECT_MAX_CHARS = 420;
 const STORYBOARD_GENERATOR_ACTION_MAX_CHARS = 720;
 const STORYBOARD_GENERATOR_DIALOGUE_MAX_CHARS = 520;
@@ -117,21 +134,9 @@ function normalizeDraftDialogue(value: string | null): string | null {
 function truncatePromptPart(value: string, maxChars: number): string {
   const normalized = normalizePromptLine(value);
   if (normalized.length <= maxChars) return normalized;
-  const trimmed = normalized.slice(0, maxChars).replace(/\s+\S*$/, '').trim();
-  return `${trimmed}...`;
-}
-
-function enforcePromptLimit(prompt: string): string {
-  if (prompt.length <= STORYBOARD_GENERATOR_PROMPT_MAX_CHARS) return prompt;
-  const trimmed = prompt
-    .slice(0, STORYBOARD_GENERATOR_PROMPT_MAX_CHARS - 34)
-    .replace(/\s+\S*$/, '')
-    .trim();
-  return `${trimmed}\n[trimmed for generator limit]`;
-}
-
-function resolveStoryboardGeneratorEngineId(targetModel: StoryboardGeneratorTargetModel): StoryboardGeneratorHandoff['engineId'] {
-  return targetModel === 'kling' ? 'kling-o3-pro' : 'seedance-2-0';
+  const slice = normalized.slice(0, Math.max(0, maxChars - 1)).replace(/[\uD800-\uDBFF]$/, '');
+  const boundary = slice.lastIndexOf(' ');
+  return `${boundary > slice.length / 2 ? slice.slice(0, boundary) : slice.trimEnd()}…`;
 }
 
 function resolveStoryboardAspectRatio(orientation: StoryboardGeneratorOrientation): StoryboardGeneratorHandoff['aspectRatio'] {
@@ -150,25 +155,19 @@ function resolveStoryboardOrientationFromContext(
 }
 
 export function hasExplicitStoryboardDialogue(value: string | null | undefined): boolean {
-  const normalized = normalizePromptLine(normalizeOptionalText(value)).toLowerCase();
-  if (!normalized) return false;
-  const hasDirectSpeech = /\b(spoken|speaks?|talks?|dialogue|direct-to-camera|line|lines|conversation)\b/.test(normalized);
-  if (hasExplicitStoryboardSilence(normalized, hasDirectSpeech)) return false;
-  return true;
+  return Boolean(normalizeOptionalText(value)) && !hasExplicitStoryboardSilence(value);
 }
 
-function hasExplicitStoryboardSilence(value: string | null | undefined, hasDirectSpeechOverride?: boolean): boolean {
-  const normalized = normalizePromptLine(normalizeOptionalText(value)).toLowerCase();
-  if (!normalized) return false;
-  const hasDirectSpeech =
-    hasDirectSpeechOverride ??
-    /\b(spoken|speaks?|talks?|dialogue|direct-to-camera|line|lines|conversation)\b/.test(normalized);
-  if (/\bsilent\b/.test(normalized)) return true;
-  if (/\bno\s+(dialogue|spoken|speech|audio)\b/.test(normalized)) return true;
-  if (/\bwithout\s+(dialogue|spoken|speech|audio)\b/.test(normalized)) return true;
-  if (/\bno\s+(voiceover|voice-over)\b/.test(normalized) && !hasDirectSpeech) return true;
-  if (/\bwithout\s+(voiceover|voice-over)\b/.test(normalized) && !hasDirectSpeech) return true;
-  return false;
+function hasExplicitStoryboardSilence(value: string | null | undefined): boolean {
+  const text = normalizePromptLine(normalizeOptionalText(value)).normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+  if (!text) return false;
+  if (/\b(silent|silencieux|silencieuse|silencioso|silenciosa|muet|muette|mudo|muda)\b/.test(text)) return true;
+  if (/\b(?:no|without|sans|pas de|aucun|sin)\s+(?:son|audio|sonido)\b/.test(text)) return true;
+  // Ambience and music can still be requested for a scene with no speech.
+  if (/\b(?:ambient|ambience|ambiance|ambiente|bruits?|musique|music|musica|sound effects|sfx|ruidos?)\b/.test(text)) return false;
+  if (/\b(?:no|without|sans|pas de|aucun|sin)\s+(?:dialogues?|spoken|speech|paroles?|dialogos?)\b/.test(text)) return true;
+  const voiceOverOff = /\b(?:no|without|sans|pas de|sin)\s+(?:voice-?over|voix[ -]off|voz en off)\b/.test(text);
+  return voiceOverOff && !/\b(spoken|speaks?|talks?|dialogue|direct-to-camera|line|lines|conversation|parle|dit|replique|habla|dice|dialogo)\b/.test(text);
 }
 
 function resolveStoryboardGeneratorAudioEnabled(
@@ -176,7 +175,7 @@ function resolveStoryboardGeneratorAudioEnabled(
   dialogueOrPrompt: string | null | undefined
 ): boolean {
   if (hasExplicitStoryboardSilence(dialogueOrPrompt)) return false;
-  if (targetModel === 'kling') return true;
+  if (getStoryboardVideoTarget(targetModel)?.family === 'Kling') return true;
   return hasExplicitStoryboardDialogue(dialogueOrPrompt);
 }
 
@@ -199,13 +198,34 @@ export function extractStoryboardGeneratorDraftFromPrompt(
         : null;
   const durationMatch = source.match(/reference image for a\s+(\d+)s\s+AI video/i);
   const frameCountMatch = source.match(/Use\s+(\d+)\s+clearly separated panels/i);
+  const directions = Array.from({ length: 8 }, (_, index) =>
+    extractPromptLine(source, `Shot ${index + 1} direction`) ?? ''
+  );
+  const plannedFraming = Array.from({ length: 8 }, (_, index) => {
+    const row = extractPromptLine(source, `Panel ${index + 1}`);
+    return extractPromptLine(source, `Shot ${index + 1} framing`) ?? row?.match(/Framing: (.+?)\.+ Beat: (.+?)\.+ Visual priority:/i)?.slice(1).join('. ') ?? '';
+  });
   const dialogue = normalizeDraftDialogue(extractPromptLine(source, 'Dialogue/audio direction'));
+  const soundByShot = Array.from({ length: Math.min(8, Number(frameCountMatch?.[1] ?? 8)) }, (_, index) =>
+    extractPromptLine(source, `Shot ${index + 1} sound`) ?? ''
+  );
+  const latest = normalizeDraftField(extractPromptLine(source, 'Edit request'));
+  const earlier = normalizeDraftField(extractPromptLine(source, 'Earlier changes already present'));
+  const revision = latest && earlier ? `${latest}. Prior change: ${earlier}` : latest;
+  const cuts = readStoryboardCuts(extractPromptLine(source, SHOT_TIMING_KEY),
+    Number(frameCountMatch?.[1]), Number(durationMatch?.[1] ?? context.durationSec));
 
   return {
     targetModel,
     subject: normalizeDraftField(extractPromptLine(source, 'Subject')),
     action: normalizeDraftField(extractPromptLine(source, 'Action')),
     dialogue,
+    ...(source.split('\n').includes(VISUAL_BOARD_MARKER) ? { layout: 'visual' as const } : {}),
+    ...(revision ? { revision } : {}),
+    ...(cuts ? { cuts } : {}),
+    ...(plannedFraming.some(Boolean) ? { plannedFraming } : {}),
+    ...(soundByShot.some(Boolean) ? { soundByShot } : {}),
+    ...(directions.some(Boolean) ? { directions: directions.slice(0, Number(frameCountMatch?.[1] ?? 8)) } : {}),
     durationSec: durationMatch ? Math.max(1, Number(durationMatch[1])) : context.durationSec ?? null,
     frameCount: frameCountMatch ? Math.max(1, Number(frameCountMatch[1])) : null,
     orientation: promptOrientation ?? resolveStoryboardOrientationFromContext(context),
@@ -213,109 +233,121 @@ export function extractStoryboardGeneratorDraftFromPrompt(
   };
 }
 
-function isFalMediaUrl(value: string): boolean {
-  try {
-    const parsed = new URL(value);
-    const hostname = parsed.hostname.toLowerCase();
-    return hostname === 'fal.media' || hostname.endsWith('.fal.media');
-  } catch {
-    return false;
-  }
-}
-
-function resolveStoryboardReferenceImageUrl(options: BuildStoryboardGeneratorHandoffOptions): string | null {
-  const imageUrl = normalizeOptionalText(options.imageUrl);
-  if (!imageUrl) return null;
-  const thumbUrl = normalizeOptionalText(options.thumbUrl);
-  if (isFalMediaUrl(imageUrl) && /^https?:\/\//i.test(thumbUrl)) {
-    return thumbUrl;
-  }
-  return imageUrl;
-}
-
-function buildStoryboardGeneratorPrompt(options: BuildStoryboardGeneratorHandoffOptions): string {
+export function buildStoryboardGeneratorPrompt(options: BuildStoryboardGeneratorHandoffOptions): string {
+  const destination = getStoryboardVideoTarget(options.targetModel);
+  if (!destination) throw new Error('Unsupported storyboard destination.');
   const subject = truncatePromptPart(normalizeOptionalText(options.subject), STORYBOARD_GENERATOR_SUBJECT_MAX_CHARS);
   const action = truncatePromptPart(normalizeOptionalText(options.action), STORYBOARD_GENERATOR_ACTION_MAX_CHARS);
   const dialogue = truncatePromptPart(normalizeOptionalText(options.dialogue), STORYBOARD_GENERATOR_DIALOGUE_MAX_CHARS);
-  const isKling = options.targetModel === 'kling';
-  const hasReferenceImage = Boolean(normalizeOptionalText(options.imageUrl));
+  const isKling = destination.family === 'Kling';
   const hasStartFrame = Boolean(normalizeOptionalText(options.startFrameImageUrl));
-  const referenceInstruction = isKling
-    ? hasReferenceImage
-      ? 'Use @Image1 as the storyboard reference and shot plan only: read the panel order, framing, camera intent, action beats, and continuity from it.'
-      : 'Use the storyboard shot plan as text direction for shot order, framing, camera intent, action beats, and pacing. No storyboard board image is attached to Kling.'
-    : 'Follow the uploaded storyboard reference image as the structural guide for the video.';
-  const cleanStartInstruction = isKling
-    ? hasStartFrame
-      ? 'Start from the attached clean first frame as the full-screen opening frame, then continue through the storyboard beats.'
-      : 'Start the video with a clean full-screen shot of the requested subject and action; do not show any storyboard board, contact sheet, panel grid, layout, or reference sheet.'
-    : null;
-  const klingShotPlanInstruction = isKling
-    ? 'Use the storyboard shot plan as text direction; preserve the planned shot order without rendering the storyboard layout itself.'
-    : null;
-  const artifactInstruction = isKling
-    ? 'Do not reproduce storyboard labels, panel numbers, metadata rows, captions, handwritten text, borders, gutters, or grid lines inside the final video.'
-    : 'Do not reproduce storyboard labels, panel numbers, metadata rows, captions, or handwritten text from the reference image inside the final video.';
-  const lines = [
-    referenceInstruction,
-    klingShotPlanInstruction,
-    `Use the ${options.frameCount} storyboard panels as the shot order: preserve each panel's framing, shot type, camera intent, action beat, dialogue timing, and visual continuity.`,
-    cleanStartInstruction,
-    'Animate the scene naturally between panels while keeping the same subject, product, environment, lighting direction, and composition logic.',
-    artifactInstruction,
-  ].filter((line): line is string => Boolean(line));
-
-  if (subject) {
-    lines.push(`Subject summary: ${subject}`);
+  const firstOnly = destination.mode === 'i2v';
+  const lines = firstOnly ? [
+    `Start from the attached first frame, full screen. Make a ${options.durationSec}s sequence of ${options.frameCount} shots.`,
+    'Follow the written cuts in order. Keep the same characters, clothing and setting. Only show one scene at a time.',
+  ] : [
+    isKling
+      ? 'Use @Image1 as the storyboard reference and shot plan only.'
+      : `Follow the uploaded storyboard reference image (${destination.cue}) as the structural guide for the video.`,
+    ...(isKling ? ['Use the storyboard shot plan as text direction.'] : []),
+    ...(options.layout === 'visual' && isGridCount(options.frameCount) ? [visualBoardOrder(options.frameCount, options.orientation === 'portrait')] : []),
+    `Follow the ${options.frameCount} panels in shot order. Match framing, camera moves, action and dialogue timing. Keep the subject and setting consistent.`,
+    hasStartFrame && isKling
+      ? 'Start from the attached clean first frame, full screen.'
+      : 'Start the video with a clean full-screen shot.',
+    'Do not reproduce storyboard labels, numbers, captions, borders or grids. Show one scene at a time.',
+  ];
+  const audio = (options.soundByShot ?? []).slice(0, Math.min(8, options.frameCount)).map(normalizePromptLine);
+  const audioLength = audio.reduce((total, row) => total + row.length, 0);
+  const audioRatio = Math.min(1, STORYBOARD_GENERATOR_DIALOGUE_MAX_CHARS / Math.max(1, audioLength));
+  if (!audioLength && dialogue) lines.push(`Dialogue/audio summary: ${dialogue}`);
+  const parts: Array<[string, string, string?]> = [];
+  if (subject) parts.push(['Subject summary: ', subject]);
+  if (action) parts.push(['Action summary: ', action]);
+  const count = options.frameCount;
+  const cells = isGridCount(count) ? storyboardGrid(count, options.orientation === 'portrait').cells : [];
+  const cuts = isGridCount(count) ? storyboardCuts(count, options.durationSec, options.cuts) : null;
+  for (let index = 0; index < Math.min(8, count); index++) {
+    const cell = cells[index];
+    const location = firstOnly || !cell ? '' : ` · panel ${index + 1}, row ${cell.y + 1} col ${cell.x + 1}`;
+    const time = cuts ? `[${shotTime(cuts, index)}${location}] ` : '';
+    const direction = options.directions?.[index]?.trim() || options.plannedFraming?.[index]?.trim() ||
+      (firstOnly ? 'Continue the action.' : 'Animate this frame.');
+    const cue = audio[index];
+    const sound = cue ? ` Audio: ${truncatePromptPart(cue, Math.max(1, Math.floor(cue.length * audioRatio)))}` : '';
+    parts.push([`${time}Shot ${index + 1}. `, truncatePromptPart(direction, 150), sound]);
   }
-  if (action) {
-    lines.push(`Action summary: ${action}`);
+  if (options.revision?.trim()) {
+    parts.push([firstOnly ? 'Latest change takes precedence: ' : 'Follow the revised panels where earlier notes conflict. Last board edit: ', truncatePromptPart(options.revision, 360)]);
   }
-  if (dialogue) {
-    lines.push(`Dialogue/audio summary: ${dialogue}`);
+  // Reserve room for the audio and every shot before abbreviating any visual notes.
+  const available = STORYBOARD_GENERATOR_PROMPT_MAX_CHARS - lines.join('\n').length
+    - parts.reduce((total, [label, , sound = '']) => total + label.length + sound.length + 1, 0);
+  const length = parts.reduce((total, [, value]) => total + value.length, 0);
+  const ratio = Math.min(1, available / Math.max(1, length));
+  for (const [label, value, sound = ''] of parts) {
+    lines.push(label + truncatePromptPart(value, Math.max(1, Math.floor(value.length * ratio))) + sound);
   }
-
-  return enforcePromptLimit(lines.join('\n'));
+  return lines.join('\n');
 }
 
 export function buildStoryboardGeneratorHandoff(
   options: BuildStoryboardGeneratorHandoffOptions
 ): StoryboardGeneratorHandoff {
-  const imageUrl = resolveStoryboardReferenceImageUrl(options);
-  if (!imageUrl) {
-    throw new Error(`A storyboard image URL is required for ${options.targetModel === 'kling' ? 'Kling' : 'Seedance'}.`);
+  const destination = getStoryboardVideoTarget(options.targetModel);
+  if (!destination) throw new Error('Unsupported storyboard destination.');
+  const firstOnly = destination.mode === 'i2v';
+  const imageUrl = normalizeOptionalText(firstOnly ? options.startFrameImageUrl : options.imageUrl);
+  const jobId = normalizeOptionalText(firstOnly ? options.startFrameJobId : options.jobId) || null;
+  const imageRef = storyboardImageRef(firstOnly ? options.startFrameRef : options.imageRef, jobId);
+  const width = firstOnly ? options.startFrameWidth : options.width;
+  const height = firstOnly ? options.startFrameHeight : options.height;
+  if (!imageUrl) throw new Error(`A storyboard image URL is required for ${destination.family}.`);
+  if (firstOnly) {
+    const boardRef = storyboardImageRef(options.imageRef, options.jobId);
+    if ((!jobId && !imageRef) || imageUrl === normalizeOptionalText(options.imageUrl)
+      || (jobId && jobId === normalizeOptionalText(options.jobId))
+      || (options.startFrameRef && !imageRef)
+      || (imageRef?.type === 'asset' && boardRef?.type === 'asset' && imageRef.assetId === boardRef.assetId)
+      || (imageRef?.type === 'job-output' && imageRef.jobId === (options.jobId || (boardRef?.type === 'job-output' && boardRef.jobId)))) {
+      throw new Error('A separate HD opening frame is required.');
+    }
   }
-  const startFrameImageUrl = normalizeOptionalText(options.startFrameImageUrl) || null;
+  const prompt = options.videoPrompt ?? buildStoryboardGeneratorPrompt(options);
+  if (!prompt.trim() || prompt.length > STORYBOARD_GENERATOR_PROMPT_MAX_CHARS) {
+    throw new Error('Review the video prompt before sending it.');
+  }
+  const startFrameImageUrl = destination.opening ? normalizeOptionalText(options.startFrameImageUrl) || null : null;
   return {
-    version: 1,
-    engineId: resolveStoryboardGeneratorEngineId(options.targetModel),
-    mode: 'ref2v',
-    referenceFieldId: 'image_urls',
+    version: firstOnly ? 2 : 1,
+    engineId: destination.id,
+    mode: destination.mode,
+    referenceFieldId: destination.field,
     imageUrl,
-    thumbUrl: options.thumbUrl ?? null,
-    jobId: options.jobId ?? null,
-    imageRef: storyboardImageRef(options.imageRef, options.jobId),
+    thumbUrl: (firstOnly ? options.startFrameThumbUrl : options.thumbUrl) ?? null,
+    jobId,
+    imageRef,
     startFrameFieldId: startFrameImageUrl ? 'image_url' : null,
     startFrameImageUrl,
-    startFrameThumbUrl: options.startFrameThumbUrl ?? null,
-    startFrameJobId: options.startFrameJobId ?? null,
-    startFrameRef: storyboardImageRef(options.startFrameRef, options.startFrameJobId),
+    startFrameThumbUrl: startFrameImageUrl ? options.startFrameThumbUrl ?? null : null,
+    startFrameJobId: startFrameImageUrl ? options.startFrameJobId ?? null : null,
+    startFrameRef: startFrameImageUrl ? storyboardImageRef(options.startFrameRef, options.startFrameJobId) : undefined,
     startFrameWidth:
-      typeof options.startFrameWidth === 'number' && Number.isFinite(options.startFrameWidth)
+      startFrameImageUrl && typeof options.startFrameWidth === 'number' && Number.isFinite(options.startFrameWidth)
         ? Math.round(options.startFrameWidth)
         : null,
     startFrameHeight:
-      typeof options.startFrameHeight === 'number' && Number.isFinite(options.startFrameHeight)
+      startFrameImageUrl && typeof options.startFrameHeight === 'number' && Number.isFinite(options.startFrameHeight)
         ? Math.round(options.startFrameHeight)
         : null,
     targetModel: options.targetModel,
-    prompt: buildStoryboardGeneratorPrompt(options),
+    prompt,
     audioEnabled: resolveStoryboardGeneratorAudioEnabled(options.targetModel, options.dialogue),
     durationSec: Math.max(1, Math.round(options.durationSec)),
     frameCount: Math.max(1, Math.round(options.frameCount)),
     aspectRatio: resolveStoryboardAspectRatio(options.orientation),
-    width: typeof options.width === 'number' && Number.isFinite(options.width) ? Math.round(options.width) : null,
-    height: typeof options.height === 'number' && Number.isFinite(options.height) ? Math.round(options.height) : null,
+    width: typeof width === 'number' && Number.isFinite(width) ? Math.round(width) : null,
+    height: typeof height === 'number' && Number.isFinite(height) ? Math.round(height) : null,
     createdAt: Date.now(),
   };
 }
@@ -333,14 +365,18 @@ export function parseStoryboardGeneratorHandoff(value: string | null | undefined
   if (!value) return null;
   try {
     const raw = JSON.parse(value) as Partial<StoryboardGeneratorHandoff> | null;
-    if (!raw || raw.version !== 1) return null;
-    if (raw.engineId !== 'seedance-2-0' && raw.engineId !== 'kling-o3-pro') return null;
-    if (raw.mode !== 'ref2v') return null;
-    if (raw.referenceFieldId !== 'image_urls') return null;
+    if (!raw?.targetModel) return null;
+    const destination = getStoryboardVideoTarget(raw.targetModel);
+    if (!destination || destination.id !== raw.engineId || raw.referenceFieldId !== destination.field) return null;
+    if (!destination.opening && (raw.startFrameImageUrl || raw.startFrameFieldId || raw.startFrameRef)) return null;
+    if (raw.mode !== destination.mode || raw.version !== (destination.mode === 'i2v' ? 2 : 1)) return null;
+    const jobId = normalizeOptionalText(raw.jobId) || null;
+    const imageRef = storyboardImageRef(raw.imageRef, jobId);
+    if (destination.mode === 'i2v' && ((!jobId && !imageRef) || (raw.imageRef && !imageRef)
+      || raw.startFrameJobId || raw.startFrameThumbUrl || raw.startFrameWidth || raw.startFrameHeight)) return null;
     if (raw.startFrameFieldId != null && raw.startFrameFieldId !== 'image_url' && raw.startFrameFieldId !== 'start_image_url') {
       return null;
     }
-    if (raw.targetModel !== 'seedance' && raw.targetModel !== 'kling') return null;
     if (typeof raw.imageUrl !== 'string' || !raw.imageUrl.trim()) return null;
     if (raw.startFrameImageUrl != null && (typeof raw.startFrameImageUrl !== 'string' || !raw.startFrameImageUrl.trim())) {
       return null;
@@ -354,14 +390,14 @@ export function parseStoryboardGeneratorHandoff(value: string | null | undefined
     if (typeof raw.frameCount !== 'number' || !Number.isFinite(raw.frameCount)) return null;
     if (raw.aspectRatio !== '16:9' && raw.aspectRatio !== '9:16') return null;
     return {
-      version: 1,
+      version: raw.version,
       engineId: raw.engineId,
-      mode: 'ref2v',
-      referenceFieldId: 'image_urls',
+      mode: raw.mode,
+      referenceFieldId: destination.field,
       imageUrl: raw.imageUrl.trim(),
       thumbUrl: typeof raw.thumbUrl === 'string' ? raw.thumbUrl : null,
-      jobId: typeof raw.jobId === 'string' ? raw.jobId : null,
-      imageRef: storyboardImageRef(raw.imageRef, raw.jobId),
+      jobId,
+      imageRef,
       startFrameFieldId:
         typeof raw.startFrameImageUrl === 'string' && raw.startFrameImageUrl.trim() ? 'image_url' : null,
       startFrameImageUrl:

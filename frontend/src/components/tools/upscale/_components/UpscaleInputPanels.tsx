@@ -13,7 +13,10 @@ import type {
   UpscaleToolEngineDefinition,
   UpscaleToolEngineId,
 } from '@/types/tools-upscale';
-import { Label } from './upscale-workspace-controls';
+import { Label, SegmentButton } from './upscale-workspace-controls';
+import { UpscaleDimensions } from './UpscaleDimensions';
+import type { UpscaleSize } from '@/lib/tools-upscale';
+import { upscaleMethodLabel } from '../_lib/upscale-workspace-labels';
 
 type UpscaleInputPanelCopy = {
   engine: string;
@@ -60,6 +63,9 @@ export function UpscaleSourcePanel({
 }
 
 export function UpscaleRecipePanel({
+  projectedSize,
+  sample,
+  isAuthenticated,
   canRun,
   copy,
   engine,
@@ -83,6 +89,9 @@ export function UpscaleRecipePanel({
   targetResolution,
   upscaleFactor,
 }: {
+  projectedSize?: UpscaleSize;
+  sample?: boolean;
+  isAuthenticated: boolean;
   canRun: boolean;
   copy: Pick<UpscaleInputPanelCopy, 'engine' | 'factor' | 'mode' | 'output' | 'priceEyebrow' | 'run' | 'running' | 'settingsTitle' | 'target'>;
   engine: UpscaleToolEngineDefinition | undefined;
@@ -110,18 +119,25 @@ export function UpscaleRecipePanel({
   const { locale } = useI18n();
   const toolbox = toolboxCopy(locale);
   return <section className="order-3 w-full">
+    {engine && engine.supportedModes.length > 1 && <div role="group" aria-label={copy.mode} className="mb-3 grid grid-cols-2 gap-2">
+      {engine.supportedModes.map(value => (
+        <SegmentButton key={value} active={value === mode} disabled={running} onClick={() => onModeChange(value)}>
+          {value === 'target' ? copy.target : copy.factor}
+        </SegmentButton>
+      ))}
+    </div>}
     <label className="block text-xs"><span className="mb-2 block">{toolbox.size}</span>
       {mode === 'target' ? <SelectMenu value={targetResolution} onChange={value => onTargetResolutionChange(value as UpscaleTargetResolution)} options={(engine?.supportedTargetResolutions ?? ['1080p']).map(value => ({ value, label: value }))} disabled={running} /> : <SelectMenu value={upscaleFactor} onChange={value => onUpscaleFactorChange(Number(value))} options={(engine?.supportedUpscaleFactors ?? [2]).map(value => ({ value, label: `${value}×` }))} disabled={running} />}
     </label>
+    {projectedSize ? <UpscaleDimensions locale={locale} size={projectedSize} example={sample} compact /> : null}
     <details className="my-3"><summary className="flex min-h-11 cursor-pointer items-center text-xs text-text-secondary">+ {toolbox.advanced}</summary><div className="grid gap-3 pb-3">
-      <label className="block"><Label>{toolbox.implementation}</Label><SelectMenu value={engine?.id ?? engineId} onChange={value => onEngineChange(value as UpscaleToolEngineId)} options={engines.map(entry => ({ value: entry.id, label: entry.label }))} disabled={running} /></label>
-      {(engine?.supportedModes.length ?? 0) > 1 ? <label className="block"><Label>{copy.mode}</Label><SelectMenu value={mode} onChange={value => onModeChange(value as UpscaleMode)} options={(engine?.supportedModes ?? ['factor']).map(value => ({ value, label: value === 'target' ? copy.target : copy.factor }))} disabled={running} /></label> : null}
+      <label className="block"><Label>{toolbox.implementation}</Label><SelectMenu value={engine?.id ?? engineId} onChange={value => onEngineChange(value as UpscaleToolEngineId)} options={engines.map(entry => ({ value: entry.id, label: upscaleMethodLabel(locale, entry.id) }))} disabled={running} /></label>
       <label className="block"><Label>{toolbox.format}</Label><SelectMenu value={outputFormat} onChange={value => onOutputFormatChange(value as UpscaleOutputFormat)} options={(engine?.supportedOutputFormats ?? ['jpg']).map(value => ({ value, label: value.toUpperCase() }))} disabled={running} /></label>
     </div></details>
-    <Button className="w-full rounded-xl bg-brand text-on-brand hover:bg-brand-hover" size="lg" onClick={onRun} disabled={!canRun}>
+    {isAuthenticated && <Button className="w-full rounded-xl bg-brand text-on-brand hover:bg-brand-hover" size="lg" onClick={onRun} disabled={!canRun}>
       {running || priceLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <WandSparkles className="h-4 w-4" />}
       {running ? toolbox.processing : priceLoading ? toolbox.priceLoading : toolbox.upscale}{!running && !priceLoading && priceLabel !== '—' ? ` · ${priceLabel}` : ''}
-    </Button>
+    </Button>}
     {quoteError ? <><p role="alert" className="mt-3 text-xs text-error">{quoteError}</p><button type="button" className="min-h-11 text-xs underline" onClick={onRefreshQuote} disabled={running}>{toolbox.retryPrice}</button></> : null}
     {message ? <p role="status" className="mt-3 text-xs text-text-muted">{message}</p> : null}
     {error ? <p role="alert" className="mt-3 text-xs text-error">{error}</p> : null}

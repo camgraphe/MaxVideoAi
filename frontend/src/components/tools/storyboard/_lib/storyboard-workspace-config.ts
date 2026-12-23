@@ -1,14 +1,9 @@
 import type { EngineCaps, EngineInputField } from '@/types/engines';
 import { STORYBOARD_IMAGE_ENGINE_ID, STORYBOARD_REFERENCE_SLOT_COUNT } from '@/lib/storyboard-pricing';
-import type { StoryboardStyle, StoryboardTargetModel } from './storyboard-prompt';
+import type { StoryboardStyle } from './storyboard-prompt';
 import { STORYBOARD_REFERENCE_SUPPORTED_FORMATS } from './storyboard-reference-library';
 
 export const STORYBOARD_STYLE_OPTIONS: StoryboardStyle[] = ['realistic', 'anime', 'ugc', 'cinema'];
-export const STORYBOARD_TARGET_OPTIONS: StoryboardTargetModel[] = ['seedance', 'kling'];
-export const STORYBOARD_TARGET_LOGOS: Record<StoryboardTargetModel, { src: string }> = {
-  seedance: { src: '/brand/partners/bytedance/bytedance-mark-light.svg' },
-  kling: { src: '/brand/partners/kling/kling-mark-light.png' },
-};
 export { STORYBOARD_REFERENCE_SLOT_COUNT };
 export const STORYBOARD_REFERENCE_FIELD: EngineInputField = {
   id: 'storyboard_reference_images',
@@ -20,7 +15,7 @@ export const STORYBOARD_REFERENCE_FIELD: EngineInputField = {
 };
 export const STORYBOARD_REFERENCE_ENGINE: EngineCaps = {
   id: STORYBOARD_IMAGE_ENGINE_ID,
-  label: 'Storyboarder',
+  label: 'Storyboard Studio',
   provider: 'MaxVideoAI',
   status: 'live',
   latencyTier: 'standard',

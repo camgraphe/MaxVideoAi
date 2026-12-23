@@ -57,7 +57,7 @@ const storyboardTemplatePortrait4Path = join(root, 'frontend/public/storyboard/t
 const storyboardTemplatePortrait6Path = join(root, 'frontend/public/storyboard/templates/storyboard-template-portrait-6.png');
 const storyboardTemplatePortrait8Path = join(root, 'frontend/public/storyboard/templates/storyboard-template-portrait-8.png');
 
-test('storyboard tool exposes a focused image workspace preset for GPT Image 2', async () => {
+test('storyboard tool exposes a focused image workspace preset for GPT Image 2.6 Sunburst', async () => {
   assert.equal(existsSync(storyboardPresetPath), true, 'storyboard preset helper should live under image _lib');
 
   const module = await import('../frontend/app/(core)/(workspace)/app/image/_lib/image-workspace-storyboard.ts');
@@ -70,16 +70,13 @@ test('storyboard tool exposes a focused image workspace preset for GPT Image 2',
   };
 
   assert.equal(preset.tool, 'storyboard');
-  assert.equal(preset.engineId, 'gpt-image-2');
+  assert.equal(preset.engineId, 'gpt-image-2-6-sunburst');
   assert.equal(preset.mode, 't2i');
   assert.equal(preset.librarySource, 'storyboard');
   assert.match(preset.prompt, /storyboard/i);
-  assert.match(preset.prompt, /Seedance 2/i);
-  assert.match(preset.prompt, /Kling/i);
-  assert.match(preset.prompt, /no real people/i);
-  assert.match(preset.prompt, /product/i);
-  assert.match(preset.prompt, /cooking/i);
-  assert.match(preset.prompt, /animation/i);
+  assert.match(preset.prompt, /faces/i);
+  assert.match(preset.prompt, /products/i);
+  assert.doesNotMatch(preset.prompt, /no real people|Kling instead/i);
 });
 
 test('image workspace hydrates storyboard tool query and keeps result actions route-local', () => {
@@ -165,6 +162,9 @@ test('storyboard tool is reachable from the tools hub as its own workspace', () 
   const shotPlanSource = readFileSync(storyboardShotPlanPath, 'utf8');
   const shotMapSource = readFileSync(storyboardShotMapPath, 'utf8');
   const resultPanelSource = readFileSync(storyboardResultPanelPath, 'utf8');
+  const transferSource = readFileSync(join(root, 'frontend/src/components/tools/storyboard/_hooks/useStoryboardVideoTransfer.ts'), 'utf8');
+  assert.match(workspaceSource, /useStoryboardVideoTransfer/);
+  assert.doesNotMatch(workspaceSource, /window\.sessionStorage/);
   const recentRailSource = readFileSync(storyboardRecentRailPath, 'utf8');
   const referenceLibraryModalSource = readFileSync(storyboardReferenceLibraryModalPath, 'utf8');
   const firstFrameSource = readFileSync(storyboardFirstFramePath, 'utf8');
@@ -178,10 +178,10 @@ test('storyboard tool is reachable from the tools hub as its own workspace', () 
   assert.match(builderPanelSource, /BuilderStep/);
   assert.match(builderPanelSource, /OptionalPromptButton/);
   assert.match(builderPanelSource, /ChoiceButton/);
-  assert.match(builderPanelSource, /LengthPresetButton/);
-  assert.match(builderPanelSource, /TierButton/);
-  assert.match(builderPanelSource, /StoryboardTargetLogo/);
-  assert.match(builderPanelSource, /StyleIcon/);
+  assert.match(builderPanelSource, /STORYBOARD_LENGTH_PRESETS\.map/);
+  assert.match(builderPanelSource, /STORYBOARD_TIER_OPTIONS\.map/);
+  assert.doesNotMatch(builderPanelSource, /StoryboardTargetLogo|recognizablePeople/);
+  assert.match(builderPanelSource, /STORYBOARD_STYLE_OPTIONS\.map/);
   assert.match(builderPanelSource, /onError:\s*\(message: string\) => void;/);
   assert.match(builderPanelSource, /onError=\{references\.onError\}/);
   assert.match(workspaceSource, /onError:\s*setError/);
@@ -197,13 +197,13 @@ test('storyboard tool is reachable from the tools hub as its own workspace', () 
   assert.match(workspaceSource, /runStoryboard/);
   assert.match(workspaceSource, /saveImageToLibrary/);
   assert.match(workspaceSource, /saveSelectedImage/);
-  assert.match(workspaceSource, /router\.push/);
+  assert.match(transferSource, /router\.push/);
   assert.match(workspaceSource, /useStoryboardPricing/);
   assert.match(workspaceSource, /storyboard-workspace-config/);
   assert.match(workspaceSource, /storyboard-kling-first-frame-storage/);
   assert.match(configSource, /STORYBOARD_STYLE_OPTIONS/);
-  assert.match(configSource, /STORYBOARD_TARGET_OPTIONS/);
-  assert.match(configSource, /STORYBOARD_TARGET_LOGOS/);
+  assert.match(resultPanelSource, /STORYBOARD_DESTINATIONS/);
+  assert.doesNotMatch(configSource, /STORYBOARD_TARGET_LOGOS/);
   assert.match(configSource, /maxCount:\s*STORYBOARD_REFERENCE_SLOT_COUNT/);
   assert.match(configSource, /STORYBOARD_REFERENCE_FIELD/);
   assert.match(configSource, /STORYBOARD_REFERENCE_ENGINE/);
@@ -241,20 +241,21 @@ test('storyboard tool is reachable from the tools hub as its own workspace', () 
   assert.match(workspaceSource, /editPriceLabel/);
   assert.match(workspaceSource, /lengthPresetId/);
   assert.match(workspaceSource, /visualNotes/);
-  assert.match(workspaceSource, /STORYBOARD_TEMPLATE_SIZES/);
-  assert.match(workspaceSource, /recognizablePeople/);
-  assert.match(workspaceSource, /setTargetModel\('kling'\)/);
+  assert.match(workspaceSource, /getStoryboardTemplateSize\(storyboardOrientation, brief\.layout, frameCount\)/);
+  assert.match(pricingHookSource, /getStoryboardTemplateSize\(storyboardOrientation, layout, frameCount\)/);
+  assert.doesNotMatch(workspaceSource, /recognizablePeople/);
+  assert.match(workspaceSource, /handleBundleChange/);
   assert.doesNotMatch(workspaceSource, /targetExperimentalLabel/);
   assert.doesNotMatch(workspaceSource, /getTierMeta/);
   assert.match(workspaceSource, /getStoryboardOutputConfig/);
   assert.match(pricingHookSource, /getStoryboardEditOutputConfig/);
   assert.match(workspaceSource, /getAbsoluteStoryboardTemplateUrl/);
-  assert.match(workspaceSource, /getStoryboardTemplatePath/);
+  assert.match(templatesSource, /getStoryboardTemplatePath/);
   assert.match(workspaceSource, /useStoryboardRecentOutputs/);
   assert.match(workspaceSource, /buildStoryboardShotPlan/);
   assert.match(workspaceSource, /const shotPlan = useMemo/);
   assert.match(workspaceSource, /StoryboardResultPanel/);
-  assert.match(workspaceSource, /templateImagePath/);
+  assert.match(workspaceSource, /useStoryboardBrief/);
   assert.match(workspaceSource, /recentOutputs/);
   assert.match(workspaceSource, /selectedRecentOutput/);
   assert.match(workspaceSource, /handleSelectRecentOutput/);
@@ -263,7 +264,7 @@ test('storyboard tool is reachable from the tools hub as its own workspace', () 
   assert.match(workspaceSource, /function handleOrientationSelect/);
   assert.match(workspaceSource, /setLengthPresetId\(presetId\)/);
   assert.match(workspaceSource, /setStoryboardOrientation\(orientation\)/);
-  assert.match(workspaceSource, /activeRecentOutputId=\{previewingTemplate \? null : selectedRecentOutput\?\.id \?\? null\}/);
+  assert.match(workspaceSource, /activeRecentOutputId=\{previewingTemplate \? null : selectedRecentOutput\?\.id \?\? recentOutputs\.find\(row => row\.jobId === selectedImageJobId\)/);
   assert.match(workspaceSource, /StoryboardReferenceLibraryModal/);
   assert.match(configSource, /export \{ STORYBOARD_REFERENCE_SLOT_COUNT \}/);
   assert.match(configSource, /STORYBOARD_REFERENCE_FIELD/);
@@ -283,25 +284,25 @@ test('storyboard tool is reachable from the tools hub as its own workspace', () 
   assert.match(workspaceSource, /openReferenceLibrary/);
   assert.match(workspaceSource, /handleReferenceLibrarySelect/);
   assert.match(workspaceSource, /readyReferenceImages/);
-  assert.match(workspaceSource, /STORYBOARD_GENERATOR_HANDOFF_STORAGE_KEY/);
-  assert.match(workspaceSource, /buildStoryboardGeneratorHandoff/);
-  assert.match(workspaceSource, /buildStoryboardGeneratorHandoffUrl/);
+  assert.match(transferSource, /STORYBOARD_GENERATOR_HANDOFF_STORAGE_KEY/);
+  assert.match(transferSource, /buildStoryboardGeneratorHandoff/);
+  assert.match(transferSource, /buildStoryboardGeneratorHandoffUrl/);
   assert.match(workspaceSource, /buildKlingStoryboardFirstFramePrompt/);
   assert.match(workspaceSource, /klingFirstFrame/);
   assert.match(workspaceSource, /buildKlingFirstFrameFromRecentOutput/);
   assert.match(workspaceSource, /role: 'kling_first_frame'/);
   assert.match(workspaceSource, /parentJobId:\s*storyboardJobId/);
-  assert.match(workspaceSource, /selectedKlingFirstFrame\?\.image\?\.url\s*\?\s*'kling'/);
-  assert.match(workspaceSource, /startFrameImageUrl/);
+  assert.match(transferSource, /openingOnly \|\| getStoryboardDestination\(destination\)\?\.opening\) \? selectedKlingFirstFrame/);
+  assert.match(transferSource, /startFrameImageUrl/);
   assert.match(generatorHandoffSource, /start_image_url/);
   assert.match(generatorHandoffSource, /startFrameFieldId:\s*startFrameImageUrl \? 'image_url' : null/);
   assert.match(workspaceStoryboardHandoffSource, /buildStoryboardStartFrameAsset/);
   assert.match(workspaceSource, /applySelectedImageToGenerator/);
-  assert.match(workspaceSource, /selectedRecentOutput\?\.storyboard/);
-  assert.match(workspaceSource, /handoffDraft\?\.targetModel \?\? targetModel/);
-  assert.match(workspaceSource, /handoffDraft\?\.dialogue \?\? dialogue/);
+  assert.match(workspaceSource, /selectedRecentOutput \? selectedRecentOutput\.storyboard : snapshot/);
+  assert.match(transferSource, /targetModel: openingOnly \? STORYBOARD_OPENING_DESTINATION\.id : destination/);
+  assert.match(transferSource, /\.\.\.selectedBoard/);
   assert.match(workspaceSource, /onApplyToGenerator=\{applySelectedImageToGenerator\}/);
-  assert.match(workspaceSource, /templateReference:\s*!edit/);
+  assert.match(workspaceSource, /edit \? storyboardRevisionPrompt[\s\S]+templateReference:\s*true/);
   assert.match(workspaceSource, /orientation:\s*storyboardOrientation/);
   assert.match(workspaceSource, /mode:\s*'i2i'/);
   assert.match(firstFrameSource, /Create one clean full-frame opening image/);
@@ -334,12 +335,12 @@ test('storyboard tool is reachable from the tools hub as its own workspace', () 
   assert.match(promptSource, /Landscape 16:9/);
   assert.match(promptSource, /referenceImageCount/);
   assert.match(promptSource, /uploaded reference images/);
-  assert.match(promptSource, /Seedance/);
+  assert.doesNotMatch(promptSource, /non-identifiable|no real people/);
   assert.match(promptSource, /Kling/);
   assert.doesNotMatch(promptSource, /Kling experimental/);
   assert.match(promptSource, /durationSec/);
-  assert.match(targetSource, /resolveStoryboardRecommendedTarget/);
-  assert.match(targetSource, /isStoryboardTargetRecommended/);
+  assert.match(targetSource, /storyboardLaunchOptions/);
+  assert.match(targetSource, /getStoryboardDestination/);
   assert.match(referenceImageSource, /prepareImageFileForUpload/);
   assert.match(referenceImageSource, /\/api\/uploads\/image/);
   assert.match(referenceImageSource, /cleanupStoryboardReferenceImage/);
@@ -374,8 +375,8 @@ test('storyboard tool is reachable from the tools hub as its own workspace', () 
   assert.match(templatesSource, /getAbsoluteStoryboardTemplateUrl/);
   assert.match(generatorHandoffSource, /buildStoryboardGeneratorHandoff/);
   assert.match(generatorHandoffSource, /extractStoryboardGeneratorDraftFromPrompt/);
-  assert.match(generatorHandoffSource, /engineId:\s*'seedance-2-0' \| 'kling-o3-pro'/);
-  assert.match(generatorHandoffSource, /referenceFieldId:\s*'image_urls'/);
+  assert.match(generatorHandoffSource, /engineId:\s*StoryboardVideoTarget\['id'\]/);
+  assert.match(generatorHandoffSource, /referenceFieldId:\s*destination\.field/);
   assert.match(generatorHandoffSource, /Follow the uploaded storyboard reference image/);
   assert.match(generatorHandoffSource, /Do not reproduce storyboard labels/);
   assert.match(generatorHandoffSource, /\/app\?/);
@@ -399,18 +400,23 @@ test('storyboard tool is reachable from the tools hub as its own workspace', () 
   assert.match(shotPlanSource, /buildStoryboardShotPlan/);
   assert.match(shotPlanSource, /StoryboardShotPlan/);
   assert.match(shotMapSource, /shot\.dialogueBeat/);
-  assert.match(shotMapSource, /shot\.visualPriority/);
-  assert.match(shotMapSource, /Panel/);
+  assert.match(shotMapSource, /shot\.direction/);
+  assert.match(shotMapSource, /onChange\(index/);
   assert.match(resultPanelSource, /StoryboardRecentRail/);
   assert.match(resultPanelSource, /StoryboardOrientation/);
-  assert.match(resultPanelSource, /aspect-\[9\/16\]/);
-  assert.match(resultPanelSource, /aspect-\[16\/9\]/);
-  assert.match(resultPanelSource, /templateImagePath/);
+  assert.match(resultPanelSource, /orientation === 'portrait'/);
+  assert.match(resultPanelSource, /StoryboardPanelEditor/);
+  const panelEditor = readFileSync(join(root, 'frontend/src/components/tools/storyboard/_components/StoryboardPanelEditor.client.tsx'), 'utf8');
+  assert.match(panelEditor, /width=\{image.width/);
+  assert.match(panelEditor, /storyboardGrid\(frameCount, portrait\)/);
+  assert.match(resultPanelSource, /StoryboardIllustration/);
   assert.match(resultPanelSource, /onSelectRecentOutput/);
-  assert.doesNotMatch(resultPanelSource, /StoryboardShotMap/);
+  assert.match(resultPanelSource, /StoryboardShotMap/);
   assert.match(resultPanelSource, /onApplyEdit/);
   assert.match(resultPanelSource, /onApplyToGenerator/);
-  assert.match(resultPanelSource, /copy\.applyToGenerator/);
+  assert.match(resultPanelSource, /<StoryboardVideoPrompt/);
+  assert.match(resultPanelSource, /onApplyToGenerator\(Boolean\(attached\), firstOnly, text\)/);
+  assert.match(readFileSync(join(root, 'frontend/src/components/tools/storyboard/_components/StoryboardVideoPrompt.client.tsx'), 'utf8'), /copy\.applyToGenerator/);
   assert.match(resultPanelSource, /klingFirstFrame/);
   assert.match(resultPanelSource, /copy\.klingFirstFrameTitle/);
   assert.match(resultPanelSource, /editPriceLabel/);
@@ -420,15 +426,13 @@ test('storyboard tool is reachable from the tools hub as its own workspace', () 
   assert.match(referenceLibraryModalSource, /STORYBOARD_REFERENCE_SUPPORTED_FORMATS/);
 });
 
-test('storyboard target recommendation keeps Seedance first while Kling remains available', async () => {
-  const module = await import('../frontend/src/components/tools/storyboard/_lib/storyboard-target.ts');
-
-  assert.equal(module.resolveStoryboardRecommendedTarget(false), 'seedance');
-  assert.equal(module.resolveStoryboardRecommendedTarget(true), 'seedance');
-  assert.equal(module.isStoryboardTargetRecommended('seedance', false), true);
-  assert.equal(module.isStoryboardTargetRecommended('kling', false), false);
-  assert.equal(module.isStoryboardTargetRecommended('seedance', true), true);
-  assert.equal(module.isStoryboardTargetRecommended('kling', true), false);
+test('launch options keep video choice independent of the legacy image bundle', async () => {
+  const { storyboardLaunchOptions } = await import('../frontend/src/components/tools/storyboard/_lib/storyboard-target.ts');
+  assert.deepEqual(storyboardLaunchOptions(''), { bundle: 'seedance', destination: 'seedance-2-6', example: false });
+  assert.deepEqual(storyboardLaunchOptions('?target=kling'), { bundle: 'kling', destination: 'kling-o3-pro', example: false });
+  assert.deepEqual(storyboardLaunchOptions('?target=kling-v4&example=high-tide'), { bundle: 'seedance', destination: 'kling-v4', example: true });
+  assert.equal(storyboardLaunchOptions('?target=happywan').destination, 'happywan');
+  assert.equal(storyboardLaunchOptions('?target=arbitrary').destination, 'seedance-2-6');
 });
 
 test('storyboard prompt carries dialogue into metadata rows without drawing thumbnail captions', async () => {

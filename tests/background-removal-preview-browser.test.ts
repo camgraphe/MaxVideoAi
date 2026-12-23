@@ -4,7 +4,8 @@ import { readFile } from 'node:fs/promises';
 import { chromium, expect } from '@playwright/test';
 import { bundleClientFlow } from './helpers/client-flow-dom';
 
-const artwork = '/assets/tools/background-removal-hero-before-after.webp';
+const artwork = '/assets/tools/atelier-v1/derby.webp';
+const plate = '/assets/tools/atelier-v1/rink.webp';
 const signedSource = '/source.mp4?signature=source';
 const signedThumbnail = '/source-thumb.webp?signature=thumb';
 const renewedThumbnail = '/source-thumb.webp?signature=renewed';
@@ -22,6 +23,7 @@ test('background removal shows a still when empty, while importing and after ren
     '@/components/library/MediaDestinationActions.client': 'export const MediaDestinationActions=()=>null;',
     '@/hooks/useRequireAuth': 'export const useRequireAuth=()=>({loading:false,user:null});',
     '@/lib/i18n/I18nProvider': 'export const useI18n=()=>({locale:"fr",t:()=>null});',
+    'next/image': 'export default ({fill,fetchPriority,...props})=><img {...props} />;',
     'next/link': 'export default ({href,children})=><a href={href}>{children}</a>;',
     '@/lib/authFetch': 'export const authFetch=fetch;',
     '@/lib/owned-auth-fetch': 'export const ownedAuthFetch=(input,_owner,init)=>fetch(input,init);',
@@ -42,8 +44,9 @@ test('background removal shows a still when empty, while importing and after ren
       };
     `,
   });
-  const [image, source, result] = await Promise.all([
+  const [image, environment, source, result] = await Promise.all([
     readFile(`frontend/public${artwork}`),
+    readFile(`frontend/public${plate}`),
     readFile('tests/fixtures/studio-media/pattern-a.mp4'),
     readFile('tests/fixtures/studio-media/pattern-b.mp4'),
   ]);
@@ -86,6 +89,7 @@ test('background removal shows a still when empty, while importing and after ren
           },
         } });
       }
+      if (url.pathname === plate) return route.fulfill({ contentType: 'image/webp', body: environment });
       if (url.pathname === artwork || url.pathname === '/result-thumb.webp' || url.pathname === '/source-thumb.webp') {
         mediaRequests.push(url.pathname + url.search);
         return route.fulfill({ contentType: 'image/webp', body: image });
@@ -111,9 +115,27 @@ test('background removal shows a still when empty, while importing and after ren
     });
     await empty.evaluate((element: HTMLImageElement) => element.decode());
     await expect(video).toHaveCount(0);
+    const comparison = page.getByRole('slider', { name: 'Comparer les fonds' });
+    await comparison.press('End');
+    await expect(comparison).toHaveValue('100');
+    await comparison.press('Home');
+    await expect(comparison).toHaveValue('0');
+    await page.getByRole('button', { name: 'Vert', exact: true }).click();
+    await expect(page.getByText('Fond uni · MP4 H.264')).toBeVisible();
+    await page.locator('fieldset summary').click();
+    const format = page.locator('fieldset select');
+    assert.equal(await format.locator('option[value="avi_h264"]').count(), 0);
+    await format.selectOption('gif');
+    await expect(page.getByRole('checkbox')).not.toBeChecked();
+    await expect(page.getByRole('checkbox')).toBeDisabled();
+    await page.getByRole('button', { name: 'Transparent', exact: true }).click();
+    await expect(format).toHaveCount(0);
+    await expect(page.getByText(/WebM VP9 conserve/)).toBeVisible();
+    await page.getByRole('checkbox').check();
 
     await importInput.setInputFiles({ name: 'source.mp4', mimeType: 'video/mp4', buffer: source });
     await expect(importInput).toBeDisabled();
+    await expect(comparison).toHaveCount(0);
     await expect(render).toBeDisabled();
     await expect(original).toHaveAttribute('aria-pressed', 'true');
     await expect(video).toHaveAttribute('src', /^blob:/);

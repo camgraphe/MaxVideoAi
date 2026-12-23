@@ -1,3 +1,5 @@
+import { isHappyWanEngineId } from '@/lib/happywan';
+import { verifyHappyWanReferenceFacts, type HappyWanMediaInspection } from '@/server/agent-api/happywan-reference-facts';
 import type { TransactionQueryExecutor } from '@/lib/db';
 import type { CreatorToolId } from '@/lib/toolbox/catalogue';
 import { computeCanonicalCreatorBillingSnapshot } from '@/server/pricing/quote-creator';
@@ -26,6 +28,7 @@ export type CreatorGenerationOptions = {
   /** Trusted route choice, never accepted from client settings. */
   billingProduct?: typeof RECAST_PRODUCT_ID;
   expectedReferenceFingerprint?: string;
+  happyWanMedia?: HappyWanMediaInspection;
   prepareDependencies?: Partial<Omit<PrepareGenerationDependencies, 'trialRiskContext'>>;
   confirmDependencies?: Partial<Omit<ConfirmGenerationDependencies, 'trialRiskContext'>>;
   onQuotePrepared?(quote: McpGenerationQuote, executor: TransactionQueryExecutor): Promise<void>;
@@ -64,7 +67,11 @@ export function createCreatorGenerationService(actor: GenerationActor, options: 
     if (options.expectedReferenceFingerprint !== undefined && studioReferenceFingerprint(references) !== options.expectedReferenceFingerprint) {
       throw new AgentApiError('REFERENCE_INVALID', 'The selected source changed. Prepare a new quote.');
     }
-    return references;
+    // The operation fingerprint binds stored facts. The canonical quote also
+    // binds measured media (including cadence), rechecked under the charge lock.
+    return isHappyWanEngineId(request.engineId)
+      ? verifyHappyWanReferenceFacts(actor.userId, references, options.happyWanMedia)
+      : references;
   }
 
   const prepare = createPrepareGenerationForActorService(accountUrl, context, {

@@ -2,8 +2,8 @@ export const DEFAULT_ANGLE_COPY = {
   "disabledTitle": "Tools are disabled",
   "disabledBody": "Enable `FEATURES.workflows.toolsSection` to access this area.",
   "back": "Back to Tools",
-  "engine": "Engine",
-  "engineSelect": "Engine selection",
+  "engine": "Framing",
+  "engineSelect": "Camera range",
   "sourceImage": "Source image",
   "sourceReady": "Source image ready",
   "sourceFromLibrary": "From Media",
@@ -26,12 +26,12 @@ export const DEFAULT_ANGLE_COPY = {
   "tiltRange": "Tilt (-30 to +30)",
   "zoomRange": "Zoom (0 to 10)",
   "degreeUnit": "deg",
-  "estimatedCost": "Estimated cost per run",
+  "estimatedCost": "Estimated price",
   "generate": "Generate",
   "generateLocked": "Sign in to generate",
   "generating": "Generating...",
   "output": "Output",
-  "outputTitle": "First frame preview",
+  "outputTitle": "Your new angle",
   "generatingOverlayTitle": "Generating new angles...",
   "generatingOverlayBody": "Your last output stays visible until the new run is ready.",
   "latency": "Latency",
@@ -54,14 +54,14 @@ export const DEFAULT_ANGLE_COPY = {
     "upload": "Uploaded",
     "generated": "Generated"
   },
-  "engineHelpFlux": "FLUX supports eye-level to high-angle only. Negative tilt switches to Qwen automatically for low-angle shots.",
-  "engineHelpQwen": "Low-angle shot detected. Qwen Multiple Angles is now active.",
-  "orbitTitle": "3D Angle Picker",
+  "engineHelpFlux": "Tilting below eye level switches to the full range.",
+  "engineHelpQwen": "Full range selected for a low angle.",
+  "orbitTitle": "3D camera",
   "orbitHint": "Hold and drag to change camera angle",
   "rotationShort": "Rotation",
   "tiltShort": "Tilt",
   "zoomShort": "Zoom",
-  "bestAngles": "Generate from 4 best angles",
+  "bestAngles": "Generate four views",
   "addToLibrary": "Add to Media",
   "alreadyInLibrary": "Already in Media",
   "download": "Download",
@@ -86,14 +86,33 @@ export const DEFAULT_ANGLE_COPY = {
   },
   "engines": {
     "flux-multiple-angles": {
-      "label": "FLUX Multiple Angles",
-      "description": "FLUX LoRA multi-angle engine with horizontal/vertical/zoom controls."
+      "label": "Level and high angles",
+      "description": "Eye level to high angle."
     },
     "qwen-multiple-angles": {
-      "label": "Qwen Multiple Angles",
-      "description": "Qwen image edit multiple-angle engine tuned for angle consistency."
+      "label": "Full tilt range",
+      "description": "Includes low angles."
     }
-  }
+  },
+  "title": "Camera angles",
+  "intro": "Pick a shot, then fine-tune the camera.",
+  "explorer": "Shot explorer",
+  "illustration": "Illustrated example",
+  "applyView": "Choose a view to apply its camera settings. Results depend on your source.",
+  "custom": "Custom angle",
+  "front": "Wide shot",
+  "threeQuarter": "Over shoulder",
+  "profile": "Reverse",
+  "elevated": "High angle",
+  "left": "Rotate left",
+  "right": "Rotate right",
+  "up": "Tilt camera up",
+  "down": "Tilt camera down",
+  "compactMedia": "Media",
+  "nearest": "The preview illustrates the nearest view.",
+  "retry": "Retry",
+  "multiTilt": "Each of the four views uses its own tilt. Adjust rotation and zoom.",
+  "own": "Import your own image to generate a new angle."
 } as const;
 
 export type AngleCopy = typeof DEFAULT_ANGLE_COPY;

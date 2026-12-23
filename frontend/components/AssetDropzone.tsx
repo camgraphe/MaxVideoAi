@@ -14,6 +14,7 @@ import { getLocalizedAssetDropzoneCopy, normalizeUiLocale } from '@/lib/ltx-loca
 import { normalizeMinimumImageSide } from '@/lib/image-dimension-constraints';
 import { resolveEngineMediaFieldConstraint } from '@/lib/media-field-constraints';
 import { buildAssetFieldHelperLines } from '@/components/asset-dropzone/asset-field-helper-lines';
+import { AssetStrip, assetGridClass } from '@/components/asset-dropzone/AssetStrip';
 import { AssetFieldTooltip } from '@/components/asset-dropzone/AssetFieldTooltip';
 import { AssetFieldGuidance } from '@/components/asset-dropzone/AssetFieldGuidance';
 import { AssetFieldDisabledBadge, AssetFieldDisabledNotice } from '@/components/asset-dropzone/AssetFieldDisabledState';
@@ -42,7 +43,7 @@ interface AssetDropzoneProps {
   role?: AssetFieldRole;
   assets: (AssetSlotAttachment | null)[];
   headerAction?: ReactNode;
-  density?: 'default' | 'compact' | 'workspace';
+  density?: 'default' | 'compact' | 'workspace' | 'strip';
   allowVideoExcerptImport?: boolean;
   renderWorkspaceSlot?: (asset: AssetSlotAttachment, slotIndex: number) => WorkspaceAssetPresentation;
   onSelect?: (field: EngineInputField, file: File, slotIndex: number, meta?: AssetUploadMeta) => void;
@@ -121,6 +122,9 @@ export function AssetDropzone({
 
   const filledAssetCount = useMemo(() => assets.filter((asset) => asset != null).length, [assets]);
   const displaySlots = useMemo(() => {
+    if (density === 'strip') {
+      return Array.from({ length: maxCount }, (_, slotIndex) => ({ slotIndex, asset: assets[slotIndex] ?? null }));
+    }
     if (density === 'workspace') return getWorkspaceReferenceSlots({ assets, maxCount, minCount });
     return getVisibleAssetSlots({
       assets,
@@ -129,11 +133,11 @@ export function AssetDropzone({
     });
   }, [assets, maxCount, minCount, density]);
   const renderSlots = useMemo(() => {
-    if (!isCollectionField || displaySlots.length <= 1) return displaySlots;
+    if (density === 'strip' || !isCollectionField || displaySlots.length <= 1) return displaySlots;
     const emptySlots = displaySlots.filter((slot) => slot.asset == null);
     const filledSlots = displaySlots.filter((slot) => slot.asset != null);
     return [...emptySlots, ...filledSlots];
-  }, [displaySlots, isCollectionField]);
+  }, [displaySlots, isCollectionField, density]);
   const handleDisabledAttempt = useCallback(() => {
     if (disabledReason) {
       onError?.(disabledReason);
@@ -305,22 +309,10 @@ export function AssetDropzone({
     displaySlots[0].asset?.kind !== 'audio';
   const remainingSlotCount = isCollectionField ? Math.max(0, maxCount - filledAssetCount) : 0;
   const tooltipId = `asset-field-${engine.id}-${field.id}`.replace(/[^a-zA-Z0-9_-]/g, '-');
-  const compactCollectionLayout = isCollectionField && displaySlots.length > 1;
+  const compactCollectionLayout = density !== 'strip' && isCollectionField && displaySlots.length > 1;
   const compactDensity = density !== 'default';
   const workspaceDensity = density === 'workspace';
-  const multiSlotGridClass = isCollectionField
-    ? compactCollectionLayout
-      ? 'grid-cols-2'
-      : displaySlots.length <= 1
-      ? 'grid-cols-1'
-      : 'grid-cols-1 sm:grid-cols-2 2xl:grid-cols-3'
-    : displaySlots.length >= 4
-      ? 'grid-cols-2 lg:grid-cols-4'
-      : displaySlots.length === 3
-        ? 'grid-cols-1 sm:grid-cols-2 xl:grid-cols-3'
-        : displaySlots.length <= 1
-          ? 'grid-cols-1'
-          : 'grid-cols-1 sm:grid-cols-2';
+  const multiSlotGridClass = assetGridClass(isCollectionField, displaySlots.length);
   const shouldLimitSoloWidth = isSoloField && displaySlots.length === 1 && !workspaceDensity;
 
   const renderSlot = ({ asset, slotIndex }: (typeof displaySlots)[number]) => {
@@ -369,6 +361,12 @@ export function AssetDropzone({
       />
     );
   };
+
+  if (density === 'strip') {
+    return <AssetStrip title={fieldTitle} className={className} tooltipId={tooltipId} details={detailsTooltipLines}>
+      {renderSlots.map(renderSlot)}
+    </AssetStrip>;
+  }
 
   if (workspaceDensity) {
     const copy = workspaceReferenceCopy(locale);

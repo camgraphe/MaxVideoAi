@@ -1,60 +1,41 @@
+import { shotTime } from '@/lib/storyboard-timing';
+import { StoryboardTiming } from './StoryboardTiming.client';
+import { ChevronDown } from 'lucide-react';
 import type { StoryboardShotPlan } from '../_lib/storyboard-shot-plan';
+import type { StoryboardCopy } from '../_lib/storyboard-workspace-copy';
 
 type StoryboardShotMapProps = {
-  emptyBody: string;
-  emptyTitle: string;
+  copy: StoryboardCopy;
   plan: StoryboardShotPlan;
-  title: string;
+  disabled: boolean;
+  expanded?: boolean;
+  cuts: number[];
+  onCutsChange: (cuts: number[]) => void;
+  onChange: (index: number, value: string) => void;
 };
 
-export function StoryboardShotMap({ emptyBody, emptyTitle, plan, title }: StoryboardShotMapProps) {
+export function StoryboardShotMap({ copy, plan, disabled, onChange, cuts, onCutsChange, expanded }: StoryboardShotMapProps) {
+  const filled = plan.shots.filter((shot) => shot.direction?.trim()).length;
   return (
-    <div className="flex h-full w-full flex-col p-4">
-      <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-micro text-text-muted dark:text-white/[0.50]">{title}</p>
-          <h3 className="mt-1 text-base font-semibold text-text-primary dark:text-white/[0.92]">{emptyTitle}</h3>
-          <p className="mt-1 max-w-2xl text-xs text-text-secondary dark:text-white/[0.62]">{emptyBody}</p>
-        </div>
-        <div className="rounded-full border border-border bg-surface px-3 py-1 text-[11px] font-semibold text-text-secondary dark:border-white/[0.12] dark:bg-white/[0.045] dark:text-white/[0.68]">
-          {plan.shots.length} panels
-        </div>
-      </div>
-      <div className="grid flex-1 auto-rows-fr gap-3 md:grid-cols-2 xl:grid-cols-3">
-        {plan.shots.map((shot) => (
-          <article key={shot.id} className="flex min-h-[150px] flex-col rounded-card border border-border bg-surface p-3 dark:border-white/[0.10] dark:bg-white/[0.035]">
-            <div className="mb-3 flex items-start justify-between gap-2">
-              <div>
-                <p className="text-[10px] font-semibold uppercase tracking-micro text-text-muted dark:text-white/[0.45]">Panel {shot.panel}</p>
-                <h4 className="mt-1 text-sm font-semibold text-text-primary dark:text-white/[0.92]">{shot.title}</h4>
-              </div>
-              <span className="rounded-full border border-border bg-bg px-2 py-1 text-[10px] font-medium text-text-secondary dark:border-white/[0.12] dark:bg-white/[0.045] dark:text-white/[0.62]">
-                {shot.panel}
-              </span>
-            </div>
-            <dl className="space-y-2 text-xs">
-              <div>
-                <dt className="font-semibold text-text-muted dark:text-white/[0.48]">Framing</dt>
-                <dd className="mt-0.5 text-text-secondary dark:text-white/[0.62]">{shot.framing}</dd>
-              </div>
-              <div>
-                <dt className="font-semibold text-text-muted dark:text-white/[0.48]">Beat</dt>
-                <dd className="mt-0.5 text-text-secondary dark:text-white/[0.62]">{shot.actionBeat}</dd>
-              </div>
-              <div>
-                <dt className="font-semibold text-text-muted dark:text-white/[0.48]">Priority</dt>
-                <dd className="mt-0.5 text-text-secondary dark:text-white/[0.62]">{shot.visualPriority}</dd>
-              </div>
-              {shot.dialogueBeat ? (
-                <div className="rounded-input border border-brand/20 bg-brand/5 px-2 py-1.5 dark:border-white/[0.16] dark:bg-white/[0.055]">
-                  <dt className="font-semibold text-text-muted dark:text-white/[0.48]">Dialogue</dt>
-                  <dd className="mt-0.5 text-text-primary dark:text-white/[0.86]">{shot.dialogueBeat}</dd>
-                </div>
-              ) : null}
-            </dl>
-          </article>
+    <details open={expanded} className="group rounded-xl border border-border bg-surface dark:bg-white/[0.03]">
+      <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 px-4 text-sm font-semibold [&::-webkit-details-marker]:hidden">
+        <ChevronDown className="size-4 transition group-open:rotate-180" />
+        {copy.shotMapTitle}
+        <span className="ml-auto text-xs font-medium tabular-nums text-text-secondary">{filled} / {plan.shots.length}</span>
+      </summary>
+      <p className="px-4 text-sm leading-5 text-text-secondary">{copy.shotMapEmptyBody}</p>
+      <div className="mt-2 px-4"><StoryboardTiming copy={copy} cuts={cuts} onChange={onCutsChange} disabled={disabled} /></div>
+      <div className="grid gap-3 p-4 sm:grid-cols-2">
+        {plan.shots.map((shot, index) => (
+          <label key={shot.id} className="block min-w-0">
+            <span className="text-sm font-semibold">{copy.shotLabel} {String(shot.panel).padStart(2, '0')} · {shotTime(cuts, index)}</span>
+            <textarea className="mt-1 block w-full resize-y rounded-lg border border-border bg-bg p-2.5 text-sm focus:border-text-primary dark:bg-white/[0.04]"
+              disabled={disabled} maxLength={150} rows={3} value={shot.direction ?? ''} placeholder={copy.shotPlaceholder}
+              onChange={(event) => onChange(index, event.currentTarget.value)} />
+            {shot.dialogueBeat ? <span className="mt-1 block break-words text-xs text-text-secondary">{shot.dialogueBeat}</span> : null}
+          </label>
         ))}
       </div>
-    </div>
+    </details>
   );
 }

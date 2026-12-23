@@ -116,7 +116,7 @@ test('angle helper modules expose the expected workspace contract', () => {
   assert.match(orbitSelectorSource, /dynamic\(\(\) => import\('@\/components\/tools\/AngleOrbitCanvas'\)/, 'orbit selector should own the dynamic canvas import');
   assert.match(outputMosaicSource, /export function AngleOutputMosaic/, 'output mosaic module should export AngleOutputMosaic');
   assert.match(outputPanelSource, /export function AngleOutputPanel/, 'output panel module should export AngleOutputPanel');
-  assert.match(outputPanelSource, /ANGLE_GUEST_EXAMPLE_OUTPUT_URL/, 'output panel should own guest output preview');
+  assert.match(outputPanelSource, /<AngleShotExplorer/, 'output panel should own the illustrative shot selector');
   assert.match(outputPanelSource, /AngleOutputMosaic/, 'output panel should own output mosaic composition');
   assert.match(outputPanelSource, /triggerAppDownload/, 'output panel should own output downloads');
   assert.match(recentJobModalSource, /export function AngleRecentJobModal/, 'recent job modal module should export AngleRecentJobModal');

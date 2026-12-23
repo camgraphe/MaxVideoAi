@@ -4,11 +4,11 @@ import {PROMPT_ASSISTANCE_TEXT_MAX_CHARS} from './limits';
 import {promptAnalysisRequestSchema} from './analysis-request';
 
 export const promptWorkflows = {
-  video: ['create', 'modify', 'extend', 'reframe', 'retake', 'keyframes', 'references'],
-  image: ['create', 'edit'],
+  video: ['create', 'modify', 'extend', 'reframe', 'retake', 'keyframes', 'references', 'storyboard'],
+  image: ['create', 'edit', 'storyboard'],
   audio: ['voice', 'music', 'song', 'song-lyrics', 'sfx', 'ambience', 'soundtrack', 'soundtrack-voice'],
 } as const;
-export const promptWorkflowSchema = z.enum(['create','modify','extend','reframe','retake','keyframes','references','edit','voice','music','song','song-lyrics','sfx','ambience','soundtrack','soundtrack-voice']);
+export const promptWorkflowSchema = z.enum(['create','modify','extend','reframe','retake','keyframes','references','storyboard','edit','voice','music','song','song-lyrics','sfx','ambience','soundtrack','soundtrack-voice']);
 export const promptSessionScopeSchema = z.string().refine(value => Object.entries(promptWorkflows).some(([surface, workflows]) => workflows.some(workflow => value === `${surface}:${workflow}`)));
 export function videoPromptWorkflow(mode: string | null, engineId = '') {
   if (mode === 'v2v') return 'modify';

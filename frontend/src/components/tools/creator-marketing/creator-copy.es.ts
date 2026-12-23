@@ -60,6 +60,7 @@ export const esCopy: CreatorMarketingDictionary = {
       'En modo Video, selecciona fragmentos de audio y video de igual duración. La herramienta no los repite ni acelera para hacerlos coincidir.',
     ],
     questions: [
+      { question: '¿Cuánto puede durar la frase?', answer: 'Elige Toma corta para 2–15 segundos o Toma larga para llegar a 45 segundos. Añade un MP3 o WAV de hasta 15 MB. Para video, elige fragmentos de voz e imagen de la misma duración. Toma larga admite 24–60 fps. Revisa los labios en cada frase.' },
       { question: '¿Qué diferencia hay entre Foto y Video?', answer: 'Foto anima un retrato fijo para hacerlo hablar. Video adapta los labios de un rostro grabado a tu nuevo audio.' },
       { question: '¿Puedo usar una voz generada?', answer: 'Sí. Selecciona un audio de tu cuenta o sube tu grabación. Eliges la voz antes de empezar la creación.' },
     ],
@@ -74,7 +75,7 @@ export const esCopy: CreatorMarketingDictionary = {
     output: 'Una nueva foto para comparar y descargar.',
     steps: [
       'Sube una foto donde se vean bien el producto y sus detalles.',
-      'Elige el tipo de retoque y describe el escenario que tienes en mente.',
+      'Elige el acabado y describe un cambio concreto, como una luz rasante sobre un bolso de piel.',
       'Compara la nueva imagen con tu foto y descárgala.',
     ],
     limits: [
@@ -82,6 +83,7 @@ export const esCopy: CreatorMarketingDictionary = {
       'Otra luz o perspectiva puede cambiar el aspecto del producto. Empieza con un cambio concreto para valorar mejor el resultado.',
     ],
     questions: [
+      { question: '¿Qué acabado elijo para mi foto?', answer: 'Empieza con Equilibrado para probar una idea. Usa Detalles finos para las costuras o las texturas y Variación creativa para explorar un estilo distinto. Revisa la letra pequeña antes de publicar.' },
       { question: '¿El logotipo y la etiqueta quedan idénticos?', answer: 'La edición con IA puede cambiar pequeños detalles o texto. Indica qué quieres conservar y revisa las letras a tamaño completo antes de usar la imagen.' },
       { question: '¿Puedo animar la foto después?', answer: 'Sí. Guarda la imagen y selecciónala en una herramienta de video compatible. La creación del video tiene su propio precio, que confirmas por separado.' },
     ],
@@ -104,6 +106,7 @@ export const esCopy: CreatorMarketingDictionary = {
       'Mira el resultado completo: el texto, la forma del producto y el movimiento de cámara pueden cambiar con el retoque.',
     ],
     questions: [
+      { question: '¿Cuánto puede durar la toma?', answer: 'Retocar la toma mantiene el encuadre y la duración de un fragmento de 2 a 45 segundos a 24–60 fps y de hasta 100 MB. Para material a 16–23 fps, prueba Clip corto con un número entero de segundos entre 2 y 15.' },
       { question: '¿Puedo retocar un anuncio entero?', answer: 'La herramienta trabaja con un plano continuo. Para un anuncio con varios planos, retoca cada fragmento por separado y monta los videos en Studio.' },
       { question: '¿Puedo conservar el sonido de mi video?', answer: 'Sí. Elige conservar el audio original o silenciarlo. Escucha el resultado antes de añadirlo a tu montaje.' },
     ],
@@ -122,12 +125,14 @@ export const esCopy: CreatorMarketingDictionary = {
       'Elige el método, confirma el precio y mira cómo se mueve tu personaje.',
     ],
     limits: [
+      'Para Seguir los gestos, elige entre 2 y 45 segundos, a 24–60 fps y hasta 100 MB.',
       'Elige un video donde el cuerpo permanezca visible. Los gestos ocultos y los movimientos muy rápidos son más difíciles de seguir.',
       'Revisa el rostro, las manos y los objetos que sostiene. El aspecto del personaje y los gestos pueden variar en el video final.',
     ],
     questions: [
-      { question: '¿En qué se diferencian los dos métodos?', answer: 'Control de movimiento utiliza un método dedicado a los gestos del personaje. Inspiración en video utiliza el clip como referencia general. Los dos métodos no reproducen el movimiento de la misma manera.' },
-      { question: '¿Puedo usar un personaje de Character Builder?', answer: 'Sí. Selecciona una imagen guardada en Medios. Si tienes una hoja con varias vistas, elige primero la imagen concreta que quieres animar.' },
+      { question: '¿Qué método elijo para guiar el movimiento?', answer: 'Seguir los gestos guía la postura y el ritmo. Inspiración en video da más libertad al personaje en un clip breve. Cuando está disponible, Control de movimiento se centra en los gestos del cuerpo. Revisa la cara y las manos.' },
+      { question: '¿Qué ocurre si selecciono 7,5 segundos?', answer: 'Seguir los gestos genera 8 segundos y conserva 7,5. El precio tiene en cuenta la duración generada y el video de referencia. Solo se recortan los fotogramas generados de más.' },
+      { question: '¿Puedo usar un personaje de Character Studio?', answer: 'Sí. Selecciona una imagen guardada en Medios. Si tienes una hoja con varias vistas, elige primero la imagen concreta que quieres animar.' },
     ],
   },
 };

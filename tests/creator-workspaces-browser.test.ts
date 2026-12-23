@@ -19,7 +19,16 @@ test('localized creator workspaces expose usable empty states on mobile and desk
       const controls=await page.locator('input[type=file]:visible').evaluateAll(nodes=>nodes.map(node=>({label:node.getAttribute('aria-label'),height:node.getBoundingClientRect().height})));
       for(const control of controls){assert.ok(control.label);assert.ok(control.height>=44);}
       if(locale==='en'&&tool==='lip-sync'){await page.getByRole('button',{name:'Video',exact:true}).click();assert.equal(await page.getByRole('button',{name:'Video',exact:true}).getAttribute('aria-pressed'),'true');}
-      if(locale==='en'&&tool==='product-photo-editor'){await page.getByRole('button',{name:'Lighting',exact:true}).click();assert.equal(await page.getByRole('button',{name:'Lighting',exact:true}).getAttribute('aria-pressed'),'true');await page.locator('summary').filter({hasText:'Advanced options'}).click();assert.equal(await page.getByLabel('Image model',{exact:true}).inputValue(),'gpt-image-2-5-flare');}
+      if(locale==='en'&&tool==='product-photo-editor'){await page.getByRole('button',{name:'Lighting',exact:true}).click();assert.equal(await page.getByRole('button',{name:'Lighting',exact:true}).getAttribute('aria-pressed'),'true');
+        const finish = page.getByLabel('Rendering', { exact: true });
+        assert.equal(await finish.inputValue(), 'gpt-image-2-5-flare');
+        await finish.selectOption({ label: 'Fine detail' });
+        assert.equal(await finish.inputValue(), 'gpt-image-2-5-sunburst');
+        await page.getByRole('button', { name: /Use example.*Last light/ }).click();
+        assert.match(await page.locator('textarea').inputValue(), /narrow band of warm light/);
+        await page.locator('summary').filter({hasText:'Advanced options'}).click();
+        assert.ok(await page.locator('details[open] select').count() > 0);
+      }
       if (tool === 'video-focus-fix') {
         assert.equal(await page.locator('ol').count(), 0);
         const strength = page.locator('select');

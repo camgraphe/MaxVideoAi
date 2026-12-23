@@ -60,6 +60,7 @@ export const frCopy: CreatorMarketingDictionary = {
       'En mode Vidéo, sélectionnez des passages audio et vidéo de même durée. L’outil ne les boucle pas et ne les accélère pas pour les faire coïncider.',
     ],
     questions: [
+      { question: 'Combien de temps peut durer ma réplique ?', answer: 'Choisissez Prise courte pour 2 à 15 secondes ou Prise longue pour aller jusqu’à 45 secondes. Ajoutez un MP3 ou WAV de 15 Mo maximum. En vidéo, sélectionnez des extraits de voix et d’image de même durée. Prise longue accepte 24 à 60 images par seconde. Vérifiez le mouvement des lèvres.' },
       { question: 'Quelle différence entre Photo et Vidéo ?', answer: 'Photo anime un portrait fixe pour le faire parler. Vidéo adapte les lèvres d’un visage filmé à votre nouvel enregistrement.' },
       { question: 'Puis-je utiliser une voix générée ?', answer: 'Oui. Sélectionnez un audio de votre compte ou importez votre enregistrement. Vous choisissez la voix avant de lancer la création.' },
     ],
@@ -74,14 +75,15 @@ export const frCopy: CreatorMarketingDictionary = {
     output: 'Une nouvelle photo à comparer et à télécharger.',
     steps: [
       'Importez une photo où le produit et ses détails sont bien visibles.',
-      'Choisissez le type de retouche et décrivez votre mise en scène.',
+      'Choisissez le rendu et décrivez un changement précis, comme une lumière rasante sur le cuir d’un sac.',
       'Comparez la nouvelle image avec votre photo, puis téléchargez-la.',
     ],
     limits: [
-      'Précisez les détails importants : forme du flacon, couleur, matière. Vérifiez les logos et les inscriptions sur l’image obtenue.',
+      'Précisez les détails importants : forme, couleur, matière. Vérifiez les logos et les inscriptions sur l’image obtenue.',
       'Une nouvelle lumière ou perspective peut modifier l’apparence du produit. Commencez par un changement précis pour mieux juger le résultat.',
     ],
     questions: [
+      { question: 'Quel rendu choisir pour ma photo ?', answer: 'Commencez par Équilibré pour tester une idée. Essayez Détails fins pour une couture ou une surface texturée, et Variation créative pour explorer un autre style. Relisez les petites inscriptions avant diffusion.' },
       { question: 'Le logo et l’étiquette restent-ils identiques ?', answer: 'La retouche par IA peut modifier de petits détails ou du texte. Vous pouvez indiquer ce qu’il faut conserver, puis vérifier les inscriptions en pleine taille avant d’utiliser l’image.' },
       { question: 'Puis-je animer la photo ensuite ?', answer: 'Oui. Enregistrez l’image, puis choisissez-la dans un outil vidéo compatible. La création vidéo a son propre prix, à confirmer séparément.' },
     ],
@@ -104,6 +106,7 @@ export const frCopy: CreatorMarketingDictionary = {
       'Regardez le résultat sur toute sa durée : inscriptions, forme du produit et mouvement de caméra peuvent évoluer avec la retouche.',
     ],
     questions: [
+      { question: 'Quelle durée puis-je retoucher ?', answer: 'Retoucher la prise conserve le cadrage et la durée d’un extrait de 2 à 45 secondes à 24–60 images par seconde, de 100 Mo maximum. Entre 16 et 23 images par seconde, essayez Clip court sur une durée entière de 2 à 15 secondes.' },
       { question: 'Puis-je retoucher un spot entier ?', answer: 'L’outil travaille sur un plan continu. Pour un spot avec plusieurs plans, retouchez chaque passage séparément, puis assemblez les vidéos dans Studio.' },
       { question: 'Puis-je garder le son de ma vidéo ?', answer: 'Oui, choisissez de conserver l’audio original ou de le couper. Écoutez le résultat avant de l’ajouter à votre montage.' },
     ],
@@ -122,12 +125,14 @@ export const frCopy: CreatorMarketingDictionary = {
       'Choisissez la méthode, confirmez le prix et regardez votre personnage s’animer.',
     ],
     limits: [
+      'Pour Suivre la gestuelle, choisissez un extrait de 2 à 45 secondes, à 24–60 images par seconde, de 100 Mo maximum.',
       'Préférez une vidéo où le corps reste visible. Les gestes masqués ou les mouvements très rapides sont plus difficiles à suivre.',
       'Vérifiez le visage, les mains et les objets tenus. La ressemblance et les gestes peuvent varier dans la vidéo obtenue.',
     ],
     questions: [
-      { question: 'Quelle différence entre les deux méthodes ?', answer: 'Contrôle du mouvement utilise une méthode dédiée à la gestuelle du personnage. Inspiration vidéo utilise le clip comme référence générale. Ces deux méthodes ne reproduisent pas les mouvements de la même façon.' },
-      { question: 'Puis-je utiliser un personnage créé dans Character Builder ?', answer: 'Oui. Sélectionnez une image enregistrée dans Médias. Si vous avez une planche de plusieurs vues, choisissez d’abord l’image unique à animer.' },
+      { question: 'Comment choisir le guidage du mouvement ?', answer: 'Suivre la gestuelle guide la posture et le rythme. Inspiration vidéo laisse plus de liberté au personnage sur un extrait court. Selon sa disponibilité, Contrôle du mouvement cible les gestes du corps. Vérifiez le visage et les mains.' },
+      { question: 'Que se passe-t-il pour un extrait de 7,5 secondes ?', answer: 'Suivre la gestuelle génère 8 secondes et en conserve 7,5. Le devis tient compte de la durée générée et de la vidéo de référence. Seules les images générées en trop sont retirées.' },
+      { question: 'Puis-je utiliser un personnage créé dans Character Studio ?', answer: 'Oui. Sélectionnez une image enregistrée dans Médias. Si vous avez une planche de plusieurs vues, choisissez d’abord l’image unique à animer.' },
     ],
   },
 };

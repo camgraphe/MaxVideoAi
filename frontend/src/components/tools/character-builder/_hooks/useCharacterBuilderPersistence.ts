@@ -1,5 +1,7 @@
 import type { Dispatch, SetStateAction } from 'react';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useToolGuestSettings } from '../../useToolGuestSettings';
+import { guestCharacterChoices, parseGuestCharacter, resumeGuestCharacter } from '../_lib/character-guest-settings';
 import { hasCharacterDraftChoices } from '../_lib/character-studio-state';
 import type { MediaLightboxEntry } from '@/components/MediaLightbox';
 import {
@@ -25,6 +27,7 @@ import type {
 } from '../_lib/character-builder-types';
 
 interface UseCharacterBuilderPersistenceOptions {
+  active: boolean;
   authLoading: boolean;
   hydrated: boolean;
   pendingRuns: PendingCharacterRun[];
@@ -46,6 +49,7 @@ interface UseCharacterBuilderPersistenceOptions {
 }
 
 export function useCharacterBuilderPersistence({
+  active,
   authLoading,
   hydrated,
   pendingRuns,
@@ -69,6 +73,11 @@ export function useCharacterBuilderPersistence({
   const [restoredDraft, setRestoredDraft] = useState(false);
   const dismissRestoredDraft = useCallback(() => setRestoredDraft(false), []);
   const accountId = user?.id ?? null;
+  useToolGuestSettings({
+    surface: '/app/tools/character-builder', owner: user?.id, skip: !active || !hydrated || authLoading,
+    build: () => guestCharacterChoices(state), parse: parseGuestCharacter,
+    restore: (choices) => setState((current) => resumeGuestCharacter(current, choices)),
+  });
 
   useEffect(() => {
     if (authLoading) return;

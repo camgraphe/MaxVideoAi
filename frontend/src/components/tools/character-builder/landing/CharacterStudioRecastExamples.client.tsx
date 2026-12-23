@@ -80,7 +80,7 @@ export function CharacterStudioRecastExamples({ films, locale, showLink = false,
     </div>
     {showLink ? <div className="mt-5 flex flex-wrap items-center justify-between gap-4">
       <p className="max-w-lg text-xs leading-relaxed text-text-secondary">{c.note}</p>
-      <Link href="/app/tools/character-builder?mode=recast" prefetch={false} className="inline-flex min-h-11 items-center gap-2 rounded-full border border-border bg-surface px-5 text-sm font-medium text-text-primary hover:bg-surface-2" data-analytics-event="tool_cta_click" data-analytics-cta-location={ctaLocation} data-analytics-tool-name="character_builder" data-analytics-tool-surface="public">
+      <Link href={`/app/tools/character-builder?mode=recast&lang=${language}`} prefetch={false} className="inline-flex min-h-11 items-center gap-2 rounded-full border border-border bg-surface px-5 text-sm font-medium text-text-primary hover:bg-surface-2" data-analytics-event="tool_cta_click" data-analytics-cta-location={ctaLocation} data-analytics-tool-name="character_builder" data-analytics-tool-surface="public">
         {c.cta}<ArrowUpRight size={16} aria-hidden="true" />
       </Link>
     </div> : null}

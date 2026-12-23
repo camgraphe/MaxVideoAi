@@ -1,10 +1,12 @@
-import type { RecastFraming, RecastResolution } from '@/lib/character-studio-recast-format';
-import { RECAST_FRAMINGS, RECAST_RESOLUTIONS } from '@/lib/character-studio-recast-format';
+import { HAPPYWAN_MAX_DURATION_SEC } from '@/lib/happywan';
+import type { RecastFraming, RecastResolution, RecastMethod } from '@/lib/character-studio-recast-format';
+import { RECAST_FRAMINGS, RECAST_RESOLUTIONS, isRecastMethod } from '@/lib/character-studio-recast-format';
 import type { RecastImage } from './recast-submit';
 import type { RecastTrack } from '../_components/useRecastTrack';
 
 export type RecastDraft = {
   version: 1;
+  method?: RecastMethod;
   portrait: Omit<RecastImage, 'url'> & { url?: string } | null;
   product: Omit<RecastImage, 'url'> & { url?: string } | null;
   video: Omit<RecastTrack, 'url'> | null;
@@ -36,7 +38,7 @@ export function hasRecastDraft(draft: RecastDraft) {
 }
 
 function validDraft(value: RecastDraft): boolean {
-  if (!value || value.version !== 1 || typeof value.prompt !== 'string' || value.prompt.length > 2000 ||
+  if (!value || value.version !== 1 || (value.method !== undefined && !isRecastMethod(value.method)) || typeof value.prompt !== 'string' || value.prompt.length > 2000 ||
       typeof value.dialogue !== 'string' || value.dialogue.length > 500 ||
       !RECAST_RESOLUTIONS.includes(value.resolution) || !RECAST_FRAMINGS.includes(value.aspectRatio) ||
       !(value.manualSeconds === null || Number.isInteger(value.manualSeconds) && value.manualSeconds >= 2 && value.manualSeconds <= 30)) return false;
@@ -46,7 +48,7 @@ function validDraft(value: RecastDraft): boolean {
   const track = (item: RecastDraft['video'], max: number) => item === null || item &&
     item.file instanceof File && item.file.size > 0 && item.file.size <= max * 1024 * 1024 && typeof item.name === 'string' &&
     (!item.range || Number.isFinite(item.range.startSec) && Number.isFinite(item.range.endSec) &&
-      item.range.startSec >= 0 && item.range.endSec > item.range.startSec && item.range.endSec - item.range.startSec <= 15.001);
+      item.range.startSec >= 0 && item.range.endSec > item.range.startSec && item.range.endSec - item.range.startSec <= HAPPYWAN_MAX_DURATION_SEC + 0.001);
   return Boolean(image(value.portrait) && image(value.product) && track(value.video, 100) && track(value.audio, 15));
 }
 

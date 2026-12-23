@@ -1,0 +1,35 @@
+.tool-decision {
+  display: grid;
+  grid-template-columns: minmax(0, .86fr) minmax(0, 1.14fr);
+  gap: clamp(32px, 5.3vw, 82px);
+  padding-block: clamp(36px, 4vw, 64px);
+  border-top: 1px solid var(--creator-line, var(--hairline));
+  color: var(--creator-ink, var(--text-primary));
+  scroll-margin-top: 86px;
+}
+.tool-decision h2 {
+  margin: 0 0 16px; font-size: clamp(28px, 2.6vw, 41px); font-weight: 610; line-height: 1.12;
+  letter-spacing: -.042em; text-wrap: pretty;
+}
+.tool-decision :is(p, dd) { margin: 0; color: var(--creator-muted, var(--text-secondary)); font-size: 16px; line-height: 1.52; }
+.tool-decision dl { margin: 0; }
+.tool-decision dl > div {
+  padding: 18px 0; display: grid; grid-template-columns: minmax(100px, 1fr) minmax(0, 2.45fr); gap: 20px;
+}
+.tool-decision dl > div:first-child { padding-top: 2px; }
+.tool-decision dl > div:last-child { padding-bottom: 0; }
+.tool-decision dl > div + div { border-top: 1px solid var(--creator-line, var(--hairline)); }
+.tool-decision dt { font-weight: 600; font-size: 16px; line-height: 1.45; letter-spacing: -.016em; }
+.tool-decision-links { display: flex; gap: 14px; align-items: center; margin-top: 14px; }
+.tool-decision-links a { display: inline-flex; min-height: 44px; align-items: center; font-weight: 550; gap: 7px; color: inherit; }
+.tool-decision-links a[href^="#"] { min-width: 44px; justify-content: center; color: var(--creator-muted, var(--text-secondary)); }
+.tool-decision-links a svg { flex: none; }
+.tool-decision-links a:hover { text-decoration: underline; text-underline-offset: .2em; }
+.tool-decision-links a:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+@media (max-width: 900px) {
+  .tool-decision { grid-template-columns: minmax(0, 1fr); gap: 23px; }
+}
+@media (max-width: 550px) {
+  .tool-decision dl > div { grid-template-columns: minmax(0, 1fr); gap: 5px; }
+  .tool-decision dl > div:first-child { padding-top: 0; }
+}

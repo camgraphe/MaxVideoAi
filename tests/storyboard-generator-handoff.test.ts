@@ -181,7 +181,7 @@ test('kling storyboard handoff applies a clean first frame plus the board refere
   assert.equal(state.inputAssets.image_url?.[0]?.assetId, 'job_storyboard_first_frame');
 });
 
-test('storyboard generator handoff falls back from Fal media outputs to stable thumbnails', async () => {
+test('storyboard generator handoff keeps Fal originals for generation and thumbnails for display', async () => {
   const module = await import('../frontend/lib/storyboard-generator-handoff.ts');
 
   const handoff = module.buildStoryboardGeneratorHandoff({
@@ -193,7 +193,7 @@ test('storyboard generator handoff falls back from Fal media outputs to stable t
     orientation: 'landscape',
   });
 
-  assert.equal(handoff.imageUrl, 'https://media.maxvideoai.com/renders/thumbs/user/storyboard.webp');
+  assert.equal(handoff.imageUrl, 'https://v3b.fal.media/files/b/provider-storyboard.png');
   assert.equal(handoff.thumbUrl, 'https://media.maxvideoai.com/renders/thumbs/user/storyboard.webp');
 });
 

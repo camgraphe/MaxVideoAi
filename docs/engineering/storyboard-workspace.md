@@ -8,6 +8,21 @@ next account renders. A token refresh for the same account preserves that state.
 unresolved, the outer boundary renders the existing loading shell before mounting
 pricing hooks; account resolution must not issue a second set of three estimates.
 
+## Storyboard Studio and the guest example (23 December 2026)
+
+The public guide lives at `/tools/storyboard`. Its High Tide images are
+illustrations. `storyboard-example.ts` owns both the six published directions
+and the 4/6/8-shot variants in the editor. `storyboard-examples.ts` separately
+links to published films with their original prompts and reference images.
+Only those exact watch pages link back to this study.
+
+`?example=high-tide` loads an editable example. The local timed reader plays
+the stills over 6, 10 or 15 seconds. Playback and editing the example do not
+start a job. On an explicit login, `useStoryboardGuestDraft` stages only
+validated brief text and settings for one-time continuation. A private job
+link requires authentication. The guest cannot load history or estimate a
+generation against another account.
+
 ## Owned asynchronous actions
 
 `storyboard/_hooks/useStoryboardAccountScope.ts` captures the current bearer token,
@@ -32,7 +47,7 @@ component under `_components/StoryboardAuthModal.tsx`.
 
 ## Provider and billing
 
-Storyboarder sends boards, edits and the included Kling first frame to GPT Image
+Storyboard Studio sends boards, edits and the optional bundled opening image to GPT Image
 2.6 Sunburst through the existing direct OpenAI Images provider. HD output uses
 2048 × 1152 and 1152 × 2048. The estimate and reservation both use the active
 native tariff cell and the Storyboarder product rule with the historical customer
@@ -40,7 +55,9 @@ price as a floor. OpenAI's published output component is the pre-generation
 supplier estimate. Prompt and reference input tokens are recorded from the
 provider response when available.
 
-The Kling estimate includes both operations in one wallet reservation. The
+The existing internal Storyboarder product and `kling` bundle keys remain
+stable. No cost assumption about available OpenAI credits enters the tariff.
+The bundle estimate includes both image operations in one wallet reservation. The
 frame's job ID derives from its paid, completed parent. The child uses the
 parent's exact original in its first reference slot and retains the included
 payment status throughout direct-provider completion and recovery. When an
@@ -76,7 +93,29 @@ frames remain available through the server's owned history. The first-frame
 storage helper retains an unscoped compatibility signature for existing utility
 callers; the authenticated workspace always supplies the account id.
 
+## Video destinations
+
+`frontend/lib/storyboard-destinations.ts` owns the import allowlist. Seedance
+and Kling reference modes receive the original board in `image_urls`.
+HappyWan and Wan 3 use `reference_image_urls`. Only the listed Kling modes
+accept the separate opening alongside a board. `kling-v4-5-preview` instead
+opens I2V with just the HD original in `image_url` and written directions.
+It requires an opening that belongs to the selected board. Keep it outside
+the 15 published reference destinations. An unrecognized engine, mode or field is
+rejected before the video composer can change.
+
+`storyboard-generator-handoff.ts` builds the same prompt that the editor
+previews. It keeps all shot numbers, reserves space for speech and includes
+the latest edit instructions. The account-scoped handoff carries originals,
+never thumbnail URLs. A video requires a separate quote and explicit launch.
+The two legacy destination aliases still resolve to their original engines.
+
 ## Verification
+
+- `tests/storyboard-video-destinations.test.ts` exercises the effective workspace
+  fields, formats and timings against the runtime catalogue, including the
+  opening-only method and invalid engine/field pairings.
+
 
 - `tests/storyboard-account-lifecycle.test.ts`: actual controller, hooks and API
   adapters with controlled host auth/transport; A → B, logout, late history,

@@ -98,7 +98,7 @@ const bestForLink = (usecase?: string): LocalizedLinkHref =>
         pathname: '/ai-video-engines/best-for',
       };
 
-const toolLink = (slug: 'character-builder' | 'angle' | 'upscale' | 'background-removal'): LocalizedLinkHref => ({
+const toolLink = (slug: 'storyboard' | 'character-builder' | 'angle' | 'upscale' | 'background-removal'): LocalizedLinkHref => ({
   pathname: `/tools/${slug}`,
 });
 
@@ -320,6 +320,7 @@ export const MARKETING_NAV_TOOLS: MarketingNavItem[] = [
   { key: 'image', icon: 'image', label: 'Create an image', href: '/app/image' },
   { key: 'audio', icon: 'audio', label: 'Create audio', href: '/app/audio' },
   { key: 'studio', icon: 'cinema', label: 'Studio', href: '/app/studio', emphasized: true, description: 'Your creative workspace with AI.' },
+  { key: 'storyboard', icon: 'cinema', label: 'Storyboard Studio', href: toolLink('storyboard') },
   { key: 'character-builder', icon: 'character', label: 'Character Studio', href: toolLink('character-builder') },
   { key: 'angle', icon: 'angle', label: 'Change Camera Angle', href: toolLink('angle') },
   { key: 'upscale', icon: 'upscale', label: 'AI Upscale', href: toolLink('upscale') },

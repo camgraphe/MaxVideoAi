@@ -1,4 +1,8 @@
 const en = {
+  UPSCALE_IMAGE_NOT_LARGER: "This image is already at or above the selected resolution. Choose a higher target or a scale factor.",
+  UPSCALE_TARGET_TOO_LARGE: "This video needs more than 4× enlargement. Choose Balanced or a lower target.",
+  UPSCALE_PNG_REQUIRED: "Crisp edges requires a PNG original. Choose a PNG or switch to Balanced.",
+  UPSCALE_IMAGE_UNREADABLE: "Could not read the original image. Choose a still PNG, JPG or WebP file.",
   UPSCALE_TARGET_NOT_LARGER: 'This video is already at or above the selected resolution. Choose a higher resolution or factor mode. You have not been charged.',
   TOOL_CONTENT_BLOCKED: 'The provider blocked this video during safety checks. Choose a different source video.',
   TOOL_OUTPUT_INVALID: 'The processed video did not preserve the requested dimensions, duration, frame rate or audio. Choose a different source video or processing method.',
@@ -15,6 +19,10 @@ const en = {
 };
 export type ToolFailureCode = keyof typeof en;
 const fr: Record<ToolFailureCode, string> = {
+  UPSCALE_IMAGE_NOT_LARGER: "Cette image atteint déjà la taille demandée. Choisissez une résolution supérieure ou un facteur.",
+  UPSCALE_TARGET_TOO_LARGE: "Il faudrait agrandir cette vidéo de plus de 4×. Choisissez Équilibré ou une résolution inférieure.",
+  UPSCALE_PNG_REQUIRED: "Contours nets nécessite une image source PNG. Choisissez un PNG ou le mode Équilibré.",
+  UPSCALE_IMAGE_UNREADABLE: "Impossible de lire l’image d’origine. Choisissez une image fixe PNG, JPG ou WebP.",
   UPSCALE_TARGET_NOT_LARGER: 'Cette vidéo atteint déjà la résolution choisie ou la dépasse. Choisissez une résolution supérieure ou le mode facteur. Aucun débit effectué.',
   TOOL_CONTENT_BLOCKED: 'Le fournisseur a bloqué cette vidéo lors de ses contrôles de sécurité. Choisissez une autre vidéo source.',
   TOOL_OUTPUT_INVALID: 'La vidéo traitée ne conserve pas les dimensions, la durée, la cadence ou le son demandés. Choisissez une autre vidéo source ou méthode de traitement.',
@@ -30,6 +38,10 @@ const fr: Record<ToolFailureCode, string> = {
   JOB_UNAVAILABLE: 'Ce traitement n’est plus disponible. Consultez vos Médias et votre historique de transactions.',
 };
 const es: Record<ToolFailureCode, string> = {
+  UPSCALE_IMAGE_NOT_LARGER: "La imagen ya alcanza el tamaño elegido. Elige una resolución mayor o un factor.",
+  UPSCALE_TARGET_TOO_LARGE: "Este video necesita una ampliación superior a 4×. Elige Equilibrado o una resolución menor.",
+  UPSCALE_PNG_REQUIRED: "Bordes nítidos requiere un original PNG. Elige un PNG o cambia a Equilibrado.",
+  UPSCALE_IMAGE_UNREADABLE: "No se pudo leer la imagen original. Elige una imagen fija PNG, JPG o WebP.",
   UPSCALE_TARGET_NOT_LARGER: 'El video ya alcanza o supera la resolución elegida. Elige una resolución superior o el modo de factor. No se ha realizado ningún cargo.',
   TOOL_CONTENT_BLOCKED: 'El proveedor bloqueó este video durante los controles de seguridad. Elige otro video de origen.',
   TOOL_OUTPUT_INVALID: 'El video procesado no conserva las dimensiones, la duración, los fotogramas o el audio solicitados. Elige otro video o método de procesamiento.',

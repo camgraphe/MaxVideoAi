@@ -57,11 +57,36 @@ export function getTargetResolutionHeight(value: UpscaleTargetResolution): numbe
   return TARGET_RESOLUTION_HEIGHT[value];
 }
 
+export type UpscaleSize = { width: number; height: number; sourceWidth: number; sourceHeight: number };
+
+/** A projected size for the estimate, never a promise about reconstructed detail. */
+export function projectUpscaleSize({
+  engine, width, height, mode, targetResolution, factor,
+}: {
+  engine: UpscaleToolEngineDefinition;
+  width?: number | null;
+  height?: number | null;
+  mode?: UpscaleMode | null;
+  targetResolution?: UpscaleTargetResolution | null;
+  factor?: number | null;
+}) {
+  if (!width || !height || !Number.isSafeInteger(width) || !Number.isSafeInteger(height) || width < 1 || height < 1) return null;
+  const target = resolveUpscaleMode(engine, mode) === 'target' && targetResolution;
+  const scale = target ? getTargetResolutionHeight(target) / Math.min(width, height) : clampUpscaleFactor(engine, factor);
+  if (scale <= 1) return { error: engine.mediaType === 'video' ? 'UPSCALE_TARGET_NOT_LARGER' : 'UPSCALE_IMAGE_NOT_LARGER' } as const;
+  // This method takes a factor, even when the editor asks for a resolution.
+  if (engine.id === 'topaz-video' && scale > 4) return { error: 'UPSCALE_TARGET_TOO_LARGE' } as const;
+  const size: UpscaleSize = { sourceWidth: width, sourceHeight: height, width: Math.round(width * scale), height: Math.round(height * scale) };
+  return { size, scale };
+}
+
 export function estimateImageUpscaleCostUsd(params: {
   engineId: UpscaleToolEngineId;
   width?: number | null;
   height?: number | null;
   factor?: number | null;
+  mode?: UpscaleMode;
+  targetResolution?: UpscaleTargetResolution;
 }): number {
   const engine = getUpscaleToolEngine(params.engineId, 'image');
   if (typeof engine.providerPriceUsd.perImage === 'number') {
@@ -71,7 +96,7 @@ export function estimateImageUpscaleCostUsd(params: {
     typeof params.width === 'number' && typeof params.height === 'number' && params.width > 0 && params.height > 0
       ? params.width * params.height
       : 1_000_000;
-  const factor = clampUpscaleFactor(engine, params.factor);
+  const factor = projectUpscaleSize({ ...params, engine })?.scale ?? clampUpscaleFactor(engine, params.factor);
   const outputMegapixels = (sourcePixels * factor * factor) / 1_000_000;
   return Number(Math.max(0.001, outputMegapixels * (engine.providerPriceUsd.perMegapixel ?? 0.001)).toFixed(4));
 }
@@ -145,6 +170,14 @@ export function buildUpscalePricingPreview(params: {
       ? Math.max(0, Math.round(params.unitPriceCents))
       : null;
   const currency = typeof params.currency === 'string' && params.currency.trim() ? params.currency.trim().toUpperCase() : 'USD';
+
+  const engine = getUpscaleToolEngine(params.engineId, params.mediaType);
+  const projected = projectUpscaleSize({
+    engine, mode: params.mode, targetResolution: params.targetResolution, factor: params.upscaleFactor,
+    width: params.mediaType === 'image' ? params.imageWidth : params.videoMetadata?.width,
+    height: params.mediaType === 'image' ? params.imageHeight : params.videoMetadata?.height,
+  });
+  if (projected?.error) return { totalCents: null, currency, ready: false, estimate: null };
 
   if (params.mediaType === 'image') {
     return {

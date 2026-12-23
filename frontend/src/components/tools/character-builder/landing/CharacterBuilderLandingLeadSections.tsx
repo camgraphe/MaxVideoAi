@@ -5,7 +5,7 @@ import type { CharacterBuilderLandingContent } from './character-builder-landing
 import { CHARACTER_STUDIO_ART } from './character-studio-marketing-assets';
 import styles from './CharacterStudioLanding.module.css';
 
-export function CharacterBuilderHeroSection({ content }: { content: CharacterBuilderLandingContent }) {
+export function CharacterBuilderHeroSection({ content, locale = 'en' }: { content: CharacterBuilderLandingContent; locale?: string }) {
   const c = content.studio;
   return <section className={styles.hero}>
     <div className={styles.container}>
@@ -18,7 +18,7 @@ export function CharacterBuilderHeroSection({ content }: { content: CharacterBui
           <h1>{content.hero.title}</h1>
           <p className={styles.intro}>{content.hero.body}</p>
           <div className={styles.actions}>
-            <Link href="/app/tools/character-builder" prefetch={false} className={styles.primary}
+            <Link href={`/app/tools/character-builder?lang=${locale}`} prefetch={false} className={styles.primary}
               data-analytics-event="tool_cta_click" data-analytics-cta-name="character_builder_try_tool_hero"
               data-analytics-cta-location="tool_character_builder_hero" data-analytics-tool-name="character_builder"
               data-analytics-tool-surface="public" data-analytics-target-family="app_tools">

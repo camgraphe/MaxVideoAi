@@ -1,3 +1,4 @@
+import { HAPPYWAN_MAX_DURATION_SEC } from '@/lib/happywan';
 import { execFile } from 'node:child_process';
 import { mkdtemp, readFile, rm, writeFile, stat } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -69,9 +70,13 @@ async function readOutput(path: string): Promise<Buffer> {
   if ((await stat(path)).size > MAX_BYTES) throw new CreatorMediaError('Prepared output exceeds 100 MB.');
   return readFile(path);
 }
-export async function trimCreatorBytes(bytes: Uint8Array, facts: CreatorMediaFacts, segment: CreatorSegment): Promise<{bytes:Buffer;facts:CreatorMediaFacts}> {
+export async function trimCreatorBytes(bytes: Uint8Array, facts: CreatorMediaFacts, segment: CreatorSegment, allowLongTake = false): Promise<{bytes:Buffer;facts:CreatorMediaFacts}> {
   validateCreatorSegment(segment, facts.durationSec ?? 0);
-  if (facts.kind === 'image' || segment.endSec - segment.startSec > (facts.kind==='video'?30:20)) throw new CreatorMediaError('Choose a video segment of at most 30 seconds or an audio segment of at most 20 seconds.');
+  const audioLimit = allowLongTake ? HAPPYWAN_MAX_DURATION_SEC : 20;
+  const videoLimit = allowLongTake ? HAPPYWAN_MAX_DURATION_SEC : 30;
+  if (facts.kind === 'image' || segment.endSec - segment.startSec > (facts.kind === 'video' ? videoLimit : audioLimit)) {
+    throw new CreatorMediaError(`Choose a video segment of at most ${videoLimit} seconds or an audio segment of at most ${audioLimit} seconds.`);
+  }
   return workspace(async directory => {
     const source = join(directory,'source'), output = join(directory, facts.kind === 'audio' ? 'segment.wav' : 'segment.mp4');
     await writeFile(source,bytes);
@@ -87,7 +92,7 @@ export async function trimCreatorBytes(bytes: Uint8Array, facts: CreatorMediaFac
 }
 /** Only generated video is shortened; provider sound is discarded before the selected audio is muxed. */
 export async function trimCreatorGeneratedVideoTail(bytes: Uint8Array, facts: CreatorMediaFacts, durationSec: number): Promise<{bytes: Buffer; facts: CreatorMediaFacts}> {
-  if (facts.kind !== 'video' || facts.durationSec == null || !Number.isFinite(durationSec) || durationSec < 2 || durationSec > 15 || durationSec > facts.durationSec) throw new CreatorMediaError('Generated video is too short for the selected audio.');
+  if (facts.kind !== 'video' || facts.durationSec == null || !Number.isFinite(durationSec) || durationSec < 2 || durationSec > HAPPYWAN_MAX_DURATION_SEC || durationSec > facts.durationSec) throw new CreatorMediaError('Generated video is too short for the selected passage.');
   return workspace(async directory => {
     const source = join(directory, 'generated.mp4'), output = join(directory, 'selected-video.mp4');
     await writeFile(source, bytes);

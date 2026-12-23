@@ -1,10 +1,11 @@
 'use client';
 import { useCallback, useEffect, useState } from 'react';
 import { authFetch } from '@/lib/authFetch';
+import type { UpscaleSize } from '@/lib/tools-upscale';
 import type { AcceptedToolQuote } from '@/lib/toolbox/quote';
 import { isToolFailureCode } from '@/lib/toolbox/errors';
 
-type QuoteState = { key: string | null; quote?: AcceptedToolQuote & { released?: boolean; generative?: boolean }; error?: string; errorCode?: string };
+type QuoteState = { key: string | null; quote?: AcceptedToolQuote & { released?: boolean; generative?: boolean; upscaleSize?: UpscaleSize }; error?: string; errorCode?: string };
 /** Invalidate during render, including account/source round trips; never submit an old quote. */
 export function useToolQuote(request: Record<string, unknown> | null, userId: string | null | undefined) {
   const [attempt, setAttempt] = useState(0);

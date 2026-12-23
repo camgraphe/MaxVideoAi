@@ -1,3 +1,4 @@
+import { toolDirectory } from '../frontend/src/components/tools/tool-directory';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -601,7 +602,8 @@ test('Angle reduced motion neutralizes Orbit controls and hover transforms expli
 test('existing marketing surfaces link to Angle with descriptive localized intent', () => {
   const hub = readFileSync(join(root, 'frontend/src/components/tools/ToolsMarketingHubPage.tsx'), 'utf8');
   const prepLinks = readFileSync(join(root, 'frontend/app/(localized)/[locale]/(marketing)/models/[slug]/_lib/model-page-prep-links.ts'), 'utf8');
-  assert.match(hub, /\/tools\/angle/);
+  assert.match(hub, /<ToolGuideGrid locale=\{locale\} section="planning"/);
+  assert.equal(toolDirectory('en').find(tool => tool.id === 'angle')?.guide, '/tools/angle');
   assert.match(prepLinks, /Change the camera angle before video/);
   assert.match(prepLinks, /Changer l’angle de caméra avant la vidéo/);
   assert.match(prepLinks, /Cambiar el ángulo de cámara antes del video/);

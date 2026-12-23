@@ -8,8 +8,11 @@ import { ToolGuides } from './ToolGuides.client';
 export function ToolGuideMenu({ locale, active, onHub = false }: { locale: AppLocale; active?: string; onHub?: boolean }) {
   const t = (en: string, fr: string, es: string) => ({ en, fr, es })[locale];
   const guides = [
+    ['storyboard', t('Plan a video in shots', 'Découper une scène en plans', 'Planificar una escena por planos')],
     ['character-builder', t('Keep a character consistent', 'Garder le même personnage', 'Mantener el mismo personaje')],
+    ['recast', t('Recast a character in a video', 'Changer le personnage d’une vidéo', 'Cambiar un personaje en un video')],
     ['angle', t('Change the camera angle', 'Changer le point de vue', 'Cambiar el ángulo de cámara')],
+    ['video-restoration', t('Repair a video', 'Réparer une vidéo', 'Reparar un video')],
     ['upscale', t('Upscale an image or video', 'Augmenter la résolution', 'Aumentar la resolución')],
     ['background-removal', t('Remove a background', 'Supprimer un arrière-plan', 'Eliminar el fondo')],
     ['subtitles', t('Add subtitles to a video', 'Sous-titrer une vidéo', 'Agregar subtítulos a un video')],

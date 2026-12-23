@@ -9,6 +9,7 @@ export type StoryboardShotPlanInput = {
   durationSec: number;
   frameCount: number;
   referenceImageCount?: number;
+  directions?: string[];
 };
 
 export type StoryboardShot = {
@@ -19,6 +20,7 @@ export type StoryboardShot = {
   actionBeat: string;
   visualPriority: string;
   dialogueBeat?: string;
+  direction?: string;
 };
 
 export type StoryboardShotPlan = {
@@ -161,8 +163,8 @@ const STYLE_GUIDANCE: Record<StoryboardStyle, string> = {
 };
 
 const TARGET_GUIDANCE: Record<StoryboardTargetModel, string> = {
-  seedance: 'Seedance target: no real people, no celebrity likenesses, favor product, cooking, props, animation-safe, stylized or non-human subjects.',
-  kling: 'Kling target: realistic people and human scenes can be planned; the board will create a clean first frame and remain a storyboard reference.',
+  seedance: 'Video reference: preserve character identity, facial features, wardrobe, product details and spatial continuity.',
+  kling: 'Kling opening: plan a clean first frame and keep the board as a separate video reference.',
 };
 
 function normalizeFrameCount(frameCount: number): 4 | 6 | 8 {
@@ -182,20 +184,18 @@ function parseDialogue(dialogue?: string): string[] {
 
 function assignDialogue(shots: StoryboardShot[], dialogueLines: string[]): StoryboardShot[] {
   if (!dialogueLines.length || shots.length < 3) return shots;
-  const start = 1;
-  const end = shots.length - 2;
-  const availableSlots = Math.max(1, end - start + 1);
-
-  return shots.map((shot, index) => {
-    if (index < start || index > end) return shot;
-    const dialogueIndex = index - start;
-    if (dialogueIndex >= dialogueLines.length) return shot;
-    if (dialogueIndex >= availableSlots) return shot;
-    return {
-      ...shot,
-      dialogueBeat: dialogueLines[dialogueIndex],
-    };
-  });
+  const buckets = shots.map(() => [] as string[]);
+  let next = 1;
+  for (const line of dialogueLines) {
+    // Unnumbered lines start at the first interior shot. Keep overflow with
+    // the final interior beat instead of silently dropping a speaker.
+    const match = line.match(/^(?:(?:shot|plan|plano)\s*)?0?([1-8])[\.:)\-]\s+(.+)$/i);
+    const explicit = match && Number(match[1]) <= shots.length;
+    const index = explicit ? Number(match[1]) - 1 : Math.min(next, shots.length - 2);
+    buckets[index].push(explicit ? match[2] : line);
+    next = index + 1;
+  }
+  return shots.map((shot, i) => buckets[i].length ? { ...shot, dialogueBeat: buckets[i].join(' ') } : shot);
 }
 
 export function buildStoryboardShotPlan(input: StoryboardShotPlanInput): StoryboardShotPlan {
@@ -215,13 +215,14 @@ export function buildStoryboardShotPlan(input: StoryboardShotPlanInput): Storybo
     panel: index + 1,
     title: template.title,
     framing: template.framing,
-    actionBeat: template.actionBeat,
+    direction: input.directions?.[index],
+    actionBeat: input.directions?.[index]?.trim() || template.actionBeat,
     visualPriority: `${template.visualPriority}${referenceSuffix}`,
   }));
 
   return {
     summary: `${frameCount} panel ${input.durationSec}s storyboard plan for ${
-      input.targetModel === 'seedance' ? 'Seedance' : 'Kling'
+      input.targetModel === 'seedance' ? 'video reference' : 'video with a clean opening'
     }: ${subject}. ${action}.`,
     targetGuidance,
     styleGuidance,

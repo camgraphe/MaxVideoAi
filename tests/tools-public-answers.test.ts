@@ -1,0 +1,201 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { createRequire } from 'node:module';
+import React from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { JSDOM } from 'jsdom';
+import { ImageConfigContext } from 'next/dist/shared/lib/image-config-context.shared-runtime';
+import { imageConfigDefault } from 'next/dist/shared/lib/image-config';
+import { NextRequest } from 'next/server';
+import { locales } from '../frontend/i18n/locales';
+import { toolGuideDiscovery } from '../frontend/lib/seo/tool-guide-discovery';
+import { toolPathnames } from '../frontend/i18n/tool-pathnames';
+import { englishPathFromLocale, localizePathFromEnglish } from '../frontend/lib/i18n/paths';
+import { buildMarketingLocaleSwitchHref } from '../frontend/lib/i18n/marketing-locale-switch';
+import { resolveLangParamRedirect } from '../frontend/lib/middleware/routing-locale';
+import { CREATOR_TOOL_AVAILABILITY } from '../frontend/src/lib/toolbox/creator-availability';
+import { ToolDecision } from '../frontend/src/components/tools/landing/ToolDecision';
+import { decisionLinks, type DecisionId } from '../frontend/src/components/tools/landing/tool-decisions';
+import { buildToolsCollection } from '../frontend/src/components/tools/landing/tools-collection';
+import { toolDirectory, toolSections } from '../frontend/src/components/tools/tool-directory';
+
+const origin = 'https://maxvideoai.com';
+const doc = (markup: string) => new JSDOM(markup).window.document;
+const cssImports = async () => {
+  const localRequire = createRequire(import.meta.url);
+  const css = localRequire.extensions['.css'];
+  localRequire.extensions['.css'] = module => { module.exports = {}; };
+  try {
+    const { generateMetadata } = await import('../frontend/app/(localized)/[locale]/(marketing)/tools/recast/page');
+    const { RecastLandingPage } = await import('../frontend/src/components/tools/character-builder/landing/recast/RecastLandingPage');
+    const { ToolGuideGrid } = await import('../frontend/src/components/tools/landing/ToolGuideGrid');
+    const { StoryboardLandingPage } = await import('../frontend/src/components/tools/storyboard/landing/StoryboardLandingPage');
+    return { generateMetadata, RecastLandingPage, ToolGuideGrid, StoryboardLandingPage };
+  } finally {
+    if (css) localRequire.extensions['.css'] = css; else delete localRequire.extensions['.css'];
+  }
+};
+
+test('every public tool switches between all pairs of languages without carrying over the source slug', () => {
+  const paths = Object.keys(toolPathnames);
+  assert.ok(paths.includes('/tools/video-focus-fix') && paths.includes('/tools/video-restoration') && paths.includes('/tools/recast'));
+  for (const en of paths) {
+    for (const source of locales) {
+      const current = localizePathFromEnglish(source, en);
+      assert.equal(englishPathFromLocale(source, current), en);
+      for (const target of locales) {
+        const path = localizePathFromEnglish(target, en);
+        const link = buildMarketingLocaleSwitchHref({ pathname: current, targetLocale: target, search: '?via=guide&nolocale=1', hash: '#section' });
+        assert.equal(link, path + '?via=guide&lang=' + target + '#section');
+        for (const start of [current, path]) {
+          const req = new NextRequest(origin + start + '?via=guide&lang=' + target);
+          const redirect = resolveLangParamRedirect(req, start);
+          assert.equal(redirect?.status, 307);
+          assert.equal(redirect.headers.get('location'), origin + path + '?via=guide');
+        }
+      }
+    }
+  }
+});
+
+test('the public directory describes the visible cards in the same order and the three languages in static HTML', async () => {
+  const { ToolGuideGrid } = await cssImports();
+  for (const locale of locales) {
+    const collection = buildToolsCollection(locale, 'Test', 'Description');
+    const markup = toolSections.map(section => renderToStaticMarkup(React.createElement(ToolGuideGrid, { section, locale }))).join('');
+    const cards = [...doc(markup).querySelectorAll('li[data-tool] a')];
+    const items = collection.mainEntity.itemListElement;
+    assert.equal(items.length, toolDirectory(locale).length);
+    assert.equal(cards.length, collection.mainEntity.numberOfItems);
+    assert.equal(collection.url, origin + localizePathFromEnglish(locale, '/tools'));
+    assert.equal(collection.inLanguage, locale);
+    assert.equal(new Set(items.map(item => item.url)).size, items.length);
+    items.forEach((item, index) => {
+      assert.equal(item.position, index + 1);
+      assert.equal(item.url, origin + cards[index].getAttribute('href'));
+      assert.equal(item.name, cards[index].querySelector('h3')?.textContent);
+      assert.doesNotMatch(item.url, /\/app\//);
+    });
+  }
+});
+
+test('each worked example has a stable fragment, visible text and a localized next step without JS', () => {
+  for (const locale of locales) {
+    for (const id of Object.keys(decisionLinks) as DecisionId[]) {
+      const { fragment, englishPath, translatedPath } = decisionLinks[id];
+      const page = doc(renderToStaticMarkup(React.createElement(ToolDecision, { id, locale })));
+      const section = page.getElementById(fragment)!;
+      assert.ok(section.querySelector('h2')?.textContent?.endsWith('?'));
+      assert.ok(section.querySelector('p')!.textContent!.length > 65);
+      assert.equal(section.querySelectorAll('dt').length, 3);
+      assert.equal(section.querySelectorAll('dd').length, 3);
+      assert.ok(section.querySelector('a[href="#' + fragment + '"]'));
+      const [path, anchor] = (locale !== 'en' && translatedPath || englishPath).split('#');
+      const target = localizePathFromEnglish(locale, path) + (anchor ? '#' + anchor : '');
+      assert.equal(section.querySelector('a')?.getAttribute('href'), target);
+    }
+  }
+});
+
+test('an unpublished creator is absent from both comparison links and public directory data', () => {
+  const availability = CREATOR_TOOL_AVAILABILITY['video-focus-fix'];
+  const released = availability.publicReleased;
+  availability.publicReleased = false;
+  try {
+    assert.doesNotMatch(toolGuideDiscovery(), /video-focus-fix/);
+    assert.doesNotMatch(JSON.stringify(buildToolsCollection('fr', 'Test', 'Description')), /corriger-flou-video/);
+    const markup = renderToStaticMarkup(React.createElement(ToolDecision, { id: 'video-restoration', locale: 'es' }));
+    assert.doesNotMatch(markup, /corregir-desenfoque-video/);
+  } finally { availability.publicReleased = released; }
+});
+
+test('the public Recast comparison agrees with its localized schema, app link and actual timing limits', async () => {
+  const { RecastLandingPage, generateMetadata } = await cssImports();
+  for (const locale of locales) {
+    const path = localizePathFromEnglish(locale, '/tools/recast');
+    const meta = await generateMetadata({ params: Promise.resolve({ locale }) });
+    assert.equal(meta.alternates?.canonical, origin + path);
+    for (const lang of locales) assert.equal(meta.alternates?.languages?.[lang], origin + localizePathFromEnglish(lang, '/tools/recast'));
+    const page = doc(renderToStaticMarkup(React.createElement(RecastLandingPage, { locale })));
+    assert.equal(page.querySelectorAll('h1').length, 1);
+    assert.equal(page.querySelector('input:checked')?.getAttribute('value'), 'match');
+    assert.equal(page.querySelector('[data-analytics-tool-name="recast"]')?.getAttribute('href'), '/app/tools/character-builder?mode=recast&take=match&lang=' + locale);
+    const rows = page.querySelectorAll('tbody tr');
+    assert.equal(rows.length, 4);
+    assert.match(rows[1].querySelector('td')!.textContent!, /45/);
+    assert.match(rows[1].querySelectorAll('td')[1].textContent!, /30.*15.*30/);
+    const json = [...page.querySelectorAll('script[type="application/ld+json"]')].map(e => JSON.parse(e.textContent!));
+    assert.deepEqual(json.map(item => item['@type']), ['BreadcrumbList', 'Service', 'HowTo']);
+    assert.equal(json[1].url, meta.alternates?.canonical);
+    for (const step of json[2].step) assert.ok(page.getElementById(new URL(step.url).hash.slice(1))?.textContent?.includes(step.text));
+  }
+});
+
+test('the public storyboard is a single six-frame sheet with real timestamps, copyable prompt and visible steps', async () => {
+  const { StoryboardLandingPage } = await cssImports();
+  for (const locale of locales) {
+    const page = doc(renderToStaticMarkup(React.createElement(StoryboardLandingPage, { locale })));
+    assert.equal(page.querySelectorAll('h1').length, 1);
+    const art = page.querySelector('figure')!;
+    assert.equal(art.querySelectorAll('img').length, 1);
+    assert.match(art.querySelector('img')!.getAttribute('src')!, /high-tide-board/);
+    const shots = [...art.querySelectorAll('button[aria-pressed]')];
+    assert.equal(shots.length, 6);
+    const prompt = page.querySelector('#video-prompt pre')?.textContent!;
+    assert.ok(prompt && !prompt.includes('undefined'));
+    const times = ['0–2 s', '2–3.5 s', '3.5–5 s', '5–6.5 s', '6.5–8 s', '8–10 s'];
+    shots.forEach((button, i) => {
+      assert.ok(button.textContent?.includes(times[i]));
+      assert.ok(prompt.includes(`[${times[i]} · panel ${i + 1}, row ${i < 3 ? 1 : 2} col ${1 + i % 3}] Shot ${i + 1}.`));
+    });
+    assert.equal(page.querySelectorAll('#examples article a[href^="/video/"]').length, 3);
+    assert.ok(page.querySelector('#storyboard-to-video a[href="/app/tools/storyboard?example=high-tide&lang=' + locale + '"]'));
+    assert.match(page.body.textContent!, /Milo/);
+    assert.match(page.body.textContent!, /25 se/);
+    const json = [...page.querySelectorAll('script[type="application/ld+json"]')].map(e => JSON.parse(e.textContent!));
+    assert.deepEqual(json.map(item => item['@type']), ['BreadcrumbList', 'Service', 'HowTo']);
+    assert.equal(json[1].url, origin + localizePathFromEnglish(locale, '/tools/storyboard'));
+    for (const step of json[2].step) assert.ok(page.getElementById(new URL(step.url).hash.slice(1))?.textContent?.includes(step.text));
+  }
+});
+
+test('assistant discovery lists each public English tool guide once and only canonical pages', () => {
+  const links = [...toolGuideDiscovery().matchAll(/\]\(([^)]+)\)/g)].map(([, link]) => link);
+  const routes = [...Object.keys(toolPathnames), '/tools/video-background-changer'];
+  assert.deepEqual(links.sort(), routes.map(path => origin + path).sort());
+});
+
+test('the scene replacement tutorial exposes the steps and anchors a reader sees in the English guide', async () => {
+  const localRequire = createRequire(import.meta.url);
+  const css = localRequire.extensions['.css'];
+  localRequire.extensions['.css'] = module => { module.exports = {}; };
+  try {
+    const { default: SceneGuide } = await import('../frontend/app/tools/video-background-changer/page');
+    const host = globalThis as typeof globalThis & { React?: typeof React };
+    const previous = host.React;
+    let page: Document;
+    try {
+      host.React = React;
+      page = doc(renderToStaticMarkup(React.createElement(ImageConfigContext.Provider, {
+        value: { ...imageConfigDefault, remotePatterns: [{ protocol: 'https', hostname: 'media.maxvideoai.com' }] },
+      }, React.createElement(SceneGuide))));
+    } finally {
+      if (previous) host.React = previous; else delete host.React;
+    }
+    const scripts = [...page.querySelectorAll('script[type="application/ld+json"]')].map(node => JSON.parse(node.textContent!));
+    const steps = scripts.find(schema => schema['@type'] === 'HowTo').step;
+    const crumbs = scripts.find(schema => schema['@type'] === 'BreadcrumbList').itemListElement;
+    assert.equal(crumbs[2].item, origin + '/tools/video-background-changer');
+    assert.equal(steps.length, 3);
+    for (const [index, item] of steps.entries()) {
+      const id = 'step-' + (index + 1);
+      const step = page.getElementById(id)!;
+      assert.equal(item.url, crumbs[2].item + '#' + id);
+      assert.equal(item.name, step.querySelector('h3')?.textContent);
+      assert.equal(item.text, step.querySelector('p')?.textContent);
+    }
+    assert.ok(page.querySelector('a[href="/tools/background-removal"]'));
+  } finally {
+    if (css) localRequire.extensions['.css'] = css; else delete localRequire.extensions['.css'];
+  }
+});

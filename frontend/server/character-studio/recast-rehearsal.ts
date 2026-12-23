@@ -1,3 +1,6 @@
+import { HAPPYWAN_MAX_DURATION_SEC, HAPPYWAN_MIN_DURATION_SEC, isHappyWanSourceDuration } from '@/lib/happywan';
+import { matchRecastScenario } from './recast-method';
+import { isHappyWanVideoFrameRate } from '@/server/video-generation/happywan-owned-media';
 import { readRecastPublicPrice } from './recast-public-price';
 import { query } from '@/lib/db';
 import {
@@ -54,6 +57,8 @@ export async function rehearseRecast(userId: string, value: unknown) {
     await resolveStudioOutput({ query }, userId, s.portrait.jobId, s.portrait.imageUrl);
   else await localAsset(userId, s.portrait.assetId, 'image');
   if (s.product) await localAsset(userId, s.product, 'image');
+  const matched = s.method === 'match';
+  const maxDurationSec = matched ? HAPPYWAN_MAX_DURATION_SEC : 15;
   const measured = { video: 0, audio: 0 };
   await withVideoExcerptSlot(userId, async () => {
     for (const kind of ['video', 'audio'] as const) {
@@ -71,18 +76,27 @@ export async function rehearseRecast(userId: string, value: unknown) {
           sourceFieldId: 'video_url',
           durationPolicy: 'requested',
           maxSizeMB: 100,
-          minDurationSec: null,
-          maxDurationSec: 15,
+          minDurationSec: matched ? HAPPYWAN_MIN_DURATION_SEC : null,
+          maxDurationSec,
         });
-        measured.video = (await trimVideoExcerptBytes(bytes, facts, track.range, 15)).facts.durationSec;
+        const passage = (await trimVideoExcerptBytes(bytes, facts, track.range, maxDurationSec)).facts;
+        if (matched && !isHappyWanVideoFrameRate(passage.fps)) {
+          throw new AgentApiError('REFERENCE_INVALID', 'Choose video at 24–60 fps for a matched take.');
+        }
+        measured.video = passage.durationSec;
       } else {
         const facts = await inspectAudioExcerptBytes(bytes);
         measured.audio = (await trimAudioExcerptBytes(bytes, facts, track.range)).facts.durationSec;
       }
+      if (matched && !isHappyWanSourceDuration(measured[kind])) {
+        throw new AgentApiError('REFERENCE_INVALID', 'Choose a passage between 2 and 45 seconds.');
+      }
     }
   });
   const mode = s.video ? 'v2v' : s.audio || s.product ? 'ref2v' : 'i2v';
-  const rate = await readRecastPublicPrice({
+  const rate = await readRecastPublicPrice(s.method === 'match'
+    ? matchRecastScenario(measured.video, s.resolution, Boolean(s.dialogue || s.audio), Boolean(s.product))
+    : {
     modelId: 'wan-3-prime',
     mode,
     durationSec: s.seconds,

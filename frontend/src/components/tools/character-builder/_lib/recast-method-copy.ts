@@ -1,0 +1,40 @@
+const en = {
+  method: 'Performance', match: 'Match the take', direct: 'New take',
+  matchHint: 'Keep the movement, framing and length of a 2–45 s clip at 24–60 fps.',
+  directHint: 'Choose a new length and frame. A portrait and direction are enough.',
+  passage: 'Choose up to {max} seconds from this file to estimate your Recast.',
+  directLimit: 'Select up to 15 seconds per passage for New take.',
+  matchInvalid: 'Choose video and optional audio passages of at least 2 seconds, or switch to New take.',
+  matchFile: 'Check the source video (2–45 s, 24–60 fps), portrait and optional audio. Try New take for a different frame rate.',
+  sourceFrame: 'From video',
+  preview: 'Scene preview', cast: 'Your cast', example: 'Illustrated example', title: 'From portrait to performance',
+  try: 'Use this direction', used: 'Direction added',
+  direction: 'The singer leans into the microphone on the last beat. Hold the close-up as she closes her eyes, then let her turn toward the crowd. Keep the pink hair, silver chain and blue stage light.',
+};
+const fr: typeof en = {
+  method: 'Interprétation', match: 'Suivre la prise', direct: 'Nouvelle prise',
+  matchHint: 'Reprends le mouvement, le cadrage et la durée d’un extrait de 2 à 45 s, à 24–60 i/s.',
+  directHint: 'Choisis la durée et le cadrage. Un portrait et une indication de jeu suffisent.',
+  passage: 'Choisis un passage de {max} s maximum pour estimer ton Recast.',
+  directLimit: 'Choisis 15 secondes par extrait au maximum pour Nouvelle prise.',
+  matchInvalid: 'Sélectionne au moins 2 secondes pour chaque extrait vidéo ou audio, ou passe à Nouvelle prise.',
+  matchFile: 'Vérifie la vidéo (2 à 45 s, 24 à 60 i/s), le portrait et l’audio éventuel. Pour une autre cadence, essaie Nouvelle prise.',
+  sourceFrame: 'Selon la vidéo',
+  preview: 'Aperçu de la scène', cast: 'Ta distribution', example: 'Exemple illustré', title: 'Du portrait à la scène',
+  try: 'Reprendre cette direction', used: 'Direction ajoutée',
+  direction: 'Sur le dernier temps, la chanteuse se penche vers le micro. Reste en gros plan quand elle ferme les yeux, puis laisse-la se tourner vers la foule. Garde ses cheveux roses, la chaîne argentée et la lumière bleue de la scène.',
+};
+const es: typeof en = {
+  method: 'Interpretación', match: 'Seguir la toma', direct: 'Nueva toma',
+  matchHint: 'Mantén el movimiento, el encuadre y la duración de un fragmento de 2 a 45 s a 24–60 fps.',
+  directHint: 'Elige la duración y el encuadre. Basta con un retrato y una indicación de actuación.',
+  passage: 'Elige hasta {max} s de este archivo para calcular el precio de tu Recast.',
+  directLimit: 'Selecciona hasta 15 segundos por fragmento para Nueva toma.',
+  matchInvalid: 'Elige al menos 2 segundos para cada fragmento de video o audio, o cambia a Nueva toma.',
+  matchFile: 'Revisa el video (2 a 45 s, 24 a 60 fps), el retrato y el audio opcional. Para otra frecuencia, prueba Nueva toma.',
+  sourceFrame: 'Según el video',
+  preview: 'Vista previa de la escena', cast: 'Tu reparto', example: 'Ejemplo ilustrado', title: 'Del retrato al escenario',
+  try: 'Usar esta indicación', used: 'Indicación añadida',
+  direction: 'La cantante se inclina hacia el micrófono en el último compás. Mantén el primer plano mientras cierra los ojos y deja que se gire hacia el público. Conserva el pelo rosa, la cadena plateada y la luz azul del escenario.',
+};
+export const recastMethodCopy = (locale: string) => locale.startsWith('fr') ? fr : locale.startsWith('es') ? es : en;

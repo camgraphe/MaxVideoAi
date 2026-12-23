@@ -74,7 +74,7 @@ test('creator landings show responsive art and truthful interactions on mobile a
     const released=await browser.newPage();
     try {
       await released.goto(`${fixture.url}/fr/subtitles?released=1`);
-      assert.equal(await released.locator('a[href="/app/tools/subtitles"]').count(),2);
+      assert.equal(await released.locator('a[href="/app/tools/subtitles?lang=fr"]').count(),2);
       const schemas=await released.locator('script[type="application/ld+json"]').evaluateAll(nodes=>nodes.map(node=>JSON.parse(node.textContent!)));
       assert.deepEqual(schemas.map(schema=>schema['@type']),['BreadcrumbList','Service']);
       assert.equal(schemas[0].itemListElement[2].item,'https://maxvideoai.com/fr/outils/subtitles');

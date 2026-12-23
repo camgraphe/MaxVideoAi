@@ -1,7 +1,8 @@
+import { visualBoardSize, type GridCount, type StoryboardLayout } from '@/lib/storyboard-grid';
 import { GPT_IMAGE_26_PRESET_SIZES, validateGptImage26Dimensions } from '@/lib/image/gptImage26Dimensions';
 import { STORYBOARD_HD_LANDSCAPE, STORYBOARD_HD_PORTRAIT } from '@/lib/storyboard-pricing';
 
-export type StoryboardFrameCount = 4 | 6 | 8;
+export type StoryboardFrameCount = GridCount;
 export type StoryboardLengthPresetId = 'short' | 'medium' | 'long';
 export type StoryboardOrientation = 'landscape' | 'portrait';
 export type StoryboardTier = 'hd' | '4k' | 'ultra';
@@ -131,8 +132,17 @@ export function getStoryboardLengthPreset(presetId: StoryboardLengthPresetId): S
 
 export function getStoryboardOutputConfig(
   tier: StoryboardTier,
-  orientation: StoryboardOrientation
+  orientation: StoryboardOrientation,
+  layout: StoryboardLayout = 'annotated',
+  count: GridCount = 6,
 ): StoryboardOutputConfig {
+  if (layout === 'visual' && count !== 4) {
+    return {
+      resolution: 'custom',
+      customImageSize: visualBoardSize(count, orientation === 'portrait', tier === 'hd' ? 1920 : 3840),
+      quality: tier === 'ultra' ? 'high' : 'medium',
+    };
+  }
   return STORYBOARD_OUTPUT_CONFIG[tier]?.[orientation] ?? STORYBOARD_OUTPUT_CONFIG.hd.landscape;
 }
 
@@ -150,17 +160,27 @@ export function getStoryboardEditOutputConfig(
     : { resolution: 'custom', customImageSize: size, quality: 'medium' };
 }
 
-export function getStoryboardTemplatePath(frameCount: number, orientation: StoryboardOrientation = 'landscape'): string {
+export function getStoryboardTemplateSize(orientation: StoryboardOrientation, layout: StoryboardLayout, count: GridCount) {
+  return layout === 'visual' ? visualBoardSize(count, orientation === 'portrait', 1536) : STORYBOARD_TEMPLATE_SIZES[orientation];
+}
+
+export function getStoryboardTemplatePath(
+  frameCount: number,
+  orientation: StoryboardOrientation = 'landscape',
+  layout: StoryboardLayout = 'annotated',
+): string {
   const normalizedFrameCount = normalizeStoryboardFrameCount(frameCount);
   const orientationSegment = orientation === 'portrait' ? '-portrait' : '';
 
+  if (layout === 'visual') return `/storyboard/templates/storyboard-template-visual${orientationSegment}-${normalizedFrameCount}.png`;
   return `/storyboard/templates/storyboard-template${orientationSegment}-${normalizedFrameCount}.png`;
 }
 
 export function getAbsoluteStoryboardTemplateUrl(
   frameCount: number,
   orientation: StoryboardOrientation,
-  origin: string
+  origin: string,
+  layout: StoryboardLayout = 'annotated',
 ): string {
-  return new URL(getStoryboardTemplatePath(frameCount, orientation), origin).toString();
+  return new URL(getStoryboardTemplatePath(frameCount, orientation, layout), origin).toString();
 }

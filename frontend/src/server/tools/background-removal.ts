@@ -7,12 +7,8 @@ import { getFalClient } from '@/lib/fal-client';
 import { getPlatformFeeCents } from '@maxvideoai/pricing';
 import { getUserPreferredCurrency } from '@/lib/currency';
 import { receiptsPriceOnlyEnabled } from '@/lib/env';
-import {
-  buildBackgroundRemovalProviderInput,
-  resolveOutputCodec,
-  resolveStudioBackgroundColor,
-  validateBackgroundRemovalDuration,
-} from '@/lib/tools-background-removal';
+import { buildBackgroundRemovalProviderInput } from '@/lib/tools-background-removal';
+import { prepareBackgroundRemoval } from './background-removal-prepare';
 import { ensureReusableAsset, upsertLegacyJobOutputs } from '@/server/media-library';
 import type { BackgroundRemovalToolRequest, BackgroundRemovalToolResponse } from '@/types/tools-background-removal';
 import { BackgroundRemovalToolError } from './background-removal-errors';
@@ -27,7 +23,6 @@ import {
   extractBackgroundRemovalOutput,
   parseBackgroundRemovalRequestId,
   toBackgroundRemovalValidationMessage,
-  type BackgroundRemovalVideoMetadata,
 } from './background-removal-request-utils';
 import { resolveBackgroundRemovalPricingContext } from './background-removal-pricing-context';
 import {
@@ -69,26 +64,11 @@ export async function runBackgroundRemovalToolBase(
 
   const engine = getBackgroundRemovalToolEngine(input.engineId);
   const engineId = 'bria-video-background-removal-v3' as const;
-  const backgroundColor = resolveStudioBackgroundColor(input.backgroundColor);
-  const outputCodec = resolveOutputCodec(input.outputContainerAndCodec);
-  const preserveAudio = input.preserveAudio !== false;
+  const { backgroundColor, outputCodec, preserveAudio, videoMetadata } =
+    await prepareBackgroundRemoval(input, input.userId, 'submit');
   const jobId = `tool_background_removal_${randomUUID()}`;
   const billingProductKey = engine.billingProductKey;
   const priceOnlyReceipts = receiptsPriceOnlyEnabled();
-  const durationError = validateBackgroundRemovalDuration(input.durationSec);
-  if (durationError) {
-    throw new BackgroundRemovalToolError(durationError, {
-      status: 422,
-      code: 'video_metadata_required',
-    });
-  }
-
-  const videoMetadata: BackgroundRemovalVideoMetadata = {
-    width: input.videoWidth ?? null,
-    height: input.videoHeight ?? null,
-    durationSec: Math.ceil(input.durationSec ?? 1),
-    fps: input.fps ?? null,
-  };
   const { pricing, pricingEstimate } = await resolveBackgroundRemovalPricingContext({
     billingProductKey,
     engine,

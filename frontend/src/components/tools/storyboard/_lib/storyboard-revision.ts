@@ -1,0 +1,52 @@
+import { shotTimingLine } from '@/lib/storyboard-timing';
+import { isGridCount, storyboardGrid, VISUAL_BOARD_MARKER, visualBoardOrder } from '@/lib/storyboard-grid';
+import type { StoryboardGeneratorHandoffDraft } from '@/lib/storyboard-generator-handoff';
+
+// A selected board and its prompt are a pair. Unsaved fields in the builder
+// belong to the next board, including when a historical board has no metadata.
+export function storyboardSnapshot(draft: StoryboardGeneratorHandoffDraft | null | undefined, portrait: boolean) {
+  return {
+    structured: Boolean(draft?.frameCount && isGridCount(draft.frameCount) && draft.durationSec && [6, 10, 15].includes(draft.durationSec)),
+    sequence: draft?.sequence,
+    layout: draft?.layout ?? 'annotated' as const,
+    subject: draft?.subject ?? '',
+    action: draft?.action ?? '',
+    dialogue: draft?.dialogue ?? '',
+    directions: draft?.directions ?? [],
+    plannedFraming: draft?.plannedFraming,
+    soundByShot: draft?.soundByShot,
+    cuts: draft?.cuts,
+    revision: draft?.revision,
+    durationSec: draft?.durationSec ?? 10,
+    frameCount: draft?.frameCount ?? 6,
+    orientation: draft?.orientation ?? (portrait ? 'portrait' as const : 'landscape' as const),
+  };
+}
+
+export function storyboardRevisionPrompt(board: ReturnType<typeof storyboardSnapshot>, edit: string, panels?: number[]): string {
+  const grid = isGridCount(board.frameCount) ? storyboardGrid(board.frameCount, board.orientation === 'portrait') : undefined;
+  const targets = panels?.map(number => {
+    const cell = grid?.cells[number - 1];
+    return cell ? `panel ${number} (row ${cell.y + 1}, column ${cell.x + 1})` : '';
+  }).filter(Boolean).join(', ');
+  return [
+    `Edit the attached storyboard reference image for a ${board.durationSec}s AI video.`,
+    board.orientation === 'portrait' ? 'Format: Portrait 9:16.' : 'Format: Landscape 16:9.',
+    `Use ${board.frameCount} clearly separated panels. Preserve the existing layout, notes, cast, and visual style unless the edit requests a change.`,
+    board.layout === 'visual' && VISUAL_BOARD_MARKER,
+    board.layout === 'visual' && isGridCount(board.frameCount) && visualBoardOrder(board.frameCount, board.orientation === 'portrait'),
+    isGridCount(board.frameCount) && shotTimingLine(board.frameCount, board.durationSec, board.cuts),
+    board.subject && `Subject: ${board.subject}.`,
+    board.action && `Action: ${board.action}.`,
+    board.dialogue && `Dialogue/audio direction: ${board.dialogue}.`,
+    ...(board.soundByShot ?? []).map((cue, i) => cue && `Shot ${i + 1} sound: ${cue}`),
+    board.revision && `Earlier changes already present: ${board.revision.slice(0, 1000)}`,
+    ...(board.plannedFraming ?? []).map((framing, i) => framing && `Shot ${i + 1} framing: ${framing}`),
+    ...board.directions.map((direction, i) => direction && `Shot ${i + 1} direction: ${direction}`),
+    targets && `Only replace ${targets}. Preserve all unselected panels, including their framing and annotations. Deliver a complete sheet of identical dimensions.`,
+    `Edit request: ${targets ? 'Only shots ' + panels?.join(', ') + '. ' : ''}${edit.trim().replace(/\s+/g, ' ').slice(0, 1200)}`,
+    board.layout === 'visual'
+      ? 'Apply the edit to the intended shots. Keep all frames and gutters in place, without captions, shot numbers or text.'
+      : 'Apply the edit to the relevant panels and their metadata. Preserve everything else.',
+  ].filter(Boolean).join('\n');
+}

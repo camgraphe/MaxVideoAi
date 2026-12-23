@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Download, BookmarkPlus } from 'lucide-react';
 import { ToolEmptyPreview } from './ToolWorkbench';
 import { toolboxCopy, type ToolboxVisualId } from './toolbox-copy';
@@ -16,7 +16,7 @@ type ToolboxVideoPreviewProps = {
   onSourceError?: () => void;
   onDownload?: () => void;
   visual?: ToolboxVisualId;
-  emptyPosterUrl?: string;
+  emptyPreview?: ReactNode;
   showFirstFrame?: boolean;
 };
 
@@ -31,7 +31,7 @@ export function ToolboxVideoPreview({
   onSourceError,
   onDownload,
   visual = 'background-removal',
-  emptyPosterUrl,
+  emptyPreview,
   showFirstFrame = false,
 }: ToolboxVideoPreviewProps) {
   const copy = toolboxCopy(locale);
@@ -41,7 +41,7 @@ export function ToolboxVideoPreview({
   const url = showingResult ? output?.url : sourceUrl;
   const poster = (showingResult ? output?.thumbnailUrl : sourceThumbnailUrl) || undefined;
 
-  if (!url) return <ToolEmptyPreview locale={locale} visual={visual} posterUrl={emptyPosterUrl} />;
+  if (!url) return <ToolEmptyPreview locale={locale} visual={visual}>{emptyPreview}</ToolEmptyPreview>;
 
   return (
     <div className="overflow-hidden rounded-2xl border border-border bg-surface">

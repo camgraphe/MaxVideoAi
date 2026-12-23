@@ -1,3 +1,4 @@
+import { prepareStoryboardOperation } from './storyboard-operation';
 import { isKlingImageV4EngineId } from '@/lib/image/kling-image-v4';
 import { NANO21_ENGINE_ID, normalizeNano21Settings, assertNano21UnsupportedFields, assertNano21Scenario } from '@/lib/nano-banana-2-1';
 import { NANO_BANANA_3_ENGINE_ID, normalizeNanoBanana3Settings } from '@/lib/image/nano-banana-3';
@@ -174,6 +175,10 @@ export async function executeImageGeneration({
     engine, mode, body, extras: engineResponseExtras,
   });
 
+  const storyboardOperation = await prepareStoryboardOperation({
+    userId, body, urls: combinedImageUrls, facts: storedAssetInfoByUrl, jobSurface, outputSize: customImageSize,
+    outputFormat, prompt, engineId: engine.id,
+  });
   const maskUrl = resolveImageMaskUrl(engine, mode, body.maskUrl, engineResponseExtras);
   const gpt25Payload = isGptImage25EngineId(engine.id) ? await prepareGpt25Payload({
     userId, engine, mode, prompt: effectivePrompt, numImages, resolution, customImageSize,
@@ -321,6 +326,7 @@ export async function executeImageGeneration({
         imageUrls: normalizedImageUrls,
         characterReferences,
         metadata: requestMetadata,
+        storyboardSequence: storyboardOperation.sequence,
         membershipTier,
         visibility,
         indexable,
@@ -417,6 +423,7 @@ export async function executeImageGeneration({
 
       const directProviderResponse = await executeDirectImageProviderIfAvailable({
         gpt25Payload,
+        ...(storyboardOperation.patch ? { storyboardPatch: storyboardOperation.patch } : {}),
         ...(nano21 ?? {}),
         ...(gpt26 ? { outputCompression: gpt26.outputCompression, complexity: gpt26.complexity, background: gpt26.background, customImageSize: gpt26.customImageSize, preparedReferenceUrls: preparedOpenAIReferenceUrls } : {}),
         billingProductKey,

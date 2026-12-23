@@ -6,7 +6,7 @@ import { ANGLE_ORBIT_ASSETS, type AngleLandingContent } from './angle-landing-as
 import { AngleOrbitStudio } from './AngleOrbitStudio.client';
 import styles from './AngleLanding.module.css';
 
-export function AngleLandingHeroSection({ content }: { content: AngleLandingContent }) {
+export function AngleLandingHeroSection({ content, locale = 'en' }: { content: AngleLandingContent; locale?: string }) {
   return (
     <section className={styles.hero}>
       <div className="container-page relative max-w-7xl py-9 sm:py-12 lg:py-16">
@@ -31,7 +31,7 @@ export function AngleLandingHeroSection({ content }: { content: AngleLandingCont
             <p className={`${styles.heroBody} mt-7 max-w-xl text-base leading-8 sm:text-lg`}>{content.hero.body}</p>
             <div className="mt-8 flex flex-wrap items-center gap-4">
               <ButtonLink
-                href="/app/tools/angle"
+                href={`/app/tools/angle?lang=${locale}`}
                 linkComponent={Link}
                 size="lg"
                 data-analytics-event="tool_cta_click"

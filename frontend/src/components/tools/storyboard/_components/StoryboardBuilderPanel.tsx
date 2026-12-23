@@ -1,18 +1,14 @@
-/* eslint-disable @next/next/no-img-element */
-
 import type { ReactNode } from 'react';
-import { Camera, Clapperboard, Film, ImagePlus, Loader2, Sparkles, Smartphone, UserRound } from 'lucide-react';
+import type { StoryboardLayout } from '@/lib/storyboard-grid';
+import { Check, GalleryHorizontal, Loader2, NotebookText, Plus } from 'lucide-react';
 import { AssetDropzone, type AssetSlotAttachment } from '@/components/AssetDropzone';
 import type { EngineCaps, EngineInputField } from '@/types/engines';
-import { isStoryboardTargetRecommended } from '../_lib/storyboard-target';
-import {
-  STORYBOARD_STYLE_OPTIONS,
-  STORYBOARD_TARGET_LOGOS,
-  STORYBOARD_TARGET_OPTIONS,
-} from '../_lib/storyboard-workspace-config';
+import { STORYBOARD_STYLE_OPTIONS } from '../_lib/storyboard-workspace-config';
 import type { StoryboardCopy } from '../_lib/storyboard-workspace-copy';
 import type { StoryboardStyle, StoryboardTargetModel } from '../_lib/storyboard-prompt';
 import {
+  getStoryboardOutputConfig,
+  getStoryboardLengthPreset,
   STORYBOARD_LENGTH_PRESETS,
   STORYBOARD_ORIENTATION_OPTIONS,
   STORYBOARD_TIER_OPTIONS,
@@ -25,6 +21,8 @@ export type StoryboardOptionalField = 'action' | 'dialogue' | 'visualNotes';
 
 export type StoryboardBuilderPanelProps = {
   copy: StoryboardCopy;
+  continuing?: boolean;
+  overCapacity?: boolean;
   prompt: {
     subject: string;
     action: string;
@@ -48,13 +46,13 @@ export type StoryboardBuilderPanelProps = {
   };
   target: {
     targetModel: StoryboardTargetModel;
-    recognizablePeople: boolean;
     style: StoryboardStyle;
     onTargetChange: (target: StoryboardTargetModel) => void;
-    onRecognizablePeopleToggle: () => void;
     onStyleChange: (style: StoryboardStyle) => void;
   };
   output: {
+    layout: StoryboardLayout;
+    onLayoutChange: (layout: StoryboardLayout) => void;
     storyboardOrientation: StoryboardOrientation;
     lengthPresetId: StoryboardLengthPresetId;
     storyboardTier: StoryboardTier;
@@ -65,6 +63,9 @@ export type StoryboardBuilderPanelProps = {
   };
   submission: {
     activePrice: string;
+    signedIn: boolean;
+    priceUnavailable: boolean;
+    retryPrice: () => void;
     canRun: boolean;
     running: boolean;
     error: string | null;
@@ -73,446 +74,160 @@ export type StoryboardBuilderPanelProps = {
   };
 };
 
-export function StoryboardBuilderPanel({ copy, prompt, references, target, output, submission }: StoryboardBuilderPanelProps) {
+
+const textArea = 'block w-full resize-y rounded-xl border border-border bg-bg px-3 py-2.5 text-sm leading-5 text-text-primary outline-none placeholder:text-text-muted focus:border-text-primary focus:ring-1 focus:ring-text-primary dark:bg-white/[0.04]';
+
+export function StoryboardBuilderPanel({ copy, prompt, references, target, output, submission, continuing, overCapacity }: StoryboardBuilderPanelProps) {
+  const opening = target.targetModel === 'kling';
+  const fields = {
+    action: [copy.actionLabel, copy.actionPlaceholder, prompt.onActionChange],
+    dialogue: [copy.dialogueLabel, copy.dialoguePlaceholder, prompt.onDialogueChange],
+    visualNotes: [copy.visualNotesLabel, copy.visualNotesPlaceholder, prompt.onVisualNotesChange],
+  } as const;
+  const active = prompt.activeOptionalField;
+  const config = getStoryboardOutputConfig(output.storyboardTier, output.storyboardOrientation, output.layout,
+    getStoryboardLengthPreset(output.lengthPresetId).frameCount);
+  const resolution = config.customImageSize ? `${config.customImageSize.width}×${config.customImageSize.height}` : config.resolution.replace('x', '×');
+  const tiers = { hd: copy.hdTier, '4k': copy.fourKTier, ultra: copy.ultraTier };
   return (
-    <section>
-      <div className="rounded-[16px] border border-border bg-surface p-3.5 shadow-card dark:border-white/[0.10] dark:bg-surface-glass-90 dark:shadow-[0_22px_70px_rgba(0,0,0,0.34),inset_0_1px_0_rgba(255,255,255,0.04)]">
-        <div className="space-y-3.5">
-          <BuilderStep title={copy.subjectStepTitle}>
-            <label className="relative block">
-              <span className="sr-only">{copy.subjectLabel}</span>
-              <textarea
-                value={prompt.subject}
-                onChange={(event) => prompt.onSubjectChange(event.currentTarget.value)}
-                placeholder={copy.subjectPlaceholder}
-                rows={2}
-                className="min-h-[72px] w-full resize-y rounded-[12px] border border-border bg-bg px-4 py-2.5 pr-10 text-sm leading-5 text-text-primary outline-none transition placeholder:text-text-muted focus:border-text-primary dark:border-white/[0.12] dark:bg-white/[0.035] dark:text-white/[0.92] dark:placeholder:text-white/[0.36] dark:focus:border-white/[0.38]"
-              />
-              <Sparkles className="pointer-events-none absolute right-3 top-3 h-4 w-4 text-text-muted dark:text-white/[0.45]" />
-            </label>
-            <div className="space-y-2">
-              <div className="grid gap-2 sm:grid-cols-3">
-                <OptionalPromptButton
-                  active={prompt.activeOptionalField === 'action'}
-                  filled={Boolean(prompt.action.trim())}
-                  label={copy.actionLabel}
-                  onClick={() => prompt.onOptionalFieldToggle('action')}
-                />
-                <OptionalPromptButton
-                  active={prompt.activeOptionalField === 'dialogue'}
-                  filled={Boolean(prompt.dialogue.trim())}
-                  label={copy.dialogueLabel}
-                  onClick={() => prompt.onOptionalFieldToggle('dialogue')}
-                />
-                <OptionalPromptButton
-                  active={prompt.activeOptionalField === 'visualNotes'}
-                  filled={Boolean(prompt.visualNotes.trim())}
-                  label={copy.visualNotesLabel}
-                  onClick={() => prompt.onOptionalFieldToggle('visualNotes')}
-                />
-              </div>
-              {prompt.activeOptionalField === 'action' ? (
-                <label className="block">
-                  <span className="sr-only">{copy.actionLabel}</span>
-                  <textarea
-                    autoFocus
-                    value={prompt.action}
-                    onChange={(event) => prompt.onActionChange(event.currentTarget.value)}
-                    placeholder={copy.actionPlaceholder}
-                    rows={3}
-                    className="min-h-[76px] w-full resize-y rounded-[10px] border border-border bg-bg px-3 py-2 text-sm leading-5 text-text-primary outline-none transition placeholder:text-text-muted focus:border-text-primary dark:border-white/[0.12] dark:bg-white/[0.035] dark:text-white/[0.92] dark:placeholder:text-white/[0.36] dark:focus:border-white/[0.38]"
-                  />
-                </label>
-              ) : null}
-              {prompt.activeOptionalField === 'dialogue' ? (
-                <label className="block">
-                  <span className="sr-only">{copy.dialogueLabel}</span>
-                  <textarea
-                    autoFocus
-                    value={prompt.dialogue}
-                    onChange={(event) => prompt.onDialogueChange(event.currentTarget.value)}
-                    placeholder={copy.dialoguePlaceholder}
-                    rows={3}
-                    className="min-h-[76px] w-full resize-y rounded-[10px] border border-border bg-bg px-3 py-2 text-sm leading-5 text-text-primary outline-none transition placeholder:text-text-muted focus:border-text-primary dark:border-white/[0.12] dark:bg-white/[0.035] dark:text-white/[0.92] dark:placeholder:text-white/[0.36] dark:focus:border-white/[0.38]"
-                  />
-                </label>
-              ) : null}
-              {prompt.activeOptionalField === 'visualNotes' ? (
-                <label className="block">
-                  <span className="sr-only">{copy.visualNotesLabel}</span>
-                  <textarea
-                    autoFocus
-                    value={prompt.visualNotes}
-                    onChange={(event) => prompt.onVisualNotesChange(event.currentTarget.value)}
-                    placeholder={copy.visualNotesPlaceholder}
-                    rows={3}
-                    className="min-h-[76px] w-full resize-y rounded-[10px] border border-border bg-bg px-3 py-2 text-sm leading-5 text-text-primary outline-none transition placeholder:text-text-muted focus:border-text-primary dark:border-white/[0.12] dark:bg-white/[0.035] dark:text-white/[0.92] dark:placeholder:text-white/[0.36] dark:focus:border-white/[0.38]"
-                  />
-                </label>
-              ) : null}
-            </div>
-          </BuilderStep>
-
-          <BuilderGroup>
-            <AssetDropzone
-              engine={references.engine}
-              field={references.field}
-              required={false}
-              role="reference"
-              assets={references.assets[references.field.id] ?? []}
-              disabled={submission.running}
-              density="compact"
-              className="[&>div]:rounded-[12px]"
-              onSelect={(field, file, slotIndex) => {
-                void references.onFile(field, file, slotIndex);
-              }}
-              onOpenLibrary={references.onOpenLibrary}
-              onRemove={references.onRemove}
-              onError={references.onError}
-            />
-          </BuilderGroup>
-
-          <BuilderGroup>
-            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-              {STORYBOARD_STYLE_OPTIONS.map((option) => (
-                <ChoiceButton key={option} active={target.style === option} onClick={() => target.onStyleChange(option)}>
-                  <StyleIcon style={option} />
-                  {copy.styles[option]}
-                </ChoiceButton>
-              ))}
-            </div>
-            <div className="space-y-2">
-              <p className="text-xs font-semibold uppercase tracking-micro text-text-muted dark:text-white/[0.50]">{copy.modelStepTitle}</p>
-              <div className="grid gap-2 sm:grid-cols-2">
-                {STORYBOARD_TARGET_OPTIONS.map((option) => (
-                  <ChoiceButton
-                    key={option}
-                    active={target.targetModel === option}
-                    className="justify-between px-3"
-                    onClick={() => target.onTargetChange(option)}
-                  >
-                    <span className="inline-flex min-w-0 items-center gap-2">
-                      <StoryboardTargetLogo active={target.targetModel === option} target={option} />
-                      <span className="truncate">{option === 'seedance' ? copy.targetSeedance : copy.targetKling}</span>
-                    </span>
-                    {isStoryboardTargetRecommended(option, target.recognizablePeople) ? (
-                      <span
-                        className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-micro ${
-                          target.targetModel === option
-                            ? 'bg-on-inverse/15 text-on-inverse dark:bg-[#030712]/10 dark:text-[#030712]'
-                            : 'bg-surface-2 text-text-secondary dark:bg-white/[0.08] dark:text-white/[0.72]'
-                        }`}
-                      >
-                        {copy.targetRecommendedLabel}
-                      </span>
-                    ) : null}
-                  </ChoiceButton>
-                ))}
-              </div>
-              <button
-                type="button"
-                aria-pressed={target.recognizablePeople}
-                onClick={target.onRecognizablePeopleToggle}
-                className={`flex min-h-[38px] w-full items-center justify-between gap-3 rounded-[10px] border px-3 py-2 text-left text-xs transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-bg ${
-                  target.recognizablePeople
-                    ? 'border-text-primary bg-bg text-text-primary dark:border-white/[0.35] dark:bg-white/[0.08] dark:text-white'
-                    : 'border-border bg-surface text-text-secondary hover:border-border-hover hover:bg-surface-hover hover:text-text-primary dark:border-white/[0.18] dark:bg-white/[0.045] dark:text-white/[0.76] dark:hover:border-white/[0.30] dark:hover:bg-white/[0.075] dark:hover:text-white'
-                }`}
-              >
-                <span className="inline-flex min-w-0 items-center gap-2">
-                  <UserRound className="h-4 w-4 shrink-0 dark:text-white/[0.78]" />
-                  <span className="min-w-0">
-                    <span className="block text-sm font-semibold">{copy.recognizablePeopleLabel}</span>
-                    <span
-                      className={`mt-0.5 block leading-4 ${
-                        target.recognizablePeople ? 'text-text-secondary dark:text-white/[0.68]' : 'text-text-secondary dark:text-white/[0.56]'
-                      }`}
-                    >
-                      {copy.recognizablePeopleMeta}
-                    </span>
-                  </span>
-                </span>
-                <span
-                  className={`h-5 w-9 shrink-0 rounded-full border p-0.5 transition ${
-                    target.recognizablePeople
-                      ? 'border-text-primary bg-text-primary dark:border-white dark:bg-white'
-                      : 'border-border bg-surface-2 dark:border-white/[0.34] dark:bg-white/[0.14]'
-                  }`}
-                  aria-hidden="true"
-                >
-                  <span
-                    className={`block h-4 w-4 rounded-full shadow-sm transition ${
-                      target.recognizablePeople
-                        ? 'translate-x-4 bg-surface dark:bg-[#050B14]'
-                        : 'translate-x-0 bg-surface dark:bg-white'
-                    }`}
-                  />
-                </span>
-              </button>
-              <p className="text-xs leading-5 text-text-secondary">
-                {target.targetModel === 'seedance'
-                  ? copy.targetNotes.seedance
-                  : copy.targetNotes.kling}
-              </p>
-            </div>
-          </BuilderGroup>
-
-          <BuilderGroup>
-            <div className="space-y-1.5">
-              <p className="text-xs font-semibold uppercase tracking-micro text-text-muted">{copy.formatLabel}</p>
-              <div className="grid gap-2 sm:grid-cols-2">
-                {STORYBOARD_ORIENTATION_OPTIONS.map((option) => (
-                  <ChoiceButton
-                    key={option}
-                    active={output.storyboardOrientation === option}
-                    className="justify-start px-3 py-2 text-left"
-                    onClick={() => output.onOrientationSelect(option)}
-                  >
-                    {option === 'landscape' ? <Film className="h-4 w-4" /> : <Smartphone className="h-4 w-4" />}
-                    <span className="min-w-0">
-                      <span className="block truncate">
-                        {option === 'landscape' ? copy.landscapeLabel : copy.portraitLabel}
-                      </span>
-                      <span
-                        className={`mt-0.5 block text-xs font-medium ${
-                          output.storyboardOrientation === option
-                            ? 'text-on-inverse/70 dark:text-[#030712]/70'
-                            : 'text-text-secondary dark:text-white/[0.58]'
-                        }`}
-                      >
-                        {option === 'landscape' ? copy.landscapeMeta : copy.portraitMeta}
-                      </span>
-                    </span>
-                  </ChoiceButton>
-                ))}
-              </div>
-            </div>
-            <div className="grid gap-2 sm:grid-cols-3">
-              {STORYBOARD_LENGTH_PRESETS.map((preset) => (
-                <LengthPresetButton
-                  key={preset.id}
-                  active={output.lengthPresetId === preset.id}
-                  label={getLengthPresetLabel(copy, preset.id)}
-                  meta={getLengthPresetMeta(copy, preset.id)}
-                  onClick={() => output.onLengthPresetSelect(preset.id)}
-                />
-              ))}
-            </div>
-            <div className="grid gap-2 sm:grid-cols-3">
-              {STORYBOARD_TIER_OPTIONS.map((tier) => (
-                <TierButton
-                  key={tier}
-                  active={output.storyboardTier === tier}
-                  label={getTierLabel(copy, tier)}
-                  price={output.tierPriceLabels[tier]}
-                  onClick={() => output.onTierChange(tier)}
-                />
-              ))}
-            </div>
-          </BuilderGroup>
-
-          <div className="border-t border-border pt-3">
-            <button
-              type="button"
-              onClick={submission.onGenerate}
-              disabled={!submission.canRun}
-              className="flex h-11 w-full items-center justify-between rounded-[12px] bg-text-primary px-5 text-sm font-semibold text-on-inverse transition hover:bg-text-primary/90 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-white dark:text-[#030712] dark:hover:bg-white/[0.92]"
-            >
-              <span className="inline-flex items-center gap-2">
-                {submission.running ? <Loader2 className="h-4 w-4 animate-spin" /> : <ImagePlus className="h-4 w-4" />}
-                {submission.running ? copy.generating : copy.generate}
-              </span>
-              <span>{submission.activePrice}</span>
-            </button>
-            <p className="mt-2 text-center text-xs text-text-muted dark:text-white/[0.45]">{copy.generationFootnote}</p>
-            {submission.error ? <p className="mt-3 text-sm text-error">{submission.error}</p> : null}
-            {submission.message ? <p className="mt-3 text-sm text-success">{submission.message}</p> : null}
+    <section className="min-w-0 rounded-2xl border border-border bg-surface p-4 text-text-primary dark:border-white/10 dark:bg-surface-glass-90 lg:p-5">
+      <fieldset disabled={submission.running} className="min-w-0 space-y-4">
+        <BuilderStep title={continuing ? copy.continueScene : copy.subjectStepTitle}>
+          <textarea id="storyboard-scene" aria-label={copy.subjectLabel} className={textArea} rows={3}
+            value={prompt.subject} maxLength={2200} placeholder={continuing ? copy.continueScene : copy.subjectPlaceholder}
+            onChange={(event) => prompt.onSubjectChange(event.currentTarget.value)} />
+          <div className="mt-2 grid grid-cols-3 gap-1.5">
+            {(Object.keys(fields) as StoryboardOptionalField[]).map((field) => (
+              <OptionalPromptButton key={field} label={fields[field][0]} active={active === field}
+                filled={Boolean(prompt[field].trim())} onClick={() => prompt.onOptionalFieldToggle(field)} />
+            ))}
           </div>
+          {active ? (
+            <textarea autoFocus key={active} aria-label={fields[active][0]} placeholder={fields[active][1]}
+              className={`mt-2 ${textArea}`} rows={3} value={prompt[active]}
+              maxLength={active === 'dialogue' ? 3000 : active === 'action' ? 2600 : 2000}
+              onChange={(event) => fields[active][2](event.currentTarget.value)} />
+          ) : null}
+          {active === 'dialogue' && <p className="mt-1 text-xs leading-5 text-text-secondary">{copy.dialogueGuide}</p>}
+        </BuilderStep>
+
+        <AssetDropzone
+          engine={references.engine}
+          field={references.field}
+          required={false}
+          role="reference"
+          assets={references.assets[references.field.id] ?? []}
+          disabled={submission.running}
+          density="strip"
+          onSelect={(field, file, slotIndex) => { void references.onFile(field, file, slotIndex); }}
+          onOpenLibrary={references.onOpenLibrary}
+          onRemove={references.onRemove}
+          onError={references.onError}
+        />
+        <BuilderStep title={copy.styleStepTitle}>
+          <div className="grid grid-cols-4 gap-1 rounded-xl bg-surface-2 p-1 dark:bg-white/[0.06]">
+            {STORYBOARD_STYLE_OPTIONS.map((style) => (
+              <ChoiceButton key={style} active={target.style === style} onClick={() => target.onStyleChange(style)}>
+                {copy.styles[style]}
+              </ChoiceButton>
+            ))}
+          </div>
+        </BuilderStep>
+        <BuilderStep title={copy.lengthStepTitle}>
+          <div className="grid grid-cols-3 gap-1.5">
+            {STORYBOARD_LENGTH_PRESETS.map((preset) => (
+              <ChoiceButton key={preset.id} active={output.lengthPresetId === preset.id} outlined
+                onClick={() => output.onLengthPresetSelect(preset.id)}>
+                <span>{preset.frameCount} {copy.framesLabel}</span>
+                <span className="text-[11px] font-normal text-text-secondary">{preset.durationSec} s</span>
+              </ChoiceButton>
+            ))}
+          </div>
+        </BuilderStep>
+        <BuilderStep title={copy.layoutTitle}>
+          <div className="grid grid-cols-2 gap-1 rounded-xl bg-surface-2 p-1 dark:bg-white/[0.06]">
+            <ChoiceButton active={output.layout === 'visual'} onClick={() => output.onLayoutChange('visual')}>
+              <GalleryHorizontal size={15} aria-hidden />{copy.visualBoard}
+            </ChoiceButton>
+            <ChoiceButton active={output.layout === 'annotated'} onClick={() => output.onLayoutChange('annotated')}>
+              <NotebookText size={15} aria-hidden />{copy.annotatedBoard}
+            </ChoiceButton>
+          </div>
+        </BuilderStep>
+        <BuilderStep title={copy.formatLabel}>
+          <div className="grid grid-cols-2 gap-1 rounded-xl bg-surface-2 p-1 dark:bg-white/[0.06]">
+            {STORYBOARD_ORIENTATION_OPTIONS.map((orientation) => (
+              <ChoiceButton key={orientation} active={output.storyboardOrientation === orientation}
+                onClick={() => output.onOrientationSelect(orientation)}>
+                <span aria-hidden className={`rounded-[2px] border border-current ${orientation === 'portrait' ? 'h-4 w-2.5' : 'h-2.5 w-4'}`} />
+                {orientation === 'portrait' ? '9:16' : '16:9'}
+              </ChoiceButton>
+            ))}
+          </div>
+        </BuilderStep>
+        <BuilderStep title={`${copy.tierLabel} · ${resolution}`}>
+          <div className="grid grid-cols-3 gap-1.5">
+            {STORYBOARD_TIER_OPTIONS.map((tier) => (
+              <ChoiceButton key={tier} active={output.storyboardTier === tier} outlined onClick={() => output.onTierChange(tier)}>
+                {tiers[tier]}
+                {submission.signedIn && !overCapacity ? <span className="text-[11px] font-normal text-text-secondary">{output.tierPriceLabels[tier]}</span> : null}
+              </ChoiceButton>
+            ))}
+          </div>
+        </BuilderStep>
+        <div>
+          <label className="inline-flex cursor-pointer items-center gap-2 text-xs leading-5 text-text-secondary">
+            <input type="checkbox" className="size-4 shrink-0 accent-current" checked={opening}
+              onChange={(event) => target.onTargetChange(event.currentTarget.checked ? 'kling' : 'seedance')} />
+            {copy.includeOpening}
+          </label>
+          {opening && submission.signedIn ? <p className="mt-1 text-xs text-text-secondary">{copy.openingHelp}</p> : null}
         </div>
-      </div>
+        {continuing && <p className={`text-xs leading-5 ${overCapacity ? 'text-danger' : 'text-text-secondary'}`} role="status">{copy.continuationRef}</p>}
+        {submission.priceUnavailable && !overCapacity ? (
+          <p role="status" className="text-sm">{copy.priceUnavailable} · <button type="button" className="underline" onClick={submission.retryPrice}>{copy.retryPrice}</button></p>
+        ) : null}
+        <button type="button" disabled={!submission.canRun} onClick={submission.onGenerate}
+          className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-text-primary px-3 py-2.5 text-sm font-semibold text-bg transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60">
+          {submission.running ? <Loader2 className="size-4 animate-spin" /> : null}
+          {submission.running ? copy.generating : copy.generate}
+          {submission.signedIn && !overCapacity && !submission.priceUnavailable ? <span>· {submission.activePrice}</span> : null}
+        </button>
+      </fieldset>
+      <p className="mt-2 text-center text-xs leading-4 text-text-secondary">{copy.generationFootnote}</p>
+      {submission.error ? <p role="alert" className="mt-3 break-words text-sm text-danger">{submission.error}</p> : null}
+      {submission.message ? <p role="status" className="mt-3 text-sm text-text-secondary">{submission.message}</p> : null}
     </section>
   );
 }
 
-function BuilderStep({
-  children,
-  number,
-  title,
-}: {
-  children: ReactNode;
-  number?: number;
-  title: string;
-}) {
+function BuilderStep({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <div className="grid gap-2 border-t border-border pt-3.5 first:border-t-0 first:pt-0 dark:border-white/[0.08]">
-      <div className="flex items-center gap-2.5">
-        {number ? (
-          <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-surface-2 text-[11px] font-semibold text-text-secondary">
-            {number}
-          </span>
-        ) : null}
-        <div className="min-w-0">
-          <h2 className="text-sm font-semibold text-text-primary dark:text-white/[0.92]">{title}</h2>
-        </div>
-      </div>
-      <div className="space-y-2">{children}</div>
+    <div role="group" aria-label={title}>
+      <h2 className="mb-2 text-sm font-semibold tracking-tight">{title}</h2>
+      {children}
     </div>
   );
 }
 
-function BuilderGroup({ children }: { children: ReactNode }) {
-  return <div className="space-y-2 border-t border-border pt-3 dark:border-white/[0.08]">{children}</div>;
-}
-
-function OptionalPromptButton({
-  active,
-  filled,
-  label,
-  onClick,
-}: {
-  active: boolean;
-  filled: boolean;
-  label: string;
-  onClick: () => void;
-}) {
+function ChoiceButton({ children, active, onClick, outlined }: { children: ReactNode; active: boolean; onClick: () => void; outlined?: boolean }) {
+  const surface = active
+    ? 'border-text-primary/70 bg-surface shadow-sm ring-1 ring-inset ring-text-primary/10 dark:bg-white/15'
+    : `${outlined ? 'border-border' : 'border-transparent'} text-text-secondary hover:bg-bg`;
   return (
-    <button
-      type="button"
-      aria-pressed={active}
-      onClick={onClick}
-      className={`inline-flex min-h-[38px] items-center justify-between gap-2 rounded-[10px] border px-3 text-xs font-semibold uppercase tracking-micro transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-bg ${
-        active
-          ? 'border-text-primary bg-text-primary text-on-inverse dark:border-white dark:bg-white dark:text-[#030712]'
-          : filled
-            ? 'border-text-primary/40 bg-bg text-text-primary dark:border-white/[0.26] dark:bg-white/[0.07] dark:text-white/[0.90]'
-            : 'border-border bg-surface text-text-secondary hover:border-border-hover hover:bg-surface-hover hover:text-text-primary dark:border-white/[0.12] dark:bg-white/[0.035] dark:text-white/[0.66] dark:hover:border-white/[0.22] dark:hover:bg-white/[0.07] dark:hover:text-white'
-      }`}
-    >
-      <span className="truncate">{label}</span>
-      <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${filled ? 'bg-current' : 'bg-text-muted/35'}`} />
-    </button>
-  );
-}
-
-function ChoiceButton({
-  active,
-  children,
-  className = '',
-  onClick,
-}: {
-  active: boolean;
-  children: ReactNode;
-  className?: string;
-  onClick: () => void;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className={`inline-flex min-h-[40px] items-center justify-center gap-2 rounded-[10px] border px-3 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-bg ${
-        active
-          ? 'border-text-primary bg-text-primary text-on-inverse dark:border-white dark:bg-white dark:text-[#030712]'
-          : 'border-border bg-surface text-text-primary hover:border-border-hover hover:bg-surface-hover dark:border-white/[0.12] dark:bg-white/[0.035] dark:text-white/[0.86] dark:hover:border-white/[0.22] dark:hover:bg-white/[0.07] dark:hover:text-white'
-      } ${className}`}
-    >
+    <button type="button" aria-pressed={active} onClick={onClick}
+      className={`flex min-h-9 flex-wrap items-center justify-center gap-x-1.5 rounded-lg border px-1 py-1.5 text-xs font-semibold transition ${surface}`}>
       {children}
     </button>
   );
 }
 
-function LengthPresetButton({
-  active,
-  label,
-  meta,
-  onClick,
-}: {
-  active: boolean;
-  label: string;
-  meta: string;
-  onClick: () => void;
-}) {
+function OptionalPromptButton({ label, filled, active, onClick }: { label: string; filled: boolean; active: boolean; onClick: () => void }) {
+  const Icon = filled ? Check : Plus;
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      className={`rounded-[10px] border px-3 py-1.5 text-center transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-bg ${
-        active
-          ? 'border-text-primary bg-bg text-text-primary shadow-sm dark:border-white/[0.62] dark:bg-white/[0.10] dark:text-white dark:shadow-none'
-          : 'border-border bg-surface text-text-primary hover:border-border-hover hover:bg-surface-hover dark:border-white/[0.12] dark:bg-white/[0.035] dark:text-white/[0.86] dark:hover:border-white/[0.22] dark:hover:bg-white/[0.07] dark:hover:text-white'
-      }`}
-    >
-      <span className="block text-sm font-semibold">{label}</span>
-      <span className={`mt-0.5 block text-xs ${active ? 'text-text-secondary dark:text-white/[0.72]' : 'text-text-secondary dark:text-white/[0.58]'}`}>
-        {meta}
-      </span>
+    <button type="button" aria-expanded={active} onClick={onClick}
+      className={`inline-flex min-h-9 items-center justify-center gap-1 rounded-lg border text-xs font-medium hover:bg-surface-2 ${active || filled ? 'border-text-primary/60 bg-surface-2' : 'border-border'}`}>
+      <Icon aria-hidden className="size-3.5" />{label}
     </button>
   );
-}
-
-function TierButton({
-  active,
-  label,
-  onClick,
-  price,
-}: {
-  active: boolean;
-  label: string;
-  onClick: () => void;
-  price: string;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className={`flex min-h-[46px] items-center justify-between gap-3 rounded-[10px] border px-3 py-1.5 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-bg ${
-        active
-          ? 'border-text-primary bg-text-primary text-on-inverse dark:border-white dark:bg-white dark:text-[#030712]'
-          : 'border-border bg-surface text-text-primary hover:border-border-hover hover:bg-surface-hover dark:border-white/[0.12] dark:bg-white/[0.035] dark:text-white/[0.86] dark:hover:border-white/[0.22] dark:hover:bg-white/[0.07] dark:hover:text-white'
-      }`}
-    >
-      <span className="text-sm font-semibold">{label}</span>
-      <span className="text-sm font-semibold">{price}</span>
-    </button>
-  );
-}
-
-function StoryboardTargetLogo({ active, target }: { active: boolean; target: StoryboardTargetModel }) {
-  const logo = STORYBOARD_TARGET_LOGOS[target];
-
-  return (
-    <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full">
-      <img
-        src={logo.src}
-        alt=""
-        aria-hidden="true"
-        className={`h-4 w-4 select-none object-contain ${active ? 'brightness-0 invert dark:invert-0' : 'dark:brightness-0 dark:invert'}`}
-        draggable={false}
-      />
-    </span>
-  );
-}
-
-function StyleIcon({ style }: { style: StoryboardStyle }) {
-  if (style === 'realistic') return <Camera className="h-4 w-4" />;
-  if (style === 'ugc') return <Smartphone className="h-4 w-4" />;
-  if (style === 'anime') return <Sparkles className="h-4 w-4" />;
-  return <Clapperboard className="h-4 w-4" />;
-}
-
-function getLengthPresetLabel(copy: StoryboardCopy, presetId: StoryboardLengthPresetId) {
-  if (presetId === 'short') return copy.shortPreset;
-  if (presetId === 'long') return copy.longPreset;
-  return copy.mediumPreset;
-}
-
-function getLengthPresetMeta(copy: StoryboardCopy, presetId: StoryboardLengthPresetId) {
-  if (presetId === 'short') return copy.shortPresetMeta;
-  if (presetId === 'long') return copy.longPresetMeta;
-  return copy.mediumPresetMeta;
-}
-
-function getTierLabel(copy: StoryboardCopy, tier: StoryboardTier) {
-  if (tier === '4k') return copy.fourKTier;
-  if (tier === 'ultra') return copy.ultraTier;
-  return copy.hdTier;
 }

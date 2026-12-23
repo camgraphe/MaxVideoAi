@@ -51,9 +51,12 @@ test('upscale marketing explains model fit, quality, and MaxVideoAI pricing in e
     assert.ok(guide?.title, `${locale} should expose a model guide title`);
     assert.ok(guide?.body?.toLowerCase().includes('maxvideoai'), `${locale} should mention MaxVideoAI pricing context`);
     assert.deepEqual(Object.keys(guide?.columns ?? {}), ['model', 'bestFor', 'quality', 'price', 'useWhen']);
-    assert.equal(guide?.rows?.length, 4, `${locale} should compare four model routes`);
+    assert.equal(guide?.rows?.length, 3, `${locale} should compare three active methods`);
 
-    for (const model of ['SeedVR2', 'Topaz', 'FlashVSR', 'Recraft']) {
+    const marketing = readLocale(locale).toolMarketing;
+    assert.doesNotMatch(JSON.stringify(marketing), /flashvsr/i);
+    assert.doesNotMatch(JSON.stringify(marketing.upscale.models), /seedvr|topaz|recraft/i);
+    for (const model of ['SeedVR2', 'Topaz', 'Recraft']) {
       assert.equal(
         guide?.rows?.some((entry) => entry.model.includes(model)),
         true,
@@ -91,11 +94,13 @@ test('upscale landing separates illustrative hero from the versioned current wor
     'utf8'
   );
 
-  assert.match(source, /QUICK_TOOL_ART\['upscale-image'\]/);
+  const loupe = fs.readFileSync('frontend/src/components/tools/upscale/_components/UpscaleLoupe.client.tsx', 'utf8');
+  assert.match(source, /<UpscaleInspector locale=/);
+  assert.match(loupe, /UPSCALE_INSPECTOR_ART\[kind\]/);
   assert.match(source, /<ToolWorkspacePreview tool="upscale"/);
   assert.doesNotMatch(source, /upscale-hero-app-(light|dark)\.webp/);
-  assert.match(source, /<MarketingHeroImage/);
-  assert.match(source, /alt=\{imageAlt\}/);
+  assert.match(loupe, /<MarketingHeroImage/);
+  assert.match(loupe, /alt=\{imageAlt\}/);
   assert.doesNotMatch(source, /SOURCE_IMAGE_URL|OUTPUT_IMAGE_URL/);
   assert.doesNotMatch(source, /<HeroVisual imageAlt=\{content\.meta\.imageAlt\} hero=/);
   assert.match(pageSource, /image: pageSocialImage\('upscale', params\.locale\)/);

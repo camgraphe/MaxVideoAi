@@ -22,7 +22,7 @@ export async function seedRecastPricingPolicy(pool: Pool, marginPercent = 1) {
     ON CONFLICT (id) DO UPDATE SET margin_percent=EXCLUDED.margin_percent, updated_at=clock_timestamp()`, [marginPercent]);
 }
 
-export async function recastHarness(t: TestContext, options: {userId?:string} = {}) {
+export async function recastHarness(t: TestContext, options: {userId?:string; longTake?:boolean} = {}) {
   const pg = await startDisposablePostgres('character-recast');
   const old = {
     DATABASE_URL: process.env.DATABASE_URL,
@@ -104,6 +104,7 @@ export async function recastHarness(t: TestContext, options: {userId?:string} = 
     [9, 'image', 'image/png', null],
     [1, 'image', 'image/png', null],
     [6, 'video', 'video/mp4', 15],
+    ...(options.longTake ? [[7, 'video', 'video/mp4', 44.5], [8, 'video', 'video/mp4', 50]] as const : []),
     [2, 'video', 'video/mp4', 25.6],
     [3, 'audio', 'audio/wav', 22],
     [4, 'video', 'video/mp4', 7.5],
@@ -125,16 +126,15 @@ export async function recastHarness(t: TestContext, options: {userId?:string} = 
     );
   }
   const provider = new ProviderHarness(pg.pool);
-  const model = getFalEngineById('wan-3-prime')!;
+  const models = ['wan-3-prime', 'happywan'].map(id => getFalEngineById(id)!);
+  const probe = { videoSeconds: 7.5, audioSeconds: 5.25, fps: 24, videoReads: 0, audioReads: 0 };
   const runtime = {
-    listPublicEngines: async () => [
-      {
+    listPublicEngines: async () => models.map(model => ({
         engine: model.engine,
         surface: 'video' as const,
         publicModes: model.engine.modes,
         modeCaps: model.engine.modeCaps!,
-      },
-    ],
+    })),
     resolveRequestExecutability: () => ({
       executable: true,
       reason: 'available' as const,
@@ -145,6 +145,20 @@ export async function recastHarness(t: TestContext, options: {userId?:string} = 
   const generation: typeof createCreatorGenerationService = (actor, options) =>
     createCreatorGenerationService(actor, {
       ...options,
+      happyWanMedia: {
+        video: async (url, owner) => {
+          assert.equal(owner, actor.userId);
+          assert.equal(url, probe.videoSeconds === 44.5 ? 'https://cdn.maxvideoai.com/7.mp4' : 'https://cdn.maxvideoai.com/4.mp4');
+          probe.videoReads++;
+          return { width: 720, height: 1280, durationSec: probe.videoSeconds, fps: probe.fps };
+        },
+        audio: async (url, owner) => {
+          assert.equal(owner, actor.userId);
+          assert.equal(url, 'https://cdn.maxvideoai.com/5.wav');
+          probe.audioReads++;
+          return probe.audioSeconds;
+        },
+      },
       // Reproduce the pre-product adapter with the real model tariff owner for historical quotes.
       ...(legacyModelPricing ? { billingProduct: undefined } : {}),
       prepareDependencies: {
@@ -174,8 +188,13 @@ export async function recastHarness(t: TestContext, options: {userId?:string} = 
   const deps = {
     generation,
     prepareVideo: async (_owner: string, request: any) => {
-      assert.equal(request.source.assetId, id(2));
       const durationSec = request.range.endSec - request.range.startSec;
+      if (durationSec === 44.5) {
+        assert.equal(request.source.assetId, id(8));
+        assert.equal(request.engineId, 'happywan');
+        return { asset: { assetId: id(7), durationSec } } as never;
+      }
+      assert.equal(request.source.assetId, id(2));
       assert.ok(durationSec === 7.5 || durationSec === 15);
       return {
         asset: { assetId: id(durationSec === 15 ? 6 : 4), durationSec },
@@ -211,6 +230,7 @@ export async function recastHarness(t: TestContext, options: {userId?:string} = 
     setLegacyModelPricing: (legacy: boolean) => { legacyModelPricing = legacy; },
     setRecastMargin: (marginPercent: number) => seedRecastPricingPolicy(pg.pool, marginPercent),
     runtime,
+    probe,
     pg,
     actor,
     provider,

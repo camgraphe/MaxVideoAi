@@ -84,9 +84,11 @@ test('frontend api facade delegates engines, jobs, and media-library helpers', (
   assert.match(jobsApiSource, /export function useInfiniteJobs/);
   assert.match(
     jobsApiSource,
-    /const \[cacheKey, setCacheKey\] = useState<string \| null>\(null\)/,
+    /const \[resolvedCacheKey, setCacheKey\] = useState<string \| null>\(null\)/,
     'jobs feeds should defer browser identity lookup until after hydration'
   );
+  assert.match(jobsApiSource, /const cacheKey = options\?\.enabled === false \? null : resolvedCacheKey/);
+  assert.match(jobsApiSource, /const lastKnownUserIdRef = useRef<string \| null>\(null\)/);
   assert.doesNotMatch(
     jobsApiSource,
     /useState<string \| null>\(\(\) =>[\s\S]{0,120}readLastKnownUserId/,

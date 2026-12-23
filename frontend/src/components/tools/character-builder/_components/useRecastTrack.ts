@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import type { VideoExcerptRange } from '@/lib/video-excerpt';
 import { mediaExcerptDuration } from '@/lib/media-excerpt-timing';
+import { HAPPYWAN_MAX_DURATION_SEC } from '@/lib/happywan';
 import { RECAST_MAX_SOURCE_SECONDS } from '@/lib/character-studio-recast-timing';
 
 export type RecastTrack = {
@@ -51,6 +52,7 @@ export function useRecastTrack(kind: 'audio' | 'video', initial?: Omit<RecastTra
         setTrack(null);
         return;
       }
+      // Always ask before using a longer passage, even if the current method supports it.
       const wholeFits = duration <= RECAST_MAX_SOURCE_SECONDS;
       setTrack((current) =>
         current?.url === url
@@ -58,7 +60,7 @@ export function useRecastTrack(kind: 'audio' | 'video', initial?: Omit<RecastTra
               ...current,
               originalSeconds: duration,
               range: current.range && current.range.startSec >= 0 && current.range.endSec <= duration &&
-                mediaExcerptDuration(current.range) > 0 && mediaExcerptDuration(current.range) <= RECAST_MAX_SOURCE_SECONDS
+                mediaExcerptDuration(current.range) > 0 && mediaExcerptDuration(current.range) <= HAPPYWAN_MAX_DURATION_SEC
                 ? current.range : wholeFits ? { startSec: 0, endSec: duration } : undefined,
             }
           : current,

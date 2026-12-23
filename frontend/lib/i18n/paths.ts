@@ -3,7 +3,7 @@ import path from 'node:path';
 import matter from 'gray-matter';
 import { latestEditorialDay } from '@/lib/seo/iso-date';
 import localizedSlugConfig from '@/config/localized-slugs.json';
-import { routing } from '@/i18n/routing';
+import { englishToolPath, localizedToolPath } from '../../i18n/tool-pathnames';
 
 export type SupportedLocale = 'en' | 'fr' | 'es';
 
@@ -122,19 +122,13 @@ export function normalizePathSegments(...segments: Array<string | undefined | nu
   return `/${filtered.join('/')}`;
 }
 
-// Tool detail paths can translate the full slug in addition to the tools prefix.
-const TOOL_DETAIL_PATHS = new Map<string, Record<SupportedLocale, string>>(
-  Object.entries(routing.pathnames).flatMap(([english, localized]) =>
-    english.startsWith('/tools/') && typeof localized !== 'string' ? [[english, localized]] : []),
-);
-
 export function localizePathFromEnglish(locale: SupportedLocale, englishPath: string): string {
   if (locale === 'en') {
     return englishPath;
   }
   const prefix = LOCALE_PREFIXES[locale];
-  const toolPath = TOOL_DETAIL_PATHS.get(englishPath);
-  if (toolPath) return normalizePathSegments(prefix, toolPath[locale]);
+  const toolPath = localizedToolPath(locale, englishPath);
+  if (toolPath) return toolPath;
   if (englishPath === '/') {
     return prefix ? `/${prefix}` : '/';
   }
@@ -164,9 +158,8 @@ export function englishPathFromLocale(locale: SupportedLocale, localizedPath: st
   const withoutPrefix = trimmed.startsWith(prefix)
     ? trimmed.slice(prefix.length) || '/'
     : trimmed;
-  for (const [english, localized] of TOOL_DETAIL_PATHS) {
-    if (localized[locale] === withoutPrefix) return english;
-  }
+  const toolPath = englishToolPath(withoutPrefix);
+  if (toolPath) return toolPath;
   if (withoutPrefix === '/') {
     return '/';
   }

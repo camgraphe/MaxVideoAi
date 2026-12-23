@@ -22,7 +22,10 @@ interface AngleGenerationSettingsPanelProps {
   engineId: AngleToolEngineId;
   engines: readonly AngleToolEngineDefinition[];
   error: string | null;
-  estimatedCostUsd: number;
+  estimatedCostUsd: number | null;
+  priceFailed: boolean;
+  onRetryPrice: () => void;
+  safeMode: boolean;
   fileInputRef: Ref<HTMLInputElement>;
   generateBestAngles: boolean;
   generating: boolean;
@@ -52,6 +55,9 @@ export function AngleGenerationSettingsPanel({
   engines,
   error,
   estimatedCostUsd,
+  priceFailed,
+  onRetryPrice,
+  safeMode,
   fileInputRef,
   generateBestAngles,
   generating,
@@ -75,53 +81,25 @@ export function AngleGenerationSettingsPanel({
   userPresent,
 }: AngleGenerationSettingsPanelProps) {
   return (
-    <Card className="border border-border bg-surface p-5">
+    <Card className="min-w-0 border border-border bg-surface p-4 sm:p-5">
       <div className="space-y-5">
-        <div className="grid gap-4 xl:grid-cols-[minmax(0,0.95fr)_minmax(320px,1.05fr)]">
-          <div className="space-y-4">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-micro text-text-muted">{copy.engine}</p>
-              <label className="mt-2 block">
-                <span className="sr-only">{copy.engineSelect}</span>
-                <select
-                  value={engineId}
-                  onChange={(event) => onEngineIdChange(event.target.value as AngleToolEngineId)}
-                  className="w-full rounded-input border border-border bg-bg px-3 py-2 text-sm text-text-primary"
-                >
-                  {engines.map((engine) => (
-                    <option key={engine.id} value={engine.id}>
-                      {copy.engines[engine.id].label}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <p className="mt-2 text-xs text-text-muted">{selectedEngine ? copy.engines[selectedEngine.id].description : null}</p>
-              {engineId === 'flux-multiple-angles' ? (
-                <p className="mt-1 text-xs text-text-muted">{copy.engineHelpFlux}</p>
-              ) : null}
-              {engineId === 'qwen-multiple-angles' && params.tilt < 0 ? (
-                <p className="mt-1 text-xs text-warning">{copy.engineHelpQwen}</p>
-              ) : null}
-            </div>
-
-            <AngleSourceImagePanel
-              copy={copy}
-              fileInputRef={fileInputRef}
-              onAuthRequired={onAuthRequired}
-              onFileSelect={onFileSelect}
-              onLibraryOpen={onLibraryOpen}
-              onRemoveSource={onRemoveSource}
-              onSourceDragActiveChange={onSourceDragActiveChange}
-              onSourceDrop={onSourceDrop}
-              onSourcePaste={onSourcePaste}
-              onUploadRequest={onUploadRequest}
-              sourceDragActive={sourceDragActive}
-              sourceImage={sourceImage}
-              uploading={uploading}
-              userPresent={userPresent}
-            />
-          </div>
-
+        <div className="grid min-w-0 grid-cols-1 gap-4 min-[540px]:grid-cols-2">
+          <AngleSourceImagePanel
+            copy={copy}
+            fileInputRef={fileInputRef}
+            onAuthRequired={onAuthRequired}
+            onFileSelect={onFileSelect}
+            onLibraryOpen={onLibraryOpen}
+            onRemoveSource={onRemoveSource}
+            onSourceDragActiveChange={onSourceDragActiveChange}
+            onSourceDrop={onSourceDrop}
+            onSourcePaste={onSourcePaste}
+            onUploadRequest={onUploadRequest}
+            sourceDragActive={sourceDragActive}
+            sourceImage={sourceImage}
+            uploading={uploading}
+            userPresent={userPresent}
+          />
           <AngleOrbitSelector
             params={params}
             onParamsChange={onParamsChange}
@@ -132,26 +110,45 @@ export function AngleGenerationSettingsPanel({
             copy={copy}
           />
         </div>
+        <AngleCameraControls copy={copy} onParamsChange={onParamsChange} params={params} safeMode={safeMode} multiple={generateBestAngles} />
 
-        <AngleCameraControls copy={copy} onParamsChange={onParamsChange} params={params} />
+        <label className="flex flex-wrap items-center gap-3 text-sm text-text-primary">
+          <span className="w-20">{copy.engine}</span>
+          <select
+            value={engineId}
+            aria-label={copy.engineSelect}
+            onChange={(event) => onEngineIdChange(event.target.value as AngleToolEngineId)}
+            className="min-h-10 w-40 min-w-0 flex-1 rounded-lg border border-border bg-bg px-2 text-sm text-text-primary"
+          >
+            {engines.map((engine) => (
+              <option key={engine.id} value={engine.id}>{copy.engines[engine.id].label}</option>
+            ))}
+          </select>
+        </label>
+        <p className="text-xs text-text-secondary" aria-live="polite">
+          {engineId === 'flux-multiple-angles' ? copy.engineHelpFlux
+            : params.tilt < 0 ? copy.engineHelpQwen : copy.engines[engineId].description}
+        </p>
 
-        <div className="rounded-card border border-border bg-bg p-4">
-          <p className="text-xs uppercase tracking-micro text-text-muted">{copy.estimatedCost}</p>
-          <p className="mt-2 text-2xl font-semibold leading-none text-text-primary">
-            {formatUsdCompact(estimatedCostUsd)}
-          </p>
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
+          <div className="text-sm text-text-secondary" aria-live="polite" data-angle-price>
+            {!userPresent && estimatedCostUsd === null ? copy.referenceName : priceFailed ? (
+              <>{copy.priceError} <button type="button" className="min-h-9 underline" onClick={onRetryPrice}>{copy.retry}</button></>
+            ) : (
+              <>{copy.estimatedCost} <strong className="text-text-primary">{estimatedCostUsd === null ? '…' : formatUsdCompact(estimatedCostUsd)}</strong></>
+            )}
+          </div>
+          <Button
+            type="button"
+            variant="primary"
+            className="w-full gap-2 sm:w-auto"
+            onClick={userPresent ? onGenerate : onAuthRequired}
+            disabled={generating || uploading || !sourceImage?.url || (userPresent && estimatedCostUsd === null)}
+          >
+            {generating ? <Loader2 className="h-4 w-4 animate-spin" /> : <WandSparkles className="h-4 w-4" />}
+            {generating ? copy.generating : userPresent ? copy.generate : copy.generateLocked}
+          </Button>
         </div>
-
-        <Button
-          type="button"
-          variant={userPresent ? 'primary' : 'outline'}
-          className="w-full gap-2"
-          onClick={userPresent ? onGenerate : onAuthRequired}
-          disabled={generating || uploading || !sourceImage?.url}
-        >
-          {generating ? <Loader2 className="h-4 w-4 animate-spin" /> : <WandSparkles className="h-4 w-4" />}
-          {generating ? copy.generating : userPresent ? copy.generate : copy.generateLocked}
-        </Button>
 
         {error ? (
           <p role="alert" className="text-sm text-error">

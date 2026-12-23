@@ -123,10 +123,13 @@ test('Recast handoff replaces only the portrait and preserves video/prompt throu
       (el: any) => el.textContent === 'Utiliser ce passage',
     );
     await setPoint('Fin', '25.5');
-    assert.ok(apply.disabled, 'the whole take exceeds the reference limit');
+    assert.equal(apply.disabled, false, 'a matched take accepts 25.5 seconds');
+    await setPoint('Fin', '25.7');
+    assert.ok(apply.disabled, 'the selection cannot extend beyond the video');
+    await setPoint('Fin', '25.5');
     await setPoint('Début', '18');
     await f.act(() => apply.click());
-    assert.equal(doc.querySelector('#recast-duration').value, '8');
+    assert.match(doc.querySelector('#recast-duration').textContent, /7,5 s/);
     const prompt = w.document.querySelector('textarea');
     await f.act(() => {
       Object.getOwnPropertyDescriptor(w.HTMLTextAreaElement.prototype, 'value').set.call(

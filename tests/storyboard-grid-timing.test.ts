@@ -1,0 +1,129 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { join } from 'node:path';
+import sharp from 'sharp';
+import { storyboardGrid, visualBoardSize } from '../frontend/lib/storyboard-grid';
+import { storyboardCuts, changeStoryboardCut, validStoryboardCuts, shotTime } from '../frontend/lib/storyboard-timing';
+import { buildStoryboardPrompt } from '../frontend/src/components/tools/storyboard/_lib/storyboard-prompt';
+import { getStoryboardOutputConfig, getStoryboardTemplatePath } from '../frontend/src/components/tools/storyboard/_lib/storyboard-templates';
+import { buildStoryboardGeneratorHandoff, buildStoryboardGeneratorPrompt, extractStoryboardGeneratorDraftFromPrompt, parseStoryboardGeneratorHandoff } from '../frontend/lib/storyboard-generator-handoff';
+import { storyboardRevisionPrompt, storyboardSnapshot } from '../frontend/src/components/tools/storyboard/_lib/storyboard-revision';
+import { buildStoryboardShotPlan } from '../frontend/src/components/tools/storyboard/_lib/storyboard-shot-plan';
+import { STORYBOARD_DESTINATIONS, STORYBOARD_OPENING_DESTINATION } from '../frontend/lib/storyboard-destinations';
+import { storyboardExample } from '../frontend/lib/storyboard-example';
+import { validateGptImage26Dimensions } from '../frontend/lib/image/gptImage26Dimensions';
+
+for (const orientation of ['portrait', 'landscape'] as const) {
+  const portrait = orientation === 'portrait';
+  for (const [frameCount, durationSec] of [[4, 6], [6, 10], [8, 15]] as const) {
+    const { columns, rows, cells } = storyboardGrid(frameCount, portrait);
+    test(`${orientation} ${frameCount} has equal cells and dividers matching the printed mask`, async () => {
+      assert.equal(columns * rows, frameCount);
+      assert.equal(portrait ? columns : rows, 2);
+      const path = getStoryboardTemplatePath(frameCount, orientation, 'visual');
+      const { data, info } = await sharp(join('frontend/public', path)).greyscale().raw().toBuffer({ resolveWithObject: true });
+      const { width, height } = visualBoardSize(frameCount, portrait, 1536);
+      assert.equal(width, info.width);
+      assert.equal(height, info.height);
+      assert.equal(width % columns, 0);
+      assert.equal(height % rows, 0);
+      const w = width / columns, h = height / rows;
+      assert.equal(h > w, portrait);
+      cells.forEach(({ x, y }, i) => {
+        assert.equal(y * columns + x, i);
+        const mid = Math.floor(y * h + h / 2) * width + x * w;
+        const top = y * h * width + Math.floor(x * w + w / 2);
+        for (let k = 0; k < w; k++) assert.equal(data[mid + k] > 128, k >= 3 && k < w - 3);
+        for (let k = 0; k < h; k++) assert.equal(data[top + k * width] > 128, k >= 3 && k < h - 3);
+      });
+      for (const tier of ['hd', '4k', 'ultra'] as const) {
+        const { resolution, customImageSize } = getStoryboardOutputConfig(tier, orientation, 'visual', frameCount);
+        const [edge1, edge2] = resolution.split('x').map(Number);
+        const size = customImageSize ?? { width: edge1, height: edge2 };
+        assert.ok(validateGptImage26Dimensions(size));
+        assert.equal(size.width * height, size.height * width);
+        assert.equal(size.width % columns, 0);
+        assert.equal(size.height % rows, 0);
+      }
+    });
+    test(`${orientation} ${frameCount} preserves every timed visual cue through an edit, export and handoff`, () => {
+      const scene = storyboardExample('en', frameCount);
+      const cuts = changeStoryboardCut(storyboardCuts(frameCount), 1, 1.3);
+      const input = {
+        orientation, frameCount, durationSec, cuts, layout: 'visual', subject: scene.subject, action: '',
+        dialogue: 'Wait!', style: 'cinema', targetModel: 'seedance', directions: scene.directions, templateReference: true,
+      } as const;
+      const prompt = buildStoryboardPrompt({ ...input, shotPlan: buildStoryboardShotPlan(input) });
+      const draft = extractStoryboardGeneratorDraftFromPrompt(prompt);
+      assert.deepEqual(draft.cuts, cuts);
+      const edited = storyboardRevisionPrompt(storyboardSnapshot(draft, portrait), 'Use a red bag.');
+      const board = storyboardSnapshot(extractStoryboardGeneratorDraftFromPrompt(edited), portrait);
+      assert.equal(board.layout, 'visual');
+      assert.deepEqual(board.cuts, cuts);
+      assert.deepEqual(board.directions, scene.directions);
+      for (const target of [...STORYBOARD_DESTINATIONS, STORYBOARD_OPENING_DESTINATION]) {
+        const options = { ...board, targetModel: target.id, imageUrl: 'https://media.example/sheet.png',
+          startFrameImageUrl: 'https://media.example/opening.png', startFrameJobId: 'separate' };
+        const proposed = buildStoryboardGeneratorPrompt(options);
+        for (const [i, cell] of cells.entries()) {
+          const location = target.mode === 'i2v' ? '' : ` · panel ${i + 1}, row ${cell.y + 1} col ${cell.x + 1}`;
+          assert.ok(proposed.includes(`[${shotTime(cuts, i)}${location}] Shot ${i + 1}. ${scene.shots[i].label}`), proposed);
+        }
+        const videoPrompt = proposed + '\nOnly the station lights flicker.';
+        const handoff = buildStoryboardGeneratorHandoff({ ...options, videoPrompt });
+        assert.equal(parseStoryboardGeneratorHandoff(JSON.stringify(handoff))?.prompt, videoPrompt);
+        assert.equal(handoff.mode, target.mode);
+        assert.ok(!('multi_prompt' in handoff));
+        assert.throws(() => buildStoryboardGeneratorHandoff({ ...options, videoPrompt: '  ' }));
+        assert.throws(() => buildStoryboardGeneratorHandoff({ ...options, videoPrompt: 'x'.repeat(2401) }));
+      }
+    });
+  }
+}
+
+test('invalid cuts cannot move the fixed ends or make time overlap', () => {
+  const initial = storyboardCuts(6);
+  assert.deepEqual(changeStoryboardCut(initial, 0, 3), initial);
+  assert.deepEqual(changeStoryboardCut(initial, 6, 3), initial);
+  assert.equal(changeStoryboardCut(initial, 2, 100)[2], 4.8);
+  assert.equal(changeStoryboardCut(initial, 2, -2)[2], 2.2);
+  assert.equal(validStoryboardCuts(6, 10, [0, 1, 2, 3, 5, 5, 10]), false);
+  assert.deepEqual(storyboardCuts(6, 10, [0, 1, 2, 3, 5, 5, 10]), initial);
+  assert.equal(extractStoryboardGeneratorDraftFromPrompt('Shot boundaries in seconds: 0 | 1 | -1 | 2 | 10').cuts, undefined);
+});
+
+test('numbered audio, overflow, custom timing and the last two panel revisions stay with the right shots', () => {
+  for (const layout of ['visual', 'annotated'] as const) {
+    const input = {
+      layout, durationSec: 10, orientation: 'landscape', style: 'cinema', targetModel: 'seedance', frameCount: 6,
+      subject: 'At the station.', action: '', cuts: [0, 1, 3.2, 4.2, 6, 8, 10],
+      dialogue: 'Conductor: “All aboard!”\nPlan 4. Boots hit the water.\n5: Sam: “Is she drunk?”\nMaya: “She’s late.”\nPlano 6: Rain.',
+    } as const;
+    const rendered = buildStoryboardPrompt({ ...input, shotPlan: buildStoryboardShotPlan(input) });
+    const restore = (prompt: string) => storyboardSnapshot(extractStoryboardGeneratorDraftFromPrompt(prompt), false);
+    const first = restore(storyboardRevisionPrompt(restore(rendered), 'Use a red bag.', [2]));
+    const edited = restore(storyboardRevisionPrompt(first, 'Look left.', [4, 5]));
+    for (const target of [...STORYBOARD_DESTINATIONS, STORYBOARD_OPENING_DESTINATION]) {
+      const proposed = buildStoryboardGeneratorPrompt({ ...edited, targetModel: target.id });
+      assert.match(proposed, /\[1–3\.2 s.*Shot 2\..*Audio: Conductor: “All aboard!”/);
+      assert.match(proposed, /\[4\.2–6 s.*Shot 4\..*Audio: Boots hit the water\./);
+      assert.match(proposed, /\[6–8 s.*Shot 5\..*Audio: Sam: “Is she drunk\?” Maya: “She’s late\.”/);
+      assert.match(proposed, /\[8–10 s.*Shot 6\..*Audio: Rain\./);
+      assert.equal(proposed.split('Conductor:').length, 2);
+      assert.match(proposed, /Only shots 4, 5\. Look left\. Prior change: Only shots 2\. Use a red bag/);
+      assert.ok(proposed.length <= 2400);
+    }
+  }
+});
+
+test('each line of an oversized eight-shot cue sheet still gets a timing, action and sound', () => {
+  for (const target of [...STORYBOARD_DESTINATIONS, STORYBOARD_OPENING_DESTINATION]) {
+    const proposed = buildStoryboardGeneratorPrompt({
+      frameCount: 8, durationSec: 15, subject: 'X'.repeat(2200), action: 'Y'.repeat(2600), orientation: 'portrait',
+      targetModel: target.id, revision: 'Z'.repeat(1200), layout: 'visual',
+      directions: Array(8).fill('V'.repeat(150)), soundByShot: Array(8).fill('S'.repeat(520)),
+    });
+    assert.ok(proposed.length <= 2400);
+    assert.equal(proposed.match(/\[.+?\] Shot \d\. V+… Audio: S+…/g)?.length, 8);
+  }
+});

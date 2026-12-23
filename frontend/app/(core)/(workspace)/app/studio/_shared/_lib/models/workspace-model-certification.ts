@@ -184,7 +184,6 @@ const VIRTUAL_CERTIFICATIONS: WorkspaceModelCertification[] = [
   { modelId: 'upscale-image-topaz', blocks: { 'upscale-image': ['image_upscale'] } },
   { modelId: 'upscale-image-recraft-crisp', blocks: { 'upscale-image': ['image_upscale'] } },
   { modelId: 'upscale-video-seedvr', blocks: { 'upscale-video': ['video_upscale'] } },
-  { modelId: 'upscale-video-flashvsr', blocks: { 'upscale-video': ['video_upscale'] } },
   { modelId: 'upscale-video-topaz', blocks: { 'upscale-video': ['video_upscale'] } },
   { modelId: 'studio-chat-openai', blocks: { 'chat-box': ['chat_completion'] } },
   { modelId: 'studio-chat-gemini', blocks: { 'chat-box': ['chat_completion'] } },

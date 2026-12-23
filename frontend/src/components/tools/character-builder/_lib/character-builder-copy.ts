@@ -32,8 +32,8 @@ export const DEFAULT_CHARACTER_COPY = {
   "reset": "Reset",
   "resetDone": "Builder settings reset to defaults.",
   "authGate": {
-    "title": "Create an account to generate characters",
-    "body": "Guests can browse the builder and inspect public examples, but generation, uploads, and Media actions require an account.",
+    "title": "Sign in to continue",
+    "body": "Choose your look or plan a Recast scene here. Sign in to use your media, review the price and generate.",
     "primary": "Create account",
     "secondary": "Sign in",
     "close": "Close"

@@ -377,7 +377,7 @@ tariff remain unchanged; no paid generation was submitted.
 A replacement portrait and a product photograph occupy independent slots. A
 handoff changes only the portrait. The Direction / Dialogue switch retains the
 scene instruction, optional spoken line and optional MP3/WAV performance guide.
-Audio input has a 15 MiB file cap. The applied passage, rather than the original recording, is limited to 15 seconds. Unmounting
+Audio input has a 15 MiB file cap. The selected audio passage is limited to 15 seconds in New take and 45 seconds in Match the take. Unmounting
 the editor, replacing or removing media and navigation must not leak object URLs
 or let a delayed audio probe replace a newer selection. Leaving Recast pauses
 its video and audio players.
@@ -406,27 +406,41 @@ large aligned views. Generation is still an explicit user action. The eight-view
 sheet remains available from the ordinary composer on a fresh draft. The saved sheet
 viewer keeps the original file intact alongside the identity reference.
 
-### Duration and estimated price in the Recast draft
+### Recast methods, duration and price (23 December 2026)
 
-The draft suggests the length of the selected video passage, then that of the
-selected audio passage, then the script length at the Audio tool’s 150 words per minute.
-A direction without timing starts at six seconds. Suggestions round up to whole
-output seconds. An explicit selection takes precedence until the user chooses
-the automatic suggestion again. Overlong speech remains visible for editing.
-A reference clip can be up to 15 seconds, with at most 30 seconds of combined
-input and output. The draft preserves fractional source seconds for pricing.
+The public guide at `/tools/recast` compares two methods. A fresh web draft
+with a performance video can choose Match the take. The explicit guide choice
+`take=match` waits for a source. The guided entry does not replace saved work.
+Manual framing, an explicit output duration and unversioned drafts retain the
+New take route. A guest can stage validated settings during an explicit login,
+but needs to choose local files again. The tool does not read private jobs
+before authentication.
 
-The read-only Recast estimate projects the requested duration and source duration
-into the current 720p model price. Editing local media or the duration invalidates
-the displayed estimate. The isolated development preview can opt into the public
-price reader with CHARACTER_STUDIO_PREVIEW_PUBLIC_PRICING=1. Only the normalized
-mode, audio flag, resolution and durations are sent. Reserving funds would require
-a separate server quote from owned media, including its verified duration.
+- **New take** uses `method: 'direct'` or the legacy absent method. Wan 3
+  Prime accepts a portrait, optional product, audio or video guides and written
+  direction. Each selected track can be at most 15 seconds. The integer output
+  is 2–30 seconds and the exact video input plus output cannot exceed 30.
+  Timing suggestions use the video, then audio, then speech at 150 words per
+  minute. A direction alone starts at six seconds.
+- **Match the take** uses `method: 'match'` with HappyWan V2V and a portrait.
+  The selected video must measure 2–45 seconds at 24–60 fps. Optional audio
+  selection is also 2–45 seconds. The output timing equals that video passage,
+  including fractions. The schema requires auto framing. Neither duration nor
+  aspect ratio is sent as a provider override. A passage incompatible with the
+  other method requires an explicit new selection before preparation.
 
+`server/character-studio/recast-request.ts` keeps the older integer-duration
+schema for Studio and connected clients. The standalone union binds method
+to the presence of the source and mode. `recast-method.ts` selects the engine
+on the server. The estimate uses normalized method, duration, resolution and
+audio flags. A change to media, range, method or output invalidates the price.
+A paid quote requires verified owned originals and prepared excerpts. See
+`tests/character-studio-recast-matched-postgres.test.ts` for measured input
+plus output pricing, invalid frame rates and idempotent confirmation.
 
 Recast uses the same lazy `VideoExcerptSelector` as Modify. Local MP4/MOV (up
 to 100 MiB) and MP3/WAV (up to 15 MiB) retain their original object URL. A file
-over 15 s requires an explicit selection before a price or brief is available.
+over 15 s opens with an explicit passage selection before a price or brief is available. Match the take can extend this range to 45 seconds.
 Shorter files default to the whole track and can be trimmed too. Cancelling
 leaves the committed range unchanged. The local readers are cued and bounded to
 the selected interval. The JSON brief records each original name and its separate

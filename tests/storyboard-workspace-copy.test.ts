@@ -16,16 +16,6 @@ test('storyboard workspace copy applies a top-level localized override', () => {
   assert.equal(copy.subtitle, DEFAULT_STORYBOARD_COPY.subtitle);
 });
 
-test('storyboard workspace copy preserves target-note defaults around a partial override', () => {
-  const copy = resolveStoryboardWorkspaceCopy({
-    targetNotes: { seedance: 'Localized Seedance note' },
-  });
-
-  assert.equal(copy.targetNotes.seedance, 'Localized Seedance note');
-  assert.equal(copy.targetNotes.kling, DEFAULT_STORYBOARD_COPY.targetNotes.kling);
-  assert.equal(copy.targetNotes.klingFallback, DEFAULT_STORYBOARD_COPY.targetNotes.klingFallback);
-});
-
 test('storyboard workspace copy preserves style defaults around a partial override', () => {
   const copy = resolveStoryboardWorkspaceCopy({
     styles: { anime: 'Localized anime' },

@@ -19,6 +19,7 @@ import { recoverOpenAIImageResult, type OpenAIImageRecoveryDependencies } from '
 
 const PROVIDER_MODE = 'openai_images_direct';
 export type OpenAIImageExecutionParams = Parameters<typeof executeGoogleVertexImageGeneration>[0] & {
+  storyboardPatch?: import('./storyboard-operation').StoryboardPanelPatch;
   gpt25Payload?: OpenAIImagePayload;
   imagePaymentStatus?: OpenAIImagePaymentStatus;
   outputCompression?: number; complexity?: string | null; background?: string | null; preparedReferenceUrls?: string[];

@@ -72,8 +72,8 @@ test('adds target, style, and reference guidance', () => {
     referenceImageCount: 2,
   });
 
-  assert.match(plan.summary, /Seedance/i);
-  assert.match(plan.targetGuidance, /no real people/i);
+  assert.match(plan.summary, /video reference/i);
+  assert.match(plan.targetGuidance, /character identity/i);
   assert.match(plan.styleGuidance, /anime/i);
   assert.match(plan.referenceGuidance ?? '', /2 reference images/i);
   assert.match(plan.shots[3]?.visualPriority ?? '', /reference/i);

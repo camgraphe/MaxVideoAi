@@ -87,12 +87,14 @@ async function fetchJobsPage(
 
 type JobsKey = readonly ['jobs', string, number, string | null, JobFeedType, JobFeedSurface, boolean];
 
-export function useInfiniteJobs(pageSize = 12, options?: JobsFeedOptions) {
+export function useInfiniteJobs(pageSize = 12, options?: JobsFeedOptions & { enabled?: boolean }) {
   // Keep the server render and the first client render identical. Reading the
   // browser-only identity in the state initializer made SWR start immediately
   // on the client while the server rendered the idle state, which caused
   // Activity (and any other jobs feed) to hydrate with different controls.
-  const [cacheKey, setCacheKey] = useState<string | null>(null);
+  const [resolvedCacheKey, setCacheKey] = useState<string | null>(null);
+  // Public tools can mount their editor as guests without starting private history or polling.
+  const cacheKey = options?.enabled === false ? null : resolvedCacheKey;
   const feedType: JobFeedType =
     options?.type === 'image' || options?.type === 'video' ? options.type : 'all';
   const feedSurface: JobFeedSurface =
@@ -111,7 +113,7 @@ export function useInfiniteJobs(pageSize = 12, options?: JobsFeedOptions) {
   const feedScope = JSON.stringify([cacheKey, pageSize, feedType, feedSurface, includeActivityOrigin]);
   const lastRevalidateRef = useRef<number>(0);
   const pollingOwner = useRef<ReturnType<typeof createJobStatusPollingOwner> | null>(null);
-  const lastKnownUserIdRef = useRef<string | null>(typeof window === 'undefined' ? null : readLastKnownUserId());
+  const lastKnownUserIdRef = useRef<string | null>(null);
   const [stableStore, setStableStore] = useState<{
     scope: string;
     byId: Record<string, Job>;
@@ -119,7 +121,12 @@ export function useInfiniteJobs(pageSize = 12, options?: JobsFeedOptions) {
   }>({ scope: feedScope, byId: {}, order: [] });
 
   useEffect(() => {
-    if (typeof window === 'undefined') return undefined;
+    if (typeof window === 'undefined' || options?.enabled === false) {
+      lastKnownUserIdRef.current = null;
+      setCacheKey(null);
+      return;
+    }
+    lastKnownUserIdRef.current = readLastKnownUserId();
     let cancelled = false;
     const updateCacheKey = async (forceAnonymous = false) => {
       if (forceAnonymous) {
@@ -185,7 +192,7 @@ export function useInfiniteJobs(pageSize = 12, options?: JobsFeedOptions) {
       cancelled = true;
       subscription?.data?.subscription?.unsubscribe();
     };
-  }, []);
+  }, [options?.enabled]);
 
   useEffect(() => {
     setStableStore({ scope: feedScope, byId: {}, order: [] });

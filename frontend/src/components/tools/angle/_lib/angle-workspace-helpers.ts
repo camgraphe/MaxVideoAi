@@ -1,3 +1,5 @@
+import { ANGLE_ORBIT_ASSETS } from '../landing/angle-landing-assets';
+import { ANGLE_MULTI_OUTPUT_COUNT } from '@/lib/tools-angle';
 import { serializeAngleSourceImage } from './angle-source-image';
 import { listAngleToolEngines } from '@/config/tools-angle-engines';
 import { dispatchAnalyticsEvent } from '@/lib/analytics-client';
@@ -5,22 +7,27 @@ import { authFetch } from '@/lib/authFetch';
 import { prepareImageFileForUpload } from '@/lib/client-image-upload';
 import type { AngleToolEngineId, AngleToolNumericParams, AngleToolResponse } from '@/types/tools-angle';
 import type { AngleCopy } from './angle-workspace-copy';
-import type { AnglePreviewImage, PersistedAngleToolState, UploadedImage } from './angle-workspace-types';
+import type { BillingProductResponse, AnglePreviewImage, PersistedAngleToolState, UploadedImage } from './angle-workspace-types';
 
 export const ENGINES = listAngleToolEngines();
 export const DEFAULT_ENGINE_ID = ENGINES[0]?.id ?? 'flux-multiple-angles';
 export const DEFAULT_UPLOAD_LIMIT_MB = Number.isFinite(Number(process.env.NEXT_PUBLIC_ASSET_MAX_IMAGE_MB ?? '25'))
   ? Number(process.env.NEXT_PUBLIC_ASSET_MAX_IMAGE_MB ?? '25')
   : 25;
-export const ANGLE_GUEST_EXAMPLE_SOURCE_URL =
-  'https://media.maxvideoai.com/rendersthumbs/301cc489-d689-477f-94c4-0b051deda0bc/d49ec543-8b71-42bb-aa7e-ce5289e28187.webp';
-export const ANGLE_GUEST_EXAMPLE_OUTPUT_URL =
-  'https://media.maxvideoai.com/rendersthumbs/301cc489-d689-477f-94c4-0b051deda0bc/44d08767-2bba-4ece-9e37-00991db207af.webp';
+export const ANGLE_GUEST_EXAMPLE_SOURCE_URL = ANGLE_ORBIT_ASSETS.hero.front;
 export const ANGLE_TOOL_STORAGE_KEY = 'maxvideoai.tools.angle.v1';
 
 export function getAngleBillingProductKey(engineId: AngleToolEngineId, generateBestAngles: boolean): string {
   const family = engineId === 'qwen-multiple-angles' ? 'qwen' : 'flux';
   return `angle-${family}-${generateBestAngles ? 'multi' : 'single'}`;
+}
+
+export function angleEstimateUsd(product: BillingProductResponse['product'], key: string, multiple: boolean): number | null {
+  if (!product || product.productKey !== key || product.currency !== 'USD'
+    || (product.unitKind !== 'run' && product.unitKind !== 'image')
+    || !Number.isSafeInteger(product.unitPriceCents) || product.unitPriceCents < 0) return null;
+  const quantity = product.unitKind === 'image' && multiple ? ANGLE_MULTI_OUTPUT_COUNT : 1;
+  return product.unitPriceCents * quantity / 100;
 }
 
 export function clamp(value: number, min: number, max: number): number {

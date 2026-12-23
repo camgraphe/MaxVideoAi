@@ -2,6 +2,7 @@
 
 /* eslint-disable @next/next/no-img-element */
 
+import { ANGLE_SHOTS } from './angle/_lib/angle-shot-presets';
 import { serializeAngleSourceImage } from './angle/_lib/angle-source-image';
 import { ToolMediaHandoff } from '@/components/library/ToolMediaHandoff.client';
 import deepmerge from 'deepmerge';
@@ -22,10 +23,12 @@ import { ButtonLink } from '@/components/ui/Button';
 import { saveImageToLibrary, useInfiniteJobs } from '@/lib/api';
 import { authFetch } from '@/lib/authFetch';
 import { useI18n } from '@/lib/i18n/I18nProvider';
-import { resolveAngleEngineForParams } from '@/lib/tools-angle';
+import { applyCinemaSafeParams, resolveAngleEngineForParams } from '@/lib/tools-angle';
 import { useRequireAuth } from '@/hooks/useRequireAuth';
 import { FEATURES } from '@/content/feature-flags';
 import type { AngleToolEngineId, AngleToolNumericParams, AngleToolResponse } from '@/types/tools-angle';
+import { parseGuestAngle } from './angle/_lib/angle-guest-settings';
+import { useToolGuestSettings } from './useToolGuestSettings';
 import { AngleAuthGateModal } from './angle/_components/angle-auth-gate-modal';
 import { AngleGenerationSettingsPanel } from './angle/_components/angle-generation-settings-panel';
 import { AngleImageLibraryModal } from './angle/_components/angle-image-library-modal';
@@ -36,6 +39,7 @@ import { useAngleSourceImageHandlers } from './angle/_hooks/useAngleSourceImageH
 import { DEFAULT_ANGLE_COPY, type AngleCopy } from './angle/_lib/angle-workspace-copy';
 import {
   ANGLE_GUEST_EXAMPLE_SOURCE_URL,
+  angleEstimateUsd,
   ANGLE_TOOL_STORAGE_KEY,
   cleanupSourcePreview,
   collectAnglePreviewImages,
@@ -71,9 +75,13 @@ function AngleAccountWorkspace({ auth }: { auth: ReturnType<typeof useRequireAut
   const hasHydratedStorageRef = useRef(false);
   const [storageHydrated, setStorageHydrated] = useState(false);
   const [engineId, setEngineId] = useState<AngleToolEngineId>(DEFAULT_ENGINE_ID as AngleToolEngineId);
-  const [params, setParams] = useState<AngleToolNumericParams>({ rotation: 8, tilt: 2, zoom: 1.2 });
+  const [params, setParams] = useState<AngleToolNumericParams>(ANGLE_SHOTS.threeQuarter);
   const [safeMode, setSafeMode] = useState(true);
   const [generateBestAngles, setGenerateBestAngles] = useState(false);
+  const chooseAngle = (next: AngleToolNumericParams) => {
+    const { rotation, tilt, zoom } = applyCinemaSafeParams(next, safeMode);
+    setParams({ rotation, tilt: generateBestAngles ? 0 : tilt, zoom });
+  };
   const [uploading, setUploading] = useState(false);
   const [sourceImage, setSourceImage] = useState<UploadedImage | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -102,25 +110,22 @@ function AngleAccountWorkspace({ auth }: { auth: ReturnType<typeof useRequireAut
   const effectiveEngineId = useMemo(() => resolveAngleEngineForParams(engineId, params), [engineId, params]);
   const billingProductKey = getAngleBillingProductKey(effectiveEngineId, generateBestAngles);
 
-  const { data: billingProductData } = useSWR(
+  const { data: billingProductData, error: priceError, mutate: reloadPrice } = useSWR(
     `/api/billing-products?productKey=${encodeURIComponent(billingProductKey)}`,
     async (url: string) => {
       const response = await authFetch(url);
       const payload = (await response.json().catch(() => null)) as BillingProductResponse | null;
-      if (!response.ok || !payload?.ok || !payload.product) {
+      if (!response.ok || !payload?.ok || !payload.product || angleEstimateUsd(payload.product, billingProductKey, generateBestAngles) === null) {
         throw new Error(payload?.error ?? copy.priceError);
       }
       return payload.product;
     },
-    { keepPreviousData: true }
+    { keepPreviousData: false }
   );
 
-  const estimatedCostUsd = useMemo(() => {
-    if (!billingProductData?.unitPriceCents) return 0;
-    return Number((billingProductData.unitPriceCents / 100).toFixed(4));
-  }, [billingProductData?.unitPriceCents]);
+  const estimatedCostUsd = priceError ? null : angleEstimateUsd(billingProductData, billingProductKey, generateBestAngles);
 
-  const { stableJobs: angleJobs } = useInfiniteJobs(12, { surface: 'angle' });
+  const { stableJobs: angleJobs } = useInfiniteJobs(12, { surface: 'angle', enabled: Boolean(user) });
   const recentAngleJobs = useMemo<RecentAngleJobEntry[]>(() => {
     const currentJobId = result?.jobId ?? null;
     return angleJobs
@@ -195,6 +200,18 @@ function AngleAccountWorkspace({ auth }: { auth: ReturnType<typeof useRequireAut
     }
   }, [authLoading, engineId, generateBestAngles, params, result, safeMode, selectedOutputIndex, sourceImage, storageHydrated, storageKey]);
 
+  useToolGuestSettings({
+    surface: '/app/tools/angle', owner: user?.id, skip: authLoading || !storageHydrated,
+    build: () => ({ engineId, params, safeMode, generateBestAngles }), parse: parseGuestAngle,
+    restore: (choices) => {
+      if (sourceImage || result) return;
+      setEngineId(choices.engineId);
+      setSafeMode(choices.safeMode);
+      setParams(choices.params);
+      setGenerateBestAngles(choices.generateBestAngles);
+    },
+  });
+
   useEffect(() => {
     if (authLoading || user) return;
     if (guestExampleDismissed) return;
@@ -203,8 +220,8 @@ function AngleAccountWorkspace({ auth }: { auth: ReturnType<typeof useRequireAut
       id: 'guest-example:angle-stage',
       url: ANGLE_GUEST_EXAMPLE_SOURCE_URL,
       previewUrl: ANGLE_GUEST_EXAMPLE_SOURCE_URL,
-      width: 640,
-      height: 357,
+      width: 1600,
+      height: 1200,
       name: copy.referenceName,
       source: 'example',
     });
@@ -323,31 +340,41 @@ function AngleAccountWorkspace({ auth }: { auth: ReturnType<typeof useRequireAut
       <div className="flex flex-1 min-w-0 flex-col md:flex-row">
         <AppSidebar />
         <main className="flex-1 min-w-0 overflow-y-auto p-5 lg:p-7">
-          <div className="w-full space-y-6">
-            <div>
+          <div className="mx-auto w-full max-w-[1480px] space-y-5">
+            <div className="flex flex-wrap items-start gap-x-5 gap-y-3">
               <ButtonLink href="/app/tools" variant="outline" linkComponent={Link} className="gap-2">
                 <ArrowLeft className="h-4 w-4" />
                 {copy.back}
               </ButtonLink>
+              <div>
+                <h1 className="text-2xl font-semibold tracking-tight text-text-primary sm:text-3xl">{copy.title}</h1>
+                <p className="mt-1 text-sm text-text-secondary">{copy.intro}</p>
+              </div>
             </div>
 
-            <div className="grid gap-6 xl:grid-cols-[minmax(0,1.2fr)_minmax(340px,0.8fr)]">
+            <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,0.96fr)_minmax(0,1.04fr)] xl:grid-cols-[minmax(0,0.94fr)_minmax(0,1.06fr)]">
               <AngleGenerationSettingsPanel
                 copy={copy}
                 engineId={engineId}
                 engines={ENGINES}
                 error={error}
                 estimatedCostUsd={estimatedCostUsd}
+                priceFailed={Boolean(priceError)}
+                onRetryPrice={() => { void reloadPrice().catch(() => undefined); }}
+                safeMode={safeMode}
                 fileInputRef={fileInputRef}
                 generateBestAngles={generateBestAngles}
                 generating={generating}
                 onAuthRequired={openAuthGate}
-                onEngineIdChange={setEngineId}
+                onEngineIdChange={id => {
+                  if (id === 'flux-multiple-angles' && params.tilt < 0) setParams({ ...params, tilt: 0 });
+                  setEngineId(id);
+                }}
                 onFileSelect={handleFileSelect}
                 onGenerate={handleGenerate}
                 onGenerateBestAnglesChange={setGenerateBestAngles}
                 onLibraryOpen={() => setLibraryModalOpen(true)}
-                onParamsChange={setParams}
+                onParamsChange={chooseAngle}
                 onRemoveSource={handleRemoveSource}
                 onSourceDragActiveChange={setSourceDragActive}
                 onSourceDrop={handleSourceDrop}
@@ -373,7 +400,9 @@ function AngleAccountWorkspace({ auth }: { auth: ReturnType<typeof useRequireAut
                 result={result}
                 savingOutputUrl={savingOutputUrl}
                 selectedOutputIndex={selectedOutputIndex}
-                showGuestExampleOutput={!user && sourceImage?.source === 'example'}
+                params={params}
+                onChooseShot={chooseAngle}
+                guestExample={!user && sourceImage?.source === 'example'}
               />
             </div>
           </div>

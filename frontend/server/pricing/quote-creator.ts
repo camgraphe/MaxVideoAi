@@ -1,3 +1,4 @@
+import { isHappyWanSourceDuration } from '@/lib/happywan';
 import {
   projectCanonicalQuoteToSnapshot,
   quoteCanonicalPricing,
@@ -59,10 +60,10 @@ export function quoteCreatorProviderBillingSnapshot(input: {
 }
 
 const CANONICAL_CREATOR_ENGINES: Partial<Record<CreatorToolId, readonly string[]>> = {
-  'product-photo-editor': ['nano-banana-2', 'gpt-image-2-5-flare'],
-  'product-video-editor': ['wan-3'],
-  'lip-sync': ['wan-3'],
-  'motion-transfer': ['wan-3'],
+  'product-photo-editor': ['nano-banana-2', 'gpt-image-2-5-flare', 'gpt-image-2-5-sunburst'],
+  'product-video-editor': ['wan-3', 'happywan'],
+  'lip-sync': ['wan-3', 'happywan'],
+  'motion-transfer': ['wan-3', 'happywan'],
 };
 
 /** Called only after the creator profile and owned source facts have been validated. */
@@ -72,6 +73,18 @@ export async function computeCanonicalCreatorBillingSnapshot(
   dependencies: { pricingPolicy?: ResolveServerPricingPolicyDependencies } = {},
 ): Promise<PricingSnapshot> {
   if (!CANONICAL_CREATOR_ENGINES[toolId]?.includes(context.engine.id)) throw new Error('CREATOR_PRICING_UNAVAILABLE');
+  if (context.engine.id === 'happywan') {
+    const seconds = context.inputVideoDurationSec;
+    const motion = toolId === 'motion-transfer';
+    const portrait = toolId === 'lip-sync' && context.mode === 'ref2v';
+    const valid = portrait
+      ? !context.hasVideoInput && (seconds ?? 0) === 0 && isHappyWanSourceDuration(context.durationSec) && Number.isInteger(context.durationSec)
+      : isHappyWanSourceDuration(seconds) && context.mode === (motion ? 'ref2v' : 'v2v')
+        && context.durationSec === (motion ? Math.ceil(seconds) : seconds);
+    if (!valid) {
+      throw new Error('CREATOR_PRICING_UNAVAILABLE');
+    }
+  }
   const pricingDetails = context.engine.pricingDetails ?? await getPricingDetails(context.engine.id);
   // Keep vendor routing with its existing owner. Generic model prices and manual customer
   // tariff cells do not define this distinct tool product's commercial policy.

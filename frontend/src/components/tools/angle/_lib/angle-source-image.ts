@@ -1,3 +1,4 @@
+import type { MediaReadAccess } from '@/lib/media-read-access';
 import { parseImageDisplay } from '@/lib/image-display';
 import { isSignedMediaUrl } from '@/lib/media';
 import { readMediaFacts } from '@/lib/media-identity';
@@ -23,4 +24,14 @@ export function serializeAngleSourceImage(image: UploadedImage): UploadedImage |
     readAccessOwnerId: image.readAccessOwnerId, readAccessRef: image.readAccessRef,
     readAccessRevision: image.readAccessRevision,
   };
+}
+
+// The canvas and thumbnail share the display lease. The generation URL remains untouched.
+export function angleDisplaySource(image: UploadedImage, access: MediaReadAccess) {
+  if (image.previewUrl?.startsWith('blob:')) return image.previewUrl;
+  const display = parseImageDisplay(image.imageDisplay, image.url, image.previewUrl);
+  if (image.readAccessRef || image.readAccessOwnerId) {
+    return (display ? access.previewAccessUrl : undefined) ?? access.accessUrl ?? access.thumbnailAccessUrl;
+  }
+  return display?.url ?? image.previewUrl ?? image.url;
 }

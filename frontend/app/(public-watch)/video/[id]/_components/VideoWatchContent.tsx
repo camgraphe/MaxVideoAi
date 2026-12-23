@@ -3,6 +3,7 @@ import { resolveVideoSitemapDates } from '@/server/sitemaps/video-dates';
 import { academyCopy } from '@/lib/academy/copy';
 import Link from 'next/link';
 import { Suspense } from 'react';
+import { storyboardStudyLink } from '@/lib/storyboard-examples';
 import { academyStudyLink } from '@/lib/academy/entry-links';
 import { cookies } from 'next/headers';
 import { ExampleReaderContent } from '@/components/examples/ExampleReaderContent';
@@ -30,7 +31,9 @@ export async function VideoWatchContent({ page, quoteContext, deferRelated = fal
   const locale = resolveCookieLocale(cookieStore.get(LOCALE_COOKIE)?.value, cookieStore.get('NEXT_LOCALE')?.value);
   const copy = videoWatchCopy(locale);
   if (!detail) return <VideoUnavailableState backHref={localizeMarketingPathname(page?.signals.parentPath ?? '/examples', locale)}/>;
-  const study = page?.isEligible ? academyStudyLink(locale, new URL(page.signals.canonicalUrl).pathname) : null;
+  const eligiblePath = page?.isEligible ? new URL(page.signals.canonicalUrl).pathname : null;
+  const study = eligiblePath ? academyStudyLink(locale, eligiblePath) : null;
+  const storyboard = eligiblePath ? storyboardStudyLink(locale, eligiblePath) : null;
   const playbackPoster = page
     ? buildOptimizedPosterUrl(page.video.thumbUrl ?? FALLBACK_POSTER, { width: 1200, quality: 72 }) ?? page.video.thumbUrl ?? FALLBACK_POSTER
     : detail.posterUrl;
@@ -105,6 +108,11 @@ export async function VideoWatchContent({ page, quoteContext, deferRelated = fal
         />
       </p>
     )}
+    {storyboard && <p className="mt-5 px-5 text-sm leading-6 sm:px-0" data-storyboard-guide>
+      <Link href={storyboard.href} prefetch={false} className="font-medium underline underline-offset-4 hover:text-brand">
+        {storyboard.label}
+      </Link>
+    </p>}
     {study && <p className="mt-5 px-5 text-sm leading-6 sm:px-0" data-academy-guides="film">
       <span className="text-text-secondary">{academyCopy[locale].guide} · </span>
       <Link href={study.href} prefetch={false} className="font-medium underline underline-offset-4 hover:text-brand">{study.title}</Link>

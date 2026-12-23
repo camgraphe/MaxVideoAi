@@ -14,7 +14,9 @@ export async function lockQuotedRecastPolicy(executor: TransactionQueryExecutor,
   if (loaded.status !== 'loaded') throw new CustomerTariffRevisionError();
   const { policy } = await resolveServerBillingPolicy(RECAST_PRICING_SELECTOR, null, { loadOverrides: async () => loaded });
   const provenance = snapshot?.meta?.pricingPolicy as Record<string, unknown> | undefined;
-  if (engineId !== 'wan-3-prime' || policy.source !== 'database' || policy.matchedBy !== 'precise'
+  // Existing quotes predate the optional engine marker and all used Wan 3 Prime.
+  const quotedEngine = snapshot?.meta?.recastEngineId ?? 'wan-3-prime';
+  if ((engineId !== 'wan-3-prime' && engineId !== 'happywan') || quotedEngine !== engineId || policy.source !== 'database' || policy.matchedBy !== 'precise'
     || !isValidRecastPricingRule(policy.rule) || snapshot?.currency !== 'USD'
     || snapshot.meta?.customerProduct !== RECAST_PRODUCT_ID
     || snapshot.meta.providerCostMultiplier !== 1 + policy.rule.marginPercent

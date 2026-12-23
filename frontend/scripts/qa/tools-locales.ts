@@ -4,6 +4,9 @@ const TOOLS_INTERNAL_PATHS = [
   '/models',
   '/examples',
   '/blog',
+  '/tools/storyboard',
+  '/tools/recast',
+  '/tools/video-restoration',
   '/tools/angle',
   '/tools/character-builder',
   '/tools/upscale',
@@ -12,39 +15,73 @@ const TOOLS_INTERNAL_PATHS = [
 
 const fixtures: LocaleFixture[] = [
   {
+    englishPath: '/tools/recast',
+    localizableInternalPaths: TOOLS_INTERNAL_PATHS,
+    requiredTextByLocale: {
+      fr: ['Changez le personnage d’une vidéo', 'Suivre la prise', 'Ouvrir Recast'],
+      es: ['Cambia el personaje de un video', 'Seguir la toma', 'Abrir Recast'],
+    },
+    forbiddenTextByLocale: {
+      fr: ['Recast a character in a video', 'Match the take'],
+      es: ['Recast a character in a video', 'Match the take'],
+    },
+  },
+  {
+    englishPath: '/tools/video-restoration',
+    localizableInternalPaths: TOOLS_INTERNAL_PATHS,
+    requiredTextByLocale: {
+      fr: ['Comment réparer votre vidéo', 'Grain qui scintille', 'Réglages et limites'],
+      es: ['¿Cómo reparar tu video?', 'Grano que parpadea', 'Ajustes y límites'],
+    },
+    forbiddenTextByLocale: {
+      fr: ['How can I fix my video?'], es: ['How can I fix my video?'],
+    },
+  },
+  {
+    englishPath: '/tools/storyboard',
+    localizableInternalPaths: TOOLS_INTERNAL_PATHS,
+    requiredTextByLocale: {
+      fr: ['Du scénario au découpage', 'Essayer cette scène'],
+      es: ['Del guion a la secuencia', 'Probar esta escena'],
+    },
+    forbiddenTextByLocale: {
+      fr: ['From a brief to a sequence'], es: ['From a brief to a sequence'],
+    },
+  },
+  {
     englishPath: '/tools/angle',
     localizableInternalPaths: TOOLS_INTERNAL_PATHS,
     requiredTextByLocale: {
-      fr: ['angle de caméra sans reconstruire'],
-      es: ['ángulo de cámara sin reconstruir la imagen'],
+      fr: ['Changez l’angle de caméra'],
+      es: ['Cambia el ángulo de cámara'],
     },
     forbiddenTextByLocale: {
-      fr: ['Change Camera Angle Without Rebuilding the Image'],
-      es: ['Change Camera Angle Without Rebuilding the Image'],
+      fr: ['Change Camera Angle with AI from One Image'],
+      es: ['Change Camera Angle with AI from One Image'],
     },
   },
   {
     englishPath: '/tools/character-builder',
     localizableInternalPaths: TOOLS_INTERNAL_PATHS,
     requiredTextByLocale: {
-      fr: ['référence personnage réutilisable'],
-      es: ['referencia de personaje reutilizable'],
+      fr: ['Des personnages IA cohérents'],
+      es: ['Personajes IA consistentes'],
     },
     forbiddenTextByLocale: {
-      fr: ['Create a reusable character reference for consistent AI images and video'],
-      es: ['Create a reusable character reference for consistent AI images and video'],
+      fr: ['Consistent AI characters. Ready for their next scene.'],
+      es: ['Consistent AI characters. Ready for their next scene.'],
     },
   },
   {
     englishPath: '/tools/upscale',
     localizableInternalPaths: TOOLS_INTERNAL_PATHS,
     requiredTextByLocale: {
-      fr: ['Upscalez vos assets'],
-      es: ['Upscalea assets'],
+      fr: ['Agrandissez vos images et vidéos'],
+      es: ['Amplía imágenes y videos'],
     },
     forbiddenTextByLocale: {
       fr: [
-        'Upscale assets before they move through the pipeline',
+        'AI image and video upscaler',
         'Upscale Studio',
         'Delivery asset',
         'Input',
@@ -53,7 +90,7 @@ const fixtures: LocaleFixture[] = [
         'One output, reused everywhere',
       ],
       es: [
-        'Upscale assets before they move through the pipeline',
+        'AI image and video upscaler',
         'Upscale Studio',
         'Delivery asset',
         'Input',
@@ -67,12 +104,12 @@ const fixtures: LocaleFixture[] = [
     englishPath: '/tools/background-removal',
     localizableInternalPaths: TOOLS_INTERNAL_PATHS,
     requiredTextByLocale: {
-      fr: ['Supprimer l’arrière-plan vidéo'],
-      es: ['eliminar fondos de video'],
+      fr: ['Supprimez le fond de vos vidéos'],
+      es: ['Elimina el fondo de tus videos'],
     },
     forbiddenTextByLocale: {
-      fr: ['Remove video backgrounds'],
-      es: ['Remove video backgrounds'],
+      fr: ['Remove the background from your video.'],
+      es: ['Remove the background from your video.'],
     },
   },
 ];

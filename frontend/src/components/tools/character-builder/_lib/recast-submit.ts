@@ -2,12 +2,13 @@ import { authFetch } from '@/lib/authFetch';
 import { prepareImageFileForUpload } from '@/lib/client-image-upload';
 import { uploadAudioInChunks, shouldUseChunkedVideoUpload, uploadVideoFile } from '@/lib/client-video-upload';
 import { LIVE_PRICING_POLICY_REVISION, PRICING_POLICY_HEADER } from '@/lib/membership-policy';
-import type { RecastResolution, RecastFraming } from '@/lib/character-studio-recast-format';
+import type { RecastResolution, RecastFraming, RecastMethod } from '@/lib/character-studio-recast-format';
 import type { RecastTrack } from '../_components/useRecastTrack';
 
 export type RecastImage = { name: string; url: string; file?: File; jobId?: string };
 export type RecastSetup = {
   portrait: RecastImage;
+  method?: RecastMethod;
   product: RecastImage | null;
   video: RecastTrack | null;
   audio: RecastTrack | null;
@@ -90,7 +91,7 @@ export async function prepareRecastQuote(
 ): Promise<RecastQuote> {
   const mode = s.video ? 'v2v' : s.audio || s.product ? 'ref2v' : 'i2v';
   await json(
-    await authFetch('/api/tools/character-studio/recast/prepare?mode=' + mode, { signal, cache: 'no-store' }),
+    await authFetch('/api/tools/character-studio/recast/prepare?mode=' + mode + (s.method === 'match' ? '&method=match' : ''), { signal, cache: 'no-store' }),
   );
   signal.throwIfAborted();
   const uploadCancellation = new AbortController();
@@ -118,6 +119,7 @@ export async function prepareRecastQuote(
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           portrait,
+          ...(s.method === 'match' ? { method: s.method } : {}),
           product,
           video,
           audio,

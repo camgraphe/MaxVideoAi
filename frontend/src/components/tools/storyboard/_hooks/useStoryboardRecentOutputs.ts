@@ -35,6 +35,7 @@ export type StoryboardRecentOutput = {
 type StoryboardRecentOutputsResponse = {
   ok?: boolean;
   outputs?: StoryboardRecentOutput[];
+  nextCursor?: string | null;
   error?: string;
 };
 
@@ -45,8 +46,9 @@ export function useStoryboardRecentOutputs(captureAccountRequest: CaptureStorybo
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const sequence = useRef(0);
+  const [cursor, setCursor] = useState<string | null>(null);
 
-  const refresh = useCallback(async () => {
+  const read = useCallback(async (page?: { cursor: string } | { jobId: string }) => {
     const attempt = ++sequence.current;
     const request = captureAccountRequest();
     if (!request) {
@@ -59,7 +61,8 @@ export function useStoryboardRecentOutputs(captureAccountRequest: CaptureStorybo
     setLoading(true);
     setError(null);
     try {
-      const response = await authFetch(STORYBOARD_RECENT_OUTPUTS_URL, {
+      const url = page ? STORYBOARD_RECENT_OUTPUTS_URL + '&' + new URLSearchParams(page).toString() : STORYBOARD_RECENT_OUTPUTS_URL;
+      const response = await authFetch(url, {
         headers: { Authorization: `Bearer ${request.accessToken}` }, signal: request.signal,
       });
       const payload = (await response.json().catch(() => null)) as StoryboardRecentOutputsResponse | null;
@@ -68,18 +71,25 @@ export function useStoryboardRecentOutputs(captureAccountRequest: CaptureStorybo
         throw new Error(payload?.error ?? 'recent_outputs_failed');
       }
       const nextOutputs = Array.isArray(payload.outputs) ? payload.outputs.filter((output) => Boolean(output.url)) : [];
-      setOutputs(nextOutputs);
+      if (page && 'jobId' in page) {
+        const match = nextOutputs.find(output => output.jobId === page.jobId);
+        if (!match) throw new Error('board_unavailable');
+        setOutputs(previous => previous.some(row => row.id === match.id) ? previous : [...previous, match]);
+        return [match];
+      }
+      setCursor(payload.nextCursor ?? null);
+      setOutputs(previous => page ? [...previous, ...nextOutputs.filter(row => !previous.some(old => old.id === row.id))] : nextOutputs);
       return nextOutputs;
     } catch (loadError) {
       if (!isCurrent()) return [];
       setError(loadError instanceof Error ? loadError.message : 'recent_outputs_failed');
-      setOutputs([]);
       return [];
     } finally {
       if (isCurrent()) setLoading(false);
     }
   }, [captureAccountRequest]);
 
+  const refresh = useCallback(() => read(), [read]);
   useEffect(() => {
     void refresh();
     return () => { sequence.current += 1; };
@@ -90,5 +100,10 @@ export function useStoryboardRecentOutputs(captureAccountRequest: CaptureStorybo
     loading,
     error,
     refresh,
+    older: cursor ? () => { void read({ cursor }); } : undefined,
+    locate: async (jobId: string, select: (output: StoryboardRecentOutput) => void) => {
+      const match = outputs.find(row => row.jobId === jobId) ?? (await read({ jobId }))[0];
+      if (match && captureAccountRequest()?.isCurrent()) select(match);
+    },
   };
 }

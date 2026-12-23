@@ -2,6 +2,7 @@
 
 import { lazy, Suspense } from 'react';
 import { Scissors, X } from 'lucide-react';
+import { HAPPYWAN_MAX_DURATION_SEC, HAPPYWAN_MIN_DURATION_SEC } from '@/lib/happywan';
 import { RECAST_MAX_SOURCE_SECONDS } from '@/lib/character-studio-recast-timing';
 import type { StudioCopy } from '../_lib/character-studio-copy';
 import type { RecastTrack, RecastTrackControl } from './useRecastTrack';
@@ -125,16 +126,21 @@ export function CharacterStudioRecastPassage({
 
 export function RecastPassageDialog({
   kind,
+  matched,
   control,
   copy,
 }: {
   kind: 'video' | 'audio';
+  matched: boolean;
   control: RecastTrackControl;
   copy: StudioCopy;
 }) {
   const { track } = control;
   if (!track?.originalSeconds || !control.editing) return null;
   const duration = track.originalSeconds;
+  const maxDurationSec = matched ? HAPPYWAN_MAX_DURATION_SEC : RECAST_MAX_SOURCE_SECONDS;
+  const startSec = track.range?.startSec ?? 0;
+  const endSec = track.range ? Math.min(track.range.endSec, startSec + maxDurationSec) : Math.min(duration, RECAST_MAX_SOURCE_SECONDS);
   return (
     <Suspense fallback={<p role="status">{copy.readDuration}</p>}>
       <Selector
@@ -143,11 +149,11 @@ export function RecastPassageDialog({
         locale={copy.recastLocale}
         previewUrl={track.url}
         durationSec={duration}
-        initialRange={track.range ?? { startSec: 0, endSec: Math.min(duration, RECAST_MAX_SOURCE_SECONDS) }}
+        initialRange={{ startSec, endSec }}
         limits={{
           sourceFieldId: kind,
-          minDurationSec: null,
-          maxDurationSec: RECAST_MAX_SOURCE_SECONDS,
+          minDurationSec: matched ? HAPPYWAN_MIN_DURATION_SEC : null,
+          maxDurationSec,
           maxSizeMB: kind === 'video' ? 100 : 15,
           durationPolicy: 'requested',
         }}

@@ -202,9 +202,14 @@ quote and transaction-locked confirmation. The exact database selector is
 flat/audio/upscale extras, and a supplier coefficient between ×1 and ×10
 (`marginPercent = coefficient - 1`). Missing or unavailable scoped policy closes
 quoting; neither a generic Wan tariff nor a global/versioned policy substitutes
-for it. Supplier routing stays with Wan 3 Prime. The cost facts remain the native
-Wan input-plus-output owner: exact trimmed video seconds plus generated seconds,
-with audio excluded from video duration. Standard cent rounding is unchanged.
+for it. New take uses Wan 3 Prime with the exact trimmed video input and
+generated seconds. Match the take, added 23 December, requires HappyWan V2V.
+Its measured source duration also determines the output duration, including
+fractions. Both durations contribute to the price. Audio never adds video
+seconds. The matched snapshot records the exact route in `meta.recastEngineId`.
+Legacy snapshots keep their historical Wan 3 Prime identity. The locked
+reservation checks engine, mode, native facts and the same scoped revision.
+Standard cent rounding is unchanged.
 
 Authored admin scenarios use the pure standard-definition projection in `buildPublicPricingFacts`, sharing the native Wan duration facts without importing live quote/policy readers; every scenario is checked against the public Recast reader for exact supplier cost, currency, unit and quantity parity.
 
@@ -1334,7 +1339,13 @@ unchanged.
 ### Upscale mode parity correction (2026-09-30)
 
 Provider and price estimation share supported target/factor normalization.
-Explicit `factor` is honored for SeedVR2 as well as FlashVSR; a target is ignored
+As of 23 December 2026, FlashVSR is retired from new quotes, submissions,
+catalogue choices and Studio certification. Keep its saved receipts, historical
+price lookups and callback identifiers resolvable. A new Topaz video target
+above 4× now fails before any reservation. Inspect the actual source for image
+resolution targets and PNG-only Recraft submissions before quoting.
+
+For historical reconciliation, explicit `factor` is honored for SeedVR2 as well as FlashVSR; a target is ignored
 for factor processing. The server context forwards the requested mode, and the
 pure/admin previews use the same calculator. Target-mode Topaz/SeedVR2 quotes
 retain their preceding totals. FlashVSR factor scenario IDs carry `2x`/`4x` and

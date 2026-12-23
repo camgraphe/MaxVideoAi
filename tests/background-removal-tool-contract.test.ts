@@ -160,7 +160,7 @@ test('background removal library and recent flows stay scoped to video assets', 
   assert.match(recentActionsSource, /source:\s*'background-removal'/);
   assert.match(recentActionsSource, /kind:\s*'video'/);
   assert.match(recentActionsSource, /sourceOutputId:\s*`\$\{item\.job\.jobId\}:video:0`/);
-  assert.match(recentJobsSource, /useInfiniteJobs\(12,\s*\{\s*surface:\s*'background-removal'\s*\}\)/);
+  assert.match(recentJobsSource, /useInfiniteJobs\(12,\s*\{\s*surface:\s*'background-removal', enabled: Boolean\(user\)\s*\}\)/);
   assert.match(sourceMediaSource, /type LibrarySource = 'all' \| 'upload' \| 'generated' \| 'background-removal'/);
   assert.match(mediaAssetsSource, /source IN \('upload', 'storyboard', 'character', 'angle', 'upscale', 'background-removal'\)/);
   assert.match(adminPendingSource, /readModerationQueue/);

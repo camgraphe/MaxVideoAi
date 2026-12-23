@@ -1,3 +1,4 @@
+import { englishToolPath, localizedToolPath } from '../../i18n/tool-pathnames';
 import type { NextRequest } from 'next/server';
 import { NextResponse } from 'next/server';
 import createMiddleware from 'next-intl/middleware';
@@ -268,6 +269,9 @@ function localizePathForLocale(targetLocale: AppLocale, pathWithoutLocale: strin
   }
   const [first, ...rest] = segments;
   const english = LOCALIZED_SEGMENT_TO_ENGLISH.get(first.toLowerCase()) ?? first;
+  const path = `/${segments.join('/')}`;
+  const tool = localizedToolPath(targetLocale, englishToolPath(path) ?? `/${[english, ...rest].join('/')}`);
+  if (tool) return tool;
   const fallback = marketingPageFallback(`/${[english, ...rest].join('/')}`, targetLocale);
   if (fallback) return localizePathForLocale(targetLocale, fallback);
   const localizedFirst = ENGLISH_SEGMENT_TO_LOCALIZED.get(english.toLowerCase())?.[targetLocale] ?? english;

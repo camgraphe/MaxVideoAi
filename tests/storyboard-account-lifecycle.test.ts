@@ -129,6 +129,14 @@ test('the normal Kling bundle generates, persists and hides only its own include
     await f.respond(hidden,{ok:true});
     assert.equal(f.w.resultPanel.klingFirstFrame.url,'https://example.invalid/A-first.png');
     assert.ok(f.w.localStorage.getItem('maxvideoai.storyboard.klingFirstFrames.v1:account-A'));
+    assert.equal(f.w.resultPanel.canSendOpening,true);
+    await f.w.fx.act(async()=>f.w.resultPanel.onApplyToGenerator(true,true));
+    const handoff=JSON.parse(f.w.sessionStorage.getItem('maxvideoai.storyboard.generatorHandoff.v1:account-A'));
+    assert.equal(handoff.imageUrl,'https://example.invalid/A-first.png');
+    assert.equal(handoff.engineId,'kling-v4-5-preview');
+    assert.equal(handoff.mode,'i2v');
+    assert.equal(handoff.jobId,'A-first');
+    assert.equal(f.w.requests.filter((x:any)=>x.url==='/api/images/generate').length,2);
     assert.equal(f.w.builder.submission.running,false);
   }finally{await f.close();}
 });
@@ -229,4 +237,160 @@ test('unresolved authentication does not double initial estimates or retire a sa
     assert.equal(f.w.builder.prompt.subject,'Keep the current owned draft');
     assert.equal(estimates().length,3,'same-account refresh must not remount pricing');
   }finally{await f.close();}
+});
+
+test('example is reversible, does not upload demo assets, and preserves each cut while switching shot counts', async () => {
+  const f = await mountStoryboard({ userId: null });
+  try {
+    await f.edit('Keep this initial brief');
+    await f.w.fx.act(async () => f.w.resultPanel.onToggleExample());
+    assert.match(f.w.builder.prompt.subject, /courier/);
+    await f.w.fx.act(async () => f.w.resultPanel.onDirectionChange(1, 'Pan left past the clock'));
+    await f.w.fx.act(async () => f.w.builder.output.onLengthPresetSelect('long'));
+    assert.equal(f.w.resultPanel.plan.shots.length, 8);
+    assert.ok(f.w.resultPanel.plan.shots.every((shot: { direction: string }) => shot.direction));
+    await f.w.fx.act(async () => f.w.builder.output.onLengthPresetSelect('medium'));
+    assert.equal(f.w.resultPanel.plan.shots[1].direction, 'Pan left past the clock');
+    await f.w.fx.act(async () => f.w.resultPanel.onToggleExample());
+    assert.equal(f.w.builder.prompt.subject, 'Keep this initial brief');
+    assert.equal(f.w.requests.length, 0);
+    await f.w.fx.act(async () => f.w.builder.submission.onGenerate());
+    assert.equal(f.w.requests.length, 0);
+    assert.ok(f.w.document.querySelector('[role=dialog]'));
+  } finally { await f.close(); }
+});
+
+test('a completed board keeps its own shot directions and dialogue across video targets with no new charge', async () => {
+  const f = await mountStoryboard();
+  try {
+    await f.edit('The last train');
+    await f.w.fx.act(async () => f.w.resultPanel.onDirectionChange(3, 'Pan left past the clock'));
+    await f.w.fx.act(async () => f.w.builder.prompt.onDialogueChange('Wait for me!'));
+    await f.w.fx.act(async () => f.w.builder.submission.onGenerate());
+    const renders = () => f.w.requests.filter((entry: { url: string }) => entry.url === '/api/images/generate');
+    const body = JSON.parse(renders()[0].init.body);
+    assert.deepEqual(body.metadata.storyboard, { role: 'board', targetModel: 'seedance' });
+    assert.match(body.prompt, /Shot 4 direction: Pan left past the clock/);
+    assert.equal(body.imageUrls.length, 1, 'only a blank layout is sent without user references');
+    await f.respond(renders()[0], generated);
+    await f.edit('New unrelated brief');
+    await f.w.fx.act(async () => f.w.builder.prompt.onDialogueChange('Private new words'));
+    for (const id of ['happywan', 'wan-3', 'kling-v4', 'seedance-2-6']) {
+      await f.w.fx.act(async () => f.w.resultPanel.onDestinationChange(id));
+      await f.w.fx.act(async () => f.w.resultPanel.onApplyToGenerator());
+      const saved = JSON.parse(f.w.sessionStorage.getItem('maxvideoai.storyboard.generatorHandoff.v1:account-A'));
+      assert.equal(saved.engineId, id);
+      assert.equal(saved.startFrameImageUrl, null);
+      assert.match(saved.prompt, /Pan left past the clock/);
+      assert.match(saved.prompt, /Wait for me!/);
+      assert.doesNotMatch(saved.prompt, /Private new words|unrelated brief/);
+    }
+    assert.equal(renders().length, 1);
+    await f.w.fx.act(async () => f.w.resultPanel.onSelectRecentOutput(f.w.resultPanel.recentOutputs[0]));
+    await f.w.fx.act(async () => f.w.resultPanel.onApplyToGenerator());
+    const saved = JSON.parse(f.w.sessionStorage.getItem('maxvideoai.storyboard.generatorHandoff.v1:account-A'));
+    assert.doesNotMatch(saved.prompt, /Private new words|unrelated brief|Wait for me|clock/);
+  } finally { await f.close(); }
+});
+
+test('one-use guest storyboard continuation restores text and settings without files, automatic generation or account leakage', async () => {
+  const { stageGuestCreation } = await import('../frontend/lib/guest-creation-continuation');
+  const f = await mountStoryboard({ userId: null });
+  const scene = { subject: 'A new guest scene', action: 'Starting on the platform', visualNotes: 'Teal', dialogue: 'All aboard',
+    style: 'ugc', byLength: { 4: ['A', 'B', 'C', 'D'], 8: ['1','2','3','4','5','6','7','8'] } };
+  const draft = { brief: scene, previous: null, length: 'short', orientation: 'portrait', tier: 'hd', bundle: 'kling', destination: 'kling-v4' };
+  try {
+    assert.equal(stageGuestCreation(f.w.sessionStorage, '/app/tools/storyboard', JSON.stringify(draft), 'single-token'), true);
+    f.w.history.replaceState({}, '', '/app/tools/storyboard?continueDraft=single-token');
+    await f.auth('account-A');
+    assert.equal(f.w.builder.prompt.subject, scene.subject);
+    assert.equal(f.w.builder.output.storyboardOrientation, 'portrait');
+    assert.equal(f.w.builder.output.storyboardTier, 'hd');
+    assert.equal(f.w.builder.target.targetModel, 'kling');
+    assert.equal(f.w.resultPanel.destination, 'kling-v4');
+    assert.equal(f.w.resultPanel.plan.shots[0].direction, 'A');
+    assert.equal(f.w.resultPanel.plan.shots.length, 4);
+    await f.w.fx.act(async () => f.w.builder.output.onLengthPresetSelect('long'));
+    assert.equal(f.w.resultPanel.plan.shots[7].direction, '8');
+    assert.equal(f.w.location.search, '');
+    assert.equal(f.w.requests.some((r: any) => r.url === '/api/images/generate'), false);
+    await f.auth('account-B');
+    assert.equal(f.w.builder.prompt.subject, '');
+    f.w.history.replaceState({}, '', '/app/tools/storyboard?continueDraft=single-token');
+    await f.auth('account-C');
+    assert.equal(f.w.builder.prompt.subject, '');
+    const untrusted = { ...draft, imageUrl: 'https://private.invalid/other-account.jpg', pricingSnapshot: { totalCents: 0 } };
+    stageGuestCreation(f.w.sessionStorage, '/app/tools/storyboard', JSON.stringify(untrusted), 'malformed');
+    f.w.history.replaceState({}, '', '/app/tools/storyboard?continueDraft=malformed');
+    await f.auth('account-D');
+    assert.equal(f.w.builder.prompt.subject, '');
+    assert.equal(f.w.resultPanel.selectedImage, null);
+  } finally { await f.close(); }
+});
+
+test('selective edits and three linked sheets keep exact originals and independent, locally timed prompts', async () => {
+  const f = await mountStoryboard();
+  const renders = () => f.w.requests.filter((entry: { url: string }) => entry.url === '/api/images/generate');
+  const request = (n: number) => JSON.parse(renders()[n].init.body);
+  const act = f.w.fx.act;
+  const finish = async (n: number) => f.respond(renders()[n], {
+    ...generated, jobId: 'sheet-' + n, images: [{ url: 'https://example.invalid/sheet-' + n + '.png', width: 3840, height: 1600 }],
+  });
+  try {
+    await f.edit('Courier at the station');
+    await act(async () => f.w.resultPanel.onDirectionChange(5, 'Look out of the window'));
+    await act(async () => f.w.builder.prompt.onDialogueChange('Wait for me!'));
+    await act(async () => f.w.builder.submission.onGenerate());
+    await finish(0);
+    await act(async () => f.w.resultPanel.onEditInstructionChange('Darken the sky'));
+    const cuts = [0, 1, 3.5, 5, 6.5, 8, 10];
+    await act(async () => f.w.resultPanel.onApplyEdit([1, 5], cuts));
+    assert.deepEqual(request(1).storyboardOperation, { kind: 'edit', parentJobId: 'sheet-0', panels: [1, 5] });
+    assert.match(request(1).prompt, /Only replace panel 1 \(row 1, column 1\), panel 5 \(row 2, column 2\)/);
+    assert.deepEqual(request(1).imageUrls, ['https://example.invalid/sheet-0.png']);
+    await finish(1);
+    assert.deepEqual([...f.w.resultPanel.board.cuts], cuts);
+    assert.equal(f.w.resultPanel.board.sequence.number, 1);
+    await act(async () => f.w.resultPanel.onContinue());
+    assert.equal(f.w.resultPanel.previous.jobId, 'sheet-1');
+    assert.equal(f.w.builder.prompt.dialogue, '');
+    assert.equal(f.w.builder.prompt.subject, '');
+    await act(async () => f.w.resultPanel.onCancelContinue());
+    assert.equal(f.w.resultPanel.selectedImage.url, 'https://example.invalid/sheet-1.png');
+    assert.equal(f.w.builder.prompt.subject, 'Courier at the station');
+    await act(async () => f.w.resultPanel.onContinue());
+    await act(async () => f.w.builder.output.onLengthPresetSelect('long'));
+    await f.edit('A storm moves over the train');
+    assert.equal(renders().length, 2);
+    await act(async () => f.w.builder.submission.onGenerate());
+    assert.deepEqual(request(2).storyboardOperation, { kind: 'continue', parentJobId: 'sheet-1' });
+    assert.match(request(2).imageUrls[0], /template-visual-8\.png$/);
+    assert.equal(request(2).imageUrls[1], 'https://example.invalid/sheet-1.png');
+    assert.match(request(2).prompt, /AFTER its last shot \(panel 6, bottom right\)/);
+    assert.match(request(2).prompt, /Look out of the window/);
+    assert.doesNotMatch(request(2).prompt, /Wait for me/);
+    await finish(2);
+    assert.equal(f.w.resultPanel.board.sequence.startSec, 10);
+    assert.equal(f.w.resultPanel.board.sequence.number, 2);
+    assert.equal(f.w.resultPanel.durationSec, 15);
+    await act(async () => f.w.resultPanel.onApplyToGenerator(false, false, '[0–15 s] Exact custom text'));
+    const saved = JSON.parse(f.w.sessionStorage.getItem('maxvideoai.storyboard.generatorHandoff.v1:account-A'));
+    assert.equal(saved.prompt, '[0–15 s] Exact custom text');
+    assert.equal(saved.imageUrl, 'https://example.invalid/sheet-2.png');
+    assert.equal(saved.durationSec, 15);
+    await act(async () => f.w.resultPanel.onContinue());
+    await f.edit('She reaches the next station');
+    await act(async () => f.w.builder.submission.onGenerate());
+    await finish(3);
+    assert.equal(f.w.resultPanel.board.sequence.startSec, 25);
+    assert.equal(f.w.resultPanel.board.sequence.rootJobId, 'sheet-0');
+    assert.equal(f.w.resultPanel.board.sequence.number, 3);
+    assert.equal(request(3).imageUrls[1], 'https://example.invalid/sheet-2.png');
+    await act(async () => f.w.resultPanel.onContinue());
+    await f.auth('account-B');
+    assert.ok(!f.w.resultPanel.previous);
+    assert.ok(!f.w.resultPanel.board.sequence);
+    assert.equal(f.w.builder.prompt.subject, '');
+    assert.equal(renders().length, 4);
+  } finally { await f.close(); }
 });

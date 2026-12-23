@@ -19,6 +19,6 @@ export async function ToolJourneyNav({ active }: { active: MarketingToolId }) {
   return <nav className="tool-journey-nav" aria-label={c.nav}><div className="container-page">
     <Link href="/tools"><ArrowLeft size={14} />{c.all}</Link>
     <div>{items.map(([id,label]) => <Link key={id} href={`/tools/${id}`} aria-current={id===active?'page':undefined}>{label}</Link>)}</div>
-    <Link className="tool-journey-open" href={`/app/tools/${active}`} prefetch={false}>{c.open}<ArrowUpRight size={15} /></Link>
+    <Link className="tool-journey-open" href={`/app/tools/${active}?lang=${locale}`} prefetch={false}>{c.open}<ArrowUpRight size={15} /></Link>
   </div></nav>;
 }

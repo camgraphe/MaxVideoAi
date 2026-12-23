@@ -30,7 +30,7 @@ import {
   type VideoMetadata,
 } from './upscale-request-utils';
 import { UPSCALE_PLACEHOLDER_THUMB, UPSCALE_TOOL_EVENT_NAME } from './upscale-constants';
-import { UpscaleToolError } from './upscale-errors';
+import { requireActiveUpscale, UpscaleToolError } from './upscale-errors';
 export { UpscaleToolError } from './upscale-errors';
 import { resolveUpscalePricingContext } from './upscale-pricing-context';
 import {
@@ -71,6 +71,7 @@ export async function runUpscaleToolBase(
     const existing = await readAcceptedUpscale(jobId, identity.fingerprint);
     if (existing) return existing;
   }
+  requireActiveUpscale(engine, input.engineId);
   const billingProductKey = engine.billingProductKey;
   const priceOnlyReceipts = receiptsPriceOnlyEnabled();
 

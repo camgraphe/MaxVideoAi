@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { stageGuestCreation } from '../frontend/lib/guest-creation-continuation';
 import { bundleClientFlow, createClientFlowDom } from './helpers/client-flow-dom';
 
 const bundle = bundleClientFlow(`
@@ -9,11 +10,11 @@ const bundle = bundleClientFlow(`
   let root=createRoot(document.getElementById('root'));window.IS_REACT_ACT_ENVIRONMENT=true;
   window.labels=getCharacterStudioCopy('fr');
   window.fx={act,unmount:()=>root.unmount(),remount:()=>{root=createRoot(document.getElementById('root'));},render:()=>{const scene=<CharacterStudioRecast
-    copy={window.labels} navigation={null} active={window.active} selection={window.selection} accountId={window.accountId}/>;root.render(window.strict?<React.StrictMode>{scene}</React.StrictMode>:scene);}};
+    initialMethod={window.initialMethod} copy={window.labels} navigation={null} active={window.active} selection={window.selection} accountId={window.accountId} characterLibrary={window.libraryAccess}/>;root.render(window.strict?<React.StrictMode>{scene}</React.StrictMode>:scene);}};
 `, { '@/lib/authFetch': 'export const authFetch=(...args)=>fetch(...args);', '../_lib/recast-draft-store': `export {draftImage, draftTrack, hasRecastDraft, restoreDraftImage} from './src/components/tools/character-builder/_lib/recast-draft-store'; export const loadRecastDraft=async(id)=>window.drafts.get(id)??null; export const saveRecastDraft=async(id,value)=>{if(window.storageFailure)throw Error('unavailable');window.drafts.set(id,value);};` });
 const id = (n: number) => 'ma_' + String(n).padStart(32, '0');
 
-async function mount(withCharacter = true, accountId?: string, strict = false) {
+async function mount(withCharacter = true, accountId?: string, strict = false, method?: 'match' | 'direct') {
   const dom = createClientFlowDom('/app/tools/character-builder');
   const w = dom.window as any;
   const doc = w.document;
@@ -54,7 +55,7 @@ async function mount(withCharacter = true, accountId?: string, strict = false) {
     return new Promise<Response>(resolve => requests.push({ url, body: JSON.parse(options.body), signal: options.signal,
       resolve: body => resolve(Response.json(body)) }));
   };
-  w.active = true; w.strict = strict; w.accountId=accountId; w.drafts=new Map(); w.confirm=()=>true;
+  w.initialMethod = method; w.active = true; w.strict = strict; w.accountId=accountId; w.drafts=new Map(); w.confirm=()=>true;
   const savedCharacter = { jobId: 'saved-look', transferId: '1', imageUrl: 'https://example.invalid/portrait.png', name: 'Basil' };
   w.selection = withCharacter ? savedCharacter : null;
   w.eval(await bundle);
@@ -229,6 +230,7 @@ test('independent passages reach preparation unchanged; cancel keeps them and ed
     await f.upload('video', 25.6);
     assert.equal(f.button(f.w.labels.reviewPrice).disabled, true);
     await f.passage('18', '25.5');
+    await f.click('Nouvelle prise');
     await f.click('Dialogue');
     await f.upload('audio', 22);
     await f.passage('8.25', '13.5');
@@ -324,6 +326,7 @@ test('Recast restores its scene after remount, including separate local passages
   try {
     await f.input(f.doc.querySelector('textarea'), 'Walk then show the watch');
     await f.upload('video', 20); await f.passage('1.2','7.2');
+    await f.click('Nouvelle prise');
     await f.click(f.w.labels.dialogue);
     await f.input(f.doc.querySelector('textarea'), 'This is my new watch.');
     await f.upload('audio', 20); await f.passage('5.5','11.5');
@@ -354,6 +357,7 @@ test('New scene cancels preparation and clears references, descriptions, setting
   try {
     await f.input(f.doc.querySelector('textarea'),'Never reuse this direction');
     await f.upload('video',6);
+    await f.click('Nouvelle prise');
     await f.select(f.doc.querySelector('#recast-duration'),'8');
     await f.click(f.w.labels.reviewPrice);
     const pending=f.requests.find(r=>r.url.endsWith('/prepare')); assert.ok(pending);
@@ -659,13 +663,14 @@ for (const kind of ['video', 'audio'] as const) test(`a cancelled ${kind} trim i
     assert.ok(f.doc.querySelector('[role="dialog"]'));
     const start = () => f.doc.querySelector('input[aria-label="Début (secondes)"]');
     const end = () => f.doc.querySelector('input[aria-label="Fin (secondes)"]');
-    for (const [a, b] of [['', '15'], ['-1', '10'], ['5', '5'], ['10', '8'], ['0', '15.001'], ['10', '21']]) {
+    for (const [a, b] of [['', '15'], ['-1', '10'], ['5', '5'], ['10', '8'], ['0', kind === 'video' ? '1.999' : '15.001'], ['10', '21']]) {
       await f.input(start(), a); await f.input(end(), b);
       assert.equal(f.button('Utiliser ce passage').disabled, true, `invalid range ${a}..${b}`);
       assert.ok(f.doc.querySelector('[role="dialog"]'));
     }
     await f.passage('5', '20');
-    assert.equal(f.doc.querySelector('#recast-duration').value, '15');
+    if (kind === 'video') assert.match(f.doc.querySelector('#recast-duration').textContent, /15 s/);
+    else assert.equal(f.doc.querySelector('#recast-duration').value, '15');
     assert.equal(f.button(f.w.labels.reviewPrice).disabled, false);
     await f.click('Choisir un passage');
     await f.input(end(), '19.5');
@@ -740,4 +745,128 @@ test('a character handoff survives the StrictMode effect replay and keeps its or
     const request = f.requests.find(r => r.url.endsWith('/prepare'))!;
     assert.deepEqual(request.body.portrait, { jobId: f.savedCharacter.jobId, imageUrl: f.savedCharacter.imageUrl });
   } finally { await f.dispose(); }
+});
+
+test('a fresh matched take inherits fractional timing, invalidates the previous estimate and preserves adjustable settings', async () => {
+  const f = await mount();
+  try {
+    await f.upload('video', 7.5);
+    assert.equal(f.button('Suivre la prise').getAttribute('aria-pressed'), 'true');
+    assert.equal(f.doc.querySelector('select#recast-duration'), null);
+    assert.match(f.doc.querySelector('#recast-duration').textContent, /7,5 s/);
+    const first = await f.estimate();
+    assert.deepEqual(first.body, { method: 'match', mode: 'v2v', resolution: '720p', aspectRatio: 'auto',
+      seconds: 7.5, sourceSeconds: 7.5, audio: false, product: false });
+    await f.click('Nouvelle prise');
+    assert.equal(first.signal!.aborted, true);
+    await f.select(f.doc.querySelector('#recast-duration'), '12');
+    await f.select(f.doc.querySelectorAll('select')[1], '9:16');
+    const adjustable = await f.estimate();
+    assert.equal(adjustable.body.seconds, 12);
+    assert.equal(adjustable.body.method, undefined);
+    await f.click('Suivre la prise');
+    assert.equal(adjustable.signal!.aborted, true);
+    await f.click(f.w.labels.reviewPrice);
+    const prepared = f.requests.find(r => r.url.endsWith('/prepare'))!;
+    assert.equal(prepared.body.method, 'match');
+    assert.equal(prepared.body.seconds, 7.5);
+    assert.equal(prepared.body.aspectRatio, 'auto');
+    await f.act(async () => prepared.resolve({ ok: true, kind: 'rehearsal', amountCents: 500,
+      currency: 'USD', revision: 'local', sourceSeconds: 7.5, audioSeconds: 0 }));
+    assert.match(f.doc.body.textContent, /5,00/);
+    await f.click('Nouvelle prise');
+    assert.doesNotMatch(f.doc.body.textContent, /5,00/);
+    assert.equal(f.doc.querySelector('#recast-duration').value, '12');
+    assert.equal(f.doc.querySelectorAll('select')[1].value, '9:16');
+    assert.equal(f.uploads.length, 1);
+  } finally { await f.dispose(); }
+});
+
+test('a short passage cannot produce an unusable matched quote and can be redirected to a new take', async () => {
+  const f = await mount();
+  try {
+    await f.upload('video', 1.5);
+    assert.equal(f.button(f.w.labels.reviewPrice).disabled, true);
+    assert.match(f.doc.body.textContent, /au moins 2 secondes/);
+    await f.click('Nouvelle prise');
+    assert.equal(f.button(f.w.labels.reviewPrice).disabled, false);
+  } finally { await f.dispose(); }
+});
+
+test('long takes are explicitly selected, preserved, and never priced as an adjustable short take', async () => {
+  const f = await mount();
+  try {
+    await f.upload('video', 50);
+    const end = () => f.doc.querySelector('input[aria-label="Fin (secondes)"]');
+    assert.equal(Number(end().value), 15);
+    await f.input(end(), '45.001');
+    assert.equal(f.button('Utiliser ce passage').disabled, true);
+    await f.passage('2', '46.5');
+    const first = await f.estimate();
+    assert.equal(first.body.seconds, 44.5);
+    assert.equal(first.body.sourceSeconds, 44.5);
+    await f.click('Nouvelle prise');
+    assert.equal(first.signal!.aborted, true);
+    assert.equal(f.button(f.w.labels.reviewPrice).disabled, true);
+    assert.match(f.doc.querySelector('[data-recast-action="duration"]').textContent, /15 secondes/);
+    await f.act(async () => f.doc.querySelector('[data-recast-action="duration"]').click());
+    assert.equal(Number(end().value), 17);
+    await f.click('Annuler');
+    await f.click('Suivre la prise');
+    assert.match(f.doc.querySelector('#recast-duration').textContent, /44,5 s/);
+    assert.equal((await f.estimate()).body.seconds, 44.5);
+  } finally { await f.dispose(); }
+});
+
+test('guest Recast plans locally, then restores one explicit login without staging media or charging', async () => {
+  const f = await mount(false, undefined, true);
+  try {
+    let signIns = 0;
+    f.w.libraryAccess = { userId: null, onSignIn: () => { signIns++; }, captureAccountRequest: () => null };
+    await f.act(async () => f.w.fx.render());
+    await f.input(f.doc.querySelector('textarea'), 'Hold on the singer');
+    await f.act(async () => f.doc.querySelector('[data-recast-sign-in]').click());
+    assert.equal(signIns, 1);
+    assert.equal(f.doc.querySelector('[data-recast-storage-error]'), null);
+    assert.equal(f.doc.querySelector('[data-recast-submit]'), null);
+    assert.equal(f.uploads.length, 0);
+    const text = { prompt: 'Hold on the singer', dialogue: 'Right here', resolution: '1080p', aspectRatio: '9:16', manualSeconds: 10 };
+    assert.equal(stageGuestCreation(f.w.sessionStorage, '/app/tools/character-builder', JSON.stringify(text), 'recast-once'), true);
+    f.w.history.replaceState({}, '', '/app/tools/character-builder?mode=recast&continueDraft=recast-once');
+    f.w.accountId = 'account-A';
+    f.w.libraryAccess.userId = 'account-A';
+    await f.act(async () => f.w.fx.render());
+    assert.equal(f.doc.querySelector('textarea').value, text.prompt);
+    await f.click(f.w.labels.dialogue + ' •');
+    assert.equal(f.doc.querySelector('textarea').value, text.dialogue);
+    assert.equal(f.doc.querySelector('#recast-duration').value, '10');
+    assert.equal(f.doc.querySelector('[data-recast-submit]').disabled, true);
+    assert.equal(f.w.sessionStorage.getItem('maxvideoai:guest-creation:v1'), null);
+    assert.doesNotMatch(f.w.location.href, /continueDraft/);
+    assert.equal(f.requests.some(({ url }) => url.endsWith('/prepare') || url.endsWith('/confirm')), false);
+    await f.act(async () => { f.w.accountId = f.w.libraryAccess.userId = 'account-B'; f.w.fx.render(); });
+    assert.equal(f.doc.querySelector('textarea').value, '');
+  } finally { await f.dispose(); }
+});
+
+test('a Recast guide choice waits for the selected kind of performance before quoting', async () => {
+  const match = await mount(true, undefined, true, 'match');
+  try {
+    assert.equal(match.button('Suivre la prise').getAttribute('aria-pressed'), 'true');
+    await match.input(match.doc.querySelector('textarea'), 'She leans into the microphone.');
+    assert.equal(await match.estimate(), undefined);
+    assert.equal(match.doc.querySelector('[data-recast-submit]').disabled, true);
+    await match.upload('video', 7.5);
+    assert.equal((await match.estimate()).body.method, 'match');
+    assert.equal(match.requests.some(r => r.url.endsWith('/prepare') || r.url.endsWith('/confirm')), false);
+  } finally { await match.dispose(); }
+
+  const direct = await mount(true, undefined, true, 'direct');
+  try {
+    assert.equal(direct.button('Nouvelle prise').getAttribute('aria-pressed'), 'true');
+    await direct.upload('video', 7.5);
+    assert.equal((await direct.estimate()).body.method, undefined);
+    assert.equal(direct.doc.querySelector('#recast-duration').tagName, 'SELECT');
+    assert.equal(direct.requests.some(r => r.url.endsWith('/prepare') || r.url.endsWith('/confirm')), false);
+  } finally { await direct.dispose(); }
 });

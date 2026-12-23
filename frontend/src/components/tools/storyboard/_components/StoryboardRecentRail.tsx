@@ -37,12 +37,13 @@ export function StoryboardRecentRail({
             ))
           : null}
         {!loading && outputs.length
-          ? outputs.map((output, index) => {
+          ? outputs.map((output) => {
               const thumbUrl = output.thumbUrl ?? output.previewUrl ?? output.url;
               const active = activeOutputId === output.id;
               return (
                 <button
                   key={output.id}
+                  aria-pressed={active}
                   type="button"
                   className={`group w-[136px] shrink-0 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-bg ${
                     active ? 'rounded-[12px]' : ''
@@ -56,13 +57,13 @@ export function StoryboardRecentRail({
                       : 'border-border group-hover:border-border-hover dark:border-white/[0.12] dark:group-hover:border-white/[0.24]'
                   }`}
                 >
-                  <img src={thumbUrl} alt="" className="aspect-[16/10] w-full object-cover" loading="lazy" />
+                  <img src={thumbUrl} alt="" className="aspect-[16/10] w-full bg-black/10 object-contain" loading="lazy" />
                 </span>
                   <span className="mt-1.5 flex items-center gap-1.5 text-[11px] font-medium text-text-secondary dark:text-white/[0.62]">
                     <span className="inline-flex h-4 min-w-4 items-center justify-center rounded bg-surface-2 px-1 text-[10px] text-text-muted dark:bg-white/[0.08] dark:text-white/[0.50]">
-                      {index + 1}
+                      {copy.boardLabel} {output.storyboard?.sequence?.number ?? 1}
                     </span>
-                    <span className="truncate">{formatRecentLabel(output.createdAt, copy.recentItemFallback)}</span>
+                    <span className="truncate">{output.storyboard?.sequence?.revisesJobId ? copy.revisionLabel : formatRecentLabel(output.createdAt, copy.recentItemFallback)}</span>
                   </span>
                 </button>
               );

@@ -96,11 +96,13 @@ test('Storyboarder prices the direct OpenAI workflow identically in estimates an
       for (const [tier, price] of [['hd', 12], ['4k', 33], ['ultra', 123]] as const) {
         for (const targetModel of ['seedance', 'kling'] as const) {
           for (const referenceImageCount of [1, 5]) {
-            await compare({
-              config: getStoryboardOutputConfig(tier, orientation), source: STORYBOARD_SOURCE,
-              metadata: { storyboard: { role: 'board', targetModel } }, referenceImageCount,
-              price: price + (targetModel === 'kling' ? 12 : 0),
-            });
+            for (const [layout, count] of [['annotated', 6], ['visual', 4], ['visual', 6], ['visual', 8]] as const) {
+              await compare({
+                config: getStoryboardOutputConfig(tier, orientation, layout, count), source: STORYBOARD_SOURCE,
+                metadata: { storyboard: { role: 'board', targetModel } }, referenceImageCount,
+                price: price + (targetModel === 'kling' ? 12 : 0),
+              });
+            }
           }
         }
       }

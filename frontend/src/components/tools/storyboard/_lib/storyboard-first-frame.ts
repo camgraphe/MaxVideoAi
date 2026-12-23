@@ -52,7 +52,7 @@ export function buildKlingStoryboardFirstFramePrompt(input: KlingStoryboardFirst
     action ? `Opening action intent: ${action}.` : null,
     visualNotes ? `Scene notes: ${visualNotes}.` : null,
     dialogue ? `Dialogue context for expression and timing only: ${dialogue}. Do not render subtitles or dialogue text.` : null,
-    firstShot
+    firstShot?.direction?.trim() ? `Panel 1 plan: ${truncatePromptPart(firstShot.direction, 180)}` : firstShot
       ? `Panel 1 plan: ${firstShot.title}. Framing: ${firstShot.framing}. Beat: ${firstShot.actionBeat}. Visual priority: ${firstShot.visualPriority}.`
       : null,
     input.referenceImageCount

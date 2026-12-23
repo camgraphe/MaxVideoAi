@@ -2,8 +2,8 @@ import { computeBillingProductSnapshot, repriceCanonicalFixedProductSnapshot } f
 import {
   estimateImageUpscaleCostUsd,
   estimateVideoUpscaleCostUsd,
-  getTargetResolutionHeight,
-  resolveUpscaleMode,
+  projectUpscaleSize,
+  type UpscaleSize,
 } from '@/lib/tools-upscale';
 import { resolveDynamicToolPriceMultiplier } from '@/lib/tools-dynamic-pricing';
 import type { PricingSnapshot } from '@/types/engines';
@@ -12,6 +12,7 @@ import {
   UPSCALE_SURFACE,
   type VideoMetadata,
 } from './upscale-request-utils';
+import { toolFailureMessage } from '@/lib/toolbox/errors';
 import { UpscaleToolError } from './upscale-errors';
 
 export type UpscalePricingEstimate = {
@@ -39,13 +40,15 @@ export async function resolveUpscalePricingContext({
 }: ResolveUpscalePricingContextInput): Promise<{
   pricing: PricingSnapshot;
   pricingEstimate: UpscalePricingEstimate;
+  size?: UpscaleSize;
 }> {
-  if (input.mediaType === 'video' && videoMetadata && targetResolution
-    && resolveUpscaleMode(engine, input.mode) === 'target'
-    && Math.min(videoMetadata.width, videoMetadata.height) >= getTargetResolutionHeight(targetResolution)) {
-    throw new UpscaleToolError('This video is already at or above the selected resolution. Choose a higher resolution or factor mode.', {
-      status: 422, code: 'UPSCALE_TARGET_NOT_LARGER',
-    });
+  const projection = projectUpscaleSize({
+    engine, mode: input.mode, targetResolution, factor: upscaleFactor,
+    width: input.mediaType === 'video' ? videoMetadata?.width : input.imageWidth,
+    height: input.mediaType === 'video' ? videoMetadata?.height : input.imageHeight,
+  });
+  if (projection?.error) {
+    throw new UpscaleToolError(toolFailureMessage(projection.error, 'en'), { status: 422, code: projection.error });
   }
   try {
     let pricing = await computeBillingProductSnapshot({
@@ -81,6 +84,7 @@ export async function resolveUpscalePricingContext({
       });
       return {
         pricing,
+        size: projection?.size,
         pricingEstimate: {
           megapixels: estimate.outputMegapixels,
           frames: estimate.frames,
@@ -93,6 +97,8 @@ export async function resolveUpscalePricingContext({
       engineId: engine.id,
       width: input.imageWidth,
       height: input.imageHeight,
+      mode: input.mode,
+      targetResolution,
       factor: upscaleFactor,
     });
     pricing.meta = {
@@ -104,11 +110,9 @@ export async function resolveUpscalePricingContext({
 
     return {
       pricing,
+      size: projection?.size,
       pricingEstimate: {
-        megapixels:
-          typeof input.imageWidth === 'number' && typeof input.imageHeight === 'number'
-            ? Number(((input.imageWidth * input.imageHeight * upscaleFactor * upscaleFactor) / 1_000_000).toFixed(4))
-            : null,
+        megapixels: projection?.size ? Number(((projection.size.width * projection.size.height) / 1_000_000).toFixed(4)) : null,
       },
     };
   } catch (error) {
