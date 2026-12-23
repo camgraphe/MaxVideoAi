@@ -6,7 +6,7 @@ import type { DbMediaAssetRow } from '../media-library-records';
 /** Promotion can precede the final poster. Only adopt the ready, matching owned output on replay. */
 export async function adoptFinalOutputPoster(asset: DbMediaAssetRow, original: string, thumb: string | null) {
   if (!asset.user_id || !asset.source_output_id || !asset.source_job_id || !thumb
-    || !isPlaceholderThumbnail(asset.thumb_url) || !hasStoredLibraryThumbnail({ url: original, thumbUrl: thumb })) return asset;
+    || !isPlaceholderThumbnail(asset.thumb_url) || !hasStoredLibraryThumbnail({ url: original, thumbUrl: thumb }, 'persist')) return asset;
 
   const [updated] = await query<DbMediaAssetRow>(
     `WITH repaired AS (

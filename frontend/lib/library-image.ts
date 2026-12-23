@@ -18,7 +18,7 @@ export function isLibraryImageAsset(asset: LibraryImageMedia): boolean {
 }
 
 /** A thumbnail role must not conceal an original-resource or AV read. */
-export function hasStoredLibraryThumbnail(asset: LibraryImageMedia): boolean {
+export function hasStoredLibraryThumbnail(asset: LibraryImageMedia, purpose: 'display' | 'persist' = 'display'): boolean {
   if (
     !asset.thumbUrl ||
     isPlaceholderThumbnail(asset.thumbUrl) ||
@@ -28,7 +28,10 @@ export function hasStoredLibraryThumbnail(asset: LibraryImageMedia): boolean {
     const base = 'https://library.invalid';
     const thumb = new URL(asset.thumbUrl, base);
     const original = new URL(asset.url, base);
-    if (!/^https?:$/.test(thumb.protocol)) return false;
+    // Local reference pickers can provide an inline poster. Never persist one as an output URL.
+    const inlineImage = purpose === 'display' && thumb.protocol === 'data:'
+      && /^image\/(?:png|jpeg|webp|gif|avif|svg\+xml)(?:;charset=[a-z0-9._-]+)?(?:;base64)?,./i.test(thumb.pathname);
+    if (!inlineImage && !/^https?:$/.test(thumb.protocol)) return false;
     return thumb.origin + thumb.pathname !== original.origin + original.pathname;
   } catch {
     return false;

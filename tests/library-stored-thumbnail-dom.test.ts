@@ -4,7 +4,22 @@ import { readFileSync } from 'node:fs';
 import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { JSDOM } from 'jsdom';
+import { hasStoredLibraryThumbnail } from '../frontend/lib/library-image';
 import { LibraryImageThumbnail } from '../frontend/components/library/LibraryImageThumbnail.client';
+
+test('inline image posters are display-only and cannot stand in for the original or a stored derivative', () => {
+  const url = '/clip.mp4';
+  for (const thumbUrl of ['data:image/svg+xml,%3Csvg%20%2F%3E', 'data:image/png;base64,AAAA', 'data:image/webp;base64,AAAA']) {
+    assert.equal(hasStoredLibraryThumbnail({ url, thumbUrl }), true);
+    assert.equal(hasStoredLibraryThumbnail({ url, thumbUrl }, 'persist'), false);
+    assert.equal(hasStoredLibraryThumbnail({ url: thumbUrl, thumbUrl: thumbUrl + '#same' }), false);
+  }
+  for (const thumbUrl of ['data:video/mp4;base64,AAAA', 'data:audio/mp4;base64,AAAA', 'data:text/html,test',
+    'data:image/svg+xml-invalid,abc', 'data:image/png,', 'file:///private/cover.jpg']) {
+    assert.equal(hasStoredLibraryThumbnail({ url, thumbUrl }), false);
+  }
+  assert.equal(hasStoredLibraryThumbnail({ url, thumbUrl: '/thumb.webp' }, 'persist'), true);
+});
 
 test('stored signed and unknown-host thumbnails retain exact URLs, lazy loading and original fallback in both library layouts', async () => {
   const browserSource = readFileSync('frontend/components/library/AssetLibraryBrowser.tsx', 'utf8');

@@ -13,7 +13,7 @@ export async function resolveReusableAssetThumbUrl(params: {
 }): Promise<string | null> {
   const usable = (value?: string | null) => {
     const thumbUrl = normalizeString(value);
-    return hasStoredLibraryThumbnail({ url: params.normalizedUrl, thumbUrl }) ? thumbUrl : null;
+    return hasStoredLibraryThumbnail({ url: params.normalizedUrl, thumbUrl }, 'persist') ? thumbUrl : null;
   };
   const direct = usable(params.thumbUrl);
   if (direct || (!params.sourceJobId && !params.sourceOutputId)) return direct;
