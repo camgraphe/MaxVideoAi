@@ -124,11 +124,11 @@ function buildEngine(variant: Variant): EngineCaps {
         custom: 0.03612, auto: 0.05268,
       },
       currency: 'USD',
-      notes: 'fal.ai provider pricing varies by deterministic quality and image_size.',
+      notes: 'Output cost estimate by size and quality. Actual OpenAI usage includes input tokens.',
     },
     updatedAt: '2026-09-15T00:00:00Z',
     ttlSec: 600,
-    providerMeta: { provider: 'fal.ai', modelSlug: `openai/gpt-image-2.5/${variant}` },
+    providerMeta: { provider: 'openai_images', modelSlug: `gpt-image-2.5-${variant}` },
     availability: 'available',
     brandId: 'openai',
   };
@@ -138,7 +138,7 @@ function buildEntry(variant: Variant): RawFalEngineEntry {
   const variantLabel = variant === 'flare' ? 'Flare' : 'Sunburst';
   const id = `gpt-image-2-5-${variant}`;
   const engine = buildEngine(variant);
-  const root = `openai/gpt-image-2.5/${variant}`;
+  const modelId = `gpt-image-2.5-${variant}`;
   const positioning = variant === 'flare'
     ? 'fast, high-quality everyday image generation and editing'
     : 'precision image generation and detail-focused editing';
@@ -155,11 +155,11 @@ function buildEntry(variant: Variant): RawFalEngineEntry {
     engine,
     modes: [
       {
-        mode: 't2i', falModelId: `${root}/text-to-image`,
+        mode: 't2i', falModelId: modelId,
         ui: { modes: ['t2i'], resolution: TEXT_RESOLUTION_VALUES, notes: positioning },
       },
       {
-        mode: 'i2i', falModelId: `${root}/edit`,
+        mode: 'i2i', falModelId: modelId,
         ui: {
           modes: ['i2i'], resolution: EDIT_RESOLUTION_VALUES,
           acceptsImageFormats: ['jpg', 'jpeg', 'png', 'webp'], maxUploadMB: 25,
@@ -167,10 +167,10 @@ function buildEntry(variant: Variant): RawFalEngineEntry {
         },
       },
     ],
-    defaultFalModelId: `${root}/text-to-image`,
+    defaultFalModelId: modelId,
     seo: {
       title: `GPT Image 2.5 ${variantLabel} – AI Image Generation & Editing | MaxVideoAI`,
-      description: `Generate and edit images with GPT Image 2.5 ${variantLabel} through fal.ai in MaxVideoAI.`,
+      description: `Generate and edit images with GPT Image 2.5 ${variantLabel} directly through OpenAI in MaxVideoAI.`,
       canonicalPath: `/models/gpt-image-2-5-${variant}`,
     },
     type: 'image',

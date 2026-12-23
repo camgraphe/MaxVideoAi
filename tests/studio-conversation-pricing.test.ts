@@ -32,19 +32,28 @@ test('Studio comparison tool is bounded, accepts attached assets or project outp
   assert.deepEqual(result.options.map(option=>option.price.amountCents),[20,100]);
 });
 
-test('Studio image shortlists follow the current picker and preserve an explicit economic choice',async()=>{
+test('Studio recommends eligible Flare 2.6 first and respects explicit model, framing and price choices',async()=>{
   const service=createStudioImageGenerationService(actor,{enabled:true,prepareDependencies:{
-    listPublicEngines:async()=>['gpt-image-2','seedream','nano-banana-3'].map(id=>candidate(id,'image')),
+    listPublicEngines:async()=>['gpt-image-2','seedream','nano-banana-3','gpt-image-2-6-flare'].map(id=>candidate(id,'image')),
     resolveMembershipPricing:async()=>membership,resolveRequestExecutability:()=>({executable:true,reason:'available'}),
     priceGeneration:async(request,tier)=>{
-      const priceCents=request.engineId==='nano-banana-3'?45:request.engineId==='seedream'?30:10;
+      const priceCents=request.engineId==='gpt-image-2-6-flare'?50:request.engineId==='nano-banana-3'?45:request.engineId==='seedream'?30:10;
       return {priceCents,currency:'USD',membershipTier:tier,pricingSnapshot:{totalCents:priceCents,currency:'USD',membershipTier:tier}};
     },
   }});
   const scenario={surface:'image' as const,mode:'t2i' as const,prompt:'A portrait',settings:{},references:[]};
   const ordered=async(modelOrder:'recommended'|'lowest_price',candidateModelIds?:string[])=>
     (await service.compare({...scenario,modelOrder,candidateModelIds})).options.map(row=>row.modelId);
-  assert.equal((await ordered('recommended'))[0],'nano-banana-3');
+  assert.equal((await ordered('recommended'))[0],'gpt-image-2-6-flare');
+  assert.deepEqual(await ordered('recommended',['nano-banana-3','gpt-image-2-6-flare']),['nano-banana-3','gpt-image-2-6-flare']);
+  const portrait=await service.compare({...scenario,modelOrder:'recommended',settings:{aspectRatio:'9:16'}});
+  assert.equal(portrait.options[0]?.modelId,'gpt-image-2-6-flare');
+  assert.equal(portrait.options[0]?.settings.resolution,'864x1536');
+  assert.equal(portrait.options[0]?.settings.aspectRatio,undefined);
+  await assert.rejects(service.compare({...scenario,modelOrder:'recommended',candidateModelIds:['gpt-image-2-6-flare'],
+    settings:{aspectRatio:'9:16',resolution:'1024x1024'}}),{code:'PARAMETER_INVALID'});
+  const limited=await service.compare({...scenario,modelOrder:'recommended',maxPriceCents:45});
+  assert.equal(limited.options[0]?.modelId,'nano-banana-3');
   const result=await service.compare({...scenario,modelOrder:'recommended'});
   assert.ok('imagePreparation' in result && result.imagePreparation?.length);
   assert.ok(result.imagePreparation.every(row=>row.mode==='t2i' && result.options.some(option=>option.modelId===row.modelId)));

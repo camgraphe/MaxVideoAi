@@ -1,4 +1,7 @@
 import { randomUUID } from 'node:crypto';
+import sharp from 'sharp';
+import { isGptImage25EngineId } from '@/lib/image/gptImage2';
+import { gpt25NeedsFullHDDelivery } from './openai-image-25';
 import { query } from '@/lib/db';
 import { normalizeMediaUrl } from '@/lib/media';
 import { uploadImageToStorage } from '@/server/storage';
@@ -14,6 +17,21 @@ export type OpenAIImageRecoveryDependencies = {
   renditionsFn?: typeof prepareImageRenditions;
   completeFn?: (params: Parameters<typeof persistCompletedImageGeneration>[0]) => Promise<{ heroThumb: string | null }>;
 };
+
+/** Keep the original in the private receipt until the exact customer image is stored. */
+export async function openAIImageDeliveryBytes(original: OpenAIImageResultRow['images'][number],
+  context: Pick<OpenAIImageResultRow['completion_context'], 'engineId' | 'resolution'>) {
+  const data = Buffer.from(original.base64, 'base64');
+  if (!isGptImage25EngineId(context.engineId) || !context.resolution || !gpt25NeedsFullHDDelivery(context.resolution)) return data;
+  const source = sharp(data, { limitInputPixels: 8_294_400 });
+  const {width, height} = await source.metadata();
+  if (width === 1920 && height === 1080) return data;
+  if (width !== 2048 || height !== 1152) throw new Error('Unexpected OpenAI image dimensions for Full HD delivery.');
+  const resized = source.resize(1920, 1080, { fit: 'inside' });
+  if (original.mimeType === 'image/jpeg') return resized.jpeg({ quality: 95 }).toBuffer();
+  if (original.mimeType === 'image/webp') return resized.webp({ lossless: true }).toBuffer();
+  return resized.png().toBuffer();
+}
 
 /** Storage/completion only. No live model admission, quote, debit or provider client. */
 export async function recoverOpenAIImageResult(jobId: string, userId: string, deps: OpenAIImageRecoveryDependencies = {}): Promise<{ images: GeneratedImage[]; heroThumb: string | null } | null> {
@@ -38,7 +56,7 @@ export async function recoverOpenAIImageResult(jobId: string, userId: string, de
   try {
     for (const original of receipt.images) {
       if (stored.some(entry => entry.index === original.index)) continue;
-      const upload = await (deps.uploadFn ?? uploadImageToStorage)({ data: Buffer.from(original.base64, 'base64'), mime: original.mimeType,
+      const upload = await (deps.uploadFn ?? uploadImageToStorage)({ data: await openAIImageDeliveryBytes(original, receipt.completion_context), mime: original.mimeType,
         userId, prefix: 'renders/images', fileName: `${jobId}-${original.index + 1}.${original.mimeType === 'image/jpeg' ? 'jpg' : original.mimeType.split('/')[1]}` });
       stored.push({ index: original.index, image: { url: normalizeMediaUrl(upload.url) ?? upload.url, width: upload.width, height: upload.height, mimeType: upload.mime } });
       await checkpoint();
