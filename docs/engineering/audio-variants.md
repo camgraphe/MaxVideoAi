@@ -55,6 +55,9 @@ retain their original identifiers and payloads.
 
 ## Execution
 
+The [server account selection](provider-attempt-lifecycle.md#fal-account-cutover)
+checks the explicit override, the direct fal account and the Marketplace key.
+Audio discovery and quotes use the same credentials as queue submission.
 The new paths require configured fal access, enabled model routes, private
 storage and working media binaries. Existing Lyria 3 Clip and Pro still need
 Google Vertex. The extended MCP gate also requires a configured site executor

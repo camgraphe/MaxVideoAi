@@ -22,6 +22,15 @@ const grant = 'https://fixture.example/read?private=1';
 const clip = { url: 'https://fixture.example/sound.mp3' };
 const voice = (voiceModel: AudioVoiceModel) => validateAudioGenerateRequest({pack:'voice_only',voiceModel,script:'a'.repeat(1000),language:'english'});
 
+test('Audio availability uses the same direct, override and marketplace Fal accounts as queue submission', () => {
+  const direct = listAudioCapabilities({ FAL_API_KEY: '  ', FAL_DIRECT_KEY: 'direct-test-only' });
+  assert.equal(direct.revision, catalog.revision);
+  assert.equal(listAudioCapabilities({ FAL_API_KEY: 'override-test-only' }).revision, catalog.revision);
+  assert.equal(listAudioCapabilities({ FAL_DIRECT_KEY: '  ' }).revision, listAudioCapabilities({}).revision);
+  assert.ok(isAudioRunCapabilityAvailable(direct, voice('seed-1.5')));
+  assert.doesNotMatch(JSON.stringify(direct), /direct-test-only/);
+});
+
 test('direct speech catalog, controls, pricing and actual endpoint agree', async () => {
   const cases = [
     ['minimax-2.8-hd','fal-ai/minimax/speech-2.8-hd',10],

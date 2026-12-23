@@ -11,6 +11,7 @@ test('explicit site runtime exposes the same native packs and prices without an 
   const native = listAudioCapabilities(site);
   const catalogue = listMcpAudioCapabilities(site);
   assert.deepEqual(catalogue.modes, native.modes);
+  assert.equal(listMcpAudioCapabilities({ ...site, FAL_KEY: '', FAL_DIRECT_KEY: 'test-direct' }).revision, catalogue.revision);
   assert.deepEqual(catalogue.options, native.options);
   assert.equal(catalogue.pricingPolicyRevision, native.pricingPolicyRevision);
   assert.notEqual(catalogue.revision, listMcpAudioCapabilities(worker).revision);

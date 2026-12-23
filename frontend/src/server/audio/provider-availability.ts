@@ -13,5 +13,9 @@ export function assertAudioProviderConfigured(normalized: Pick<AudioPricingInput
   }
   const music = normalized.pack === 'music_only' || normalized.musicEnabled;
   if (music && normalized.musicModel !== 'lyria-3.5' && !isGoogleVertexLyria3Configured(env)) throw new AudioGenerationError('Lyria is currently unavailable.', { status: 503, code: 'audio_provider_unavailable' });
-  if ((normalized.pack !== 'music_only' || normalized.musicModel === 'lyria-3.5') && !(env.FAL_API_KEY?.trim() || env.FAL_KEY?.trim())) throw new AudioGenerationError('Audio provider is currently unavailable.', { status: 503, code: 'audio_provider_unavailable' });
+  // Match the server queue credential selection in lib/env across direct and Marketplace accounts.
+  const requiresFal = normalized.pack !== 'music_only' || normalized.musicModel === 'lyria-3.5';
+  if (requiresFal && !(env.FAL_API_KEY?.trim() || env.FAL_DIRECT_KEY?.trim() || env.FAL_KEY?.trim())) {
+    throw new AudioGenerationError('Audio provider is currently unavailable.', { status: 503, code: 'audio_provider_unavailable' });
+  }
 }

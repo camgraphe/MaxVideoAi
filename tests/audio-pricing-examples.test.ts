@@ -64,6 +64,9 @@ test('public Audio checks provider configuration before quoting and shares polic
   assert.equal(reads, 0);
   assert.equal(local.qualityMusicModel, 'lyria-3.5');
   assert.equal(direct.qualityMusicModel, 'lyria-4');
+  const falAccount = createCurrentOtherPricingDependencies({ FAL_DIRECT_KEY: 'test-direct' }, loader);
+  const reference = cases.find(row => row.id === 'audio-voice-clone')!.quotes!;
+  assert.deepEqual(await falAccount.audio(reference.quality), await local.audio(reference.quality));
   const defaults = buildPricingHubData('en').otherSurfaces;
   const data = await buildCurrentOtherPricing({ ...defaults, toolRows: [] }, 'en', { audio: local.audio, product: local.product });
   const music = data.audioRows.find(row => row.intent === 'music')!;
