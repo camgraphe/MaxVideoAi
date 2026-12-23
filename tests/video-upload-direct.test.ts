@@ -90,7 +90,7 @@ test('browser video upload routes keep single-request transport inside the share
   assert.deepEqual(directSenders.sort(),['frontend/lib/client-video-upload.ts']);
 });
 
-test('audio source video uploads use the chunked video upload helper', () => {
+test('audio source videos use the shared chunked uploader with owner-bound transfer and cleanup', () => {
   const root = process.cwd();
   const audioHelperSource = fs.readFileSync(
     path.join(root, 'frontend/app/(core)/(workspace)/app/audio/_lib/audio-workspace-helpers.ts'),
@@ -98,7 +98,11 @@ test('audio source video uploads use the chunked video upload helper', () => {
   );
 
   assert.match(audioHelperSource, /from '@\/lib\/client-video-upload'/);
-  assert.match(audioHelperSource, /uploadVideoFile\(file\)/);
+  assert.match(audioHelperSource, /from '@\/lib\/owned-auth-fetch'/);
+  const upload = audioHelperSource.match(/await uploadVideoFile\(file,\s*\{([\s\S]*?)\n\s*\}\);/)?.[1];
+  assert.ok(upload, 'pass the selected video through the shared uploader');
+  assert.match(upload, /request: \(url, init\) => ownedAuthFetch\(url, operation\.expectedUserId, \{ \.\.\.init, signal: operation\.signal \}\)/);
+  assert.match(upload, /abortRequest: \(url, init\) => ownedAuthFetch\(url, operation\.expectedUserId, init\)/);
 });
 
 test('large video uploads use chunked server relay instead of browser storage PUT', async () => {

@@ -13,7 +13,9 @@ import { buildPopularChecks, buildPricingHubData, buildVideoHighlights, buildVid
   DEFAULT_VIDEO_PRICE_PRESET_ID, getExactVideoPresetInput, getImagePricePresetInput, markCheapestQuotes,
   orderPricingRows, VIDEO_PRICE_PRESETS, type PricingHubData, type PresetQuote,
   type VideoPricePresetId, type VideoPricingRow } from './pricingHubData';
+import type { CurrentAudioPriceRow } from './current-audio-pricing';
 
+export type CurrentPricingHubData = PricingHubData<CurrentAudioPriceRow>;
 type ModelQuoter = (input: PublicModelQuoteInput) => Promise<PublicModelQuote>;
 type CatalogReader = () => Promise<readonly EngineCaps[]>;
 export type CurrentVideoPricingData = Pick<PricingHubData, 'video'>;
@@ -22,7 +24,7 @@ export type CurrentVideoPricingData = Pick<PricingHubData, 'video'>;
 export function buildCurrentPricingHubData(
   locale: AppLocale, quote?: ModelQuoter, otherDependencies?: CurrentOtherPricingDependencies,
   catalog?: CatalogReader,
-): Promise<PricingHubData> {
+): Promise<CurrentPricingHubData> {
   return buildCurrentPricingData('all', locale, quote, otherDependencies, catalog);
 }
 
@@ -31,12 +33,12 @@ export function buildCurrentVideoPricingData(locale: AppLocale, quote?: ModelQuo
   return buildCurrentPricingData('video', locale, quote, undefined, catalog);
 }
 
-function buildCurrentPricingData(scope: 'all', locale: AppLocale, quote?: ModelQuoter, otherDependencies?: CurrentOtherPricingDependencies, catalog?: CatalogReader): Promise<PricingHubData>;
+function buildCurrentPricingData(scope: 'all', locale: AppLocale, quote?: ModelQuoter, otherDependencies?: CurrentOtherPricingDependencies, catalog?: CatalogReader): Promise<CurrentPricingHubData>;
 function buildCurrentPricingData(scope: 'video', locale: AppLocale, quote?: ModelQuoter, otherDependencies?: undefined, catalog?: CatalogReader): Promise<CurrentVideoPricingData>;
 async function buildCurrentPricingData(
   scope: 'all' | 'video', locale: AppLocale, quote?: ModelQuoter, otherDependencies?: CurrentOtherPricingDependencies,
   catalog?: CatalogReader,
-): Promise<PricingHubData | CurrentVideoPricingData> {
+): Promise<CurrentPricingHubData | CurrentVideoPricingData> {
   // Read once per render. A failed availability read must not revive disabled models.
   const configured = new Map((await (catalog ? catalog() : getReadOnlyConfiguredEnginesByCategory(scope)))
     .map((engine) => [engine.id, engine]));
@@ -126,8 +128,10 @@ async function buildCurrentPricingData(
   const currentRows = markCheapestQuotes(orderPricingRows(rows));
   const video = { ...base.video, rows: currentRows, highlights: buildVideoHighlights(currentRows, locale) };
   if (!otherSurfaces) return { video };
+  const voice = otherSurfaces.audioRows.find(row => row.id === 'audio-voice-only');
   return { ...base, video,
     popularChecks: buildPopularChecks(locale, currentRows, imageRows,
-      otherSurfaces.audioRows, otherSurfaces.toolRows),
+      voice && { mode: `${copy.otherSurfaces.audioColumns.quality} · ${voice.basis}`, price: voice.quality },
+      otherSurfaces.toolRows),
     otherSurfaces };
 }

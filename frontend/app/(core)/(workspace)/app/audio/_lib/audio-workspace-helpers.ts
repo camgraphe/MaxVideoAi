@@ -9,6 +9,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 
+import { ownedAuthFetch } from '@/lib/owned-auth-fetch';
 import { authFetch } from '@/lib/authFetch';
 import { loadSupabaseClient } from '@/lib/supabaseClientLoader';
 import type {
@@ -68,7 +69,11 @@ export const AUDIO_MODE_META: Record<
   },
 };
 
-export function resolveProviderLabel(copy: AudioWorkspaceCopy, pack: AudioPackId): string {
+export function resolveProviderLabel(copy: AudioWorkspaceCopy, pack: AudioPackId, components?: unknown): string {
+  if (Array.isArray(components)) {
+    const labels = components.flatMap(item => typeof item?.label === 'string' ? [item.label] : []);
+    if (labels.length) return labels.join(' + ');
+  }
   return copy.controls.providers[AUDIO_MODE_META[pack].providerKey];
 }
 
@@ -147,11 +152,15 @@ export async function probeVideoDuration(url: string): Promise<number | null> {
 type UploadedWorkspaceAsset = MediaReadAccess & { url: string; name: string; ref?: ToolAssetRef; mediaFacts?: MediaFacts };
 type AudioUploadOperation = { expectedUserId: string; signal: AbortSignal };
 
-export function uploadAsset(file: File, kind: 'video'): Promise<UploadedWorkspaceAsset>;
-export function uploadAsset(file: File, kind: 'audio', operation: AudioUploadOperation): Promise<UploadedWorkspaceAsset>;
-export async function uploadAsset(file: File, kind: 'video' | 'audio', operation?: AudioUploadOperation): Promise<UploadedWorkspaceAsset> {
+export async function uploadAsset(file: File, kind: 'video' | 'audio', operation: AudioUploadOperation): Promise<UploadedWorkspaceAsset> {
+  if (!operation?.expectedUserId || !operation.signal) throw new Error('Audio workspace upload requires an owned operation');
   if (kind === 'video') {
-    const uploaded = await uploadVideoFile(file);
+    const uploaded = await uploadVideoFile(file, {
+      request: (url, init) => ownedAuthFetch(url, operation.expectedUserId, { ...init, signal: operation.signal }),
+      // Cleanup for an interrupted multipart upload stays bound to its original owner.
+      abortRequest: (url, init) => ownedAuthFetch(url, operation.expectedUserId, init),
+    });
+    operation.signal.throwIfAborted();
     return {
       ...mediaReadAccessFields(uploaded),
       url: uploaded.url,
@@ -161,7 +170,6 @@ export async function uploadAsset(file: File, kind: 'video' | 'audio', operation
     };
   }
 
-  if (!operation?.expectedUserId || !operation.signal) throw new Error('Audio upload requires an owned operation');
   const ensureActive = () => {
     if (operation.signal.aborted) throw new DOMException('Upload cancelled', 'AbortError');
   };
@@ -182,7 +190,7 @@ export async function uploadAsset(file: File, kind: 'video' | 'audio', operation
     signal: operation.signal,
     headers: { Authorization: `Bearer ${session.access_token}` },
     credentials: 'omit',
-  });
+  }, undefined, operation.expectedUserId);
   ensureActive();
   const payload = (await response.json().catch(() => null)) as
     | { ok?: boolean; error?: string; asset?: MediaReadAccess & { url?: string; name?: string; assetId?: unknown; mediaFacts?: unknown } }

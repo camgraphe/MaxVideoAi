@@ -1,5 +1,16 @@
 'use client';
 
+import type { SeedScriptBudget } from '@/lib/audio-seed-prompt';
+import type { PromptAssistanceGenerationState } from '@/components/composer/PromptAssistanceComposer.client';
+import type { AudioVoiceModel } from '@/lib/audio-generation';
+import { audioSoundtrackCopy } from '../_lib/audio-soundtrack-copy';
+import { AudioQualityButtons, type AudioPricePair } from './AudioQualityControl';
+import { AudioSoundtrackPicker, type SoundtrackVoiceControls } from './AudioSoundtrackPicker.client';
+import { AudioSoundtrackSpeaker } from './AudioSoundtrackSpeaker.client';
+import { AudioSoundtrackConsole } from './AudioSoundtrackConsole.client';
+import { AudioSoundtrackWriting } from './AudioSoundtrackWriting.client';
+import styles from './audio-creation.module.css';
+import video from './audio-soundtrack.module.css';
 import type { RefObject } from 'react';
 import { Textarea } from '@/components/ui/Input';
 import {
@@ -29,6 +40,18 @@ type AudioOption = {
 };
 
 interface AudioWorkspaceComposerSurfaceProps {
+  navigation?: React.ReactNode;
+  mix: {
+    seedBudget?: SeedScriptBudget | null;
+    accountId: string; locale: string; script: string; prompt: string;
+    stereo: boolean; setStereo(stereo: boolean): void; voiceModel: AudioVoiceModel; language: string;
+    milo: PromptAssistanceGenerationState; onMiloState(state: PromptAssistanceGenerationState): void;
+    loading: boolean; quoteError?: string; retry(): void; comparison?: string | null; priceRelation?: AudioPricePair['priceRelation'];
+  };
+  voiceControls: SoundtrackVoiceControls;
+  quotedProviders?: unknown;
+  allowFormat: boolean;
+  allowSpeed: boolean;
   activeJobId: string | null;
   previewJob?: AudioWorkspacePreviewProps['activeJob'];
   previewResult?: AudioWorkspacePreviewProps['result'];
@@ -113,6 +136,7 @@ interface AudioWorkspaceComposerSurfaceProps {
 }
 
 export function AudioWorkspaceComposerSurface({
+  mix, navigation, voiceControls, allowFormat, allowSpeed, quotedProviders,
   activeJobId,
   previewJob,
   previewResult,
@@ -195,9 +219,87 @@ export function AudioWorkspaceComposerSurface({
   seedAudioVolumeOptions,
   voiceSample,
 }: AudioWorkspaceComposerSurfaceProps) {
+  const source = (
+    <AudioSourceVideoSection
+      copy={copy} locale={mix.locale}
+      inputRef={sourceInputRef}
+      isUploading={isUploadingSource}
+      onClear={onClearSourceVideo}
+      onFileSelect={onSourceFileSelect}
+      onOpenGeneratedPicker={onOpenGeneratedPicker}
+      required={sourceVideoRequired}
+      sourceVideo={sourceVideo}
+    />
+  );
+  const options = (
+    <section className="grid gap-4 lg:grid-cols-2">
+      {showVoiceFields && <AudioSoundtrackPicker {...voiceControls} locale={mix.locale} hasSample={Boolean(voiceSample || voiceControls.selection.referenceRequired)} busy={isUploadingVoice} />}
+      <AudioOptionsSection inline={sourceVideoRequired} quotedProviders={quotedProviders} allowFormat={allowFormat} allowSpeed={allowSpeed}
+        copy={copy}
+        durationOptions={durationOptions}
+        exportAudioFile={exportAudioFile}
+        intensity={intensity}
+        intensityOptions={intensityOptions}
+        manualDurationSec={manualDurationSec}
+        mood={mood}
+        moodOptions={moodOptions}
+        musicBpm={musicBpm}
+        musicBpmOptions={musicBpmOptions}
+        musicEnabled={musicEnabled}
+        musicModel={musicModel}
+        musicModelOptions={musicModelOptions}
+        onExportAudioFileChange={setExportAudioFile}
+        onIntensityChange={setIntensity}
+        onManualDurationChange={setManualDurationSec}
+        onMusicBpmChange={setMusicBpm}
+        onMoodChange={setMood}
+        onMusicModelChange={setMusicModel}
+        onMusicEnabledChange={setMusicEnabled}
+        onSeedAudioOutputFormatChange={setSeedAudioOutputFormat}
+        onSeedAudioPitchChange={setSeedAudioPitch}
+        onSeedAudioSampleRateChange={setSeedAudioSampleRate}
+        onSeedAudioSpeedChange={setSeedAudioSpeed}
+        onSeedAudioVoiceChange={setSeedAudioVoice}
+        onSeedAudioVolumeChange={setSeedAudioVolume}
+        pack={pack}
+        seedAudioOutputFormat={seedAudioOutputFormat}
+        seedAudioOutputFormatOptions={seedAudioOutputFormatOptions}
+        seedAudioPitch={seedAudioPitch}
+        seedAudioPitchOptions={seedAudioPitchOptions}
+        seedAudioSampleRate={seedAudioSampleRate}
+        seedAudioSampleRateOptions={seedAudioSampleRateOptions}
+        seedAudioSpeed={seedAudioSpeed}
+        seedAudioSpeedOptions={seedAudioSpeedOptions}
+        seedAudioVoice={seedAudioVoice}
+        seedAudioVoiceOptions={seedAudioVoiceOptions}
+        seedAudioVolume={seedAudioVolume}
+        seedAudioVolumeOptions={seedAudioVolumeOptions}
+        showExportToggle={!sourceVideoRequired && showExportToggle}
+        showIntensity={!sourceVideoRequired && showIntensity}
+        showManualDuration={showManualDuration}
+        showMood={showMood}
+        showMusicBpm={showMusicBpm}
+        showMusicModel={showMusicModel}
+        showMusicToggle={!sourceVideoRequired && showMusicToggle}
+        showSeedAudioVoice={showSeedAudioVoice}
+        showVoiceFields={showVoiceFields}
+      />
+
+      {showVoiceFields ? (
+        <AudioVoiceSection
+          copy={copy} locale={mix.locale} legacy={mix.voiceModel === 'seed'}
+          inputRef={voiceInputRef}
+          isUploading={isUploadingVoice}
+          onClear={onClearVoiceSample}
+          onFileSelect={onVoiceFileSelect}
+          voiceSample={voiceSample}
+        />
+      ) : null}
+    </section>
+  );
   return (
-    <main className="app-audio-workbench min-h-0 flex-1 overflow-y-auto px-4 py-5 lg:px-7 lg:py-6">
-      <div className="mx-auto flex w-full max-w-[980px] flex-col gap-4 pb-28">
+    <main className={`app-audio-workbench min-h-0 flex-1 overflow-y-auto ${styles.root} ${video.workspace}`}>
+      <div className={`mx-auto flex w-full flex-col ${video.body}`}>
         {inProgressMessage ? (
           <div
             role="status"
@@ -214,122 +316,84 @@ export function AudioWorkspaceComposerSurface({
           </div>
         ) : null}
 
-        <header className="app-creation-heading">
-          <h1 className="text-xl font-semibold text-text-primary">{copy.hero.title}</h1>
-        </header>
-        <section className="app-audio-mode-section" aria-label={copy.controls.chooseType}>
-          <AudioModePicker value={pack} options={modeOptions} onChange={handlePackChange} />
-          <p className="mt-2 text-xs text-text-muted">{modeOptions.find((entry) => entry.id === pack)?.description}</p>
-        </section>
+        <div className={video.intro}>
+          <h1 className="sr-only">{copy.hero.title}</h1>
+          {navigation}
+          {sourceVideoRequired ? (
+            <AudioSoundtrackConsole locale={mix.locale} source={source}
+              speaker={showVoiceFields && <AudioSoundtrackSpeaker {...voiceControls} locale={mix.locale}
+                selection={{...voiceControls.selection, voice:seedAudioVoice}} sample={voiceSample} busy={isUploadingVoice}
+                onRemove={onClearVoiceSample} onImport={() => voiceInputRef.current?.click()} />}
+              music={musicEnabled} onMusic={setMusicEnabled} separate={exportAudioFile} onSeparate={setExportAudioFile}
+              voice={showVoiceFields} onVoice={enabled => handlePackChange(enabled ? 'cinematic_voice' : 'cinematic')}
+              intensity={intensity} onIntensity={setIntensity} />
+          ) : (
+            <>
+              <section className="app-audio-mode-section" aria-label={copy.controls.chooseType}>
+                <AudioModePicker value={pack} options={modeOptions} onChange={handlePackChange} />
+                <p className="mt-2 text-xs text-text-muted">{modeOptions.find((entry) => entry.id === pack)?.description}</p>
+              </section>
 
-        <AudioWorkspacePreview activeJob={previewJob} result={previewResult} awaitingJob={Boolean(inProgressMessage) || Boolean((activeJobId || resultJobId) && !previewJob && !previewResult)} copy={copy} />
+              {sourceVideo ? source : null}
+            </>
+          )}
+        </div>
 
-        {(sourceVideoRequired || sourceVideo) ? (
-          <AudioSourceVideoSection
-            copy={copy}
-            inputRef={sourceInputRef}
-            isUploading={isUploadingSource}
-            onClear={onClearSourceVideo}
-            onFileSelect={onSourceFileSelect}
-            onOpenGeneratedPicker={onOpenGeneratedPicker}
-            required={sourceVideoRequired}
-            sourceVideo={sourceVideo}
-          />
+        {sourceVideoRequired ? (
+          <AudioSoundtrackWriting seedBudget={mix.seedBudget} accountId={mix.accountId} locale={mix.locale} busy={isUploadingVoice || isUploadingSource}
+            layers={{ voice: showVoiceFields, voiceModel:mix.voiceModel, stereo:mix.stereo, musicEnabled, musicModel,
+              durationSec:sourceVideo?.durationSec, language:mix.language, mood, intensity, musicBpm,
+              voiceGender:voiceControls.voiceGender, voiceProfile:voiceControls.voiceProfile, voiceDelivery:voiceControls.voiceDelivery,
+              elevenVoiceId:voiceControls.selection.elevenVoiceId, hasVoiceSample:Boolean(voiceSample),
+              awaitingVoiceSample: Boolean(voiceControls.selection.referenceRequired && !voiceSample) }}
+            onGenerationStateChange={mix.onMiloState} prompt={mix.prompt} script={mix.script}
+            setPrompt={setPrompt} setScript={setScript} />
+        ) : (
+          <section className="rounded-[12px] border border-hairline bg-surface shadow-card">
+            <label className="block p-4">
+              <div className="mb-3 flex items-center justify-between gap-3">
+                <span className="text-base font-semibold text-text-primary">{composerLabel}</span>
+                <span className="shrink-0 text-xs text-text-muted">{composerValue.length} / {composerMaxLength}</span>
+              </div>
+              <Textarea
+                rows={3}
+                value={composerValue}
+                onChange={(event) => {
+                  if (composerIsScript) {
+                    setScript(event.target.value);
+                  } else {
+                    setPrompt(event.target.value);
+                  }
+                }}
+                placeholder={composerPlaceholder}
+                className="min-h-[96px] resize-y bg-bg pr-4 text-base leading-6"
+                maxLength={composerMaxLength}
+              />
+            </label>
+          </section>
+        )}
+        {sourceVideoRequired ? (
+          <details className={video.settings}>
+            <summary>{audioSoundtrackCopy(mix.locale).settings}
+              {showVoiceFields && <span> · {audioSoundtrackCopy(mix.locale).voice}</span>}
+            </summary>
+            {options}
+          </details>
+        ) : options}
+        {(!sourceVideoRequired || previewJob || previewResult || activeJobId || inProgressMessage || resultJobId) ? (
+          <AudioWorkspacePreview activeJob={previewJob} result={previewResult} awaitingJob={Boolean(inProgressMessage) || Boolean((activeJobId || resultJobId) && !previewJob && !previewResult)} copy={copy} />
         ) : null}
-
-        <section className="rounded-[12px] border border-hairline bg-surface shadow-card">
-          <label className="block p-4">
-            <div className="mb-3 flex items-center justify-between gap-3">
-              <span className="text-base font-semibold text-text-primary">{composerLabel}</span>
-              <span className="shrink-0 text-xs text-text-muted">{composerValue.length} / {composerMaxLength}</span>
-            </div>
-            <Textarea
-              rows={3}
-              value={composerValue}
-              onChange={(event) => {
-                if (composerIsScript) {
-                  setScript(event.target.value);
-                } else {
-                  setPrompt(event.target.value);
-                }
-              }}
-              placeholder={composerPlaceholder}
-              className="min-h-[96px] resize-y bg-bg pr-4 text-base leading-6"
-              maxLength={composerMaxLength}
-            />
-          </label>
-        </section>
-
-        <section className="grid gap-4 lg:grid-cols-2">
-          <AudioOptionsSection
-            copy={copy}
-            durationOptions={durationOptions}
-            exportAudioFile={exportAudioFile}
-            intensity={intensity}
-            intensityOptions={intensityOptions}
-            manualDurationSec={manualDurationSec}
-            mood={mood}
-            moodOptions={moodOptions}
-            musicBpm={musicBpm}
-            musicBpmOptions={musicBpmOptions}
-            musicEnabled={musicEnabled}
-            musicModel={musicModel}
-            musicModelOptions={musicModelOptions}
-            onExportAudioFileChange={setExportAudioFile}
-            onIntensityChange={setIntensity}
-            onManualDurationChange={setManualDurationSec}
-            onMusicBpmChange={setMusicBpm}
-            onMoodChange={setMood}
-            onMusicModelChange={setMusicModel}
-            onMusicEnabledChange={setMusicEnabled}
-            onSeedAudioOutputFormatChange={setSeedAudioOutputFormat}
-            onSeedAudioPitchChange={setSeedAudioPitch}
-            onSeedAudioSampleRateChange={setSeedAudioSampleRate}
-            onSeedAudioSpeedChange={setSeedAudioSpeed}
-            onSeedAudioVoiceChange={setSeedAudioVoice}
-            onSeedAudioVolumeChange={setSeedAudioVolume}
-            pack={pack}
-            seedAudioOutputFormat={seedAudioOutputFormat}
-            seedAudioOutputFormatOptions={seedAudioOutputFormatOptions}
-            seedAudioPitch={seedAudioPitch}
-            seedAudioPitchOptions={seedAudioPitchOptions}
-            seedAudioSampleRate={seedAudioSampleRate}
-            seedAudioSampleRateOptions={seedAudioSampleRateOptions}
-            seedAudioSpeed={seedAudioSpeed}
-            seedAudioSpeedOptions={seedAudioSpeedOptions}
-            seedAudioVoice={seedAudioVoice}
-            seedAudioVoiceOptions={seedAudioVoiceOptions}
-            seedAudioVolume={seedAudioVolume}
-            seedAudioVolumeOptions={seedAudioVolumeOptions}
-            showExportToggle={showExportToggle}
-            showIntensity={showIntensity}
-            showManualDuration={showManualDuration}
-            showMood={showMood}
-            showMusicBpm={showMusicBpm}
-            showMusicModel={showMusicModel}
-            showMusicToggle={showMusicToggle}
-            showSeedAudioVoice={showSeedAudioVoice}
-            showVoiceFields={showVoiceFields}
-          />
-
-          {showVoiceFields ? (
-            <AudioVoiceSection
-              copy={copy}
-              inputRef={voiceInputRef}
-              isUploading={isUploadingVoice}
-              onClear={onClearVoiceSample}
-              onFileSelect={onVoiceFileSelect}
-              voiceSample={voiceSample}
-            />
-          ) : null}
-        </section>
-
         <div className="xl:hidden">
           <AudioLatestRendersRail activeJobId={activeJobId ?? resultJobId} onSelectJob={handleSelectLatestJob} variant="mobile" />
         </div>
       </div>
 
       <AudioGenerationDock
+        locale={mix.locale} milo={sourceVideoRequired ? mix.milo : undefined} loading={mix.loading}
+        error={mix.quoteError} retry={mix.retry}
+        quality={sourceVideoRequired ? <AudioQualityButtons locale={mix.locale} quality={mix.stereo}
+          titles={{quality:'Mirelo SFX 2.1 Stereo', eco:'Mirelo SFX 2.0'}} onChoose={mix.setStereo}
+          price={dockPriceLabel === '-' ? null : dockPriceLabel} comparison={mix.comparison} priceRelation={mix.priceRelation} /> : null}
         canGenerate={canGenerate}
         copy={copy}
         durationLabel={dockDurationLabel}

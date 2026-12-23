@@ -156,7 +156,7 @@ test('audio helpers normalize packs, moods, voice mode, output kind, and duratio
   assert.equal(AUDIO_PROMPT_MAX_LENGTH, 2000);
   assert.equal(AUDIO_SCRIPT_MAX_LENGTH, 5000);
   assert.equal(AUDIO_MAX_DURATION_SEC, 184);
-  assert.deepEqual([...AUDIO_LYRIA3_MODEL_VALUES], ['clip', 'pro']);
+  assert.deepEqual([...AUDIO_LYRIA3_MODEL_VALUES], ['clip', 'pro', 'lyria-3.5']);
   assert.deepEqual([...AUDIO_LYRIA3_BPM_VALUES], [70, 90, 110, 130, 150]);
   assert.ok(AUDIO_MUSIC_DURATION_OPTIONS_SEC.includes(184));
 

@@ -1,13 +1,15 @@
-import type { AudioIntensity, AudioLyria3Model, AudioMood } from '@/lib/audio-generation';
+import { AUDIO_SOUND_ROUTES } from '@/lib/audio-generation';
+import type { AudioIntensity, AudioMusicModel, AudioMood } from '@/lib/audio-generation';
 import {
   generateGoogleVertexLyria3Track,
   GOOGLE_VERTEX_LYRIA3_PROVIDER_KEY,
   isGoogleVertexLyria3Configured,
   selectGoogleVertexLyria3Model,
 } from './google-vertex-lyria';
+import { generateLyria4Instrumental, type Lyria4Dependencies } from './gemini-lyria';
 import { AudioProviderError } from './error';
 import { runAudioRoleWithFallback } from './fal-runner';
-import { buildMusicPrompt, limitProviderPrompt } from './prompts';
+import { buildInstrumentalPrompt, buildMusicPrompt, limitProviderPrompt } from './prompts';
 import { AUDIO_PROVIDER_ROSTER } from './roster';
 import type { AudioProviderCandidate, AudioProviderResult, AudioProviderSubscribe } from './types';
 
@@ -27,21 +29,34 @@ export async function generateMusicTrack(input: {
   durationSec: number;
   mood: AudioMood;
   intensity: AudioIntensity;
-  musicModel?: AudioLyria3Model | null;
+  musicModel?: AudioMusicModel | null;
   musicBpm?: number | null;
+  standalone?: boolean;
   prompt?: string | null;
 }, options?: {
   subscribe?: AudioProviderSubscribe;
   timeoutMs?: number;
   preferLyria3?: boolean;
+  gemini?: Lyria4Dependencies;
   generateGoogleVertexLyria3TrackFn?: typeof generateGoogleVertexLyria3Track;
 }): Promise<AudioProviderResult> {
+  if (input.musicModel === 'lyria-4') {
+    if (!input.standalone) throw new Error('Lyria 4 requires an instrumental request.');
+    return generateLyria4Instrumental(input, options?.gemini);
+  }
+  if (input.musicModel === 'lyria-3.5') {
+    const prompt = input.standalone ? buildInstrumentalPrompt(input) : [buildMusicPrompt(input.mood, input.intensity, input.prompt), 'Instrumental only, no vocals.',
+      input.durationSec + ' seconds.', input.musicBpm ? input.musicBpm + ' BPM.' : ''].join(' ');
+    return runAudioRoleWithFallback('music', () => ({ prompt }), {
+      candidates: [AUDIO_SOUND_ROUTES[input.musicModel]], subscribe: options?.subscribe, timeoutMs: options?.timeoutMs,
+    });
+  }
   if (options?.preferLyria3 !== false) {
     if (!options?.generateGoogleVertexLyria3TrackFn && !isGoogleVertexLyria3Configured()) {
       throw new AudioProviderError('music', [{ providerKey: GOOGLE_VERTEX_LYRIA3_PROVIDER_KEY,
         model: selectGoogleVertexLyria3Model(input.durationSec, input.musicModel), message: 'Lyria is unavailable. No alternative model was charged.' }]);
     }
-    return (options?.generateGoogleVertexLyria3TrackFn ?? generateGoogleVertexLyria3Track)(input);
+    return (options?.generateGoogleVertexLyria3TrackFn ?? generateGoogleVertexLyria3Track)({ ...input, musicModel: input.musicModel });
   }
   try {
     return await runAudioRoleWithFallback('music', (candidate) => {

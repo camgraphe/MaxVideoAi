@@ -117,10 +117,15 @@ test('common browse keeps read-only SQL, bounded projection and snapshot mutatio
 
 test('exact read renewal is source-owned and never runs organization proof, schema writes or client URL signing', () => {
   const exact = readModule('exact-read-access.ts');
-  assert.match(exact, /assetProjection/);
-  assert.match(exact, /unavailableOrganizationSourceUrls/);
+  const source = readModule('read-source.ts');
+  assert.match(source, /assetProjection/);
+  assert.match(source, /unavailableOrganizationSourceUrls/);
+  assert.match(source, /libraryMediaReadDescriptor/);
+  assert.match(exact, /await loadLibraryMediaReadAsset/);
   assert.match(exact, /libraryReadRevision/);
-  assert.doesNotMatch(exact, /ensure\w*Schema|resolveOrganization|readOrganizationStates|readOrganizationSourceBatch|library_organization/);
+  assert.match(exact, /await createLibraryMediaReadAccess/);
+  assert.doesNotMatch(source, /createOwnedMediaReadUrl|createSignedDownloadUrl|fetch\(|from ['"].*admin/);
+  assert.doesNotMatch(exact + source, /ensure\w*Schema|resolveOrganization|readOrganizationStates|readOrganizationSourceBatch|library_organization/);
   const route = readFileSync(join(root, 'frontend/app/api/media-library/read-access/route.ts'), 'utf8');
   assert.match(route, /onlyFields\(body, \['reference', 'revision'\]\)/);
   assert.match(route, /getRouteAuthContext/);

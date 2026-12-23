@@ -1,3 +1,4 @@
+import { insertAudioEnginePrice } from './helpers/audio-price-fixture';
 import { acceptReferenceRights } from '../frontend/server/reference-rights';
 import { ensureMediaLibraryOrganizationSchema } from '../frontend/src/lib/schema/media-library-organization-schema';
 import { mutateLibraryOrganization } from '../frontend/server/media-library/organization';
@@ -221,10 +222,19 @@ test('mobile standalone audio has scoped quotes, canonical wallet and idempotent
     }),
     { code: 'ENGINE_UNAVAILABLE' },
   );
+  await db.pool.query("UPDATE app_pricing_rules SET margin_percent=.3 WHERE id='default'");
+  const oldMusic = await prepareMobileAudioQuote(owner, requests[1], prepare);
+  assert.equal(oldMusic.price.amountCents, 10);
+  await insertAudioEnginePrice(db);
+  await assert.rejects(confirmMobileAudioQuote(owner, { quoteId: oldMusic.quoteId, confirmed: true }, confirm),
+    { code: 'QUOTE_EXPIRED' });
+  assert.equal(runs, 0);
+  assert.equal((await db.pool.query("SELECT * FROM app_receipts WHERE type='charge'")).rows.length, 0);
   for (const draft of requests) {
     const before = runs;
     const quote = await prepareMobileAudioQuote(owner, draft, prepare);
     assert.equal(quote.topupRequired, false);
+    if (draft.mode === 'music_only') assert.equal(quote.price.amountCents, 15);
     assert.ok(quote.price.amountCents > 0);
     assert.equal(quote.balance.beforeCents - quote.balance.afterCents, quote.price.amountCents);
     assert.equal(runs, before);

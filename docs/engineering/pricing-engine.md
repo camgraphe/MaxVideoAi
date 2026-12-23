@@ -1026,6 +1026,55 @@ The approved versioned Audio rule now uses a 200% markup (provider cost ×3), ze
 
 The historical `audio-current` profile remains available. Historical audit reproduction explicitly retains the former 150% markup and whole-cent Seed estimate; active admin previews use the current policy. Immutable public/billing fixtures remain untouched. The 15 approved Audio public-price changes are recorded separately in `tests/fixtures/audio-pricing-change-2026-09-08.json`, including their previous totals; the read-only public baseline checks every other field and row unchanged. The current full public baseline contains 592 rows.
 
+## One Audio engine rule, 23 December 2026
+
+A database-wide rule overrides the versioned Audio rule. A separate
+`voice_only` entry covers narration alone. For example, with a 30% global
+markup and a 200% voice markup, six Audio packs still inherit 30%. The
+requested engine policy is `audio-generation` without mode or resolution,
+200% markup, no fixed fee, USD and profile `audio-tripled-rounded`. The
+canonical kernel applies one upward five-cent increment to the exact total
+for the whole request. At 3.76 cents for a sound effect the customer pays
+15 cents. A mix including sound design, music, voice and reference encoding
+uses a single combined subtotal. This decision covers all seven Audio packs,
+including both video soundtracks. It leaves video-model sound options,
+image models, transcription, lip sync, tools and historical receipts alone.
+
+For a new empty pricing table the initial default and scoped Audio rule
+are installed together. The schema check never adds this rule to a
+populated table or recreates it after rollback. For an existing installation
+use the authenticated pricing workflow above. There is no implicit
+production price activation from an application deployment.
+
+1. Open **Tarifs → Prix et marges → Audio → Prévisualiser Audio ×3**.
+   The draft uses the authored Audio rule and preserves the add-on fields of
+   the effective rule. The global selector is never the target. An existing
+   engine override keeps its ID. A differing pack-level override takes
+   precedence and is flagged for separate review.
+2. Check the supplier inputs and current versus proposed amounts. Existing
+   matching pack overrides need no change. The preview may include unchanged
+   totals when the source rule changes. Check for new exceptions immediately
+   before approval. A changed fingerprint requires a new preview.
+3. Only an authorized explicit confirmation applies the new rule. Record the
+   event ID and compare fresh web, Studio, MCP and localized public prices.
+   An expired or changed customer quote requires new approval. Keep accepted
+   jobs on their original settlement snapshot. For a reversal use the event
+   in **Historique** and the same preview and confirmation process.
+
+`tests/audio-engine-pricing-postgres.test.ts` checks installation, precedence,
+canonical preview, one confirmed change, localization invalidation, stale web
+quotes, all pack prices and rollback. `tests/mcp-audio-services-postgres.test.ts`
+checks that the earlier five-cent SFX approval cannot become a fifteen-cent
+charge and that replaying a fresh confirmation returns the existing job.
+
+For a new video soundtrack with a spoken line, both Seed versions use the
+estimated length of the entire line, even when the final mix cuts it short.
+The source length still controls the video and synchronized effects.
+Character-based voices count the full script. A duration-only illustration
+has no script, so its original duration still applies. Never feed an invented
+sentence to a duration-based audit. Frozen audits and accepted jobs keep
+their original amounts. Changing the line requires a fresh quote.
+
 ## GPT Image 2.5 edit-reference policy — 2026-09-16
 
 Flare and Sunburst image edits account for every source image in provider facts while including the first source image in the customer price. Each additional source image adds exactly 1 cent at standard output sizes or 2 cents at 4K. A one-output low-quality edit has a 2-cent customer minimum at standard sizes and a 3-cent minimum at 4K.
@@ -1489,9 +1538,10 @@ PAYG does not consume image, audio or tool prices and must not start those reads
 The narrow return type prevents unrefreshed base amounts from escaping as current
 prices. PAYG's pure projection accepts `Pick<PricingHubData, 'video'>`.
 
-With the current catalog, the full hub runs 143 distinct image/video quotes plus
-21 audio/tool quotes; the video-only owner runs the same 123 video quotes through
-at most eight workers. This is a count of canonical quote calls, not SQL commands.
+The full hub deduplicates model requests and starts 12 audio and 12 tool quotes,
+plus the four scoped Recast examples. PAYG only starts its video quotes, through
+at most eight workers. These counts describe quote calls, independently of SQL
+commands.
 `tests/payg-current-video-pricing.test.ts` compares the entire EN/FR/ES PAYG output
 against the full hub for exact and unavailable results. Existing hub queue tests
 retain full-surface limits, failure observation and next-request freshness. No
@@ -1729,3 +1779,64 @@ against both supplier rate components. Public pricing simulates settings only.
 Executable quotes measure owned inputs before selecting the continuous cell.
 See `tests/happywan-pricing-contract.test.ts` for the minimum and maximum
 scenarios, fractional Edit and the inactive-tariff path.
+
+## Audio variants, 22 December 2026
+
+[Audio route contracts](audio-variants.md) describe the local candidate.
+The customer total comes from the canonical server quote. The Audio policy
+revision invalidates stale web clients. Web submission requires the current
+quote and a stable submission UUID. MCP and Studio reprice the stored request
+before claiming it. Qwen reference synthesis combines measured sample minutes
+and script characters in a single quote and reservation. Seed speech uses a
+duration estimate. Music 3 uses the requested maximum, while playback uses
+measured output duration. These vendor estimates are separate from invoices.
+Never collect a second payment for a longer result or retry a failed stage
+on another model. Admin reference scenarios append variants to preserve
+the existing scenario identifiers.
+
+### Guided Audio comparison, 23 December 2026
+
+Quality and Economy select concrete variants in `audio-quality-options.ts`.
+No tier coefficient changes the customer total. The quote route can return
+a second currency and amount for display. It reuses the measured sample or
+video duration, cannot introduce another media input and gives only the
+selected request an approval key. Changing selection always requires a
+new quote. A failed comparison leaves the selected quote usable. Equal
+amounts get a single equal-price indication in the composer and public table.
+Compare the final rounded cents in the same currency. For equal, higher or
+cross-currency amounts, label the second rendering as an alternative. An
+active pack-specific rule can coexist with a different global rule. Never
+infer a component's price from the voice pack or from the versioned fallback.
+
+The standalone speech bitrate is part of request identity. It has no price
+multiplier. Music 3 duration is a cap, ACE-Step uses requested seconds and
+Lyria 4 uses one generated instrumental. The Stable Audio 3 routes bill per
+output. Keep reference pricing, provider availability and admin scenarios
+consistent with the executable variant. Measured playback duration does
+not trigger a further debit. See `tests/audio-quality-options.test.ts`
+and `tests/audio-lyria4.test.ts`.
+
+## Current Audio examples on Pricing (2026-12-23)
+
+The server-rendered pricing page uses `_lib/current-audio-pricing.ts` with
+`newAudioDraft` and `audioQualityOptions`. Each standalone example compares
+the same input in Quality and Economy. Voice uses the same 400-character,
+75-word script for both recipes, estimated at 30 s. Reference speech adds a
+10 s authorized sample as a billing fact only. Instrumental music, songs,
+sound effects and ambience take the current editor defaults. A song's
+maximum duration does not promise that exact output length. Both video
+rows always require a measured source. Existing section anchors are stable.
+
+`createCurrentOtherPricingDependencies` checks provider configuration before
+quoting and shares a render-local successful policy read between Audio and
+Recast. A missing provider shows the localized unavailable label. Unknown
+prices and source-backed video use the live-quote label. The popular 30 s card takes the exact same Quality row, including its
+unavailable state. Only the composer can issue the user-specific approval
+key. The public page never inspects media or launches a job. Three audio
+tasks per product slot retain the shared twelve-worker limit, including
+four simultaneous non-model reads while model work is outstanding.
+
+`buildPricingHubData` retains the historical 30/60/120 s projection for the
+frozen public pricing audit. The current hub replaces that matrix with the
+typed comparisons before rendering. Keep `tests/audio-pricing-examples.test.ts`
+and the PostgreSQL pricing and queue contracts in sync with recipe changes.

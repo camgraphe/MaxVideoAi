@@ -1,3 +1,4 @@
+import {coerceAudioVoiceDelivery,coerceAudioVoiceGender,coerceAudioVoiceProfile} from '@/lib/audio-generation';
 import {recordedGenerationSourceVideoOutput} from '@/lib/generation-output-duration';
 import type {StudioConversationProject,StudioConversationQuoteFacts,StudioConversationQuoteSettings} from '@/lib/studio/conversation-action-contract';
 import {customerDisplayPrice} from '@/lib/customer-price-presentation';
@@ -9,7 +10,9 @@ const settingTypes: Record<keyof StudioConversationQuoteSettings,'boolean'|'numb
   audio:'boolean',durationSec:'number',resolution:'string',aspectRatio:'string',quality:'string',
   imageWidth:'number',imageHeight:'number',outputFormat:'string',fps:'number',loop:'boolean',
   hdr:'boolean',exrExport:'boolean',enableWebSearch:'boolean',voiceModel:'string',musicModel:'string',
-  seedAudioOutputFormat:'string',seedAudioSampleRate:'number',elevenVoiceId:'string',elevenStability:'number',elevenSimilarityBoost:'number',
+  qwenVoice:'string',minimaxVoiceId:'string',seedAudioVoice:'string',soundModel:'string',
+  voiceGender:'string',voiceProfile:'string',voiceDelivery:'string',
+  voiceBitrateKbps:'number',seedAudioOutputFormat:'string',seedAudioSampleRate:'number',elevenVoiceId:'string',elevenStability:'number',elevenSimilarityBoost:'number',
   musicEnabled:'boolean',exportAudioFile:'boolean',language:'string',startTimeSec:'number',retakeMode:'string',extendPosition:'string',
   keyframeIndexes:'string',reasoningLevel:'string',seed:'number',
 };
@@ -42,10 +45,17 @@ function boundedToken(value: unknown,maxLength: number): value is string {
   return typeof value === 'string' && value.length <= maxLength && /^[A-Za-z0-9][A-Za-z0-9_.:-]*$/.test(value);
 }
 
-export function projectStudioQuoteSettings(value:unknown):StudioConversationQuoteSettings {
+export function projectStudioQuoteSettings(value:unknown, hasVoiceSample = false):StudioConversationQuoteSettings {
   const storedSettings = value && typeof value === 'object' && !Array.isArray(value) ? value as Record<string,unknown> : {};
+  const seeded = storedSettings.voiceModel === 'seed-1.5' || storedSettings.voiceModel === 'seed';
   return Object.fromEntries(Object.entries(settingTypes).flatMap(([key,type]) => {
     const value = storedSettings[key];
+    if (key === 'voiceGender' || key === 'voiceProfile' || key === 'voiceDelivery') {
+      if (!seeded || (key === 'voiceGender' && (hasVoiceSample || storedSettings.voiceModel !== 'seed-1.5'))) return [];
+      const direction = key === 'voiceGender' ? coerceAudioVoiceGender(value)
+        : key === 'voiceProfile' ? coerceAudioVoiceProfile(value) : coerceAudioVoiceDelivery(value);
+      return direction ? [[key,direction]] : [];
+    }
     if (key === 'keyframeIndexes') {
       const indexes = typeof value === 'string' && value.length <= 128 ? parseFlux3MaxKeyframeIndexes(value) : null;
       return indexes && indexes.length <= 10 && new Set(indexes).size === indexes.length && indexes.every(index => index <= 480) ? [[key,value]] : [];
@@ -67,9 +77,9 @@ function safeQuoteFacts(row: StudioConversationQuoteRow): StudioConversationQuot
     || !boundedToken(row.modelId,128) || !boundedToken(row.mode,64)
     || typeof row.outputCount !== 'number' || !Number.isSafeInteger(row.outputCount) || row.outputCount < 1 || row.outputCount > 15
     || typeof row.referenceCount !== 'number' || !Number.isSafeInteger(row.referenceCount) || row.referenceCount < 0 || row.referenceCount > 50) return null;
-  const settings = projectStudioQuoteSettings(row.settings);
   const roles = Array.isArray(row.referenceRoles) ? row.referenceRoles.filter((role): role is StudioConversationQuoteFacts['referenceRoles'][number] =>
     typeof role === 'string' && referenceRoles.has(role as StudioConversationQuoteFacts['referenceRoles'][number])) : [];
+  const settings = projectStudioQuoteSettings(row.settings,roles.includes('voice_sample'));
   const outputDurationSec=row.surface==='video'?positiveDuration(row.outputDurationSec):undefined;
   const sourceVideoOutput=row.surface==='video'?recordedGenerationSourceVideoOutput({canonicalPricing:{meta:{seedanceEditSource:row.sourceVideoOutput}}}):undefined;
   return {price:customerDisplayPrice(row.amountCents,row.currency),expiresAt:expiresAt.toISOString(),

@@ -1,10 +1,11 @@
+import { MP3_SPEECH_BITRATES_KBPS, AUDIO_VOICE_MODELS, AUDIO_SOUND_MODELS, AUDIO_QWEN_VOICES } from '@/lib/audio-generation';
 import { AUDIO_ELEVEN_VOICE_IDS } from '@/lib/audio-eleven-voices';
 import { createHash } from 'node:crypto';
 import { z } from 'zod';
 import {
   AUDIO_MINIMAX_VOICE_VALUES, AUDIO_PACK_VALUES, AUDIO_PROMPT_MAX_LENGTH, AUDIO_SCRIPT_MAX_LENGTH, AUDIO_LYRICS_MAX_LENGTH,
   AUDIO_MOOD_VALUES, AUDIO_INTENSITY_VALUES, AUDIO_LANGUAGE_VALUES, AUDIO_VOICE_GENDER_VALUES,
-  AUDIO_VOICE_PROFILE_VALUES, AUDIO_VOICE_DELIVERY_VALUES, AUDIO_LYRIA3_MODEL_VALUES,
+  AUDIO_VOICE_PROFILE_VALUES, AUDIO_VOICE_DELIVERY_VALUES, AUDIO_MUSIC_MODEL_VALUES,
   AUDIO_SEED_AUDIO_VOICE_VALUES, AUDIO_SEED_AUDIO_OUTPUT_FORMAT_VALUES, AUDIO_SEED_AUDIO_SAMPLE_RATE_VALUES,
   AUDIO_LYRIA3_BPM_VALUES, getAudioPackConfig, type AudioGenerateRequestBody,
 } from '@/lib/audio-generation';
@@ -17,11 +18,13 @@ export const audioGenerationSettingsSchema = z.object({
   script: optionalText(AUDIO_SCRIPT_MAX_LENGTH), lyrics: optionalText(AUDIO_LYRICS_MAX_LENGTH),
   mood: z.enum(AUDIO_MOOD_VALUES).optional(), intensity: z.enum(AUDIO_INTENSITY_VALUES).optional(),
   durationSec: z.number().int().positive().optional(),
-  musicModel: z.enum(AUDIO_LYRIA3_MODEL_VALUES).optional(),
+  musicModel: z.enum(AUDIO_MUSIC_MODEL_VALUES).optional(),
   musicBpm: z.number().refine(value => (AUDIO_LYRIA3_BPM_VALUES as readonly number[]).includes(value)).optional(),
   musicEnabled: z.boolean().optional(), exportAudioFile: z.boolean().optional(),
-  voiceModel: z.enum(['seed', 'minimax', 'eleven-v4']).optional(),
+  soundModel: z.enum(AUDIO_SOUND_MODELS).optional(), qwenVoice: z.enum(AUDIO_QWEN_VOICES).optional(),
+  voiceModel: z.enum(AUDIO_VOICE_MODELS).optional(),
   elevenVoiceId: z.string().refine(value => (AUDIO_ELEVEN_VOICE_IDS as readonly string[]).includes(value)).optional(),
+  voiceBitrateKbps: z.number().int().refine(value => (MP3_SPEECH_BITRATES_KBPS as readonly number[]).includes(value)).optional(),
   elevenStability: z.number().finite().min(0).max(1).optional(), elevenSimilarityBoost: z.number().finite().min(0).max(1).optional(), minimaxVoiceId: z.enum(AUDIO_MINIMAX_VOICE_VALUES).optional(),
   voiceGender: z.enum(AUDIO_VOICE_GENDER_VALUES).optional(), voiceProfile: z.enum(AUDIO_VOICE_PROFILE_VALUES).optional(),
   voiceDelivery: z.enum(AUDIO_VOICE_DELIVERY_VALUES).optional(), language: z.enum(AUDIO_LANGUAGE_VALUES).optional(),

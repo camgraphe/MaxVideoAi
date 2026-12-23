@@ -1,3 +1,4 @@
+import { AUDIO_SOUND_ROUTES } from '@/lib/audio-generation';
 import type {
   AudioLanguage,
   AudioLyria3Bpm,
@@ -16,14 +17,14 @@ export const DEFAULT_AUDIO_WORKSPACE_COPY = {
   auth: {
     eyebrow: 'Generate Audio',
     title: 'Create an account to generate audio',
-    body: 'Build music tracks, cinematic sound design, and Seed Audio voice overs inside the MaxVideoAI workspace.',
+    body: 'Build music tracks, cinematic sound design, and voice overs inside the MaxVideoAI workspace.',
     createAccount: 'Create account',
     signIn: 'Sign in',
   },
   hero: {
     eyebrow: 'Generate Audio',
     title: 'Create Audio',
-    body: 'Generate music with Google Lyria 3, cinematic sound design, or realistic voice over with Seed Audio 1.0.',
+    body: 'Choose music, synchronized effects and voice-over for your video.',
     history: 'History',
   },
   modes: {
@@ -33,7 +34,7 @@ export const DEFAULT_AUDIO_WORKSPACE_COPY = {
     },
     voice_only: {
       label: 'Voice Over',
-      description: 'Seed Audio narration as an audio file.',
+      description: 'Narration as an audio file.',
     },
     cinematic: {
       label: 'Synchronized effects',
@@ -93,7 +94,7 @@ export const DEFAULT_AUDIO_WORKSPACE_COPY = {
     promptMusicPlaceholder: 'Describe the music: genre, pace, emotion, instruments, where it should sit in the edit.',
     promptCinematicPlaceholder: 'Describe the sound design you want: environment, impacts, transitions, texture, and what must stay subtle.',
     script: 'Narration Script',
-    scriptVoiceOnlyPlaceholder: 'Write the voice over you want Seed Audio to render.',
+    scriptVoiceOnlyPlaceholder: 'Write the exact words to speak.',
     scriptCinematicPlaceholder: 'Write the narration or dialogue that should sit on top of the cinematic audio mix.',
     estimatedDuration: '~{seconds}s estimated',
     voiceSample: 'Voice sample',
@@ -160,7 +161,7 @@ export const DEFAULT_AUDIO_WORKSPACE_COPY = {
     musicModels: {
       clip: 'Lyria 3 Clip · fixed 30s',
       pro: 'Lyria 3 Pro · duration control',
-    } satisfies Record<AudioLyria3Model, string>,
+    } satisfies Record<Exclude<AudioLyria3Model,'lyria-3.5'>, string>,
     musicBpmValues: {
       70: '70 BPM · slow',
       90: '90 BPM · relaxed',
@@ -294,6 +295,11 @@ export const DEFAULT_AUDIO_WORKSPACE_COPY = {
 } as const;
 
 export type AudioWorkspaceCopy = typeof DEFAULT_AUDIO_WORKSPACE_COPY;
+
+// The provider ID contains a dot, which next-intl reserves for nested messages.
+export function audioMusicModelLabel(copy: AudioWorkspaceCopy, model: AudioLyria3Model) {
+  return model === 'lyria-3.5' ? AUDIO_SOUND_ROUTES[model].label : copy.controls.musicModels[model];
+}
 
 export function formatAudioOutputKind(copy: AudioWorkspaceCopy, outputKind: AudioOutputKind): string {
   return copy.preview.outputKinds[outputKind] ?? copy.preview.outputKinds.video;

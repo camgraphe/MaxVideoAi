@@ -13,10 +13,12 @@ import { AdminActionButton } from '@/components/admin-system/shell/AdminActionLi
 import { AdminDynamicToolPriceField } from '@/components/admin-system/pricing/AdminDynamicToolPriceField.client';
 import { useAdminBillingProductsController } from '../../billing-products/_hooks/useAdminBillingProductsController';
 import { pricingPolicySelectorKey } from '../_lib/pricing-cockpit-view-model';
+import type { AudioPolicyAction } from '../_lib/audio-policy';
 import { RECAST_PRICING_SELECTOR } from '@/lib/character-recast-pricing';
 
 type Selector = { engineId: string; mode?: string; resolution?: string };
 type Props = { category: ProductPricingCategory; onInspectPolicy: (selector: Selector) => void; onLock: (locked: boolean) => void;
+  audioAction?: AudioPolicyAction | null; onPreviewAudio?: () => void;
   policyEditor?: ReactNode; policyEditorKey?: string | null; policyLocked?: boolean };
 async function fetchInventory(url: string): Promise<{ inventory: ProductPricingInventory }> {
   const response = await fetch(url, { cache: 'no-store' });
@@ -33,12 +35,7 @@ function money(cents: number | null, currency: string, digits = 2) {
 function localProduct(row:ProductPricingRow) {
   const units:Record<string,string>={song:'chanson','1k chars':'1 000 car.',board:'planche',run:'exéc.', 's output':'s de sortie'};
   const unit=Object.hasOwn(units,row.unit)?units[row.unit]:row.unit;
-  if(row.category!=='audio') return {...row,unit,scenario:row.scenario.replace('1 run','1 exécution')};
-  const label=row.label.replace('Music Only','Musique').replace('Voice Over','Voix off')
-    .replace('SFX Only','Effets sonores').replace('Song','Chanson').replace('Ambience','Ambiance')
-    .replace('Cinematic Audio','Audio cinéma').replace('Cinematic + Voice','Cinéma et voix')
-    .replace('reference voice','voix de référence').replace('1,000 characters','1 000 caractères');
-  return {...row,unit,label};
+  return { ...row, unit, scenario: row.scenario.replace('1 run', '1 exécution') };
 }
 
 function matchesQuery(value:string, query:string) {
@@ -58,19 +55,23 @@ function marginLabel(margin:number|null) {
   return margin==null?'—':margin.toLocaleString('fr-FR',{maximumFractionDigits:1})+' %';
 }
 function ProductDetail({row}:{row:ProductPricingRow}) {
-  const {margin,difference}=productMetrics(row);
+  const {margin,difference,customerUnit,supplierUnit}=productMetrics(row);
   return <>
     <dl className="pc-numbers">
       <div><dt>Coût estimé · {{catalogue:'catalogue',budget:'budget',unknown:'source inconnue'}[row.supplierBasis]}</dt><dd><strong>{money(row.supplierCents,row.currency,4)}</strong></dd></div>
       <div><dt>Prix client</dt><dd><strong>{money(row.totalCents,row.currency)}</strong></dd></div>
       <div><dt>Écart estimé</dt><dd><strong>{money(difference,row.currency,4)}</strong></dd></div>
       <div><dt>Marge brute avant frais</dt><dd><strong>{marginLabel(margin)}</strong></dd></div>
+      {row.category === 'audio' && <>
+        <div><dt>Coût par {row.unit}</dt><dd><strong>{money(supplierUnit,row.currency,4)}</strong></dd></div>
+        <div><dt>Prix par {row.unit}</dt><dd><strong>{money(customerUnit,row.currency,4)}</strong></dd></div>
+      </>}
     </dl>
     <ul className="space-y-1 text-xs text-text-secondary">{row.notes.map(note=><li key={note}>{note}</li>)}</ul>
   </>;
 }
 
-export function ProductPricingTable({ category, onInspectPolicy, onLock, policyEditor, policyEditorKey, policyLocked = false }: Props) {
+export function ProductPricingTable({ category, onInspectPolicy, onLock, policyEditor, policyEditorKey, policyLocked = false, audioAction, onPreviewAudio }: Props) {
   const [duration, setDuration] = useState(10);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [query, setQuery] = useState('');
@@ -122,21 +123,32 @@ export function ProductPricingTable({ category, onInspectPolicy, onLock, policyE
           {[3, 5, 10, 30, 60, 120, 184].map((value) => <option key={value} value={value}>{value} s</option>)}
         </select>
       </label>}
+      {category === 'audio' && currentInventory && audioAction?.kind === 'preview' && onPreviewAudio &&
+        <AdminActionButton type="button" disabled={locked || Boolean(row)} onClick={onPreviewAudio}>
+          Prévisualiser Audio ×3
+        </AdminActionButton>}
+      {category === 'audio' && currentInventory && audioAction?.kind === 'current' &&
+        <span className="text-xs text-text-secondary">Coût fournisseur ×3 · Arrondi aux 0,05 $ supérieurs</span>}
     </div>
+    {category === 'audio' && audioAction?.kind === 'exception' &&
+      <AdminNotice tone="warning">La règle {audioAction.ruleId} est prioritaire. Vérifiez ce tarif avant de généraliser le ×3.</AdminNotice>}
     {inventory.isLoading && <p role="status" className="ar-empty">Chargement des prix…</p>}
     {inventory.error && <AdminNotice tone="warning">Prix indisponibles. Actualisez la page pour réessayer.</AdminNotice>}
     {currentInventory && !rows.length && <p role="status" className="ar-empty">Aucun produit trouvé.</p>}
     <PricingWarnings warnings={currentInventory?.warnings??[]}/>
     {rows.length>0 && <>
-      <p className="pc-explain"><span>{rows.length} scénario{rows.length===1?'':'s'} · Marge brute estimée avant frais. Les valeurs unitaires servent à comparer les offres.</span><span>USD</span></p>
-      <div className="ad-grid pc-price-grid"><table aria-label="Coûts et prix des produits">
+      <p className="pc-explain"><span>{rows.length} scénario{rows.length===1?'':'s'} · Marge brute estimée avant frais.{category !== 'audio' && ' Les valeurs unitaires servent à comparer les offres.'}</span><span>USD</span></p>
+      <div className="ad-grid pc-price-grid" data-category={category}><table aria-label="Coûts et prix des produits">
         <thead><tr><th>Produit</th><th>Scénario</th><th className="ad-num">Coût unitaire</th><th className="ad-num">Prix unitaire</th>
           <th className="ad-num">Coût total</th><th className="ad-num">Prix client</th><th className="ad-num">Marge</th></tr></thead>
         <tbody>{rows.map(item=>{
           const {customerUnit,supplierUnit,margin}=productMetrics(item);
           return <tr key={item.id} data-selectable={!locked||undefined} data-selected={item.id===selectedId||undefined}
             onClick={()=>{if(!locked) setSelectedId(item.id);}}>
-            <td><button type="button" disabled={locked} className="pc-open ad-clip" title={item.label}>{item.label}</button></td>
+            <td>
+              <button type="button" disabled={locked} className="pc-open ad-clip" title={item.label}>{item.label}</button>
+              {item.category === 'audio' && <span className="pc-mobile-scenario">{item.scenario}</span>}
+            </td>
             <td><span className="ad-clip pc-scenario" title={item.scenario}>{item.scenario}</span></td>
             <td className="ad-num">{money(supplierUnit,item.currency,4)}{supplierUnit!=null && '/'+item.unit}</td>
             <td className="ad-num">{money(customerUnit,item.currency,4)}{customerUnit!=null && '/'+item.unit}</td>

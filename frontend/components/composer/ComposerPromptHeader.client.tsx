@@ -4,13 +4,14 @@ import clsx from 'clsx';
 import type { ReactNode } from 'react';
 import { ComposerPromptClear } from './ComposerPromptClear.client';
 
-export function ComposerPromptHeader({ promptId, promptLabel, prompt, onPromptChange, promptMaxChars, promptTooLong, multiPromptEnabled, multiPromptAction, dictation, locale, hideLabel = false }: {
+export function ComposerPromptHeader({ promptId, promptLabel, prompt, onPromptChange, promptMaxChars, promptCharCount, promptTooLong, multiPromptEnabled, multiPromptAction, dictation, locale, hideLabel = false }: {
   promptId: string;
   promptLabel: string;
   hideLabel?: boolean;
   prompt: string;
   onPromptChange: (value: string) => void;
   promptMaxChars?: number;
+  promptCharCount?: number;
   promptTooLong: boolean;
   multiPromptEnabled: boolean;
   multiPromptAction?: ReactNode;
@@ -24,7 +25,7 @@ export function ComposerPromptHeader({ promptId, promptLabel, prompt, onPromptCh
         : <label htmlFor={promptId} className={hideLabel ? 'sr-only' : 'text-[11px] font-semibold uppercase tracking-micro text-text-muted'}>{promptLabel}</label>}
       {typeof promptMaxChars === 'number' ? (
         <div data-composer-prompt-count className={clsx('text-[12px]', promptTooLong ? 'text-error' : 'text-text-muted')}>
-          {prompt.length}/{promptMaxChars}
+          {promptCharCount ?? prompt.length}/{promptMaxChars}
         </div>
       ) : null}
     </div>

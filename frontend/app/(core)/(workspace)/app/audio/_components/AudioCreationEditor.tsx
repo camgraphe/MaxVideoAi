@@ -1,119 +1,228 @@
 'use client';
-import { useRef } from 'react';
+import type { SeedScriptBudget } from '@/lib/audio-seed-prompt';
+import { useRef, useState, type ReactNode } from 'react';
+import { ComposerPromptHeader } from '@/components/composer/ComposerPromptHeader.client';
+import composerStyles from '@/components/composer/prompt-assistance.module.css';
 import { PromptAssistanceComposer, type PromptAssistanceGenerationState } from '@/components/composer/PromptAssistanceComposer.client';
 import { audioAssistanceContext } from '@/lib/prompt-assistance/client-context';
 import { PROMPT_ASSISTANCE_PREVIEW } from '@/lib/prompt-assistance/preview-state';
-import { AUDIO_ELEVEN_VOICES, findElevenVoice } from '@/lib/audio-eleven-voices';
 import {
-  AUDIO_AMBIENCE_DURATION_OPTIONS_SEC,
-  AUDIO_LYRIA3_BPM_VALUES,
-  AUDIO_LYRIA3_CLIP_DURATION_OPTIONS_SEC,
-  AUDIO_LYRIA3_PRO_DURATION_OPTIONS_SEC,
-  AUDIO_MINIMAX_VOICE_VALUES,
-  AUDIO_SEED_AUDIO_VOICE_VALUES,
-  AUDIO_SEED_AUDIO_OUTPUT_FORMAT_VALUES,
-  AUDIO_SEED_AUDIO_SAMPLE_RATE_VALUES,
-  AUDIO_SFX_DURATION_OPTIONS_SEC,
-  AUDIO_SFX_MAX_PROMPT_LENGTH,
+  acceptsVoiceSample, coerceAudioVoiceGender, AUDIO_LANGUAGE_VALUES, isElevenVoice, AUDIO_VOICE_GENDER_VALUES, AUDIO_SFX_MAX_PROMPT_LENGTH, AUDIO_PROMPT_MAX_LENGTH, AUDIO_LYRICS_MAX_LENGTH,
+  AUDIO_SCRIPT_MAX_LENGTH, estimateVoiceScriptDurationSec,
 } from '@/lib/audio-generation';
-import type { AudioCreationDraft, AudioCreationIntent } from '@/lib/audio-creation';
+import { directedVoiceSelection, portraitVoiceSelection, serializeAudioReference, type AudioCreationDraft, type AudioCreationIntent } from '@/lib/audio-creation';
 import type { AudioCreationCopy } from '../_lib/audio-creation-copy';
-import { AudioSourcePreview } from './AudioSourcePreview.client';
-import { AudioVoicePreview } from './AudioVoicePreview.client';
+import { audioConsoleCopy } from '../_lib/audio-console-copy';
+import { audioCreationGuide } from '../_lib/audio-creation-guide';
+import { AudioVoiceControls } from './AudioVoiceControls.client';
+import { AudioSoundControls } from './AudioSoundControls';
+import { findElevenVoice } from '@/lib/audio-eleven-voices';
+import { AudioVoicePreview, useVoiceAudition } from './AudioVoicePreview.client';
+import { AudioVoicePortrait } from './AudioVoicePortrait';
+import { AudioVoicePicker } from './AudioVoicePicker.client';
+import { ArrowLeft, ChevronDown, Pause, Play, Plus } from 'lucide-react';
+import { applyAudioDuration } from '@/lib/audio-quality-options';
+import { AudioVoiceTypes, type VoiceFilter } from './AudioVoiceTypes.client';
+import { AudioVoiceCatalog } from './AudioVoiceCatalog.client';
+import { voiceCue } from '../_lib/audio-voice-cues';
+import { AudioQualityControl, type AudioPricePair } from './AudioQualityControl';
 import styles from './audio-creation.module.css';
 
-type Props = { locale?:string; assistanceAccountId?: string | null; intent: AudioCreationIntent; draft: AudioCreationDraft; copy: AudioCreationCopy; onChange: (patch: Partial<AudioCreationDraft>) => void; onFile: (file: File) => void; uploading: boolean; onLibrary: () => void; onGenerationStateChange?: (state:PromptAssistanceGenerationState)=>void };
-export function AudioCreationEditor({ locale='en', assistanceAccountId, intent, draft, copy, onChange, onFile, uploading, onLibrary, onGenerationStateChange }: Props) {
+const sceneImage = {voice:0,music:1,song:2,sfx:3,ambience:4};
+
+type Props = AudioPricePair & {
+  lyria4Enabled?: boolean;
+  onArrangement?(target:'music' | 'song'): void; navigation?:ReactNode; result?:ReactNode; history?:ReactNode;
+  seedBudget?: SeedScriptBudget | null;
+  action?: ReactNode; locale?: string; assistanceAccountId?: string | null; intent: AudioCreationIntent; draft: AudioCreationDraft;
+  copy: AudioCreationCopy; onChange(patch: Partial<AudioCreationDraft>): void; onFile(file: File): void;
+  uploading: boolean; onLibrary(): void; onGenerationStateChange?(state: PromptAssistanceGenerationState): void;
+};
+export function AudioCreationEditor({ seedBudget, lyria4Enabled, onArrangement, navigation, history, result, price, comparison, priceRelation, action, locale = 'en', assistanceAccountId, intent, draft: source, copy, onChange,
+  onFile, uploading, onLibrary, onGenerationStateChange }: Props) {
+  // A legacy reference takes priority over an old preset, just as in buildAudioCreationRequest.
+  const draft = source.reference && !acceptsVoiceSample(source.voiceModel) ? { ...source, voiceModel: 'seed' as const } : source;
   const assistanceEnabled = PROMPT_ASSISTANCE_PREVIEW && assistanceAccountId !== undefined;
+  const focusImport = useRef(false);
   const input = useRef<HTMLInputElement>(null);
-  const eleven = !draft.reference && draft.voiceModel === 'eleven-v4';
-  const elevenVoice = findElevenVoice(draft.elevenVoiceId);
+  const textField = useRef<HTMLTextAreaElement>(null);
+  const text = audioConsoleCopy(locale);
+  const guide = audioCreationGuide(locale);
   const spoken = intent === 'voice';
   const song = intent === 'song';
+  const legacySample = draft.reference?.readAccessRef?.type === 'legacy';
+  const character = spoken && isElevenVoice(draft.voiceModel) ? findElevenVoice(draft.elevenVoiceId) : null;
+  const [comparing, setComparing] = useState<VoiceFilter | null>(null);
+  const audition = useVoiceAudition(character?.id);
+  const openVoices = (filter: VoiceFilter = '') => { audition.stop(); setComparing(filter); };
+  const auditioning = Boolean(character && audition.playing === character.id);
+  const PreviewIcon = auditioning ? Pause : Play;
+  const usingSample = Boolean(uploading || draft.reference || draft.referenceRequired);
+  const importButton = spoken && !usingSample ? (
+    <button type="button" className={styles.useSample} id="audio-voice-reference" title={copy.sameVoice} onClick={() => {
+      focusImport.current = true;
+      const voiceModel = acceptsVoiceSample(draft.voiceModel) ? draft.voiceModel : 'seed-1.5';
+      onChange({ catalogVoiceModel: draft.voiceModel, voiceModel, referenceRequired: true });
+    }}><Plus size={16} aria-hidden />{text.imported}</button>
+  ) : null;
   const key = spoken ? 'script' : 'prompt';
   const title = spoken ? copy.script : song || intent === 'music' ? copy.style : copy.prompt;
-  const hint = spoken ? copy.scriptHint : song ? copy.styleHint : intent === 'sfx' ? copy.sfxPromptHint : copy.promptHint;
-  const max = spoken ? 5000 : intent === 'sfx' ? AUDIO_SFX_MAX_PROMPT_LENGTH : 2000;
-  const modelName = intent === 'voice'
-    ? eleven ? copy.models.voiceEleven : draft.reference || draft.voiceModel === 'seed' ? copy.models.voiceSeed : copy.models.voiceMinimax
-    : intent === 'music' ? draft.musicModel === 'pro' ? copy.musicPro : copy.musicClip
-    : intent === 'song' ? copy.models.song
-      : intent === 'sfx' ? copy.models.sfx
-        : copy.models.ambience;
-  const minimaxVoiceLabel = (voice: typeof AUDIO_MINIMAX_VOICE_VALUES[number]) => voice === 'English_FriendlyPerson' ? 'Friendly Person · EN' : 'Wise Woman';
+  const hint = guide.hints[intent];
+  const max = spoken ? AUDIO_SCRIPT_MAX_LENGTH : intent === 'sfx' ? AUDIO_SFX_MAX_PROMPT_LENGTH : AUDIO_PROMPT_MAX_LENGTH;
+  const [songFocus, setSongFocus] = useState<{ owner: typeof assistanceAccountId; target: 'lyrics' | 'prompt' } | null>(null);
+  const focusSong = (target: 'lyrics' | 'prompt') => setSongFocus({ owner:assistanceAccountId, target });
+  const writingLyrics = song && (songFocus && songFocus.owner === assistanceAccountId
+    ? songFocus.target === 'lyrics' : !draft.lyrics.trim());
+  const target = writingLyrics ? 'lyrics' : key;
+  const workflow = writingLyrics ? 'song-lyrics' : intent;
+  const chooseExample = (example: typeof guide.examples[typeof intent][number]) => {
+    onChange({ [key]: example.text,
+      ...(example.lyrics && !draft.lyrics.trim() ? { lyrics: example.lyrics } : {}),
+      ...(example.bpm ? { bpm: example.bpm, mood: example.mood, intensity: example.intensity } : {}),
+      ...(example.durationSec ? applyAudioDuration(intent, draft, example.durationSec) : {}),
+    });
+    textField.current?.focus();
+  };
+  const presets = !spoken && !draft[key] && <select className={styles.examples} aria-label={copy.ideas} value=""
+    onChange={event => {
+      const example = guide.examples[intent][Number(event.target.value)];
+      if (example && event.target.value) chooseExample(example);
+    }}>
+    <option value="" disabled>{copy.ideas}</option>
+    {guide.examples[intent].map((example,index) => <option key={example.label} value={index}>{example.label}</option>)}
+  </select>;
   const writing = (
-<div className={styles.writing}>
-      <div className={styles.fieldHeading}><label htmlFor="audio-creation-text">{title}</label><span>{draft[key].length}/{max}</span></div>
-      <textarea id="audio-creation-text" aria-describedby="audio-text-hint" placeholder={hint} value={draft[key]} maxLength={max} rows={4} onChange={event => onChange({ [key]: event.target.value })} />
-      <p id="audio-text-hint" className={intent === 'sfx' ? 'text-xs text-text-secondary' : 'sr-only'}>{hint}</p>
-      {!draft[key] ? <div className={styles.ideas}>{copy.examplesByIntent[intent].map((example, index) => <button type="button" key={example} onClick={() => onChange({ [key]: example })}>{copy.examples}{copy.examplesByIntent[intent].length > 1 ? ` ${index + 1}` : ''}<span aria-hidden> ↗</span></button>)}</div> : null}
+    <div className={`app-prompt-surface ${styles.writing}`} data-song={song || undefined}>
+      <div className="app-prompt-heading">
+        <ComposerPromptHeader key={intent} promptId="audio-creation-text" promptLabel={title} prompt={draft[key]}
+          onPromptChange={value => onChange({ [key]: value })} promptMaxChars={seedBudget?.limit ?? max}
+          promptCharCount={seedBudget?.length} promptTooLong={seedBudget?.tooLong ?? draft[key].length > max}
+          multiPromptEnabled={false} locale={locale}
+          multiPromptAction={spoken && draft.script.trim() ? <span className={styles.counter} title={copy.speechEstimate}>
+            <span className="sr-only">{copy.speechEstimate}</span>≈ {estimateVoiceScriptDurationSec(draft.script)} s</span> : !assistanceEnabled ? presets : null} />
+      </div>
+      <textarea data-workspace-prompt data-assistance-draft={!writingLyrics || undefined} onFocus={() => { if (song) focusSong('prompt'); }} ref={textField} id="audio-creation-text" aria-describedby="audio-text-hint"
+        placeholder={hint} value={draft[key]} aria-invalid={seedBudget?.tooLong || undefined} maxLength={max} rows={3}
+        onChange={event => onChange({ [key]: event.target.value })} />
+      <p id="audio-text-hint" className="sr-only">{hint}</p>
+      {spoken && !draft[key] && <div className={styles.ideas} role="group" aria-label={copy.ideas}>
+        <span>{copy.ideas}</span>
+        {guide.examples[intent].map(example => <button type="button" key={example.label}
+          onClick={() => chooseExample(example)}>{example.label}</button>)}
+      </div>}
+      {song && <div className={styles.lyrics}>
+        <div className="app-prompt-heading">
+          <ComposerPromptHeader promptId="audio-creation-lyrics" promptLabel={copy.lyrics} prompt={draft.lyrics}
+            onPromptChange={lyrics => onChange({ lyrics })} promptMaxChars={AUDIO_LYRICS_MAX_LENGTH}
+            promptTooLong={draft.lyrics.length > AUDIO_LYRICS_MAX_LENGTH} multiPromptEnabled={false} locale={locale} />
+        </div>
+        <textarea data-workspace-prompt data-assistance-draft={writingLyrics || undefined}
+          id="audio-creation-lyrics" placeholder={copy.lyricsHint} aria-describedby="audio-lyrics-hint"
+          value={draft.lyrics} maxLength={AUDIO_LYRICS_MAX_LENGTH} rows={3} onFocus={() => focusSong('lyrics')}
+          onChange={event => onChange({ lyrics: event.target.value })} />
+        <p id="audio-lyrics-hint" className="sr-only">{copy.lyricsHint}</p>
+      </div>}
     </div>
   );
-  return <div className={styles.editor}>
-    <div className={styles.modelRow}>
-      <strong>{copy.intents[intent][0]}</strong>
-      {intent === 'music' ? <div className={styles.quality} aria-label={copy.model}>
-        <button type="button" aria-pressed={draft.musicModel === 'clip'} onClick={() => onChange({ musicModel: 'clip', durationSec: 30 })}>{copy.musicClip}<span>{copy.musicClipMeta}</span></button>
-        <button type="button" aria-pressed={draft.musicModel === 'pro'} onClick={() => onChange({ musicModel: 'pro' })}>{copy.musicPro}<span>{copy.musicProMeta}</span></button>
-      </div> : <div className={styles.modelIdentity}><span>{copy.model}</span><strong>{modelName}</strong></div>}
-    </div>
-    {assistanceEnabled ? <PromptAssistanceComposer context={{accountKey: assistanceAccountId ?? 'anonymous', scopeKey: JSON.stringify([assistanceAccountId, 'audio', intent]), contextKey: JSON.stringify({...draft, [key]: undefined}), live: audioAssistanceContext(intent, draft)}}
-      manageableReferenceFields={spoken&&draft.reference?['voice_sample']:[]}
+  return <div className={styles.editor} data-rail={Boolean(character || history) || undefined}>
+    <div className={styles.desk}>
+      {navigation}
+      {audition.element}
+      <div className={styles.scene} data-voice={character?.name} data-intent={intent} data-directed={spoken && !usingSample && draft.voiceModel === 'seed-1.5' || undefined}>
+        <div className={styles.sceneImage} aria-hidden>
+          {character ? <AudioVoicePortrait name={character.name} backdrop /> :
+            <span className={styles.artwork} style={{ backgroundPositionX: `${sceneImage[intent] * 25}%` }} />}
+        </div>
+        {spoken ? <>
+          <div className={styles.sceneHeading}>
+            <div className={styles.speakerLine}>
+              {character ? <>
+                <button className={styles.sample} type="button" aria-pressed={auditioning}
+                  title={`${text.freeListen} · ${character.name}`} aria-label={`${auditioning ? copy.stop : text.freeListen} · ${character.name}`}
+                  onClick={() => void audition.audition(character.id)}><PreviewIcon size={18} fill="currentColor" aria-hidden /></button>
+                <div className={styles.currentVoice}>
+                  <button type="button" className={styles.voiceIdentity} aria-haspopup="dialog" aria-label={`${copy.voice} · ${character.name}`}
+                    aria-describedby="audio-current-voice" title={copy.compare} onClick={() => openVoices()}>
+                    <span className={styles.speakerName}>{character.name}<ChevronDown size={18} aria-hidden /></span>
+                    <small id="audio-current-voice"><span>{copy.genderLabels[character.gender]} · </span>{voiceCue(character.name,locale,true)}</small>
+                  </button>
+                  <div className={styles.voiceShortcuts} role="group" aria-label={copy.compare}>
+                    {AUDIO_VOICE_GENDER_VALUES.map(gender => <button key={gender} type="button" aria-haspopup="dialog"
+                      aria-current={gender === character.gender || undefined} onClick={() => openVoices(gender)}>
+                      {copy.genderLabels[gender]}
+                    </button>)}
+                  </div>
+                </div>
+              </> : usingSample ? <>
+                {!draft.reference && <button className={styles.backToVoices} type="button" aria-label={copy.backToVoices} title={copy.backToVoices}
+                  onClick={() => onChange({ voiceModel: draft.catalogVoiceModel ?? 'eleven-v4', referenceRequired: false })}>
+                  <ArrowLeft size={18} aria-hidden />
+                </button>}
+                <strong className={styles.sampleName}>{draft.reference ? copy.reference : text.imported}</strong>
+              </> : draft.voiceModel === 'seed-1.5' ? (
+                <AudioVoiceTypes copy={copy} value={draft.voiceGender} onChange={voiceGender => onChange({ voiceGender })} />
+              ) : <AudioVoicePicker part="voice" value={draft} hasSample={false} copy={copy} onChange={onChange} />}
+            </div>
+            <div className={styles.sourceRow}>
+              <label className={styles.language}><span className="sr-only">{copy.language}</span>
+                <select aria-label={copy.language} title={copy.pronunciationHint} value={draft.language}
+                  onChange={event => onChange({ language: event.target.value })}>
+                  {AUDIO_LANGUAGE_VALUES.map(id => <option value={id} key={id}>{copy.languageLabels[id]}</option>)}
+                </select>
+              </label>
+              {importButton}
+              {!character && !usingSample && <button type="button" aria-label={copy.chooseVoice} className={styles.useSample}
+                aria-haspopup="dialog" onClick={() => openVoices()}>{text.libraryLabel}<ChevronDown size={14} aria-hidden /></button>}
+            </div>
+          </div>
+          <AudioVoiceControls focusImport={focusImport} draft={draft} locale={locale} copy={copy} input={input} onChange={onChange}
+            onFile={onFile} uploading={uploading} onLibrary={onLibrary} assistanceEnabled={assistanceEnabled} />
+        </> : <AudioSoundControls onArrangement={onArrangement} locale={locale} intent={intent} draft={draft} copy={copy} onChange={onChange} />}
+      </div>
+      {audition.failed && <p role="status">{copy.previewUnavailable}</p>}
+      <div data-composer-density="workspace">
+      <div className={`${styles.scriptLane} ${assistanceEnabled ? composerStyles.composer : ''}`}>
+    {assistanceEnabled ? <PromptAssistanceComposer
+      context={{ accountKey: assistanceAccountId ?? 'anonymous', scopeKey: JSON.stringify([assistanceAccountId, 'audio', workflow]),
+        contextKey: JSON.stringify({ ...draft, reference: serializeAudioReference(draft.reference), [target]: undefined }), live: audioAssistanceContext(intent, draft, target) }}
+      modeControl={<>{presets}{song && <select className={styles.songTarget} aria-label={guide.miloTarget}
+        value={target} onChange={event => focusSong(event.target.value === 'lyrics' ? 'lyrics' : 'prompt')}>
+        <option value="prompt">{guide.songStyle}</option>
+        <option value="lyrics">{copy.lyrics}</option>
+      </select>}</>}
+      writingActions={guide.actions[writingLyrics ? 'lyrics' : spoken && !draft.script.trim() ? 'newVoice' : intent]}
+      manageableReferenceFields={spoken && draft.reference && !legacySample ? ['voice_sample'] : []}
       onGenerationStateChange={onGenerationStateChange}
-      locale={locale} modelLabel={modelName} target={spoken ? 'script' : 'prompt'} draftText={draft[key]} maxLength={max} blocked={uploading} onApplyText={text => onChange({[key]: text})}
-      renderReferences={spoken && (draft.reference || draft.voiceModel === 'seed') ? (insert,manager) => <div className={styles.assistanceReferences}>
-        <button ref={node=>{if(manager)manager.current=node?()=>{node.focus();node.click();}:null;}} type="button" aria-label="Add audio reference" disabled={uploading} onClick={() => input.current?.click()}><span aria-hidden>＋</span> Reference</button>
-        {draft.reference ? <><button type="button" onClick={() => insert?.('@Audio1')} disabled={!insert}>Audio 1</button><button type="button" aria-label="Remove Audio 1" onClick={() => onChange({reference: null})}>×</button></> : null}
-      </div> : undefined}>{writing}</PromptAssistanceComposer> : writing}
-    {song ? <div className={styles.writing}>
-      <div className={styles.fieldHeading}><label htmlFor="audio-creation-lyrics">{copy.lyrics}</label><span>{draft.lyrics.length}/3500</span></div>
-      <textarea id="audio-creation-lyrics" placeholder={copy.lyricsHint} aria-describedby="audio-lyrics-hint" value={draft.lyrics} maxLength={3500} rows={4} onChange={event => onChange({ lyrics: event.target.value })} />
-      <p id="audio-lyrics-hint" className="sr-only">{copy.lyricsHint}</p>
-    </div> : null}
-    <div className={styles.settings}>
-      {spoken ? <>
-        <label>{copy.model}<select aria-label={copy.model} disabled={Boolean(draft.reference)} value={draft.reference ? 'seed' : draft.voiceModel} onChange={event => onChange({ voiceModel: event.target.value as AudioCreationDraft['voiceModel'] })}>
-          <option value="eleven-v4">{copy.models.voiceEleven}</option><option value="minimax">{copy.models.voiceMinimax}</option><option value="seed">{copy.models.voiceSeed}</option>
-        </select></label>
-        <label>{copy.voice}<select aria-label={copy.voice} disabled={Boolean(draft.reference)} value={draft.reference ? 'reference' : eleven ? draft.elevenVoiceId : draft.voiceModel === 'minimax' ? draft.minimaxVoiceId : draft.voice} onChange={event => onChange(eleven ? { elevenVoiceId: event.target.value } : draft.voiceModel === 'minimax' ? { minimaxVoiceId: event.target.value } : { voice: event.target.value })}>
-          {draft.reference ? <option value="reference">{copy.reference}</option> : eleven
-            ? AUDIO_ELEVEN_VOICES.map(voice => <option key={voice.id} value={voice.id}>{voice.name} · {copy.genderLabels[voice.gender]} · {copy.accentLabels[voice.accent]} (EN)</option>)
-            : draft.voiceModel === 'minimax' ? AUDIO_MINIMAX_VOICE_VALUES.map(voice => <option key={voice} value={voice}>{minimaxVoiceLabel(voice)}</option>)
-              : AUDIO_SEED_AUDIO_VOICE_VALUES.map(voice => <option key={voice} value={voice}>{voice === 'default' ? copy.auto : voice.split('_')[0].replace(/^./, letter => letter.toUpperCase())}</option>)}
-        </select></label>
-        <label>{copy.language}<select value={draft.language} onChange={event => onChange({ language: event.target.value })}>
-          <option value="auto">{copy.auto}</option><option value="english">English</option><option value="french">Français</option><option value="spanish">Español</option><option value="german">Deutsch</option>
-        </select></label>
-      </> : song ? <p className={styles.durationNote}>{copy.fullSong}</p> : <label>{copy.duration}<select value={draft.durationSec} onChange={event => { const durationSec = Number(event.target.value); onChange({ durationSec, ...(intent === 'music' && durationSec > 30 ? { musicModel: 'pro' as const } : {}) }); }}>
-        {(intent === 'sfx' ? AUDIO_SFX_DURATION_OPTIONS_SEC : intent === 'music' ? draft.musicModel === 'clip' ? AUDIO_LYRIA3_CLIP_DURATION_OPTIONS_SEC : AUDIO_LYRIA3_PRO_DURATION_OPTIONS_SEC : AUDIO_AMBIENCE_DURATION_OPTIONS_SEC).map(value => <option key={value} value={value}>{value} s</option>)}
-      </select></label>}
-      {intent === 'music' ? <label>{copy.tempo}<select value={draft.bpm} onChange={event => onChange({ bpm: Number(event.target.value) })}>{AUDIO_LYRIA3_BPM_VALUES.map(bpm => <option key={bpm} value={bpm}>{bpm} BPM</option>)}</select></label> : null}
-    </div>
-    {spoken && eleven && elevenVoice ? <div className={styles.voicePreview}>
-      <AudioVoicePreview key={elevenVoice.id} voiceId={elevenVoice.id} name={elevenVoice.name} copy={copy} />
-    </div> : null}
-    {spoken && draft.voiceModel === 'seed' && draft.voice !== 'default' && !draft.reference ? <div className={styles.voicePreview}><span>{copy.preview}</span><audio key={draft.voice} controls preload="none" src={`/assets/audio/seed-audio/${draft.voice}.mp3`} /></div> : null}
-    {spoken ? <>
-      <details className={styles.advanced}><summary>{copy.options}<span aria-hidden>＋</span></summary><div className={styles.settings}>
-        {eleven ? <>
-          <label>{copy.stability}<input type="number" min="0" max="1" step="0.01" value={draft.elevenStability} onChange={event => onChange({ elevenStability: Number(event.target.value) })} /></label>
-          <label>{copy.similarity}<input type="number" min="0" max="1" step="0.01" value={draft.elevenSimilarityBoost} onChange={event => onChange({ elevenSimilarityBoost: Number(event.target.value) })} /></label>
-        </> : <>
-        <label>{copy.speed}<input type="number" min="0.5" max="2" step="0.01" value={draft.speed} onChange={event => onChange({ speed: Number(event.target.value) })} /></label>
-        <label>{copy.volume}<input type="number" min="0.5" max="2" step="0.1" value={draft.volume} onChange={event => onChange({ volume: Number(event.target.value) })} /></label>
-        <label>{copy.pitch}<input type="number" min="-12" max="12" step="1" value={draft.pitch} onChange={event => onChange({ pitch: Number(event.target.value) })} /></label>
-        {draft.reference || draft.voiceModel === 'seed' ? <>
-          <label>{copy.format}<select value={draft.outputFormat} onChange={event => onChange({ outputFormat: event.target.value })}>{AUDIO_SEED_AUDIO_OUTPUT_FORMAT_VALUES.map(value => <option key={value} value={value}>{value.toUpperCase()}</option>)}</select></label>
-          <label>{copy.sampleRate}<select value={draft.sampleRate} onChange={event => onChange({ sampleRate: Number(event.target.value) })}>{AUDIO_SEED_AUDIO_SAMPLE_RATE_VALUES.map(value => <option key={value} value={value}>{value / 1000} kHz</option>)}</select></label>
-          {([{ field: 'voiceDelivery', label: copy.delivery, options: copy.deliveryLabels }, { field: 'voiceProfile', label: copy.voiceProfile, options: copy.profileLabels }, { field: 'voiceGender', label: copy.voiceGender, options: copy.genderLabels }] as const).map(({ field, label, options }) => <label key={field}>{label}<select value={draft[field]} onChange={event => onChange({ [field]: event.target.value })}>{Object.entries(options).map(([value, text]) => <option key={value} value={value}>{text}</option>)}</select></label>)}
+      locale={locale} modelLabel={writingLyrics ? copy.lyrics : copy.intents[intent][0]} target={target}
+      draftText={draft[target]} maxLength={writingLyrics ? AUDIO_LYRICS_MAX_LENGTH : seedBudget?.limit ?? max} blocked={uploading}
+      onApplyText={text => {
+        if (song) focusSong(writingLyrics ? 'lyrics' : 'prompt');
+        onChange({ [target]: text });
+      }}
+      renderReferences={spoken && acceptsVoiceSample(draft.voiceModel) ? (insert, manager) => !manager && !draft.reference ? null : <div className={styles.assistanceReferences}>
+        {manager && <button ref={node => { if (manager) manager.current = node ? () => { node.focus(); node.click(); } : null; }}
+          type="button" aria-label={copy.addReference} disabled={uploading} onClick={() => input.current?.click()}>
+          <span aria-hidden>＋</span> {copy.referenceButton}
+        </button>}
+        {draft.reference ? <>
+          {legacySample ? <span>{copy.reference}</span> : <button type="button" onClick={() => insert?.('@Audio1')} disabled={!insert}>Audio 1</button>}
+          <button type="button" aria-label={`${copy.remove} ${legacySample ? copy.reference : 'Audio 1'}`} onClick={() => onChange({ reference: null, referenceRequired: false })}>×</button>
         </> : null}
-        </>}
-      </div></details>
-      {draft.reference || draft.voiceModel === 'seed' ? <div className={styles.reference}>
-        <input ref={input} type="file" accept="audio/mpeg,audio/wav,.mp3,.wav" hidden tabIndex={-1} onChange={event => { const file = event.target.files?.[0]; if (file) onFile(file); event.target.value = ''; }} />
-        {draft.reference ? <><div><span>{copy.reference}</span><strong>{assistanceEnabled ? 'Audio 1' : draft.reference.name}</strong></div><button type="button" onClick={() => onChange({ reference: null })}>{copy.remove}</button><AudioSourcePreview source={draft.reference} kind="audio" label={copy.reference} errorLabel={copy.previewUnavailable} retryLabel={copy.retry} /></> : <div className={styles.referenceSources}><span>{copy.reference}</span><button type="button" disabled={uploading} onClick={() => input.current?.click()}>{uploading ? copy.loading : copy.import}</button><button type="button" onClick={onLibrary}>{copy.library}</button></div>}
-        <p>{copy.referenceHint}</p>
-      </div> : null}
-    </> : intent === 'ambience' ? <p className={styles.note}>{copy.ambienceHint}</p> : null}
+      </div> : undefined}>{writing}</PromptAssistanceComposer> : writing}
+    </div>
+    <div className={`app-composer-toolbar ${styles.rack}`}>
+      <AudioQualityControl lyria4Enabled={lyria4Enabled} intent={intent} draft={draft} locale={locale} onChange={onChange}
+        copy={copy} price={price} comparison={comparison} priceRelation={priceRelation} />
+    {action}
+    </div>
+    </div>
+    {result}
+    </div>
+    <AudioVoicePreview key={intent} history={history} copy={copy} locale={locale} voiceId={character?.id}
+      audition={audition} onSelect={elevenVoiceId => onChange({elevenVoiceId})} onCompare={openVoices} />
+    {spoken && !usingSample && comparing !== null && <AudioVoiceCatalog initialFilter={comparing} copy={copy} locale={locale} voiceId={character?.id ?? ''}
+      onDirect={draft.voiceModel === 'seed-1.5' ? undefined : filter => onChange(directedVoiceSelection(draft,
+        filter || character?.gender || coerceAudioVoiceGender(draft.voiceGender) || 'neutral'))}
+      onSelect={id => onChange(portraitVoiceSelection(draft, id))} onClose={() => setComparing(null)} />}
   </div>;
 }

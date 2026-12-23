@@ -20,8 +20,11 @@ export const AUDIO_LYRIA3_CLIP_MODEL_ID = 'lyria-3-clip-preview';
 export const AUDIO_LYRIA3_PRO_MODEL_ID = 'lyria-3-pro-preview';
 export const AUDIO_LYRIA3_CLIP_MAX_DURATION_SEC = 30;
 export const AUDIO_LYRIA3_PRO_MAX_DURATION_SEC = 184;
-export const AUDIO_LYRIA3_MODEL_VALUES = ['clip', 'pro'] as const;
+export const AUDIO_LYRIA3_MODEL_VALUES = ['clip', 'pro', 'lyria-3.5'] as const;
 export type AudioLyria3Model = (typeof AUDIO_LYRIA3_MODEL_VALUES)[number];
+export const AUDIO_MUSIC_MODEL_VALUES = [...AUDIO_LYRIA3_MODEL_VALUES, 'lyria-4'] as const;
+export type AudioMusicModel = (typeof AUDIO_MUSIC_MODEL_VALUES)[number];
+export type AudioQualityMusicModel = Extract<AudioMusicModel, 'lyria-3.5' | 'lyria-4'>;
 export const DEFAULT_AUDIO_LYRIA3_MODEL: AudioLyria3Model = 'clip';
 export const AUDIO_LYRIA3_BPM_VALUES = [70, 90, 110, 130, 150] as const;
 export type AudioLyria3Bpm = (typeof AUDIO_LYRIA3_BPM_VALUES)[number];
@@ -87,8 +90,55 @@ const AUDIO_PRICE_SEED_AUDIO_CENTS_PER_MINUTE = 18.75;
 export const AUDIO_PACK_VALUES = ['music_only', 'voice_only', 'sfx_only', 'song', 'ambience_only', 'cinematic', 'cinematic_voice'] as const;
 export type AudioPackId = (typeof AUDIO_PACK_VALUES)[number];
 
-export type AudioVoiceModel = 'seed' | 'minimax' | 'eleven-v4';
+export const AUDIO_VOICE_MODELS = ['eleven-v4', 'eleven-v4-turbo', 'minimax-2.8-hd', 'minimax-2.8-turbo',
+  'seed-1.5', 'qwen3-1.7b', 'seed', 'minimax'] as const;
+export type AudioVoiceModel = typeof AUDIO_VOICE_MODELS[number];
+export const AUDIO_QWEN_VOICES = ['Ryan', 'Aiden', 'Vivian', 'Serena', 'Uncle_Fu', 'Dylan', 'Eric', 'Ono_Anna', 'Sohee'] as const;
+export const AUDIO_SMALL_SFX_MAX_DURATION_SEC = 120;
+export const AUDIO_ACE_MIN_DURATION_SEC = 5;
+export const AUDIO_SOUND_MODELS = ['minimax-music-3', 'ace-step', 'stable-audio-3', 'stable-audio-3-small-sfx', 'mirelo-2.1'] as const;
+export type AudioSoundModel = typeof AUDIO_SOUND_MODELS[number];
+export const AUDIO_SOUND_ROUTES = {
+  'ace-step': { model: 'fal-ai/ace-step', key: 'ace_step', label: 'ACE-Step' },
+  'stable-audio-3-small-sfx': { model: 'fal-ai/stable-audio-3/small/sfx/text-to-audio', key: 'stable_audio_3_small_sfx', label: 'Stable Audio 3 Small SFX' },
+  'minimax-music-3': { model: 'minimax/music-3', key: 'minimax_music_3', label: 'MiniMax Music 3' },
+  'stable-audio-3': { model: 'fal-ai/stable-audio-3/medium/text-to-audio', key: 'stable_audio_3', label: 'Stable Audio 3 Medium' },
+  'mirelo-2.1': { model: 'mirelo-ai/sfx2.1/video-to-audio', key: 'mirelo_sfx_2_1', label: 'Mirelo SFX 2.1 Stereo' },
+  'lyria-4': { model: 'lyria-4', key: 'gemini_lyria_4', label: 'Google Lyria 4' },
+  'lyria-3.5': { model: 'google/lyria-3.5', key: 'lyria_3_5', label: 'Google Lyria 3.5' },
+};
+export const AUDIO_SEED_15 = 'bytedance/seed-audio-1.5/text-to-audio';
+export const AUDIO_QWEN_CLONE = 'fal-ai/qwen-3-tts/clone-voice/1.7b';
+export const AUDIO_CHARACTER_ROUTES = {
+  'minimax-2.8-hd': { model: 'fal-ai/minimax/speech-2.8-hd', key: 'minimax_speech_2_8_hd', centsPerThousand: 10 },
+  'minimax-2.8-turbo': { model: 'fal-ai/minimax/speech-2.8-turbo', key: 'minimax_speech_2_8_turbo', centsPerThousand: 6 },
+  'eleven-v4-turbo': { model: 'elevenlabs/tts/eleven-v4-turbo', key: 'eleven_v4_turbo', centsPerThousand: 4 },
+  'qwen3-1.7b': { model: 'fal-ai/qwen-3-tts/text-to-speech/1.7b', key: 'qwen3_tts_1_7b', centsPerThousand: 9 },
+};
+export const isElevenVoice = (model: unknown) => model === 'eleven-v4' || model === 'eleven-v4-turbo';
+export const isMinimaxVoice = (model: unknown) => model === 'minimax' || model === 'minimax-2.8-hd' || model === 'minimax-2.8-turbo';
+export const MP3_SPEECH_BITRATES_KBPS = [32, 64, 96, 128, 192, 256] as const;
+export const DEFAULT_MP3_SPEECH_KBPS = 128;
+/** Voice-only preserves the provider MP3. Cinematic modes have their own final mix encoder. */
+export function voiceMp3Rates(model: unknown): readonly number[] {
+  return isElevenVoice(model) ? [32, 64, 96, 128, 192] : isMinimaxVoice(model) ? [32, 64, 128, 256] : [];
+}
+// Fresh controls and explicit model changes share playable defaults. Direct API inputs remain strict.
+export function voiceOutputForModel(model: AudioVoiceModel, format: unknown, rate: unknown) {
+  const validFormat = AUDIO_SEED_AUDIO_OUTPUT_FORMAT_VALUES.find(value => value === format) ?? DEFAULT_SEED_AUDIO_OUTPUT_FORMAT;
+  const outputFormat = model === 'seed-1.5' && validFormat === 'pcm' ? DEFAULT_SEED_AUDIO_OUTPUT_FORMAT : validFormat;
+  const sampleRate = model === 'seed-1.5' && outputFormat === 'ogg_opus' ? 48000
+    : AUDIO_SEED_AUDIO_SAMPLE_RATE_VALUES.find(value => value === rate) ?? DEFAULT_SEED_AUDIO_SAMPLE_RATE;
+  return { outputFormat, sampleRate };
+}
+
+export const acceptsVoiceSample = (model: unknown) => model === 'seed' || model === 'seed-1.5' || model === 'qwen3-1.7b';
+export const isAudioVoiceModel = (model: unknown): model is AudioVoiceModel => AUDIO_VOICE_MODELS.some(value => value === model);
+
 export const AUDIO_VOICE_MODEL_LABELS: Record<AudioVoiceModel,string> = {
+  'seed-1.5': 'Seed Audio 1.5', 'qwen3-1.7b': 'Qwen3 TTS 1.7B',
+  'minimax-2.8-hd': 'MiniMax Speech 2.8 HD', 'minimax-2.8-turbo': 'MiniMax Speech 2.8 Turbo',
+  'eleven-v4-turbo': 'Eleven v4 Turbo',
   seed: 'Seed Audio 1.0', minimax: 'MiniMax Speech-02 HD', 'eleven-v4': 'Eleven v4',
 };
 export const AUDIO_MINIMAX_VOICE_VALUES = ['English_FriendlyPerson', 'Wise_Woman'] as const;
@@ -98,13 +148,15 @@ export const AUDIO_AMBIENCE_MODEL_ID = 'fal-ai/stable-audio-25/text-to-audio';
 export const AUDIO_LYRICS_MAX_LENGTH = 3500;
 
 export type AudioPricingInput = {
+  soundModel?: AudioSoundModel;
+  voiceSampleSeconds?: number;
   voiceModel?: AudioVoiceModel | null;
   pack: AudioPackId;
   durationSec: number;
   voiceMode?: AudioVoiceMode | null;
   mood?: AudioMood | null;
   script?: string | null;
-  musicModel?: AudioLyria3Model | null;
+  musicModel?: AudioMusicModel | null;
   musicBpm?: number | null;
   musicEnabled?: boolean | null;
 };
@@ -179,7 +231,7 @@ const AUDIO_PACK_CONFIG: Record<AudioPackId, AudioPackConfig> = {
     engineId: 'audio-voice-only',
     billingProductKey: 'audio-voice-only',
     label: 'Voice Over',
-    description: 'Seed Audio narration or dialogue as a standalone audio file.',
+    description: 'Narration or dialogue as a standalone audio file, with a preset or a voice reference.',
     includesVoice: true,
     audioOnly: true,
     requiresVideo: false,
@@ -234,8 +286,11 @@ const AUDIO_PACK_CONFIG: Record<AudioPackId, AudioPackConfig> = {
 };
 
 export type AudioGenerateRequestBody = {
+  soundModel?: AudioSoundModel;
+  qwenVoice?: string;
   voiceModel?: AudioVoiceModel;
   elevenVoiceId?: string;
+  voiceBitrateKbps?: number;
   elevenStability?: number;
   elevenSimilarityBoost?: number;
   minimaxVoiceId?: string;
@@ -271,6 +326,7 @@ export type AudioGenerateRequestBody = {
 export const AUDIO_CINEMATIC_MAX_DURATION_SEC = 10;
 
 export type AudioGenerateResponse = {
+  waveformPeaks?: number[];
   ok: true;
   jobId: string;
   videoUrl: string | null;
@@ -314,6 +370,11 @@ export function coerceAudioLyria3Model(value: unknown): AudioLyria3Model | null 
   if (typeof value !== 'string') return null;
   const normalized = value.trim().toLowerCase();
   return AUDIO_LYRIA3_MODEL_VALUES.find((entry) => entry === normalized) ?? null;
+}
+
+export function coerceAudioMusicModel(value: unknown): AudioMusicModel | null {
+  const id = typeof value === 'string' ? value.trim().toLowerCase() : '';
+  return AUDIO_MUSIC_MODEL_VALUES.find(entry => entry === id) ?? null;
 }
 
 export function coerceAudioLyria3Bpm(value: unknown): AudioLyria3Bpm | null {
@@ -403,12 +464,20 @@ function countAudioBillingCharacters(script?: string | null, fallbackDurationSec
   return 1;
 }
 
-function resolveLyria3ModelForPricing(durationSec: number, musicModel?: AudioLyria3Model | null): AudioLyria3Model {
+function resolveLyria3ModelForPricing(durationSec: number, musicModel?: AudioMusicModel | null): AudioMusicModel {
   if (musicModel) return musicModel;
   return durationSec <= AUDIO_LYRIA3_CLIP_MAX_DURATION_SEC ? 'clip' : 'pro';
 }
 
-function buildMusicVendorCostComponent(input: { durationSec: number; musicModel?: AudioLyria3Model | null }) {
+function buildMusicVendorCostComponent(input: { durationSec: number; musicModel?: AudioMusicModel | null }) {
+  if (input.musicModel === 'lyria-4') {
+    const { label, model } = AUDIO_SOUND_ROUTES['lyria-4'];
+    return { type: 'music_gemini_lyria_4', label, model, unit: 'audio', amountCents: 10 };
+  }
+  if (input.musicModel === 'lyria-3.5') {
+    const { label, model } = AUDIO_SOUND_ROUTES['lyria-3.5'];
+    return { type: 'music_lyria_3_5', label, model, unit: 'audio', amountCents: 10 };
+  }
   if (resolveLyria3ModelForPricing(input.durationSec, input.musicModel) === 'clip') {
     return {
       type: 'music_google_lyria3_clip',
@@ -428,6 +497,16 @@ function buildMusicVendorCostComponent(input: { durationSec: number; musicModel?
 }
 
 function buildVoiceVendorCostComponent(durationSec: number, script?: string | null, voiceModel?: AudioVoiceModel | null, wholeCentEstimate = false) {
+  if (voiceModel === 'seed-1.5') {
+    const units = normalizeAudioDuration(durationSec) / 60;
+    return { type: 'voice_seed_audio_1_5', label: AUDIO_VOICE_MODEL_LABELS[voiceModel], model: AUDIO_SEED_15, unit: 'minute', units, amountCents: units * 15 };
+  }
+  if (voiceModel && Object.hasOwn(AUDIO_CHARACTER_ROUTES, voiceModel)) {
+    const route = AUDIO_CHARACTER_ROUTES[voiceModel as keyof typeof AUDIO_CHARACTER_ROUTES];
+    const units = Array.from(script?.trim() ?? '').length;
+    return { type: 'voice_' + route.key, label: AUDIO_VOICE_MODEL_LABELS[voiceModel], model: route.model,
+      unit: 'character', units, amountCents: units * route.centsPerThousand / 1000 };
+  }
   if (voiceModel === 'eleven-v4') {
     const characters = Array.from(script?.trim() ?? '').length;
     return { type: 'voice_eleven_v4', label: AUDIO_VOICE_MODEL_LABELS['eleven-v4'], model: 'elevenlabs/tts/eleven-v4',
@@ -453,14 +532,29 @@ function buildVoiceVendorCostComponent(durationSec: number, script?: string | nu
 function buildAudioVendorCostComponents(input: {
   wholeCentEstimate?: boolean;
   historicalSoundDesign?: boolean;
+  soundModel?: AudioSoundModel;
+  voiceSampleSeconds?: number;
   voiceModel?: AudioVoiceModel | null;
   pack: AudioPackId;
   durationSec: number;
   voiceMode?: AudioVoiceMode | null;
   script?: string | null;
-  musicModel?: AudioLyria3Model | null;
+  musicModel?: AudioMusicModel | null;
   musicEnabled?: boolean | null;
 }) {
+  if (input.soundModel === 'minimax-music-3') {
+    const { label, model } = AUDIO_SOUND_ROUTES[input.soundModel];
+    return [{ type: 'music_minimax_3', label, model, unit: 'sec', units: input.durationSec, amountCents: input.durationSec * 0.2 }];
+  }
+  if (input.soundModel === 'ace-step') {
+    const { label, model } = AUDIO_SOUND_ROUTES[input.soundModel];
+    return [{ type: 'music_ace_step', label, model, unit: 'sec', units: input.durationSec, amountCents: input.durationSec * 0.02 }];
+  }
+  if (input.soundModel === 'stable-audio-3' || input.soundModel === 'stable-audio-3-small-sfx') {
+    const { label, model, key } = AUDIO_SOUND_ROUTES[input.soundModel];
+    const role = input.pack === 'sfx_only' ? 'sound_design_' : 'ambience_';
+    return [{ type: role + key, label, model, unit: 'audio', amountCents: input.soundModel === 'stable-audio-3' ? 3.76 : 2.06 }];
+  }
   if (input.pack === 'song') return [{ type: 'music_minimax_2_6', label: 'MiniMax Music 2.6', model: AUDIO_SONG_MODEL_ID, unit: 'audio', amountCents: 15 }];
   if (input.pack === 'ambience_only') return [{ type: 'ambience_stable_audio_25', label: 'Stable Audio 2.5', model: AUDIO_AMBIENCE_MODEL_ID, unit: 'audio', amountCents: 20 }];
   const config = getAudioPackConfig(input.pack);
@@ -485,17 +579,21 @@ function buildAudioVendorCostComponents(input: {
     });
   }
   if (input.pack === 'cinematic' || input.pack === 'cinematic_voice') {
-    const units = input.historicalSoundDesign ? durationSec : durationSec * AUDIO_VIDEO_SFX_SAMPLES;
-    components.push({
-      type: input.historicalSoundDesign ? 'sound_design_mirelo_sfx_v1_5' : 'sound_design_mirelo_sfx_2_0',
-      label: input.historicalSoundDesign ? 'Mirelo SFX V1.5' : AUDIO_VIDEO_SFX_MODEL_LABEL,
-      model: input.historicalSoundDesign ? LEGACY_AUDIO_VIDEO_SFX_MODEL_ID : AUDIO_VIDEO_SFX_MODEL_ID,
-      unit: 'sec',
-      units,
-      amountCents: units * (input.historicalSoundDesign ? 1 : AUDIO_PRICE_MIRELO_SFX_CENTS_PER_SECOND),
-    });
+    if (input.soundModel === 'mirelo-2.1') {
+      const { label, model } = AUDIO_SOUND_ROUTES[input.soundModel];
+      components.push({ type: 'sound_design_mirelo_sfx_2_1', label, model, unit: 'sec', units: durationSec, amountCents: durationSec * 2 });
+    } else {
+      const units = input.historicalSoundDesign ? durationSec : durationSec * AUDIO_VIDEO_SFX_SAMPLES;
+      components.push({
+        type: input.historicalSoundDesign ? 'sound_design_mirelo_sfx_v1_5' : 'sound_design_mirelo_sfx_2_0',
+        label: input.historicalSoundDesign ? 'Mirelo SFX V1.5' : AUDIO_VIDEO_SFX_MODEL_LABEL,
+        model: input.historicalSoundDesign ? LEGACY_AUDIO_VIDEO_SFX_MODEL_ID : AUDIO_VIDEO_SFX_MODEL_ID,
+        unit: 'sec',
+        units,
+        amountCents: units * (input.historicalSoundDesign ? 1 : AUDIO_PRICE_MIRELO_SFX_CENTS_PER_SECOND),
+      });
+    }
   }
-
   const shouldPriceMusic =
     input.pack === 'music_only' ||
     ((input.pack === 'cinematic' || input.pack === 'cinematic_voice') && (input.musicEnabled ?? config.defaultMusicEnabled));
@@ -507,7 +605,18 @@ function buildAudioVendorCostComponents(input: {
   }
 
   if (config.includesVoice) {
-    components.push(buildVoiceVendorCostComponent(durationSec, input.script, input.voiceModel, input.wholeCentEstimate));
+    if (input.voiceModel === 'qwen3-1.7b' && input.voiceMode === 'clone') {
+      const seconds = input.voiceSampleSeconds;
+      if (!seconds || !Number.isFinite(seconds) || seconds < 2 || seconds > 30) throw new Error('Missing measured voice sample.');
+      components.push({ type: 'voice_qwen_embedding', label: 'Qwen3 voice encoding', model: AUDIO_QWEN_CLONE,
+        unit: 'minute', units: seconds / 60, amountCents: seconds / 60 * 0.08 });
+    }
+    // Both Seed versions synthesize the full line before the mix is trimmed.
+    // Duration-only estimates and historical audits have no new line to price.
+    const timeBasedVoice = !input.voiceModel || input.voiceModel === 'seed' || input.voiceModel === 'seed-1.5';
+    const speechSeconds = input.pack === 'cinematic_voice' && timeBasedVoice && input.script?.trim() && !input.wholeCentEstimate
+      ? estimateVoiceScriptDurationSec(input.script) : durationSec;
+    components.push(buildVoiceVendorCostComponent(speechSeconds, input.script, input.voiceModel, input.wholeCentEstimate));
   }
 
   return components.length ? components : [buildMusicVendorCostComponent({
@@ -521,12 +630,14 @@ export function buildAudioVendorCostFacts(input: {
   wholeCentEstimate?: boolean;
   /** Keep frozen audits on the provider rates that applied to those scenarios. */
   historicalSoundDesign?: boolean;
+  soundModel?: AudioSoundModel;
+  voiceSampleSeconds?: number;
   voiceModel?: AudioVoiceModel | null;
   pack: AudioPackId;
   durationSec: number;
   voiceMode?: AudioVoiceMode | null;
   script?: string | null;
-  musicModel?: AudioLyria3Model | null;
+  musicModel?: AudioMusicModel | null;
   musicEnabled?: boolean | null;
 }) {
   if (input.pack === 'sfx_only' && (!Number.isFinite(input.durationSec) || input.durationSec < AUDIO_MIN_DURATION_SEC || input.durationSec > AUDIO_SFX_MAX_DURATION_SEC)) {
@@ -559,6 +670,8 @@ export function buildAudioPricingPresentation(input: AudioPricingInput): {
     durationSec,
     voiceMode,
     voiceModel: input.voiceModel,
+    voiceSampleSeconds: input.voiceSampleSeconds,
+    soundModel: input.soundModel,
     script: input.script,
     musicModel: input.musicModel,
     musicEnabled: input.musicEnabled,
@@ -587,6 +700,7 @@ export function buildAudioPricingPresentation(input: AudioPricingInput): {
       mood: input.mood ?? null,
       voiceMode,
       ...(input.voiceModel ? { voiceModel: input.voiceModel } : {}),
+      ...(input.soundModel ? { soundModel: input.soundModel } : {}),
       pricingModel: 'audio_provider_cost_plus_margin',
       vendorCostCents: vendorFacts.vendorSubtotalCents,
       musicModel: input.musicModel ?? null,

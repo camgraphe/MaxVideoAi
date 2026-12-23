@@ -1,3 +1,5 @@
+import { newAudioDraft, type AudioCreationDraft } from '@/lib/audio-creation';
+import { audioCreationReusePatch } from '../_lib/audio-creation-reuse';
 import { audioJobMediaUrl } from '@/lib/audio-job-media';
 import { generationStage } from '@/lib/generation-observation';
 import { useCallback, useEffect, useRef, type Dispatch, type MutableRefObject, type SetStateAction } from 'react';
@@ -70,6 +72,8 @@ type UseAudioWorkspaceRestorationArgs = {
   setActiveJob: Dispatch<SetStateAction<ActiveAudioJobState | null>>;
   setExportAudioFile: Dispatch<SetStateAction<boolean>>;
   setIntensity: Dispatch<SetStateAction<AudioIntensity>>;
+  setSelection: Dispatch<SetStateAction<AudioCreationDraft>>;
+  setStereo: Dispatch<SetStateAction<boolean>>;
   setLanguage: Dispatch<SetStateAction<AudioLanguage>>;
   setManualDurationSec: Dispatch<SetStateAction<number>>;
   setMusicBpm: Dispatch<SetStateAction<AudioLyria3Bpm>>;
@@ -105,7 +109,7 @@ export function useAudioWorkspaceRestoration({
   setActiveJob,
   setExportAudioFile,
   setIntensity,
-  setLanguage,
+  setSelection, setStereo, setLanguage,
   setManualDurationSec,
   setMusicBpm,
   setMood,
@@ -210,6 +214,8 @@ export function useAudioWorkspaceRestoration({
         audioUrl: detail.audioUrl ?? null,
       });
 
+      const initial = newAudioDraft('voice');
+      const restored = detail.settingsSnapshot ? audioCreationReusePatch(detail.settingsSnapshot, initial, copy.controls.voiceSample, detail.voiceSampleAccess) : {};
       setPack(nextPack);
       setPrompt(detail.settingsSnapshot?.prompt ?? '');
       setMood(nextMood);
@@ -217,11 +223,11 @@ export function useAudioWorkspaceRestoration({
       setMusicModel(coerceAudioLyria3Model(detail.settingsSnapshot?.musicModel) ?? DEFAULT_AUDIO_LYRIA3_MODEL);
       setMusicBpm(coerceAudioLyria3Bpm(detail.settingsSnapshot?.musicBpm) ?? DEFAULT_AUDIO_LYRIA3_BPM);
       setScript(detail.settingsSnapshot?.script ?? '');
-      setVoiceGender(coerceAudioVoiceGender(detail.settingsSnapshot?.voiceGender) ?? DEFAULT_VOICE_GENDER);
+      if (!restored.referenceRequired) setVoiceGender(coerceAudioVoiceGender(detail.settingsSnapshot?.voiceGender) ?? DEFAULT_VOICE_GENDER);
       setVoiceProfile(coerceAudioVoiceProfile(detail.settingsSnapshot?.voiceProfile) ?? DEFAULT_VOICE_PROFILE);
       setVoiceDelivery(coerceAudioVoiceDelivery(detail.settingsSnapshot?.voiceDelivery) ?? DEFAULT_VOICE_DELIVERY);
       setLanguage(coerceAudioLanguage(detail.settingsSnapshot?.language) ?? DEFAULT_LANGUAGE);
-      setSeedAudioVoice(coerceSeedAudioVoice(detail.settingsSnapshot?.seedAudioVoice) ?? DEFAULT_SEED_AUDIO_VOICE);
+      if (!restored.referenceRequired) setSeedAudioVoice(coerceSeedAudioVoice(detail.settingsSnapshot?.seedAudioVoice) ?? DEFAULT_SEED_AUDIO_VOICE);
       setSeedAudioOutputFormat(
         coerceSeedAudioOutputFormat(detail.settingsSnapshot?.seedAudioOutputFormat) ?? DEFAULT_SEED_AUDIO_OUTPUT_FORMAT
       );
@@ -250,7 +256,12 @@ export function useAudioWorkspaceRestoration({
       );
       setMusicEnabled(nextMusicEnabled);
       setExportAudioFile(nextExportAudioFile);
-      setVoiceSample(null);
+      const snapshot = detail.settingsSnapshot;
+      setSelection(previous => snapshot && restored.referenceRequired
+        ? { ...previous, ...audioCreationReusePatch(snapshot, previous, copy.controls.voiceSample, detail.voiceSampleAccess), reference: null }
+        : { ...initial, ...restored, reference: null });
+      setStereo(restored.soundModel === 'mirelo-2.1');
+      setVoiceSample(restored.reference ?? null);
 
       const status =
         (detail.videoUrl || detail.audioUrl)
@@ -296,11 +307,11 @@ export function useAudioWorkspaceRestoration({
       });
     },
     [
-      hydrateSourceVideo,
+      copy.controls.voiceSample, hydrateSourceVideo,
       setActiveJob,
       setExportAudioFile,
       setIntensity,
-      setLanguage,
+      setSelection, setStereo, setLanguage,
       setManualDurationSec,
       setMusicBpm,
       setMood,

@@ -19,6 +19,7 @@ export type ResolvedAudioReference = {
 
 export type AudioQuoteExecutionEvidence = {
   schemaVersion: 1;
+  voiceSampleSeconds?: number;
   requestHash: string;
   references: ResolvedAudioReference[];
   durationSec: number;
@@ -45,6 +46,7 @@ export function buildAudioQuotePricingSnapshot(input: {
 }): AudioQuotePricingSnapshot {
   const evidence: EvidenceWithoutHash = {
     schemaVersion: 1,
+    ...(input.prepared.voiceSampleSeconds ? { voiceSampleSeconds: input.prepared.voiceSampleSeconds } : {}),
     requestHash: input.requestHash,
     references: input.references,
     durationSec: input.prepared.durationSec,
@@ -68,6 +70,8 @@ export function parseAudioQuoteExecutionEvidence(value: Record<string, unknown>)
   if (parsed.schemaVersion !== 1
     || typeof parsed.requestHash !== 'string'
     || !Array.isArray(parsed.references)
+    || (parsed.voiceSampleSeconds !== undefined && (!Number.isFinite(parsed.voiceSampleSeconds)
+        || parsed.voiceSampleSeconds < 2 || parsed.voiceSampleSeconds > 30))
     || !Number.isFinite(parsed.durationSec)
     || parsed.durationSec <= 0
     || typeof parsed.inputKey !== 'string'

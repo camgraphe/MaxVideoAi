@@ -57,6 +57,7 @@ import {
   type PrepareGenerationInput,
   type TrialRiskRequestContext,
 } from '@/server/agent-api/prepare-generation';
+import { readOwnedVoiceSettings } from '@/server/agent-api/audio-voice-reuse';
 import { listAudioCapabilities, listMcpAudioCapabilities } from '@/server/agent-api/audio-capabilities';
 import {
   createPrepareAudioGenerationService,
@@ -198,6 +199,7 @@ export type MaxVideoAiMcpServices = {
     input: PrepareMontageInput,
     principal: AgentPrincipal,
   ): Promise<MontageEditPlan>;
+  readOwnedVoiceSettings?: typeof readOwnedVoiceSettings;
   listAudioCapabilities?(principal: AgentPrincipal): Promise<ReturnType<typeof listAudioCapabilities>>;
   prepareAudioGeneration?(
     input: PrepareAudioGenerationInput,
@@ -344,6 +346,7 @@ export function createDefaultMaxVideoAiMcpServices(
     createReferenceUploadLink: createDefaultReferenceUploadLinkService(config.accountUrl),
     importReferenceFiles: createDefaultReferenceFileImportService(config.accountUrl),
     prepareMontage: createPrepareMontageService(),
+    readOwnedVoiceSettings,
     listAudioCapabilities: async () => listMcpAudioCapabilities(runtimeEnv),
     prepareAudioGeneration: (input, principal) => createPrepareAudioGenerationService(
       config.accountUrl,

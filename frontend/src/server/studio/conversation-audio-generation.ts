@@ -36,12 +36,15 @@ export async function validateStudioAudioRequest(actor:StudioGenerationActor,act
   const capabilities=await factory(actor,{enabled}).catalog();
   const entry=capabilities.modes.find(candidate=>candidate.mode===mode&&(!action.modelId||candidate.engineId===action.modelId));
   if(!entry)throw new StudioPreparationInputError('ENGINE_UNAVAILABLE','Choose the top-level Audio model ID and mode from the current Studio catalog; provider selection belongs in settings.');
-  const wanted={...(config.includesVoice?{voiceModel:settings.voiceModel??(action.references?.some(ref=>ref.role==='voice_sample')?'seed':'eleven-v4')}:{}),
+  const wanted={...(settings.soundModel ? {soundModel:settings.soundModel} : {}),
+    ...(settings.musicModel==='lyria-3.5'?{musicModel:settings.musicModel}:{}),...(config.includesVoice?{voiceModel:settings.voiceModel??(action.references?.some(ref=>ref.role==='voice_sample')?'seed-1.5':'eleven-v4')}:{}),
     ...(config.supportsMusicToggle?{musicEnabled:settings.musicEnabled??config.defaultMusicEnabled}:{}),
     ...(mode==='music_only'?{musicModel:settings.musicModel??'clip'}:{})};
   const fallbackKey=config.includesVoice&&settings.voiceModel===undefined&&!action.references?.some(ref=>ref.role==='voice_sample')?'voiceModel'
     :mode==='music_only'&&settings.musicModel===undefined?'musicModel':null;
-  const matches=(variant:typeof entry.variants[number],fallback=false)=>Object.entries(wanted).every(([key,value])=>
+  const matches=(variant:typeof entry.variants[number],fallback=false)=>variant.settings.soundModel===settings.soundModel
+    && (mode==='music_only'||(settings.musicModel==='lyria-3.5')===(variant.settings.musicModel==='lyria-3.5'))
+    && Object.entries(wanted).every(([key,value])=>
     fallback&&key===fallbackKey||variant.settings[key as keyof typeof variant.settings]===value);
   const variant=entry.variants.find(candidate=>candidate.available&&matches(candidate))
     ??(fallbackKey?entry.variants.find(candidate=>candidate.available&&matches(candidate,true)):undefined);

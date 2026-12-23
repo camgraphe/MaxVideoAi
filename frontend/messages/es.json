@@ -4629,14 +4629,14 @@
       "auth": {
         "eyebrow": "Generar audio",
         "title": "Crea una cuenta para generar audio",
-        "body": "Crea pistas musicales, diseño sonoro cinematográfico y voces en off con Seed Audio dentro del espacio de MaxVideoAI.",
+        "body": "Crea pistas musicales, diseño sonoro cinematográfico y voces en off dentro del espacio de MaxVideoAI.",
         "createAccount": "Crear cuenta",
         "signIn": "Iniciar sesión"
       },
       "hero": {
         "eyebrow": "Generar audio",
         "title": "Crear audio",
-        "body": "Genera música con Google Lyria 3, diseño sonoro cinematográfico o una voz en off realista con Seed Audio 1.0.",
+        "body": "Elige música, efectos sincronizados y voz en off para tu video.",
         "history": "Historial"
       },
       "modes": {
@@ -4646,7 +4646,7 @@
         },
         "voice_only": {
           "label": "Voz en off",
-          "description": "Narración de Seed Audio como archivo de audio."
+          "description": "Narración como archivo de audio."
         },
         "cinematic": {
           "label": "Efectos sincronizados",
@@ -4706,7 +4706,7 @@
         "promptMusicPlaceholder": "Describe la música: género, ritmo, emoción, instrumentos y dónde debe encajar en el montaje.",
         "promptCinematicPlaceholder": "Describe el diseño sonoro que quieres: entorno, impactos, transiciones, textura y qué debe mantenerse sutil.",
         "script": "Script",
-        "scriptVoiceOnlyPlaceholder": "Escribe la voz en off que quieres que Seed Audio renderice.",
+        "scriptVoiceOnlyPlaceholder": "Escribe las palabras exactas que se deben pronunciar.",
         "scriptCinematicPlaceholder": "Escribe la narración o el diálogo que debe ir sobre la mezcla de audio cinematográfica.",
         "estimatedDuration": "~{seconds}s estimados",
         "voiceSample": "Muestra de voz",

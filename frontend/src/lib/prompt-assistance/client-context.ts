@@ -1,6 +1,7 @@
 import type {PromptAssistanceDraftContext} from './contract';
 import {buildAudioCreationRequest,AUDIO_INTENT_PACK,type AudioCreationDraft,type AudioCreationIntent} from '@/lib/audio-creation';
-import {getAudioPackConfig} from '@/lib/audio-generation';
+import {findElevenVoice} from '@/lib/audio-eleven-voices';
+import {getAudioPackConfig, isElevenVoice, type AudioLyria3Model, type AudioVoiceModel} from '@/lib/audio-generation';
 import type {AssetFieldConfig,ComposerAttachment} from '@/components/composer/composer-types';
 import type {EngineCaps,EngineInputField,Mode} from '@/types/engines';
 import {buildReferenceMentions,selectedReferenceLabel} from '@/components/composer/workspace-reference-mentions';
@@ -38,7 +39,52 @@ export function composerAssistanceReferences(engine:EngineCaps,fields:AssetField
       ref:asset.status==='uploading'||asset.status==='error'||asset.excerptEditing?null:asset.ref??(asset.assetId?{type:'asset' as const,assetId:asset.assetId,kind:asset.kind}:null)}];
   }));
 }
-export function audioAssistanceContext(intent:AudioCreationIntent,draft:AudioCreationDraft):PromptAssistanceDraftContext {
+export function audioAssistanceContext(
+  intent: AudioCreationIntent, draft: AudioCreationDraft, target: 'script' | 'prompt' | 'lyrics' = 'prompt',
+): PromptAssistanceDraftContext {
   const request=buildAudioCreationRequest(intent,draft,'en');
-  return {surface:'audio',workflow:intent,engineId:getAudioPackConfig(AUDIO_INTENT_PACK[intent]).engineId,mode:AUDIO_INTENT_PACK[intent],settings:assistanceSettings(request),...(intent==='song'?{readOnlyText:{lyrics:draft.lyrics}}:{}),references:intent==='voice'&&draft.reference?[{fieldId:'voice_sample',slot:0,label:'Audio 1',ref:draft.reference.ref??null}]:[]};
+  const writingLyrics = intent === 'song' && target === 'lyrics';
+  // Early uploads can play through Media but have no tool reference Milo can attach.
+  const legacySample = intent === 'voice' && draft.reference?.readAccessRef?.type === 'legacy';
+  return {
+    surface:'audio', workflow: writingLyrics ? 'song-lyrics' : intent,
+    engineId:getAudioPackConfig(AUDIO_INTENT_PACK[intent]).engineId, mode:AUDIO_INTENT_PACK[intent],
+    settings:assistanceSettings({ ...request,
+      ...(request.elevenVoiceId ? {voiceName:findElevenVoice(request.elevenVoiceId)?.name} : {}),
+      ...(legacySample ? {hasVoiceSample:true} : {}),
+      ...(intent === 'voice' && draft.referenceRequired && !draft.reference ? {awaitingVoiceSample:true} : {}),
+    }),
+    ...(intent === 'song' ? { readOnlyText:writingLyrics ? { musicalDirection:draft.prompt } : { lyrics:draft.lyrics } } : {}),
+    references:intent === 'voice' && !legacySample && draft.reference
+      ? [{fieldId:'voice_sample',slot:0,label:'Audio 1',ref:draft.reference.ref??null}] : [],
+  };
+}
+
+/** Soundtrack writing only needs the chosen layers and the time budget.
+ * Speaker labels can help with line delivery. Never send source files, storage keys, voice samples or a hidden script to chat. */
+export function soundtrackAssistanceContext(input: {
+  voice: boolean; stereo: boolean; musicEnabled: boolean; musicModel: AudioLyria3Model;
+  voiceModel: AudioVoiceModel; durationSec?: number | null;
+  mood?: string; intensity?: string; language?: string; musicBpm?: number;
+  voiceGender?: string; voiceDelivery?: string; voiceProfile?: string; elevenVoiceId?: string; hasVoiceSample?: boolean; awaitingVoiceSample?: boolean;
+}): PromptAssistanceDraftContext {
+  const mode = input.voice ? 'cinematic_voice' : 'cinematic';
+  return {
+    surface: 'audio', workflow: input.voice ? 'soundtrack-voice' : 'soundtrack',
+    mode, engineId: getAudioPackConfig(mode).engineId, references: [],
+    settings: assistanceSettings({
+      durationSec: input.durationSec, mood: input.mood, intensity: input.intensity,
+      ...(input.stereo ? { soundModel:'mirelo-2.1' } : {}),
+      ...(input.voice ? {
+        voiceModel:input.voiceModel, language:input.language,
+        ...(input.hasVoiceSample ? {hasVoiceSample:true} : input.awaitingVoiceSample ? {awaitingVoiceSample:true} :
+          isElevenVoice(input.voiceModel) ? {voiceName:findElevenVoice(input.elevenVoiceId)?.name} :
+          input.voiceModel === 'seed-1.5' ? {voiceGender:input.voiceGender} : {}),
+        ...(input.voiceModel === 'seed-1.5' || input.voiceModel === 'seed'
+          ? {voiceProfile:input.voiceProfile,voiceDelivery:input.voiceDelivery} : {}),
+      } : {}),
+      musicEnabled: input.musicEnabled,
+      ...(input.musicEnabled ? { musicModel:input.musicModel, musicBpm:input.musicBpm } : {}),
+    }),
+  };
 }

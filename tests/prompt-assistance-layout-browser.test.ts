@@ -31,6 +31,7 @@ test('audio preview applies only to its active text field and retires an intent 
     await page.getByRole('tab',{name:'AI assistant',exact:true}).click();
     await page.locator('[data-assistance-message]').fill('Keep this voice direction');
     await page.getByRole('button',{name:'Remove Audio 1',exact:true}).click();
+    await page.locator('summary[aria-label="Model settings"]').click();
     await page.getByRole('combobox',{name:'Model',exact:true}).selectOption('minimax');
     await expect(page.getByRole('tab',{name:'AI assistant',exact:true})).toHaveAttribute('aria-selected','true');
     await expect(page.locator('[data-assistance-message]')).toHaveValue('Keep this voice direction');
@@ -41,6 +42,19 @@ test('audio preview applies only to its active text field and retires an intent 
     await page.locator('[data-assistance-message]').fill('More rhythm');await page.locator('[data-assistance-message]').press('Enter');await expect(page.getByRole('button',{name:'Use prompt',exact:true})).toBeEnabled();
     await page.locator('[data-assistance-expand]').click();await page.locator('[data-assistance-editor]').fill('Revised music style.');await page.getByRole('button',{name:'Use prompt',exact:true}).click();
     assert.deepEqual(await page.evaluate(()=>{const d=(globalThis as any).currentDraft;return [d.script,d.prompt,d.lyrics]}),['Original speech','Revised music style.','Original lyrics']);
+    await page.getByRole('tab',{name:'AI assistant',exact:true}).click();
+    await page.getByRole('combobox',{name:'Write with Milo',exact:true}).selectOption('lyrics');
+    await expect(page.locator('[data-assistance-apply]')).toHaveCount(0);
+    await page.locator('[data-assistance-message]').fill('Give me a chorus');
+    await page.locator('[data-assistance-message]').press('Enter');
+    const useLyrics=page.getByRole('button',{name:'Use lyrics',exact:true});
+    await expect(useLyrics).toBeEnabled();
+    await page.locator('[data-assistance-expand]').click();
+    await page.locator('[data-assistance-editor]').fill('The moon will bring us home.');
+    await useLyrics.click();
+    assert.deepEqual(await page.evaluate(()=>{const d=(globalThis as any).currentDraft;return [d.script,d.prompt,d.lyrics]}),['Original speech','Revised music style.','The moon will bring us home.']);
+    await page.getByRole('button',{name:'Undo',exact:true}).click();
+    assert.deepEqual(await page.evaluate(()=>{const d=(globalThis as any).currentDraft;return [d.prompt,d.lyrics]}),['Revised music style.','Original lyrics']);
   } finally {await browser.close();await fixture.close();}
 });
 

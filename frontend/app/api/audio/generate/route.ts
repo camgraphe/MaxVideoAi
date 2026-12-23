@@ -31,6 +31,9 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ ok: false, error: 'INVALID_JSON', message: 'Invalid JSON payload.' }, { status: 400 });
   }
 
+  if (!body.submissionId || !body.expectedQuote) {
+    return NextResponse.json({ ok: false, error: 'audio_quote_required', message: 'Review the current audio price before generating.' }, { status: 409 });
+  }
   if (usesReferenceMedia(body)) {
     const required = await referenceRightsResponse(req, userId);
     if (required) return required;

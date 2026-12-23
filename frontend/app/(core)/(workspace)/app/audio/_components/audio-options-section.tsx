@@ -56,6 +56,7 @@ type AudioOption = {
 };
 
 export function AudioOptionsSection({
+  inline, allowFormat, allowSpeed, quotedProviders,
   copy,
   durationOptions,
   exportAudioFile,
@@ -152,10 +153,14 @@ export function AudioOptionsSection({
   showMusicModel: boolean;
   showMusicToggle: boolean;
   showSeedAudioVoice: boolean;
+  inline?: boolean;
+  quotedProviders?: unknown;
+  allowFormat: boolean;
+  allowSpeed: boolean;
   showVoiceFields: boolean;
 }) {
   return (
-    <div className="rounded-[12px] border border-hairline bg-surface p-4 shadow-card lg:col-span-2">
+    <div className={inline ? 'lg:col-span-2' : 'rounded-[12px] border border-hairline bg-surface p-4 shadow-card lg:col-span-2'}>
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
         {showMood ? (
           <AudioSelectControl
@@ -192,7 +197,7 @@ export function AudioOptionsSection({
             onChange={(next) => onSeedAudioVoiceChange(coerceSeedAudioVoice(String(next)) ?? DEFAULT_SEED_AUDIO_VOICE)}
           />
         ) : null}
-        {showVoiceFields ? (
+        {showVoiceFields && allowFormat ? (
           <AudioSelectControl
             label={copy.controls.seedAudioOutputFormat}
             value={seedAudioOutputFormat}
@@ -203,7 +208,7 @@ export function AudioOptionsSection({
             }
           />
         ) : null}
-        {showVoiceFields ? (
+        {showVoiceFields && allowFormat ? (
           <AudioSelectControl
             label={copy.controls.seedAudioSampleRate}
             value={seedAudioSampleRate}
@@ -223,7 +228,7 @@ export function AudioOptionsSection({
             onChange={(next) => onIntensityChange(coerceAudioIntensity(next) ?? DEFAULT_INTENSITY)}
           />
         ) : null}
-        {showVoiceFields ? (
+        {showVoiceFields && allowSpeed ? (
           <AudioSelectControl
             label={copy.controls.seedAudioSpeed}
             value={seedAudioSpeed}
@@ -237,7 +242,7 @@ export function AudioOptionsSection({
             }}
           />
         ) : null}
-        {showVoiceFields ? (
+        {showVoiceFields && allowSpeed ? (
           <AudioSelectControl
             label={copy.controls.seedAudioVolume}
             value={seedAudioVolume}
@@ -251,7 +256,7 @@ export function AudioOptionsSection({
             }}
           />
         ) : null}
-        {showVoiceFields ? (
+        {showVoiceFields && allowSpeed ? (
           <AudioSelectControl
             label={copy.controls.seedAudioPitch}
             value={seedAudioPitch}
@@ -326,7 +331,9 @@ export function AudioOptionsSection({
         </div>
       ) : null}
 
-      <details className="group mt-4 rounded-[10px] border border-hairline bg-bg">
+      {inline && Array.isArray(quotedProviders) && quotedProviders.length > 0 ?
+        <p className="mt-3 text-xs text-text-secondary">{copy.controls.providerStack} · {resolveProviderLabel(copy, pack, quotedProviders)}</p>
+      : Array.isArray(quotedProviders) && quotedProviders.length > 0 ? <details className="group mt-4 rounded-[10px] border border-hairline bg-bg">
         <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-4 py-3">
           <span className="inline-flex items-center gap-2 text-sm font-semibold text-text-primary">
             <UIIcon icon={SlidersHorizontal} size={16} />
@@ -337,10 +344,10 @@ export function AudioOptionsSection({
         <div className="border-t border-hairline p-4">
           <div className="rounded-[10px] border border-hairline bg-surface px-4 py-3">
             <p className="text-sm font-semibold text-text-primary">{copy.controls.providerStack}</p>
-            <p className="mt-1 text-sm text-text-secondary">{resolveProviderLabel(copy, pack)}</p>
+            <p className="mt-1 text-sm text-text-secondary">{resolveProviderLabel(copy, pack, quotedProviders)}</p>
           </div>
         </div>
-      </details>
+      </details> : null}
     </div>
   );
 }

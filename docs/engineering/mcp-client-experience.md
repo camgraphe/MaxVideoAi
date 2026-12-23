@@ -1845,3 +1845,95 @@ The comparison descriptor measures 1,736 UTF-8 bytes. The local policy
 fingerprint is `e3bb5390ac6db328bddea11554d4fcbfb3b4d65c7aea2e94ffa6d98153e952a8`.
 After a release, verify both an open resolution and an explicit resolution
 in a new ChatGPT conversation after tool discovery refreshes.
+
+## 22 December 2026 — Audio voice continuity (local candidate)
+
+Both profiles keep the existing three Audio tools and their publication gates.
+Use `list_audio_capabilities` with `mode: "voice_only"` for a new line. An
+authorized recording can limit discovery with `withVoiceSample: true`. For
+a prior Audio job, supply `voiceJobId` and inspect `reuse.identity`.
+Only an exact preset or the original owned sample supplies a speaker identity.
+A direction alone has no stable identity. Supply a new script and its language.
+Use a separate take for each speaker. A video soundtrack replaces audio and
+keeps the existing image stream. It provides no automatic translation or lip sync.
+
+The read is scoped to the connected owner's completed, visible Audio job.
+It omits historical text, URLs, temporary embeddings and provider request IDs.
+Preparation resolves references again and requires rights. The discovery
+filters preserve the full quote revision. Only explicit confirmation of the
+current price may launch a single attempt. A model change needs a fresh quote.
+
+The full offline inventory measured 1,544 UTF-8 bytes for instructions,
+491 for Audio discovery, 1,499 for preparation and 747 for confirmation.
+The reviewed fingerprint is
+`31bddaaa70388cef051f428ddd464c2d84b22ff9e43f605a1f0fd14d32550c5a`.
+The selection expectations and approval rules are unchanged. The local
+client check and direct/directory in-memory Audio tests exercise metadata,
+filtering and service boundaries. The production read still returned the
+former three voice variants. After a release refresh discovery and check
+a new conversation in each host before claiming host selection or playback.
+See [Audio variants](audio-variants.md) for routes and limits.
+
+## 23 December 2026 — Guided Audio requests, local candidate
+
+The public tool set and approval boundary remain unchanged. Discovery now
+separates instrumental direction (`music_only`) from sung words (`song`).
+For a fresh request, `suggestions` lists only available settings, ahead of
+historical alternatives. An economy suggestion is a comparison candidate.
+Obtain a fresh quote for the actual request. Filtering by `voiceJobId` removes
+these suggestions so a new line cannot inadvertently replace a saved speaker.
+Studio uses the same projection. Keep the unfiltered revision for confirmation.
+The directory schema advertises the returned identity, settings and original
+owned reference. Selecting `cinematic_voice` for a previous narration retains
+the speaker and omits the standalone MP3 rate. The plugin guide also omits
+preset and gender instructions for an uploaded voice.
+
+When comparing costs, use the actual quotes. Both settings can round to
+the same charge. Legacy Seed 1.0 variants include `scriptGuide`. This shows
+the remaining script length with default direction, with and without a
+recording. Do not silently shorten a line. The final settings determine
+the available space. Reversing just this discovery description and the
+packaged Audio reference in memory reproduces the previous fingerprints
+for both music configurations.
+
+Both tool profiles expose numeric choices for MP3 bitrate, tempo and sample
+rate, and the supported ranges for speed, volume and pitch. The provider and
+mode still determine which controls are valid. ACE-Step and Stable Audio 3
+Small SFX now have validated request paths. Dedicated Lyria 4 credentials
+are required to include that instrumental route in discovery and schemas.
+
+The in-memory SDK inventory measured 1,544 instruction bytes. Descriptions
+for discovery, preparation and confirmation measured 644, 1,499 and 747
+UTF-8 bytes. Input schemas measured 564, 4,451 and 378 bytes respectively.
+The reviewed default policy fingerprint is
+`44ba8edfaf4b88f65bfa3617900152bec7854c7918504bbfad6fa25fa5ac8816`.
+With the optional music route present, the preparation schema measured
+4,461 bytes and the fingerprint was
+`f570fee77ee61307aba4eead045377fa55294f4ba87a19e5674527e34012467b`.
+Reversing the Audio guide, descriptor and schema changes in memory reproduces the
+22 December fingerprint in both profiles of provider availability. The
+curated fixture tracks the default environment. Its 70 decisions and 39
+policy checks remain unchanged. Offline checks give no new host evidence.
+On a future release, refresh host discovery and verify a new conversation,
+including the exact amount, explicit confirmation and returned take.
+
+### Audio timing before approval, 23 December 2026
+
+When a voice-over is likely to outlast a measured shot, the shared Audio
+preparation service adds the optional `narrationWarning` to the quote.
+Show the warning with the price. A revised line needs a fresh quote and
+approval. Neither a timing hint nor the editorial request grants permission
+to render. The connector checks the exact amount again at confirmation.
+
+The 18-tool in-memory fixture measured 1,544 instruction bytes. The UTF-8
+description of `prepare_audio_generation` measured 1,584 bytes for direct
+clients and 1,961 for the directory. Discovery and confirmation stayed at
+644 and 747 bytes. The directory output schema includes the optional string.
+Input schemas are unchanged. Removing only the new timing guidance in
+memory reproduced both preceding fingerprints. With the new guidance, the
+default fingerprint is
+`efefe3978ef2d451fab35d9a7c27a928a1f27a28698ccd812743d48fece3a278`
+and the Lyria 4 configuration gives
+`e6fa02e47056ffeb19ebd5ef74eda99953ba1db9f3e15dd2752307723cf8276f`.
+All 70 decisions and 39 checks are unchanged. These are local SDK and
+disposable database checks. Host discovery still needs release verification.

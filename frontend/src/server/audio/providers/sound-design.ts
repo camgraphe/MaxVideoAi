@@ -1,4 +1,4 @@
-import { AUDIO_VIDEO_SFX_SAMPLES, type AudioIntensity, type AudioMood } from '@/lib/audio-generation';
+import { AUDIO_SOUND_ROUTES, AUDIO_VIDEO_SFX_SAMPLES, type AudioIntensity, type AudioMood } from '@/lib/audio-generation';
 import { runAudioRoleWithFallback } from './fal-runner';
 import { buildSoundDesignPrompt, limitProviderPrompt } from './prompts';
 import { normalizeObject } from './response';
@@ -27,11 +27,16 @@ export async function generateSoundDesignTrack(input: {
   prompt?: string | null;
   model?: string;
 }, options?: { subscribe?: AudioProviderSubscribe }): Promise<AudioProviderResult> {
-  const compatible = input.sourceVideoUrl ? [providers.video, providers.legacyVideo] : [providers.text, providers.legacyText];
+  const compatible = input.sourceVideoUrl ? [providers.video, providers.legacyVideo, AUDIO_SOUND_ROUTES['mirelo-2.1']] : [providers.text, providers.legacyText, AUDIO_SOUND_ROUTES['stable-audio-3'], AUDIO_SOUND_ROUTES['stable-audio-3-small-sfx']];
   const candidate = input.model ? compatible.find(provider => provider.model === input.model) : compatible[0];
   if (!candidate) throw new Error('The quoted sound effects model does not support this source.');
 
   const providerOptions = { candidates: [candidate], subscribe: options?.subscribe };
+  if (candidate === AUDIO_SOUND_ROUTES['stable-audio-3'] || candidate === AUDIO_SOUND_ROUTES['stable-audio-3-small-sfx']) {
+    return runAudioRoleWithFallback('soundDesign', () => ({
+      prompt: input.prompt, duration: input.durationSec, negative_prompt: 'music, speech, singing', output_format: 'wav',
+    }), providerOptions);
+  }
   if (candidate === providers.text) {
     return runAudioRoleWithFallback('soundDesign', () => ({
       text: input.prompt,
@@ -42,7 +47,7 @@ export async function generateSoundDesignTrack(input: {
     }), { ...providerOptions, readAudioUrl: readElevenLabsEffects });
   }
 
-  if (candidate === providers.video) {
+  if (candidate === providers.video || candidate === AUDIO_SOUND_ROUTES['mirelo-2.1']) {
     const prompt = input.prompt?.trim() || limitProviderPrompt(buildSoundDesignPrompt(input.mood, input.intensity));
     return runAudioRoleWithFallback('soundDesign', () => ({
       video_url: input.sourceVideoUrl!,

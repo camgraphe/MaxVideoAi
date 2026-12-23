@@ -143,6 +143,8 @@ test('the video app guide describes only the available settings review path and 
  assert.match(image,/only aspect ratio/i);assert.match(image,/text-to-image.*without references or a mask/i);assert.match(image,/If Review & use is available/);assert.match(image,/Use with current settings/);
  const audio=promptAssistanceAppGuide('audio');
  assert.ok(!audio.includes('Review & use'));
+ assert.match(audio,/Feminine.*Masculine.*Neutral/i);
+ assert.match(audio,/My voice.*speaker/i);
  assert.match(audio,/music.*dialogue.*singing/i);
  assert.match(audio,/voice.?over.*separat/i);
 });

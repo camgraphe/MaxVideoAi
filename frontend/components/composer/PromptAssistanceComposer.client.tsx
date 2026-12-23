@@ -27,9 +27,11 @@ export type PromptReferenceManagement = {fields:readonly string[];manage:(refere
 
 export type PromptAssistanceGenerationState = { blocked:boolean; hint:string|null };
 
-export function PromptAssistanceComposer({ context, locale, modelLabel, draftText, onApplyText, children, renderReferences, manageableReferenceFields, referenceManagement, modeControl, target = 'prompt', maxLength, blocked, disabledReason, onGenerationStateChange }: {
+export function PromptAssistanceComposer({ context, locale, modelLabel, draftText, onApplyText, children, writingActions, renderReferences, manageableReferenceFields, referenceManagement, modeControl, target = 'prompt', maxLength, blocked, disabledReason, onGenerationStateChange }: {
   context: PromptAssistanceContext; locale: string; modelLabel: string; draftText: string;
   onApplyText: (text: string) => void; children: ReactNode;
+  /** Optional shortcuts. They only prepare an editable message, never send or apply it. */
+  writingActions?: readonly { label: string; message: string }[];
   renderReferences?: (insert?: (token: string) => void, manager?:PromptReferenceManager) => ReactNode;
   manageableReferenceFields?:readonly string[];referenceManagement?:PromptReferenceManagement;
   modeControl?: ReactNode;
@@ -123,6 +125,20 @@ export function PromptAssistanceComposer({ context, locale, modelLabel, draftTex
     observer.observe(element);
     return () => observer.disconnect();
   }, [milo]);
+  const focusSuggestion = useRef(false);
+  useLayoutEffect(() => {
+    if (!milo || !focusSuggestion.current) return;
+    focusSuggestion.current = false;
+    controller.input.current?.focus();
+  }, [milo, controller.input]);
+  const prepareMessage = (message?: string) => {
+    if (disabledReason || blocked || liveBusy || state.pending || liteSwitching) return;
+    entryDismissed.current = true;
+    focusSuggestion.current = true;
+    dispatch({ type: 'mode', mode: 'milo' });
+    if (message && !hasDraft) dispatch({ type: 'message', text: message });
+  };
+  const resumeLabel = locale.startsWith('fr') ? 'Reprendre avec Milo' : locale.startsWith('es') ? 'Seguir con Milo' : 'Resume with Milo';
   const manualReferences = !milo ? renderReferences?.(target === 'script' ? token => { dispatch({ type: 'mode', mode: 'milo' }); controller.insertMention(token); } : undefined) : null;
   const signInNotice = PROMPT_ASSISTANCE_LIVE && authRequired
     ? <MiloAccessNotice authRequired placement="input" onLite={() => void sendWithLite()} onCredits={openCredits} />
@@ -134,7 +150,9 @@ export function PromptAssistanceComposer({ context, locale, modelLabel, draftTex
     : null;
   const feedbackError=controller.transport.loading?'RESTORING':(controller.transport.nextAction&&credits.status?.revision!==controller.transport.fundingRevision?null:controller.transport.error)??credits.error??(!credits.status?'LOADING':!credits.status.enabled?'ASSISTANCE_DISABLED':credits.status.unresolvedCalls?'USAGE_UNRESOLVED':null);
   const loadingStatus=PROMPT_ASSISTANCE_LIVE&&!controller.transport.recovery&&!controller.transport.waiting?promptAssistanceLoadingMessage(feedbackError):null;
-  return <div ref={frame} className={`${styles.root}${expandedConversation && milo ? ` ${styles.expandedConversation}` : ''}`} data-prompt-assistance-preview>
+  const undoControl = state.undo ? <div className={styles.undo}><span>{copy.applied}</span><button type="button" disabled={!controller.canUndo || blocked} onClick={controller.undo}>{copy.undo}</button></div> : null;
+  const undoInHeader = Boolean(writingActions && !milo && controller.canUndo);
+  return <div ref={frame} className={`${styles.root}${expandedConversation && milo ? ` ${styles.expandedConversation}` : ''}`} data-prompt-assistance-preview data-audio-console={writingActions ? milo ? 'assistant' : 'manual' : undefined}>
     <div className={styles.header}>
     <div className={styles.tabs} role="tablist" aria-label="Writing mode" onKeyDown={event => {
       if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
@@ -144,19 +162,25 @@ export function PromptAssistanceComposer({ context, locale, modelLabel, draftTex
       entryDismissed.current = true; dispatch({ type: 'mode', mode: next }); document.getElementById(`${id}-${next}-tab`)?.focus();
     }}>
       <button type="button" id={`${id}-prompt-tab`} role="tab" aria-selected={!milo} aria-controls={`${id}-manual`} tabIndex={milo ? -1 : 0} onClick={() => { entryDismissed.current = true; dispatch({ type: 'mode', mode: 'prompt' }); }}>{copy.manual}</button>
-      <button type="button" id={`${id}-milo-tab`} role="tab" aria-selected={milo} aria-controls={`${id}-milo`} tabIndex={milo ? 0 : -1} disabled={Boolean(disabledReason)} onClick={() => dispatch({ type: 'mode', mode: 'milo' })}>{copy.assistant}</button>
+      <button type="button" id={`${id}-milo-tab`} role="tab" aria-label={writingActions ? copy.assistant : undefined} title={writingActions ? copy.assistant : undefined} aria-selected={milo} aria-controls={`${id}-milo`} tabIndex={milo ? 0 : -1} disabled={Boolean(disabledReason)} onClick={() => dispatch({ type: 'mode', mode: 'milo' })}>{writingActions ? <><Sparkles size={16} aria-hidden />Milo</> : copy.assistant}</button>
     </div>
-    {modeControl}
+    {undoInHeader ? undoControl : modeControl}
     </div>
     {disabledReason ? <p className={styles.warning}>{disabledReason}</p> : null}
     <div id={`${id}-manual`} role="tabpanel" aria-labelledby={`${id}-prompt-tab`} hidden={milo}>
       <div className={styles.manualSurface} data-assistance-manual-input>
         <div ref={manualWriting}>{children}</div>
         <div className={styles.manualReferences}><div className={styles.sendRow}>
-          <div className={styles.inputReferences}>{!milo ? controls?.modelControl : null}{manualReferences}</div>
+          <div className={styles.inputReferences}>{!milo ? controls?.modelControl : null}{manualReferences}
+            {writingActions?.length && !milo && !disabledReason ? <div className={styles.writingActions} role="group" aria-label="Milo">
+              {hasDraft ? <button type="button" disabled={Boolean(blocked || liveBusy || state.pending || liteSwitching)} onClick={() => prepareMessage()}>{resumeLabel}</button> :
+                <>{writingActions.map(action => <button type="button" key={action.label}
+                  disabled={Boolean(blocked || liveBusy || state.pending || liteSwitching)} onClick={() => prepareMessage(action.message)}>{action.label}</button>)}</>}
+            </div> : null}
+          </div>
           <span className={styles.sendPlaceholder}>{!milo && !disabledReason && <DictationButton
             key={JSON.stringify([context.scopeKey, context.accountKey, modelLabel, target])}
-            getTextField={() => manualWriting.current?.querySelector('textarea')} locale={locale} value={draftText} onChange={onApplyText} maxLength={maxLength} disabled={blocked} />}</span>
+            getTextField={() => manualWriting.current?.querySelector<HTMLTextAreaElement>('textarea[data-assistance-draft]') ?? manualWriting.current?.querySelector('textarea')} locale={locale} value={draftText} onChange={onApplyText} maxLength={maxLength} disabled={blocked} />}</span>
         </div></div>
       </div>
     </div>
@@ -179,7 +203,7 @@ export function PromptAssistanceComposer({ context, locale, modelLabel, draftTex
         onMessageChange={text => dispatch({ type: 'message', text })} onSend={() => { if (!liveBlocked) controller.send(credits.status??undefined); }} onProposalTextChange={text => dispatch({ type: 'edit', text })} onApply={controller.apply} settingsReview={controller.canReview?{changes:controller.settingChanges,valid:controller.canApplyReviewed}:undefined} onReview={()=>{if(!blocked&&!liveBlocked)controller.beginReview();}} onApplyReviewed={()=>{if(!blocked&&!liveBlocked)controller.applyReviewed();}}
         onCopy={() => { if (state.proposal) void navigator.clipboard?.writeText(state.proposal.text).then(() => setCopied(true)).catch(() => setCopied(false)); }} references={renderReferences?.(controller.insertMention,referenceManager)} /> : null}
     </div>
-    {state.undo ? <div className={styles.undo}><span>{copy.applied}</span><button type="button" disabled={!controller.canUndo || blocked} onClick={controller.undo}>{copy.undo}</button></div> : null}
+    {!undoInHeader && undoControl}
     {copied ? <span role="status" className="sr-only">{copy.copied}</span> : null}
     {creditsOpen ? <StudioAssistanceCreditsDialog key={context.scopeKey} context="composer" {...credits} locale={locale.startsWith('fr') ? 'fr' : locale.startsWith('es') ? 'es' : 'en'} conversationBusy={liveBusy} onChoice={() => {}} trigger={creditsOpener} fallbackTrigger={creditsTrigger} onClose={() => setCreditsOpen(false)} /> : null}
   </div>;

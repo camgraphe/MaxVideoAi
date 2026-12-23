@@ -68,13 +68,12 @@ test('Pricing audio and tools project current server totals, including Character
   });
   for (const row of data.otherSurfaces.audioRows) {
     if (row.id === 'audio-cinematic' || row.id === 'audio-cinematic-voice') {
-      assert.doesNotMatch(row.thirtySeconds, /\$4\.32/, 'source-backed packs do not support 30-second jobs');
-      assert.match(row.mode, /10 s/);
+      assert.deepEqual([row.quality, row.eco], ['Live quote', 'Live quote'], 'source-backed packs require a measured file');
+      assert.match(row.basis, /3–10\u00a0s/);
       continue;
     }
-    assert.equal(row.thirtySeconds, '$4.32');
-    assert.equal(row.sixtySeconds, '$4.32');
-    assert.equal(row.oneTwentySeconds, '$4.32');
+    assert.equal(row.quality, '$4.32');
+    assert.equal(row.eco, '$4.32');
   }
   assert.match(data.otherSurfaces.toolRows.find((row) => row.id === 'character-builder-draft')!.standardOutput, /\$5\.43/);
   assert.ok(requests.some((input) => input.productKey === 'character-sheet-4k' && input.quantity === 1));
@@ -87,7 +86,7 @@ test('Pricing never retains literal audio or tool prices when their effective so
   const data = await buildCurrentPricingHubData('fr', async () => ({ status: 'unavailable' }), {
     audio: unavailable, product: unavailable,
   });
-  for (const row of data.otherSurfaces.audioRows) assert.doesNotMatch(row.thirtySeconds, /\d+[.,]\d{2}/);
+  for (const row of data.otherSurfaces.audioRows) assert.doesNotMatch(`${row.quality} ${row.eco}`, /\d+[.,]\d{2}/);
   for (const row of data.otherSurfaces.toolRows) {
     assert.doesNotMatch(row.standardOutput, /\d+[.,]\d{2}/);
     assert.doesNotMatch(row.proOutput, /\d+[.,]\d{2}/);

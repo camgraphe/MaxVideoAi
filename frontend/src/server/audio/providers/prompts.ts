@@ -63,3 +63,22 @@ export function buildMusicPrompt(mood: AudioMood, intensity: AudioIntensity, use
   const custom = userPrompt?.trim();
   return custom ? `${custom}. ${base}` : base;
 }
+
+/** An instrumental brief owns its arrangement. Film underscore defaults belong to video mixes only. */
+export function buildInstrumentalPrompt(input: {
+  mood: AudioMood; intensity: AudioIntensity; prompt?: string | null; durationSec: number; musicBpm?: number | null;
+}): string {
+  const energy = input.intensity === 'subtle'
+    ? 'Leave room for a voice-over with sparse, quiet backing and no lead in the vocal range.'
+    : input.intensity === 'intense'
+      ? 'Energetic, full and rhythmically driving.'
+      : 'Balanced energy and dynamics.';
+  return [
+    'Instrumental only, no vocals, no lyrics, no speech.',
+    'Target duration around ' + input.durationSec + ' seconds.',
+    input.musicBpm ? 'Approximately ' + input.musicBpm + ' BPM.' : '',
+    'Mood: ' + input.mood + '.',
+    energy,
+    input.prompt?.trim(),
+  ].filter(Boolean).join(' ');
+}

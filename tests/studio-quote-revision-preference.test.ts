@@ -6,7 +6,34 @@ import {
   studioQuoteRevision,
   studioRevisionAlternatives,
 } from '../frontend/src/server/studio/conversation-quote-revision';
+import { normalizeAudioGenerationRequest } from '../frontend/src/server/agent-api/audio-normalization';
+import { getAudioPackConfig } from '../frontend/src/lib/audio-generation';
 import { normalizeGenerationRequest } from '../frontend/src/server/agent-api/generation-normalization';
+
+test('Studio can revise a reference voice without changing the owner, adding a gender or retaining an invalid format', () => {
+  const source = {assetId:'ma_'+'a'.repeat(32),label:'Audio 1',kind:'audio' as const,requestId:'original'};
+  const ref = {role:'voice_sample',asset:{type:'asset',assetId:source.assetId,kind:'audio'}};
+  const draft = {reply:'Please review.',image:null};
+  for (const seedAudioOutputFormat of ['pcm','ogg_opus','wav']) {
+    const original = normalizeAudioGenerationRequest({surface:'audio',schemaVersion:1,mode:'voice_only',
+      engineId:getAudioPackConfig('voice_only').engineId,prompt:'',settings:{voiceModel:'seed',script:'Over here.',
+        voiceGender:'female',voiceDelivery:'intimate',seedAudioOutputFormat,seedAudioSampleRate:24000},
+      references:[ref],outputCount:1});
+    const {action} = studioQuoteRevision(original,draft,'Seed Audio 1.5',[source],'fr');
+    assert.ok(action?.action === 'audio.prepare');
+    const settings = Object.fromEntries((action.settings ?? []).map(({name,value}) => [name,value]));
+    assert.equal(settings.voiceModel,'seed-1.5');
+    assert.equal(settings.voiceGender,undefined);
+    assert.equal(settings.voiceDelivery,'intimate');
+    const next = normalizeAudioGenerationRequest({...original,settings,references:action.references});
+    assert.deepEqual(next.references,[ref]);
+    assert.equal(next.settings.seedAudioOutputFormat,seedAudioOutputFormat==='pcm'?'mp3':seedAudioOutputFormat);
+    assert.equal(next.settings.seedAudioSampleRate,seedAudioOutputFormat==='ogg_opus'?48000:24000);
+    assert.equal(studioQuoteRevision(original,draft,'Eleven v4',[source],'fr').action,null);
+    assert.equal(original.settings.seedAudioOutputFormat,seedAudioOutputFormat);
+    assert.equal(original.settings.seedAudioSampleRate,24000);
+  }
+});
 
 test('Studio offers only the first compatible portrait edit model and applies the ordinary edit preference to a product clip', async () => {
   const source = {

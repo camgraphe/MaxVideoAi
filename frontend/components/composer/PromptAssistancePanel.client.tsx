@@ -145,7 +145,7 @@ export function PromptAssistancePanel({ locale, dictationKey, modelLabel, messag
             <span className={styles.proposalExcerpt} data-assistance-preview>{proposal.text.replace(/\s+/g, ' ').trim()}</span>
           </button>}
           <button type="button" data-assistance-expand className={expanded ? undefined : styles.review} aria-label={expanded ? copy.back : reviewLabel} aria-expanded={expanded} aria-controls={proposalId} onClick={togglePrompt}>{expanded ? <><ArrowLeft size={13} aria-hidden />{copy.back}</> : <><Eye size={14} aria-hidden /><span className={styles.reviewLabel}>{reviewLabel}</span></>}</button>
-          <button type="button" data-assistance-apply className={styles.apply} disabled={(proposal.stale&&!settingsReview) || pending || blocked || tooLong || !proposal.text.trim()} onClick={proposal.stale&&settingsReview?review:onApply}>{proposal.stale&&settingsReview?copy.reviewUse:proposal.target === 'prompt' ? copy.usePrompt : copy.useScript}</button>
+          <button type="button" data-assistance-apply className={styles.apply} disabled={(proposal.stale&&!settingsReview) || pending || blocked || tooLong || !proposal.text.trim()} onClick={proposal.stale&&settingsReview?review:onApply}>{proposal.stale&&settingsReview?copy.reviewUse:proposal.target === 'prompt' ? copy.usePrompt : proposal.target === 'lyrics' ? copy.useLyrics : copy.useScript}</button>
         </div>
       </section> : null}
     </div>

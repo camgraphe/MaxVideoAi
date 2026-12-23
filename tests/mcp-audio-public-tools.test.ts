@@ -107,18 +107,28 @@ test('the production defaults publish Audio guidance for both MCP profiles', asy
       for (const name of ['list_audio_capabilities', 'prepare_audio_generation', 'confirm_audio_generation']) {
         assert.ok(tools.has(name), `Production discovery must include ${name}`);
       }
+      assert.match(tools.get('list_audio_capabilities')?.description ?? '', /Economy can cost the same.*scriptGuide/);
       const guidance = tools.get('prepare_audio_generation')?.description ?? '';
       assert.match(guidance, /video-backed mode with an owned source_video/i);
       assert.match(guidance, /musicEnabled=false/i);
       assert.match(guidance, /exportAudioFile=true/i);
       assert.match(guidance, /dialogue and singing/i);
       assert.match(guidance, /music and voice-over are separate layers/i);
+      assert.match(guidance, /Show any narrationWarning with the price.*Shorten only on request, then quote again/);
       assert.match(guidance, /explicit approval/i);
       assert.ok(Buffer.byteLength(guidance) <= 2_000);
       const settings = (tools.get('prepare_audio_generation')!.inputSchema.properties?.settings as {
-        properties: { voiceModel: { enum: string[] } };
+        properties: {
+          voiceModel: { enum: string[] }; voiceBitrateKbps: { enum: number[] }; musicBpm: { enum: number[] };
+          seedAudioSampleRate: { enum: number[] }; seedAudioPitch: {minimum:number;maximum:number};
+        };
       });
       assert.ok(settings.properties.voiceModel.enum.includes('eleven-v4'));
+      assert.deepEqual(settings.properties.voiceBitrateKbps.enum,[32,64,96,128,192,256]);
+      assert.deepEqual(settings.properties.musicBpm.enum,[70,90,110,130,150]);
+      assert.deepEqual(settings.properties.seedAudioSampleRate.enum,[8000,16000,24000,32000,44100,48000]);
+      assert.equal(settings.properties.seedAudioPitch.minimum,-12);
+      assert.equal(settings.properties.seedAudioPitch.maximum,12);
       assert.deepEqual(session.calls, [], 'publishing tools cannot prepare, charge or generate');
     });
   }
@@ -170,6 +180,14 @@ test('voice narration alone can reach preparation in French and English without 
     const seen: string[] = [];
     const {client,server} = await connected(true, true, profile, {
       listAudioCapabilities: async () => catalog,
+      readOwnedVoiceSettings: async (account, id) => {
+        assert.equal(account.userId,principal.userId);
+        if (id === 'named-narration') return {settings:{voiceModel:'eleven-v4',elevenVoiceId:'CwhRBWXzGAHq8TQ4Fs17',
+          language:'english',voiceBitrateKbps:192},references:[],identity:'preset'};
+        assert.equal(id,'first-take');
+        return {settings:{voiceModel:'qwen3-1.7b',language:'english'},references:[
+          {role:'voice_sample',asset:{type:'asset',kind:'audio',assetId:'owned'}}], identity:'original_sample'};
+      },
       prepareAudioGeneration: async input => {
         const summary = normalizeAudioGenerationRequest({schemaVersion:1, references:[], outputCount:1, ...input});
         seen.push(summary.prompt);
@@ -186,10 +204,65 @@ test('voice narration alone can reach preparation in French and English without 
     const raw = await client.callTool({name:'list_audio_capabilities', arguments:{}});
     assert.notEqual(raw.isError, true);
     assert.equal(raw.structuredContent!.revision, catalog.revision, 'MCP guidance cannot invalidate an active quote');
+    for (const mode of ['voice_only','cinematic_voice'] as const) {
+      const byName = await client.callTool({name:'list_audio_capabilities',arguments:{mode,voiceJobId:'named-narration'}});
+      assert.notEqual(byName.isError,true);
+      const reused = byName.structuredContent!.reuse as {settings: Record<string,unknown>};
+      assert.deepEqual(reused.settings,{voiceModel:'eleven-v4',elevenVoiceId:'CwhRBWXzGAHq8TQ4Fs17',language:'english',
+        ...(mode === 'voice_only' ? {voiceBitrateKbps:192} : {})});
+      const { engineId } = catalog.modes.find(entry => entry.mode === mode)!;
+      const request = normalizeAudioGenerationRequest({schemaVersion:1,surface:'audio',mode,engineId,outputCount:1,
+        prompt:'Footsteps under the narration',settings:{...reused.settings,script:'Welcome aboard.',
+          ...(mode === 'cinematic_voice' ? {mood:'dreamy',musicEnabled:false} : {})},
+        references:mode === 'voice_only' ? [] : [{role:'source_video',asset:{kind:'video',type:'asset',assetId:'owned'}}]});
+      assert.equal(request.settings.elevenVoiceId, 'CwhRBWXzGAHq8TQ4Fs17');
+    }
+    const filtered = await client.callTool({name:'list_audio_capabilities',
+      arguments:{mode:'voice_only',withVoiceSample:true,voiceJobId:'first-take'}});
+    assert.notEqual(filtered.isError,true);
+    const selected = filtered.structuredContent!.modes as typeof catalog.modes;
+    assert.equal(selected.length,1);
+    assert.deepEqual(selected[0].variants.map(v=>v.settings.voiceModel),['seed-1.5','qwen3-1.7b','seed']);
+    for (const variant of selected[0].variants) {
+      const { settingsGuide, sampleGuide, scriptGuide } = variant as typeof variant & {
+        scriptGuide?: { maxPromptChars: number; scriptCharsAtDefaults: number; scriptCharsWithSampleAtDefaults: number };
+        settingsGuide:{optional:string[]}; sampleGuide:{omit:string[]};
+      };
+      if (variant.settings.voiceModel === 'seed') {
+        assert.equal(scriptGuide?.maxPromptChars, 2048);
+        assert.ok(scriptGuide.scriptCharsWithSampleAtDefaults < scriptGuide.scriptCharsAtDefaults);
+      } else assert.equal(scriptGuide, undefined);
+      assert.ok(!settingsGuide.optional.some(key => ['voiceGender','qwenVoice','seedAudioVoice'].includes(key)));
+      if (variant.settings.voiceModel === 'seed-1.5') {
+        assert.ok(sampleGuide.omit.includes('voiceGender'));
+        assert.ok(settingsGuide.optional.includes('voiceDelivery') && settingsGuide.optional.includes('voiceProfile'));
+      }
+    }
+    assert.equal((filtered.structuredContent!.reuse as {identity:string}).identity,'original_sample');
+    // A caller asking for the same speaker does not need to guess how the first take was made.
+    const resumed = await client.callTool({name:'list_audio_capabilities',
+      arguments:{mode:'voice_only',voiceJobId:'first-take'}});
+    assert.notEqual(resumed.isError,true);
+    assert.deepEqual(resumed.structuredContent!.modes, selected);
+    assert.deepEqual(resumed.structuredContent!.reuse, filtered.structuredContent!.reuse);
+    assert.equal(filtered.structuredContent!.revision,catalog.revision);
+    assert.ok(!('suggestions' in selected[0]),'reusing a speaker must not propose a substitution');
+    const choices = await client.callTool({name:'list_audio_capabilities',arguments:{mode:'voice_only',withVoiceSample:true}});
+    const samples = (choices.structuredContent!.modes as Array<{suggestions:unknown}>)[0].suggestions;
+    assert.deepEqual(samples,[{ use:'voice_sample',recommended:{voiceModel:'seed-1.5'},economy:{voiceModel:'qwen3-1.7b'} }]);
+    assert.deepEqual(seen,[]);
     const modes = raw.structuredContent!.modes as Array<typeof catalog.modes[number]>;
     const voice = modes.find(entry => entry.mode === 'voice_only')!;
     assert.equal(voice.prompt.required, false);
+    assert.deepEqual((voice as any).suggestions[0],{use:'voice_preset',recommended:{voiceModel:'eleven-v4'},economy:{voiceModel:'eleven-v4-turbo'}});
+    assert.equal(voice.variants[0].settings.voiceModel,'eleven-v4');
+    const music = modes.find(entry=>entry.mode==='music_only')!;
+    assert.equal((music as any).suggestions[0].recommended.musicModel,'lyria-3.5');
+    assert.ok(!(music as any).suggestions.some(choice=>choice.economy),'exclude Vertex when only fal is enabled');
+    assert.equal(modes.find(entry=>entry.mode==='song')!.variants[0].settings.soundModel,'minimax-music-3');
     const eleven = voice.variants.find(entry => entry.settings.voiceModel === 'eleven-v4')!;
+    const genderVariants = voice.variants.filter(v => (v as any).settingsGuide.optional.includes('voiceGender'));
+    assert.deepEqual(genderVariants.map(v => v.settings.voiceModel),['seed-1.5']);
     const guide = (eleven as any).settingsGuide;
     assert.deepEqual(guide.required,['script']);
     assert.ok(guide.optional.includes('elevenVoiceId') && guide.optional.includes('language'));

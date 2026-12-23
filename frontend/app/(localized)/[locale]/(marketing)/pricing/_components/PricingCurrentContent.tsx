@@ -1,6 +1,6 @@
 import { DeferredMarketingContent } from '@/components/marketing/DeferredMarketingContent';
 import type { AppLocale } from '@/i18n/locales';
-import type { PricingHubData } from '../_lib/pricingHubData';
+import type { CurrentPricingHubData } from '../_lib/currentPricingHubData';
 import { PricingCreditsRefundsSection } from './PricingCreditsRefundsSection';
 import { PricingOtherSurfacesSection } from './PricingOtherSurfacesSection';
 import { PricingPopularChecksSection } from './PricingPopularChecksSection';
@@ -9,7 +9,7 @@ import { PricingRefundsFaqSection } from './PricingRefundsFaqSection';
 import { PricingVideoMatrixSection } from './PricingVideoMatrixSection';
 import type { ComponentProps } from 'react';
 
-type CurrentPricingProps = { pricingHub: Promise<PricingHubData> };
+type CurrentPricingProps = { pricingHub: Promise<CurrentPricingHubData> };
 
 /** Both boundaries consume the same complete current hub; neither starts another quote. */
 export async function PricingCurrentQuickStart({ pricingHub, title, note }: CurrentPricingProps & { title: string; note: string }) {

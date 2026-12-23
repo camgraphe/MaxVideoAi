@@ -1,5 +1,12 @@
 'use client';
 
+import { seedVoicePrompt } from '@/lib/audio-seed-prompt';
+import { audioSoundtrackCopy } from './_lib/audio-soundtrack-copy';
+import { audioQuoteFeedback } from './_lib/audio-quote-feedback';
+import { audioPriceRelation } from '@/lib/audio-quality-options';
+import type { AudioCreationIntent } from '@/lib/audio-creation';
+import { audioCreationCopy } from './_lib/audio-creation-copy';
+import type { PromptAssistanceGenerationState } from '@/components/composer/PromptAssistanceComposer.client';
 import deepmerge from 'deepmerge';
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
@@ -9,6 +16,7 @@ import { useI18n } from '@/lib/i18n/I18nProvider';
 import { ButtonLink } from '@/components/ui/Button';
 import { buildAuthReturnTarget, buildLoginHref } from '@/lib/auth-entry-href';
 import {
+  AUDIO_MIN_DURATION_SEC, AUDIO_CINEMATIC_MAX_DURATION_SEC, voiceOutputForModel,
   AUDIO_PROMPT_MAX_LENGTH,
   AUDIO_SCRIPT_MAX_LENGTH,
   DEFAULT_SEED_AUDIO_OUTPUT_FORMAT,
@@ -29,11 +37,14 @@ import {
   type AudioSeedAudioSampleRate,
   type AudioSeedAudioVoice,
   type AudioVoiceDelivery,
+  type AudioVoiceModel,
   type AudioVoiceGender,
   type AudioVoiceProfile,
 } from '@/lib/audio-generation';
 import AudioLatestRendersRail from './AudioLatestRendersRail';
 import { AudioGeneratedVideoPickerModal } from './_components/audio-generated-video-picker';
+import { newAudioDraft } from '@/lib/audio-creation';
+import { isMinimaxVoice } from '@/lib/audio-generation';
 import { AudioWorkspaceComposerSurface } from './_components/audio-workspace-composer-surface';
 import { useAudioActiveJobPolling } from './_hooks/useAudioActiveJobPolling';
 import { useAudioGenerationRunner } from './_hooks/useAudioGenerationRunner';
@@ -65,7 +76,7 @@ import {
   type AudioWorkspaceCopy,
 } from './copy';
 
-export default function AudioWorkspace() {
+export default function AudioWorkspace({ navigation }: { navigation?: React.ReactNode } = {}) {
   const searchParams = useSearchParams();
   const router = useRouter();
   const pathname = usePathname();
@@ -81,13 +92,17 @@ export default function AudioWorkspace() {
   const [intensity, setIntensity] = useState<AudioIntensity>(DEFAULT_INTENSITY);
   const [prompt, setPrompt] = useState('');
   const [script, setScript] = useState('');
+  const [selection, setSelection] = useState(() => ({ ...newAudioDraft('voice'), voiceModel: 'seed-1.5' as AudioVoiceModel }));
+  const [stereo, setStereo] = useState(true);
   const [voiceGender, setVoiceGender] = useState<AudioVoiceGender>(DEFAULT_VOICE_GENDER);
   const [voiceProfile, setVoiceProfile] = useState<AudioVoiceProfile>(DEFAULT_VOICE_PROFILE);
   const [voiceDelivery, setVoiceDelivery] = useState<AudioVoiceDelivery>(DEFAULT_VOICE_DELIVERY);
   const [language, setLanguage] = useState<AudioLanguage>(DEFAULT_LANGUAGE);
   const [seedAudioVoice, setSeedAudioVoice] = useState<AudioSeedAudioVoice>(DEFAULT_SEED_AUDIO_VOICE);
-  const [seedAudioOutputFormat, setSeedAudioOutputFormat] = useState<AudioSeedAudioOutputFormat>(DEFAULT_SEED_AUDIO_OUTPUT_FORMAT);
-  const [seedAudioSampleRate, setSeedAudioSampleRate] = useState<AudioSeedAudioSampleRate>(DEFAULT_SEED_AUDIO_SAMPLE_RATE);
+  const [storedFormat, setSeedAudioOutputFormat] = useState<AudioSeedAudioOutputFormat>(DEFAULT_SEED_AUDIO_OUTPUT_FORMAT);
+  const [storedRate, setSeedAudioSampleRate] = useState<AudioSeedAudioSampleRate>(DEFAULT_SEED_AUDIO_SAMPLE_RATE);
+  const { outputFormat: seedAudioOutputFormat, sampleRate: seedAudioSampleRate } =
+    voiceOutputForModel(selection.voiceModel, storedFormat, storedRate);
   const [seedAudioSpeed, setSeedAudioSpeed] = useState<number>(DEFAULT_SEED_AUDIO_SPEED);
   const [seedAudioVolume, setSeedAudioVolume] = useState<number>(DEFAULT_SEED_AUDIO_VOLUME);
   const [seedAudioPitch, setSeedAudioPitch] = useState<number>(DEFAULT_SEED_AUDIO_PITCH);
@@ -137,6 +152,7 @@ export default function AudioWorkspace() {
     setActiveJob,
     setExportAudioFile,
     setIntensity,
+    setSelection, setStereo,
     setLanguage,
     setManualDurationSec,
     setMusicBpm,
@@ -165,11 +181,14 @@ export default function AudioWorkspace() {
   const showMood = packConfig.requiresMood;
   const showIntensity = pack !== 'voice_only';
   const showVoiceFields = packConfig.includesVoice;
-  const showSeedAudioVoice = showVoiceFields && !voiceSample;
+  const needsVoiceSample = showVoiceFields && selection.referenceRequired && !voiceSample;
+  const seedBudget = showVoiceFields && selection.voiceModel === 'seed'
+    ? seedVoicePrompt({ script, locale, language, voiceDelivery, voiceProfile, hasSample: Boolean(voiceSample || needsVoiceSample) }) : null;
+  const showSeedAudioVoice = showVoiceFields && selection.voiceModel === 'seed' && !voiceSample && !needsVoiceSample;
   const showMusicToggle = packConfig.supportsMusicToggle;
   const showExportToggle = packConfig.supportsAudioExport;
   const showManualDuration = pack === 'music_only' && !sourceVideo?.url;
-  const showMusicModel = showManualDuration;
+  const showMusicModel = showManualDuration || (showMusicToggle && musicEnabled);
   const showMusicBpm = pack === 'music_only' || (showMusicToggle && musicEnabled);
   const currentOutputKind: AudioOutputKind = packConfig.audioOnly ? 'audio' : exportAudioFile ? 'both' : 'video';
   const modeOptions = useMemo(() => buildAudioModeOptions(copy), [copy]);
@@ -203,16 +222,18 @@ export default function AudioWorkspace() {
     return null;
   }, [manualDurationSec, pack, script, sourceVideo?.durationSec]);
 
+  const sourceLengthInvalid = sourceVideo?.durationSec != null &&
+    (sourceVideo.durationSec < AUDIO_MIN_DURATION_SEC || sourceVideo.durationSec > AUDIO_CINEMATIC_MAX_DURATION_SEC);
   const canGenerate =
-    Boolean(user) &&
-    (!sourceVideoRequired || !sourceVideo?.durationSec || sourceVideo.durationSec <= 10) &&
+    Boolean(user) && !isUploadingVoice && !isUploadingSource && !needsVoiceSample && !seedBudget?.tooLong &&
+    (!sourceVideoRequired || !sourceLengthInvalid) &&
     (!sourceVideoRequired || Boolean(sourceVideo?.url)) &&
     (pack !== 'music_only' || Boolean(sourceVideo?.url) || manualDurationSec >= 3) &&
     (!packConfig.requiresScript || script.trim().length > 0) &&
     ((packConfig.includesVoice && pack !== 'cinematic') || prompt.trim().length > 0);
 
   const {
-    handleClearSourceVideo,
+    cancelSourceUpload, cancelVoiceUpload, handleClearSourceVideo,
     handleClearVoiceSample,
     handleSelectGeneratedVideo,
     handleSourceFileSelect,
@@ -229,32 +250,45 @@ export default function AudioWorkspace() {
     setNotice,
     setResult,
     setSourceVideo,
-    setVoiceSample,
+    setVoiceSample, setSelection, voiceModel:selection.voiceModel, locale,
   });
 
   const handlePackChange = useCallback((nextPack: AudioPackId) => {
     manualWorkspaceOverrideRef.current = true;
     const nextConfig = getAudioPackConfig(nextPack);
     setPack(nextPack);
+    if (sourceVideoRequired && nextConfig.requiresVideo) {
+      // The layer buttons are independent. Retain the source, music, voice and delivery settings.
+      if (!nextConfig.includesVoice) cancelVoiceUpload();
+      return;
+    }
     resetMusicControlsForPack(nextPack);
     setMusicEnabled(nextConfig.supportsMusicToggle ? nextConfig.defaultMusicEnabled : false);
     setExportAudioFile(false);
     if (!nextConfig.includesVoice) {
       handleClearVoiceSample();
     }
-  }, [handleClearVoiceSample, manualWorkspaceOverrideRef, resetMusicControlsForPack]);
+  }, [cancelVoiceUpload, handleClearVoiceSample, sourceVideoRequired, manualWorkspaceOverrideRef, resetMusicControlsForPack]);
 
   const handleGeneratedJobId = useCallback((jobId: string) => {
     router.replace(`${pathname}?intent=video&job=${encodeURIComponent(jobId)}`, { scroll: false });
   }, [pathname, router]);
 
-  const { generate: handleGenerate, quote: audioQuote, canSubmit } = useAudioGenerationRunner({
+  const [milo, setMilo] = useState<PromptAssistanceGenerationState>({ blocked: false, hint: null });
+  const ready = useRef(true);
+  const onMiloState = useCallback((state: PromptAssistanceGenerationState) => {
+    ready.current = !state.blocked;
+    setMilo(state);
+  }, []);
+  const { generate: handleGenerate, quote: audioQuote, canSubmit, loading, error: quoteError, retry } = useAudioGenerationRunner({
+    activeJob,
+    canContinue: () => !sourceVideoRequired || ready.current,
     userId: user?.id ?? null,
     canGenerate,
     copy,
     exportAudioFile,
     intensity,
-    language,
+    selection, stereo, language,
     locale,
     manualDurationSec,
     mood,
@@ -292,12 +326,13 @@ export default function AudioWorkspace() {
   });
 
   const handleSelectLatestJob = useCallback(
-    (jobId: string) => {
+    (jobId: string, intent: AudioCreationIntent | 'video' = 'video') => {
+      cancelSourceUpload();
       handleClearVoiceSample();
       manualWorkspaceOverrideRef.current = false;
-      void router.replace(`${pathname}?intent=video&job=${encodeURIComponent(jobId)}`, { scroll: false });
+      void router.replace(`${pathname}?intent=${intent}&job=${encodeURIComponent(jobId)}`, { scroll: false });
     },
-    [handleClearVoiceSample, manualWorkspaceOverrideRef, pathname, router]
+    [cancelSourceUpload, handleClearVoiceSample, manualWorkspaceOverrideRef, pathname, router]
   );
 
   const quote = audioQuote?.pricing;
@@ -312,20 +347,13 @@ export default function AudioWorkspace() {
     : pack === 'music_only'
       ? copy.controls.promptMusicPlaceholder
       : copy.controls.promptCinematicPlaceholder;
-  const generationHint = sourceVideoRequired && (sourceVideo?.durationSec ?? 0) > 10
-    ? locale.startsWith('fr') ? 'Vidéo : 10 secondes maximum' : locale.startsWith('es') ? 'Video: máximo 10 segundos' : 'Video: up to 10 seconds'
-    : !showVoiceFields && !prompt.trim().length
-    ? copy.pricing.missingPrompt
-    : sourceVideoRequired && !sourceVideo?.url
-      ? copy.pricing.missingSourceVideo
-      : quote
-        ? pack === 'voice_only'
-          ? formatAudioOutputKind(copy, currentOutputKind)
-          : formatCopy(copy.pricing.summary, {
-              output: formatAudioOutputKind(copy, currentOutputKind),
-              duration: estimatedDurationSec ? formatAudioDurationLabel(estimatedDurationSec) : '-',
-            })
-        : copy.pricing.missingOptions;
+  const generationHint = sourceVideoRequired && sourceLengthInvalid ? audioSoundtrackCopy(locale).duration
+    : sourceVideoRequired && !sourceVideo?.url ? copy.pricing.missingSourceVideo
+    : needsVoiceSample ? audioCreationCopy(locale).addSample
+    : seedBudget?.tooLong ? audioCreationCopy(locale).shortenScript
+    : showVoiceFields && !script.trim() ? audioCreationCopy(locale).scriptPrice
+    : !showVoiceFields && !prompt.trim() ? copy.pricing.missingPrompt
+    : quote ? formatAudioOutputKind(copy, currentOutputKind) : copy.pricing.missingOptions;
 
   const displayDurationSec = pack === 'voice_only' ? null : estimatedDurationSec;
   const dockDurationLabel = displayDurationSec ? formatAudioDurationLabel(displayDurationSec) : null;
@@ -342,6 +370,7 @@ export default function AudioWorkspace() {
   if (!user) {
     return (
       <main className="flex-1 min-w-0 overflow-y-auto p-5 lg:p-7">
+        {navigation}
         <section className="mx-auto max-w-3xl rounded-card border border-border bg-surface p-8 shadow-card">
           <p className="text-xs font-semibold uppercase tracking-micro text-text-muted">{copy.auth.eyebrow}</p>
           <h1 className="mt-3 text-2xl font-semibold text-text-primary">{copy.auth.title}</h1>
@@ -364,9 +393,23 @@ export default function AudioWorkspace() {
   }
 
   return (
-    <div className="flex flex-1 min-w-0 flex-col bg-bg xl:flex-row">
+    <div className="flex flex-1 min-w-0 flex-col bg-bg xl:flex-row" onPlayCapture={event => {
+      event.currentTarget.querySelectorAll<HTMLMediaElement>('audio,video').forEach(player => {
+        if (player !== event.target && !player.paused) player.pause();
+      });
+    }}>
       <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
         <AudioWorkspaceComposerSurface
+          navigation={navigation} mix={{ accountId:user.id, locale, script, seedBudget, prompt, stereo, setStereo, voiceModel:selection.voiceModel,
+            language, milo, onMiloState, loading, quoteError:quoteError ? audioQuoteFeedback(quoteError, locale) : undefined, retry,
+            comparison:audioQuote?.comparison ? formatCurrency(audioQuote.comparison.totalCents, audioQuote.comparison.currency, locale) : audioQuote?.comparison === null ? null : undefined,
+            priceRelation:audioPriceRelation(audioQuote?.pricing, audioQuote?.comparison) }}
+          voiceControls={{ selection, language, setLanguage, voiceGender, setVoiceGender,
+            voiceDelivery, setVoiceDelivery, voiceProfile, setVoiceProfile,
+            onChange: patch => setSelection(previous => ({ ...previous, ...patch })) }}
+          quotedProviders={quote?.meta?.vendorCostComponents}
+          allowFormat={selection.voiceModel === 'seed' || selection.voiceModel === 'seed-1.5'}
+          allowSpeed={isMinimaxVoice(selection.voiceModel) || selection.voiceModel === 'seed' || selection.voiceModel === 'seed-1.5'}
           activeJobId={activeJob?.jobId ?? null}
           previewJob={activeJob}
           previewResult={result}
@@ -436,11 +479,12 @@ export default function AudioWorkspace() {
           sourceVideoRequired={sourceVideoRequired}
           voiceInputRef={voiceInputRef}
           seedAudioOutputFormat={seedAudioOutputFormat}
-          seedAudioOutputFormatOptions={seedAudioOutputFormatOptions}
+          seedAudioOutputFormatOptions={seedAudioOutputFormatOptions.filter(o => selection.voiceModel !== 'seed-1.5' || o.value !== 'pcm')}
           seedAudioPitch={seedAudioPitch}
           seedAudioPitchOptions={seedAudioPitchOptions}
           seedAudioSampleRate={seedAudioSampleRate}
-          seedAudioSampleRateOptions={seedAudioSampleRateOptions}
+          seedAudioSampleRateOptions={seedAudioSampleRateOptions.filter(option =>
+            selection.voiceModel !== 'seed-1.5' || seedAudioOutputFormat !== 'ogg_opus' || option.value === 48000)}
           seedAudioSpeed={seedAudioSpeed}
           seedAudioSpeedOptions={seedAudioSpeedOptions}
           seedAudioVoice={seedAudioVoice}
@@ -451,7 +495,7 @@ export default function AudioWorkspace() {
         />
       </div>
 
-      <aside className="hidden h-[calc(100vh-var(--header-height))] w-full max-w-[332px] shrink-0 flex-col border-l border-hairline bg-surface-2 px-4 pb-6 pt-6 xl:flex">
+      <aside className="hidden h-[calc(100vh-var(--header-height))] w-full max-w-[332px] shrink-0 flex-col border-l border-hairline bg-bg px-4 pb-6 pt-4 xl:flex">
         <AudioLatestRendersRail activeJobId={activeJob?.jobId ?? result?.jobId ?? null} onSelectJob={handleSelectLatestJob} />
       </aside>
 

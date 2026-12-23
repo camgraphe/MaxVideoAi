@@ -1,6 +1,7 @@
 import { requireAgentReferenceRights } from './reference-rights';
 import { usesReferenceMedia } from '@/lib/reference-rights';
-import { getAudioPackConfig } from '@/lib/audio-generation';
+import { getAudioPackConfig, isElevenVoice, isMinimaxVoice } from '@/lib/audio-generation';
+import { audioNarrationWarning } from '@/lib/audio-narration-timing';
 import { DEFAULT_ELEVEN_VOICE_ID } from '@/lib/audio-eleven-voices';
 import { withDbTransaction, type QueryExecutor, type TransactionQueryExecutor } from '@/lib/db';
 import { getActiveAccountRestriction } from '@/server/fraud-cleanup';
@@ -48,6 +49,7 @@ export type PreparedAudioGeneration = {
   expiresAt: string;
   requestHash: string;
   summary: CanonicalAudioRequest;
+  narrationWarning?: string;
   price: CustomerDisplayPrice;
   balance: { beforeCents: number; afterCents: number };
   fundingMode: 'wallet';
@@ -123,12 +125,14 @@ const audioCorrections = new Map<string, [string, string]>([
   ['audio_source_unsupported', ['references', 'This mode does not accept source_video. Check list_audio_capabilities for a mode that fits the request.']],
   ['source_video_required', ['references', 'Use the owned video as source_video. Reuse its returned asset ID.']],
   ['audio_script_unsupported', ['settings.script', 'Narration requires a voice mode. Keep the script and check list_audio_capabilities.']],
+  ['seed_script_too_long', ['settings.script', 'Seed Audio 1.0 counts direction and reference instructions within 2,048 characters. Check scriptGuide. Ask before shortening or splitting the line. Keep the same speaker.']],
   ['audio_script_required', ['settings.script', 'Put the words to speak in settings.script, separate from the sound prompt.']],
   ['voice_duration_unsupported', ['settings.durationSec', 'Voice length follows the narration. Omit durationSec for voice_only. Keep any target length in the brief.']],
+  ['voice_sample_invalid', ['references', 'Choose one owned MP3 or WAV with a single voice, 2–30 seconds and at most 10 MB.']],
   ['voice_reference_unsupported', ['settings.voiceModel', 'Check the voice variants that accept voice_sample. Ask before changing the voice model.']],
   ['audio_prompt_required', ['prompt', 'Describe the requested sound in prompt.']],
   ['song_prompt_invalid', ['prompt', 'Describe the song in at least ten characters.']],
-  ['song_input_invalid', ['settings.lyrics', 'Use settings.lyrics for a song. Omit narration and exact duration.']],
+  ['song_input_invalid', ['settings.lyrics', 'Provide lyrics without narration. Music 3 requires a maximum duration and section tags on separate lines. Omit duration for Music 2.6.']],
   ['source_video_duration_invalid', ['references', 'Check the source video duration against the selected audio mode.']],
   ['source_video_probe_failed', ['references', 'The source video could not be verified. Select a readable owned video.']],
 ]);
@@ -194,12 +198,13 @@ export async function prepareAudioGenerationForActor(
     const voice = getAudioPackConfig(input.mode).includesVoice;
     const referenceVoice = input.references?.some(reference => reference.role === 'voice_sample');
     const settings = input.settings ?? {};
-    const voiceModel = settings.voiceModel ?? (referenceVoice ? 'seed' : 'eleven-v4');
+    const voiceModel = settings.voiceModel ?? (referenceVoice ? 'seed-1.5' : 'eleven-v4');
     request = normalizeAudioGenerationRequest({
       schemaVersion: 1, references: [], outputCount: 1, ...input,
-      settings: !voice ? settings : voiceModel === 'eleven-v4'
+      settings: !voice ? settings : isElevenVoice(voiceModel)
         ? { elevenVoiceId: DEFAULT_ELEVEN_VOICE_ID, elevenStability: 0.5, elevenSimilarityBoost: 0.75, ...settings, voiceModel }
-        : { ...settings, voiceModel },
+        : { ...(isMinimaxVoice(voiceModel) ? { minimaxVoiceId: 'English_FriendlyPerson' } : {}),
+            ...(voiceModel === 'qwen3-1.7b' && !referenceVoice ? { qwenVoice: 'Ryan' } : {}), ...settings, voiceModel },
     });
   } catch (error) {
     mapPreparationError(error);
@@ -273,11 +278,15 @@ export async function prepareAudioGenerationForActor(
     return inserted;
   });
 
+  const narrationWarning = request.mode === 'cinematic_voice'
+    ? audioNarrationWarning(prepared.normalized.script, prepared.durationSec, prepared.normalized.locale ?? 'en')
+    : null;
   return {
     quoteId: quote.quoteId,
     expiresAt: quote.expiresAt.toISOString(),
     requestHash,
     summary: request,
+    ...(narrationWarning ? { narrationWarning } : {}),
     price: customerDisplayPrice(priceCents,currency),
     balance: {
       beforeCents: wallet.balanceCents,

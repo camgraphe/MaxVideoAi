@@ -1,5 +1,7 @@
 'use client';
-import { getAudioSubmissionId, clearAudioSubmissionId } from '../_lib/audio-submission-identity';
+import { DEFAULT_MP3_SPEECH_KBPS } from '@/lib/audio-generation';
+import { buildAudioCreationRequest, type AudioCreationDraft } from '@/lib/audio-creation';
+import { useAudioSubmission } from './useAudioSubmission';
 
 import { useEffect, useRef, type Dispatch, type SetStateAction } from 'react';
 import { useAudioCreationQuote } from './useAudioCreationQuote';
@@ -28,11 +30,15 @@ import type {
 import type { AudioWorkspaceCopy } from '../copy';
 
 interface UseAudioGenerationRunnerParams {
+  activeJob: ActiveAudioJobState | null;
+  canContinue?: () => boolean;
   canGenerate: boolean;
   userId: string | null;
   copy: AudioWorkspaceCopy;
   exportAudioFile: boolean;
   intensity: AudioIntensity;
+  selection: AudioCreationDraft;
+  stereo: boolean;
   language: AudioLanguage;
   locale: string;
   manualDurationSec: number;
@@ -71,12 +77,14 @@ interface UseAudioGenerationRunnerParams {
 }
 
 export function useAudioGenerationRunner({
+  activeJob,
+  canContinue,
   canGenerate,
   userId,
   copy,
   exportAudioFile,
   intensity,
-  language,
+  selection, stereo, language,
   locale,
   manualDurationSec,
   mood,
@@ -112,27 +120,24 @@ export function useAudioGenerationRunner({
   voiceProfile,
   voiceSample,
 }: UseAudioGenerationRunnerParams) {
+  const voice = showVoiceFields ? buildAudioCreationRequest('voice', {
+    ...selection, language, script, voice: showSeedAudioVoice ? seedAudioVoice : 'default', voiceGender, voiceDelivery, voiceProfile,
+    outputFormat: seedAudioOutputFormat, sampleRate: seedAudioSampleRate, speed: seedAudioSpeed, volume: seedAudioVolume,
+    pitch: seedAudioPitch, reference: voiceSample, referenceRequired: Boolean(voiceSample || selection.referenceRequired),
+    voiceBitrateKbps: pack === 'cinematic_voice' ? DEFAULT_MP3_SPEECH_KBPS : selection.voiceBitrateKbps,
+  }, locale) : {};
   const request = {
+        ...voice,
+        ...(stereo && (pack === 'cinematic' || pack === 'cinematic_voice') ? { soundModel: 'mirelo-2.1' as const } : {}),
         sourceVideoUrl: sourceVideo?.url ?? undefined,
         sourceJobId: sourceVideo?.jobId ?? undefined,
         pack,
-        prompt: !showVoiceFields ? prompt.trim() : undefined,
+        prompt: !showVoiceFields || pack === 'cinematic_voice' ? prompt.trim() || undefined : undefined,
         mood: showMood ? mood : undefined,
         intensity: showIntensity ? intensity : undefined,
         musicModel: showMusicModel ? musicModel : undefined,
         musicBpm: showMusicBpm ? musicBpm : undefined,
         script: requiresScript ? script.trim() : undefined,
-        voiceSampleUrl: showVoiceFields ? voiceSample?.url : undefined,
-        voiceGender: showVoiceFields ? voiceGender : undefined,
-        voiceProfile: showVoiceFields ? voiceProfile : undefined,
-        voiceDelivery: showVoiceFields ? voiceDelivery : undefined,
-        language: showVoiceFields ? language : undefined,
-        seedAudioVoice: showSeedAudioVoice ? seedAudioVoice : undefined,
-        seedAudioOutputFormat: showVoiceFields ? seedAudioOutputFormat : undefined,
-        seedAudioSampleRate: showVoiceFields ? seedAudioSampleRate : undefined,
-        seedAudioSpeed: showVoiceFields ? seedAudioSpeed : undefined,
-        seedAudioVolume: showVoiceFields ? seedAudioVolume : undefined,
-        seedAudioPitch: showVoiceFields ? seedAudioPitch : undefined,
         durationSec: pack === 'music_only' && !sourceVideo?.url ? manualDurationSec : undefined,
         musicEnabled: showMusicToggle ? musicEnabled : undefined,
         exportAudioFile: showExportToggle ? exportAudioFile : undefined,
@@ -141,11 +146,11 @@ export function useAudioGenerationRunner({
   const owner = useRef(userId); owner.current = userId;
   const alive = useRef(true);
   useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
-  const { quote } = useAudioCreationQuote(request, userId, canGenerate);
+  const { quote, isCurrent, loading, error, retry } = useAudioCreationQuote(request, userId, canGenerate);
   const inFlight = useRef(new Set<string>());
-  const submissionIds = useRef(new Map<string, string>());
+  const submission = useAudioSubmission(userId, quote?.inputKey, activeJob);
   const generate = async () => {
-    if (!userId || !canGenerate || !quote || quote.expiresAt <= Date.now() || inFlight.current.has(quote.inputKey)) return;
+    if (canContinue?.() === false || !isCurrent() || !userId || !canGenerate || !quote || quote.expiresAt <= Date.now() || submission.watching || inFlight.current.has(quote.inputKey)) return;
     inFlight.current.add(quote.inputKey);
     const startedAt = Date.now();
     const pendingId = `aud_pending_${crypto.randomUUID()}`;
@@ -159,12 +164,13 @@ export function useAudioGenerationRunner({
     ]);
     setNotice(null);
     try {
-      const response = await runAudioGenerate({ ...request, submissionId: getAudioSubmissionId(userId, quote.inputKey, submissionIds.current), expectedQuote: {
+      const attempt = submission.start(userId, quote.inputKey);
+      const response = await runAudioGenerate({ ...request, submissionId: attempt.id, expectedQuote: {
         inputKey: quote.inputKey, totalCents: quote.pricing.totalCents,
         currency: quote.pricing.currency, expiresAt: quote.expiresAt,
-      } });
+      } }, { canContinue: () => canContinue?.() !== false && isCurrent() && quote.expiresAt > Date.now() });
       if (!alive.current || owner.current !== userId) return;
-      clearAudioSubmissionId(userId, quote.inputKey, submissionIds.current);
+      submission.receive(attempt, response);
       const nextResult: AudioResultState = {
         jobId: response.jobId,
         videoUrl: response.videoUrl,
@@ -217,5 +223,5 @@ export function useAudioGenerationRunner({
       if (alive.current && owner.current === userId) setPendingAudioGenerations((previous) => previous.filter((entry) => entry.id !== pendingId));
     }
   };
-  return { generate, quote, canSubmit: canGenerate && Boolean(quote) };
+  return { generate, quote, loading, error, retry, canSubmit: canGenerate && !submission.watching && Boolean(quote && !inFlight.current.has(quote.inputKey)) };
 }

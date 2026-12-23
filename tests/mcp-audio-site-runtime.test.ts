@@ -11,10 +11,11 @@ test('explicit site runtime exposes the same native packs and prices without an 
   const native = listAudioCapabilities(site);
   const catalogue = listMcpAudioCapabilities(site);
   assert.deepEqual(catalogue.modes, native.modes);
+  assert.equal(listMcpAudioCapabilities({ ...site, FAL_KEY: '', FAL_DIRECT_KEY: 'test-direct' }).revision, catalogue.revision);
   assert.deepEqual(catalogue.options, native.options);
   assert.equal(catalogue.pricingPolicyRevision, native.pricingPolicyRevision);
   assert.notEqual(catalogue.revision, listMcpAudioCapabilities(worker).revision);
-  assert.equal(catalogue.modes.find(mode => mode.mode === 'music_only')?.available, false);
+  assert.equal(catalogue.modes.find(mode => mode.mode === 'music_only')?.variants.filter(v=>v.available).map(v=>v.settings.musicModel).join(), 'lyria-3.5');
 });
 
 test('site selection does not open publication and invalid runtime cannot open extended Audio', () => {

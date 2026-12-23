@@ -13,6 +13,8 @@ import { WorkspaceRecentRoleDialog } from '../frontend/app/(core)/(workspace)/ap
 import type { ReferenceAsset, UserAsset } from '../frontend/app/(core)/(workspace)/app/_lib/workspace-assets';
 import type { AssetFieldConfig } from '../frontend/components/Composer';
 import { SearchParamsContext } from 'next/dist/shared/lib/hooks-client-context.shared-runtime';
+import { stageAudioVideoHandoff } from '../frontend/lib/audio-result-continuation';
+import { getBaseEngines } from '../frontend/src/lib/engines';
 import { MEDIA_HANDOFF_KEY, stageMediaHandoff, stageVideoSourceHandoff } from '../frontend/lib/media-handoff';
 
 async function harness() {
@@ -302,4 +304,58 @@ test('reopening Recents and its visible Refresh action revalidate the same succe
     assert.equal(h.dom.window.document.querySelectorAll('.app-recent-list li').length, 3);
     assert.equal(new Set(requests).size, 1, 'all refreshes reuse the existing kind-filtered Library page');
   } finally { globalThis.fetch = oldFetch; await h.close(); }
+});
+
+for (const [engineId, targetMode, fieldId] of [
+  ['ltx-2-5-fast', 'a2v', 'audio_url'],
+  ['seedance-2-5', 'ref2v', 'audio_urls'],
+] as const) test(`Audio hands the exact take to ${engineId} after hydration and explicit role confirmation`, async () => {
+  const h = await harness();
+  const oldFetch = globalThis.fetch;
+  const owner = 'audio-owner';
+  h.session.setUserId(owner);
+  globalThis.fetch = async () => Response.json({ ok: true, outputs: [] });
+  const engine = getBaseEngines().find(candidate => candidate.id === engineId)!;
+  const schema = engine.inputSchema!;
+  const fields = [...(schema.required ?? []).map(field => ({field,required:true})),
+    ...(schema.optional ?? []).map(field => ({field,required:false}))]
+    .filter(({field}) => field.type === 'audio' && (!field.modes?.length || field.modes.includes(targetMode)));
+  const asset = {
+    id:'out-voice', source:'recent' as const, kind:'audio' as const, jobId:'voice-take',
+    url:'https://media.example/original.mp3', mime:'audio/mpeg', size:62000, durationSec:8,
+    ref:{type:'job-output' as const,jobId:'voice-take',outputId:'out-voice',kind:'audio' as const},
+  };
+  const storage = h.dom.window.sessionStorage;
+  const inserted: Array<[string, UserAsset]> = [];
+  const cache = new Map();
+  const href = stageAudioVideoHandoff(storage,owner,asset,engine,targetMode,'from-audio');
+  const view = (engineReady: boolean) => React.createElement(SWRConfig, {value:{provider:()=>cache}},
+    React.createElement(SearchParamsContext.Provider,{value:new URL(href,'http://localhost').searchParams},
+      React.createElement(WorkspaceRecentReferences,{
+        userId:owner, locale:'en', engineId:engineReady?engineId:'initial', engine:engineReady?engine:undefined,
+        mode:engineReady && targetMode === 'a2v' ? targetMode : 't2v', workflowIntent:engineReady ? targetMode:null,
+        fields:engineReady?fields:[],inputAssets:{}, inputSchema:schema,
+        availability:{inputAssets:{},isUnifiedSeedance:targetMode==='ref2v',isUnifiedKlingO3:false,klingO3VideoToVideoSupported:false,
+          hasAnyVideoInput:false,guestUploadLockedReason:null,workflowCopy:{clearReferencesToUseStartEnd:'',clearStartEndToUseReferences:''}},
+        onInsert:async(field,reference)=>{inserted.push([field.id,reference]);return true;},children:()=>null,
+      })));
+  try {
+    h.dom.window.history.replaceState(null,'',href);
+    await h.render(view(false));
+    assert.equal(h.dom.window.document.querySelector('[role=dialog]'),null);
+    assert.ok(storage.getItem(MEDIA_HANDOFF_KEY));
+    await h.render(view(true)); await h.flush();
+    const insert = h.dom.window.document.querySelector<HTMLButtonElement>('.app-recent-insert');
+    assert.ok(insert && !insert.disabled, h.dom.window.document.body.textContent || '');
+    assert.equal(inserted.length,0);
+    await act(async()=>insert.click()); await h.flush();
+    assert.equal(inserted.length,1);
+    assert.equal(inserted[0][0],fieldId);
+    assert.equal(inserted[0][1].url,asset.url);
+    assert.deepEqual(inserted[0][1].ref,asset.ref);
+    assert.equal(storage.getItem(MEDIA_HANDOFF_KEY),null);
+    await h.render(view(true)); await h.flush();
+    assert.equal(inserted.length,1);
+    assert.equal(h.dom.window.document.querySelector('[role=dialog]'),null);
+  } finally { globalThis.fetch=oldFetch; await h.close(); }
 });

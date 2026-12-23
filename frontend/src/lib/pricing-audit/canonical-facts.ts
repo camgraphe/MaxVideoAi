@@ -126,12 +126,13 @@ function toolFacts(scenario: PricingAuditScenario): PricingFacts {
 
 export function buildCanonicalPricingFacts(scenario: PricingAuditScenario, historical = false): PricingFacts | null {
   if (scenario.surface === 'audio') {
+    // These scenarios specify the duration of every track. A placeholder
+    // script would replace the narration duration with a new word estimate.
     const facts = buildAudioVendorCostFacts({
       pack: String(scenario.input.pack) as AudioPackId,
       wholeCentEstimate: historical,
       historicalSoundDesign: historical,
       durationSec: scenario.durationSec ?? 3,
-      script: scenario.mode === 'voice_only' || scenario.mode === 'cinematic_voice' ? 'Audit voice script' : undefined,
     });
     return {
       engineId: scenario.engineId,

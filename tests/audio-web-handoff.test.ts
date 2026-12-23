@@ -36,9 +36,9 @@ test('Audio restoration survives same-account session refresh and shows complete
   const globals={window:dom.window,document:dom.window.document,navigator:dom.window.navigator,React,IS_REACT_ACT_ENVIRONMENT:true,restoreTest:state};
   const saved=new Map(Object.keys(globals).map(k=>[k,Object.getOwnPropertyDescriptor(globalThis,k)]));
   for(const [k,v]of Object.entries(globals))Object.defineProperty(globalThis,k,{value:v,writable:true,configurable:true});
-  const names=['ActiveJob','ExportAudioFile','Intensity','Language','ManualDurationSec','MusicBpm','Mood','MusicModel','MusicEnabled','Notice','Pack','Prompt','Result','Script','SeedAudioOutputFormat','SeedAudioPitch','SeedAudioSampleRate','SeedAudioSpeed','SeedAudioVoice','SeedAudioVolume','SourceVideo','VoiceDelivery','VoiceGender','VoiceProfile','VoiceSample'];
+  const names=['Selection','Stereo','ActiveJob','ExportAudioFile','Intensity','Language','ManualDurationSec','MusicBpm','Mood','MusicModel','MusicEnabled','Notice','Pack','Prompt','Result','Script','SeedAudioOutputFormat','SeedAudioPitch','SeedAudioSampleRate','SeedAudioSpeed','SeedAudioVoice','SeedAudioVolume','SourceVideo','VoiceDelivery','VoiceGender','VoiceProfile','VoiceSample'];
   const setters=Object.fromEntries(names.map(n=>['set'+n,(v:any)=>{if(n==='Result')state.result=v;if(n==='Pack')state.pack=v;if(n==='SourceVideo')state.source=v}]));
-  const copy={messages:{loadSourceJob:'Unable to load job.',loadLatestJob:'Unable to load latest.'},source:{restoredLabel:'Restored',jobLabel:'Job',sourceLabel:'Source'}};
+  const copy={controls:{voiceSample:'Sample'},messages:{loadSourceJob:'Unable to load job.',loadLatestJob:'Unable to load latest.'},source:{restoredLabel:'Restored',jobLabel:'Job',sourceLabel:'Source'}};
   function Harness({owner,job}:{owner:string;job:string}){
     const value=useAudioWorkspaceRestoration({copy,user:{id:owner},queryJobId:job,...setters});
     state.override=value.manualWorkspaceOverrideRef;

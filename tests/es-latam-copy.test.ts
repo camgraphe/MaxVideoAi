@@ -7,6 +7,12 @@ import { localeRegions } from '../frontend/i18n/locales';
 import lessons from '../frontend/content/academy/es.json';
 import media from '../frontend/content/academy/media.json';
 import messages from '../frontend/messages/es.json';
+import { audioConsoleCopy } from '../frontend/app/(core)/(workspace)/app/audio/_lib/audio-console-copy';
+import { audioCreationCopy } from '../frontend/app/(core)/(workspace)/app/audio/_lib/audio-creation-copy';
+import { audioQuoteFeedback } from '../frontend/app/(core)/(workspace)/app/audio/_lib/audio-quote-feedback';
+import { audioSoundtrackCopy } from '../frontend/app/(core)/(workspace)/app/audio/_lib/audio-soundtrack-copy';
+import { currentAudioExamples, EXAMPLE_SCRIPT } from '../frontend/app/(localized)/[locale]/(marketing)/pricing/_lib/current-audio-pricing';
+import { audioNarrationWarning } from '../frontend/src/lib/audio-narration-timing';
 
 function checkCopy(source: string, value: unknown) {
   // Search aliases and historic slugs intentionally retain regional variants.
@@ -40,6 +46,15 @@ test('Spanish product and documentation copy follows the Latin American glossary
       }
     }
   }
+});
+
+test('Audio controls, source warnings and public examples use Latin American Spanish', () => {
+  checkCopy('Audio console', audioConsoleCopy('es'));
+  checkCopy('Audio creation', audioCreationCopy('es'));
+  checkCopy('Audio soundtrack', audioSoundtrackCopy('es'));
+  checkCopy('Audio source', audioQuoteFeedback({ code: 'source_video_duration_invalid', status: 400 }, 'es'));
+  checkCopy('Audio narration', audioNarrationWarning(EXAMPLE_SCRIPT, 3, 'es'));
+  checkCopy('Audio pricing', currentAudioExamples('es', 'lyria-3.5'));
 });
 
 test('Spanish billing guides use the labels displayed in the wallet and receipts', () => {

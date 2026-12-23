@@ -1,3 +1,4 @@
+import { seedVoicePrompt } from '@/lib/audio-seed-prompt';
 import {
   AUDIO_SEED_AUDIO_MODEL_ID,
   type AudioLanguage,
@@ -65,25 +66,9 @@ function resolveSeedAudioPitch(profile: AudioVoiceProfile): number {
   return 0;
 }
 
-function languageInstruction(language?: AudioLanguage | null, locale?: string | null): string {
-  if (language && language !== 'auto') {
-    return `Use ${language} pronunciation and natural pacing.`;
-  }
-  if (locale?.trim()) {
-    return `Infer the spoken language from locale ${locale.trim()} and the script text.`;
-  }
-  return 'Infer the spoken language from the script text.';
-}
-
 export function buildSeedAudioVoiceInput(input: SeedAudioVoiceInput): Record<string, unknown> {
-  const script = input.script.replace(/\s+/g, ' ').trim();
   const referenceAudioUrl = input.referenceAudioUrl?.trim() || null;
-  const prompt = [
-    referenceAudioUrl ? 'Use @Audio1 as the reference voice for speaker character, cadence, and tone.' : null,
-    `Voice over script: ${script}`,
-    `Delivery: ${input.voiceDelivery}. Voice texture: ${input.voiceProfile}.`,
-    languageInstruction(input.language, input.locale),
-  ].filter(Boolean).join(' ');
+  const { prompt } = seedVoicePrompt({ ...input, hasSample: Boolean(referenceAudioUrl) });
 
   const presetVoice =
     input.seedAudioVoice ??

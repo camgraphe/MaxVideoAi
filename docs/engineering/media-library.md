@@ -303,6 +303,11 @@ queries), canonical refs and measured facts are unchanged. Projection helpers
 forward the complete access metadata through library, picker and selected-reference
 handoffs; renewed display state never writes back into the selected asset or draft.
 
+The read-only source lookup and revision in `server/media-library/read-source.ts`
+serve both grant renewal and Audio take restoration. Looking up the exact
+source never signs or downloads a file. A missing, hidden or removed recording
+must be reattached by its owner before reuse.
+
 `POST /api/media-library/read-access` accepts only `{reference, revision}` and
 reauthorizes the exact owned available asset, legacy asset or owned ready job
 output. It shares the existing source projections and storage-deletion fence, then

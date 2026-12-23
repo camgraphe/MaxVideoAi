@@ -16,7 +16,7 @@ export function useAudioCreationPolling(userId: string | null, result: AudioJobD
       inFlight = true;
       try {
         const job = await fetchJobDetail(jobId);
-        if (!cancelled) onUpdate(job);
+        if (!cancelled && job.jobId === jobId) onUpdate(job);
       } catch { /* Keep the last known job status while observation is unavailable. */ }
       finally { inFlight = false; }
     };

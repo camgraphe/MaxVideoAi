@@ -1,4 +1,6 @@
-import { AUDIO_PACK_VALUES, AUDIO_LYRIA3_PRO_DURATION_OPTIONS_SEC, getAudioPackConfig, buildAudioPricingPresentation, type AudioPricingInput } from '@/lib/audio-generation';
+import { isLyria4Configured } from '@/server/audio/providers/gemini-lyria';
+import { buildAudioVendorCostFacts, AUDIO_SMALL_SFX_MAX_DURATION_SEC, AUDIO_SFX_MAX_DURATION_SEC, AUDIO_ACE_MIN_DURATION_SEC, AUDIO_CINEMATIC_MAX_DURATION_SEC } from '@/lib/audio-generation';
+import { AUDIO_CHARACTER_ROUTES, AUDIO_PACK_VALUES, AUDIO_LYRIA3_PRO_DURATION_OPTIONS_SEC, getAudioPackConfig, buildAudioPricingPresentation, type AudioPricingInput } from '@/lib/audio-generation';
 import { getFalEngineById } from '@/config/falEngines';
 import { buildPublicPricingFacts } from '@/lib/pricing-public-facts';
 import type { PricingAuditScenario } from '@/lib/pricing-audit/types';
@@ -36,33 +38,77 @@ function buildFinishingPolicyScenarios(): PricingAuditScenario[] {
   return scenarios;
 }
 
+const AUDIO_NAMES: Record<AudioPricingInput['pack'], string> = {
+  voice_only: 'Voix off', music_only: 'Instrumental', song: 'Chanson', sfx_only: 'Bruitage',
+  ambience_only: 'Ambiance', cinematic: 'Bande-son vidéo', cinematic_voice: 'Bande-son vidéo avec voix',
+};
+
+function describeAudioInput(input: AudioPricingInput) {
+  const { pack, durationSec: seconds } = input;
+  const video = getAudioPackConfig(pack).requiresVideo;
+  const models = buildAudioVendorCostFacts(input).components
+    .filter(component => component.type !== 'voice_qwen_embedding')
+    .map(component => component.label).join(' + ');
+  const reference = input.voiceMode !== 'clone' ? '' : input.voiceSampleSeconds
+    ? ` · extrait de ${input.voiceSampleSeconds} s` : ' · voix de référence';
+  const characterBased = Boolean(input.script);
+  const scenario = input.soundModel === 'minimax-music-3' ? `1 chanson · maximum ${seconds} s`
+    : input.soundModel === 'ace-step' ? `1 chanson · durée demandée ${seconds} s`
+    : pack === 'song' ? '1 chanson · durée choisie par le fournisseur'
+    : characterBased ? `1 000 caractères${video ? ` · ${seconds} s de vidéo source` : ''}`
+    : `${seconds} s${video ? ' · vidéo de référence' : ''}`;
+  return { label: `${AUDIO_NAMES[pack]} · ${models}${reference}`, characterBased, scenario };
+}
+
 /** Authored comparison inputs only; commercial amounts stay in the canonical quote. */
-export function buildAdminAudioReferenceInputs(durationSec: number) {
+export function buildAdminAudioReferenceInputs(durationSec: number, env = process.env) {
   return AUDIO_PACK_VALUES.flatMap((pack) => {
     const config = getAudioPackConfig(pack);
-    const variants: Array<Partial<AudioPricingInput> & { label: string }> = pack === 'music_only'
-      ? [{ musicModel: 'clip', label: 'Lyria 3 Clip' }, { musicModel: 'pro', label: 'Lyria 3 Pro' }]
-      : config.includesVoice ? [{ voiceModel: 'seed', voiceMode: 'standard', label: 'Seed Audio' },
-        { voiceModel: 'seed', voiceMode: 'clone', label: 'Seed Audio reference voice' },
-        { voiceModel: 'minimax', voiceMode: 'standard', script: 'a'.repeat(1000), label: 'MiniMax Speech HD · 1,000 characters' },
-        { voiceModel: 'eleven-v4', voiceMode: 'standard', script: 'a'.repeat(1000), label: 'Eleven v4 · 1,000 characters' }]
-        : [{ label: config.label }];
-    return variants.map(({ label, ...variant }, index) => {
-      const seconds = pack === 'song' ? 3 : config.requiresVideo ? Math.min(10, durationSec) : pack === 'sfx_only' ? Math.min(30, durationSec)
+    const variants: Partial<AudioPricingInput>[] = pack === 'music_only'
+      ? [{ musicModel: 'clip' }, { musicModel: 'pro' }]
+      : config.includesVoice ? [
+          { voiceModel: 'seed', voiceMode: 'standard' },
+          { voiceModel: 'seed', voiceMode: 'clone' },
+          { voiceModel: 'minimax', voiceMode: 'standard', script: 'a'.repeat(1000) },
+          { voiceModel: 'eleven-v4', voiceMode: 'standard', script: 'a'.repeat(1000) },
+        ] : [{}];
+    // Append within each pack. Audit history keys include the original scenario index.
+    if (pack === 'music_only') {
+      variants.push({ musicModel: 'lyria-3.5' });
+      if (isLyria4Configured(env)) variants.push({ musicModel: 'lyria-4' });
+    }
+    const sounds = pack === 'song' ? ['minimax-music-3', 'ace-step'] as const
+      : pack === 'ambience_only' || pack === 'sfx_only' ? ['stable-audio-3', 'stable-audio-3-small-sfx'] as const : [];
+    for (const soundModel of sounds) variants.push({ soundModel });
+    if (config.requiresVideo) variants.push({ soundModel: 'mirelo-2.1' });
+    if (config.includesVoice) {
+      variants.push({ voiceModel: 'seed-1.5', voiceMode: 'standard' });
+      for (const voiceModel of Object.keys(AUDIO_CHARACTER_ROUTES) as (keyof typeof AUDIO_CHARACTER_ROUTES)[]) {
+        variants.push({ voiceModel, voiceMode: 'standard', script: 'a'.repeat(1000) });
+      }
+      variants.push({ voiceModel: 'qwen3-1.7b', voiceMode: 'clone', voiceSampleSeconds: 10, script: 'a'.repeat(1000) });
+    }
+    return variants.map((variant, index) => {
+      const seconds = pack === 'song' && !variant.soundModel ? 3
+        : variant.soundModel === 'ace-step' ? Math.max(AUDIO_ACE_MIN_DURATION_SEC, durationSec)
+        : config.requiresVideo ? Math.min(AUDIO_CINEMATIC_MAX_DURATION_SEC, durationSec)
+        : pack === 'sfx_only' ? Math.min(AUDIO_SFX_MAX_DURATION_SEC, durationSec)
+        : variant.soundModel === 'stable-audio-3-small-sfx' ? Math.min(AUDIO_SMALL_SFX_MAX_DURATION_SEC,durationSec)
         : pack === 'music_only' && variant.musicModel === 'clip' ? 30
         : pack === 'music_only' ? AUDIO_LYRIA3_PRO_DURATION_OPTIONS_SEC.find((value) => value >= durationSec) ?? 184 : durationSec;
-      return { id: `audio:${pack}:${index}`, label: `${config.label}${label === config.label ? '' : ` · ${label}`}`,
-        input: { pack, durationSec: seconds, musicEnabled: config.defaultMusicEnabled, mood: 'epic', ...variant } as AudioPricingInput };
+      const input: AudioPricingInput = { pack, durationSec: seconds, musicEnabled: config.defaultMusicEnabled, mood: 'epic', ...variant };
+      return { id: `audio:${pack}:${index}`, input, ...describeAudioInput(input) };
     });
   });
 }
 
 export function buildLiveProductPolicyScenarios(): PricingAuditScenario[] {
   const audio = new Map<string, PricingAuditScenario>();
-  for (const duration of [3, 5, 10, 30, 60, 120, 184]) for (const { id, input } of buildAdminAudioReferenceInputs(duration)) {
+  for (const duration of [3, 5, 10, 30, 60, 120, 184]) for (const { id, input, label, scenario } of buildAdminAudioReferenceInputs(duration)) {
     const scenarioId = `admin-${id}:${input.durationSec}`;
     audio.set(scenarioId, { id: scenarioId, surface: 'audio', engineId: 'audio-generation', mode: input.pack,
-      resolution: 'audio', durationSec: input.durationSec, membershipTier: 'member', input: { ...input, adminProduct: 'audio' } as PricingAuditScenario['input'] });
+      resolution: 'audio', durationSec: input.durationSec, membershipTier: 'member',
+      input: { ...input, adminProduct: 'audio', scenarioLabel: `${label} · ${scenario}` } as PricingAuditScenario['input'] });
   }
   const boards: PricingAuditScenario[] = (['storyboard', 'storyboard_edit'] as const).flatMap((mode) =>
     (['hd', '4k', 'ultra'] as const).map((resolution) => ({ id: `admin-storyboard:${mode}:${resolution}`, surface: 'tool',

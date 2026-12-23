@@ -60,7 +60,7 @@ export function AdminPricingCockpit() {
   };
   const busy = productLocked || controller.refreshLocked;
   const dismiss = ()=>{ if (!busy) setInspectorKey(null); };
-  const inspector = inspectorKey!==null && controller.selectedKey===inspectorKey;
+  const inspector = activeTab==='rules' && inspectorKey!==null && controller.selectedKey===inspectorKey;
   const historical = controller.inventory?.modelTariffsActive === true;
   return <div className="ar-report pc-page">
     <header className="ad-heading">
@@ -109,7 +109,8 @@ export function AdminPricingCockpit() {
                 rows={controller.inventory.providerComparisons.filter(row=>row.mediaType===category)}
                 disabled={controller.interactionLocked} onInspect={inspectComparison} onSaved={controller.refresh}/>
               : <ProductPricingTable key={category} category={category} onLock={setProductLocked}
-                policyLocked={controller.refreshLocked} policyEditorKey={productPolicyKey}
+                policyLocked={controller.interactionLocked} policyEditorKey={productPolicyKey}
+                audioAction={controller.audioAction} onPreviewAudio={()=>void controller.openPreview('audio')}
                 policyEditor={productPolicyKey && controller.selectedKey===productPolicyKey && controller.selectedRow && controller.draft ?
                   <ProductPolicyEditor row={controller.selectedRow} draft={controller.draft} locked={controller.interactionLocked}
                     busy={controller.previewing||controller.confirming} onChange={controller.updateDraft}

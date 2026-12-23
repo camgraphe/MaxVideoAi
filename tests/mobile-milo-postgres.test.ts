@@ -533,7 +533,7 @@ test('mobile audio Milo accepts only live stock workflows with native text targe
             },
           },
         );
-      assert.equal((await call({})).status, 200);
+      assert.equal((await call({})).status, 200, JSON.stringify({ workflow, settings: variant.settings }));
       for (const invalid of [
         { target: 'lyrics' },
         { engineId: 'unpublished' },
@@ -544,6 +544,14 @@ test('mobile audio Milo accepts only live stock workflows with native text targe
         assert.equal((await call(invalid)).status, 400);
       }
       assert.equal(sends, 1);
+      if (variant.settings.soundModel === 'stable-audio-3-small-sfx' && mode.mode === 'ambience_only') {
+        // The legacy model allows longer ambience. Its controls must never
+        // authorize a duration the selected Small SFX model cannot render.
+        assert.equal((await call({ settings: { ...variant.settings, durationSec: 121 } })).status, 400);
+        assert.equal(sends, 1);
+        assert.equal((await call({ settings: { ...variant.settings, durationSec: 120 } })).status, 200);
+        assert.equal(sends, 2);
+      }
     }
   }
 });

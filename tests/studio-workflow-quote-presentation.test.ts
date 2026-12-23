@@ -22,7 +22,7 @@ test('every audio quote names the operation being purchased, preserving lyrics a
   }
 });
 
-test('a finished video soundtrack quote identifies its source video and cloned voice',()=>{
+test('a finished video soundtrack quote identifies its source video and reference-guided narration',()=>{
   const request=normalizeAudioGenerationRequest({schemaVersion:1,outputCount:1,surface:'audio',mode:'cinematic_voice',engineId:'audio-cinematic-voice',prompt:'Light energetic music',
     settings:{script:'Find your next adventure.',language:'english',voiceModel:'seed',durationSec:6,mood:'documentary'},
     references:[{role:'source_video',asset:{type:'asset',assetId:'ma_'+ 'a'.repeat(32),kind:'video'}},
@@ -32,10 +32,36 @@ test('a finished video soundtrack quote identifies its source video and cloned v
   assert.match(shown.direction,/Find your next adventure\./);
   assert.match(shown.direction,/Light energetic music/);
   assert.match(shown.settings,/6 s/);
-  assert.match(shown.settings,/cloned voice/);
+  assert.match(shown.settings,/Seed Audio 1\.0 · voice sample/);
   assert.match(shown.referenceSummary,/source video/);
   assert.match(shown.referenceSummary,/voice sample/);
   assert.equal(conversationQuotePresentation(request,'fr').title,'Bande-son vidéo avec voix');
+});
+
+test('Audio and Studio give the same names to pronunciation, speakers, mood and song timing', async () => {
+  const { audioCreationCopy } = await import('../frontend/app/(core)/(workspace)/app/audio/_lib/audio-creation-copy');
+  const { audioCreationGuide } = await import('../frontend/app/(core)/(workspace)/app/audio/_lib/audio-creation-guide');
+  const narration = normalizeAudioGenerationRequest({ schemaVersion:1, outputCount:1, surface:'audio', mode:'voice_only',
+    engineId:'audio-voice-only', prompt:'', references:[],
+    settings:{ script:'Take a left.', voiceModel:'minimax-2.8-hd', minimaxVoiceId:'Wise_Woman', language:'english', voiceBitrateKbps:256 } });
+  const song = normalizeAudioGenerationRequest({ schemaVersion:1, outputCount:1, surface:'audio', mode:'song',
+    engineId:'audio-song', prompt:'Bright acoustic guitar', references:[],
+    settings:{ lyrics:'[Verse]\nI saw you running.', soundModel:'minimax-music-3', durationSec:30 } });
+  for (const [locale, english] of [['fr','Anglais'], ['en','English'], ['es','Inglés']] as const) {
+    const copy = audioCreationCopy(locale);
+    assert.equal(copy.languageLabels.english, english);
+    const voice = conversationQuotePresentation(narration, locale);
+    assert.ok(voice.settings.includes(english));
+    assert.match(voice.settings, /Wise Woman.*256 kb/);
+    const video = conversationQuotePresentation({ ...narration, mode:'cinematic_voice', settings:{
+      ...narration.settings, musicModel:'lyria-3.5', mood:'documentary' } }, locale);
+    assert.ok(video.settings.includes(audioCreationGuide(locale).moods.documentary));
+    assert.ok(video.settings.includes('Lyria 3.5'));
+    assert.doesNotMatch(video.settings, /kb\/s|Wise_Woman|documentary|lyria-/);
+    const vocals = conversationQuotePresentation(song, locale);
+    assert.match(vocals.settings,/30 s m[aá]x/i);
+    assert.ok(vocals.direction.includes('I saw you running.'));
+  }
 });
 
 test('both cinematic soundtrack quotes identify the existing video and preserve its visuals', () => {

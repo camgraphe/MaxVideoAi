@@ -10,8 +10,10 @@ export function getAudioSubmissionId(owner: string, inputKey: string, memory: Ma
   return id;
 }
 
-export function clearAudioSubmissionId(owner: string, inputKey: string, memory: Map<string, string>) {
+export function clearAudioSubmissionId(owner: string, inputKey: string, memory: Map<string, string>, expectedId?: string) {
   const key = `maxvideoai.audio.submission.v1:${owner}:${inputKey}`;
+  const id = memory.get(key);
+  if (!id || (expectedId !== undefined && expectedId !== id)) return;
   memory.delete(key);
-  try { sessionStorage.removeItem(key); } catch { /* No request data is stored outside this scope. */ }
+  try { if (sessionStorage.getItem(key) === id) sessionStorage.removeItem(key); } catch { /* No request data is stored outside this scope. */ }
 }

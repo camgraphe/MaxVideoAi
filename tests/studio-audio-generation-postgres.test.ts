@@ -1,3 +1,4 @@
+import { insertAudioEnginePrice } from './helpers/audio-price-fixture';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import test from 'node:test';
@@ -48,9 +49,17 @@ test('session voice/music retain exact Audio billing, recovery, refund and OAuth
     {surface: 'audio' as const, engineId: 'audio-voice-only', mode: 'voice_only' as const, prompt: '', settings: {script: 'Your film starts with a conversation.', voiceModel: 'seed' as const, language: 'english' as const}, references: []},
     {surface: 'audio' as const, engineId: 'audio-music-only', mode: 'music_only' as const, prompt: 'Quiet elegant instrumental piano, no vocals', settings: {musicModel: 'clip' as const, mood: 'dreamy' as const, durationSec: 30}, references: []},
   ];
+  await pg.pool.query("UPDATE app_pricing_rules SET margin_percent=.3 WHERE id='default'");
+  const oldMusic = await service.prepare(requests[2]);
+  assert.equal(oldMusic.price.amountCents, 10);
+  await insertAudioEnginePrice(pg);
+  await assert.rejects(service.confirm({ quoteId: oldMusic.quoteId, confirmed: true }), { code: 'QUOTE_EXPIRED' });
+  assert.equal(executions, 0);
+  assert.equal((await pg.pool.query("SELECT * FROM app_receipts WHERE type='charge'")).rows.length, 0);
   for (const request of requests) {
     const quote = await service.prepare(request);
     assert.equal(quote.confirmationRequired, true);
+    if (request.mode === 'music_only') assert.equal(quote.price.amountCents, 15);
     assert.equal((await pg.pool.query("SELECT * FROM app_receipts WHERE type='charge' AND job_id=$1", [quote.quoteId])).rows.length, 0);
     await assert.rejects(module.createStudioAudioGenerationService({...actor, projectId: 'other'}, options).confirm({quoteId: quote.quoteId, confirmed: true}), {code: 'QUOTE_EXPIRED'});
     await assert.rejects(createConfirmAudioGenerationService('https://maxvideoai.com', {paidGenerationEnabled: () => true, listCapabilities: caps})({quoteId: quote.quoteId, confirmed: true}, {authMethod: 'oauth', userId, clientId: 'client', emailVerified: true}), {code: 'QUOTE_EXPIRED'});

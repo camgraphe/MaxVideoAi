@@ -51,6 +51,9 @@ export function buildInitialAudioSettingsSnapshot(params: {
   return {
     schemaVersion: 3,
     voiceModel: normalized.voiceModel,
+    qwenVoice: normalized.qwenVoice,
+    soundModel: normalized.soundModel,
+    ...(normalized.voiceBitrateKbps != null ? { voiceBitrateKbps: normalized.voiceBitrateKbps } : {}),
     elevenVoiceId: normalized.elevenVoiceId,
     elevenStability: normalized.elevenStability,
     elevenSimilarityBoost: normalized.elevenSimilarityBoost,
@@ -70,7 +73,8 @@ export function buildInitialAudioSettingsSnapshot(params: {
     musicEnabled: normalized.musicEnabled,
     exportAudioFile: normalized.exportAudioFile,
     voiceMode: normalized.voiceMode,
-    voiceGender: normalized.voiceGender,
+    voiceGender: normalized.voiceSampleUrl || (normalized.voiceModel !== 'seed' && normalized.voiceModel !== 'seed-1.5')
+      ? null : normalized.voiceGender,
     voiceProfile: normalized.voiceProfile,
     voiceDelivery: normalized.voiceDelivery,
     language: normalized.language,

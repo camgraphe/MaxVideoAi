@@ -21,14 +21,18 @@ export async function buildPromptAssistanceContext(userId:string,raw:PromptAssis
   let engine:EngineCaps|undefined,fields:EngineInputField[]=[],operation:string|undefined,selectedMode:Mode|undefined,videoCapabilities:AgentModelModeDetails|undefined;
   if(draft.surface==='audio') {
     const entry=(deps.audio??listAudioCapabilities)().modes.find(item=>item.mode===mode&&item.engineId===draft.engineId);
-    const variant=entry?.variants.find(item=>item.available&&Object.entries(item.settings).every(([key,value])=>draft.settings[key]===value));
+    const variant=entry?.variants.find(item=>item.available&&item.settings.soundModel===draft.settings.soundModel
+      && (item.settings.musicModel === 'lyria-3.5') === (draft.settings.musicModel === 'lyria-3.5')
+      && Object.entries(item.settings).every(([key,value])=>draft.settings[key]===value));
     if(!entry||!variant)throw new Error('MODEL_UNAVAILABLE');
-    const expected=mode==='voice_only'?'script':'prompt';
+    const script = mode === 'voice_only' || (mode === 'cinematic_voice' && draft.workflow === 'soundtrack-voice');
+    const expected = script ? 'script' : mode === 'song' && draft.workflow === 'song-lyrics' ? 'lyrics' : 'prompt';
     if(draft.target!==expected)throw new Error('TARGET_UNSUPPORTED');
-    maxChars=draft.target==='script'?entry.narration!.maxChars:entry.prompt.maxChars;
+    maxChars=draft.target==='script'?entry.narration!.maxChars:draft.target==='lyrics'?entry.lyrics!.maxChars:entry.prompt.maxChars;
     model={id:entry.engineId,label:variant.models.map(item=>item.name).join(' · ')};
-    capabilities={mode,variant:variant.settings,settings:projectAudioVariantSettings(entry.mode,variant),references:entry.references};
-    if(draft.references.length>1||draft.references.some(ref=>ref.fieldId!=='voice_sample'||ref.slot!==0||ref.ref?.kind!=='audio'||variant.settings.voiceModel!=='seed'||entry.references.voiceSample==='unsupported'))throw new Error('REFERENCE_INVALID');
+    const withSample = draft.references.length > 0 || draft.settings.hasVoiceSample === true || draft.settings.awaitingVoiceSample === true;
+    capabilities={mode,variant:variant.settings,settings:projectAudioVariantSettings(entry.mode,variant,withSample),references:entry.references};
+    if(draft.references.length>1||draft.references.some(ref=>ref.fieldId!=='voice_sample'||ref.slot!==0||ref.ref?.kind!=='audio'||variant.voiceSample!=='optional'||entry.references.voiceSample==='unsupported'))throw new Error('REFERENCE_INVALID');
   } else {
     if(draft.target!=='prompt')throw new Error('TARGET_UNSUPPORTED');
     const entry=(await listPublicAgentCatalogEngines(deps.catalog,{exactId:draft.engineId,includeExecutableLegacy:true})).find(item=>item.engine.id===draft.engineId&&item.surface===draft.surface);

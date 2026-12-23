@@ -1,3 +1,4 @@
+import { audioWaveform } from './waveform';
 import { execFile } from 'node:child_process';
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
@@ -344,7 +345,8 @@ export async function uploadAudioRenderAudio(params: {
   userId: string;
   jobId: string;
   audioBuffer: Buffer;
-}): Promise<{ audioUrl: string }> {
+}): Promise<{ audioUrl: string; waveformPeaks?: number[] }> {
+  const peaks = audioWaveform(params.audioBuffer, getFfmpegPath());
   const upload = await uploadFileBuffer({
     data: params.audioBuffer,
     mime: 'audio/mp4',
@@ -354,7 +356,7 @@ export async function uploadAudioRenderAudio(params: {
   });
 
   return {
-    audioUrl: upload.url,
+    audioUrl: upload.url, waveformPeaks: await peaks,
   };
 }
 
@@ -390,7 +392,7 @@ function hasMpegAudioFrame(buffer: Buffer): boolean {
     && sampleRate !== 0x03;
 }
 
-function detectOriginalAudioContainer(buffer: Buffer): { extension: string; mime: string } | null {
+export function detectOriginalAudioContainer(buffer: Buffer): { extension: string; mime: string } | null {
   if (buffer.length >= 12 && buffer.subarray(0, 4).toString() === 'RIFF' && buffer.subarray(8, 12).toString() === 'WAVE') {
     return { extension: 'wav', mime: 'audio/wav' };
   }
@@ -409,6 +411,7 @@ export async function persistOriginalAudio(params: { userId: string; jobId: stri
   if (!container) throw new Error('Unsupported generated audio container.');
   const durationSec = await dependencies.detectDuration(audioBuffer, { streamSelector: 'audio' });
   if (!durationSec) throw new Error('Unable to inspect generated audio.');
+  const peaks = audioWaveform(audioBuffer, getFfmpegPath(), durationSec);
   const upload = await dependencies.upload({
     data: audioBuffer,
     mime: container.mime,
@@ -416,5 +419,5 @@ export async function persistOriginalAudio(params: { userId: string; jobId: stri
     prefix: 'renders',
     userId: params.userId,
   });
-  return { audioUrl: upload.url, durationSec, mimeType: container.mime };
+  return { audioUrl: upload.url, durationSec, mimeType: container.mime, waveformPeaks: await peaks };
 }

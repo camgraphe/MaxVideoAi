@@ -24,7 +24,7 @@ test('PAYG preserves its whole localized projection with only the video quotes i
     const video = await buildCurrentVideoPricingData(locale, quote(videoCalls));
     assert.deepEqual(Object.keys(video), ['video'], 'The narrow owner must expose no unrefreshed pricing surface');
     assert.ok(fullCalls.length > videoCalls.length);
-    assert.equal(otherCalls, 21);
+    assert.equal(otherCalls, 24);
     assert.equal(new Set(videoCalls.map(input => JSON.stringify(input))).size, videoCalls.length);
     for (const id of ['kling-v4-5-preview', 'kling-v4', 'flux-3-max', 'minimax-h3', 'seedance-2-5']) {
       assert.ok(videoCalls.some(input => input.modelId === id), `${id} must receive current quotes`);

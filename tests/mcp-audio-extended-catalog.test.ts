@@ -22,8 +22,8 @@ test('worker-backed MCP Audio retains the seven real app packs, exact variants a
   assert.deepEqual(catalog.modes, full.modes);
   assert.deepEqual(catalog.options, full.options);
   assert.equal(catalog.modes.find(mode=>mode.mode==='sfx_only')?.available,true);
-  assert.equal(catalog.modes.find(mode=>mode.mode==='music_only')?.available,false,'publication cannot invent missing Google credentials');
+  assert.equal(catalog.modes.find(mode=>mode.mode==='music_only')?.variants.find(v=>v.settings.musicModel==='pro')?.available,false,'publication cannot invent missing Google credentials');
   assert.equal(catalog.modes.find(mode=>mode.mode==='cinematic_voice')?.references.sourceVideo,'required');
-  assert.equal(catalog.modes.find(mode=>mode.mode==='voice_only')?.references.voiceSample,'optional_seed_only');
+  assert.equal(catalog.modes.find(mode=>mode.mode==='voice_only')?.references.voiceSample,'by_variant');
   assert.notEqual(catalog.revision,listMcpAudioCapabilities(provider).revision,'old synchronous quotes must not cross release projections');
 });

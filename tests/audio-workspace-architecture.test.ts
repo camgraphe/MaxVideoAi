@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import test from 'node:test';
 
 import {
+  audioMusicModelLabel,
   buildAudioModeOptions,
   DEFAULT_AUDIO_WORKSPACE_COPY,
 } from '../frontend/app/(core)/(workspace)/app/audio/copy';
@@ -14,6 +15,23 @@ import {
 
 const root = process.cwd();
 const audioDir = join(root, 'frontend/app/(core)/(workspace)/app/audio');
+test('the Audio dictionaries keep valid message keys and a readable label for every soundtrack model', () => {
+  function checkKeys(value: unknown, path: string) {
+    if (!value || typeof value !== 'object') return;
+    for (const [key,child] of Object.entries(value)) {
+      assert.ok(!key.includes('.'), 'Invalid next-intl key in ' + path + ' · ' + key);
+      checkKeys(child,path + '.' + key);
+    }
+  }
+  for(const locale of ['en','fr','es']) {
+    const {workspace:{audio}} = JSON.parse(readFileSync(join(root,'frontend/messages',locale+'.json'),'utf8'));
+    checkKeys(audio,locale+'.workspace.audio');
+    assert.match(audioMusicModelLabel(audio,'clip'),/Clip/);
+    assert.match(audioMusicModelLabel(audio,'pro'),/Pro/);
+    assert.equal(audioMusicModelLabel(audio,'lyria-3.5'),'Google Lyria 3.5');
+  }
+});
+
 const workspacePath = join(audioDir, 'AudioWorkspace.tsx');
 const latestRendersRailPath = join(audioDir, 'AudioLatestRendersRail.tsx');
 const controlsPath = join(audioDir, '_components/audio-workspace-controls.tsx');
@@ -36,7 +54,7 @@ const latestRendersRailSource = readFileSync(latestRendersRailPath, 'utf8');
 const composerSurfaceSource = readFileSync(composerSurfacePath, 'utf8');
 
 function getFileInputBlock(source: string, accept: string): string {
-  const acceptIndex = source.indexOf(`accept="${accept}"`);
+  const acceptIndex = source.indexOf(accept.startsWith('{') ? `accept=${accept}` : `accept="${accept}"`);
   assert.notEqual(acceptIndex, -1, `expected file input accepting ${accept}`);
 
   const inputStart = source.lastIndexOf('<input', acceptIndex);
@@ -218,7 +236,8 @@ test('audio upload inputs stay hidden from keyboard traversal', () => {
 
   for (const inputBlock of [
     getFileInputBlock(sourceVideoSectionSource, 'video/*'),
-    getFileInputBlock(voiceSectionSource, 'audio/*'),
+    getFileInputBlock(voiceSectionSource, "{legacy ? 'audio/*' : 'audio/mpeg,audio/wav,.mp3,.wav'}"),
+    getFileInputBlock(readFileSync(join(audioDir, '_components/AudioVoiceControls.client.tsx'),'utf8'), 'audio/mpeg,audio/wav,.mp3,.wav'),
   ]) {
     assert.match(inputBlock, /type="file"/);
     assert.match(inputBlock, /aria-hidden="true"/);
@@ -227,11 +246,20 @@ test('audio upload inputs stay hidden from keyboard traversal', () => {
 });
 
 test('audio history renders playable audio files inline', () => {
-  assert.match(latestRendersRailSource, /<audio/, 'audio history should mount an audio element for audio jobs');
-  assert.match(latestRendersRailSource, /controls/, 'audio history audio element should expose native playback controls');
-  assert.match(latestRendersRailSource, /src=\{audioJobMediaUrl\(job\.jobId, 'audio'\)\}/, 'audio history should resolve owned read access without changing the stored URL');
-  assert.doesNotMatch(latestRendersRailSource, /0:00 \//, 'audio history should not render a fake playback timestamp');
-  assert.doesNotMatch(latestRendersRailSource, /<UIIcon icon=\{Play\}/, 'audio history should not render a fake play button');
+  const history = readFileSync(join(audioDir, '_components/AudioHistoryPlayer.client.tsx'), 'utf8');
+  const transport = readFileSync(join(audioDir, '_components/AudioTakePlayer.client.tsx'), 'utf8');
+  for (const workspace of [latestRendersRailSource, readFileSync(join(audioDir, 'AudioCreationWorkspace.tsx'), 'utf8')]) {
+    assert.match(workspace, /<AudioHistoryPlayer job=\{job\}/);
+  }
+  assert.match(history, /<AudioTakePlayer compact/);
+  assert.match(history, /source=\{audioJobMediaUrl\(job\.jobId, 'audio'\)\}/, 'resolve owned access without changing the stored URL');
+  assert.match(history, /measuredDurationSec/);
+  assert.doesNotMatch(history, /job\.durationSec/, 'a requested length is not a measurement');
+  assert.match(transport, /<audio[^>]+preload="none"/);
+  assert.match(transport, /await audio\.play\(\)/);
+  assert.match(transport, /audio\.pause\(\)/);
+  assert.match(transport, /audio\.currentTime = target/);
+  assert.doesNotMatch(transport, /0:00 \//, 'audio history should not render a fake playback timestamp');
 });
 
 test('audio workspace keeps voice script duration estimates internal for pricing', () => {
@@ -302,7 +330,7 @@ test('audio workspace keeps music and cinematic modes while adding Seed Audio vo
     {
       id: 'voice_only',
       label: 'Voice Over',
-      description: 'Seed Audio narration as an audio file.',
+      description: 'Narration as an audio file.',
     },
     {
       id: 'cinematic',
@@ -316,6 +344,9 @@ test('audio workspace keeps music and cinematic modes while adding Seed Audio vo
     },
   ]);
   assert.equal(resolveProviderLabel(DEFAULT_AUDIO_WORKSPACE_COPY, 'voice_only'), 'Seed Audio 1.0');
+  assert.equal(resolveProviderLabel(DEFAULT_AUDIO_WORKSPACE_COPY, 'cinematic_voice', [
+    {label:'Mirelo SFX 2.1 Stereo'}, {label:'Qwen3 voice encoding'}, {label:'Qwen3 TTS 1.7B'},
+  ]), 'Mirelo SFX 2.1 Stereo + Qwen3 voice encoding + Qwen3 TTS 1.7B');
 });
 
 test('audio workbench uses compact named mode tabs and keeps dock padding separate from scroll content', () => {

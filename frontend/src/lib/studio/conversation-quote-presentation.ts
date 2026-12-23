@@ -1,3 +1,5 @@
+import { AUDIO_VOICE_MODEL_LABELS, AUDIO_SOUND_ROUTES } from '@/lib/audio-generation';
+import { audioMoodLabels, presetVoiceName, voiceLabels } from '@/lib/audio-voice-labels';
 import { findElevenVoice } from '@/lib/audio-eleven-voices';
 import type {SeedanceEditSourceFacts} from '../seedance-edit-source';
 import {seedanceEditSourceLabel} from '../seedance-edit-source-copy';
@@ -129,6 +131,15 @@ export function conversationQuotePresentation(request: NonNullable<ImageConversa
       cinematic:t('Video soundtrack','Bande-son vidéo', "Banda sonora de video"), cinematic_voice:t('Video soundtrack with voice','Bande-son vidéo avec voix', "Banda sonora de video con voz"),
     };
     const cloned=request.references?.some(reference=>reference.role==='voice_sample');
+    const { voiceModel, voiceGender, voiceDelivery, voiceProfile, language, mood, musicModel, durationSec,
+      voiceBitrateKbps, musicBpm, qwenVoice, minimaxVoiceId, seedAudioVoice } = request.settings;
+    const musicLabel = musicModel === 'clip' ? 'Lyria 3 Clip' : musicModel === 'pro' ? 'Lyria 3 Pro'
+      : musicModel ? AUDIO_SOUND_ROUTES[musicModel]?.label ?? musicModel : '';
+    const preset = qwenVoice ?? minimaxVoiceId ?? seedAudioVoice;
+    const duration = voice || !durationSec ? '' : request.mode === 'song' && request.settings.soundModel === 'minimax-music-3'
+      ? `${durationSec} s ${t('max', 'max.', 'máx.')}` : `${durationSec} s`;
+    const direction = voiceLabels[locale];
+    const seeded = voiceModel === 'seed' || voiceModel === 'seed-1.5';
     return {title: titles[request.mode],operation: soundtrack
       ? t('This quote adds a soundtrack to the existing video while preserving its visuals.',
         'Ce devis ajoute une bande-son à la vidéo existante et conserve ses images.',
@@ -139,9 +150,19 @@ export function conversationQuotePresentation(request: NonNullable<ImageConversa
         request.settings.script ? `${t('Narration','Narration', "Narración")}: ${request.settings.script}` : '',
         request.settings.lyrics ? `${t('Lyrics','Paroles', "Letra")}: ${request.settings.lyrics}` : ''].filter(Boolean).join('\n\n'),
       referenceSummary,
-      settings: [voice ? '' : request.settings.durationSec ? `${request.settings.durationSec} s` : '',
-        request.settings.language, findElevenVoice(request.settings.elevenVoiceId)?.name, cloned ? t('cloned voice','voix clonée', "voz clonada") : request.settings.voiceModel,
-        voice ? request.settings.seedAudioOutputFormat : request.settings.musicModel, request.settings.mood,
+      settings: [duration, language ? direction.languageLabels[language] : '',
+        !cloned ? findElevenVoice(request.settings.elevenVoiceId)?.name : '',
+        !cloned && preset && preset !== 'default' ? presetVoiceName(preset) : '',
+        request.settings.voiceModel ? AUDIO_VOICE_MODEL_LABELS[request.settings.voiceModel] : '',
+        request.settings.soundModel ? AUDIO_SOUND_ROUTES[request.settings.soundModel]?.label ?? request.settings.soundModel : '',
+        cloned ? t('voice sample','extrait vocal', 'muestra de voz') : '',
+        !cloned && voiceModel === 'seed-1.5' ? direction.genderLabels[voiceGender ?? 'female'] : '',
+        seeded && voiceDelivery ? direction.deliveryLabels[voiceDelivery] : '',
+        seeded && voiceProfile ? direction.profileLabels[voiceProfile] : '',
+        voice && voiceBitrateKbps ? `MP3 · ${voiceBitrateKbps} kb/s` : voice ? request.settings.seedAudioOutputFormat?.toUpperCase().replace('OGG_OPUS', 'Ogg Opus') : '',
+        !voice && request.settings.musicEnabled !== false ? musicLabel : '',
+        mood ? audioMoodLabels[locale][mood] : '',
+        musicBpm && request.settings.musicEnabled !== false ? `${musicBpm} BPM` : '',
         request.settings.musicEnabled===false ? t('no music','sans musique', "sin música") : ''].filter(Boolean).join(' · ')};
   }
   const subjects = request.subjects?.map((subject,index)=>{

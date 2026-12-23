@@ -1,6 +1,7 @@
 import { DEFAULT_ELEVEN_VOICE_ID, findElevenVoice } from '@/lib/audio-eleven-voices';
 import {
   AUDIO_MAX_DURATION_SEC,
+  voiceMp3Rates, AUDIO_QWEN_VOICES, type AudioSoundModel, isAudioVoiceModel, isElevenVoice, isMinimaxVoice,
   AUDIO_MINIMAX_VOICE_VALUES,
   AUDIO_CINEMATIC_MAX_DURATION_SEC,
   AUDIO_LYRICS_MAX_LENGTH,
@@ -11,7 +12,7 @@ import {
   AUDIO_SCRIPT_MAX_LENGTH,
   AUDIO_SEED_AUDIO_RANGE_CONSTRAINTS,
   AUDIO_SEED_AUDIO_DECIMAL_PRECISION,
-  AUDIO_LYRIA3_CLIP_MAX_DURATION_SEC,
+  AUDIO_LYRIA3_CLIP_MAX_DURATION_SEC, AUDIO_SMALL_SFX_MAX_DURATION_SEC, AUDIO_ACE_MIN_DURATION_SEC,
   AUDIO_LYRIA3_BPM_VALUES,
   DEFAULT_AUDIO_LYRIA3_BPM,
   DEFAULT_SEED_AUDIO_OUTPUT_FORMAT,
@@ -23,7 +24,7 @@ import {
   coerceAudioIntensity,
   coerceAudioLanguage,
   coerceAudioLyria3Bpm,
-  coerceAudioLyria3Model,
+  coerceAudioMusicModel,
   coerceAudioMood,
   coerceAudioPackId,
   coerceAudioVoiceDelivery,
@@ -41,7 +42,7 @@ import {
   type AudioIntensity,
   type AudioLanguage,
   type AudioLyria3Bpm,
-  type AudioLyria3Model,
+  type AudioMusicModel,
   type AudioMood,
   type AudioOutputKind,
   type AudioPackId,
@@ -55,9 +56,12 @@ import {
 } from '@/lib/audio-generation';
 
 type NormalizedAudioGenerateInput = {
+  voiceBitrateKbps?: number;
   elevenVoiceId?: string;
   elevenStability?: number;
   elevenSimilarityBoost?: number;
+  qwenVoice?: string;
+  soundModel?: AudioSoundModel;
   voiceModel: AudioVoiceModel | null;
   minimaxVoiceId: string | null;
   lyrics: string | null;
@@ -67,7 +71,7 @@ type NormalizedAudioGenerateInput = {
   prompt: string | null;
   mood: AudioMood | null;
   intensity: AudioIntensity;
-  musicModel: AudioLyria3Model | null;
+  musicModel: AudioMusicModel | null;
   musicBpm: AudioLyria3Bpm | null;
   script: string | null;
   voiceSampleUrl: string | null;
@@ -242,15 +246,38 @@ export function validateAudioGenerateRequest(body: AudioGenerateRequestBody): Va
 
   const packConfig = getAudioPackConfig(pack);
   const voiceModel = packConfig.includesVoice ? body.voiceModel ?? 'seed' : null;
-  if ((body.voiceModel && !packConfig.includesVoice) || (voiceModel && !['seed', 'minimax', 'eleven-v4'].includes(voiceModel))) {
+  if ((body.voiceModel && !packConfig.includesVoice) || (packConfig.includesVoice && !isAudioVoiceModel(voiceModel))) {
     throw new AudioGenerationError('Voice model is unsupported.', { status: 400, code: 'voice_model_invalid', field: 'voiceModel' });
   }
-  const elevenVoiceId = voiceModel === 'eleven-v4' ? (body.elevenVoiceId === undefined ? DEFAULT_ELEVEN_VOICE_ID : body.elevenVoiceId) : null;
-  if (voiceModel === 'eleven-v4' && (typeof elevenVoiceId !== 'string' || !findElevenVoice(elevenVoiceId))) {
+  const soundModel = body.soundModel;
+  if (soundModel !== undefined && !(
+    ((soundModel === 'minimax-music-3' || soundModel === 'ace-step') && pack === 'song') ||
+    ((soundModel === 'stable-audio-3' || soundModel === 'stable-audio-3-small-sfx') && (pack === 'ambience_only' || pack === 'sfx_only')) ||
+    (soundModel === 'mirelo-2.1' && packConfig.requiresVideo)
+  )) throw new AudioGenerationError('Unsupported sound model for this mode.', { status: 400, code: 'sound_model_invalid', field: 'soundModel' });
+  if (body.voiceBitrateKbps !== undefined && (pack !== 'voice_only' || !voiceMp3Rates(voiceModel).includes(body.voiceBitrateKbps))) {
+    throw new AudioGenerationError('Choose an MP3 bitrate supported by this standalone voice model.', {
+      status: 400, code: 'voice_bitrate_invalid', field: 'voiceBitrateKbps',
+    });
+  }
+  const qwen = voiceModel === 'qwen3-1.7b';
+  if (body.qwenVoice !== undefined && (!qwen || body.voiceSampleUrl || !AUDIO_QWEN_VOICES.some(v => v === body.qwenVoice))) {
+    throw new AudioGenerationError('Choose a Qwen preset or a reference.', { status: 400, code: 'voice_preset_invalid', field: 'qwenVoice' });
+  }
+  if (voiceModel === 'seed-1.5' && body.seedAudioVoice != null) {
+    throw new AudioGenerationError('Seed 1.5 uses direction or a reference.', { status: 400, code: 'voice_preset_invalid', field: 'seedAudioVoice' });
+  }
+  if (qwen || voiceModel === 'minimax-2.8-hd' || voiceModel === 'minimax-2.8-turbo') {
+    const unsupported = ['voiceGender', 'voiceDelivery', 'voiceProfile'] as const;
+    const keys = qwen ? [...unsupported, 'seedAudioVoice', 'seedAudioSpeed', 'seedAudioVolume', 'seedAudioPitch', 'seedAudioOutputFormat', 'seedAudioSampleRate'] as const : unsupported;
+    for (const field of keys) if (body[field] != null) throw new AudioGenerationError('Unsupported voice control.', { status: 400, code: 'voice_option_unsupported', field });
+  }
+  const elevenVoiceId = isElevenVoice(voiceModel) ? (body.elevenVoiceId === undefined ? DEFAULT_ELEVEN_VOICE_ID : body.elevenVoiceId) : null;
+  if (isElevenVoice(voiceModel) && (typeof elevenVoiceId !== 'string' || !findElevenVoice(elevenVoiceId))) {
     throw new AudioGenerationError('ElevenLabs voice is unavailable.', { status: 400, code: 'voice_preset_invalid', field: 'elevenVoiceId' });
   }
   for (const field of ['elevenVoiceId', 'elevenStability', 'elevenSimilarityBoost'] as const) {
-    if (body[field] != null && voiceModel !== 'eleven-v4') throw new AudioGenerationError('ElevenLabs settings require Eleven v4.', { status: 400, code: 'eleven_option_unsupported', field });
+    if (body[field] != null && !isElevenVoice(voiceModel)) throw new AudioGenerationError('ElevenLabs settings require Eleven v4.', { status: 400, code: 'eleven_option_unsupported', field });
   }
   const elevenRange = (field: 'elevenStability' | 'elevenSimilarityBoost', fallback: number) => {
     const value = body[field] === undefined ? fallback : body[field];
@@ -259,28 +286,28 @@ export function validateAudioGenerateRequest(body: AudioGenerateRequestBody): Va
     }
     return value;
   };
-  const elevenStability = voiceModel === 'eleven-v4' ? elevenRange('elevenStability', 0.5) : null;
-  const elevenSimilarityBoost = voiceModel === 'eleven-v4' ? elevenRange('elevenSimilarityBoost', 0.75) : null;
-  if (voiceModel === 'eleven-v4') {
-    if (body.voiceSampleUrl != null) throw new AudioGenerationError('Use Seed Audio for audio references.', { status: 400, code: 'voice_reference_unsupported', field: 'voiceSampleUrl' });
+  const elevenStability = isElevenVoice(voiceModel) ? elevenRange('elevenStability', 0.5) : null;
+  const elevenSimilarityBoost = isElevenVoice(voiceModel) ? elevenRange('elevenSimilarityBoost', 0.75) : null;
+  if (isElevenVoice(voiceModel)) {
+    if (body.voiceSampleUrl != null) throw new AudioGenerationError('Select a voice variant that supports an audio reference.', { status: 400, code: 'voice_reference_unsupported', field: 'voiceSampleUrl' });
     for (const field of ['minimaxVoiceId', 'seedAudioVoice', 'seedAudioOutputFormat', 'seedAudioSampleRate',
       'seedAudioSpeed', 'seedAudioVolume', 'seedAudioPitch', 'voiceGender', 'voiceProfile', 'voiceDelivery'] as const) {
       if (body[field] != null) throw new AudioGenerationError('This setting is not supported by Eleven v4.', { status: 400, code: 'eleven_option_unsupported', field });
     }
   }
-  const minimaxVoiceId = voiceModel === 'minimax' ? normalizeString(body.minimaxVoiceId) ?? 'English_FriendlyPerson' : null;
-  if (body.minimaxVoiceId && (voiceModel !== 'minimax' || !(AUDIO_MINIMAX_VOICE_VALUES as readonly string[]).includes(body.minimaxVoiceId))) {
+  const minimaxVoiceId = isMinimaxVoice(voiceModel) ? normalizeString(body.minimaxVoiceId) ?? 'English_FriendlyPerson' : null;
+  if (body.minimaxVoiceId != null && (!isMinimaxVoice(voiceModel) || !(AUDIO_MINIMAX_VOICE_VALUES as readonly string[]).includes(body.minimaxVoiceId))) {
     throw new AudioGenerationError('Voice preset is unsupported.', { status: 400, code: 'voice_preset_invalid', field: 'minimaxVoiceId' });
   }
-  if (voiceModel === 'minimax' && body.voiceSampleUrl) {
-    throw new AudioGenerationError('Use Seed Audio for audio references.', { status: 400, code: 'voice_reference_unsupported', field: 'voiceSampleUrl' });
+  if (isMinimaxVoice(voiceModel) && body.voiceSampleUrl) {
+    throw new AudioGenerationError('Select a voice variant that supports an audio reference.', { status: 400, code: 'voice_reference_unsupported', field: 'voiceSampleUrl' });
   }
-  if (voiceModel === 'minimax' && (body.seedAudioVoice != null || body.seedAudioOutputFormat != null || body.seedAudioSampleRate != null)) {
+  if (isMinimaxVoice(voiceModel) && (body.seedAudioVoice != null || body.seedAudioOutputFormat != null || body.seedAudioSampleRate != null)) {
     throw new AudioGenerationError('This voice uses MP3 at 44100 Hz and its own voice preset.', { status: 400, code: 'voice_format_unsupported', field: 'voiceModel' });
   }
   const lyrics = normalizeString(body.lyrics);
   if (pack === 'song') {
-    if (!lyrics || lyrics.length > AUDIO_LYRICS_MAX_LENGTH || body.script || body.durationSec != null) {
+    if (!lyrics || lyrics.length > AUDIO_LYRICS_MAX_LENGTH || body.script || (!soundModel && body.durationSec != null)) {
       throw new AudioGenerationError('A song needs lyrics (up to 3500 characters); narration and exact duration are unsupported.', { status: 400, code: 'song_input_invalid', field: 'lyrics' });
     }
   } else if (lyrics) {
@@ -355,8 +382,9 @@ export function validateAudioGenerateRequest(body: AudioGenerateRequestBody): Va
   rejectMusicOptionOnNonMusic(packSupportsMusic, body.musicBpm, 'musicBpm', 'music_bpm_not_supported');
 
   const musicModelValue = normalizeString(body.musicModel);
-  const musicModel = musicModelValue ? coerceAudioLyria3Model(musicModelValue) : null;
-  if (musicModelValue && !musicModel) {
+  const musicModel = musicModelValue ? coerceAudioMusicModel(musicModelValue) : null;
+  if ((musicModelValue && !musicModel) || (musicModel === 'lyria-3.5' && !shouldGenerateMusic)
+    || (musicModel === 'lyria-4' && pack !== 'music_only')) {
     throw new AudioGenerationError('Lyria music model is invalid.', {
       status: 400,
       code: 'music_model_invalid',
@@ -388,6 +416,9 @@ export function validateAudioGenerateRequest(body: AudioGenerateRequestBody): Va
   }
 
   const voiceSampleUrl = normalizeString(body.voiceSampleUrl);
+  if (body.voiceSampleUrl != null && !voiceSampleUrl) {
+    throw new AudioGenerationError('Choose a valid sample.', { status: 400, code: 'voice_sample_invalid', field: 'voiceSampleUrl' });
+  }
   if (voiceSampleUrl && !packConfig.includesVoice) {
     throw new AudioGenerationError('Voice samples are only supported on voice modes.', {
       status: 400,
@@ -535,7 +566,7 @@ export function validateAudioGenerateRequest(body: AudioGenerateRequestBody): Va
 
   const seedAudioSampleRate = packConfig.includesVoice
     ? body.seedAudioSampleRate == null
-      ? voiceModel === 'minimax' || voiceModel === 'eleven-v4' ? 44100 : DEFAULT_SEED_AUDIO_SAMPLE_RATE
+      ? isMinimaxVoice(voiceModel) || isElevenVoice(voiceModel) ? 44100 : DEFAULT_SEED_AUDIO_SAMPLE_RATE
       : coerceSeedAudioSampleRate(body.seedAudioSampleRate)
     : null;
   if (packConfig.includesVoice && body.seedAudioSampleRate != null && !seedAudioSampleRate) {
@@ -586,6 +617,21 @@ export function validateAudioGenerateRequest(body: AudioGenerateRequestBody): Va
     });
   }
 
+  if (soundModel === 'minimax-music-3' && (!Number.isInteger(body.durationSec) || /^\s*\[[^\]\n]+\][ \t]+\S/m.test(lyrics!))) {
+    throw new AudioGenerationError('Set a whole-second maximum and put each section tag on its own line.', { status: 400, code: 'song_input_invalid', field: 'lyrics' });
+  }
+  if (voiceModel === 'seed-1.5' && seedAudioOutputFormat === 'pcm') {
+    throw new AudioGenerationError('Select a playable audio format.', { status: 400, code: 'voice_format_unsupported', field: 'seedAudioOutputFormat' });
+  }
+  if (voiceModel === 'seed-1.5' && seedAudioOutputFormat === 'ogg_opus' && seedAudioSampleRate !== 48000) {
+    throw new AudioGenerationError('Opus requires 48000 Hz.', { status: 400, code: 'voice_format_unsupported', field: 'seedAudioSampleRate' });
+  }
+  if (soundModel === 'ace-step' && (!Number.isInteger(body.durationSec) || Number(body.durationSec) < AUDIO_ACE_MIN_DURATION_SEC)) {
+    throw new AudioGenerationError('Choose a whole number of seconds, at least 5.', { status: 400, code: 'audio_duration_invalid', field: 'durationSec' });
+  }
+  if (soundModel === 'stable-audio-3-small-sfx' && (!Number.isInteger(body.durationSec) || Number(body.durationSec) > AUDIO_SMALL_SFX_MAX_DURATION_SEC)) {
+    throw new AudioGenerationError('Choose a whole number of seconds, at most 120.', { status: 400, code: 'audio_duration_invalid', field: 'durationSec' });
+  }
   const durationInput = normalizeOptionalInteger(body.durationSec);
   if (pack === 'sfx_only' && durationInput != null && durationInput > AUDIO_SFX_MAX_DURATION_SEC) {
     throw new AudioGenerationError('Standalone SFX supports at most 30 seconds.', {
@@ -618,8 +664,11 @@ export function validateAudioGenerateRequest(body: AudioGenerateRequestBody): Va
   const locale = normalizeString(body.locale);
 
   return {
-    ...(voiceModel === 'eleven-v4' ? { elevenVoiceId: elevenVoiceId!, elevenStability: elevenStability!, elevenSimilarityBoost: elevenSimilarityBoost! } : {}),
+    ...(body.voiceBitrateKbps != null ? { voiceBitrateKbps: body.voiceBitrateKbps } : {}),
+    ...(isElevenVoice(voiceModel) ? { elevenVoiceId: elevenVoiceId!, elevenStability: elevenStability!, elevenSimilarityBoost: elevenSimilarityBoost! } : {}),
     voiceModel,
+    ...(soundModel ? { soundModel } : {}),
+    ...(qwen && !voiceSampleUrl ? { qwenVoice: body.qwenVoice ?? AUDIO_QWEN_VOICES[0] } : {}),
     minimaxVoiceId,
     lyrics,
     sourceVideoUrl,
@@ -636,12 +685,12 @@ export function validateAudioGenerateRequest(body: AudioGenerateRequestBody): Va
     voiceProfile,
     voiceDelivery,
     language,
-    seedAudioVoice,
-    seedAudioOutputFormat,
-    seedAudioSampleRate,
-    seedAudioSpeed,
-    seedAudioVolume,
-    seedAudioPitch,
+    seedAudioVoice: qwen || voiceModel === 'seed-1.5' ? null : seedAudioVoice,
+    seedAudioOutputFormat: qwen ? null : seedAudioOutputFormat,
+    seedAudioSampleRate: qwen ? null : seedAudioSampleRate,
+    seedAudioSpeed: qwen ? null : seedAudioSpeed,
+    seedAudioVolume: qwen ? null : seedAudioVolume,
+    seedAudioPitch: qwen ? null : seedAudioPitch,
     durationSec: requestedDurationSec,
     musicEnabled: packConfig.supportsMusicToggle ? musicEnabledInput ?? packConfig.defaultMusicEnabled : false,
     exportAudioFile: packConfig.supportsAudioExport ? exportAudioFileInput ?? false : false,
@@ -685,7 +734,7 @@ export function resolveAudioRenderDuration(params: {
     });
   }
 
-  if (params.pack === 'song') return AUDIO_MIN_DURATION_SEC; // Fixed per-song billing; measured output duration is stored on completion.
+  if (params.pack === 'song') return params.requestedDurationSec ?? AUDIO_MIN_DURATION_SEC; // Fixed per-song billing; measured output duration is stored on completion.
 
   if (params.pack === 'voice_only') {
     return estimateVoiceScriptDurationSec(params.script ?? '');

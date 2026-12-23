@@ -222,7 +222,7 @@ test('custom public quote injection performs no default policy I/O and retains a
       audio: async () => { audio++; return { totalCents: 444, currency: 'USD' }; },
       product: async () => { products++; return { totalCents: 555, currency: 'USD' }; },
     });
-    assert.deepEqual({ models, audio, products }, { models: modelQuoteAttempts, audio: 9, products: 12 });
+    assert.deepEqual({ models, audio, products }, { models: modelQuoteAttempts, audio: 12, products: 12 });
     assert.deepEqual(observe.counts, freshCounts(), 'an injected reader must remain entirely in control');
     assert.equal(miniAmount(data), 333);
   });
