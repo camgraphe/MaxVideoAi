@@ -1,3 +1,4 @@
+import { ImageQueueFull, requestImageSlot, runWithImageQueue } from './image-dispatch-queue';
 import { type QueryExecutor, type TransactionQueryExecutor } from '@/lib/db';
 import { reserveWalletChargeInExecutor } from '@/lib/wallet';
 import type { Currency } from '@/lib/currency';
@@ -387,6 +388,26 @@ export async function createInitialImageJobInExecutor(
   };
 }
 
-export async function createAtomicInitialImageJob(params: CreateImageInitialJobParams): Promise<AtomicImageJobResult> {
-  return runInitialJobTransaction((executor) => createInitialImageJobInExecutor(executor, params));
+export async function createAtomicInitialImageJob(
+  params: CreateImageInitialJobParams,
+  queue?: { engineId: string; signal?: AbortSignal },
+): Promise<AtomicImageJobResult> {
+  if (!queue) return runInitialJobTransaction((tx) => createInitialImageJobInExecutor(tx, params));
+  try {
+    return await runWithImageQueue<AtomicImageJobResult>(ticket => runInitialJobTransaction(async tx => {
+      // A duplicate while waiting must recover the first reservation, even when the queue is full.
+      await lockInitialJobReservation(tx, params.jobId);
+      const [existing] = await tx.query('SELECT 1 FROM app_jobs WHERE job_id = $1', [params.jobId]);
+      if (!existing) {
+        const wait = await requestImageSlot(tx, queue.engineId, params.userId, ticket);
+        if (wait) return wait;
+      }
+      return createInitialImageJobInExecutor(tx, params);
+    }), queue.signal);
+  } catch (error) {
+    if (!(error instanceof ImageQueueFull)) throw error;
+    throw new ImageGenerationExecutionError(error.message, {
+      mode: params.mode, status: 429, code: 'image_queue_full',
+    });
+  }
 }

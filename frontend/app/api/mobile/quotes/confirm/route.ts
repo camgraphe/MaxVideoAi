@@ -3,7 +3,7 @@ import { mobileResponse, mobileUser } from '@/server/mobile/http';
 import { confirmMobileQuote } from '@/server/mobile/quotes';
 import { readBoundedJsonBody } from '@/server/read-bounded-json-body';
 
-export const maxDuration = 120;
+export const maxDuration = 800;
 export function POST(request: NextRequest) {
   return mobileResponse(async () => {
     const userId = await mobileUser(request, true);

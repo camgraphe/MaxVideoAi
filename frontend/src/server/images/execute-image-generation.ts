@@ -79,6 +79,7 @@ export async function executeImageGeneration({
   billingQuantityMultiplier = 1,
   isAdminForDirectProvider = false,
   customerTariffRevision,
+  queueSignal,
 }: ExecuteImageGenerationOptions): Promise<ImageGenerationResponse> {
   const recovered = await prepareImageGenerationAccounting({ userId, body: requestedBody, walletReservation,
     preReservedInitialState, trustedQuotedBilling });
@@ -384,7 +385,7 @@ export async function executeImageGeneration({
         walletReservation,
         walletChargeMode,
         includedPaymentStatus: STORYBOARD_INCLUDED_PAYMENT_STATUS,
-      });
+      }, { engineId: engine.id, signal: queueSignal });
 
       if (initialJobState.kind === 'created' && shouldEnsurePreferredCurrency) {
         await ensureUserPreferredCurrency(userId, DISPLAY_CURRENCY_LOWER).catch((error) => {
