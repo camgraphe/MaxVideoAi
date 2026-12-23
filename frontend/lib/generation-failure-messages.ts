@@ -1,3 +1,4 @@
+import { imageQueueFailure } from './image-queue-messages';
 import { CONTENT_POLICY_VIOLATION, GENERATION_SERVICE_ERROR } from './video-failure-codes';
 import { findGenerationIssue, generationIssues } from './generation-issue-guidance';
 import { getSeedanceFailureMessage } from './seedance-failure-messages';
@@ -191,6 +192,8 @@ export function getKnownGenerationFailureMessage(params: {
   if (seedance) return seedance;
   const wanImage = getWanImageFailureMessage(params.message, params.locale);
   if (wanImage) return wanImage;
+  const queueFailure = imageQueueFailure(params.message, params.locale);
+  if (queueFailure) return queueFailure;
   const googleImage = localizeGoogleImageModerationMessage(params.message, params.locale);
   if (googleImage) return googleImage;
   const outputImage = getGeneratedImageFailureMessage(params.message, params.locale);

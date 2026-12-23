@@ -276,7 +276,10 @@ export function useImageGenerationRunner({
         void mutateJobs();
       } catch (err) {
         const message = err instanceof Error ? err.message : resolvedCopy.errors.generic;
-        setError(getKnownGenerationFailureMessage({ message, locale }) ?? message);
+        const info = err as { code?: string; jobId?: string } | null;
+        const needsSupport = info?.code === 'provider_outcome_ambiguous' || info?.code === 'image_refund_unconfirmed';
+        const explanation = getKnownGenerationFailureMessage({ message, locale }) ?? message;
+        setError(needsSupport && info?.jobId ? `${explanation} (${info.jobId})` : explanation);
       } finally {
         if (!keepActiveGroup) {
           setPendingGroups((prev) => prev.filter((group) => group.id !== pendingId));

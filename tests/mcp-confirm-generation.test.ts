@@ -1782,3 +1782,33 @@ for (const authMethod of ['studio-session', 'toolbox-session'] as const) {
     assert.equal(captures.providerCalls, 1);
   });
 }
+
+test('image admission waits outside the confirmation transaction and revalidates the quote before a single charge', async () => {
+  let checks = 0;
+  const { dependencies, captures } = baseDependencies(imageRequest, {
+    requestImageSlot: async (_tx, engineId, userId) => {
+      assert.equal(engineId, imageRequest.engineId);
+      assert.equal(userId, USER_ID);
+      return ++checks === 1 ? { kind: 'image_wait', delayMs: 1 } : null;
+    },
+  });
+  assert.deepEqual(await confirmGeneration({ quoteId: QUOTE_ID, confirmed: true }, principal, dependencies), expectedRecovery(imageRequest));
+  for (const event of ['transaction','lock_quote','restriction','pricing','spending']) {
+    assert.equal(captures.events.filter(e => e === event).length, 2);
+  }
+  for (const event of ['reserve_image','claim_quote','provider']) assert.equal(captures.events.filter(e => e === event).length, 1);
+});
+
+test('queue overflow or quote expiry during a wait cannot claim, debit or submit an MCP image', async () => {
+  for (const expired of [false, true]) {
+    let locks = 0;
+    const { dependencies, captures } = baseDependencies(imageRequest, {
+      lockOwnedQuote: async () => ({ quote: quoteFor(imageRequest), databaseNow: ++locks === 1 ? NOW : new Date(NOW.getTime() + 86400000) }),
+      requestImageSlot: async () => ({ kind:'image_wait', delayMs: expired ? 1 : 90000 }),
+    });
+    await expectAgentError(confirmGeneration({ quoteId: QUOTE_ID, confirmed: true }, principal, dependencies), expired ? 'QUOTE_EXPIRED' : 'RATE_LIMITED');
+    assert.equal(captures.events.includes('reserve_image'), false);
+    assert.equal(captures.events.includes('claim_quote'), false);
+    assert.equal(captures.providerCalls, 0);
+  }
+});

@@ -1,4 +1,6 @@
 'use client';
+import { imageQueueCopy } from '@/lib/image-queue-messages';
+import { useOptionalI18n } from '@/lib/i18n/I18nProvider';
 import { isGptImage26EngineId } from '@/lib/image/gptImage26';
 import { assistanceSettings } from '@/lib/prompt-assistance/client-context';
 import { imagePromptReviewKey } from '@/lib/prompt-assistance/application-review';
@@ -266,6 +268,7 @@ export function ImageWorkspaceComposerSurface({
       />
     </div>
   );
+  const locale = useOptionalI18n()?.locale;
   const generationAllowed = useRef(false);
   useLayoutEffect(()=>()=>{generationAllowed.current=false;},[]);
   const updateGenerationPermission=useCallback((allowed:boolean)=>{generationAllowed.current=allowed;},[]);
@@ -307,6 +310,9 @@ export function ImageWorkspaceComposerSurface({
         onEngineChange={setEngineId} mode={mode} onModeChange={nextMode => setMode(nextMode as ImageGenerationMode)}
         modeOptions={['t2i', 'i2i']} picker={modelPicker} />}>
       <form onSubmit={event=>{event.preventDefault();if(generationAllowed.current)void handleRun(event,()=>generationAllowed.current);}} className="app-image-composer space-y-4">
+        {pendingGenerations.length && !composerError ? (
+          <p role="status" className="text-sm text-text-secondary">{imageQueueCopy(locale).pending}</p>
+        ) : null}
         {statusMessage ? (
           <p
             role="status"

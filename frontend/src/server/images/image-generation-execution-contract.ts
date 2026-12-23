@@ -31,5 +31,6 @@ export type ExecuteImageGenerationOptions = {
   billingProductKey?: BillingProductKey | null;
   billingQuantityMultiplier?: number;
   isAdminForDirectProvider?: boolean;
+  queueSignal?: AbortSignal;
   customerTariffRevision?: string | null;
 } & ImageGenerationReservationOptions;
