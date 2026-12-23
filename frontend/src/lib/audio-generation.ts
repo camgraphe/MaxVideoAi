@@ -611,8 +611,10 @@ function buildAudioVendorCostComponents(input: {
       components.push({ type: 'voice_qwen_embedding', label: 'Qwen3 voice encoding', model: AUDIO_QWEN_CLONE,
         unit: 'minute', units: seconds / 60, amountCents: seconds / 60 * 0.08 });
     }
-    // The full line is synthesized before the mixer trims it to the picture.
-    const speechSeconds = input.pack === 'cinematic_voice' && input.voiceModel === 'seed-1.5' && input.script
+    // Both Seed versions synthesize the full line before the mix is trimmed.
+    // Duration-only estimates and historical audits have no new line to price.
+    const timeBasedVoice = !input.voiceModel || input.voiceModel === 'seed' || input.voiceModel === 'seed-1.5';
+    const speechSeconds = input.pack === 'cinematic_voice' && timeBasedVoice && input.script?.trim() && !input.wholeCentEstimate
       ? estimateVoiceScriptDurationSec(input.script) : durationSec;
     components.push(buildVoiceVendorCostComponent(speechSeconds, input.script, input.voiceModel, input.wholeCentEstimate));
   }

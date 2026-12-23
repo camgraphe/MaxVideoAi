@@ -1,6 +1,7 @@
 import { requireAgentReferenceRights } from './reference-rights';
 import { usesReferenceMedia } from '@/lib/reference-rights';
 import { getAudioPackConfig, isElevenVoice, isMinimaxVoice } from '@/lib/audio-generation';
+import { audioNarrationWarning } from '@/lib/audio-narration-timing';
 import { DEFAULT_ELEVEN_VOICE_ID } from '@/lib/audio-eleven-voices';
 import { withDbTransaction, type QueryExecutor, type TransactionQueryExecutor } from '@/lib/db';
 import { getActiveAccountRestriction } from '@/server/fraud-cleanup';
@@ -48,6 +49,7 @@ export type PreparedAudioGeneration = {
   expiresAt: string;
   requestHash: string;
   summary: CanonicalAudioRequest;
+  narrationWarning?: string;
   price: CustomerDisplayPrice;
   balance: { beforeCents: number; afterCents: number };
   fundingMode: 'wallet';
@@ -276,11 +278,15 @@ export async function prepareAudioGenerationForActor(
     return inserted;
   });
 
+  const narrationWarning = request.mode === 'cinematic_voice'
+    ? audioNarrationWarning(prepared.normalized.script, prepared.durationSec, prepared.normalized.locale ?? 'en')
+    : null;
   return {
     quoteId: quote.quoteId,
     expiresAt: quote.expiresAt.toISOString(),
     requestHash,
     summary: request,
+    ...(narrationWarning ? { narrationWarning } : {}),
     price: customerDisplayPrice(priceCents,currency),
     balance: {
       beforeCents: wallet.balanceCents,

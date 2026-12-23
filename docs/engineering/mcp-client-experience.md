@@ -1916,3 +1916,24 @@ curated fixture tracks the default environment. Its 70 decisions and 39
 policy checks remain unchanged. Offline checks give no new host evidence.
 On a future release, refresh host discovery and verify a new conversation,
 including the exact amount, explicit confirmation and returned take.
+
+### Audio timing before approval, 23 December 2026
+
+When a voice-over is likely to outlast a measured shot, the shared Audio
+preparation service adds the optional `narrationWarning` to the quote.
+Show the warning with the price. A revised line needs a fresh quote and
+approval. Neither a timing hint nor the editorial request grants permission
+to render. The connector checks the exact amount again at confirmation.
+
+The 18-tool in-memory fixture measured 1,544 instruction bytes. The UTF-8
+description of `prepare_audio_generation` measured 1,584 bytes for direct
+clients and 1,961 for the directory. Discovery and confirmation stayed at
+644 and 747 bytes. The directory output schema includes the optional string.
+Input schemas are unchanged. Removing only the new timing guidance in
+memory reproduced both preceding fingerprints. With the new guidance, the
+default fingerprint is
+`efefe3978ef2d451fab35d9a7c27a928a1f27a28698ccd812743d48fece3a278`
+and the Lyria 4 configuration gives
+`e6fa02e47056ffeb19ebd5ef74eda99953ba1db9f3e15dd2752307723cf8276f`.
+All 70 decisions and 39 checks are unchanged. These are local SDK and
+disposable database checks. Host discovery still needs release verification.

@@ -1067,6 +1067,14 @@ quotes, all pack prices and rollback. `tests/mcp-audio-services-postgres.test.ts
 checks that the earlier five-cent SFX approval cannot become a fifteen-cent
 charge and that replaying a fresh confirmation returns the existing job.
 
+For a new video soundtrack with a spoken line, both Seed versions use the
+estimated length of the entire line, even when the final mix cuts it short.
+The source length still controls the video and synchronized effects.
+Character-based voices count the full script. A duration-only illustration
+has no script, so its original duration still applies. Never feed an invented
+sentence to a duration-based audit. Frozen audits and accepted jobs keep
+their original amounts. Changing the line requires a fresh quote.
+
 ## GPT Image 2.5 edit-reference policy — 2026-09-16
 
 Flare and Sunburst image edits account for every source image in provider facts while including the first source image in the customer price. Each additional source image adds exactly 1 cent at standard output sizes or 2 cents at 4K. A one-output low-quality edit has a 2-cent customer minimum at standard sizes and a 3-cent minimum at 4K.

@@ -165,6 +165,42 @@ test('Audio prepare/confirm services preserve exact quote and reservation semant
     assert.equal((await pg.pool.query("SELECT count(*)::int n FROM app_receipts WHERE user_id=$1 AND type='charge'", [principal.userId])).rows[0].n, 1);
   });
 
+  await t.test('a soundtrack quote flags likely trimming before approval and preserves the full spoken line', async t => {
+    const principal = identity('202');
+    await seedWallet(principal, 1000);
+    await acceptReferenceRights(principal.userId, 'en');
+    const assetId = 'ma_22222222222222222222222222222222';
+    await pg.pool.query(`INSERT INTO media_assets
+      (id,public_id,user_id,kind,url,mime_type,size_bytes,status,metadata)
+      VALUES ('timing-video',$1,$2,'video','https://media.maxvideoai.com/timing.mp4','video/mp4',2048,'ready','{}')`,
+    [assetId, principal.userId]);
+    await insertAudioEnginePrice(pg);
+    t.after(() => pg.pool.query("DELETE FROM app_pricing_rules WHERE id='admin-audio-generation'"));
+    const env = { FAL_KEY: 'offline', MCP_AUDIO_EXTENDED_ENABLED: 'true', MCP_AUDIO_EXECUTION_MODE: 'site' };
+    const quote = createPrepareAudioGenerationService('https://maxvideoai.com', {
+      paidGenerationEnabled: () => true, listCapabilities: () => listMcpAudioCapabilities(env),
+      prepareRun: (body, userId) => prepareAudioRun(body, userId, {
+        env, pricingPolicy, inspectSourceVideo: async () => ({ durationSec: 8, width: 1280, height: 720 }),
+      }),
+    });
+    const request = (script: string) => quote({
+      surface: 'audio', engineId: 'audio-cinematic-voice', mode: 'cinematic_voice', prompt: '',
+      settings: { voiceModel: 'seed', mood: 'dreamy', musicEnabled: false, script },
+      references: [{ role: 'source_video', asset: { type: 'asset', kind: 'video', assetId } }],
+    }, principal);
+    const line = 'Stay '.repeat(150).trim();
+    const long = await request(line);
+    assert.match(long.narrationWarning ?? '', /60 s.*8 s.*full script/);
+    assert.equal(long.summary.settings.script, line);
+    assert.equal(long.price.amountCents, 95);
+    assert.equal(long.confirmationRequired, true);
+    const short = await request('Stay.');
+    assert.equal(short.narrationWarning, undefined);
+    assert.equal(short.price.amountCents, 40);
+    assert.notEqual(short.quoteId, long.quoteId);
+    assert.equal((await pg.pool.query("SELECT 1 FROM app_receipts WHERE user_id=$1 AND type='charge'", [principal.userId])).rowCount, 0);
+  });
+
   await t.test('moving SFX from the global ×1.30 to Audio ×3 requires fresh approval and a single charge', async t => {
     const principal = identity('201');
     await seedWallet(principal, 1000);

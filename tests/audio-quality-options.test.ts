@@ -10,6 +10,7 @@ import { generateSoundDesignTrack } from '../frontend/src/server/audio/providers
 import { readQuotedSoundDesignModel } from '../frontend/src/server/audio/audio-generate-snapshots';
 import { compareAudioQuote, compareSoundtrackQuote } from '../frontend/src/server/audio/compare-audio-quote';
 import { quotePublicAudioPricingSnapshot } from '../frontend/src/lib/pricing-public-quote';
+import { audioNarrationWarning } from '../frontend/src/lib/audio-narration-timing';
 
 test('price comparisons use rounded customer cents in a common currency', () => {
   const quote = { totalCents: 15, currency: 'USD' };
@@ -134,4 +135,45 @@ test('soundtrack comparisons reuse the validated video length and compare just t
     assert.equal(await compareSoundtrackQuote(current,dependency.pricingPolicy,{}),null);
   }
   assert.equal(probes,2,'one probe per explicit selection, none for display');
+});
+
+test('soundtrack timing shows only likely overruns on a valid clip and never repeats the script', () => {
+  const text = 'Stay '.repeat(150);
+  for (const duration of [null, undefined, NaN, 0, 2, 11]) assert.equal(audioNarrationWarning(text, duration), null);
+  for (const line of [' ', 'Stay.', 'Stay '.repeat(20)]) assert.equal(audioNarrationWarning(line, 8), null);
+  for (const [locale, price] of [['fr-FR', 'tout le texte'], ['es', 'todo el texto'], ['en', 'full script']]) {
+    const warning = audioNarrationWarning(text, 8, locale)!;
+    assert.match(warning, /60 s.*8 s/);
+    assert.ok(warning.includes(price));
+    assert.ok(!warning.includes('Stay'));
+  }
+});
+
+test('Seed narration is priced for the complete line, independently of the picture and effects', async () => {
+  const deps = { ...dependency, inspectSourceVideo: async () => ({ durationSec: 8, width: 1280, height: 720 }) };
+  const body = {
+    pack: 'cinematic_voice', mood: 'dreamy', sourceVideoUrl: 'https://fixture.example/film.mp4',
+    musicEnabled: false, script: 'Stay '.repeat(150).trim(),
+  } as const;
+  for (const voiceModel of [undefined, 'seed', 'seed-1.5'] as const) {
+    const request = { ...body, voiceModel, ...(voiceModel ? { voiceSampleUrl: clip.url } : {}) };
+    const run = await prepareAudioRun(request, 'test', deps);
+    const { pricingSnapshot: price, durationSec, inputKey } = run;
+    assert.equal(durationSec, 8);
+    assert.equal(price.base.seconds, 8);
+    assert.equal(price.base.amountCents, 12);
+    assert.equal(price.addons[0]?.amountCents, voiceModel === 'seed-1.5' ? 15 : 18.75);
+    assert.equal(price.totalCents, voiceModel === 'seed-1.5' ? 85 : 95);
+    assert.equal(quotePublicAudioPricingSnapshot({ ...run.normalized, durationSec }).totalCents, price.totalCents);
+    assert.equal(quotePublicAudioPricingSnapshot({ ...request, durationSec }).totalCents, price.totalCents);
+    assert.deepEqual(await compareSoundtrackQuote(run, dependency.pricingPolicy, { FAL_KEY: 'test' }), {
+      currency: 'USD', totalCents: voiceModel === 'seed-1.5' ? 95 : 105,
+    });
+    const short = await prepareAudioRun({ ...request, script: 'Stay.' }, 'test', deps);
+    assert.equal(short.pricingSnapshot.totalCents, 40);
+    if (voiceModel !== 'seed-1.5') {
+      const old = { inputKey, totalCents: 45, currency: 'USD', expiresAt: Date.now() + 60_000 };
+      assert.throws(() => assertExpectedAudioQuote(old, { inputKey, pricing: price }), { code: 'audio_quote_stale' });
+    }
+  }
 });

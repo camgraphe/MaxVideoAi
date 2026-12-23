@@ -6,6 +6,7 @@ import { PromptAssistanceComposer, type PromptAssistanceGenerationState } from '
 import { soundtrackAssistanceContext } from '@/lib/prompt-assistance/client-context';
 import { PROMPT_ASSISTANCE_PREVIEW } from '@/lib/prompt-assistance/preview-state';
 import { AUDIO_PROMPT_MAX_LENGTH, AUDIO_SCRIPT_MAX_LENGTH } from '@/lib/audio-generation';
+import { audioNarrationWarning } from '@/lib/audio-narration-timing';
 import { audioCreationGuide } from '../_lib/audio-creation-guide';
 import { audioSoundtrackCopy } from '../_lib/audio-soundtrack-copy';
 import styles from './audio-creation.module.css';
@@ -28,6 +29,7 @@ export function AudioSoundtrackWriting({seedBudget, accountId, locale, layers, b
   const copy = audioSoundtrackCopy(locale);
   const contextual = audioCreationGuide(locale).actions;
   const spoken = layers.voice;
+  const warning = spoken && !seedBudget?.tooLong ? audioNarrationWarning(script, layers.durationSec, locale) : null;
   const live = soundtrackAssistanceContext(layers);
   const limit = spoken ? seedBudget?.limit ?? AUDIO_SCRIPT_MAX_LENGTH : AUDIO_PROMPT_MAX_LENGTH;
   const actions = spoken ? (script.trim() ? [{ label: copy.timing, message: copy.fit }, contextual.voice[1]] : contextual.newVoice)
@@ -47,8 +49,10 @@ export function AudioSoundtrackWriting({seedBudget, accountId, locale, layers, b
           multiPromptEnabled={false} locale={locale} />
       </div>
       <textarea data-workspace-prompt data-assistance-draft={speech === spoken || undefined}
+        aria-describedby={speech && warning ? 'soundtrack-timing' : undefined}
         id={id} value={value} aria-invalid={budget?.tooLong || undefined} rows={3} maxLength={max} placeholder={speech ? copy.scriptHint : copy.promptHint}
         onChange={event => change(event.target.value)} />
+      {speech && warning && <p id="soundtrack-timing" className={styles.timing}>{warning}</p>}
     </>;
   };
   const editor = <div className={`app-prompt-surface ${styles.writing}`} data-song={spoken || undefined}>

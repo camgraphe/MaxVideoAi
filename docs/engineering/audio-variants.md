@@ -19,6 +19,13 @@ The cinematic modes accept 3–10 s clips. They replace the soundtrack and may
 trim generated stems to the source duration. The standalone voice preserves
 the returned audio file.
 
+For `cinematic_voice`, compare the script estimate with the source length
+using `audioNarrationWarning`. The console shows the hint beside the script.
+The shared quote returned to MCP, Studio and mobile includes an optional
+`narrationWarning` for likely overruns. Milo can propose a shorter line
+on request. Keep the original until the user applies the edit. The mix
+uses the measured picture length, while the price covers the entire line.
+
 | Voice route | Input and provider contract |
 | --- | --- |
 | [Seed Audio 1.5](https://fal.ai/models/bytedance/seed-audio-1.5/text-to-audio/api) | Direction and optional original recording. The app uses one speaker per request. No named preset. |

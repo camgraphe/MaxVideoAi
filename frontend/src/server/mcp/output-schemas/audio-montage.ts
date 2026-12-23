@@ -15,7 +15,9 @@ const audioRequest = z.object({
   settings: z.record(z.string(), z.union([z.string(), z.number(), z.boolean()])),
   references: z.array(z.object({ role: z.enum(['source_video', 'voice_sample']), asset: toolAsset }).passthrough()), outputCount: z.literal(1),
 }).passthrough();
-export const prepareAudioGenerationOutputSchema = z.object({ ...preparedQuoteFields, summary: audioRequest, fundingMode: z.literal('wallet') }).passthrough();
+export const prepareAudioGenerationOutputSchema = z.object({
+  ...preparedQuoteFields, summary: audioRequest, fundingMode: z.literal('wallet'), narrationWarning: z.string().optional(),
+}).passthrough();
 export const confirmAudioGenerationOutputSchema = z.object({ ...generationStatusFields, surface: z.literal('audio'), retryAfterSeconds: z.number().nullable() }).passthrough();
 const variantSettings = z.object({
   soundModel: z.enum(AUDIO_SOUND_MODELS).optional(),
