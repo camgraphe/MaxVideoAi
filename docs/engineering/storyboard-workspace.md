@@ -48,8 +48,11 @@ component under `_components/StoryboardAuthModal.tsx`.
 ## Provider and billing
 
 Storyboard Studio sends boards, edits and the optional bundled opening image to GPT Image
-2.6 Sunburst through the existing direct OpenAI Images provider. HD output uses
-2048 × 1152 and 1152 × 2048. The estimate and reservation both use the active
+2.6 Sunburst through the direct OpenAI Images provider. The optional HD opening,
+four-shot board and annotated HD board use 2048 × 1152 or the transposed size.
+Six and eight-shot image-only sheets use 1920 × 800 or 3840 × 1600, transposed
+in portrait. The generation quote and request both use the same template and
+output size. The video format remains 16:9 or 9:16 independently of the sheet. The estimate and reservation both use the active
 native tariff cell and the Storyboarder product rule with the historical customer
 price as a floor. OpenAI's published output component is the pre-generation
 supplier estimate. Prompt and reference input tokens are recorded from the
@@ -78,6 +81,71 @@ pinned bundled template. The server verifies owned originals against storage
 before preparing their signed URLs. A historical Storyboard image can also be
 read from its completed, owned job if the original output projection is absent.
 For edits, the verified original dimensions determine the historical price floor.
+
+## Grids, shot timing and review
+
+`frontend/lib/storyboard-grid.ts` owns all cell coordinates. Read left to
+right, top to bottom. Landscape has two rows, portrait has two columns. The
+default `visual` layout asks for equal, full-bleed stills. The optional
+`annotated` layout retains the existing space for notes. Older boards without
+a visual marker retain this layout. Regenerate the six visual masks with
+`pnpm --prefix frontend exec tsx scripts/prepare-storyboard-grids.ts`.
+The pinned template is a structural reference. A generated divider may
+deviate from it. Check the original before editing across a shifted divider.
+
+`storyboard-timing.ts` stores absolute boundaries in seconds at 0.1 second
+precision. The two endpoints are fixed. Four, six and eight panels span 6, 10
+and 15 seconds respectively. Numbered dialogue lines can target a panel.
+Unnumbered lines start at the second panel. The original image prompt records
+the timings, directions, fallback framing and sound cues so history, revisions
+and the video composer can reconstruct the same shot plan.
+
+The public example and private draft use `storyboard-prompt-preview.ts` to
+exercise the same mapping as an actual render. The editor always offers a
+timed text prompt. Every reference-mode shot points to a table cell, with its
+range, action and optional sound. Opening-only clips use a written sequence.
+There is no native multi-shot field or additional video mode. The full prompt
+fits 2,400 characters. It reserves room for every timing and up to 520
+characters of sound, then shortens long visual directions. Review abbreviated
+lines before sending. Timing is direction for the model, not an exact edit list.
+
+`useStoryboardReview` keeps local timing changes and free-text revisions per
+version and destination while browsing the last 30 edited boards in the mounted
+account. A draft can override a suggestion only for its exact base prompt.
+Selecting another version never hands off a revised prompt with the wrong
+image. Local review changes are transient. The account history stores the
+rendered version and its shot plan. A reload cannot restore unsent manual video
+edits.
+
+## Corrections and longer scenes
+
+`storyboardOperation` carries a parent job and either an edit (optionally with
+a sorted set of one-based panel numbers) or a continuation. The server verifies
+the completed, visible, owned original and compatible geometry before charging.
+A projected output tombstone takes precedence over any legacy image. The
+board’s first-frame child cannot serve as its parent. A continuation uses the
+template first and the previous board second, leaving room for three other
+images. A pending fourth reference blocks generation until removed. The prompt
+asks to pick up after the bottom-right frame while retaining cast and setting.
+
+`storyboardSequence` in the settings snapshot is derived by the server.
+It records the root, previous job, ordinal, cumulative start time and optional
+revision link and selected panels. Only this bounded projection accompanies
+recent board outputs. A revision occupies the same time range. A continuation
+starts at the end of the selected version. Video prompts start at zero on each
+board. Each clip still needs its own review, generation and subsequent edit.
+The history owner pages records and can look up an earlier board by job ID.
+
+`storyboard-panel-patch.ts` decodes the verified original and copies only the
+chosen rectangles from the full-size provider image. The delivered PNG and
+thumbnail share this patched source. The upstream model can redraw an entire
+sheet internally, so an edit uses the existing complete edit quote regardless
+of panel count. The original remains in history. Direct-provider recovery keeps
+the parent job ID, byte digest, dimensions and selected cells. It rechecks the
+original and reuses the received replacement on retry. An unavailable or
+changed original blocks publication of the unpatched provider result.
+
+For Milo chat ownership and proposal review see [Milo workflow chats](milo-workflow-chats.md#storyboard-studio).
 
 ## Browser storage and generator handoff
 
@@ -112,11 +180,18 @@ The two legacy destination aliases still resolve to their original engines.
 
 ## Verification
 
+- `tests/storyboard-studio-browser.test.ts` exercises the React editor in
+  Chromium and WebKit with local media and synthetic API responses. It covers
+  selective suggestions, timing, edits, handoff and a return to a previous board.
+- `tests/storyboard-grid-timing.test.ts` checks mask geometry and restores the
+  full timeline, shot sounds and revisions on every supported destination.
+- `tests/storyboard-milo.test.ts` checks both chats and the server guide.
+- `tests/storyboard-panel-patch.test.ts` compares actual output pixels.
+- `tests/storyboard-panel-edit-postgres.test.ts` checks original ownership,
+  failure and recovery with a disposable PG17 and local provider doubles.
 - `tests/storyboard-video-destinations.test.ts` exercises the effective workspace
   fields, formats and timings against the runtime catalogue, including the
   opening-only method and invalid engine/field pairings.
-
-
 - `tests/storyboard-account-lifecycle.test.ts`: actual controller, hooks and API
   adapters with controlled host auth/transport; A → B, logout, late history,
   uploads, edits, board/first-frame recovery, saves and same-user token refresh.

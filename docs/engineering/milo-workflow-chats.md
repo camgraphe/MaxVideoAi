@@ -32,6 +32,30 @@ The same tab restores its active chat after reload. There is no history picker o
 
 Deployed legacy clients used broad surface scopes. On first encounter, only their unresolved exchange or analysis identities cross into the new storage. They are settled under the original IDs without importing a mixed transcript or permitting new messages against that old scope. The user then starts a new workflow chat. Recovery never automatically dispatches another model call or repeats an analysis confirmation.
 
+## Storyboard Studio
+
+`image:storyboard` plans the shot list. `video:storyboard` refines the video
+prompt for the selected destination. Both use the existing signed-in composer,
+status checks, approval rules, provider transport and recovery. The web
+workspace loads the writer on demand under `NEXT_PUBLIC_PROMPT_ASSISTANCE_LIVE`.
+The usual server enablement and reference-analysis settings remain in force.
+
+A strict `storyboard` context supplies the brief, layout, orientation, cut
+boundaries and optional board number. The shot-list editor accepts 1,600
+characters with one numbered line per shot and a 150-character limit on each
+direction. A partial reply stays in review. After applying a proposal to the
+list, the user confirms which changed shots should replace the existing
+directions. Applying a suggestion never generates media. The separate video
+editor caps text at 2,400 characters and preserves the exact reviewed text in
+the account-bound handoff.
+
+`storyboard/_lib/storyboard-milo.ts` supplies only supported reference fields
+and actual asset or output identities. It excludes the template and never
+sends an arbitrary URL. When images cannot be verified, the writer indicates
+which part of the task can proceed from text. The assistant must distinguish
+a storyboard grid from a separate opening frame. Only the opening is available
+for the Kling 4.5 Preview handoff. See [Storyboard](storyboard-workspace.md).
+
 ## Language
 
 Milo's conversational reply honors the most recent applicable explicit reply-language instruction, including an ongoing preference still available in the conversation context. Otherwise it follows the language of the user's current own instruction, separately from quoted or supplied material, the editor and requested scripts/lyrics. If that language is unclear, it keeps the established conversation language; UI locale is only the last fallback.
