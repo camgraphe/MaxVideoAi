@@ -88,5 +88,23 @@
     "editorialPromptBreakdown": "The prompt brings the voices close over the engine and uses a stop bell and returning gulls to mark the journey home. The destination display briefly reads 12 despite the film title. Try identifying the bus by a painted symbol or a distinctive color if the route must stay recognizable across shots.",
     "targetKeyword": "Kling 4.5 45-second video",
     "intent": "prompt-example"
+  },
+  "crooked-kiss": {
+    "seoTitle": "Kling 4.5 Preview animated painting from one image",
+    "h1": "How a painted portrait keeps its texture across cuts",
+    "metaDescription": "Watch two painted faces come to life in a 16-second Kling 4.5 video. Reuse the opening image and prompt to test texture, close-ups and comic timing.",
+    "shortDescription": "The opening portrait cuts to ridges of paint and an eye sliding through pigment. Both red mouths peel away, meet in the space between the faces and disappear in a burst of yellow. A red wash spreads across the cheeks.",
+    "editorialPromptBreakdown": "A single image establishes the shape of the faces and the surface of the canvas. The prompt asks for a close-up of each mouth before the wide shot. The scrape, the pop and the kiss mark three distinct movements. Keep the original frame and give the mouths an extra beat of hesitation to change the rhythm.",
+    "targetKeyword": "Kling 4.5 animated painting",
+    "intent": "image-to-video"
+  },
+  "photo-finish": {
+    "seoTitle": "Kling 4.5 Preview vertical image-to-video example",
+    "h1": "How one portrait sets up a western in reverse shots",
+    "metaDescription": "See one portrait become a 12-second vertical comedy with Kling 4.5. Reuse the opening image and the full prompt to test camera cuts, dialogue and sound.",
+    "shortDescription": "The first frame holds on the outlaw’s face and belt. A reverse angle reveals a photographer under a black cloth. A rubber chicken squeaks, the woman laughs and the picture freezes in sepia while the laughter continues.",
+    "editorialPromptBreakdown": "The opening 9:16 image sets the framing. The prompt moves the camera to the opposite side of the street, then brings it back for one short line. The quiet beat after the squeak gives the laugh room to land. Keep the image and dialogue, then shorten the pause to see how it changes the reaction.",
+    "targetKeyword": "Kling 4.5 vertical image to video",
+    "intent": "image-to-video"
   }
 }

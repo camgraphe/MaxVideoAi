@@ -213,5 +213,55 @@
     "posterWidth": 976,
     "posterHeight": 416,
     "inputs": []
+  },
+  "crooked-kiss": {
+    "id": "job_7f17c657-6cf4-43ca-b5b0-b38e8ccce90e",
+    "copyId": "733e132e-565d-4564-970c-a33227057f40",
+    "sha256": "842b478cd6bf72c76b13b60efe828aab444c022fc6379be7b78ca44ab6942d1b",
+    "width": 720,
+    "height": 544,
+    "duration": 16.041995,
+    "durationSec": 16,
+    "resolution": "480p",
+    "aspectRatio": "4:3",
+    "mode": "i2v",
+    "prompt": "A sixteen-second original animated love comedy painted directly on coarse linen, framed in 4:3. Use the supplied painting as the opening composition. Then make the bold cuts below to explore this world from inside the painting. A moving cubist oil painting. Every frame is made of actual ridges of pigment, palette-knife scrapes, pasted paper and impatient charcoal. Shapes have real thickness. Let the paint drag and leave a history of each movement. No gallery, no picture frame, no view of an artist. The canvas is the entire world.\n\nTwo adult lovers in a waist-up double portrait. On the left an ochre woman with a black fan of hair and an impossibly long accordion neck. On the right an ultramarine man with one curled stroke for a moustache. Both are simultaneously full face and in profile. Two mismatched eyes on different planes of each face, great triangular noses, small thick vermilion mouths set absurdly far apart. They steal a glance. One eyebrow rotates like a clock hand. They lean in for a kiss.\n\nCut to an impossible view from above as their faceted cheeks fold like paper fans. The two sharp noses collide with a hollow wooden knock. Extreme close-up. One eye slides down an ochre cheek, dragging a charcoal streak behind it. The eyelid blinks in indignation. Cut between the two red mouths, each pursing with increasing impatience at the distance still to travel.\n\nMacro side view. One pair of red lips peels itself cleanly away from the ochre plane like a thick sticker made of paint. The other springs free from the blue. Jump cut wide. Two perfectly calm, completely mouthless portraits follow their own runaway lips with swiveling eyes. The little red shapes hop towards each other across empty cream linen. They kiss in midair with a magnificent loud smack. One burst of cadmium yellow. Cut to the stunned lovers going cross-eyed, then a wash of crimson blush running all the way down both angular necks. Hold the ridiculous final composition. Dry brush scratches, two plucked double-bass notes, woodblock, paper peeling and the kiss. No speech, typography or captions.",
+    "posterSha256": "2dffc4fa74fc30935575a7946554b33a62968f021dfc45c10f5bcdca96fa9082",
+    "posterExt": "jpg",
+    "posterWidth": 1280,
+    "posterHeight": 968,
+    "inputs": [
+      {
+        "sha256": "54783a8b3edccf4c2862b6f9c43bbf4cd3df9aa08da8af901564f68d7ac13d8f",
+        "width": 1448,
+        "height": 1086,
+        "ext": "webp"
+      }
+    ]
+  },
+  "photo-finish": {
+    "id": "job_fa82dcb4-7c88-4353-bd7f-01f44f85b656",
+    "copyId": "93cb1703-2ca9-4f83-8260-78c951e973f6",
+    "sha256": "e236aab599433ea6f665db310511b9af38ffe9a9695de632ce8a46e4632cbdf9",
+    "width": 480,
+    "height": 848,
+    "duration": 12.041667,
+    "durationSec": 12,
+    "resolution": "480p",
+    "aspectRatio": "9:16",
+    "mode": "i2v",
+    "prompt": "Make a twelve-second live-action western comedy in a vertical frame. Use the supplied frame as the opening shot. Cut to entirely new camera positions after it. Warm desert sun, sweat, scratched brass, a strong wind tugging at the turquoise neckerchief. Hold the tension of a showdown until the very last moment.\n\nOpen low and close on the outlaw. Her gloved fingers stiffen beside her belt. Tilt up to her hard stare under the brim of the black hat. A spur jingles. Cut across the dusty street. The skinny young man facing her is hiding under the black cloth of a great wooden plate camera on a tripod. He peeks out, terrified. Cut back tight on her eyes and mouth. In a low gravelly drawl she says, “Nobody ever got me to smile.”\n\nSnap to his hand behind his back. He whips out a ridiculous bright yellow rubber chicken beside the brass lens and gives it one determined squeeze. One long, truly pathetic squeak. A beat of silence. Reverse on her. She tries furiously to keep a straight face, then lets out an enormous snorting laugh and catches her hat with one hand. Flash powder goes off at the very peak of the laugh. Cut straight to the finished sepia portrait, full frame, frozen on that glorious laugh. Her laughter continues over the still for a second. Only the quoted speech. No lettering, no captions.",
+    "posterSha256": "aba16769d29b781e32563025886a5655c0e049b513cc457c8229e7a678d3f9e9",
+    "posterExt": "jpg",
+    "posterWidth": 720,
+    "posterHeight": 1272,
+    "inputs": [
+      {
+        "sha256": "a6bf3c30fe78b4a9fe8604af1e32c94408f2dc304f8eccf0096fd20aeb861394",
+        "width": 941,
+        "height": 1672,
+        "ext": "png"
+      }
+    ]
   }
 }

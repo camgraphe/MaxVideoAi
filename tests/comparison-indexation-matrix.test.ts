@@ -241,7 +241,7 @@ test('a noindex candidate with observed low demand gets an accurate rationale', 
   assert.deepEqual(english?.rationale, ['low_demand_outside_top_10']);
 });
 
-test('the generated inventory covers all 1011 localized published comparison URLs', () => {
+test('the generated inventory covers all 1017 localized published comparison URLs', () => {
   const artifacts = generateComparisonIndexationArtifacts() as {
     document: {
       summary: {
@@ -262,15 +262,17 @@ test('the generated inventory covers all 1011 localized published comparison URL
     markdown: string;
   };
 
-  assert.equal(artifacts.document.summary.publishedSlugs, 337);
-  assert.equal(artifacts.document.summary.totalUrls, 1011);
+  assert.equal(artifacts.document.summary.publishedSlugs, 339);
+  assert.equal(artifacts.document.summary.totalUrls, 1017);
   assert.equal(artifacts.document.summary.gscRowsOutsidePublishedSet, 21);
   assert.equal(artifacts.document.summary.gscRowsOutsidePublishedSetWithClicks, 2);
   assert.equal(artifacts.document.legacyGscRows.length, 21);
-  assert.equal(artifacts.document.rows.length, 1011);
+  assert.equal(artifacts.document.rows.length, 1017);
   for (const slug of [
     'kling-v4-vs-kling-v4-5-preview',
     'kling-v4-5-preview-vs-seedance-2-6',
+    'happywan-vs-kling-v4-5-preview',
+    'kling-v4-5-preview-vs-wan-3',
     'magi-2-vs-seedance-2-5',
     'happywan-vs-seedance-2-6',
     'kling-v4-vs-seedance-2-6',
@@ -289,14 +291,14 @@ test('the generated inventory covers all 1011 localized published comparison URL
   }
   assert.equal(
     new Set(artifacts.document.rows.map((row) => `${row.locale}:${row.slug}`)).size,
-    1011,
+    1017,
   );
   assert.equal(
     Object.values(artifacts.document.summary.byClassification).reduce(
       (sum, count) => sum + count,
       0,
     ),
-    1011,
+    1017,
   );
   assert.ok(
     artifacts.document.rows
@@ -332,5 +334,5 @@ test('the generator CLI writes the JSON and Markdown audit artifacts', () => {
   assert.equal(result.status, 0, result.stderr);
   assert.ok(existsSync('docs/seo/comparison-indexation-matrix-2026-07-08.json'));
   assert.ok(existsSync('docs/seo/comparison-indexation-matrix-2026-07-08.md'));
-  assert.match(result.stdout, /"totalUrls": 1011/);
+  assert.match(result.stdout, /"totalUrls": 1017/);
 });

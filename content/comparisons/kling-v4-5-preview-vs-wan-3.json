@@ -1,0 +1,117 @@
+{
+  "slug": "kling-v4-5-preview-vs-wan-3",
+  "en": {
+    "meta": {
+      "title": "Kling 4.5 Preview vs Wan 3 · Drafts or audio references?",
+      "description": "Compare Kling 4.5 Preview and Wan 3 for scenes with sound. Check 480p Drafts, 1080p prices, audio references and how to continue a shot.",
+      "titleBranding": "none"
+    },
+    "decisionSummary": "Use Kling 4.5 Preview for a sequence up to 45 seconds. Review a 480p Draft and finish it in 1080p before its deadline. Choose Wan 3 for clips up to 30 seconds guided by recorded sound or video.",
+    "showReferencePrice": true,
+    "heroIntro": "A museum thief plucks a laser like a harp. When the guard appears, the timing makes the joke. In Kling, describe the note, the pause and the reaction in one prompt. In Wan 3, upload a recording of the harp as an audio reference to guide the scene.",
+    "capabilityScoreboard": {
+      "title": "Directing sound and timing",
+      "scoreNote": "On our first Kling tests, the option to finish stayed open for about an hour. Use the deadline on the take itself. Each Draft and each confirmed 1080p finish has its own price."
+    },
+    "faq": {
+      "items": [
+        {
+          "question": "How do I time a cut in Kling 4.5 Preview?",
+          "answer": "Set the overall duration. Describe the wide shot, the close-up and the reaction in order. Say where you want the silence to begin, then watch a Draft with sound to see where the cut lands."
+        },
+        {
+          "question": "How many sound clips can I use in Wan 3?",
+          "answer": "In Reference mode, add up to five audio clips with a combined length of up to 15 seconds. Kling generates its own sound from the prompt and has no separate audio input."
+        },
+        {
+          "question": "What if my whole sequence lasts 36 seconds?",
+          "answer": "Kling can generate it as one take, with or without a Draft. In Wan 3, plan two separate clips and edit them together. For an extension, the source and new footage together must fit within 30 seconds."
+        },
+        {
+          "question": "Can I finish only the last shot of a Kling Draft?",
+          "answer": "The 1080p finish covers the whole take, including every shot. It preserves the edit, though small visual details can change. If only one shot needs a different action, generate that shot separately."
+        },
+        {
+          "question": "How do I compare costs when I already have footage?",
+          "answer": "The price above starts from text. In Wan 3, adding source video can change the quote. In Kling, add the cost of each Draft to the cost of any 1080p finish you confirm. Compare those totals before submitting."
+        }
+      ]
+    }
+  },
+  "fr": {
+    "meta": {
+      "title": "Kling 4.5 Preview vs Wan 3 · Draft ou référence audio ?",
+      "description": "Comparez Kling 4.5 Preview et Wan 3 pour une scène sonore. Draft 480p, tarif du 1080p, références audio et prolongation d’un plan.",
+      "titleBranding": "none"
+    },
+    "decisionSummary": "Kling 4.5 Preview réalise des séquences allant jusqu’à 45 secondes. Testez le Draft 480p et finalisez en 1080p avant l’heure limite. Wan 3 permet de guider une scène de 30 secondes au maximum avec un son ou une vidéo.",
+    "showReferencePrice": true,
+    "heroIntro": "Dans un musée, une voleuse pince un laser comme une corde de harpe. Tout le gag tient à l’entrée du gardien. Dans Kling, décrivez la note, le silence puis la réaction dans un seul prompt. Dans Wan 3, ajoutez un enregistrement de harpe comme référence sonore.",
+    "capabilityScoreboard": {
+      "title": "Diriger le son et le rythme",
+      "scoreNote": "Sur nos premières prises avec Kling, la finalisation est restée disponible environ une heure. Fiez-vous à l’heure limite affichée sur votre prise. Chaque Draft et chaque finalisation en 1080p ont leur propre tarif."
+    },
+    "faq": {
+      "items": [
+        {
+          "question": "Comment placer une coupe dans Kling 4.5 Preview ?",
+          "answer": "Réglez la durée totale. Décrivez dans l’ordre le plan large, le gros plan puis la réaction. Indiquez où commence le silence. Regardez le Draft avec le son pour vérifier le moment de la coupe."
+        },
+        {
+          "question": "Combien de sons Wan 3 accepte-t-il en référence ?",
+          "answer": "En mode Références, vous pouvez ajouter jusqu’à cinq extraits audio pour une durée cumulée de 15 secondes. Kling génère le son à partir du prompt et ne propose pas d’entrée audio séparée."
+        },
+        {
+          "question": "Comment réaliser une séquence de 36 secondes ?",
+          "answer": "Avec Kling, une seule prise suffit, avec ou sans Draft. Avec Wan 3, prévoyez deux vidéos distinctes à assembler au montage. Si vous prolongez un plan, la source et la suite doivent tenir ensemble dans 30 secondes."
+        },
+        {
+          "question": "Puis-je finaliser uniquement le dernier plan d’un Draft Kling ?",
+          "answer": "La finalisation en 1080p couvre tous les plans. Le montage est conservé, avec de possibles variations dans les détails. Si l’action change sur un seul plan, générez-le à part."
+        },
+        {
+          "question": "Comment comparer les prix si j’ai déjà une vidéo ?",
+          "answer": "Le tarif affiché ci-dessus part d’un texte. Dans Wan 3, la durée de la vidéo fournie peut modifier le devis. Dans Kling, additionnez les essais en Draft et les finalisations en 1080p que vous confirmez. Comparez les deux totaux avant de lancer le rendu."
+        }
+      ]
+    }
+  },
+  "es": {
+    "meta": {
+      "title": "Kling 4.5 Preview vs Wan 3 · Draft o referencias de audio",
+      "description": "Compara Kling 4.5 Preview y Wan 3 para escenas con sonido. Consulta precios en 1080p, Draft a 480p, referencias de audio y extensión de video.",
+      "titleBranding": "none"
+    },
+    "decisionSummary": "Kling 4.5 Preview crea secuencias de hasta 45 segundos. Revisa el Draft a 480p y finaliza en 1080p antes de la hora límite. Elige Wan 3 para guiar un video de hasta 30 segundos con grabaciones de audio o video.",
+    "showReferencePrice": true,
+    "heroIntro": "En un museo, una ladrona pulsa un láser como si fuera la cuerda de un arpa. El chiste depende del momento en que aparece el guardia. En Kling, describe la nota, la pausa y la reacción en un solo prompt. En Wan 3, usa una grabación del arpa como referencia de audio.",
+    "capabilityScoreboard": {
+      "title": "Controlar el sonido y el ritmo",
+      "scoreNote": "En nuestras primeras pruebas con Kling tuvimos cerca de una hora para finalizar. Consulta la hora límite que aparece en tu toma. Cada Draft y cada versión final en 1080p se cobran por separado."
+    },
+    "faq": {
+      "items": [
+        {
+          "question": "¿Cómo indico cuándo cortar en Kling 4.5 Preview?",
+          "answer": "Ajusta la duración total. Describe el plano general, el primer plano y la reacción en ese orden. Indica dónde empieza el silencio y reproduce el Draft con sonido para comprobar el momento del corte."
+        },
+        {
+          "question": "¿Cuántas referencias de audio admite Wan 3?",
+          "answer": "En el modo Referencias puedes agregar hasta cinco clips de audio con una duración total de hasta 15 segundos. Kling genera su propio sonido a partir del prompt y no tiene una entrada de audio independiente."
+        },
+        {
+          "question": "¿Cómo hago una secuencia de 36 segundos?",
+          "answer": "Kling puede generarla en una sola toma, con o sin Draft. En Wan 3, planea dos videos por separado y únelos en la edición. Al extender un video, el original y la continuación deben sumar como máximo 30 segundos."
+        },
+        {
+          "question": "¿Puedo finalizar solo el último plano de un Draft de Kling?",
+          "answer": "La versión en 1080p incluye todos los planos y conserva el montaje. Algunos detalles visuales pueden variar. Si solo quieres cambiar la acción de un plano, genéralo por separado."
+        },
+        {
+          "question": "¿Cómo comparo precios si ya tengo un video?",
+          "answer": "El precio de arriba corresponde a una generación desde texto. En Wan 3, agregar un video de origen puede cambiar la cotización. En Kling, suma el precio de cada Draft y el de cada versión final en 1080p que confirmes. Compara los totales antes de generar."
+        }
+      ]
+    }
+  }
+}

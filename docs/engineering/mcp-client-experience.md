@@ -2,8 +2,9 @@
 
 The exact model ID `kling-v4-5-preview` shares the two
 [video modes](mcp-mode-coverage.md) with Studio. The model guidance explains
-how to direct cuts in one prompt and when to choose a draft. It adds no
-ranking or inherited review. Clients can ask for current prices at either
+how to direct cuts in one prompt and when to choose a draft. The December 23
+editorial score and Create shortlist are specific to this version. They do
+not change the assistant shortlist. Clients can ask for current prices at either
 resolution. Keep draft finalization in Create and the approval flow for
 fresh renders in MCP. The tool descriptors and plugin package are unchanged.
 

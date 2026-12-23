@@ -3,7 +3,7 @@ import test from 'node:test';
 import { listFalEngines } from '../frontend/src/config/falEngines';
 import { coerceFormState } from '../frontend/app/(core)/(workspace)/app/_lib/workspace-engine-helpers';
 import { buildWorkspacePickerOptions } from '../frontend/app/(core)/(workspace)/app/_lib/workspace-model-picker';
-import { getPickerRecommendations } from '../frontend/lib/model-picker-policy';
+import { getPickerRecommendations, hasPickerLaunchBadge } from '../frontend/lib/model-picker-policy';
 import { workspaceModelPicks } from '../frontend/lib/workspace-model-picks';
 import type { WorkspaceModelSetup } from '../frontend/app/(core)/(workspace)/app/_lib/workspace-model-candidate';
 
@@ -17,7 +17,7 @@ function setup(id = 'wan-3-prime'): WorkspaceModelSetup {
 }
 test('approved recommendations preserve order and never invent absent models', () => {
   const groups = getPickerRecommendations(engines, 't2v');
-  assert.deepEqual(groups.map(group => group.ids), [['seedance-2-6', 'happywan', 'kling-v4'], ['wan-3', 'magi-2'], ['seedance-2-0-mini', 'minimax-h3']]);
+  assert.deepEqual(groups.map(group => group.ids), [['seedance-2-6', 'kling-v4-5-preview', 'happywan'], ['wan-3', 'magi-2'], ['seedance-2-0-mini', 'minimax-h3']]);
   assert.deepEqual(getPickerRecommendations([engine('wan-3')], 't2v').flatMap(group => group.ids), ['wan-3']);
   assert.ok(!getPickerRecommendations([{ ...engine('wan-3'), availability: 'paused' }], 't2v').length);
 });
@@ -35,11 +35,15 @@ test('Nano Banana 3 leads compatible image picks and declines unsupported modes'
   }
 });
 
-test('Kling 4 promotion preserves mode admission and the contextual Modify shortlist', () => {
-  const kling = engine('kling-v4');
+test('Kling 4.5 Preview promotion preserves mode admission and the contextual Modify shortlist', () => {
+  const kling = engine('kling-v4-5-preview');
+  assert.equal(hasPickerLaunchBadge(kling.id), true);
+  assert.equal(hasPickerLaunchBadge('kling-v4'), false);
+  assert.equal(workspaceModelPicks('kling-v4').create, undefined);
+  assert.equal(workspaceModelPicks(kling.id).modify, undefined);
   const quality = (catalogue: typeof engines, mode: 't2v' | 'i2v' | 'fl2v' | 'v2v') =>
     getPickerRecommendations(catalogue, mode).find(group => group.group === 'quality')?.ids ?? [];
-  assert.deepEqual(quality(engines, 'i2v'), ['seedance-2-6', 'happywan', 'kling-v4']);
+  assert.deepEqual(quality(engines, 'i2v'), ['seedance-2-6', 'kling-v4-5-preview', 'happywan']);
   assert.deepEqual(quality(engines.filter(item => item.id !== kling.id), 't2v'), ['seedance-2-6', 'happywan']);
   for (const excluded of [
     { ...kling, availability: 'paused' as const },
@@ -82,7 +86,7 @@ test('Create keeps web and mobile placement aligned without changing general ass
   const restricted = engines.map(item => item.id === 'seedance-2-6' ? { ...item, availability: 'paused' as const }
     : item.id === 'magi-2' ? { ...item, modeAvailability: { t2v: { available: false } } } : item);
   assert.deepEqual(getPickerRecommendations(restricted, 't2v').map(group => group.ids), [
-    ['happywan', 'kling-v4'], ['wan-3'], ['seedance-2-0-mini', 'minimax-h3'],
+    ['kling-v4-5-preview', 'happywan'], ['wan-3'], ['seedance-2-0-mini', 'minimax-h3'],
   ]);
 });
 test('Create budgets lead with Mini only when that model and mode are admitted', () => {

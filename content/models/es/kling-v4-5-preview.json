@@ -245,8 +245,8 @@
         {
           "id": "image",
           "label": "Primer fotograma",
-          "title": "Cambia de ángulo en plena acción",
-          "body": "Sube la imagen inicial con el formato que quieres para el corto. Describe el movimiento que ya empezó y pide otro ángulo de la misma acción.",
+          "title": "Cambia de ángulo a partir de un retrato",
+          "body": "Empieza con un retrato vertical. Pide un contraplano del fotógrafo y vuelve al rostro de la mujer para su diálogo. La cámara cambia de ángulo y el video conserva el formato del retrato.",
           "stages": [
             "Imagen inicial",
             "Acción y cortes",

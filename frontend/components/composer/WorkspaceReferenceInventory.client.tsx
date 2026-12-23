@@ -54,7 +54,7 @@ export function WorkspaceReferenceInventory({ fields, assets, locale, renderFiel
           title={entry.disabledReason ?? undefined}>
           <AppGlyph name={kind} /><span>{label}<small>{count}{capacity && capacity > 0 ? `/${capacity}` : ''}{entry.required && count < (entry.field.minCount ?? 1) ? ` · ${copy.required}` : ''}{entry.disabled ? ' · !' : ''}</small></span>
           </button>
-          <ReferenceRolesHelp label={`${help.label} ${label}`} description={explanation.description} />
+          <ReferenceRolesHelp label={help.label(label)} description={explanation.description} />
         </div>;
       })}</div> : null)}
     </div> : null}

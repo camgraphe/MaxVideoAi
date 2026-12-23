@@ -36,8 +36,17 @@ for (const [slot, film] of Object.entries(films)) {
     assert.equal(galleryCaptionTitle(film.id, film.prompt.slice(0, 60)), undefined);
     assert.equal(film.resolution, '480p');
     assert.ok(Math.abs(film.duration - film.durationSec) <= 0.1);
-    assert.equal(film.posterWidth, film.width);
-    assert.equal(film.posterHeight, film.height);
+    // Create uses thumbnails.ts's 720:-2 or 1280:-2 filter. Imported stills keep the MP4 dimensions.
+    const native = slot === 'photo-finish' || slot === 'crooked-kiss';
+    const width = native ? (film.aspectRatio === '9:16' ? 720 : 1280) : film.width;
+    assert.equal(film.posterWidth, width);
+    assert.equal(film.posterHeight, Math.round(film.height * width / film.width / 2) * 2);
+    if (native) {
+      assert.equal(film.inputs.length, 1);
+      const [source] = film.inputs;
+      assert.equal(source.ext, slot === 'photo-finish' ? 'png' : 'webp');
+      assert.ok(Math.abs(source.width / source.height - film.width / film.height) < 0.02);
+    }
     const canonicalUrl = buildExpectedVideoCanonicalUrl(film.id, identity.slug);
     const payload = {
       ...editorial[slot as keyof typeof editorial], modelSlug, examplesSlug, seoStatus: 'approved',

@@ -769,6 +769,13 @@ model and homepage callers. `video-seo-no-unused-price.test.ts` checks this owne
 boundary; the quote-context and detail tests retain actual reader price coverage.
 Removing an unused quote dependency alone does not establish a latency or CWV gain.
 
+Both paths use `frontend/server/reviewed-example-pricing.ts` for reviewed inputs.
+Kling 4.5 examples match the exact public copy and its submitted controls before
+quoting the requested seconds at the current tariff. The 480p setting survives
+portrait and widescreen encodes. The watch reader keeps image-to-video separate
+from text-only comparisons. This match grants no access to source images or draft
+receipts and does not change historical prices.
+
 ## Pricing route initial rendering
 
 The Pricing route starts `buildCurrentPricingHubData(locale)` once per render.

@@ -12,6 +12,7 @@ import { getComparePageOverride } from '../frontend/app/(localized)/[locale]/(ma
 import { featuredModelComparisons } from '../frontend/app/(localized)/[locale]/(marketing)/models/[slug]/_lib/model-page-cinematic-discovery';
 
 const launches = [
+  'happywan-vs-kling-v4-5-preview', 'kling-v4-5-preview-vs-wan-3',
   'kling-v4-vs-kling-v4-5-preview', 'kling-v4-5-preview-vs-seedance-2-6',
   'happywan-vs-seedance-2-6', 'kling-v4-vs-seedance-2-6', 'magi-2-vs-seedance-2-6',
   'seedance-2-5-vs-seedance-2-6', 'seedance-2-6-vs-wan-3', 'kling-v4-vs-wan-3',
@@ -46,6 +47,13 @@ test('featured launch pairs have localized answers, hub, sitemap, model and llms
       assert.ok(page?.decisionSummary && page.meta?.description && page.meta.title);
       assert.ok((page.faq?.items.length ?? 0) >= 2);
     }
+  }
+  for (const locale of ['en', 'fr', 'es'] as const) {
+    const authored = ['/ai-video-engines/kling-v4-vs-kling-v4-5-preview', '/ai-video-engines/kling-v4-5-preview-vs-seedance-2-6'];
+    const extra = featuredModelComparisons('kling-v4-5-preview', locale, authored);
+    assert.deepEqual(extra.map(link => link.href.split('/').pop()), [
+      'happywan-vs-kling-v4-5-preview', 'kling-v4-5-preview-vs-wan-3',
+    ]);
   }
   const links = featuredModelComparisons('happywan', 'fr', ['/fr/comparatif/happywan-vs-seedance-2-5?order=happywan']);
   assert.ok(links.some(link => link.href === '/comparatif/happywan-vs-seedance-2-6'));
