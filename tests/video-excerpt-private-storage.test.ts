@@ -84,7 +84,7 @@ test('reserved excerpt leaves remain compatible with existing producer fences', 
   assert.equal(calls, 1);
 });
 
-test('later thumbnail recovery reads the owned private source and writes a private reserved video thumbnail', async t => {
+test('a 200ms clip recovers from its first frame and keeps private storage and owner isolation', async t => {
   const { createRemoteVideoAssetThumbnail } = await import('../frontend/server/media-library/asset-media');
   const { ensureExecutableFfmpegPath } = await import('../frontend/server/ffmpeg-runtime');
   const ffmpeg = requireFrontend('@ffmpeg-installer/ffmpeg');
@@ -92,7 +92,7 @@ test('later thumbnail recovery reads the owned private source and writes a priva
   t.after(() => rm(directory, { recursive: true, force: true }));
   const fixture = resolve(directory, 'source.mp4');
   await promisify(execFile)(await ensureExecutableFfmpegPath(ffmpeg.path), [
-    '-v', 'error', '-f', 'lavfi', '-i', 'color=c=blue:s=64x64:r=24:d=1', '-c:v', 'libx264', '-threads', '1', '-an', '-y', fixture,
+    '-v', 'error', '-f', 'lavfi', '-i', 'color=c=blue:s=64x64:r=24:d=0.2', '-c:v', 'libx264', '-threads', '1', '-an', '-y', fixture,
   ], { timeout: 15000 });
   const bytes = await readFile(fixture);
   const puts: Array<InstanceType<typeof PutObjectCommand>['input']> = [];
@@ -118,6 +118,7 @@ test('later thumbnail recovery reads the owned private source and writes a priva
     assert.ok(Buffer.isBuffer(put.Body) && put.Body.length > 0);
     assert.equal(await createRemoteVideoAssetThumbnail({ userId: 'foreign', url: source }), null);
   }
+  assert.equal(await createRemoteVideoAssetThumbnail({ userId: 'owner', url: 'https://external.invalid/object.mp4' }), null);
   assert.equal(requests.length, 2);
   assert.equal(puts.length, 2);
   // Ordinary existing sources keep their original thumbnail behavior.

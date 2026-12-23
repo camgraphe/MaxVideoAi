@@ -3,7 +3,8 @@
 import { useLibraryDisplayAccess } from '@/hooks/useLibraryMediaAccess';
 import { isEditorialOwnedMediaUrl, mediaDisplayUrl } from '@/lib/media-read-access';
 import { useState } from 'react';
-import type { LibraryImageMedia } from '@/lib/library-image';
+import { isPlaceholderThumbnail } from '@/lib/thumbnail-placeholder';
+import { hasStoredLibraryThumbnail, type LibraryImageMedia } from '@/lib/library-image';
 
 /** Display only. Selection and generation retain the caller's original asset. */
 export function LibraryImageThumbnail({ asset, alt = '', className, posterOnly = false, originalOnly = false }: {
@@ -16,7 +17,9 @@ export function LibraryImageThumbnail({ asset, alt = '', className, posterOnly =
   const protectedPoster = isEditorialOwnedMediaUrl(asset.thumbUrl) && !asset.thumbnailAccessUrl;
   const { access, refresh, retired } = useLibraryDisplayAccess(asset, protectedPoster);
   const [failedThumbnail, setFailedThumbnail] = useState<string | null>(null);
-  const thumbnail = originalOnly ? null : mediaDisplayUrl(asset.thumbUrl, access.thumbnailAccessUrl) || null;
+  const candidate = mediaDisplayUrl(asset.thumbUrl, access.thumbnailAccessUrl);
+  const hasPoster = asset.thumbUrl ? hasStoredLibraryThumbnail(asset) : !posterOnly && Boolean(access.thumbnailAccessUrl);
+  const thumbnail = !originalOnly && hasPoster && !isPlaceholderThumbnail(candidate) ? candidate : null;
   const availableThumbnail = thumbnail !== failedThumbnail ? thumbnail : null;
   const displaySrc = posterOnly ? availableThumbnail : availableThumbnail ?? mediaDisplayUrl(asset.url, access.accessUrl);
   if (retired || !displaySrc) return null;

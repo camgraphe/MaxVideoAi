@@ -6,7 +6,7 @@ import { measureGeneratedVideoBuffer } from '@/server/media/generated-video-fact
 import { extractStorageKeyFromUrl, uploadFileBuffer, uploadImageToStorage } from '@/server/storage';
 import { privateMediaStorageScopeForKey } from '@/server/private-media-storage';
 import { createOwnedMediaReadUrl } from '@/server/owned-media-read-access';
-import { createUploadVideoThumbnail } from '@/server/upload-thumbnails';
+import { createUploadImageThumbnail, createUploadVideoThumbnail } from '@/server/upload-thumbnails';
 import { inferMimeFromUrl, type MediaKind } from '../media-library-records';
 
 export async function copyRemoteMedia(params: {
@@ -15,6 +15,7 @@ export async function copyRemoteMedia(params: {
   kind: MediaKind;
   mimeType?: string | null;
   fileName?: string | null;
+  createThumbnail?: boolean;
   ownedGeneratedVideo?: { mediaFacts: GeneratedVideoFacts | null };
 }, dependencies: { uploadImage?: typeof uploadImageToStorage } = {}): Promise<{ sourceSha256?: string; mediaFacts?: GeneratedVideoFacts | MediaFacts | null; url: string; thumbUrl: string | null; mimeType: string | null; width: number | null; height: number | null; sizeBytes: number | null }> {
   const sourceUrl = await createOwnedMediaReadUrl({ url: params.url, userId: params.userId });
@@ -43,7 +44,9 @@ export async function copyRemoteMedia(params: {
     return {
       sourceSha256: createHash('sha256').update(buffer).digest('hex'),
       url: upload.url,
-      thumbUrl: null,
+      thumbUrl: params.createThumbnail ? await createUploadImageThumbnail({
+        userId: params.userId, data: buffer, ownedLibraryPoster: true,
+      }) : null,
       mimeType: upload.mime,
       width: upload.width,
       height: upload.height,
@@ -65,8 +68,9 @@ export async function copyRemoteMedia(params: {
     ? await measureGeneratedVideoBuffer(buffer, upload.url, params.ownedGeneratedVideo.mediaFacts).catch(() => null)
     : audioProbe?.kind === 'audio' ? { source: 'probe' as const, durationSec: audioProbe.durationSec } : null;
   const thumbUrl =
-    params.kind === 'video'
+    params.kind === 'video' && params.createThumbnail !== false
       ? await createUploadVideoThumbnail({
+          ownedLibraryPoster: true,
           data: buffer,
           userId: params.userId,
           fileName: params.fileName,
@@ -89,10 +93,12 @@ export async function createRemoteVideoAssetThumbnail(params: {
   fileName?: string | null;
 }): Promise<string | null> {
   const controller = new AbortController();
+  const key = extractStorageKeyFromUrl(params.url);
+  if (!key || /[?#]/.test(params.url)) return null;
   const timeout = setTimeout(() => controller.abort(), 30_000);
   try {
     const sourceUrl = await createOwnedMediaReadUrl({ url: params.url, userId: params.userId });
-    const response = await fetch(sourceUrl, { signal: controller.signal });
+    const response = await fetch(sourceUrl, { signal: controller.signal, redirect: 'error' });
     if (!response.ok) return null;
     const buffer = Buffer.from(await response.arrayBuffer());
     if (!buffer.length) return null;
@@ -100,13 +106,11 @@ export async function createRemoteVideoAssetThumbnail(params: {
       data: buffer,
       userId: params.userId,
       fileName: params.fileName,
-      privateStorageScope: privateMediaStorageScopeForKey(extractStorageKeyFromUrl(params.url)),
+      privateStorageScope: privateMediaStorageScopeForKey(key),
+      ownedLibraryPoster: key.startsWith('media-assets/') || key.startsWith('editorial/'),
     });
-  } catch (error) {
-    console.warn('[media-library] failed to create remote video thumbnail', {
-      url: params.url,
-      error: error instanceof Error ? error.message : error,
-    });
+  } catch {
+    console.warn('[media-library] code=VIDEO_THUMBNAIL_UNAVAILABLE');
     return null;
   } finally {
     clearTimeout(timeout);

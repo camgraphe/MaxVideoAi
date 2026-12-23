@@ -55,3 +55,27 @@ test('library refuses foreign-owner signing and unauthenticated reads rather tha
   (globalThis as any).libraryReadFixture.owner=null;
   assert.equal((await route.GET(new NextRequest('https://app.test/api/media-library/assets'))).status,401);
 });
+
+test('owned Angle and import images have renewable thumbnail grants without signing a foreign source', async () => {
+  const route=await loaded;
+  const {NextRequest}=requireFrontend('next/server');
+  const owner='owner';
+  const assets=['angle','import'].flatMap(source=>['owner','other'].map(user=>({
+    source,kind:'image',id:source+user,userId:owner,publicId:'ma_'+'f'.repeat(32),
+    url:base+'/angle/'+user+'/view.png',thumbUrl:base+'/user-asset-thumbs/'+user+'/view.webp',metadata:{},
+  })));
+  (globalThis as any).libraryReadFixture={owner,assets};
+  const response=await route.GET(new NextRequest('https://app.test/api/media-library/assets?kind=image'));
+  assert.equal(response.status,200);
+  const items=(await response.json()).assets;
+  for (const [index,asset] of assets.entries()) {
+    assert.equal(items[index].url,asset.url);
+    if(index%2===0) {
+      assert.equal(items[index].readAccessOwnerId,owner);
+      assert.ok(new URL(items[index].thumbnailAccessUrl).searchParams.has('X-Amz-Signature'));
+    } else {
+      assert.equal(items[index].accessUrl,undefined);
+      assert.equal(items[index].thumbnailAccessUrl,undefined);
+    }
+  }
+});

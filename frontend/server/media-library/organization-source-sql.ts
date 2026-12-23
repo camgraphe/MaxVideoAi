@@ -12,10 +12,13 @@ export const assetProjection = ` 'asset'::text AS type,m.id,m.public_id AS "publ
   CASE WHEN m.source_output_id IS NOT NULL THEN COALESCE(NULLIF(m.metadata->>'originUrl',''),m.url) ELSE m.url END AS original,
   m.metadata->>'originUrl' AS provenance,m.source_job_id AS "jobId",${assetOutputIdSql()} AS "outputId",to_char(m.created_at AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.US"Z"') AS "createdAt",
   (m.deleted_at IS NULL AND m.status='ready') AS available`;
-/** Preserve legacy list inference when early uploads have no MIME metadata. */
+/** An MP4 container can be audio-only. Prefer the recorded MIME type to the extension. */
 export function legacyKindSql(): string {
-    return `CASE WHEN COALESCE(u.mime_type,'') LIKE 'video/%' OR u.url ~* '[.](mp4|webm|mov|m4v|avi|mkv)([?#].*)?$' THEN 'video'
-    WHEN COALESCE(u.mime_type,'') LIKE 'audio/%' OR u.url ~* '[.](mp3|wav|ogg|m4a|aac|flac)([?#].*)?$' THEN 'audio' ELSE 'image' END`;
+    return `CASE WHEN u.mime_type ILIKE 'video/%' THEN 'video'
+    WHEN u.mime_type ILIKE 'audio/%' THEN 'audio'
+    WHEN u.mime_type ILIKE 'image/%' THEN 'image'
+    WHEN u.url ~* '[.](mp4|webm|mov|m4v|avi|mkv)([?#].*)?$' THEN 'video'
+    WHEN u.url ~* '[.](mp3|wav|ogg|m4a|aac|flac)([?#].*)?$' THEN 'audio' ELSE 'image' END`;
 }
 export const legacyProjection = ` 'legacy'::text AS type,u.asset_id AS id,NULL::text AS "publicId",
   ${legacyKindSql()} AS kind,

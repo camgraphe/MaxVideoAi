@@ -416,21 +416,39 @@ the page and the reference picker. Styling is scoped under
 `.compact-library`, loaded after the app shell by `AppRuntime`; it does not import
 the prototype shell or override legacy card classes.
 
-The grid/list/mosaic layouts retain up to 96 recently visible cards for two minutes
-(or the current viewport if larger). `RecentMediaItems` stores only layout keys;
+The grid, list and mosaic layouts retain up to 96 recently visible cards for two minutes.
+When more than 96 are visible, the budget rises to 192 for two minutes from the last
+dense layout query. All current cards remain visible even beyond that budget.
+The scroll container reserves its scrollbar gutter to keep page appends from
+changing the available width. `RecentMediaItems` stores only layout keys and
 the existing image nodes survive short return scrolls, so private `no-store` thumbnails
 are not downloaded again. Entries removed from the current collection are retired;
 owner/scope unmounts clear the window. Expiry is pruned on the next layout query.
 There is no persistent byte cache, eager whole-library warmup or HTTP policy change.
 `media-library-management-browser` checks private no-store return scrolling and bounds.
+
+On 2026-12-23 the local Chromium pagination fixture started at 2056 × 1081 with
+60 results per page. It exercised widths 2044, 2056, 2068, 2056, 1875, 2056,
+1440 and 2056, then scrolled to 30, 200, 415, 600, 0, 180 and 0 pixels. Both
+runs requested the same 120 posters before interaction. For 180 distinct
+posters the baseline made 323 requests (143 repeats) and the updated version
+made 180 (zero repeats). This measures request churn with synthetic private
+no-store posters. It does not measure customer latency or Core Web Vitals.
+
 When pagination exceeds the retained window, React Aria can recycle a row wrapper
 for another media. `CompactThumbnail` is keyed by the media identity so its image
 decoder and failed-read state are recreated for that new media; a retained media
 keeps its existing node and healthy signed source. `media-gallery-pagination-dom`
 and the paginated management browser fixture cover append and return scrolling.
 
-Cards mount no video/audio. A stored thumbnail must be distinct from the original;
-legacy `thumbUrl===url`, missing thumbnails and AV URLs produce a placeholder.
+Cards mount no video or audio. A static loading indicator appears while a
+thumbnail is pending and clears on native image load.
+Missing thumbnails, legacy `/assets/frames/` artwork, AV URLs and thumbnails
+pointing at the original (including a different query string) produce a media
+icon in the compact grid. The picker retains the authorized image fallback.
+Legacy source and listing queries share `legacyKindSql`, which uses recorded
+image, video or audio MIME before falling back to filename extensions. This
+prevents an audio-only MP4 from becoming a duplicate video with no poster.
 Private thumbnail grants use `useLibraryMediaAccess` with the actual account and
 no mount-time renewal. Original/read refs and original download/source URLs stay
 on the retained media DTO. An unavailable or retired lease never authorizes

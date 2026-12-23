@@ -33,6 +33,7 @@ async function libraryFixture(existing: boolean, source = 'probe') {
     '@/server/storage': 'export const recordUserAsset = async value => fixture.mirrors.push(value);',
     './asset-listing': 'export const findLibraryAssetByOrigin = async () => null; export const listLibraryAssetPage = async () => ({items:[]});',
     './asset-resolvers': 'export const resolveReusableImageDisplay = async () => undefined; export const resolveReusableAssetThumbUrl = async value => value.thumbUrl ?? null; export const resolveReusableAssetPreviewUrl = async value => value.previewUrl ?? null;',
+    './owned-image-thumbnail': 'export const prepareOwnedImageThumbnail=async()=>{throw Error("Unexpected image preparation");};',
     './asset-media': 'export const copyRemoteMedia = async value => {fixture.copies++; return {url:"https://media.maxvideoai.com/copy.mp4",mimeType:"video/mp4",width:null,height:null,sizeBytes:123,thumbUrl:null};}; export const createRemoteVideoAssetThumbnail = async () => {throw Error("Unexpected thumbnail retry");};',
   };
   const compiled = await build({ absWorkingDir: frontend, entryPoints: ['server/media-library/assets.ts'], tsconfig: path.join(frontend, 'tsconfig.json'), bundle: true, platform: 'node', format: 'cjs', write: false,

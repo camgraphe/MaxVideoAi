@@ -1,3 +1,4 @@
+import { isPlaceholderThumbnail } from '@/lib/thumbnail-placeholder';
 import { imageDisplayFields } from '@/lib/image-display';
 import { buildStoredImageRenderEntries, parseStoredImageRenders, type ImageRenderEntry } from '@/lib/image-renders';
 import { libraryIdentityCtes } from './browse-identity-sql';
@@ -33,10 +34,10 @@ export async function persistAvailableJobOutputs(outputs: JobOutputRecord[], opt
   const execute = executor.query.bind(executor), available: JobOutputRecord[] = [];
   // Lock existing slots in purge order before INSERT: even a no-op conflict runs
   // storage/source triggers, and mixed-kind callbacks must not invert these locks.
-  const stored = await execute<{ job_id: string; kind: string; position: number; status: string; user_id: string | null; job_user_id: string | null }>(
+  const stored = await execute<{ job_id: string; kind: string; position: number; status: string; original: string; thumb_url: string | null; user_id: string | null; job_user_id: string | null }>(
     `WITH wanted AS (
        SELECT DISTINCT * FROM jsonb_to_recordset($1::jsonb) AS x("jobId" text,kind text,position integer)
-     ) SELECT o.job_id,o.kind,o.position,o.status,o.user_id,j.user_id AS job_user_id FROM job_outputs o
+     ) SELECT o.job_id,o.kind,o.position,o.status,o.user_id,COALESCE(o.storage_url,o.url) AS original,o.thumb_url,j.user_id AS job_user_id FROM job_outputs o
        JOIN wanted w ON o.job_id=w."jobId" AND o.kind=w.kind AND o.position=w.position
        JOIN app_jobs j ON j.job_id=o.job_id ORDER BY o.id FOR UPDATE OF o`,
     [JSON.stringify(outputs.map(({ jobId, kind, position }) => ({ jobId, kind, position })))]);
@@ -46,6 +47,10 @@ export async function persistAvailableJobOutputs(outputs: JobOutputRecord[], opt
     const existing = existingBySlot.get(JSON.stringify([output.jobId, output.kind, output.position]));
     if (existing && (existing.user_id !== output.userId || existing.job_user_id !== output.userId)) throw new Error('Job output ownership does not match the owning job.');
     if (existing?.status === 'deleted') continue;
+    // A provisional provider replay must not erase a later capture for these exact bytes.
+    const thumb = output.kind === 'video' && isPlaceholderThumbnail(output.thumbUrl)
+      && existing?.original === (output.storageUrl ?? output.url) && !isPlaceholderThumbnail(existing.thumb_url)
+      ? existing.thumb_url : output.thumbUrl;
     const persisted = await execute<{ id: string }>(
       `INSERT INTO job_outputs (
          id, job_id, user_id, kind, url, storage_url, thumb_url, preview_url, mime_type, width, height,
@@ -82,7 +87,7 @@ export async function persistAvailableJobOutputs(outputs: JobOutputRecord[], opt
         output.kind,
         output.url,
         output.storageUrl,
-        output.thumbUrl,
+        thumb,
         output.previewUrl,
         output.mimeType,
         output.width,
@@ -96,7 +101,7 @@ export async function persistAvailableJobOutputs(outputs: JobOutputRecord[], opt
     if (persisted.length !== 1) {
       throw new Error('Job output ownership does not match the owning job.');
     }
-    available.push(output);
+    available.push(thumb === output.thumbUrl ? output : { ...output, thumbUrl: thumb });
   }
   return available;
   };

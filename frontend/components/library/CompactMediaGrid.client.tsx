@@ -3,6 +3,8 @@ import { memo, useMemo, useRef, useState, type Ref } from 'react';
 import { Button, Checkbox, GridList, GridListItem, type Selection } from 'react-aria-components';
 import { Size, Virtualizer } from 'react-aria-components/Virtualizer';
 import { Check, Film, ImageIcon, Music2, ScanSearch } from 'lucide-react';
+import { hasStoredLibraryThumbnail } from '@/lib/library-image';
+import { mediaDisplayUrl } from '@/lib/media-read-access';
 import { useLibraryMediaAccess } from '@/hooks/useLibraryMediaAccess';
 import type { AssetBrowserAsset } from './AssetLibraryBrowser';
 import { compactLibraryCopy } from './compact-library-copy';
@@ -12,40 +14,20 @@ import { MediaGridLayout, MediaListLayout } from './MediaRetainedLayouts';
 export type MediaDisplayMode = 'mosaic' | 'grid' | 'list';
 const defaultAssetKey = (asset: AssetBrowserAsset) => asset.organization?.key ?? asset.id;
 const audioOptions = { rowSize: 64, gap: 4 };
-function sameResource(a: string, b: string) {
-  try {
-    const x = new URL(a),
-      y = new URL(b);
-    return x.origin + x.pathname === y.origin + y.pathname;
-  } catch {
-    return a === b;
-  }
-}
-/** Legacy thumbUrl can name the original itself. That role is never warmed in a grid. */
-function thumbnailRole(asset: AssetBrowserAsset) {
-  if (
-    !asset.thumbUrl ||
-    sameResource(asset.thumbUrl, asset.url) ||
-    /\.(mp4|webm|mov|m4v|mp3|wav|m4a|ogg|flac)(?:[?#]|$)/i.test(asset.thumbUrl)
-  )
-    return null;
-  return asset.thumbUrl;
-}
 function CompactThumbnail({ asset, userId }: { asset: AssetBrowserAsset; userId: string }) {
   const media = useLibraryMediaAccess({ userId, asset, refreshOnMount: false });
   const [failedSource, setFailedSource] = useState<string | null>(null);
-  const canonical = thumbnailRole(asset);
-  const src = media.retired
-    ? null
-    : canonical
-      ? (media.access.thumbnailAccessUrl ?? canonical)
-      : null;
+  const src = !media.retired && hasStoredLibraryThumbnail(asset)
+    ? mediaDisplayUrl(asset.thumbUrl, media.access.thumbnailAccessUrl)
+    : null;
   const Icon = asset.kind === 'video' ? Film : asset.kind === 'audio' ? Music2 : ImageIcon;
   // Stored private thumbnails must never pass through the public image optimizer.
   return src && src !== failedSource ? (
     // eslint-disable-next-line @next/next/no-img-element
     <img
+      key={src}
       src={src}
+      onLoad={event => { event.currentTarget.dataset.ready = 'true'; }}
       width={asset.width ?? undefined}
       height={asset.height ?? undefined}
       alt=""

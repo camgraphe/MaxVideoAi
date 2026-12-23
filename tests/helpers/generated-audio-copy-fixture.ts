@@ -21,7 +21,7 @@ export async function generatedAudioCopyFixture(bytes: Buffer, sourceUrl: string
     '@/server/owned-media-read-access': 'export const createOwnedMediaReadUrl=async ({url})=>{fixture.readUrls.push(url);return url};',
     '@/server/media/detect-has-audio': 'export const probeMediaBuffer=async()=>({kind:"audio",canonicalMime:"audio/mpeg",durationSec:10.371});',
     '@/server/media/generated-video-facts': 'export const measureGeneratedVideoBuffer=()=>{throw Error("Unexpected video probe")};',
-    '@/server/upload-thumbnails': 'export const createUploadVideoThumbnail=()=>{throw Error("Unexpected thumbnail")};',
+    '@/server/upload-thumbnails': 'export const createUploadVideoThumbnail=()=>{throw Error("Unexpected thumbnail")};export const createUploadImageThumbnail=createUploadVideoThumbnail;',
   };
   const bundle = await build({ absWorkingDir: frontend, entryPoints: ['server/media-library/asset-media.ts'],
     tsconfig: path.join(frontend, 'tsconfig.json'), bundle: true, platform: 'node', format: 'cjs', write: false,

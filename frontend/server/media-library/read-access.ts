@@ -11,9 +11,24 @@ export function libraryReadRevision(asset: Pick<MediaAssetRecord, 'url' | 'thumb
 
 export type LibraryReadAsset = Pick<MediaAssetRecord, 'id' | 'publicId' | 'kind' | 'source' | 'url' | 'thumbUrl' | 'previewUrl' | 'metadata'>;
 
-function canGrantLibraryRead(userId: string, asset: LibraryReadAsset): boolean {
+function canGrantLibraryRead(userId: string, asset: LibraryReadAsset, reference?: LibraryMediaReference): boolean {
   if (asset.source === 'upload') return !!extractStorageKeyFromUrl(asset.url);
-  return asset.source === 'saved_job_output' && !!ownedMediaStorageKeyForUrl({ userId, url: asset.url });
+  const ownedImport = (asset.source === 'angle' && asset.kind === 'image')
+    || (asset.source === 'import' && (asset.kind === 'image' || asset.kind === 'video'));
+  if (asset.source !== 'saved_job_output' && !ownedImport) return false;
+  if (ownedMediaStorageKeyForUrl({ userId, url: asset.url })) return true;
+
+  // Older ready outputs can have a provider original and private local variants.
+  // Keep the original unchanged. Only sign independently verified owned variants.
+  if (reference?.type !== 'job-output' || reference.kind !== 'video' || asset.kind !== 'video'
+    || asset.source !== 'saved_job_output' || !asset.thumbUrl || !ownedMediaStorageKeyForUrl({ userId, url: asset.thumbUrl })) return false;
+  try {
+    const url = new URL(asset.url);
+    return url.protocol === 'https:' && !url.username && !url.password && !url.port && !url.hash
+      && (url.hostname === 'fal.media' || url.hostname.endsWith('.fal.media'));
+  } catch {
+    return false;
+  }
 }
 
 /** The authenticated library can deliver private uploads and owned generation files. */
@@ -35,7 +50,7 @@ export async function createLibraryMediaReadAccess(userId: string, asset: Librar
 
 /** Same canonical descriptor for browse, renewal and successful upload serialization. */
 export function libraryMediaReadDescriptor(userId: string, asset: LibraryReadAsset, reference?: LibraryMediaReference): MediaReadAccess {
-  if (!canGrantLibraryRead(userId, asset)) return {};
+  if (!canGrantLibraryRead(userId, asset, reference)) return {};
   const sourceRef = reference ?? { type: asset.publicId ? 'asset' : 'legacy', assetId: asset.publicId ?? asset.id, kind: asset.kind };
   const readAccessRef: LibraryMediaReference = sourceRef.type === 'job-output'
     ? { type: sourceRef.type, jobId: sourceRef.jobId, outputId: sourceRef.outputId, kind: sourceRef.kind }

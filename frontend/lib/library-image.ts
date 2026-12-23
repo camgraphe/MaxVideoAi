@@ -1,3 +1,4 @@
+import { isPlaceholderThumbnail } from './thumbnail-placeholder';
 import type { MediaReadAccess } from './media-read-access';
 
 export type LibraryImageMedia = MediaReadAccess & {
@@ -20,15 +21,15 @@ export function isLibraryImageAsset(asset: LibraryImageMedia): boolean {
 export function hasStoredLibraryThumbnail(asset: LibraryImageMedia): boolean {
   if (
     !asset.thumbUrl ||
-    /\.(mp4|webm|mov|m4v|mp3|wav|m4a|ogg|flac)(?:[?#]|$)/i.test(asset.thumbUrl)
-  )
-    return false;
+    isPlaceholderThumbnail(asset.thumbUrl) ||
+    /\.(mp4|webm|mov|m4v|avi|mkv|mp3|wav|m4a|ogg|flac|aac)(?:[?#]|$)/i.test(asset.thumbUrl)
+  ) return false;
   try {
-    const thumb = new URL(asset.thumbUrl),
-      original = new URL(asset.url);
-    return (
-      thumb.origin + thumb.pathname !== original.origin + original.pathname
-    );
+    const base = 'https://library.invalid';
+    const thumb = new URL(asset.thumbUrl, base);
+    const original = new URL(asset.url, base);
+    if (!/^https?:$/.test(thumb.protocol)) return false;
+    return thumb.origin + thumb.pathname !== original.origin + original.pathname;
   } catch {
     return false;
   }

@@ -1,3 +1,4 @@
+import { hasStoredLibraryThumbnail } from '@/lib/library-image';
 import { parseImageDisplay } from '@/lib/image-display';
 import { query } from '@/lib/db';
 import { normalizeString, type MediaKind } from '../media-library-records';
@@ -10,45 +11,26 @@ export async function resolveReusableAssetThumbUrl(params: {
   sourceJobId?: string | null;
   sourceOutputId?: string | null;
 }): Promise<string | null> {
-  const directThumbUrl = normalizeString(params.thumbUrl);
-  if (directThumbUrl) return directThumbUrl;
-  if (!params.sourceJobId && !params.sourceOutputId) return null;
+  const usable = (value?: string | null) => {
+    const thumbUrl = normalizeString(value);
+    return hasStoredLibraryThumbnail({ url: params.normalizedUrl, thumbUrl }) ? thumbUrl : null;
+  };
+  const direct = usable(params.thumbUrl);
+  if (direct || (!params.sourceJobId && !params.sourceOutputId)) return direct;
 
-  const rows = await query<{ thumb_url: string | null }>(
-    `SELECT thumb_url
-       FROM job_outputs
-      WHERE user_id = $1
-        AND kind = $2
-        AND status <> 'deleted'
+  // A stale placeholder from the first callback can race the finished output.
+  // Never substitute a sibling when the supplied output id no longer matches.
+  const [row] = await query<{ thumb_url: string | null }>(
+    `SELECT thumb_url FROM job_outputs
+      WHERE user_id = $1 AND kind = $2 AND status = 'ready'
+        AND ($3::text IS NULL OR id = $3)
+        AND ($4::text IS NULL OR job_id = $4)
+        AND (url = $5 OR storage_url = $5)
         AND thumb_url IS NOT NULL
-        AND (
-          ($3::text IS NOT NULL AND id = $3::text)
-          OR (
-            $4::text IS NOT NULL
-            AND job_id = $4::text
-            AND (url = $5::text OR storage_url = $5::text)
-          )
-        )
-      ORDER BY
-        CASE
-          WHEN $3::text IS NOT NULL AND id = $3::text THEN 0
-          WHEN url = $5::text THEN 1
-          WHEN storage_url = $5::text THEN 2
-          ELSE 3
-        END,
-        position ASC,
-        created_at DESC
-      LIMIT 1`,
-    [
-      params.userId,
-      params.kind,
-      params.sourceOutputId ?? null,
-      params.sourceJobId ?? null,
-      params.normalizedUrl,
-    ]
+      ORDER BY position ASC, created_at DESC LIMIT 1`,
+    [params.userId, params.kind, params.sourceOutputId ?? null, params.sourceJobId ?? null, params.normalizedUrl]
   );
-
-  return normalizeString(rows[0]?.thumb_url) ?? null;
+  return usable(row?.thumb_url);
 }
 
 export async function resolveReusableAssetPreviewUrl(params: {

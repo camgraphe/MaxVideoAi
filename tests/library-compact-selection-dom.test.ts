@@ -237,6 +237,8 @@ test('compact grid keeps contained full ratios, audio rows and distinct thumbnai
     { ...row(2), name: 'legacy', thumbUrl: row(2).url },
     { ...row(3), kind: 'video', name: 'clip', thumbUrl: 'https://example.invalid/clip.mp4' },
     { ...row(4), kind: 'audio', name: 'song' },
+    { ...row(5), kind: 'video', name: 'blank', thumbUrl: '/assets/frames/thumb-16x9.svg' },
+    { ...row(6), kind: 'video', name: 'private', thumbUrl: 'https://storage.example/editorial/drafts/owned-media/by-content/owned/cover.jpg' },
   ];
   w.eval(bundle);
   try {
@@ -249,6 +251,10 @@ test('compact grid keeps contained full ratios, audio rows and distinct thumbnai
     );
     assert.equal(w.document.querySelector('img')?.getAttribute('width'), '400');
     assert.equal(w.document.querySelector('img')?.getAttribute('height'), '1200');
+    const waiting = w.document.querySelector('img');
+    assert.equal(waiting.hasAttribute('data-ready'), false);
+    await w.fx.act(async () => waiting.dispatchEvent(new w.Event('load')));
+    assert.equal(waiting.dataset.ready, 'true');
     const checkbox = w.document.querySelector('input[type=checkbox]');
     await w.fx.act(async () => checkbox.click());
     assert.equal(w.opened.length, 0);

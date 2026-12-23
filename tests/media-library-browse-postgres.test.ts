@@ -125,6 +125,17 @@ test('common browse filters owned identities before limit and retains totals, ve
       ('no-mime-image','old','https://test/old.png',NULL,'upload','{}'),
       ('no-mime-video','old','https://test/old.mp4',NULL,'upload','{}'),
       ('no-mime-audio','old','https://test/old.flac',NULL,'upload','{}')`);
+    await pg.pool.query(`INSERT INTO user_assets(asset_id,user_id,url,mime_type,source,metadata) VALUES
+      ('audio-only','container','https://test/song.mp4','audio/mp4','upload','{"durationSec":18}'),
+      ('audio-copy','container','https://test/copy.mp4','audio/mp4','upload','{"durationSec":12}');
+      INSERT INTO media_assets(id,public_id,user_id,kind,url,source,mime_type,metadata) VALUES
+      ('audio-copy','ma_eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee','container','audio','https://test/copy.mp4','upload','audio/mp4','{"durationSec":12}')`);
+    const audioPage = await browseLibrary({userId:'container',scope});
+    assert.equal(audioPage.totalCount,2,'audio MP4 mirrors are not additional videos');
+    assert.ok(audioPage.assets.every(row=>row.kind==='audio'));
+    assert.equal((await browseLibrary({userId:'container',scope:{...scope,kind:'video'}})).totalCount,0);
+    assert.equal((await findLibraryAssetByOrigin({userId:'container',kind:'audio',originUrl:'https://test/song.mp4'}, {ensureSchema:false}))?.kind,'audio');
+    assert.equal((await listLibraryAssetPage({userId:'container',kind:'video'}, {ensureSchema:false})).items.length,0);
     const inferred = await browseLibrary({ userId: 'old', scope });
     assert.equal(inferred.totalCount, 3);
     assert.deepEqual(new Set(inferred.assets.map(x => x.kind)), new Set(['image', 'video', 'audio']));

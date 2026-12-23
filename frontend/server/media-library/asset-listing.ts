@@ -142,13 +142,7 @@ export async function findLibraryAssetByOrigin(params: {
            u.asset_id AS id,
            NULL::text AS public_id,
            u.user_id,
-           CASE
-             WHEN COALESCE(u.mime_type, '') LIKE 'video/%'
-               OR u.url ~* '\\.(mp4|webm|mov|m4v|avi|mkv)([?#].*)?$' THEN 'video'
-             WHEN COALESCE(u.mime_type, '') LIKE 'audio/%'
-               OR u.url ~* '\\.(mp3|wav|ogg|m4a|aac|flac)([?#].*)?$' THEN 'audio'
-             ELSE 'image'
-           END AS kind,
+           ${legacyKindSql()} AS kind,
            u.url,
            u.metadata->>'thumbUrl' AS thumb_url,
            u.metadata->>'previewUrl' AS preview_url,
@@ -302,13 +296,7 @@ export async function listLibraryAssetPage(params: {
          u.asset_id AS id,
          NULL::text AS public_id,
          u.user_id,
-         CASE
-           WHEN COALESCE(u.mime_type, '') LIKE 'video/%'
-             OR u.url ~* '\\.(mp4|webm|mov|m4v|avi|mkv)([?#].*)?$' THEN 'video'
-           WHEN COALESCE(u.mime_type, '') LIKE 'audio/%'
-             OR u.url ~* '\\.(mp3|wav|ogg|m4a|aac|flac)([?#].*)?$' THEN 'audio'
-           ELSE 'image'
-         END AS kind,
+         ${legacyKindSql()} AS kind,
          u.url,
          u.metadata->>'thumbUrl' AS thumb_url,
          u.metadata->>'previewUrl' AS preview_url,

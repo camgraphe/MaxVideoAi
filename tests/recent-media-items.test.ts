@@ -22,3 +22,16 @@ test('all currently visible rows remain present even when the viewport exceeds t
   const recent=new RecentMediaItems<{key:number}>(2);
   assert.deepEqual(recent.include(items,key=>items[key]??null),items);
 });
+
+test('wide layouts keep a bounded return window when the viewport already contains over 96 cards', () => {
+  const items = Array.from({length:500},(_,key)=>({key}));
+  const recent = new RecentMediaItems<{key:number}>();
+  const visit = (first:number,count:number,now:number) =>
+    recent.include(items.slice(first,first+count),key=>items[key]??null,now);
+  visit(0,120,0);
+  assert.ok(visit(34,120,100).some(item=>item.key===0));
+  assert.ok(visit(0,90,200).some(item=>item.key===153),'slight resize keeps recently visible rows');
+  assert.ok(visit(210,134,300).length<=192);
+  assert.equal(visit(0,230,400).length,230,'never remove a visible card');
+  assert.equal(visit(10,8,121000).length,8,'expiry still applies');
+});

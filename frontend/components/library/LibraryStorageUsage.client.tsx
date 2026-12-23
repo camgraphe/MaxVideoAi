@@ -16,7 +16,9 @@ export function LibraryStorageUsage({ userId, locale }: { userId: string; locale
   const { data, error, mutate } = useSWR(['library-storage', userId, revision], async ([, owner]) => {
     const response = await ownedAuthFetch('/api/media-library/storage', owner);
     const body = await response.json();
-    if (!response.ok || !body.ok) throw new Error('STORAGE_UNAVAILABLE');
+    if (!response.ok || !body?.ok || ![body.usage?.recordedBytes, body.usage?.measuredFiles, body.usage?.totalFiles].every(Number.isFinite)) {
+      throw new Error('STORAGE_UNAVAILABLE');
+    }
     return body.usage as Usage;
   }, {
     keepPreviousData: false,

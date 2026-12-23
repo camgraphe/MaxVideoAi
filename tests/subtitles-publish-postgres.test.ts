@@ -64,6 +64,7 @@ test('published subtitle MP4 retains probed facts through the owned Studio media
     '@/server/storage':`export {extractStorageKeyFromUrl,ownedMediaStorageKeyForUrl,getStorageObjectMetadata,isAllowedAssetHost} from './server/storage';export const uploadFilePath=input=>fixture.upload(input);export const recordUserAsset=async()=>{};export const deleteStorageObjectByUrl=async()=>{throw Error('Unexpected remote deletion');};`,
     '@/server/upload-thumbnails':`export const createVideoThumbnailFromFile=async()=>${JSON.stringify(thumbnailUrl)};`,
     './asset-listing':'export const findLibraryAssetByOrigin=()=>{throw Error("No listing");};export const listLibraryAssetPage=findLibraryAssetByOrigin;',
+    './owned-image-thumbnail': 'export const prepareOwnedImageThumbnail=async()=>{throw Error("Unexpected image preparation");};',
     './asset-media':'export const copyRemoteMedia=()=>{throw Error("No remote copy");};export const createRemoteVideoAssetThumbnail=copyRemoteMedia;',
     './asset-resolvers':'export const resolveReusableImageDisplay=async()=>undefined;export const resolveReusableAssetPreviewUrl=async()=>null;export const resolveReusableAssetThumbUrl=async input=>input.thumbUrl;',
     '../../_lib/studio-route-utils':'export const resolveStudioRouteContext=async()=>fixture.owner?{userId:fixture.owner}:{response:new Response(null,{status:401})};export const studioJson=(body,init)=>new Response(JSON.stringify(body),init);',

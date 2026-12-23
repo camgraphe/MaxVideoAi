@@ -1726,6 +1726,35 @@ authenticated read/prepare flow and private Range responses on the Git preview;
 local encoder/adapter tests alone are not deployment qualification.
 
 
+### Saved library thumbnails
+
+The library treats empty frame artwork as an absent thumbnail. The shared
+`isPlaceholderThumbnail` and `hasStoredLibraryThumbnail` guards keep browser
+and server decisions aligned. Saved outputs first use a real thumbnail, then
+the exact ready output matching owner, source, kind and supplied IDs. When
+neither provides a poster, `copyRemoteMedia` uses the bytes already being
+saved. A short video may produce no frame at 750 ms, so the extractor also
+tries its first frame. Uploads and prepared excerpts retain their existing
+storage policies. New saved-copy derivatives and thumbnails of owned Angle
+and imported images use the protected owner-hashed storage namespace.
+`prepareOwnedImageThumbnail` accepts only a managed key for that owner and
+bounds reads to 32 MiB and ten seconds. These derivatives use renewable,
+account-scoped display grants. For older ready video outputs with a Fal
+original, a stored, owner-verified poster and an exact job-output reference
+allow renewable reads of owned variants. The provider URL stays unchanged.
+Selection and download use the original.
+
+When the completed poster arrives later, `adoptFinalOutputPoster` can replace
+a blank saved poster and the matching legacy mirror in one SQL statement.
+Replayed provisional video callbacks preserve a stored poster only for the
+same original. The browse path performs no storage writes or media extraction.
+For historical repair, first inventory read-only, scope changes to a bounded
+set of owned, active rows, and verify any persisted derivative with an
+authorized read and decode before linking it. Check exact stored snapshots
+and matching originals inside the transaction. Skip changed, foreign,
+deleted, external or ambiguous sources. Never modify job or payment status.
+The image-job projection workflow above remains separate.
+
 ### Prepared private/library image displays
 
 `server/image-renditions.ts`, re-exported by `image-thumbnails.ts`, prepares the

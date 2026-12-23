@@ -299,3 +299,52 @@ test('automatic cursor pages keep mosaic card identity while recycled image and 
     }
   } finally {await browser.close();await fixture.close();}
 });
+
+test('large mosaics retain private posters across a short return scroll and a width change', {timeout:60000}, async () => {
+  const dense = Array.from({length: 300}, (_, index) => ({
+    ...assets[index % assets.length], id: 'dense-' + index, name: 'Media ' + index,
+    width: index % 8 ? 1600 : 720, height: index % 8 ? 900 : 1280,
+    thumbUrl: '/poster-' + index + '.svg',
+    organization: {...assets[0].organization, key: 'dense-' + index},
+  }));
+  const fixture = await startWorkspaceReferenceFixture({source,config:{assets:dense},imageCacheControl:'private,no-store',
+    hostModules:referencePickerAuthModules('gallery-owner','fixture-only')});
+  const browser = await chromium.launch();
+  try {
+    const page = await browser.newPage({viewport:{width:2056,height:1081}});
+    const loads:string[]=[];
+    const errors:string[]=[];
+    page.on('pageerror',error=>errors.push(error.message));
+    page.on('request', request=>{if(request.url().includes('/poster-0.svg')) loads.push(request.url());});
+    await page.route('**/api/media-library/collections**',route=>route.fulfill({json:{ok:true,items:[],hasMore:false,nextCursor:null}}));
+    // A partial storage estimate must not break the rest of Media.
+    await page.route('**/api/media-library/storage',route=>route.fulfill({json:{ok:true,usage:{recordedBytes:0}}}));
+    await page.goto(fixture.url);
+    await expect(page.getByRole('button',{name:'Storage · Unavailable',exact:true})).toBeVisible();
+    assert.deepEqual(errors,[]);
+    const first = page.locator('[data-media-key="dense-0"] img');
+    const grid = page.locator('.compact-media-grid');
+    const loaded = () => first.evaluate((image:HTMLImageElement)=>image.complete && image.naturalWidth>0);
+    await expect.poll(loaded).toBe(true);
+    const original = await first.elementHandle();
+    assert.ok(original);
+    const settle = () => page.evaluate(() => new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve(true))))));
+    await settle();
+    assert.ok(await page.locator('[data-media-key]').count()>96);
+    await grid.evaluate(node=>{node.scrollTop=420;});
+    await settle();
+    await expect.poll(()=>grid.evaluate(node=>node.scrollTop)).toBe(420);
+    await grid.evaluate(node=>{node.scrollTop=0;});
+    await settle();
+    await page.setViewportSize({width:1950,height:1081});
+    await settle();
+    await page.setViewportSize({width:2056,height:1081});
+    await settle();
+    await expect.poll(loaded).toBe(true);
+    assert.equal(loads.length,1,'no-store first image should not require a second download');
+    assert.equal(await first.evaluate((image,previous)=>image===previous,original),true);
+    await grid.evaluate(node=>{node.scrollTop=node.scrollHeight;});
+    await settle();
+    assert.ok(await page.locator('[data-media-key]').count()<=192,'retention remains bounded');
+  } finally {await browser.close();await fixture.close();}
+});

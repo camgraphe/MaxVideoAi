@@ -1,4 +1,5 @@
 'use client';
+import { hasStoredLibraryThumbnail } from '@/lib/library-image';
 import type { ImageDisplay } from '@/lib/image-display';
 import type { LibraryMediaReference, LibraryOrganizationState } from '@/lib/media-library-organization';
 import type { LibraryBrowseScope } from '@/lib/library-browse';
@@ -430,7 +431,7 @@ function AssetLibraryCollection({
                         <div className="relative bg-placeholder" style={{ aspectRatio: '16 / 9' }}>
                           {asset.kind === 'video' ? (
                             <>
-                              {asset.thumbUrl ? (
+                              {hasStoredLibraryThumbnail(asset) ? (
                                 <LibraryImageThumbnail asset={asset} posterOnly className="absolute inset-0 h-full w-full object-cover" />
                               ) : (
                                 <div className="flex h-full w-full items-center justify-center bg-surface-2 text-text-secondary">

@@ -29,6 +29,11 @@ test('stored signed and unknown-host thumbnails retain exact URLs, lazy loading 
       assert.equal(img.getAttribute('src'), asset.url);
       assert.equal(asset.thumbUrl, thumbUrl, 'display fallback must not change selection identity');
     }
+    for (const invalid of ['https://cdn.example/assets/frames/thumb-16x9.svg?size=640', '/assets/frames/thumb-9x16.svg', '/clip.mp4', '/same.mp4?variant=poster']) {
+      const asset = { url: '/same.mp4', thumbUrl: invalid };
+      await act(async () => root.render(React.createElement(LibraryImageThumbnail, {asset, posterOnly:true})));
+      assert.equal(dom.window.document.querySelectorAll('img').length, 0);
+    }
     const poster = { url: 'https://private.example/full-video.mp4', thumbUrl: 'https://private.example/missing-poster.jpg' };
     await act(async () => root.render(React.createElement(LibraryImageThumbnail, { asset: poster, posterOnly: true })));
     await act(async () => dom.window.document.querySelector('img')!.dispatchEvent(new dom.window.Event('error')));
