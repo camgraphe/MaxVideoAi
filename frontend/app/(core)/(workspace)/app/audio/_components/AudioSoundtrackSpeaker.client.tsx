@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { ChevronDown, Pause, Play, Plus, X } from 'lucide-react';
+import { ArrowLeft, ChevronDown, Upload, Pause, Play, Plus, X } from 'lucide-react';
 import { createPortal } from 'react-dom';
 import { findElevenVoice } from '@/lib/audio-eleven-voices';
 import { isElevenVoice, isMinimaxVoice, type AudioVoiceGender } from '@/lib/audio-generation';
@@ -46,6 +46,15 @@ export function AudioSoundtrackSpeaker({ locale, selection, onChange, voiceGende
       retryLabel={copy.retry} renderAudio={(url, onError) => <AudioTakePlayer compact label={copy.reference}
         locale={locale} copy={copy} source={url} seconds={sample.mediaFacts?.durationSec} onSourceError={onError} />} />
     <button type="button" onClick={onRemove} aria-label={copy.remove} title={copy.remove}><X size={16} aria-hidden /></button>
+  </div>;
+  if (selection.referenceRequired) return <div className={video.speaker}>
+    <button type="button" aria-label={copy.backToVoices} title={copy.backToVoices} onClick={onRemove}>
+      <ArrowLeft size={16} aria-hidden />
+    </button>
+    <strong>{text.imported}</strong>
+    <button type="button" disabled={busy} onClick={onImport}>
+      <Upload size={15} aria-hidden />{busy ? copy.loading : copy.import}
+    </button>
   </div>;
   return <div className={video.speaker}>
     {voiceModel === 'seed-1.5' && <AudioVoiceTypes copy={copy} value={voiceGender} onChange={setVoiceGender} />}

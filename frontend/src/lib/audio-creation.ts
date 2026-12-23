@@ -126,10 +126,10 @@ export function buildAudioCreationRequest(intent: AudioCreationIntent, draft: Au
     if (isElevenVoice(voiceModel)) return { ...voice, elevenVoiceId: draft.elevenVoiceId,
       elevenStability: draft.elevenStability, elevenSimilarityBoost: draft.elevenSimilarityBoost };
     if (voiceModel === 'qwen3-1.7b') return { ...voice,
-      ...(draft.reference ? { voiceSampleUrl: draft.reference.url } : { qwenVoice: draft.qwenVoice }) };
+      ...(draft.reference ? { voiceSampleUrl: draft.reference.url } : draft.referenceRequired ? {} : { qwenVoice: draft.qwenVoice }) };
     const controls = { seedAudioSpeed: draft.speed, seedAudioVolume: draft.volume, seedAudioPitch: draft.pitch };
     if (isMinimaxVoice(voiceModel)) return { ...voice, ...controls, minimaxVoiceId: draft.minimaxVoiceId };
-    return { ...voice, ...controls, ...(voiceModel === 'seed' && !draft.reference ? { seedAudioVoice: draft.voice } : {}),
+    return { ...voice, ...controls, ...(voiceModel === 'seed' && !draft.reference && !draft.referenceRequired ? { seedAudioVoice: draft.voice } : {}),
       voiceSampleUrl: draft.reference?.url, seedAudioOutputFormat: draft.outputFormat, seedAudioSampleRate: draft.sampleRate,
       voiceDelivery: draft.voiceDelivery, voiceProfile: draft.voiceProfile,
       ...(!draft.reference && !draft.referenceRequired ? { voiceGender: draft.voiceGender } : {}) };

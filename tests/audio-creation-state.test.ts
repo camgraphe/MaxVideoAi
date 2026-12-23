@@ -315,6 +315,33 @@ test('choosing a reference cannot silently quote a different voice if the sample
   assert.equal(lost.voiceModel, 'seed-1.5');
 });
 
+test('reusing a sample keeps the named voice and its settings available when removing that sample', () => {
+  const preferred = {
+    ...newAudioDraft('voice'), voiceModel:'eleven-v4-turbo' as const, elevenVoiceId:'Xb7hH8MSUJpSbSDYk0k2',
+    elevenStability:0, elevenSimilarityBoost:0.93, voiceBitrateKbps:192, voiceGender:'male', qwenVoice:'Vivian',
+  };
+  for (const voiceModel of ['qwen3-1.7b','seed-1.5','seed'] as const) {
+    const historical = { pack:'voice_only', voiceModel, voiceMode:'clone', script:'Turn left.' };
+    for (const voiceSampleUrl of [undefined, '   ', 'https://fixture.example/owned.wav']) {
+      const patch = audioCreationReusePatch({ ...historical, refs:{voiceSampleUrl} }, preferred, 'My voice');
+      const draft = repairAudioCreationDraft('voice', { ...preferred, ...patch });
+      assert.equal(draft.referenceRequired,true);
+      assert.equal(isAudioDraftReady('voice',draft),Boolean(voiceSampleUrl?.trim()));
+      const sent = buildAudioCreationRequest('voice', draft, 'en');
+      assert.equal(sent.voiceModel,voiceModel);
+      assert.equal(sent.voiceSampleUrl, voiceSampleUrl?.trim() || undefined);
+      for (const key of ['elevenVoiceId','voiceGender','qwenVoice','seedAudioVoice','voiceBitrateKbps']) {
+        assert.ok(!(key in sent), key + ' should stay out of reference creation');
+      }
+      const back = { ...draft, voiceModel:draft.catalogVoiceModel!, reference:null, referenceRequired:false };
+      assert.deepEqual(buildAudioCreationRequest('voice',back,'en'),
+        buildAudioCreationRequest('voice',{...preferred,script:historical.script},'en'));
+      assert.equal(back.voiceGender,preferred.voiceGender);
+      assert.equal(back.qwenVoice,preferred.qwenVoice);
+    }
+  }
+});
+
 test('blank pre-upgrade tabs get the two current choices, intentional clears and authored historical versions stay intact', async () => {
   const env = environment();
   let state!: ReturnType<typeof useAudioCreationDraft>;

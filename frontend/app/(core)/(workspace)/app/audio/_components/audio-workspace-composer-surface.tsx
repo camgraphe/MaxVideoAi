@@ -231,7 +231,7 @@ export function AudioWorkspaceComposerSurface({
   );
   const options = (
     <section className="grid gap-4 lg:grid-cols-2">
-      {showVoiceFields && <AudioSoundtrackPicker {...voiceControls} locale={mix.locale} hasSample={Boolean(voiceSample)} busy={isUploadingVoice} />}
+      {showVoiceFields && <AudioSoundtrackPicker {...voiceControls} locale={mix.locale} hasSample={Boolean(voiceSample || voiceControls.selection.referenceRequired)} busy={isUploadingVoice} />}
       <AudioOptionsSection inline={sourceVideoRequired} quotedProviders={quotedProviders} allowFormat={allowFormat} allowSpeed={allowSpeed}
         copy={copy}
         durationOptions={durationOptions}
@@ -342,7 +342,8 @@ export function AudioWorkspaceComposerSurface({
             layers={{ voice: showVoiceFields, voiceModel:mix.voiceModel, stereo:mix.stereo, musicEnabled, musicModel,
               durationSec:sourceVideo?.durationSec, language:mix.language, mood, intensity, musicBpm,
               voiceGender:voiceControls.voiceGender, voiceProfile:voiceControls.voiceProfile, voiceDelivery:voiceControls.voiceDelivery,
-              elevenVoiceId:voiceControls.selection.elevenVoiceId, hasVoiceSample:Boolean(voiceSample) }}
+              elevenVoiceId:voiceControls.selection.elevenVoiceId, hasVoiceSample:Boolean(voiceSample),
+              awaitingVoiceSample: Boolean(voiceControls.selection.referenceRequired && !voiceSample) }}
             onGenerationStateChange={mix.onMiloState} prompt={mix.prompt} script={mix.script}
             setPrompt={setPrompt} setScript={setScript} />
         ) : (

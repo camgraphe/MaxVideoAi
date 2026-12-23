@@ -48,6 +48,9 @@ function OwnedAudioCreationWorkspace({ userId, lipSyncEnabled, lyria4Enabled }: 
   const router = useRouter();
   const { locale } = useI18n();
   const requestedIntent = params?.get('intent');
+  const queryJob = requestedIntent === 'video' ? null : params?.get('job');
+  const [resolvedLink, setResolvedLink] = useState<string | null>(null);
+  const resolvingLink = Boolean(queryJob && queryJob !== resolvedLink && (!isAudioIntent(requestedIntent) || params?.get('reuse') === '1'));
   const intent: AudioCreationIntent = isAudioIntent(requestedIntent) ? requestedIntent : 'voice';
   const copy = audioCreationCopy(locale);
   const { draft, update, saved, prepareArrangement } = useAudioCreationDraft(userId, intent, lyria4Enabled ? 'lyria-4' : 'lyria-3.5');
@@ -58,7 +61,7 @@ function OwnedAudioCreationWorkspace({ userId, lipSyncEnabled, lyria4Enabled }: 
     const patch = plan.choice === 'quality' ? plan.eco : plan.quality;
     return patch ? buildAudioCreationRequest(intent,{...draft,...patch},locale) : undefined;
   }, [intent,draft,locale]);
-  const { quote, loading, error: quoteError, retry, isCurrent: isCurrentQuote } = useAudioCreationQuote(body, userId, isAudioDraftReady(intent, draft) && requestedIntent !== 'video', comparison);
+  const { quote, loading, error: quoteError, retry, isCurrent: isCurrentQuote } = useAudioCreationQuote(body, userId, isAudioDraftReady(intent, draft) && requestedIntent !== 'video' && !resolvingLink, comparison);
   const [miloGeneration,setMiloGeneration] = useState<PromptAssistanceGenerationState>({blocked:false,hint:null});
   const miloGenerationCurrent = useRef(true);
   useLayoutEffect(() => { miloGenerationCurrent.current = !miloGeneration.blocked; }, [miloGeneration.blocked]);
@@ -89,8 +92,9 @@ function OwnedAudioCreationWorkspace({ userId, lipSyncEnabled, lyria4Enabled }: 
     if ('reference' in patch) {
       // Removing Audio 1 from Milo or the console must bring back the same voice.
       // An explicit choice from a saved take always wins.
-      const previousVoice = !patch.reference && draft.referenceRequired && draft.catalogVoiceModel;
-      update({ ...(previousVoice ? { voiceModel: previousVoice } : {}), ...patch, referenceRequired: Boolean(patch.reference) });
+      const referenceRequired = Boolean(patch.reference) || patch.referenceRequired === true;
+      const previousVoice = !referenceRequired && draft.referenceRequired && draft.catalogVoiceModel;
+      update({ ...(previousVoice ? { voiceModel: previousVoice } : {}), ...patch, referenceRequired });
     } else update(patch);
   };
   const [libraryOpen, setLibraryOpen] = useState(false);
@@ -109,6 +113,7 @@ function OwnedAudioCreationWorkspace({ userId, lipSyncEnabled, lyria4Enabled }: 
       return;
     }
     const sequence = ++restoreSequence.current;
+    if (preview) setResolvedLink(new URL(window.location.href).searchParams.get('job'));
     setSelectingJobId(jobId);
     // The feed already owns the playable media URLs. Show that result immediately while
     // the detail request enriches settings and provider metadata in the background.
@@ -132,20 +137,34 @@ function OwnedAudioCreationWorkspace({ userId, lipSyncEnabled, lyria4Enabled }: 
           router.replace(`${pathname}?intent=video&job=${encodeURIComponent(jobId)}`, { scroll: false });
           return;
         }
+        // Media and Activity link by job ID alone. Derive the tab from an owned
+        // read without replacing a draft or fighting an explicit navigation.
+        const url = new URL(window.location.href);
+        if (!preview && job.jobId === jobId && url.searchParams.get('job') === jobId && !isAudioIntent(url.searchParams.get('intent')) && url.searchParams.get('intent') !== 'video') {
+          const pack = job.settingsSnapshot?.pack;
+          const destination = pack === 'cinematic' || pack === 'cinematic_voice'
+            ? 'video' : AUDIO_CREATION_INTENTS.find(key => AUDIO_INTENT_PACK[key] === pack);
+          if (destination) {
+            url.searchParams.set('intent', destination);
+            window.history.replaceState(null, '', url);
+            if (destination === 'video') return;
+          }
+        }
         setResult(job);
       }
     } catch { if (stillOwned() && sequence === restoreSequence.current) setNotice(copy.error); }
     finally {
       if (stillOwned() && sequence === restoreSequence.current) {
+        if (!preview) setResolvedLink(jobId);
         setSelectingJobId(current => current === jobId ? null : current);
       }
     }
   }, [copy.error, stillOwned, userId, setResult, router, pathname]);
-  const queryJob = params?.get('job');
   useEffect(() => {
-    if (queryJob && requestedIntent !== 'video') void selectJob(queryJob);
+    setResolvedLink(null);
+    if (queryJob) void selectJob(queryJob);
     return invalidateRestoreSequence;
-  }, [invalidateRestoreSequence, queryJob, requestedIntent, selectJob]);
+  }, [invalidateRestoreSequence, queryJob, selectJob]);
   const chooseIntent = (next: AudioCreationIntent) => {
     if (next === 'music' || next === 'song') prepareArrangement(next);
     // Next's native history integration updates useSearchParams without an RSC navigation.
@@ -232,11 +251,15 @@ function OwnedAudioCreationWorkspace({ userId, lipSyncEnabled, lyria4Enabled }: 
     } else field?.focus();
   };
   // Cross-intent reuse waits for navigation and an owned job read, then applies once.
-  const reuseRef = useRef('');
   useEffect(() => {
-    if (params?.get('reuse') === '1' && result?.jobId === queryJob && AUDIO_INTENT_PACK[intent] === result?.settingsSnapshot?.pack && reuseRef.current !== `${userId}:${queryJob}:${intent}`) {
-      reuseRef.current = `${userId}:${queryJob}:${intent}`; reuse();
-    }
+    if (!queryJob || queryJob !== resolvedLink || result?.jobId !== queryJob || params?.get('reuse') !== '1' ||
+        AUDIO_INTENT_PACK[intent] !== result.settingsSnapshot?.pack) return;
+    const url = new URL(window.location.href);
+    if (url.searchParams.get('job') !== queryJob || url.searchParams.get('reuse') !== '1') return;
+    // A reload after typing the next line must never reapply the previous script.
+    url.searchParams.delete('reuse');
+    window.history.replaceState(null, '', url);
+    reuse();
   });
   const navigation = <AudioIntentNavigation locale={locale} intent={requestedIntent === 'video' ? 'video' : intent}
     copy={copy} pathname={pathname ?? '/app/audio'} onChoose={chooseIntent} />;

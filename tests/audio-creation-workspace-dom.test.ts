@@ -47,14 +47,22 @@ test('actual workspace handles local intent history and retires stale asynchrono
     // Model Next's native history subscription; the browser integration is verified separately.
     dom.window.dispatchEvent(new dom.window.Event('audio-history'));
   };
+  const nativeReplace = dom.window.history.replaceState.bind(dom.window.history);
+  dom.window.history.replaceState = (data, unused, url) => {
+    nativeReplace(data, unused, url);
+    dom.window.dispatchEvent(new dom.window.Event('audio-history'));
+  };
   let quoteResponse: 'normal' | 'provider' | 'higher' | 'missing' = 'normal';
   const review = { owner:'a', runs:[] as any[], uploads:[] as any[], restores:[] as any[], refreshes:0 };
   const globals = { window:dom.window, document:dom.window.document, navigator:dom.window.navigator, localStorage:dom.window.localStorage, CustomEvent:dom.window.CustomEvent, React, IS_REACT_ACT_ENVIRONMENT:true, audioReview:review,
     Audio: class { duration=1; onloadedmetadata=()=>{}; onerror=()=>{}; set src(_value:string) {queueMicrotask(()=>this.onloadedmetadata())} removeAttribute(){} load(){} },
-    fetch: async () => quoteResponse === 'provider'
+    fetch: async () => {
+      quotes++;
+      return quoteResponse === 'provider'
       ? new Response(JSON.stringify({ok:false,error:'audio_provider_unavailable',message:'Provider internals'}),{status:503})
       : new Response(JSON.stringify({ok:true,inputKey:'same-config',expiresAt:Date.now()+60000,pricing:{currency:'USD',totalCents:20},
-        comparison:quoteResponse === 'higher' ? {currency:'USD',totalCents:30} : quoteResponse === 'missing' ? null : undefined})),
+        comparison:quoteResponse === 'higher' ? {currency:'USD',totalCents:30} : quoteResponse === 'missing' ? null : undefined}));
+    },
   };
   const saved = new Map(Object.keys(globals).map(key=>[key,Object.getOwnPropertyDescriptor(globalThis,key)]));
   for(const [key,value] of Object.entries(globals))Object.defineProperty(globalThis,key,{configurable:true,writable:true,value});
@@ -66,6 +74,7 @@ test('actual workspace handles local intent history and retires stale asynchrono
   const tick = () => act(async()=>{await new Promise(resolve=>setTimeout(resolve,390));});
   const click = (text:string) => act(async()=>{const button=[...dom.window.document.querySelectorAll('button')].find(button=>button.textContent?.startsWith(text));assert.ok(button,text);button.click();});
   const generateResult = (id:string) => ({ok:true,jobId:id,status:'completed',audioUrl:`https://fixture.example/${id}.mp3`,durationSec:1,providers:{},pricing:{currency:'USD',totalCents:20}});
+  let quotes=0;
   let notifications=0;dom.window.addEventListener('jobs:status',()=>notifications++);
   try {
     localStorage.setItem('maxvideoai.audio.creation.v1:a',JSON.stringify({version:1,drafts:{
@@ -139,6 +148,46 @@ test('actual workspace handles local intent history and retires stale asynchrono
     assert.equal(dom.window.document.querySelector<HTMLTextAreaElement>('#audio-creation-lyrics')?.value,'Stay with me');
     assert.match(prompt(),/singers/);
     assert.equal(review.runs.length,0,'no helper, switch or restore submits a paid job');
+    await act(async()=>root.render(null));
+    for (const [pack, target] of [['music_only','music'],['song','song'],['ambience_only','ambience'],['sfx_only','sfx'],['cinematic_voice','video']]) {
+      dom.window.history.replaceState(null,'','?job=media-take&context=library');
+      const count = review.restores.length;
+      await render('a');
+      await act(async()=>review.restores.at(-1)({jobId:'media-take',surface:'audio',status:'completed',settingsSnapshot:{pack,prompt:'Unrelated media draft'}}));
+      const params = new URLSearchParams(dom.window.location.search);
+      assert.equal(params.get('intent'),target);
+      assert.equal(params.get('context'),'library');
+      assert.equal(params.get('job'),'media-take');
+      if (target !== 'video') {
+        assert.equal(intent(),target);
+        assert.notEqual(prompt(),'Unrelated media draft','opening a job must not overwrite live writing');
+      }
+      assert.equal(review.restores.length,count+1,'normalizing a media deep link must not refetch the same job');
+      await act(async()=>root.render(null));
+    }
+    dom.window.history.replaceState(null,'','?job=missing&reuse=1');
+    localStorage.setItem('maxvideoai.audio.creation.v1:a',JSON.stringify({version:1,drafts:{voice:{
+      ...newAudioDraft('voice'),voiceModel:'eleven-v4-turbo',elevenVoiceId:'Xb7hH8MSUJpSbSDYk0k2',script:'Old draft',
+    }}}));
+    const previousQuotes = quotes;
+    await render('a');
+    await tick();
+    await act(async()=>review.restores.at(-1)({jobId:'missing',surface:'audio',status:'completed',
+      settingsSnapshot:{pack:'voice_only',voiceMode:'clone',voiceModel:'seed-1.5',script:'Read with my recording.'}}));
+    await tick();
+    assert.equal(intent(),'voice');
+    assert.equal(prompt(),'Read with my recording.');
+    assert.equal(new URLSearchParams(dom.window.location.search).has('reuse'),false,'a reload cannot overwrite a new line with the old script');
+    assert.equal(quotes,previousQuotes,'do not quote the previous draft while resolving a take, or a replacement for a missing recording');
+    assert.ok(generateButton().disabled);
+    assert.match(dom.window.document.body.textContent!,/Add a sample/);
+    const back = dom.window.document.querySelector<HTMLButtonElement>('button[aria-label="Back to voices"]');
+    assert.ok(back);
+    await act(async()=>back.click());
+    assert.match(dom.window.document.body.textContent!,/Alice/);
+    await tick();
+    assert.equal(generateButton().disabled,false);
+    assert.equal(review.runs.length,0);
     await act(async()=>root.render(null));
     dom.window.history.replaceState(null,'','/app/audio');
     localStorage.setItem('maxvideoai.audio.creation.v1:a',JSON.stringify({version:1,drafts:{voice:{

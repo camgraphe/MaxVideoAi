@@ -18,6 +18,12 @@ test('Audio context keeps spoken script separate and video references carry exac
   const audio=adapters.audioAssistanceContext('voice',{...newAudioDraft('voice'),script:'Keep these spoken words'});
   assert.equal(audio.mode,'voice_only');assert.equal(audio.engineId,'audio-voice-only');
   assert.equal(audio.settings.voiceModel,'eleven-v4');
+  const pending = adapters.soundtrackAssistanceContext({
+    voice:true, stereo:false, musicEnabled:false, musicModel:'clip', voiceModel:'seed-1.5', awaitingVoiceSample:true, voiceGender:'male',
+  });
+  assert.equal(pending.settings.awaitingVoiceSample,true);
+  assert.equal(pending.settings.voiceGender,undefined);
+  assert.equal(pending.settings.hasVoiceSample,undefined);
   assert.ok(!('script' in audio.settings));assert.equal(audio.references.length,0);
   assert.deepEqual(adapters.assistanceSettings({prompt:'Secret draft',durationSec:5,videoUrl:'https://private',nested:{url:'secret'},enabled:true}),{durationSec:5,enabled:true});
 });

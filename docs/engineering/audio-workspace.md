@@ -9,6 +9,12 @@ voice, music, sound-effect and soundtrack choices. The [pricing guide](pricing-e
 describes the live comparison and the historical audit matrix. Pricing links can
 target `#audio-voice-reference` or `#audio-video-voice` in the matching editor.
 Opening a link leaves the current draft and the selected speaker intact.
+For a bare `?job=` link from Media or Activity, wait for the owned detail
+and select the matching tab. Keep the existing draft unless the user asks
+to reuse the settings. Consume `reuse=1` once so reloads preserve edits.
+If a take used a recording and the sample is missing, keep the script
+and request the original before quoting narration in Audio or a soundtrack.
+The user can explicitly return to their previous catalogue speaker.
 The dated integration notes below describe their original releases.
 
 ## SFX provider migration — 2026-12-08

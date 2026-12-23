@@ -121,7 +121,7 @@ export function useAudioGenerationRunner({
   const voice = showVoiceFields ? buildAudioCreationRequest('voice', {
     ...selection, language, script, voice: showSeedAudioVoice ? seedAudioVoice : 'default', voiceGender, voiceDelivery, voiceProfile,
     outputFormat: seedAudioOutputFormat, sampleRate: seedAudioSampleRate, speed: seedAudioSpeed, volume: seedAudioVolume,
-    pitch: seedAudioPitch, reference: voiceSample, referenceRequired: Boolean(voiceSample),
+    pitch: seedAudioPitch, reference: voiceSample, referenceRequired: Boolean(voiceSample || selection.referenceRequired),
     voiceBitrateKbps: pack === 'cinematic_voice' ? DEFAULT_MP3_SPEECH_KBPS : selection.voiceBitrateKbps,
   }, locale) : {};
   const request = {

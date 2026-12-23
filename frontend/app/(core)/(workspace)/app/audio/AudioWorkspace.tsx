@@ -179,7 +179,8 @@ export default function AudioWorkspace({ navigation }: { navigation?: React.Reac
   const showMood = packConfig.requiresMood;
   const showIntensity = pack !== 'voice_only';
   const showVoiceFields = packConfig.includesVoice;
-  const showSeedAudioVoice = showVoiceFields && selection.voiceModel === 'seed' && !voiceSample;
+  const needsVoiceSample = showVoiceFields && selection.referenceRequired && !voiceSample;
+  const showSeedAudioVoice = showVoiceFields && selection.voiceModel === 'seed' && !voiceSample && !needsVoiceSample;
   const showMusicToggle = packConfig.supportsMusicToggle;
   const showExportToggle = packConfig.supportsAudioExport;
   const showManualDuration = pack === 'music_only' && !sourceVideo?.url;
@@ -220,7 +221,7 @@ export default function AudioWorkspace({ navigation }: { navigation?: React.Reac
   const sourceLengthInvalid = sourceVideo?.durationSec != null &&
     (sourceVideo.durationSec < AUDIO_MIN_DURATION_SEC || sourceVideo.durationSec > AUDIO_CINEMATIC_MAX_DURATION_SEC);
   const canGenerate =
-    Boolean(user) && !isUploadingVoice && !isUploadingSource &&
+    Boolean(user) && !isUploadingVoice && !isUploadingSource && !needsVoiceSample &&
     (!sourceVideoRequired || !sourceLengthInvalid) &&
     (!sourceVideoRequired || Boolean(sourceVideo?.url)) &&
     (pack !== 'music_only' || Boolean(sourceVideo?.url) || manualDurationSec >= 3) &&
@@ -343,6 +344,7 @@ export default function AudioWorkspace({ navigation }: { navigation?: React.Reac
       : copy.controls.promptCinematicPlaceholder;
   const generationHint = sourceVideoRequired && sourceLengthInvalid ? audioSoundtrackCopy(locale).duration
     : sourceVideoRequired && !sourceVideo?.url ? copy.pricing.missingSourceVideo
+    : needsVoiceSample ? audioCreationCopy(locale).addSample
     : showVoiceFields && !script.trim() ? audioCreationCopy(locale).scriptPrice
     : !showVoiceFields && !prompt.trim() ? copy.pricing.missingPrompt
     : quote ? formatAudioOutputKind(copy, currentOutputKind) : copy.pricing.missingOptions;

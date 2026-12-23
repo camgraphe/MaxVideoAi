@@ -63,7 +63,7 @@ export function soundtrackAssistanceContext(input: {
   voice: boolean; stereo: boolean; musicEnabled: boolean; musicModel: AudioLyria3Model;
   voiceModel: AudioVoiceModel; durationSec?: number | null;
   mood?: string; intensity?: string; language?: string; musicBpm?: number;
-  voiceGender?: string; voiceDelivery?: string; voiceProfile?: string; elevenVoiceId?: string; hasVoiceSample?: boolean;
+  voiceGender?: string; voiceDelivery?: string; voiceProfile?: string; elevenVoiceId?: string; hasVoiceSample?: boolean; awaitingVoiceSample?: boolean;
 }): PromptAssistanceDraftContext {
   const mode = input.voice ? 'cinematic_voice' : 'cinematic';
   return {
@@ -74,7 +74,7 @@ export function soundtrackAssistanceContext(input: {
       ...(input.stereo ? { soundModel:'mirelo-2.1' } : {}),
       ...(input.voice ? {
         voiceModel:input.voiceModel, language:input.language,
-        ...(input.hasVoiceSample ? {hasVoiceSample:true} :
+        ...(input.hasVoiceSample ? {hasVoiceSample:true} : input.awaitingVoiceSample ? {awaitingVoiceSample:true} :
           isElevenVoice(input.voiceModel) ? {voiceName:findElevenVoice(input.elevenVoiceId)?.name} :
           input.voiceModel === 'seed-1.5' ? {voiceGender:input.voiceGender} : {}),
         ...(input.voiceModel === 'seed-1.5' || input.voiceModel === 'seed'
