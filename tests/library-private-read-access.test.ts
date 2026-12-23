@@ -79,3 +79,35 @@ test('owned Angle and import images have renewable thumbnail grants without sign
     }
   }
 });
+
+test('a page with historical upload and generated thumbnails stays readable alongside current media', async () => {
+  const route = await loaded;
+  const { NextRequest } = requireFrontend('next/server');
+  const media = [
+    ['upload', 'user-assets/owner/current.png', 'user-asset-thumbs/owner/current.webp'],
+    ['upload', 'user-assets/owner/old.mp4', 'user-assetsthumbs/owner/old.jpg'],
+    ['upload', 'user-assets/owner/photo.jpg', 'user-assetsthumbs/owner/photo.webp'],
+    ['saved_job_output', 'library/owner/saved.jpeg', 'rendersthumbs/owner/saved.webp'],
+    ['saved_job_output', 'rendersimages/owner/result.png', 'rendersthumbs/owner/result.webp'],
+  ].map(([source, key, thumb], index) => {
+    const origin = index === 2 ? base.replace('.s3.us-east-1', '.s3') : base;
+    return {
+      id: String(index), userId: 'owner', source, kind: key.endsWith('mp4') ? 'video' : 'image',
+      url: origin + '/' + key, thumbUrl: origin + '/' + thumb, metadata: {},
+    };
+  });
+  (globalThis as any).libraryReadFixture = { owner: 'owner', assets: media };
+  const response = await route.GET(new NextRequest('https://app.test/api/media-library/assets'));
+  assert.equal(response.status, 200);
+  const items = (await response.json()).assets;
+  assert.equal(items.length, media.length);
+  for (const [i, asset] of media.entries()) {
+    assert.equal(items[i].url, asset.url);
+    assert.equal(items[i].thumbUrl, asset.thumbUrl);
+    const grant = new URL(items[i].thumbnailAccessUrl);
+    assert.equal(grant.pathname, new URL(asset.thumbUrl).pathname);
+    assert.equal(grant.searchParams.get('X-Amz-Expires'), '300');
+    assert.ok(grant.searchParams.has('X-Amz-Signature'));
+    assert.equal(new URL(items[i].accessUrl).pathname, new URL(asset.url).pathname);
+  }
+});

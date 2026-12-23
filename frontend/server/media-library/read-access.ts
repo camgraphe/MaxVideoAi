@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import { legacyLibraryImageKeyForUrl, type LibraryImageRole } from '../storage-read';
 import type { LibraryMediaReference } from '@/lib/media-library-organization';
 import type { MediaAssetRecord } from '@/server/media-library-records';
 import type { MediaReadAccess } from '@/lib/media-read-access';
@@ -12,7 +13,11 @@ export function libraryReadRevision(asset: Pick<MediaAssetRecord, 'url' | 'thumb
 export type LibraryReadAsset = Pick<MediaAssetRecord, 'id' | 'publicId' | 'kind' | 'source' | 'url' | 'thumbUrl' | 'previewUrl' | 'metadata'>;
 
 function canGrantLibraryRead(userId: string, asset: LibraryReadAsset, reference?: LibraryMediaReference): boolean {
-  if (asset.source === 'upload') return !!extractStorageKeyFromUrl(asset.url);
+  if (asset.source === 'upload') {
+    return Boolean(extractStorageKeyFromUrl(asset.url) || ownedMediaStorageKeyForUrl({ userId, url: asset.url }));
+  }
+  if (asset.kind === 'image' && (asset.source === 'saved_job_output' || asset.source === 'character')
+    && legacyLibraryImageKeyForUrl({ userId, url: asset.url, role: 'original' })) return true;
   const ownedImport = (asset.source === 'angle' && asset.kind === 'image')
     || (asset.source === 'import' && (asset.kind === 'image' || asset.kind === 'video'));
   if (asset.source !== 'saved_job_output' && !ownedImport) return false;
@@ -35,13 +40,18 @@ function canGrantLibraryRead(userId: string, asset: LibraryReadAsset, reference?
 export async function createLibraryMediaReadAccess(userId: string, asset: LibraryReadAsset, reference?: LibraryMediaReference): Promise<MediaReadAccess> {
   const descriptor = libraryMediaReadDescriptor(userId, asset, reference);
   if (!descriptor.readAccessRef) return {};
-  const read = (url: string) => createOwnedMediaReadUrl({ userId, url, expiresInSeconds: 300 });
-  const readVariant = (url: string | null | undefined) =>
-    url && (asset.source === 'upload' || ownedMediaStorageKeyForUrl({ userId, url })) ? read(url) : undefined;
+  const read = (url: string, libraryImageRole?: LibraryImageRole) =>
+    createOwnedMediaReadUrl({ userId, url, expiresInSeconds: 300, libraryImageRole });
+  const readVariant = (url: string | null | undefined, role?: 'thumbnail') => {
+    if (!url) return undefined;
+    const allowed = asset.source === 'upload' || ownedMediaStorageKeyForUrl({ userId, url })
+      || (role && legacyLibraryImageKeyForUrl({ userId, url, role }));
+    return allowed ? read(url, role) : undefined;
+  };
   const playback = typeof asset.metadata.playbackVideoUrl === 'string' ? asset.metadata.playbackVideoUrl : null;
   const [accessUrl, thumbnailAccessUrl, previewAccessUrl, playbackAccessUrl] = await Promise.all([
-    read(asset.url),
-    readVariant(asset.thumbUrl),
+    read(asset.url, asset.kind === 'image' ? 'original' : undefined),
+    readVariant(asset.thumbUrl, 'thumbnail'),
     readVariant(asset.previewUrl),
     readVariant(playback),
   ]);

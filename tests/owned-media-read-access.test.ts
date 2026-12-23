@@ -245,3 +245,24 @@ test('library promotion fetches the authorized source and persists only the new 
  assert.deepEqual(copied,{url:`${base}/media-assets/owner/copy.png`,thumbUrl:null,mimeType:'image/png',width:1088,height:608,sizeBytes:buffer.length,sourceSha256:createHash('sha256').update(buffer).digest('hex')});
  assert.ok(!JSON.stringify(copied).includes('X-Amz-'));
 });
+
+test('historical library image reads are explicitly scoped by owner, role and exact flat key', async () => {
+  const { createOwnedMediaReadUrl } = await import('../frontend/server/owned-media-read-access');
+  const calls: string[] = [];
+  const sign = async (key: string) => { calls.push(key); return 'authorized'; };
+  for (const [root, role] of [['user-assetsthumbs', 'thumbnail'], ['rendersthumbs', 'thumbnail'],
+    ['rendersimages', 'original'], ['library', 'original']] as const) {
+    const key = root + '/alice/stored-1.webp';
+    const url = base + '/' + key;
+    assert.equal(await createOwnedMediaReadUrl({ url, userId: 'alice', libraryImageRole: role }, { sign }), 'authorized');
+    assert.equal(calls.at(-1), key);
+    await assert.rejects(createOwnedMediaReadUrl({ url, userId: 'alice' }, { sign }), /MEDIA_NOT_AVAILABLE/);
+    const opposite = role === 'thumbnail' ? 'original' : 'thumbnail';
+    await assert.rejects(createOwnedMediaReadUrl({ url, userId: 'alice', libraryImageRole: opposite }, { sign }), /MEDIA_NOT_AVAILABLE/);
+    for (const invalid of [url.replace('alice', 'bob'), url.replace(root, root + '-old'), url + '?signature=x',
+      url.replace('stored-1', 'nested/file'), url.replace('stored-1', '%2Ffile'), url.replace('.webp', '.mp4')]) {
+      await assert.rejects(createOwnedMediaReadUrl({ url: invalid, userId: 'alice', libraryImageRole: role }, { sign }), /MEDIA_NOT_AVAILABLE/);
+    }
+  }
+  assert.equal(calls.length, 4);
+});
