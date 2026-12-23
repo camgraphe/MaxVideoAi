@@ -3,6 +3,7 @@ import test from 'node:test';
 import { join } from 'node:path';
 import { chromium, expect } from '@playwright/test';
 import { build } from 'esbuild';
+import { klingDraftReviewCopy } from '../frontend/app/(core)/(workspace)/app/_lib/workspace-kling-draft-copy';
 import { LIVE_PRICING_POLICY_REVISION, PRICING_POLICY_HEADER } from '../frontend/src/lib/membership-policy';
 import { REFERENCE_RIGHTS_VERSION } from '../frontend/src/lib/reference-rights';
 import { CUSTOMER_TARIFF_REVISION_HEADER } from '../frontend/lib/customer-tariff-revision';
@@ -110,13 +111,15 @@ test('Create checks only the chosen take, reconfirms price changes, follows the 
       await action.click();
       await expect(confirm).toBeEnabled();
       await confirm.evaluate(element => { (element as HTMLButtonElement).click(); (element as HTMLButtonElement).click(); });
+      // The busy dialog also hides the amount and shows two buttons. Wait for the 409 response.
+      await expect(modal.getByRole('status')).toHaveText(klingDraftReviewCopy(locale).changed);
       await expect(confirm).toHaveCount(0);
       await expect(modal.getByRole('button')).toHaveCount(2);
       assert.equal(posts.length, 1);
       assert.deepEqual(gets, ['job_two', 'job_one']);
       totalCents = 607;
       code = 200;
-      await modal.getByRole('button').last().click();
+      await modal.getByRole('button', { name: klingDraftReviewCopy(locale).check }).click();
       await expect(confirm).toHaveText(/6[,.]07/);
       assert.equal(posts.length, 1);
       await confirm.click();
