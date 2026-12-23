@@ -73,3 +73,36 @@ test('marketing cannot synthesize image quotes requiring absent sources', async 
     assert.equal((await h.points(editSource,{requireCurrentPolicy:true})).length,3);
   } finally {await dispose();}
 });
+
+test('only current image grids opt in to bounded grouped reads without changing source admission', async () => {
+  const {harness:h, dispose}=await makeModelPagePricingHarness();
+  try {
+    const base=getFalEngineById('nano-banana')!.engine;
+    const sizes=Array.from({length:61},(_,i)=>`size-${i}`);
+    let active=0, peak=0;
+    const seen:string[]=[];
+    const imageGridSnapshot=async (context:any)=>{
+      seen.push(context.resolution);
+      peak=Math.max(peak,++active);
+      await new Promise<void>(resolve=>setImmediate(resolve));
+      active--;
+      return {totalCents:9,currency:'USD',base:{seconds:1}};
+    };
+    const options={imageGridSnapshot,requireCurrentPolicy:true,limit:null};
+    h.configure({});
+    assert.deepEqual(await h.points({...base,modes:['i2i']},options),[]);
+    assert.deepEqual(await h.points({...base,inputSchema:{required:[{type:'image'}]}},options),[]);
+    assert.equal(h.calls.length,0);
+    for(const engine of [getFalEngineById('veo-3-1')!.engine,{...base,modes:['t2v','t2i']}]) {
+      assert.ok((await h.points(engine,options)).length>0);
+    }
+    assert.ok((await h.points(base,{...options,requireCurrentPolicy:false})).length>0);
+    assert.deepEqual(seen,[],'no legacy, edit-only, source-dependent, mixed or video quote joins a grid');
+    h.configure({});
+    const points=await h.points({...base,resolutions:sizes},options);
+    assert.equal(peak,30);
+    assert.deepEqual(seen,sizes);
+    assert.deepEqual(points.map((point:any)=>point.resolution),sizes);
+    assert.equal(h.calls.length,0);
+  } finally {await dispose();}
+});

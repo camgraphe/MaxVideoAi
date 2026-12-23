@@ -1401,11 +1401,16 @@ edit-only engines or text-image modes requiring a source stay unavailable rather
 than inventing a reference-free quote. Current-policy admission and canonical
 billing defaults remain unchanged. The model route's `buildModelPagePriceProjection`
 resolves one image grid per response for both the minimum label and spec rows.
-Its points stay sequential; unavailable points are omitted consistently from both
-projections. A fresh render reads a fresh grid and can recover, without caching
-failures or successful amounts across requests. The standalone label and row
-helpers retain independent reads for other callers. Hiding spec prices does not
-add quotes. Video labels and rows start together, as do the layout's independent
+The model route supplies a scoped `imageGridSnapshot` for pure text-to-image
+price grids. It submits up to 30 points at once (the current six sizes by five
+qualities) to the same selected read-only tariff reader used by comparisons.
+Each point still uses the canonical current quote with its own inputs and selector.
+The returned list preserves the original resolution and quality order, including
+ties. An unavailable point is omitted consistently from both projections. A failed
+transaction leaves its group unavailable. Independent offers and a fresh render
+can recover. No amount or error is retained between requests. Single-reader
+callers stay sequential. Standalone labels and rows keep independent reads.
+Hiding spec prices does not add quotes. Video labels and rows start together, as do the layout's independent
 decision pricing and public offer; their formatting, fallbacks and quote errors
 retain their existing owners. `tests/model-page-price-projection.test.ts` locks
 the quote counts, admission, fresh-render recovery and deferred-start behavior.
@@ -1418,9 +1423,10 @@ complete result (both rules and routing rules, including empty rules) remains
 the policy observation for that render. Rejected or unavailable attempts remain
 retryable; another render reads its own policy. Functions stay between Server
 Components. The compatibility quoter used by Pricing delegates to this factory.
-This scope stores no amounts or tariff state: every quote retains independent
-canonical normalization and its own current tariff state/cell transaction.
-Contextual engine overrides and exact catalog inputs keep their existing owners.
+The scope stores no amounts or tariff states. Simultaneous image table cells
+share one selected tariff revision per batch. A later batch reads the current
+revision again. Video quotes and exact layout offers keep independent tariff
+transactions. Contextual overrides and exact catalog inputs keep their owners.
 `tests/model-page-policy-postgres.test.ts` measures actual SQL through the active
 route and real server layout, including full localized output and failure parity.
 

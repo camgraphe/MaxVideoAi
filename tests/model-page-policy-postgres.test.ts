@@ -29,8 +29,8 @@ function pageInput(modelId: string, locale: typeof locales[number] = 'en') {
 }
 
 // Break caught: a route/layout owner using an unscoped reader repeats the real policy
-// SELECT; shared tariff state or contextual-to-catalog conversion changes parity.
-test('active model route and real server layout share policy while preserving independent SQL and complete localized outputs', async t => {
+// SELECT; a cross-render tariff cache or a contextual-to-catalog conversion changes parity.
+test('active model route and real server layout share policy and batch only image grids with complete localized output parity', async t => {
   const database = await startDisposablePostgres('model-page-policy');
   const previous = { DATABASE_URL: process.env.DATABASE_URL, NODE_ENV: process.env.NODE_ENV,
     PRICING_SANDBOX: process.env.PRICING_SANDBOX };
@@ -93,6 +93,7 @@ test('active model route and real server layout share policy while preserving in
         const scope = pricing.createScopedPublicPricingReaders();
         if (!capture) return scope;
         return { currentSnapshot: (context: Parameters<typeof snapshot>[0]) => snapshot(context, scope.currentSnapshot),
+          imageGridSnapshot: (context: Parameters<typeof snapshot>[0]) => snapshot(context, scope.imageGridSnapshot),
           quoteModel: (input: Parameters<typeof exact>[0]) => exact(input, scope.quoteModel) };
       } : () => ({ currentSnapshot: capture ? snapshot : computeCurrentPublicSnapshot,
         quoteModel: capture ? exact : pricing.quotePublicModelScenario }));
@@ -102,17 +103,34 @@ test('active model route and real server layout share policy while preserving in
       return { props: clone(route.props), sections: clone(findModelLayoutElements(layout)), contexts, inputs, snapshots, quotes };
     }
 
-    for (const modelId of ['veo-3-1', 'gpt-image-2']) for (const locale of locales) {
+    // The full reference still quotes each cell individually. The production reader must use one
+    // selected transaction for an image grid and preserve every other SQL command and exact offer.
+    function assertScopedReads(actual: Counts, baseline: Counts, imageCells: number) {
+      const expected = { ...baseline, policy: 1 };
+      if (imageCells > 1) {
+        const saved = imageCells - 1;
+        for (const key of ['begin', 'state', 'selected', 'commit', 'rollback'] as const) {
+          if (baseline[key]) expected[key] -= saved;
+        }
+      }
+      assert.deepEqual(actual, expected);
+    }
+    const gridSizes: Record<string, number> = {
+      'gpt-image-2': 18, 'gpt-image-2-5-flare': 30, 'gpt-image-2-5-sunburst': 30, seedream: 27,
+    };
+    for (const modelId of ['veo-3-1', ...Object.keys(gridSizes)]) for (const locale of locales) {
       await t.test(`${modelId}/${locale} healthy SQL/output parity`, async () => {
         const input = pageInput(modelId, locale);
         reset(); const reference = await render(input, false); const baseline = { ...counts };
         reset(); const candidate = await render(input, true); const current = { ...counts };
         assert.ok(baseline.policy > 1, 'measure actual reference policy SQL');
         assert.equal(current.policy, 1, 'one complete successful policy across route and layout');
-        assert.deepEqual({ ...current, policy: baseline.policy }, baseline, 'all other SQL commands remain individual');
+        const gridSize = gridSizes[modelId] ?? 0;
+        if (gridSize) assert.equal(candidate.contexts.length, gridSize);
+        assertScopedReads(current, baseline, gridSize);
         assert.deepEqual(candidate, reference, 'contexts, inputs, full snapshots, prices, notes, specs, cards, offers and JSON-LD');
         assert.ok(candidate.snapshots.every((value: any) => value.vendorAccountId === 'acct_model_route'));
-        assert.equal(current.begin, candidate.contexts.length + candidate.quotes.filter((quote: any) => quote.status === 'exact').length);
+        assert.equal(current.begin, (gridSize ? 1 : candidate.contexts.length) + candidate.quotes.filter((quote: any) => quote.status === 'exact').length);
         const metadata = await h.generateMetadata({ params: Promise.resolve({ slug: input.engine.modelSlug, locale }) });
         assert.equal(metadata.alternates.canonical, candidate.props.canonicalUrl);
         assert.ok(Object.keys(metadata.alternates.languages).length >= 3);
@@ -158,7 +176,7 @@ test('active model route and real server layout share policy while preserving in
           reset(); const candidate = await render(input, true); const candidateCounts = { ...counts };
           assert.deepEqual(candidate, baseline);
           assert.equal(counts.policy, 1);
-          assert.deepEqual({ ...counts, policy: baselineCounts.policy }, baselineCounts);
+          assertScopedReads(counts, baselineCounts, gridSizes[modelId] ?? 0);
           assert.equal(candidate.contexts.length, modelId === 'veo-3-1' ? 7 : 18);
           assert.equal(candidate.inputs.length, modelId === 'veo-3-1' ? 5 : 3);
           assert.ok(candidate.quotes.some((quote: any) => quote.status === 'exact'), 'other configured cells stay exact');
@@ -216,7 +234,7 @@ test('active model route and real server layout share policy while preserving in
       reset(); assert.deepEqual(await render(input, true), healthy); assert.equal(counts.policy, 1);
     });
 
-    await t.test('tariff state failure retains one rollback per quote and unavailable output', async () => {
+    await t.test('tariff state failure rolls back each transaction and preserves unavailable output', async () => {
       before = category => { if (category === 'state') throw new Error('tariff state read failed'); };
       for (const modelId of ['veo-3-1', 'gpt-image-2']) {
         const input = pageInput(modelId);
@@ -225,7 +243,7 @@ test('active model route and real server layout share policy while preserving in
         assert.deepEqual(candidate, baseline);
         assert.equal(counts.policy, 1); assert.equal(counts.rollback, counts.begin);
         assert.equal(counts.commit, 0); assert.equal(counts.selected, 0);
-        assert.deepEqual({ ...counts, policy: baselineCounts.policy }, baselineCounts);
+        assertScopedReads(counts, baselineCounts, gridSizes[modelId] ?? 0);
       }
       before = undefined;
     });
@@ -259,7 +277,7 @@ test('active model route and real server layout share policy while preserving in
         reset(); const baseline = await render(missing, false); const baselineCounts = { ...counts };
         reset(); const candidate = await render(missing, true);
         assert.deepEqual(candidate, baseline);
-        assert.equal(counts.policy, 1); assert.deepEqual({ ...counts, policy: baselineCounts.policy }, baselineCounts);
+        assert.equal(counts.policy, 1); assertScopedReads(counts, baselineCounts, gridSizes[modelId] ?? 0);
         assert.ok(candidate.quotes.every((quote: any) => quote.status === 'unavailable'));
         assert.equal(candidate.props.pricePerImageLabel ?? candidate.props.pricePerSecondLabel, null);
         const products = candidate.sections.filter((section: any) => section.name === 'script')
@@ -268,6 +286,26 @@ test('active model route and real server layout share policy while preserving in
         assert.ok(products.every((schema: any) => schema.offers === undefined));
       }
       await database.pool.query('UPDATE app_customer_tariff_state SET active = FALSE');
+    });
+
+    await t.test('failed image grid cannot reuse a previous price or block later reads', async () => {
+      const input = pageInput('gpt-image-2-5-flare');
+      reset(); const healthy = await render(input, true);
+      assert.ok(healthy.props.pricePerImageLabel);
+      try {
+        before = (category, ordinal) => {
+          if (category === 'state' && ordinal === 1) throw new Error('one grid read unavailable');
+        };
+        reset(); const failed = await render(input, true);
+        assert.equal(counts.rollback, 1);
+        assert.ok(counts.commit > 0, 'exact layout quotes read independently');
+        assert.equal(failed.props.pricePerImageLabel, null);
+        assert.equal(failed.snapshots.length, 30);
+        assert.ok(failed.snapshots.every((cell: any) => cell.unavailable));
+        assert.deepEqual(failed.quotes, healthy.quotes);
+      } finally { before = undefined; }
+      reset(); assert.deepEqual(await render(input, true), healthy);
+      assert.equal(counts.policy, 1); assert.equal(counts.begin, 4);
     });
 
     await t.test('overlapping full renders capture separate complete policies', async () => {

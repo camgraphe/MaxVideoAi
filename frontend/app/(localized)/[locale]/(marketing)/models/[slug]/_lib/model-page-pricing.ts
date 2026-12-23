@@ -356,12 +356,13 @@ function buildPricePerImageRowsFromPoints(
 export async function buildModelPagePriceProjection(
   engine: EngineCaps,
   locale: AppLocale,
-  { isImageEngine, showPriceInSpecs, rowLabel, audioLabels, currentSnapshot = computeCurrentPublicSnapshot }: {
+  { isImageEngine, showPriceInSpecs, rowLabel, audioLabels, currentSnapshot = computeCurrentPublicSnapshot, imageGridSnapshot }: {
     isImageEngine: boolean;
     showPriceInSpecs: boolean;
     rowLabel: string;
     audioLabels: AudioPriceLabels;
     currentSnapshot?: typeof computeCurrentPublicSnapshot;
+    imageGridSnapshot?: typeof computeCurrentPublicSnapshot;
   }
 ) {
   if (!isImageEngine) {
@@ -373,7 +374,7 @@ export async function buildModelPagePriceProjection(
   }
 
   const points = await computeMarketingPricePoints(engine, {
-    memberTier: 'member', limit: null, requireCurrentPolicy: true, currentSnapshot,
+    memberTier: 'member', limit: null, requireCurrentPolicy: true, currentSnapshot, imageGridSnapshot,
   }).catch(error => {
     if (showPriceInSpecs) throw error;
     return [];

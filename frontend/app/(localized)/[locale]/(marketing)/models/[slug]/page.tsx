@@ -169,7 +169,7 @@ async function renderMarketingModelPage({
   localizedContent: EngineLocalizedContent;
   locale: AppLocale;
 }) {
-  const { currentSnapshot, quoteModel } = createScopedPublicPricingReaders();
+  const { currentSnapshot, imageGridSnapshot, quoteModel } = createScopedPublicPricingReaders();
   const detailSlugMap = buildDetailSlugMap(engine.modelSlug);
   const publishableLocales = Array.from(resolveLocalesForEnglishPath(`/models/${engine.modelSlug}`));
   const metadataUrls = buildMetadataUrls(locale, detailSlugMap, {
@@ -236,6 +236,7 @@ async function renderMarketingModelPage({
         rowLabel: resolveSpecRowLabel(locale, isImageEngine ? 'pricePerImage' : 'pricePerSecond', isImageEngine),
         audioLabels: resolveAudioPricingLabels(locale),
         currentSnapshot,
+        imageGridSnapshot,
       });
       return { pricingEngine, ...projection };
     },
