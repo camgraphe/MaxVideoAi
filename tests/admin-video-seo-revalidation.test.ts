@@ -19,7 +19,7 @@ test('SEO saves invalidate both watch identifiers only after persistence; reject
     '@/lib/db': 'export const isDatabaseConfigured=()=>true;',
     '@/server/admin': 'export const requireAdmin=async()=>"admin"; export const adminErrorToResponse=()=>new Response(null,{status:403});',
     '@/server/videos': 'export const getSeoVideoById=async()=>({videoUrl:"https://media.maxvideoai.com/public.mp4",thumbUrl:"https://media.maxvideoai.com/poster.jpg",visibility:"public",indexable:true});',
-    'next/cache': 'export const revalidatePath=(path)=>globalThis.__seoSave.events.push(path);',
+    'next/cache': 'export const revalidatePath=(path)=>globalThis.__seoSave.events.push(path); export const revalidateTag=(tag)=>globalThis.__seoSave.events.push("tag:"+tag);',
     '@/server/video-seo-editorial': `const f=()=>globalThis.__seoSave;
       export const listVideoSeoEditorialEntries=async()=>[f().previous];
       export const normalizeVideoSeoEditorialInput=()=>f().saved;
@@ -40,10 +40,16 @@ test('SEO saves invalidate both watch identifiers only after persistence; reject
   const create=await load('frontend/app/api/admin/video-seo/route.ts','create');
   const request=()=>new Request('http://localhost/api/admin/video-seo/public-video',{method:'PUT',headers:{'content-type':'application/json'},body:JSON.stringify({videoId:'public-video',modelSlug:'wan-3',examplesSlug:'wan'})});
   const props={params:Promise.resolve({videoId:'public-video'})};
+  const assertDiscoveryRefresh = () => {
+    for (const event of ['/sitemap.xml', '/sitemap-video.xml', '/sitemap-video-pages.xml', 'tag:robots-watch-canonicals-v1']) {
+      assert.ok(fixture.events.includes(event), `invalidates ${event}`);
+    }
+  };
   const response=await edit.PUT(request(),props);
   assert.equal(response.status,200);
   assert.equal(fixture.events[0],'persist');
   for(const path of ['/video/public-video','/video/previous-slug','/video/new-slug']) assert.ok(fixture.events.includes(path),`invalidate ${path}`);
+  assertDiscoveryRefresh();
   fixture.events=[]; fixture.valid=false;
   assert.equal((await edit.PUT(request(),props)).status,400); assert.deepEqual(fixture.events,[]);
   fixture.valid=true; fixture.writeFails=true;
@@ -53,6 +59,6 @@ test('SEO saves invalidate both watch identifiers only after persistence; reject
     fixture.events=[]; assert.equal((await action()).status,200);
     assert.equal(fixture.events[0],'persist');
     assert.ok(fixture.events.includes('/video/public-video'));assert.ok(fixture.events.includes('/video/new-slug'));
-    assert.ok(fixture.events.includes('/sitemap-video.xml'));assert.ok(fixture.events.includes('/sitemap-video-pages.xml'));
+    assertDiscoveryRefresh();
   }
 });

@@ -84,6 +84,7 @@ function toWatchPrimaryIntent(intent?: VideoSeoIntent | null): SeoWatchVideoConf
 }
 
 type EditorialMetaSource = VideoSeoEditorialEntry & {
+  publicUpdatedAt?: string | null;
   updatedAt?: string | null;
 };
 
@@ -119,7 +120,7 @@ function buildMetaFromEditorial(options: {
         : `Editorial SEO status: ${editorial?.seoStatus ?? 'candidate'}.`,
     priority: base?.priority ?? 0,
     publishedAt: base?.publishedAt ?? video?.createdAt ?? FALLBACK_PUBLISHED_AT,
-    modifiedAt: editorial?.updatedAt ?? base?.modifiedAt ?? base?.publishedAt ?? video?.createdAt ?? FALLBACK_PUBLISHED_AT,
+    modifiedAt: editorial?.publicUpdatedAt ?? editorial?.updatedAt ?? base?.modifiedAt ?? base?.publishedAt ?? video?.createdAt ?? FALLBACK_PUBLISHED_AT,
     watchPageEligible: base?.watchPageEligible,
     videoPrimaryIntent: toWatchPrimaryIntent(editorial?.intent) ?? base?.videoPrimaryIntent,
     exampleFamily: examplesSlug || base?.exampleFamily,
