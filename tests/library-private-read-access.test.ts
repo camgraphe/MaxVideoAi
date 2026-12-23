@@ -88,9 +88,10 @@ test('a page with historical upload and generated thumbnails stays readable alon
     ['upload', 'user-assets/owner/old.mp4', 'user-assetsthumbs/owner/old.jpg'],
     ['upload', 'user-assets/owner/photo.jpg', 'user-assetsthumbs/owner/photo.webp'],
     ['saved_job_output', 'library/owner/saved.jpeg', 'rendersthumbs/owner/saved.webp'],
+    ['saved_job_output', 'library/owner/legacy.mp4', 'user-asset-thumbs/owner/legacy.webp'],
     ['saved_job_output', 'rendersimages/owner/result.png', 'rendersthumbs/owner/result.webp'],
   ].map(([source, key, thumb], index) => {
-    const origin = index === 2 ? base.replace('.s3.us-east-1', '.s3') : base;
+    const origin = index === 2 || key.endsWith('legacy.mp4') ? base.replace('.s3.us-east-1', '.s3') : base;
     return {
       id: String(index), userId: 'owner', source, kind: key.endsWith('mp4') ? 'video' : 'image',
       url: origin + '/' + key, thumbUrl: origin + '/' + thumb, metadata: {},

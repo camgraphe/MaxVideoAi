@@ -269,18 +269,40 @@ test('historical library image reads are explicitly scoped by owner, role and ex
   const calls: string[] = [];
   const sign = async (key: string) => { calls.push(key); return 'authorized'; };
   for (const [root, role] of [['user-assetsthumbs', 'thumbnail'], ['rendersthumbs', 'thumbnail'],
-    ['rendersimages', 'original'], ['library', 'original']] as const) {
+    ['rendersimages', 'image-original'], ['library', 'image-original']] as const) {
     const key = root + '/alice/stored-1.webp';
     const url = base + '/' + key;
-    assert.equal(await createOwnedMediaReadUrl({ url, userId: 'alice', libraryImageRole: role }, { sign }), 'authorized');
+    assert.equal(await createOwnedMediaReadUrl({ url, userId: 'alice', libraryMediaRole: role }, { sign }), 'authorized');
     assert.equal(calls.at(-1), key);
     await assert.rejects(createOwnedMediaReadUrl({ url, userId: 'alice' }, { sign }), /MEDIA_NOT_AVAILABLE/);
-    const opposite = role === 'thumbnail' ? 'original' : 'thumbnail';
-    await assert.rejects(createOwnedMediaReadUrl({ url, userId: 'alice', libraryImageRole: opposite }, { sign }), /MEDIA_NOT_AVAILABLE/);
+    const opposite = role === 'thumbnail' ? 'image-original' : 'thumbnail';
+    await assert.rejects(createOwnedMediaReadUrl({ url, userId: 'alice', libraryMediaRole: opposite }, { sign }), /MEDIA_NOT_AVAILABLE/);
     for (const invalid of [url.replace('alice', 'bob'), url.replace(root, root + '-old'), url + '?signature=x',
       url.replace('stored-1', 'nested/file'), url.replace('stored-1', '%2Ffile'), url.replace('.webp', '.mp4')]) {
-      await assert.rejects(createOwnedMediaReadUrl({ url: invalid, userId: 'alice', libraryImageRole: role }, { sign }), /MEDIA_NOT_AVAILABLE/);
+      await assert.rejects(createOwnedMediaReadUrl({ url: invalid, userId: 'alice', libraryMediaRole: role }, { sign }), /MEDIA_NOT_AVAILABLE/);
     }
   }
   assert.equal(calls.length, 4);
+});
+
+test('legacy saved MP4 access stays confined to the original video role, exact account and flat library key', async () => {
+  const { createLibraryMediaReadAccess } = await import('../frontend/server/media-library/read-access');
+  const { createOwnedMediaReadUrl } = await import('../frontend/server/owned-media-read-access');
+  const url = base + '/library/alice/old.mp4';
+  const thumbnail = base + '/user-asset-thumbs/alice/available.webp';
+  const asset = { id: 'legacy', publicId: null, source: 'saved_job_output' as const, kind: 'video' as const, url,
+    thumbUrl: thumbnail, metadata: {} };
+  const display = await createLibraryMediaReadAccess('alice', asset);
+  assert.ok(display.accessUrl && new URL(display.accessUrl).searchParams.has('X-Amz-Signature'));
+  assert.ok(display.thumbnailAccessUrl && new URL(display.thumbnailAccessUrl).searchParams.has('X-Amz-Signature'));
+  assert.deepEqual(await createLibraryMediaReadAccess('bob', asset), {});
+  assert.deepEqual(await createLibraryMediaReadAccess('alice', { ...asset, kind: 'image' }), {});
+  assert.deepEqual(await createLibraryMediaReadAccess('alice', { ...asset, source: 'character' }), {});
+  await assert.rejects(createOwnedMediaReadUrl({ userId: 'alice', url }), /MEDIA_NOT_AVAILABLE/);
+  for (const invalid of ['library/bob/old.mp4', 'library/alice/folder/old.mp4', 'library/alice/old.mp4?token=untrusted',
+    'rendersimages/alice/old.mp4', 'rendersthumbs/alice/old.mp4', 'library/alice/old.webp', 'library/alice/path%2Fold.mp4']) {
+    assert.deepEqual(await createLibraryMediaReadAccess('alice', { ...asset, url: base + '/' + invalid }), {});
+  }
+  const withVideoAsThumbnail = await createLibraryMediaReadAccess('alice', { ...asset, thumbUrl: url });
+  assert.equal(withVideoAsThumbnail.thumbnailAccessUrl, undefined);
 });

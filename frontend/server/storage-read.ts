@@ -162,19 +162,23 @@ export function ownedMediaStorageKeyForUrl(params: { url: string; userId: string
   return key && isOwnedMediaStorageKey({ key, userId: params.userId }) ? key : null;
 }
 
-export type LibraryImageRole = 'original' | 'thumbnail';
+export type LibraryMediaRole = 'image-original' | 'video-original' | 'thumbnail';
 
 /** Historical flat library keys are valid only at the authenticated library read boundary. */
-export function legacyLibraryImageKeyForUrl(input: { url: string; userId: string; role: LibraryImageRole }): string | null {
+export function legacyLibraryMediaKeyForUrl(input: { url: string; userId: string; role: LibraryMediaRole }): string | null {
   if (!input.url.startsWith('https://') || /[?#%\\]|\/\.{1,2}\//.test(input.url)) return null;
   const key = extractMediaReadKey(input.url);
   if (!key || !/^[a-zA-Z0-9_-]+$/.test(input.userId)) return null;
   const [prefix, owner, leaf, extra] = key.split('/');
-  if (owner !== input.userId || extra !== undefined || !/^[a-zA-Z0-9_-][a-zA-Z0-9._-]*\.(?:webp|png|jpe?g)$/i.test(leaf)) return null;
+  if (owner !== input.userId || extra !== undefined || !leaf) return null;
   const parsed = new URL(input.url);
   if (parsed.username || parsed.password || parsed.port) return null;
+  if (input.role === 'video-original') {
+    return prefix === 'library' && /^[a-zA-Z0-9_-][a-zA-Z0-9._-]*\.mp4$/i.test(leaf) ? key : null;
+  }
+  if (!/^[a-zA-Z0-9_-][a-zA-Z0-9._-]*\.(?:webp|png|jpe?g)$/i.test(leaf)) return null;
   const allowed = input.role === 'thumbnail'
     ? prefix === 'rendersthumbs' || prefix === 'user-assetsthumbs'
-    : input.role === 'original' && (prefix === 'rendersimages' || prefix === 'library');
+    : input.role === 'image-original' && (prefix === 'rendersimages' || prefix === 'library');
   return allowed ? key : null;
 }

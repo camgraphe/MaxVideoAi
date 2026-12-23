@@ -1754,12 +1754,13 @@ original, a stored, owner-verified poster and an exact job-output reference
 allow renewable reads of owned variants. The provider URL stays unchanged.
 Selection and download use the original.
 
-For older rows, the authenticated library explicitly supplies the image role to
+For older rows, the authenticated library explicitly supplies the media role to
 the owned read helper. Flat keys under `user-assetsthumbs` and `rendersthumbs`
 qualify only as thumbnails. Flat keys under `rendersimages` and `library`
-qualify only as originals. These historical spellings are intentional. Each
-key must match the configured storage host, exact account segment and a single
-raster filename. Query strings, additional path segments, foreign owners and
+qualify as image originals. Only an owned, saved video can use
+`library/<owner>/<filename>.mp4` as its original. These historical spellings
+are intentional. Each key must match the configured storage host, exact account
+segment and a single filename of the appropriate type. Query strings, additional path segments, foreign owners and
 role substitutions do not qualify. This limited compatibility keeps a valid
 older thumbnail from failing an entire results page. It does not change general
 storage ownership, upload paths or the behavior of an unauthorized original.
