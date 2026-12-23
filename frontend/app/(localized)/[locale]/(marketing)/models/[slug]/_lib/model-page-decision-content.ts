@@ -46,6 +46,7 @@ const decisionSchema = z.object({
       directCta: linkSchema,
       single: budgetRow,
       selected: budgetRow,
+      savingsNote: z.string().regex(/^[^{}]*\{savings\}[^{}]*$/).optional(),
       direct: budgetRow,
     }).strict().optional(),
     providerSource: linkSchema.extend({ href: z.string().url().startsWith('https://') }).optional(),

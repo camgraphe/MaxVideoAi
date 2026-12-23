@@ -46,6 +46,12 @@ export function resolveWorkspaceReferenceFieldTitle(
     : null;
   const suffix = capacity == null ? '' : locale === 'fr' ? ` (jusqu’à ${capacity})` : ` (hasta ${capacity})`;
 
+  if (field.type === 'image' && field.id === 'image_url' && /^first frame$/i.test(label)) {
+    return workspaceReferenceCopy(locale).start;
+  }
+  if (field.type === 'image' && field.id === 'end_image_url' && /^last frame$/i.test(label)) {
+    return workspaceReferenceCopy(locale).end;
+  }
   if (field.id === 'video_url' && /^source video$/i.test(label)) {
     return locale === 'fr' ? 'Vidéo source' : 'Video fuente';
   }

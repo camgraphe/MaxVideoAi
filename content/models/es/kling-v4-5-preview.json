@@ -156,6 +156,7 @@
           "label": "Tres borradores, una finalización",
           "note": "Tres pruebas de 10 s en 480p y solo una de ellas finalizada en 1080p"
         },
+        "savingsNote": "Ahorra {savings} al finalizar una sola toma en 1080p en vez de generar las tres en 1080p.",
         "direct": {
           "label": "Tres tomas directas en 1080p",
           "note": "Tres versiones de 10 s generadas en 1080p desde el inicio"

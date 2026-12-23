@@ -156,6 +156,7 @@
           "label": "Trois brouillons, une finalisation",
           "note": "Trois essais de 10 s en 480p, dont un seul finalisé en 1080p"
         },
+        "savingsNote": "Économisez {savings} en finalisant une seule prise en 1080p au lieu de générer les trois en 1080p.",
         "direct": {
           "label": "Trois prises en 1080p direct",
           "note": "Trois variantes de 10 s générées dès le départ en 1080p"

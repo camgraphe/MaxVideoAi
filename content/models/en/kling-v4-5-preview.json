@@ -156,6 +156,7 @@
           "label": "Three Drafts, one finish",
           "note": "Try three 10-second takes at 480p and finish only your pick in 1080p"
         },
+        "savingsNote": "Save {savings} by finishing one take in 1080p instead of rendering all three in 1080p.",
         "direct": {
           "label": "Three direct 1080p takes",
           "note": "Generate all three 10-second versions at 1080p from the start"

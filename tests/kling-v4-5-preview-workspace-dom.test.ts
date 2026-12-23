@@ -19,6 +19,7 @@ test('Kling takes switch price settings without submitting and image framing rep
   const { Composer } = await import('../frontend/components/Composer');
   if (css) require.extensions['.css'] = css; else delete require.extensions['.css'];
   const dom = new JSDOM('<div id="root"></div>', { url: 'http://localhost/app', pretendToBeVisual: true });
+  dom.window.HTMLElement.prototype.scrollIntoView = () => {};
   const globals = { window: dom.window, document: dom.window.document, navigator: dom.window.navigator,
     HTMLElement: dom.window.HTMLElement, React, IS_REACT_ACT_ENVIRONMENT: true };
   const saved = new Map(Object.keys(globals).map(key => [key, Object.getOwnPropertyDescriptor(globalThis, key)]));
@@ -61,9 +62,22 @@ test('Kling takes switch price settings without submitting and image framing rep
         ['image_url', 'end_image_url']);
       assert.equal(settings().length, 3, 'duration, resolution and aspect only');
       assert.ok(settings().some(button => button.textContent?.includes('16:9')));
+      const [draftLabel, directLabel] = {
+        en: ['Draft 480p', 'Direct 1080p'],
+        fr: ['Brouillon 480p', '1080p direct'],
+        es: ['Borrador 480p', '1080p directo'],
+      }[locale];
+      assert.ok(settings().some(button => button.textContent?.includes(draftLabel)), draftLabel);
       await click(copy.useDirect);
       assert.ok(doc.body.textContent?.includes(copy.direct));
-      assert.ok(settings().some(button => button.textContent?.includes('1080p')));
+      const resolution = settings().find(button => button.textContent?.includes(directLabel));
+      assert.ok(resolution, directLabel);
+      await act(async () => resolution.click());
+      const options = [...doc.querySelectorAll<HTMLElement>('[role="option"]')];
+      assert.equal(options.length, 2);
+      assert.ok(options[0].textContent?.includes(draftLabel), 'Draft stays clear when the direct option is selected');
+      assert.ok(options[1].textContent?.includes(directLabel));
+      await act(async () => resolution.click());
       await click(copy.tryDraft);
       assert.ok(settings().some(button => button.textContent?.includes('480p')));
       await render('i2v', locale);

@@ -27,9 +27,14 @@ export function compareTakeBudgets(
   const final = full.quote.amountCents;
   if (![preview, final, 3 * preview + final, 3 * final].every(cents => Number.isSafeInteger(cents) && cents >= 0)) return [];
   const format = (cents: number) => formatCurrencyForLocale(locale, full.quote.currency, cents / 100);
+  const selectedTotal = 3 * preview + final;
+  const directTotal = 3 * final;
+  const selectedNote = copy.savingsNote && selectedTotal < directTotal
+    ? copy.savingsNote.replace('{savings}', () => format(directTotal - selectedTotal))
+    : copy.selected.note;
   return [
     { id: 'one-draft-one-final', ...copy.single, value: format(preview + final) },
-    { id: 'three-drafts-one-final', ...copy.selected, value: format(3 * preview + final) },
-    { id: 'three-direct', ...copy.direct, value: format(3 * final) },
+    { id: 'three-drafts-one-final', ...copy.selected, note: selectedNote, value: format(selectedTotal) },
+    { id: 'three-direct', ...copy.direct, value: format(directTotal) },
   ];
 }

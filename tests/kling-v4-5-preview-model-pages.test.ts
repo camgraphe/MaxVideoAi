@@ -98,9 +98,24 @@ for (const locale of locales) {
     assert.equal(doc.querySelector('[data-analytics-cta-location=model_hero]')?.getAttribute('href'), cta + '480p');
     assert.ok(doc.querySelector('#decision-pricing a[href="' + cta + '1080p"]'));
     assert.equal(doc.querySelectorAll('#decision-pricing dd').length, 5);
+    const savings = formatCurrencyForLocale(locale, 'USD', 4.41);
+    assert.ok(doc.querySelector('#decision-pricing')?.textContent?.includes(savings));
+    assert.match(pricing.scenarios[3].note, /one take|une seule prise|una sola toma/);
+    assert.ok(!markup.includes('{savings}'));
     dom.window.close();
   });
 }
+
+test('the comparison makes no savings claim at or above the price of three full takes', async () => {
+  for (const draft of [200, 201]) {
+    const decision = read('en').decision;
+    const { data } = await buildCurrentModelDecisionData(entry, 'en', decision, async input => ({
+      status: 'exact', currency: 'USD', amountCents: input.resolution === '480p' ? draft : 300,
+      revision: 'r3', scenarioLabel: 'test',
+    }));
+    assert.equal(data!.pricing.scenarios[3].note, decision.pricingCopy.takeComparison.selected.note);
+  }
+});
 
 test('the 10 s 480p offer and per-second reference are independent of example sums', async () => {
   const offer = await resolveCurrentModelPublicOffer(entry, entry.engine, quote);
@@ -126,6 +141,7 @@ test('only two same-currency quotes can yield the illustrated budgets, with no e
     assert.equal(calls.length, 2);
     assert.ok(calls.every(input => input.mode === 't2v' && input.durationSec === 10 && input.audio && input.aspectRatio === '16:9'));
     assert.deepEqual(data!.pricing.scenarios.slice(2).map(s => s.value), variant === 'exact' ? ['$4.18', '$6.20', '$9.51'] : []);
+    if (variant === 'exact') assert.ok(data!.pricing.scenarios[3].note.includes('$3.31'));
   }
   const invalid = read('en').decision;
   invalid.hero.primaryCta.href = cta + '720p';

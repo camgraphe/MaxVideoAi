@@ -115,17 +115,19 @@ test('family onward links preserve editorial priority and use the direct Seedanc
   };
   const published = new Set(getPublishedComparisonSlugs());
   for (const locale of locales) for (const [family, candidates] of Object.entries(historicalCandidates)) {
+    // The Seedance 2.6 comparison leads the five established destinations.
+    const limit = family === 'seedance' ? 6 : ['veo', 'hailuo'].includes(family) ? 5 : 4;
     const expected = candidates.filter((slug) => {
       const [left, right] = slug.split('-vs-');
       return published.has(buildCanonicalCompareSlug(left, right));
-    }).slice(0, ['seedance', 'veo', 'hailuo'].includes(family) ? 5 : 4);
+    }).slice(0, limit);
     const links = buildExamplesNextStepLinks({
       appLocale: locale, locale, pricingPath: '/pricing', familySlug: family,
       isKlingLanding: family === 'kling', isLtxLanding: family === 'ltx',
       isSeedanceLanding: family === 'seedance', isVeoLanding: family === 'veo',
     });
     assert.deepEqual(links.map((link) => link.href.split('/').pop()), expected, `${locale}/${family}`);
-    assert.ok(links.length <= (['seedance', 'veo', 'hailuo'].includes(family) ? 5 : 4));
+    assert.ok(links.length <= limit);
     assert.equal(new Set(links.map((link) => link.href)).size, links.length);
     for (const link of links) assert.deepEqual(link.comparison, link.href.split('/').pop()!.split('-vs-'));
   }

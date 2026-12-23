@@ -738,8 +738,7 @@ export function WorkspaceComposerSurface({
                 numFrames={form.numFrames ?? undefined}
                 onNumFramesChange={handleFramesChange}
                 resolution={form.resolution}
-                resolutionDisplayLabel={isKlingV45 && form.resolution === '480p' ? 'Draft 480p'
-                  : localDraftPreview?.selected ? 'Draft 480p 🔒' : undefined}
+                resolutionDisplayLabel={localDraftPreview?.selected ? 'Draft 480p 🔒' : undefined}
                 onResolutionChange={handleResolutionChange}
                 aspectRatio={form.aspectRatio}
                 onAspectRatioChange={handleAspectRatioChange}
