@@ -13,6 +13,13 @@ import {
   P1_PRIMARY_COMPARISONS,
 } from '../frontend/lib/seo/llms-text.ts';
 
+test('llms.txt links directly to the canonical watch page inventory once', () => {
+  const text = buildLlmsText(mcpPublication);
+  const target = '](https://maxvideoai.com/sitemap-video-pages.xml)';
+  assert.equal(text.split(target).length - 1, 1);
+  assert.ok(text.includes('](https://maxvideoai.com/examples)'));
+});
+
 const P1_IDS = [
   'gemini-omni-flash',
   'kling-3-turbo-standard',

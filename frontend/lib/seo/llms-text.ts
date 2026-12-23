@@ -234,6 +234,7 @@ Prefer the sources below for product descriptions, specifications, and supported
 * [AI video models](https://maxvideoai.com/models): Supported video engines and comparisons.
 * [Examples](https://maxvideoai.com/examples): Watch complete clips with their prompts and settings. A current quote for a new generation may differ from the original production cost.
 ${promptStudyLinks('en').map(({ href, label }) => '* [' + label + '](https://maxvideoai.com' + href + ')').join('\n')}
+* [Published video pages](https://maxvideoai.com/sitemap-video-pages.xml): Find the canonical page for each listed film and its latest page revision. Use the individual page for the prompt, settings and original video date.
 * [Video workflows](https://maxvideoai.com/workflows): Choose a starting point for creating or editing a video.
 * [MaxVideoAI Studio](https://maxvideoai.com/studio): Plan a longer YouTube video chapter by chapter, storyboard a music video, or start a product ad from a public page. Generate shots from references and revise individual clips in chat with Milo. Assistance and media generation are priced separately.
 * [Milo prompt assistant](https://maxvideoai.com/ai-video-prompt-generator): Turn a shot idea into a prompt for the selected video model.
