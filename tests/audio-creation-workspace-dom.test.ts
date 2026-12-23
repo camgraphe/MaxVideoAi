@@ -47,10 +47,14 @@ test('actual workspace handles local intent history and retires stale asynchrono
     // Model Next's native history subscription; the browser integration is verified separately.
     dom.window.dispatchEvent(new dom.window.Event('audio-history'));
   };
+  let quoteResponse: 'normal' | 'provider' | 'higher' | 'missing' = 'normal';
   const review = { owner:'a', runs:[] as any[], uploads:[] as any[], restores:[] as any[], refreshes:0 };
   const globals = { window:dom.window, document:dom.window.document, navigator:dom.window.navigator, localStorage:dom.window.localStorage, CustomEvent:dom.window.CustomEvent, React, IS_REACT_ACT_ENVIRONMENT:true, audioReview:review,
     Audio: class { duration=1; onloadedmetadata=()=>{}; onerror=()=>{}; set src(_value:string) {queueMicrotask(()=>this.onloadedmetadata())} removeAttribute(){} load(){} },
-    fetch: async () => new Response(JSON.stringify({ok:true,inputKey:'same-config',expiresAt:Date.now()+60000,pricing:{currency:'USD',totalCents:20}})),
+    fetch: async () => quoteResponse === 'provider'
+      ? new Response(JSON.stringify({ok:false,error:'audio_provider_unavailable',message:'Provider internals'}),{status:503})
+      : new Response(JSON.stringify({ok:true,inputKey:'same-config',expiresAt:Date.now()+60000,pricing:{currency:'USD',totalCents:20},
+        comparison:quoteResponse === 'higher' ? {currency:'USD',totalCents:30} : quoteResponse === 'missing' ? null : undefined})),
   };
   const saved = new Map(Object.keys(globals).map(key=>[key,Object.getOwnPropertyDescriptor(globalThis,key)]));
   for(const [key,value] of Object.entries(globals))Object.defineProperty(globalThis,key,{configurable:true,writable:true,value});
@@ -153,6 +157,26 @@ test('actual workspace handles local intent history and retires stale asynchrono
     assert.ok(generateButton().disabled);
     assert.equal(review.runs.length,count);
     await act(async()=>root.render(null));
+    localStorage.setItem('maxvideoai.audio.creation.v1:a',JSON.stringify({ version:1,drafts:{voice:{...newAudioDraft('voice'),script:'Keep these words.'}} }));
+    quoteResponse = 'provider';
+    await render('a'); await tick();
+    assert.ok(generateButton().disabled);
+    assert.doesNotMatch(dom.window.document.body.textContent!, /Provider internals|audio_provider_unavailable/);
+    assert.match(dom.window.document.body.textContent!, /This option is unavailable/);
+    quoteResponse = 'higher';
+    await click('Retry'); await tick();
+    assert.equal(generateButton().disabled, false);
+    assert.match(dom.window.document.body.textContent!, /Alternative/);
+    assert.equal(dom.window.document.querySelector('textarea')?.value,'Keep these words.');
+    await act(async()=>root.render(null));
+    quoteResponse = 'missing';
+    await render('a'); await tick();
+    const eco = Array.from(dom.window.document.querySelectorAll('button')).find(b => b.textContent?.startsWith('Economy'));
+    assert.ok(eco?.disabled);
+    assert.equal(generateButton().disabled, false, 'a failed comparison cannot block the selected offer');
+    assert.equal(review.runs.length,count,'repricing must never submit the draft');
+    await act(async()=>root.render(null));
+    quoteResponse = 'normal';
     for(const transition of ['roundtrip','remount']) {
       localStorage.setItem('maxvideoai.audio.creation.v1:a',JSON.stringify({version:1,drafts:{voice:{...newAudioDraft('voice'),script:'An owned script'}}}));
       await render('a');await tick();

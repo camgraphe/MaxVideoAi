@@ -76,7 +76,7 @@ export function audioSoundGuide(locale: string) {
     },
     options: {
       music: [genre],
-      song: [genre,group(['Vocals','Chant','Voz'],singing)],
+      song: [genre,group(['Vocals','Voix','Voz'],singing)],
       sfx: [group(['Sound','Son','Sonido'],sound),group(['Material','Matière','Material'],material),group(['Distance','Distance','Distancia'],perspective)],
       ambience: [group(['Place','Lieu','Lugar'],place),group(['Activity','Activité','Actividad'],atmosphere),group(['Scene','Scène','Escena'],moment)],
     },

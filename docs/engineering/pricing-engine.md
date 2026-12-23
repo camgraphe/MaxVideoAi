@@ -1736,3 +1736,22 @@ measured output duration. These vendor estimates are separate from invoices.
 Never collect a second payment for a longer result or retry a failed stage
 on another model. Admin reference scenarios append variants to preserve
 the existing scenario identifiers.
+
+### Guided Audio comparison, 23 December 2026
+
+Quality and Economy select concrete variants in `audio-quality-options.ts`.
+No tier coefficient changes the customer total. The quote route can return
+a second currency and amount for display. It reuses the measured sample or
+video duration, cannot introduce another media input and gives only the
+selected request an approval key. Changing selection always requires a
+new quote. A failed comparison leaves the selected quote usable. Equal
+amounts get a single equal-price indication. If the nominal economy option
+costs more, the UI labels it as an alternative.
+
+The standalone speech bitrate is part of request identity. It has no price
+multiplier. Music 3 duration is a cap, ACE-Step uses requested seconds and
+Lyria 4 uses one generated instrumental. The Stable Audio 3 routes bill per
+output. Keep reference pricing, provider availability and admin scenarios
+consistent with the executable variant. Measured playback duration does
+not trigger a further debit. See `tests/audio-quality-options.test.ts`
+and `tests/audio-lyria4.test.ts`.

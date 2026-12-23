@@ -15,6 +15,7 @@ import type { Job } from '@/types/jobs';
 import { getAudioSubmissionId, clearAudioSubmissionId } from './_lib/audio-submission-identity';
 import { audioCreationReusePatch } from './_lib/audio-creation-reuse';
 import { audioCreationCopy } from './_lib/audio-creation-copy';
+import { audioQuoteFeedback } from './_lib/audio-quote-feedback';
 import { fetchJobDetail, uploadAsset } from './_lib/audio-workspace-helpers';
 import type { AudioJobDetail } from './_lib/audio-workspace-types';
 import { audioQualityOptions } from '@/lib/audio-quality-options';
@@ -246,6 +247,30 @@ function OwnedAudioCreationWorkspace({ userId, lipSyncEnabled, lyria4Enabled }: 
   const price = quote ? new Intl.NumberFormat(currencyLocale(locale), { style: 'currency', currency: quote.pricing.currency }).format(quote.pricing.totalCents / 100) : null;
   const idleHint = intent === 'voice' ? draft.referenceRequired && !draft.reference ? copy.addSample : copy.scriptPrice
     : intent === 'song' ? draft.prompt.trim().length < 10 ? copy.addStyle : copy.addLyrics : copy.quoteIdle;
+  const action = <>
+    {quoteError && <div className={styles.price} role="alert">
+      <span>{audioQuoteFeedback(quoteError, locale)}</span>
+      <button type="button" className={styles.retry} onClick={retry}>{copy.retry}</button>
+    </div>}
+    <div className={`app-composer-submit ${styles.action}`}>
+      <div className="sr-only" aria-live="polite">
+        <span>{loading ? copy.quoteLoading : quoteError ? null : !quote ? idleHint : copy.audioPrice}</span>
+        {quote && <small>{saved ? copy.saved : copy.unsaved}</small>}
+      </div>
+      {userId ? <div className="app-generation-controls">
+        <GenerationActionHelp hint={miloGeneration.hint}>
+          <button type="button" aria-disabled={miloGeneration.blocked || undefined} className={`app-generation-action ${styles.generate}`}
+            disabled={!quote || pending.includes(quote.inputKey) || uploading} onClick={() => void generate()}>
+            <span className="app-generation-label">{copy.generate}</span>
+            <ComposerGenerationQuote workspace hasPrice={Boolean(price)} isPricing={loading}
+              waitingLabel={!quote && !quoteError && !loading ? idleHint : undefined}>
+              {price && <span className="app-generation-price">{price}</span>}
+            </ComposerGenerationQuote>
+          </button>
+        </GenerationActionHelp>
+      </div> : <a className={styles.generate} href={buildLoginHref({ mode: 'signin', nextPath: buildAuthReturnTarget(pathname, params) })}>{copy.signIn}</a>}
+    </div>
+  </>;
   return <main className={styles.root} data-audio-creation={intent} onPlayCapture={event => {
     // Comparing takes should never layer a second playback over the first.
     event.currentTarget.querySelectorAll('audio,video').forEach(element => {
@@ -260,19 +285,10 @@ function OwnedAudioCreationWorkspace({ userId, lipSyncEnabled, lyria4Enabled }: 
         navigation={navigation}
         comparisonHigher={quote?.comparison ? quote.comparison.totalCents > quote.pricing.totalCents : undefined}
         price={price} comparison={quote?.comparison ? new Intl.NumberFormat(currencyLocale(locale), { style:'currency',currency:quote.comparison.currency }).format(quote.comparison.totalCents/100) : quote?.comparison === null ? null : undefined}
-        locale={locale} onGenerationStateChange={setMiloGeneration} assistanceAccountId={userId} intent={intent} draft={draft} copy={copy} onChange={updateDraft} onFile={file => void addReference(file)} uploading={uploading} onLibrary={() => userId ? setLibraryOpen(true) : setNotice(copy.signIn)} action={
-        <div className={`app-composer-submit ${styles.action}`}><div className={quoteError ? styles.price : "sr-only"} aria-live="polite"><span>{loading ? copy.quoteLoading : quoteError ? quoteError.message : !quote ? idleHint : copy.audioPrice}</span>
-        {quote && <small>{saved ? copy.saved : copy.unsaved}</small>}{quoteError ? <small>{quoteError.code}</small> : null}</div>
-        {quoteError ? <button type="button" className={styles.retry} onClick={retry}>{copy.retry}</button> : null}
-        {userId ? <div className="app-generation-controls"><GenerationActionHelp hint={miloGeneration.hint}><button type="button" aria-disabled={miloGeneration.blocked || undefined} className={`app-generation-action ${styles.generate}`} disabled={!quote || pending.includes(quote.inputKey) || uploading} onClick={() => void generate()}>
-          <span className="app-generation-label">{copy.generate}</span>
-          <ComposerGenerationQuote workspace hasPrice={Boolean(price)} isPricing={loading}
-            waitingLabel={!quote && !quoteError && !loading ? idleHint : undefined}>
-            {price && <span className="app-generation-price">{price}</span>}
-          </ComposerGenerationQuote>
-        </button></GenerationActionHelp></div> : <a className={styles.generate} href={buildLoginHref({ mode: 'signin', nextPath: buildAuthReturnTarget(pathname, params) })}>{copy.signIn}</a>}
-      </div>
-      } result={<AudioCreationResults userId={userId} locale={locale} lipSyncEnabled={lipSyncEnabled} intent={intent} copy={copy} result={result} pending={pending.length} onReuse={reuse} onNewLine={newLine} />}
+        locale={locale} onGenerationStateChange={setMiloGeneration} assistanceAccountId={userId} intent={intent}
+        draft={draft} copy={copy} onChange={updateDraft} onFile={file => void addReference(file)} uploading={uploading}
+        onLibrary={() => userId ? setLibraryOpen(true) : setNotice(copy.signIn)} action={action}
+        result={<AudioCreationResults userId={userId} locale={locale} lipSyncEnabled={lipSyncEnabled} intent={intent} copy={copy} result={result} pending={pending.length} onReuse={reuse} onNewLine={newLine} />}
       history={<section className={styles.history}><h2>{copy.history}</h2>
         {userId && isLoading ? <p>{copy.loadingHistory}</p> : null}
         {userId && historyError ? <button type="button" onClick={() => void mutate()}>{copy.retry}</button> : null}

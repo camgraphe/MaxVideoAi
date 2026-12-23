@@ -218,81 +218,81 @@ export function AudioWorkspaceComposerSurface({
 }: AudioWorkspaceComposerSurfaceProps) {
   const source = (
     <AudioSourceVideoSection
-            copy={copy} locale={mix.locale}
-            inputRef={sourceInputRef}
-            isUploading={isUploadingSource}
-            onClear={onClearSourceVideo}
-            onFileSelect={onSourceFileSelect}
-            onOpenGeneratedPicker={onOpenGeneratedPicker}
-            required={sourceVideoRequired}
-            sourceVideo={sourceVideo}
-          />
+      copy={copy} locale={mix.locale}
+      inputRef={sourceInputRef}
+      isUploading={isUploadingSource}
+      onClear={onClearSourceVideo}
+      onFileSelect={onSourceFileSelect}
+      onOpenGeneratedPicker={onOpenGeneratedPicker}
+      required={sourceVideoRequired}
+      sourceVideo={sourceVideo}
+    />
   );
   const options = (
     <section className="grid gap-4 lg:grid-cols-2">
-          {soundtrackPicker}
-          <AudioOptionsSection inline={sourceVideoRequired} quotedProviders={quotedProviders} allowFormat={allowFormat} allowSpeed={allowSpeed}
-            copy={copy}
-            durationOptions={durationOptions}
-            exportAudioFile={exportAudioFile}
-            intensity={intensity}
-            intensityOptions={intensityOptions}
-            manualDurationSec={manualDurationSec}
-            mood={mood}
-            moodOptions={moodOptions}
-            musicBpm={musicBpm}
-            musicBpmOptions={musicBpmOptions}
-            musicEnabled={musicEnabled}
-            musicModel={musicModel}
-            musicModelOptions={musicModelOptions}
-            onExportAudioFileChange={setExportAudioFile}
-            onIntensityChange={setIntensity}
-            onManualDurationChange={setManualDurationSec}
-            onMusicBpmChange={setMusicBpm}
-            onMoodChange={setMood}
-            onMusicModelChange={setMusicModel}
-            onMusicEnabledChange={setMusicEnabled}
-            onSeedAudioOutputFormatChange={setSeedAudioOutputFormat}
-            onSeedAudioPitchChange={setSeedAudioPitch}
-            onSeedAudioSampleRateChange={setSeedAudioSampleRate}
-            onSeedAudioSpeedChange={setSeedAudioSpeed}
-            onSeedAudioVoiceChange={setSeedAudioVoice}
-            onSeedAudioVolumeChange={setSeedAudioVolume}
-            pack={pack}
-            seedAudioOutputFormat={seedAudioOutputFormat}
-            seedAudioOutputFormatOptions={seedAudioOutputFormatOptions}
-            seedAudioPitch={seedAudioPitch}
-            seedAudioPitchOptions={seedAudioPitchOptions}
-            seedAudioSampleRate={seedAudioSampleRate}
-            seedAudioSampleRateOptions={seedAudioSampleRateOptions}
-            seedAudioSpeed={seedAudioSpeed}
-            seedAudioSpeedOptions={seedAudioSpeedOptions}
-            seedAudioVoice={seedAudioVoice}
-            seedAudioVoiceOptions={seedAudioVoiceOptions}
-            seedAudioVolume={seedAudioVolume}
-            seedAudioVolumeOptions={seedAudioVolumeOptions}
-            showExportToggle={!sourceVideoRequired && showExportToggle}
-            showIntensity={!sourceVideoRequired && showIntensity}
-            showManualDuration={showManualDuration}
-            showMood={showMood}
-            showMusicBpm={showMusicBpm}
-            showMusicModel={showMusicModel}
-            showMusicToggle={!sourceVideoRequired && showMusicToggle}
-            showSeedAudioVoice={showSeedAudioVoice}
-            showVoiceFields={showVoiceFields}
-          />
+      {soundtrackPicker}
+      <AudioOptionsSection inline={sourceVideoRequired} quotedProviders={quotedProviders} allowFormat={allowFormat} allowSpeed={allowSpeed}
+        copy={copy}
+        durationOptions={durationOptions}
+        exportAudioFile={exportAudioFile}
+        intensity={intensity}
+        intensityOptions={intensityOptions}
+        manualDurationSec={manualDurationSec}
+        mood={mood}
+        moodOptions={moodOptions}
+        musicBpm={musicBpm}
+        musicBpmOptions={musicBpmOptions}
+        musicEnabled={musicEnabled}
+        musicModel={musicModel}
+        musicModelOptions={musicModelOptions}
+        onExportAudioFileChange={setExportAudioFile}
+        onIntensityChange={setIntensity}
+        onManualDurationChange={setManualDurationSec}
+        onMusicBpmChange={setMusicBpm}
+        onMoodChange={setMood}
+        onMusicModelChange={setMusicModel}
+        onMusicEnabledChange={setMusicEnabled}
+        onSeedAudioOutputFormatChange={setSeedAudioOutputFormat}
+        onSeedAudioPitchChange={setSeedAudioPitch}
+        onSeedAudioSampleRateChange={setSeedAudioSampleRate}
+        onSeedAudioSpeedChange={setSeedAudioSpeed}
+        onSeedAudioVoiceChange={setSeedAudioVoice}
+        onSeedAudioVolumeChange={setSeedAudioVolume}
+        pack={pack}
+        seedAudioOutputFormat={seedAudioOutputFormat}
+        seedAudioOutputFormatOptions={seedAudioOutputFormatOptions}
+        seedAudioPitch={seedAudioPitch}
+        seedAudioPitchOptions={seedAudioPitchOptions}
+        seedAudioSampleRate={seedAudioSampleRate}
+        seedAudioSampleRateOptions={seedAudioSampleRateOptions}
+        seedAudioSpeed={seedAudioSpeed}
+        seedAudioSpeedOptions={seedAudioSpeedOptions}
+        seedAudioVoice={seedAudioVoice}
+        seedAudioVoiceOptions={seedAudioVoiceOptions}
+        seedAudioVolume={seedAudioVolume}
+        seedAudioVolumeOptions={seedAudioVolumeOptions}
+        showExportToggle={!sourceVideoRequired && showExportToggle}
+        showIntensity={!sourceVideoRequired && showIntensity}
+        showManualDuration={showManualDuration}
+        showMood={showMood}
+        showMusicBpm={showMusicBpm}
+        showMusicModel={showMusicModel}
+        showMusicToggle={!sourceVideoRequired && showMusicToggle}
+        showSeedAudioVoice={showSeedAudioVoice}
+        showVoiceFields={showVoiceFields}
+      />
 
-          {showVoiceFields && allowSample ? (
-            <AudioVoiceSection
-              copy={copy}
-              inputRef={voiceInputRef}
-              isUploading={isUploadingVoice}
-              onClear={onClearVoiceSample}
-              onFileSelect={onVoiceFileSelect}
-              voiceSample={voiceSample}
-            />
-          ) : null}
-        </section>
+      {showVoiceFields && allowSample ? (
+        <AudioVoiceSection
+          copy={copy}
+          inputRef={voiceInputRef}
+          isUploading={isUploadingVoice}
+          onClear={onClearVoiceSample}
+          onFileSelect={onVoiceFileSelect}
+          voiceSample={voiceSample}
+        />
+      ) : null}
+    </section>
   );
   return (
     <main className={`app-audio-workbench min-h-0 flex-1 overflow-y-auto ${styles.root} ${video.workspace}`}>
@@ -323,10 +323,10 @@ export function AudioWorkspaceComposerSurface({
               intensity={intensity} onIntensity={setIntensity} />
           ) : (
             <>
-        <section className="app-audio-mode-section" aria-label={copy.controls.chooseType}>
-          <AudioModePicker value={pack} options={modeOptions} onChange={handlePackChange} />
-          <p className="mt-2 text-xs text-text-muted">{modeOptions.find((entry) => entry.id === pack)?.description}</p>
-        </section>
+              <section className="app-audio-mode-section" aria-label={copy.controls.chooseType}>
+                <AudioModePicker value={pack} options={modeOptions} onChange={handlePackChange} />
+                <p className="mt-2 text-xs text-text-muted">{modeOptions.find((entry) => entry.id === pack)?.description}</p>
+              </section>
 
               {sourceVideo ? source : null}
             </>
@@ -341,27 +341,27 @@ export function AudioWorkspaceComposerSurface({
             setPrompt={setPrompt} setScript={setScript} />
         ) : (
           <section className="rounded-[12px] border border-hairline bg-surface shadow-card">
-          <label className="block p-4">
-            <div className="mb-3 flex items-center justify-between gap-3">
-              <span className="text-base font-semibold text-text-primary">{composerLabel}</span>
-              <span className="shrink-0 text-xs text-text-muted">{composerValue.length} / {composerMaxLength}</span>
-            </div>
-            <Textarea
-              rows={3}
-              value={composerValue}
-              onChange={(event) => {
-                if (composerIsScript) {
-                  setScript(event.target.value);
-                } else {
-                  setPrompt(event.target.value);
-                }
-              }}
-              placeholder={composerPlaceholder}
-              className="min-h-[96px] resize-y bg-bg pr-4 text-base leading-6"
-              maxLength={composerMaxLength}
-            />
-          </label>
-        </section>
+            <label className="block p-4">
+              <div className="mb-3 flex items-center justify-between gap-3">
+                <span className="text-base font-semibold text-text-primary">{composerLabel}</span>
+                <span className="shrink-0 text-xs text-text-muted">{composerValue.length} / {composerMaxLength}</span>
+              </div>
+              <Textarea
+                rows={3}
+                value={composerValue}
+                onChange={(event) => {
+                  if (composerIsScript) {
+                    setScript(event.target.value);
+                  } else {
+                    setPrompt(event.target.value);
+                  }
+                }}
+                placeholder={composerPlaceholder}
+                className="min-h-[96px] resize-y bg-bg pr-4 text-base leading-6"
+                maxLength={composerMaxLength}
+              />
+            </label>
+          </section>
         )}
         {sourceVideoRequired ? (
           <details className={video.settings}>
