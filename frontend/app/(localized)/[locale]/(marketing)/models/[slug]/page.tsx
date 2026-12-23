@@ -345,16 +345,8 @@ export default async function ModelDetailPage(props: PageParams) {
       breadcrumb: { ...DEFAULT_DETAIL_COPY.breadcrumb, ...(dictionary.models.detail?.breadcrumb ?? {}) },
     };
     const localizedContent = projectModelPageRelease(await getEngineLocalized(model.slug, activeLocale), model.slug, activeLocale);
-    const comparisons = model.lifecycle === 'deep_legacy'
-      ? <ModelComparisonArchive slug={model.slug} locale={activeLocale} />
-      : null;
     if (model.lifecycle === 'deep_legacy' && localizedContent.archive) {
-      return (
-        <>
-          <ModelArchivePage model={model} value={localizedContent.archive} locale={activeLocale} />
-          {comparisons}
-        </>
-      );
+      return <ModelArchivePage model={model} value={localizedContent.archive} locale={activeLocale} />;
     }
     if (
       isRuntimePresentationOnlyModel(model) ||
@@ -378,6 +370,8 @@ export default async function ModelDetailPage(props: PageParams) {
       localizedContent,
       locale: activeLocale,
     });
-    return comparisons ? <>{detail}{comparisons}</> : detail;
+    if (model.lifecycle !== 'deep_legacy') return detail;
+    // Some historical pages retain their original presentation.
+    return <>{detail}<ModelComparisonArchive slug={model.slug} locale={activeLocale} /></>;
   }
 }

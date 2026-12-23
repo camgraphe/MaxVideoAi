@@ -9,7 +9,7 @@ const labels = {
   },
   fr: {
     title: 'Comparatifs archivés',
-    body: (name: string) => `Vous reprenez un ancien projet ? Comparez les réglages et les limites de ${name} avec ceux d’un autre modèle. Certaines versions ne sont plus disponibles.`,
+    body: (name: string) => `Vous reprenez un ancien projet ? Comparez ${name} à un autre modèle pour vérifier les formats et les réglages pris en charge. Certaines versions ne sont plus disponibles.`,
   },
   es: {
     title: 'Comparativas archivadas',
@@ -27,7 +27,7 @@ export function ModelComparisonArchive({ slug, locale }: { slug: string; locale:
         <summary className="cursor-pointer py-5 text-lg font-semibold">
           {copy.title} <span className="ml-1 text-sm font-normal text-text-secondary">({archive.links.length})</span>
         </summary>
-        <p className="max-w-3xl text-sm leading-6 text-text-secondary">{copy.body(archive.name)}</p>
+        <p className="max-w-3xl pt-3 text-sm leading-6 text-text-secondary">{copy.body(archive.name)}</p>
         <ul className="grid gap-x-6 gap-y-1 py-5 sm:grid-cols-2 lg:grid-cols-3">
           {archive.links.map(item => (
             <li key={item.slug}>
