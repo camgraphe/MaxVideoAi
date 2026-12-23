@@ -242,6 +242,15 @@ Archive and prelaunch pages skip these reads. The complete-input compatibility A
 exposes the first failing read promptly. Its diagnostic record waits for all
 started reads to settle and excludes layout and rendering.
 
+For a pure image model, inspect `model-pricing` on an uncached request as well.
+Flare and Sunburst 2.5 show 30 price points each. Seedream shows 27. The scoped
+image reader groups concurrent tariff selections for the grid, retaining the
+current price checks per cell. Compare the whole HTML price table and offer,
+including source requirements and omissions, between releases. A CDN hit cannot
+demonstrate the cost of the original data reads. The PostgreSQL regression test
+measures actual per-render SQL in all three locales in
+`tests/model-page-policy-postgres.test.ts`.
+
 For a model page rendered on a CDN miss, compare the final HTTP headers, the first
 priority poster in the HTML, its network request and its paint on the same visit.
 The `model` timing also includes prices, so the time when all recorded phases finish

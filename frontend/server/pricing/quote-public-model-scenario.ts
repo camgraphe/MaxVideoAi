@@ -37,7 +37,7 @@ import { getBytePlusSeedanceModeResolutions } from '@/lib/byteplus-mode-capabili
 import { resolveSeedance25ModeAvailability } from '@/server/engine-mode-availability';
 import { resolveBytePlusTransport } from '@/server/video-providers/byteplus-modelark-transport';
 
-import { computeCanonicalPublicSnapshot, computeCurrentPublicSnapshot } from './quote-public';
+import { computeCanonicalPublicSnapshot, computeCurrentPublicSnapshot, createScopedCurrentPublicSnapshot } from './quote-public';
 import { createScopedPublicPolicyLoader } from './scoped-public-policy';
 
 export async function quoteWithVerifiedPolicy(
@@ -56,10 +56,14 @@ export function createScopedPublicPricingReaders(
   loadOverrides: () => Promise<PricingPolicyOverrideLoadResult> = loadPricingPolicyOverrides,
 ): {
   currentSnapshot: (context: PricingContext) => Promise<PricingSnapshot>;
+  imageGridSnapshot: (context: PricingContext) => Promise<PricingSnapshot>;
   quoteModel: (input: PublicModelQuoteInput) => Promise<PublicModelQuote>;
 } {
   const loadScopedPolicy = createScopedPublicPolicyLoader(loadOverrides);
   return {
+    // Only the public image table submits simultaneous cells. Use the same render policy
+    // and the selected, read-only tariff batch reader already used by comparisons.
+    imageGridSnapshot: createScopedCurrentPublicSnapshot(loadScopedPolicy),
     currentSnapshot: (context) => computeCurrentPublicSnapshot(context, { pricingPolicy: { loadOverrides: loadScopedPolicy } }),
     quoteModel: (input) => quotePublicModelScenario(input, (scenario) => quoteWithVerifiedPolicy(scenario, loadScopedPolicy)),
   };

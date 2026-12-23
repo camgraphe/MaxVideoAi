@@ -64,7 +64,7 @@ test('image routes share exactly one current-policy grid across the label and sp
   } finally {await dispose();}
 });
 
-test('one image grid is sequential, retries on a fresh render and does no extra work for hidden price rows',async()=> {
+test('the single-quote fallback remains sequential, retries on a fresh render and skips hidden price work',async()=> {
   const {harness:h,dispose}=await makeModelPagePricingHarness();
   const held=gate();let active=0,maxActive=0;
   try {
@@ -96,6 +96,42 @@ test('one image grid is sequential, retries on a fresh render and does no extra 
       assert.equal(result.props.pricePerImageLabel,null);assert.equal(result.props.keySpecValues.pricePerImage,'Data pending');
     }
   } finally {held.release();await dispose();}
+});
+
+test('public image grids use the scoped reader once per ordered cell and isolate unavailable points', async () => {
+  const {harness:h,dispose}=await makeModelPagePricingHarness();
+  const blocked=gate();
+  let pending:Promise<any>|undefined;
+  try {
+    const input=await fixture('gpt-image-2');
+    const order:string[]=[];
+    const one=(context:any)=>{
+      if(context.quality==='medium') throw new Error('one price unavailable');
+      return snapshot(context);
+    };
+    h.configure(input);h.setQuote(one);
+    const reference=await h.render(input);
+    h.configure(input);
+    let fallback=0;
+    h.setPricingReadersFactory(()=>({
+      currentSnapshot:(context:any)=>{fallback++;return one(context);},
+      quoteModel:h.quotePublicModelScenario,
+      imageGridSnapshot:async(context:any)=>{
+        order.push(`${context.resolution}/${context.quality}`);
+        // Let the last column finish first. Missing cells cannot affect the order of the rest.
+        if(context.quality==='low') await blocked.promise;
+        return one(context);
+      },
+    }));
+    pending=h.render(input);await tick();
+    assert.deepEqual(order,sizes.flatMap(size=>qualities.map(quality=>`${size}/${quality}`)));
+    assert.equal(fallback,0);
+    blocked.release();
+    const result=await pending;
+    assert.deepEqual(result.props.keySpecRows,reference.props.keySpecRows);
+    assert.equal(result.props.pricePerImageLabel,reference.props.pricePerImageLabel);
+    assert.equal(result.props.keySpecRows.find((r:any)=>r.key==='pricePerImage').valueLines.length,12);
+  } finally {blocked.release();await pending?.catch(()=>{});await dispose();}
 });
 
 test('video label and rows start independently before either quote is released',async()=> {

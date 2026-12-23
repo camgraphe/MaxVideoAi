@@ -49,10 +49,15 @@ export type MarketingPricePoint = {
   quality?: string;
 };
 
+// The largest public image grid contains six sizes and five qualities. Bound future grids too.
+const MAX_IMAGE_PRICE_BATCH = 30;
+
 export async function computeMarketingPricePoints(
   engine: EngineCaps,
   options?: { durationSec?: number; memberTier?: MemberTier; limit?: number | null; requireCurrentPolicy?: boolean;
-    currentSnapshot?: typeof computeCurrentPublicSnapshot }
+    currentSnapshot?: typeof computeCurrentPublicSnapshot;
+    /** A render-local current reader that can coalesce simultaneous tariff selections. */
+    imageGridSnapshot?: typeof computeCurrentPublicSnapshot }
 ): Promise<MarketingPricePoint[]> {
   const hasOnlyImageModes = engine.modes.length > 0 && engine.modes.every((mode) => mode === 't2i' || mode === 'i2i');
   const reference = marketingVideoReference(engine);
@@ -77,34 +82,40 @@ export async function computeMarketingPricePoints(
       ? GPT_IMAGE_2_MARKETING_QUALITIES
       : [undefined];
 
+  const gridReader = hasOnlyImageModes && options?.requireCurrentPolicy ? options.imageGridSnapshot : undefined;
+  const read = gridReader ?? (options?.requireCurrentPolicy
+    ? options.currentSnapshot ?? computeCurrentPublicSnapshot
+    : computeCanonicalPublicSnapshot);
+  const cells = resolutions.flatMap(resolution => qualities.map(quality => ({ resolution, quality })));
+
+  async function price({ resolution, quality }: (typeof cells)[number]): Promise<MarketingPricePoint | null> {
+    try {
+      const snapshot = await read({
+        engine, durationSec, resolution, membershipTier: memberTier, quality, ...(mode ? { mode } : {}),
+      });
+      const units = isPerImageEngine(engine)
+        ? durationSec
+        : typeof snapshot.base.seconds === 'number' ? snapshot.base.seconds : durationSec;
+      return units ? { resolution, quality, cents: snapshot.totalCents / units, currency: snapshot.currency ?? 'USD' } : null;
+    } catch {
+      // An unavailable cell supplies neither a label nor a specification row.
+      return null;
+    }
+  }
+
   const points: MarketingPricePoint[] = [];
-  for (const resolution of resolutions) {
-    for (const quality of qualities) {
-      try {
-        const snapshot = await (options?.requireCurrentPolicy ? options.currentSnapshot ?? computeCurrentPublicSnapshot : computeCanonicalPublicSnapshot)({
-          engine,
-          durationSec,
-          resolution,
-          membershipTier: memberTier,
-          quality,
-          ...(mode ? { mode } : {}),
-        });
-        const units = isPerImageEngine(engine)
-          ? durationSec
-          : typeof snapshot.base.seconds === 'number'
-            ? snapshot.base.seconds
-            : durationSec;
-        if (!units) continue;
-        const unitCents = snapshot.totalCents / units;
-        points.push({
-          resolution,
-          quality,
-          cents: unitCents,
-          currency: snapshot.currency ?? 'USD',
-        });
-      } catch {
-        // ignore pricing failures for marketing surfaces
-      }
+  if (!gridReader) {
+    for (const cell of cells) {
+      const point = await price(cell);
+      if (point) points.push(point);
+    }
+    return points;
+  }
+  for (let start = 0; start < cells.length; start += MAX_IMAGE_PRICE_BATCH) {
+    const group = cells.slice(start, start + MAX_IMAGE_PRICE_BATCH);
+    // Promise.all retains the original resolution and quality order, including ties.
+    for (const point of await Promise.all(group.map(price))) {
+      if (point) points.push(point);
     }
   }
   return points;
