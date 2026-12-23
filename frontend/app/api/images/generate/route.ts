@@ -3,6 +3,7 @@ import { usesReferenceMedia } from '@/lib/reference-rights';
 import { requireCurrentWebPricingPolicy } from '@/server/pricing/web-pricing-policy';
 import { CUSTOMER_TARIFF_REVISION_HEADER } from '@/lib/customer-tariff-revision';
 export const runtime = 'nodejs';
+export const maxDuration = 800;
 
 import { NextRequest, NextResponse } from 'next/server';
 import type { ImageGenerationRequest, ImageGenerationResponse } from '@/types/image-generation';
@@ -73,6 +74,7 @@ export async function POST(req: NextRequest) {
       userId,
       body,
       walletReservation: 'reserve',
+      queueSignal: req.signal,
       jobSurface,
       isAdminForDirectProvider,
       customerTariffRevision: req.headers.get(CUSTOMER_TARIFF_REVISION_HEADER),

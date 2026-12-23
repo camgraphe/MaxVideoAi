@@ -1,5 +1,8 @@
 import { ApiError, ValidationError } from '@fal-ai/client';
 import { getGenerationFailureFallbackMessage } from '@/lib/generation-failure-messages';
+import { imageQueueCopy } from '@/lib/image-queue-messages';
+import { maybeAutoRefundWalletCharge } from '@/server/fal-webhook-refunds';
+import { ImageGenerationExecutionError } from './image-generation-error';
 import { query } from '@/lib/db';
 import type { PricingSnapshot } from '@/types/engines';
 import type { ImageGenerationMode } from '@/types/image-generation';
@@ -115,12 +118,23 @@ export async function persistFailedImageGeneration(params: {
   const safetyMessage = safetySubject
     ? `Seedream blocked the ${safetySubject} during safety checks. Review the prompt and any reference images before trying again.`
     : null;
-  const message = safetyMessage ?? (
+  const limited = providerStatus === 429;
+  const queue = imageQueueCopy();
+  const message = limited ? queue.busy : safetyMessage ?? (
     providerErrors.length > 0
       ? providerErrors.slice(0, 3).join(' · ')
       : providerStatus === 422 && messageBase === 'Unprocessable Entity'
         ? getGenerationFailureFallbackMessage()
         : messageBase);
+
+  if (limited) {
+    try {
+      await queryFn(
+        `INSERT INTO image_dispatch_windows (engine_id, limited_at) VALUES ($1, clock_timestamp())
+         ON CONFLICT (engine_id) DO UPDATE SET limited_at = clock_timestamp()`, [engineId],
+      );
+    } catch { console.warn('[images] could not record provider cooldown', { engineId }); }
+  }
 
   try {
     await queryFn(
@@ -134,7 +148,7 @@ export async function persistFailedImageGeneration(params: {
            payment_status = COALESCE($4, payment_status),
            provider = $5
        WHERE job_id = $1`,
-      [jobId, message, providerJobId ?? null, failedPaymentStatus, providerMode]
+      [jobId, message, providerJobId ?? null, limited && refundOnFailure ? null : failedPaymentStatus, providerMode]
     );
   } catch (updateError) {
     console.warn('[images] failed to update failed job', updateError);
@@ -194,6 +208,19 @@ export async function persistFailedImageGeneration(params: {
     console.warn('[images] failed to record fal queue log', logError);
   }
 
+  if (limited && refundOnFailure) {
+    const confirmed = await maybeAutoRefundWalletCharge(jobId, {
+      providerJobId, failureMessage: message, failureOrigin: 'image_provider_rate_limited',
+      refundDescription: `${refundDescription.replace(/\b1 images\b/g, '1 image')} - ${message}`,
+    }).catch(() => false);
+    if (!confirmed) {
+      console.warn('[images] could not confirm capacity refund', { jobId, engineId });
+      throw new ImageGenerationExecutionError(queue.checking, {
+        mode, code: 'image_refund_unconfirmed', status: 503, extras: { jobId, engineId, paymentStatus: 'paid_wallet' },
+      });
+    }
+    return { message: `${message} ${queue.refunded}`, providerBody: null, providerStatus };
+  }
   if (refundOnFailure) {
     await (deps.recordRefundReceiptFn ?? recordRefundReceipt)(
       pendingReceipt,

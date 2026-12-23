@@ -245,6 +245,7 @@ export async function runImageGeneration(payload: ImageGenerationRequest, pricin
     const error = new Error(data.error?.message ?? `Image generation failed (${response.status})`);
     Object.assign(error, {
       code: data.error?.code ?? 'image_generation_failed',
+      jobId: data.jobId,
       detail: data.error?.detail,
       status: response.status,
     });

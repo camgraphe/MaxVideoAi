@@ -72,7 +72,7 @@ test('reserved direct Vertex jobs preserve the real POST boundary, original char
       INSERT INTO app_receipts (user_id,type,amount_cents,currency) VALUES ('fixture-owner','topup',10000,'USD');
       CREATE FUNCTION skip_test_refund() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RETURN NULL; END; $$;
       CREATE TRIGGER skip_test_refund BEFORE INSERT ON app_receipts FOR EACH ROW
-        WHEN (NEW.type = 'refund' AND NEW.job_id = 'moderation-without-refund') EXECUTE FUNCTION skip_test_refund();
+        WHEN (NEW.type = 'refund' AND NEW.job_id IN ('moderation-without-refund','capacity-without-refund')) EXECUTE FUNCTION skip_test_refund();
       CREATE TABLE fal_queue_log (id BIGSERIAL PRIMARY KEY, job_id TEXT, provider TEXT, provider_job_id TEXT, engine_id TEXT, status TEXT, payload JSONB);
       CREATE TABLE media_assets (id TEXT, public_id TEXT, user_id TEXT, kind TEXT, url TEXT, mime_type TEXT, size_bytes BIGINT,
         width INTEGER, height INTEGER, status TEXT, deleted_at TIMESTAMPTZ, metadata JSONB);
@@ -84,6 +84,8 @@ test('reserved direct Vertex jobs preserve the real POST boundary, original char
     const legacy = getFalEngineById('nano-banana-2')!;
     const pro = getFalEngineById('nano-banana-pro')!;
     const scenarios = [
+      { name: 'Nano Banana 3 capacity refusal confirms one refund and records a cooldown', id: 'capacity', kind: 'limited', expectedPosts: 1, pending: false },
+      { name: 'no capacity refund claim without a receipt', id: 'capacity-without-refund', kind: 'limited', expectedPosts: 1, pending: false, skipRefund: true },
       { name: 'owned reference download rejection is unsubmitted and refunded', id: 'reference-failed', kind: 'reference', expectedPosts: 0, pending: false },
       { name: 'auth preparation rejection is unsubmitted and refunded', id: 'auth-failed', kind: 'auth', expectedPosts: 0, pending: false },
       { name: 'auth header preparation rejection is unsubmitted and refunded', id: 'auth-header-failed', kind: 'auth-header', expectedPosts: 0, pending: false },
@@ -107,14 +109,15 @@ test('reserved direct Vertex jobs preserve the real POST boundary, original char
       referenceError = scenario.kind === 'reference' ? new TypeError('synthetic owned reference fetch failed') : null;
       authError = scenario.kind === 'auth' ? new TypeError('synthetic auth transport fetch failed') : null;
       authToken = scenario.kind === 'auth-header' ? 'synthetic\ninvalid-token' : 'synthetic-token';
-      nativeResponse = () => scenario.kind === 'truncated' ? new Response('{"responseId":"unfinished"', { status: 200 })
+      nativeResponse = () => scenario.kind === 'limited' ? new Response('{"error":{"status":"RESOURCE_EXHAUSTED"}}', { status: 429 })
+        : scenario.kind === 'truncated' ? new Response('{"responseId":"unfinished"', { status: 200 })
         : scenario.kind === 'interrupted' ? new Response(new ReadableStream({ start(controller) {
           controller.enqueue(new TextEncoder().encode('{"candidates":[')); controller.error(new Error('synthetic interrupted body'));
         } }), { status: 200 })
         : new Response(JSON.stringify(scenario.payload ?? (scenario.kind === 'empty' ? EMPTY : scenario.kind === 'safety' ? SAFETY
           : scenario.kind === 'invalid' ? { responseId: scenario.responseId, candidates: [] }
             : scenario.kind === 'invalid-id' ? { responseId: { untrusted: 'object' }, candidates: [] } : IMAGE)));
-      const entry = scenario.old ? legacy : scenario.pro ? pro : nano;
+      const entry = scenario.kind === 'limited' ? getFalEngineById('nano-banana-3')! : scenario.old ? legacy : scenario.pro ? pro : nano;
       const pricing = { totalCents: 79, currency: 'USD', membershipTier: 'member',
         meta: { pricingMode: 'manual_tariff', customerTariffRevision: 7, syntheticFixture: true } } as PricingSnapshot;
       const receipt = { userId: 'fixture-owner', amountCents: 79, currency: 'USD', description: 'Synthetic original image quote',
@@ -142,6 +145,11 @@ test('reserved direct Vertex jobs preserve the real POST boundary, original char
       }), error => {
         const value = error as { code?: string; status?: number; message?: string; extras?: { paymentStatus?: string } };
         assert.equal(value.extras?.paymentStatus, expectedPaymentStatus);
+        if (scenario.kind === 'limited') {
+          assert.equal(value.status, scenario.skipRefund ? 503 : 429);
+          assert.equal(value.message?.includes('returned to your wallet'), !scenario.skipRefund);
+          assert.doesNotMatch(value.message!, /Vertex|429|RESOURCE_EXHAUSTED/);
+        }
         if (scenario.pending) assert.equal(value.code, 'provider_outcome_ambiguous');
         if (scenario.reason) {
           assert.equal(value.code, 'google_vertex_image_safety_block');
@@ -173,7 +181,16 @@ test('reserved direct Vertex jobs preserve the real POST boundary, original char
         assert.equal(status.message.includes('returned to your wallet'), !scenario.skipRefund);
         if (!scenario.skipRefund) assert.equal(receipts[1].description, `Refund ${entry.marketingName} - 1 image - ${scenario.reason}`);
       }
+      if (scenario.kind === 'limited') {
+        assert.match(job.message, /temporarily busy/);
+        assert.equal((await db.pool.query('SELECT limited_at IS NOT NULL AS limited FROM image_dispatch_windows WHERE engine_id=$1', [entry.id])).rows[0].limited, true);
+        assert.equal(mapGenerationStatusRecordToAgent(job)?.message?.includes('returned to your wallet'), !scenario.skipRefund);
+        if (!scenario.skipRefund) assert.match(receipts[1].description, /1 image - The image model is temporarily busy/);
+      }
       if (scenario.pending) {
+        const status = mapGenerationStatusRecordToAgent(job);
+        assert.equal(status?.needsAttention, true);
+        assert.equal(status?.retryAfterSeconds, null);
         assert.equal(job.provider, 'google_vertex_image_direct');
         assert.match(job.message, /uncertain/i);
         for (let replay = 0; replay < 2; replay += 1) {
@@ -189,7 +206,7 @@ test('reserved direct Vertex jobs preserve the real POST boundary, original char
       if (scenario.old && posts) assert.match(nativeUrls[0], /\/locations\/europe-west4\//);
     });
     assert.equal(expectedErrors.length, scenarios.length, 'expected synthetic failures are captured instead of emitted as unexplained noise');
-    assert.deepEqual(unexpectedWarnings, ['[images] could not confirm Google moderation refund']);
+    assert.deepEqual(unexpectedWarnings, ['[images] could not confirm capacity refund', '[images] could not confirm Google moderation refund']);
   } finally {
     await getDb().end().catch(() => undefined); await db.cleanup();
     for (const [name, value] of previous) { if (value === undefined) delete process.env[name]; else process.env[name] = value; }

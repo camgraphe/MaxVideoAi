@@ -95,6 +95,8 @@ import {
   type AgentGenerationExecutabilityDecision,
 } from '../agent-runtime/model-executability';
 
+import { ImageQueueFull, requestImageSlot, runWithImageQueue, type ImageTicket, type ImageWait } from '../images/image-dispatch-queue';
+
 export type ConfirmGenerationInput = {
   quoteId: string;
   confirmed: true;
@@ -105,6 +107,7 @@ type SpendingDependencies = ExecutorDependencies;
 type AccountRestriction = Awaited<ReturnType<typeof getActiveAccountRestrictionInExecutor>>;
 
 export type ConfirmGenerationDependencies = {
+  requestImageSlot?: typeof requestImageSlot;
   requireReferenceRights?: typeof requireAgentReferenceRights;
   paidGenerationEnabled(): boolean;
   trialGenerationEnabled(): boolean;
@@ -198,6 +201,7 @@ export type ConfirmGenerationDependencies = {
 };
 
 const defaultDependencies: Omit<ConfirmGenerationDependencies, 'trialRiskContext'> = {
+  requestImageSlot,
   paidGenerationEnabled: () => false,
   trialGenerationEnabled: () => isTrialEligibilityEnabled(
     mcpPublication.trial,
@@ -317,7 +321,8 @@ async function confirmationTransaction(
   input: ConfirmGenerationInput,
   principal: GenerationActor,
   dependencies: ConfirmGenerationDependencies,
-): Promise<TransactionResult> {
+  ticket: ImageTicket,
+): Promise<TransactionResult | ImageWait> {
   return dependencies.withTransaction(async (executor) => {
     const owner = {
       quoteId: input.quoteId,
@@ -485,6 +490,10 @@ async function confirmationTransaction(
         { executor },
       );
       if (!spending.allowed) throw spendingError(dependencies);
+      if (quote.request.surface === 'image' && dependencies.requestImageSlot) {
+        const wait = await dependencies.requestImageSlot(executor, candidate.engine.id, principal.userId, ticket);
+        if (wait) return wait;
+      }
       try {
         reservation = await dependencies.reserveInitialJob(
           { quote, candidate, pricingSnapshot, resolvedReferences, seedanceWorkflow: inherited.workflow },
@@ -545,7 +554,15 @@ export async function confirmGenerationForActor(
   assertInput(input);
   requireGenerationActor(principal);
 
-  const transaction = await confirmationTransaction(input, principal, dependencies);
+  // Only an unclaimed image quote can wait. Re-lock it and recheck expiry,
+  // account, references, pricing and spending limits before reserving funds.
+  const transaction = await runWithImageQueue<TransactionResult>(
+    ticket => confirmationTransaction(input, principal, dependencies, ticket),
+  ).catch(error => {
+    if (!(error instanceof ImageQueueFull)) throw error;
+    throw new AgentApiError('RATE_LIMITED',
+      'The image queue is full. This confirmation did not start or charge a generation. Do not retry automatically. Check the original quote status before requesting fresh approval.');
+  });
   if (transaction.kind === 'expired') staleQuote();
   if (transaction.kind === 'repeat') {
     return readSafeStatus(principal.userId, transaction.jobId, dependencies);
