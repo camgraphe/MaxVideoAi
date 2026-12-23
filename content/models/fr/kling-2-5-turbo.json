@@ -91,7 +91,7 @@
     },
     {
       "label": "Tarifs",
-      "body": "Affichés par 5 s dans l’app; ex. Pro 5 s ≈ 0,35 $ et 10 s ≈ 0,70 $; Standard moins cher (≈0,21 $ / 0,42 $)"
+      "body": "Comparez les tarifs des clips de 5 et 10 secondes dans le tableau des prix. Vérifiez le montant dans l’application avant de lancer la génération."
     }
   ],
   "promptStructure": {
@@ -146,7 +146,7 @@
     },
     {
       "q": "Comment Kling est‑il tarifé ?",
-      "a": "Affiché par 5 s/10 s dans l’app. Pro ~ 0,35 $ / 0,70 $ ; Standard moins cher. Vérifiez le chip avant rendu."
+      "a": "À partir d’un texte, Kling 2.5 Turbo génère des clips de 5 ou 10 secondes en 1080p. Le tableau des prix indique le coût pour chaque durée. Vérifiez le montant dans l’application avant de lancer la génération."
     },
     {
       "q": "Quand dois‑je utiliser un autre modèle ?",
@@ -300,7 +300,7 @@
       },
       {
         "q": "Comment Kling est‑il tarifé ?",
-        "a": "Affiché par 5 s/10 s dans l’app. Pro ~ 0,35 $/0,70 $; Standard moins cher. Utilisez le chip de prix avant rendu."
+        "a": "À partir d’un texte, Kling 2.5 Turbo génère des clips de 5 ou 10 secondes en 1080p. Le tableau des prix indique le coût pour chaque durée. Vérifiez le montant dans l’application avant de lancer la génération."
       },
       {
         "q": "Quand choisir un autre modèle ?",
