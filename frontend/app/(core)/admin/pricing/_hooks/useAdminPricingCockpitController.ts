@@ -221,8 +221,8 @@ export function useAdminPricingCockpitController() {
     setDraftSelectionKey(null);
     setNotice(
       confirmation.operationalWarnings.length
-        ? `Change applied. ${confirmation.operationalWarnings.map((warning) => warning.message).join(' ')}`
-        : 'Pricing policy change applied.'
+        ? `Règle tarifaire appliquée. ${confirmation.operationalWarnings.map((warning) => warning.message).join(' ')}`
+        : 'Règle tarifaire appliquée.'
     );
     try {
       const [refreshedInventory, refreshedHistory] = await Promise.all([refreshInventory(), refreshHistory()]);

@@ -84,6 +84,7 @@ export function AdminPricingChangePreviewDialog({
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
+        data-audio-review={audioBase || undefined}
         tabIndex={-1}
         onKeyDown={onDialogKeyDown}
         className="flex max-h-[92dvh] w-full max-w-6xl flex-col overflow-hidden rounded-xl border border-hairline bg-bg shadow-2xl"

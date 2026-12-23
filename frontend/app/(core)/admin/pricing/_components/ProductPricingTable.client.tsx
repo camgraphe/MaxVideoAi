@@ -55,13 +55,17 @@ function marginLabel(margin:number|null) {
   return margin==null?'—':margin.toLocaleString('fr-FR',{maximumFractionDigits:1})+' %';
 }
 function ProductDetail({row}:{row:ProductPricingRow}) {
-  const {margin,difference}=productMetrics(row);
+  const {margin,difference,customerUnit,supplierUnit}=productMetrics(row);
   return <>
     <dl className="pc-numbers">
       <div><dt>Coût estimé · {{catalogue:'catalogue',budget:'budget',unknown:'source inconnue'}[row.supplierBasis]}</dt><dd><strong>{money(row.supplierCents,row.currency,4)}</strong></dd></div>
       <div><dt>Prix client</dt><dd><strong>{money(row.totalCents,row.currency)}</strong></dd></div>
       <div><dt>Écart estimé</dt><dd><strong>{money(difference,row.currency,4)}</strong></dd></div>
       <div><dt>Marge brute avant frais</dt><dd><strong>{marginLabel(margin)}</strong></dd></div>
+      {row.category === 'audio' && <>
+        <div><dt>Coût par {row.unit}</dt><dd><strong>{money(supplierUnit,row.currency,4)}</strong></dd></div>
+        <div><dt>Prix par {row.unit}</dt><dd><strong>{money(customerUnit,row.currency,4)}</strong></dd></div>
+      </>}
     </dl>
     <ul className="space-y-1 text-xs text-text-secondary">{row.notes.map(note=><li key={note}>{note}</li>)}</ul>
   </>;
@@ -133,7 +137,7 @@ export function ProductPricingTable({ category, onInspectPolicy, onLock, policyE
     {currentInventory && !rows.length && <p role="status" className="ar-empty">Aucun produit trouvé.</p>}
     <PricingWarnings warnings={currentInventory?.warnings??[]}/>
     {rows.length>0 && <>
-      <p className="pc-explain"><span>{rows.length} scénario{rows.length===1?'':'s'} · Marge brute estimée avant frais. Les valeurs unitaires servent à comparer les offres.</span><span>USD</span></p>
+      <p className="pc-explain"><span>{rows.length} scénario{rows.length===1?'':'s'} · Marge brute estimée avant frais.{category !== 'audio' && ' Les valeurs unitaires servent à comparer les offres.'}</span><span>USD</span></p>
       <div className="ad-grid pc-price-grid" data-category={category}><table aria-label="Coûts et prix des produits">
         <thead><tr><th>Produit</th><th>Scénario</th><th className="ad-num">Coût unitaire</th><th className="ad-num">Prix unitaire</th>
           <th className="ad-num">Coût total</th><th className="ad-num">Prix client</th><th className="ad-num">Marge</th></tr></thead>
@@ -141,7 +145,10 @@ export function ProductPricingTable({ category, onInspectPolicy, onLock, policyE
           const {customerUnit,supplierUnit,margin}=productMetrics(item);
           return <tr key={item.id} data-selectable={!locked||undefined} data-selected={item.id===selectedId||undefined}
             onClick={()=>{if(!locked) setSelectedId(item.id);}}>
-            <td><button type="button" disabled={locked} className="pc-open ad-clip" title={item.label}>{item.label}</button></td>
+            <td>
+              <button type="button" disabled={locked} className="pc-open ad-clip" title={item.label}>{item.label}</button>
+              {item.category === 'audio' && <span className="pc-mobile-scenario">{item.scenario}</span>}
+            </td>
             <td><span className="ad-clip pc-scenario" title={item.scenario}>{item.scenario}</span></td>
             <td className="ad-num">{money(supplierUnit,item.currency,4)}{supplierUnit!=null && '/'+item.unit}</td>
             <td className="ad-num">{money(customerUnit,item.currency,4)}{customerUnit!=null && '/'+item.unit}</td>
