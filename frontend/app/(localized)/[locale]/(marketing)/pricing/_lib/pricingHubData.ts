@@ -242,17 +242,17 @@ export type ToolPricingRow = {
   links: PricingHubLink[];
 };
 
-export type OtherSurfacePricingData = {
+export type OtherSurfacePricingData<AudioRow = AudioPricingRow> = {
   imageRows: ImagePricingRow[];
-  audioRows: AudioPricingRow[];
+  audioRows: AudioRow[];
   toolRows: ToolPricingRow[];
   recastExamples?: Array<{ outputSeconds: number; sourceSeconds: number; price720: string; price1080: string }>;
 };
 
-export type PricingHubData = {
+export type PricingHubData<AudioRow = AudioPricingRow> = {
   video: VideoPricingMatrixData;
   popularChecks: PopularPriceCheckRow[];
-  otherSurfaces: OtherSurfacePricingData;
+  otherSurfaces: OtherSurfacePricingData<AudioRow>;
 };
 
 type AudioRateMode = 'default' | 'audio_off';
@@ -1247,7 +1247,7 @@ export function buildPopularChecks(
   locale: AppLocale,
   videoRows: VideoPricingRow[],
   imageRows: ImagePricingRow[],
-  audioRows: AudioPricingRow[],
+  voiceExample: { mode: string; price: string } | undefined,
   toolRows: ToolPricingRow[]
 ): PopularPriceCheckRow[] {
   const copy = getPricingHubCopy(locale);
@@ -1258,7 +1258,6 @@ export function buildPopularChecks(
   const video1080 = rowFor('10s-1080p');
   const audio1080 = rowFor('10s-1080p-audio');
   const imageRow = imageRows[0];
-  const voiceRow = audioRows.find((row) => row.id === 'audio-voice-only');
   const upscaleRow = toolRows.find((row) => row.id === 'video-upscale');
   return [
     {
@@ -1302,8 +1301,8 @@ export function buildPopularChecks(
     {
       id: '30s-voice-over',
       priceCheck: copy.popularChecks.rows.voiceOver,
-      engine: voiceRow?.mode ?? copy.audioModes.voiceOnly,
-      price: voiceRow?.thirtySeconds ?? audioPrice(locale, 'voice_only', 30),
+      engine: voiceExample?.mode ?? copy.audioModes.voiceOnly,
+      price: voiceExample?.price ?? copy.liveQuote,
       link: { label: copy.links.audioPricing, href: buildPricingAnchorHref(locale, 'audio-pricing') },
     },
     {
@@ -1320,6 +1319,7 @@ export function buildPricingHubData(locale: AppLocale): PricingHubData {
   const videoRows = buildVideoPricingRows(locale);
   const imageRows = buildImagePricingRows(locale);
   const audioRows = buildAudioPricingRows(locale);
+  const voice = audioRows.find(row => row.id === 'audio-voice-only');
   const toolRows = buildToolPricingRows(locale);
 
   return {
@@ -1328,7 +1328,7 @@ export function buildPricingHubData(locale: AppLocale): PricingHubData {
       rows: videoRows,
       highlights: buildVideoHighlights(videoRows, locale),
     },
-    popularChecks: buildPopularChecks(locale, videoRows, imageRows, audioRows, toolRows),
+    popularChecks: buildPopularChecks(locale, videoRows, imageRows, voice && { mode: voice.mode, price: voice.thirtySeconds }, toolRows),
     otherSurfaces: {
       imageRows,
       audioRows,

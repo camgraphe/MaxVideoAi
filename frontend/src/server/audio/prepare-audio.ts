@@ -11,21 +11,9 @@ import { inspectSourceVideo, resolveAudioAspectRatio } from './media';
 import { loadSourceJob } from './audio-generate-jobs';
 import { AudioGenerationError, resolveAudioRenderDuration, validateAudioGenerateRequest } from './audio-generate-validation';
 import { isVideoBackedPack, readQuotedSoundDesignModel } from './audio-generate-snapshots';
-import { isLyria4Configured } from './providers/gemini-lyria';
-import { isGoogleVertexLyria3Configured } from './providers/google-vertex-lyria';
 import type { ResolveServerPricingPolicyDependencies } from '@/server/pricing/resolve-pricing-policy';
 
-export function assertAudioProviderConfigured(normalized: ReturnType<typeof validateAudioGenerateRequest>, env = process.env) {
-  if (normalized.musicModel === 'lyria-4') {
-    if (normalized.pack !== 'music_only' || !isLyria4Configured(env)) {
-      throw new AudioGenerationError('Lyria 4 is currently unavailable.', { status: 503, code: 'audio_provider_unavailable' });
-    }
-    return;
-  }
-  const music = normalized.pack === 'music_only' || normalized.musicEnabled;
-  if (music && normalized.musicModel !== 'lyria-3.5' && !isGoogleVertexLyria3Configured(env)) throw new AudioGenerationError('Lyria is currently unavailable.', { status: 503, code: 'audio_provider_unavailable' });
-  if ((normalized.pack !== 'music_only' || normalized.musicModel === 'lyria-3.5') && !(env.FAL_API_KEY || env.FAL_KEY)) throw new AudioGenerationError('Audio provider is currently unavailable.', { status: 503, code: 'audio_provider_unavailable' });
-}
+export { assertAudioProviderConfigured } from './provider-availability';
 
 export function audioQuoteInputKey(userId: string, normalized: unknown, durationSec: number, pricing?: PricingSnapshot) {
   const model = pricing ? readQuotedSoundDesignModel(pricing) : null;

@@ -1482,9 +1482,10 @@ PAYG does not consume image, audio or tool prices and must not start those reads
 The narrow return type prevents unrefreshed base amounts from escaping as current
 prices. PAYG's pure projection accepts `Pick<PricingHubData, 'video'>`.
 
-With the current catalog, the full hub runs 143 distinct image/video quotes plus
-21 audio/tool quotes; the video-only owner runs the same 123 video quotes through
-at most eight workers. This is a count of canonical quote calls, not SQL commands.
+The full hub deduplicates model requests and starts 12 audio and 12 tool quotes,
+plus the four scoped Recast examples. PAYG only starts its video quotes, through
+at most eight workers. These counts describe quote calls, independently of SQL
+commands.
 `tests/payg-current-video-pricing.test.ts` compares the entire EN/FR/ES PAYG output
 against the full hub for exact and unavailable results. Existing hub queue tests
 retain full-surface limits, failure observation and next-request freshness. No
@@ -1755,3 +1756,28 @@ output. Keep reference pricing, provider availability and admin scenarios
 consistent with the executable variant. Measured playback duration does
 not trigger a further debit. See `tests/audio-quality-options.test.ts`
 and `tests/audio-lyria4.test.ts`.
+
+## Current Audio examples on Pricing (2026-12-23)
+
+The server-rendered pricing page uses `_lib/current-audio-pricing.ts` with
+`newAudioDraft` and `audioQualityOptions`. Each standalone example compares
+the same input in Quality and Economy. Voice uses the same 400-character,
+75-word script for both recipes, estimated at 30 s. Reference speech adds a
+10 s authorized sample as a billing fact only. Instrumental music, songs,
+sound effects and ambience take the current editor defaults. A song's
+maximum duration does not promise that exact output length. Both video
+rows always require a measured source. Existing section anchors are stable.
+
+`createCurrentOtherPricingDependencies` checks provider configuration before
+quoting and shares a render-local successful policy read between Audio and
+Recast. A missing provider shows the localized unavailable label. Unknown
+prices and source-backed video use the live-quote label. The popular 30 s card takes the exact same Quality row, including its
+unavailable state. Only the composer can issue the user-specific approval
+key. The public page never inspects media or launches a job. Three audio
+tasks per product slot retain the shared twelve-worker limit, including
+four simultaneous non-model reads while model work is outstanding.
+
+`buildPricingHubData` retains the historical 30/60/120 s projection for the
+frozen public pricing audit. The current hub replaces that matrix with the
+typed comparisons before rendering. Keep `tests/audio-pricing-examples.test.ts`
+and the PostgreSQL pricing and queue contracts in sync with recipe changes.

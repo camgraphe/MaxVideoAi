@@ -28,9 +28,14 @@ export function AudioSoundtrackConsole({source, speaker, locale, voice, onVoice,
     <div className={styles.sceneImage} aria-hidden><span className={styles.artwork} style={{ backgroundPositionX: '75%' }}/></div>
     {source}
     <div className={video.layers} role="group" aria-label={copy.layers}>
-      {([[copy.music, music, onMusic], [copy.voice, voice, onVoice], [copy.track, separate, onSeparate]] as const).map(([label,active,choose]) => {
+      {([
+        ['music', copy.music, music, onMusic],
+        ['voice', copy.voice, voice, onVoice],
+        ['track', copy.track, separate, onSeparate],
+      ] as const).map(([key, label, active, choose]) => {
         const Icon = active ? Check : Plus;
-        return <button type="button" key={label} aria-pressed={active} onClick={() => choose(!active)}>
+        return <button type="button" key={key} id={`audio-video-${key}`}
+          aria-pressed={active} onClick={() => choose(!active)}>
           <Icon size={15} strokeWidth={2} aria-hidden />{label}
         </button>;
       })}

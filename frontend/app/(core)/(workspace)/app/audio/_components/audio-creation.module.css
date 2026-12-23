@@ -69,7 +69,9 @@
 .controls { min-width:0; flex:1 0 58%; }
 .dials { display:grid; position:relative; grid-template-columns:repeat(3,minmax(0,1fr)); align-items:center; padding-right:22px; }
 .scene .reset { position:absolute; right:-8px; top:calc(50% - 20px); display:grid; place-items:center; width:34px; min-height:40px; color:var(--text-secondary); }
-.reset:hover,.speakerName:hover { color:var(--audio-accent); }
+.voiceIdentity { color:inherit; text-align:left; }
+.reset:hover,.voiceIdentity:hover .speakerName { color:var(--audio-accent); }
+.scene :target { outline:2px solid var(--audio-accent); outline-offset:3px; scroll-margin-block:180px; }
 .scene:not([data-intent=voice]) { padding-right:23%; padding-left:clamp(16px,2.7cqi,32px); }
 .guidance { width:100%; min-width:0; display:grid; gap:10px; }
 .arrangement,.arrangement>div,.arrangement .language,.soundTools { display:flex; align-items:center; }

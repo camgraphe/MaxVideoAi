@@ -57,7 +57,7 @@ export function AudioCreationEditor({ lyria4Enabled, onArrangement, navigation, 
   const PreviewIcon = auditioning ? Pause : Play;
   const usingSample = Boolean(uploading || draft.reference || draft.referenceRequired);
   const importButton = spoken && !usingSample ? (
-    <button type="button" className={styles.useSample} title={copy.sameVoice} onClick={() => {
+    <button type="button" className={styles.useSample} id="audio-voice-reference" title={copy.sameVoice} onClick={() => {
       focusImport.current = true;
       const voiceModel = acceptsVoiceSample(draft.voiceModel) ? draft.voiceModel : 'seed-1.5';
       onChange({ catalogVoiceModel: draft.voiceModel, voiceModel, referenceRequired: true });
@@ -137,11 +137,11 @@ export function AudioCreationEditor({ lyria4Enabled, onArrangement, navigation, 
                 <button className={styles.sample} type="button" aria-pressed={auditioning}
                   title={`${text.freeListen} · ${character.name}`} aria-label={`${auditioning ? copy.stop : text.freeListen} · ${character.name}`}
                   onClick={() => void audition.audition(character.id)}><PreviewIcon size={18} fill="currentColor" aria-hidden /></button>
-                <div>
-                  <button type="button" className={styles.speakerName} aria-haspopup="dialog" aria-label={`${copy.voice} · ${character.name}`}
-                    onClick={() => openVoices()}>{character.name}<ChevronDown size={18} aria-hidden /></button>
-                  <small>{copy.genderLabels[character.gender]} · {voiceCue(character.name,locale,true)}</small>
-                </div>
+                <button type="button" className={styles.voiceIdentity} aria-haspopup="dialog" aria-label={`${copy.voice} · ${character.name}`}
+                  aria-describedby="audio-current-voice" title={copy.compare} onClick={() => openVoices()}>
+                  <span className={styles.speakerName}>{character.name}<ChevronDown size={18} aria-hidden /></span>
+                  <small id="audio-current-voice">{copy.genderLabels[character.gender]} · {voiceCue(character.name,locale,true)}</small>
+                </button>
               </> : usingSample ? <>
                 {!draft.reference && <button className={styles.backToVoices} type="button" aria-label={copy.backToVoices} title={copy.backToVoices}
                   onClick={() => onChange({ voiceModel: draft.catalogVoiceModel ?? 'eleven-v4', referenceRequired: false })}>

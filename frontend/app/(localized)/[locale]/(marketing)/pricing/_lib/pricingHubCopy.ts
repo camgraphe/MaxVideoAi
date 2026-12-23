@@ -127,11 +127,11 @@ type PricingHubCopy = {
     };
     audioColumns: {
       mode: string;
-      thirtySeconds: string;
-      sixtySeconds: string;
-      oneTwentySeconds: string;
-      voiceClone: string;
-      links: string;
+      quality: string;
+      eco: string;
+      unavailable: string;
+      other: string;
+      note: string;
     };
     toolColumns: {
       tool: string;
@@ -312,12 +312,12 @@ const en: PricingHubCopy = {
       links: 'Links',
     },
     audioColumns: {
-      mode: 'Audio mode / provider',
-      thirtySeconds: '30s',
-      sixtySeconds: '60s',
-      oneTwentySeconds: '120s',
-      voiceClone: 'Voice clone / sample support',
-      links: 'Links',
+      mode: 'Example',
+      quality: 'Quality',
+      eco: 'Economy',
+      unavailable: 'Unavailable',
+      other: 'Alternative',
+      note: 'Prices for one take. Check the exact price in Audio before generating.',
     },
     toolColumns: {
       tool: 'Tool',
@@ -535,12 +535,12 @@ const fr: PricingHubCopy = {
       links: 'Liens',
     },
     audioColumns: {
-      mode: 'Mode audio / provider',
-      thirtySeconds: '30 s',
-      sixtySeconds: '60 s',
-      oneTwentySeconds: '120 s',
-      voiceClone: 'Clone voix / échantillon',
-      links: 'Liens',
+      mode: 'Exemple',
+      quality: 'Qualité',
+      eco: 'Éco',
+      unavailable: 'Indisponible',
+      other: 'Alternative',
+      note: 'Prix pour une prise. Vérifiez le montant exact dans Audio avant de générer.',
     },
     toolColumns: {
       tool: 'Outil',
@@ -758,12 +758,12 @@ const es: PricingHubCopy = {
       links: 'Enlaces',
     },
     audioColumns: {
-      mode: 'Modo audio / proveedor',
-      thirtySeconds: '30 s',
-      sixtySeconds: '60 s',
-      oneTwentySeconds: '120 s',
-      voiceClone: 'Clon voz / muestra',
-      links: 'Enlaces',
+      mode: 'Ejemplo',
+      quality: 'Calidad',
+      eco: 'Ahorro',
+      unavailable: 'No disponible',
+      other: 'Alternativa',
+      note: 'Precio por toma. Comprueba el importe exacto en Audio antes de generar.',
     },
     toolColumns: {
       tool: 'Herramienta',

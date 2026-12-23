@@ -37,8 +37,11 @@ export async function computeCurrentPublicSnapshot(
   });
 }
 
-export async function computeCurrentAudioSnapshot(input: AudioPricingInput): Promise<PricingSnapshot> {
-  const policy = await loadPricingPolicyOverrides();
+export async function computeCurrentAudioSnapshot(
+  input: AudioPricingInput,
+  loadOverrides: () => Promise<PricingPolicyOverrideLoadResult> = loadPricingPolicyOverrides,
+): Promise<PricingSnapshot> {
+  const policy = await loadOverrides();
   if (policy.status !== 'loaded') throw new Error('CURRENT_PRICING_POLICY_UNAVAILABLE');
   return computeCanonicalAudioBillingSnapshot(input, { pricingPolicy: { loadOverrides: async () => policy } });
 }

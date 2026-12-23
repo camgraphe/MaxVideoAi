@@ -5,7 +5,8 @@ import { startDisposablePostgres } from './helpers/disposable-postgres';
 import { getDb } from '../frontend/src/lib/db';
 import { invalidateBillingProductsCache } from '../frontend/src/lib/billing-products';
 import { loadAdminProductPricing } from '../frontend/server/pricing-admin/product-pricing-inventory';
-import { buildCurrentOtherPricing } from '../frontend/app/(localized)/[locale]/(marketing)/pricing/_lib/current-other-pricing';
+import { EXAMPLE_SCRIPT } from '../frontend/app/(localized)/[locale]/(marketing)/pricing/_lib/current-audio-pricing';
+import { buildCurrentOtherPricing, createCurrentOtherPricingDependencies } from '../frontend/app/(localized)/[locale]/(marketing)/pricing/_lib/current-other-pricing';
 import { buildPricingHubData } from '../frontend/app/(localized)/[locale]/(marketing)/pricing/_lib/pricingHubData';
 import { computeCurrentAudioSnapshot } from '../frontend/server/pricing/quote-public';
 
@@ -99,7 +100,8 @@ test('central admin and public rows read changed product/audio prices without an
     const audio = await computeCurrentAudioSnapshot({ pack: 'voice_only', durationSec: 10 });
     assert.equal(after.rows.find((row) => row.id === 'audio:voice_only:0')?.totalCents, audio.totalCents);
     assert.equal(audio.totalCents, 305);
-    const publicRows = await buildCurrentOtherPricing(buildPricingHubData('en').otherSurfaces, 'en');
+    const publicRows = await buildCurrentOtherPricing(buildPricingHubData('en').otherSurfaces, 'en',
+      createCurrentOtherPricingDependencies({ FAL_KEY: 'offline' }));
     assert.match(publicRows.toolRows.find((row) => row.id === 'change-camera-angle')!.standardOutput, /\$0\.17/);
     // Legacy Character product settings remain in admin, but cannot price new Nano21 work.
     // This fixture has no native tariff schema: Studio must refuse a numeric fallback.
@@ -107,7 +109,13 @@ test('central admin and public rows read changed product/audio prices without an
       assert.equal(row.standardOutput, 'Live quote');
       assert.equal(row.proOutput, '4K: Live quote');
     }
-    assert.equal(publicRows.audioRows.find((row) => row.id === 'audio-voice-only')!.thirtySeconds, '$3.10');
+    assert.equal((await computeCurrentAudioSnapshot({ pack: 'voice_only', durationSec: 30 })).totalCents, 310, 'legacy voice pricing remains unchanged');
+    const voice = publicRows.audioRows.find((row) => row.id === 'audio-voice-only')!;
+    for (const [tier, voiceModel] of [['quality', 'eleven-v4'], ['eco', 'eleven-v4-turbo']] as const) {
+      const current = await computeCurrentAudioSnapshot({ pack: 'voice_only', durationSec: 30, voiceModel, script: EXAMPLE_SCRIPT });
+      assert.ok(current.totalCents > 300, 'both current recipes use the configured voice margin');
+      assert.equal(voice[tier], '$' + (current.totalCents / 100).toFixed(2));
+    }
     const tables = (await database.pool.query("SELECT tablename FROM pg_tables WHERE schemaname='public' ORDER BY tablename")).rows.map((row) => row.tablename);
     assert.deepEqual(tables, ['app_billing_products', 'app_pricing_rules']);
     await database.pool.query("UPDATE app_billing_products SET currency='EUR' WHERE product_key='character-final'");

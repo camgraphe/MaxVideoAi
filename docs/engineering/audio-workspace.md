@@ -2,6 +2,15 @@
 
 Audio owns standalone voice, instrumental music, songs, punctual sound effects and continuous ambiences. Studio owns placement, timeline and persistence; Toolbox owns transformations. Provider routes are technical adapters, not additional public model identities. No model registry publication changes are part of this work.
 
+## Current controls and pricing — 2026-12-23
+
+Start with [Audio variants and voice reuse](audio-variants.md) for the current
+voice, music, sound-effect and soundtrack choices. The [pricing guide](pricing-engine.md#current-audio-examples-on-pricing-2026-12-23)
+describes the live comparison and the historical audit matrix. Pricing links can
+target `#audio-voice-reference` or `#audio-video-voice` in the matching editor.
+Opening a link leaves the current draft and the selected speaker intact.
+The dated integration notes below describe their original releases.
+
 ## SFX provider migration — 2026-12-08
 
 The existing Audio, Studio and MCP packs share the SFX provider identities in

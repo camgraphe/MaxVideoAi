@@ -23,7 +23,7 @@ export function AudioVoiceControls({ draft, locale, copy, input, onChange, onFil
   return <div className={styles.controls}>
     {supportsSample && <input ref={input} type="file" accept="audio/mpeg,audio/wav,.mp3,.wav" hidden aria-hidden="true" tabIndex={-1}
       onChange={event => { const file = event.target.files?.[0]; if (file) onFile(file); event.target.value = ''; }} />}
-    {supportsSample && usingSample ? <div className={styles.reference} data-loaded={!!draft.reference || undefined}>
+    {supportsSample && usingSample ? <div id="audio-voice-reference" className={styles.reference} data-loaded={!!draft.reference || undefined}>
       {draft.reference ? <div className={styles.sampleLine}>
         <strong title={draft.reference.name}>{assistanceEnabled ? 'Audio 1' : draft.reference.name}</strong>
         <AudioSourcePreview source={draft.reference} kind="audio" label={copy.reference} errorLabel={copy.previewUnavailable}
