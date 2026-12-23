@@ -13,7 +13,10 @@ import { toolProof } from './landing/tool-proof';
 import { toolboxCopy } from './toolbox-copy';
 
 type Content = Dictionary['toolMarketing']['hub'];
-export async function ToolsMarketingHubPage({ content }: { content: Content }) {
+export async function ToolsMarketingHubPage({ content, backgroundGuide }: {
+  content: Content;
+  backgroundGuide: { href: string; label: string } | null;
+}) {
   const illustrated = process.env.MAXVIDEOAI_PUBLIC_PAGES === 'v3';
   const locale = await resolveLocale();
   const { dictionary } = await resolveDictionary({ locale });
@@ -186,6 +189,12 @@ export async function ToolsMarketingHubPage({ content }: { content: Content }) {
               );
             })}
           </div>
+          {backgroundGuide ? (
+            <a href={backgroundGuide.href} className="mt-6 inline-flex items-center gap-2 text-sm font-medium underline underline-offset-4">
+              {backgroundGuide.label}
+              <ArrowUpRight size={16} aria-hidden="true" />
+            </a>
+          ) : null}
         </div>
       </section>
       <section className="tools-hub-start">

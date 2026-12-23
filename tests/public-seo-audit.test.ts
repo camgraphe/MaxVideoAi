@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { inspectPublicPage, parseSitemap, checkHreflang, publicUrl, matchesPublicRobotsPolicy, auditPublicPages, checkWatchDiscovery } from '../scripts/seo/check-public-pages.mjs';
+import { inspectPublicPage, parseSitemap, checkHreflang, publicUrl, matchesPublicRobotsPolicy, auditPublicPages, checkWatchDiscovery, checkInternalPaths } from '../scripts/seo/check-public-pages.mjs';
 import { readGalleryInventory } from '../scripts/seo/gallery-links.mjs';
 import { sitemapDateAudit } from '../scripts/seo/public-date-audit.mjs';
 import { buildRobotsText } from '../frontend/lib/seo/robots-text.ts';
@@ -193,4 +193,50 @@ test('public watch delivery catches gallery aliases even when the sitemap is cor
   assert.deepEqual(errors,[{url:film,error:'gallery-links-to-watch-alias'}]);
   pages[1].links = [film];
   assert.equal(checkWatchDiscovery(pages,[film],buildRobotsText('public',[film]),[]).directFromGallery,1);
+});
+
+test('gallery discovery separates editorial links from menus, nofollow and tracking variants', () => {
+  const film = origin + '/video/example-film';
+  const markup = html.replace('</body>', `<nav><a href="/video/menu">From the menu</a></nav>
+    <main>
+      <a href="/video/private" rel="NOFOLLOW noreferrer">Hidden</a>
+      <a href="/video/other?campaign=foo">Alternate</a>
+      <a href="/video/example-film">Card</a>
+      <a href="/video/example-film#details">Details</a>
+    </main></body>`);
+  const page = inspectPublicPage({url, status:200, headers:new Headers(), html:markup});
+  assert.deepEqual(page.mainWatchLinks, [film]);
+  assert.ok(page.links.includes(origin + '/video/menu'));
+  assert.ok(!page.links.includes(origin + '/video/private'));
+});
+
+test('paths must start at the matching home and reach gallery cards without a language jump or an isolated cycle', () => {
+  const film = origin + '/video/example-film';
+  const paths = (list: string[]) => list.map(path => origin + path);
+  const page = (path: string, links: string[], cards: string[] = []) => ({
+    url:origin + path, links:paths(links), mainWatchLinks:paths(cards),
+  });
+  const pages = [
+    page('/', ['/examples','/fr/galerie']), page('/examples', ['/examples?page=2']),
+    page('/examples?page=2', ['/video/example-film'], ['/video/example-film']),
+    page('/fr', ['/fr/modeles']), page('/fr/modeles', ['/fr/galerie']), page('/fr/galerie', ['/video/example-film']),
+    page('/es', ['/es/galeria']), page('/es/galeria', ['/video/example-film'], ['/video/example-film']),
+    page('/video/example-film', []),
+  ];
+  const errors: {url:string; error:string; locale?:string}[] = [];
+  const result = checkInternalPaths(pages, [film], errors);
+  assert.equal(result.en.directFromGallery, 1);
+  assert.equal(result.es.directFromGallery, 1);
+  assert.equal(result.fr.directFromGallery, 0);
+  assert.deepEqual(errors, [{url:film, error:'no-direct-gallery-card', locale:'fr'}]);
+  pages[5].mainWatchLinks = [film];
+  const clean: unknown[] = [];
+  checkInternalPaths(pages, [film], clean);
+  assert.deepEqual(clean, []);
+  pages[4].links = [];
+  pages[5].links.push(pages[5].url);
+  const broken: typeof errors = [];
+  checkInternalPaths(pages, [film], broken);
+  assert.ok(broken.some(x => x.url === pages[5].url && x.error === 'unreachable-from-home' && x.locale === 'fr'));
+  assert.ok(broken.some(x => x.url === film && x.error === 'no-direct-gallery-card' && x.locale === 'fr'));
 });

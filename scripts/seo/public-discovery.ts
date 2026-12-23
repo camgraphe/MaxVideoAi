@@ -7,6 +7,8 @@ import roster from '../../frontend/config/model-roster.json';
 import { getCanonicalPathEntries, buildModelRouteEntriesFromRoster } from '../../frontend/lib/sitemap/route-discovery';
 import { LOCALES } from '../../frontend/lib/sitemap/types';
 import { localizePathFromEnglish } from '../../frontend/lib/i18n/paths';
+import { getVideoBackgroundGuide } from '../../frontend/app/tools/video-background-changer/_lib/page-data';
+import { getModelComparisonArchive } from '../../frontend/app/(localized)/[locale]/(marketing)/models/[slug]/_lib/model-comparison-archive';
 import { getLocalizedModelData } from '../../frontend/lib/examples/modelLandingData';
 import { isSafeTrainingPageTarget } from '../../frontend/lib/seo/training-crawl-policy';
 import { editorialDay } from '../../frontend/lib/seo/iso-date';
@@ -37,7 +39,12 @@ function editorialSources() {
   }
   return (path: string, locale: AppLocale) => {
     const slug = path.split('/').pop()!;
-    if (models.has(path)) return readJson(`content/models/${locale}/${slug}.json`);
+    if (models.has(path)) {
+      const copy = readJson(`content/models/${locale}/${slug}.json`);
+      const archive = getModelComparisonArchive(slug, locale);
+      return archive ? { copy, archive } : copy;
+    }
+    if (path === '/tools' && locale === 'en') return { backgroundGuide: getVideoBackgroundGuide(locale) };
     if (path.startsWith('/examples/')) return galleries[locale][slug];
     if (/^\/ai-video-engines\/[^/]+-vs-[^/]+$/.test(path)) {
       const file = `content/comparisons/${slug}.json`;
