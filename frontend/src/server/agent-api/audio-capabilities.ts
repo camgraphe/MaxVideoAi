@@ -13,6 +13,7 @@ import {
 import { isLyria4Configured } from '@/server/audio/providers/gemini-lyria';
 import { assertAudioProviderConfigured } from '@/server/audio/prepare-audio';
 import { validateAudioGenerateRequest } from '@/server/audio/audio-generate-validation';
+import { LEGACY_SEED_PROMPT_LIMIT, seedVoicePrompt } from '@/lib/audio-seed-prompt';
 import { assertFalModelAllowed } from '@/lib/fal-model-policy';
 import { AUDIO_PRICING_POLICY_REVISION } from '@/lib/audio-pricing-policy';
 import type { ValidatedAudioGenerateRequest } from '@/server/audio/audio-generate-validation';
@@ -22,6 +23,7 @@ export type AudioSettingDetails = {
   key: keyof CanonicalAudioRequest['settings']; type: 'text' | 'enum' | 'number'; required: boolean;
   values: readonly (string | number | boolean)[] | null; min: number | null; max: number | null;
   default: string | number | boolean | null; integer?: boolean; step?: number; maxChars?: number;
+  scriptGuide?: { maxPromptChars: number; scriptCharsAtDefaults: number; scriptCharsWithSampleAtDefaults: number };
 };
 type AudioVariant=ReturnType<typeof listAudioCapabilities>['modes'][number]['variants'][number];
 function normalizeCapabilityVariant(mode: AudioPackId,variant: AudioVariant) {
@@ -84,7 +86,14 @@ export function projectAudioVariantSettings(mode: AudioPackId,variant: AudioVari
   const voice: AudioSettingDetails[]=[...fields,
     choice('voiceModel',[normalized.voiceModel!]),choice('language',AUDIO_LANGUAGE_VALUES),
 
-    {key: 'script',type: 'text',required: true,values: null,min: null,max: null,default: null,maxChars: AUDIO_SCRIPT_MAX_LENGTH},
+    { key: 'script', type: 'text', required: true, values: null, min: null, max: null, default: null,
+      maxChars: AUDIO_SCRIPT_MAX_LENGTH,
+      ...(normalized.voiceModel === 'seed' ? { scriptGuide: {
+        maxPromptChars: LEGACY_SEED_PROMPT_LIMIT,
+        scriptCharsAtDefaults: seedVoicePrompt({ script: '', hasSample: false }).limit,
+        scriptCharsWithSampleAtDefaults: seedVoicePrompt({ script: '', hasSample: true }).limit,
+      } } : {}),
+    },
   ];
   if (isMinimaxVoice(normalized.voiceModel)) voice.push(choice('minimaxVoiceId',AUDIO_MINIMAX_VOICE_VALUES));
   else {

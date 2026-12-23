@@ -107,6 +107,7 @@ test('the production defaults publish Audio guidance for both MCP profiles', asy
       for (const name of ['list_audio_capabilities', 'prepare_audio_generation', 'confirm_audio_generation']) {
         assert.ok(tools.has(name), `Production discovery must include ${name}`);
       }
+      assert.match(tools.get('list_audio_capabilities')?.description ?? '', /Economy can cost the same.*scriptGuide/);
       const guidance = tools.get('prepare_audio_generation')?.description ?? '';
       assert.match(guidance, /video-backed mode with an owned source_video/i);
       assert.match(guidance, /musicEnabled=false/i);
@@ -222,9 +223,14 @@ test('voice narration alone can reach preparation in French and English without 
     assert.equal(selected.length,1);
     assert.deepEqual(selected[0].variants.map(v=>v.settings.voiceModel),['seed-1.5','qwen3-1.7b','seed']);
     for (const variant of selected[0].variants) {
-      const { settingsGuide, sampleGuide } = variant as typeof variant & {
+      const { settingsGuide, sampleGuide, scriptGuide } = variant as typeof variant & {
+        scriptGuide?: { maxPromptChars: number; scriptCharsAtDefaults: number; scriptCharsWithSampleAtDefaults: number };
         settingsGuide:{optional:string[]}; sampleGuide:{omit:string[]};
       };
+      if (variant.settings.voiceModel === 'seed') {
+        assert.equal(scriptGuide?.maxPromptChars, 2048);
+        assert.ok(scriptGuide.scriptCharsWithSampleAtDefaults < scriptGuide.scriptCharsAtDefaults);
+      } else assert.equal(scriptGuide, undefined);
       assert.ok(!settingsGuide.optional.some(key => ['voiceGender','qwenVoice','seedAudioVoice'].includes(key)));
       if (variant.settings.voiceModel === 'seed-1.5') {
         assert.ok(sampleGuide.omit.includes('voiceGender'));

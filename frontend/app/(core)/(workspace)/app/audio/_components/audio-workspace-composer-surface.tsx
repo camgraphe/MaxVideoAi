@@ -1,5 +1,6 @@
 'use client';
 
+import type { SeedScriptBudget } from '@/lib/audio-seed-prompt';
 import type { PromptAssistanceGenerationState } from '@/components/composer/PromptAssistanceComposer.client';
 import type { AudioVoiceModel } from '@/lib/audio-generation';
 import { audioSoundtrackCopy } from '../_lib/audio-soundtrack-copy';
@@ -41,6 +42,7 @@ type AudioOption = {
 interface AudioWorkspaceComposerSurfaceProps {
   navigation?: React.ReactNode;
   mix: {
+    seedBudget?: SeedScriptBudget | null;
     accountId: string; locale: string; script: string; prompt: string;
     stereo: boolean; setStereo(stereo: boolean): void; voiceModel: AudioVoiceModel; language: string;
     milo: PromptAssistanceGenerationState; onMiloState(state: PromptAssistanceGenerationState): void;
@@ -338,7 +340,7 @@ export function AudioWorkspaceComposerSurface({
         </div>
 
         {sourceVideoRequired ? (
-          <AudioSoundtrackWriting accountId={mix.accountId} locale={mix.locale} busy={isUploadingVoice || isUploadingSource}
+          <AudioSoundtrackWriting seedBudget={mix.seedBudget} accountId={mix.accountId} locale={mix.locale} busy={isUploadingVoice || isUploadingSource}
             layers={{ voice: showVoiceFields, voiceModel:mix.voiceModel, stereo:mix.stereo, musicEnabled, musicModel,
               durationSec:sourceVideo?.durationSec, language:mix.language, mood, intensity, musicBpm,
               voiceGender:voiceControls.voiceGender, voiceProfile:voiceControls.voiceProfile, voiceDelivery:voiceControls.voiceDelivery,

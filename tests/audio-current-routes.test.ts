@@ -14,6 +14,9 @@ import { prepareAudioGenerationInputSchema } from '../frontend/src/server/mcp/to
 import { normalizeAudioGenerationRequest } from '../frontend/src/server/agent-api/audio-normalization';
 import { readMobileAudioCatalog } from '../frontend/src/server/mobile/audio-catalog';
 import { studioAudioCapabilityDetails } from '../frontend/src/server/studio/conversation-capabilities';
+import { seedVoicePrompt } from '../frontend/src/lib/audio-seed-prompt';
+import { buildSeedAudioVoiceInput } from '../frontend/src/server/audio/providers/voice-tracks';
+import { prepareAudioRun, validateNewAudioRequest } from '../frontend/src/server/audio/prepare-audio';
 import { inspectVoiceSample } from '../frontend/src/server/audio/voice-sample';
 
 const catalog = listAudioCapabilities({ FAL_KEY: 'fixture' });
@@ -42,6 +45,14 @@ test('direct speech catalog, controls, pricing and actual endpoint agree', async
   const details = studioAudioCapabilityDetails(catalog,'audio-voice-only');
   assert.ok(details?.surface==='audio');
   const mobile = readMobileAudioCatalog(catalog,true).modes.find(m=>m.mode==='voice_only')!;
+  const mobileScript = mobile.variants.find(v=>v.settings.voiceModel==='seed')!.controls.find(p=>p.key==='script')!;
+  const studioScript = details.modes[0].variants.find(v=>v.settings.voiceModel==='seed')!.parameters.find(p=>p.key==='script')!;
+  assert.deepEqual(mobileScript.scriptGuide, {
+    maxPromptChars: 2048,
+    scriptCharsAtDefaults: seedVoicePrompt({ script:'', hasSample:false }).limit,
+    scriptCharsWithSampleAtDefaults: seedVoicePrompt({ script:'', hasSample:true }).limit,
+  });
+  assert.deepEqual(studioScript.scriptGuide, mobileScript.scriptGuide);
   for (const [model,endpoint,cents] of cases) {
     const input = voice(model);
     assert.ok(isAudioRunCapabilityAvailable(catalog,input));
@@ -208,4 +219,27 @@ test('the MP3 dial affects the requested file, not delivery, voice identity or m
   for(const [voiceModel, value] of [['seed',128],['qwen3-1.7b',128],['eleven-v4',256],['minimax-2.8-hd',96],['minimax',-1],['eleven-v4','128']] as const)
     assert.throws(() => validateAudioGenerateRequest({pack:'voice_only',voiceModel,script:'Take one.',voiceBitrateKbps:value as number}),
       {code:'voice_bitrate_invalid'});
+});
+
+test('Seed 1.0 counts the exact directed prompt for new quotes and preserves accepted historical inputs', async () => {
+  for (const hasSample of [true, false]) {
+    for (const language of ['auto','english'] as const) {
+      const options = { language, locale:' fr ', voiceDelivery:'intimate', voiceProfile:'deep' } as const;
+      const { limit } = seedVoicePrompt({ ...options, script:'', hasSample });
+      const script = 'Go   now\n' + '😀'.repeat(limit - 7);
+      const body = { pack:'voice_only', voiceModel:'seed', script, ...options, ...(hasSample ? { voiceSampleUrl:sample } : {}) } as const;
+      const accepted = validateNewAudioRequest(body);
+      assert.equal(accepted.script,script);
+      const { prompt } = buildSeedAudioVoiceInput({ ...options, voiceGender:'female', script, referenceAudioUrl:body.voiceSampleUrl });
+      assert.equal(Array.from(String(prompt)).length,2048);
+      assert.equal(String(prompt).includes('@Audio1'),hasSample);
+      const long = { ...body, script:script+'!' };
+      assert.equal(validateAudioGenerateRequest(long).script,long.script);
+      await assert.rejects(prepareAudioRun(long,'owner'),{status:400,code:'seed_script_too_long',field:'script'});
+      await assert.rejects(prepareAudioRun({ ...long, pack:'cinematic_voice',sourceVideoUrl:'https://fixture.invalid/movie.mp4',mood:'epic' },'owner',{
+        inspectSourceVideo:async()=>assert.fail('never read a source for an invalid narration'),
+      }),{status:400,code:'seed_script_too_long',field:'script'});
+      assert.equal(validateNewAudioRequest({ ...body, voiceModel:'seed-1.5',script:'x'.repeat(5000) }).script?.length,5000);
+    }
+  }
 });

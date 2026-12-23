@@ -25,6 +25,7 @@ export interface MobileAudioControl {
   integer?: boolean;
   step?: number;
   maxChars?: number;
+  scriptGuide?: { maxPromptChars: number; scriptCharsAtDefaults: number; scriptCharsWithSampleAtDefaults: number };
 }
 export interface MobileAudioVariant {
   voiceSample?: 'optional' | 'unsupported';

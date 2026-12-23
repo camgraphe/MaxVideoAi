@@ -123,6 +123,7 @@ const audioCorrections = new Map<string, [string, string]>([
   ['audio_source_unsupported', ['references', 'This mode does not accept source_video. Check list_audio_capabilities for a mode that fits the request.']],
   ['source_video_required', ['references', 'Use the owned video as source_video. Reuse its returned asset ID.']],
   ['audio_script_unsupported', ['settings.script', 'Narration requires a voice mode. Keep the script and check list_audio_capabilities.']],
+  ['seed_script_too_long', ['settings.script', 'Seed Audio 1.0 counts direction and reference instructions within 2,048 characters. Check scriptGuide. Ask before shortening or splitting the line. Keep the same speaker.']],
   ['audio_script_required', ['settings.script', 'Put the words to speak in settings.script, separate from the sound prompt.']],
   ['voice_duration_unsupported', ['settings.durationSec', 'Voice length follows the narration. Omit durationSec for voice_only. Keep any target length in the brief.']],
   ['voice_sample_invalid', ['references', 'Choose one owned MP3 or WAV with a single voice, 2–30 seconds and at most 10 MB.']],

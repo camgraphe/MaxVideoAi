@@ -32,7 +32,7 @@ export function registerListAudioCapabilitiesTool(
     {
       title: 'List MaxVideoAI Audio capabilities',
       description:
-        'Find available narration, voice references, music, songs, effects, ambience and video soundtrack settings. Start with mode=voice_only for speech, music_only for instrumental or song for sung lyrics. Suggestions compare available settings. Only a quote verifies cost. For a new line with the same speaker, supply voiceJobId for the existing Audio job, or withVoiceSample=true for an authorized recording. Reuse the exact preset or original sample. Direction alone cannot preserve a speaker. Supply the actual target-language script. This does not translate, convert speech, dub video, lip-sync, quote, spend or generate.',
+        'Find available narration, voice references, music, songs, effects, ambience and video soundtrack settings. Start with mode=voice_only for speech, music_only for instrumental or song for sung lyrics. Economy can cost the same. Compare exact quotes. A scriptGuide reserves space for direction. For a new line with the same speaker, supply voiceJobId for the existing Audio job, or withVoiceSample=true for an authorized recording. Reuse the exact preset or original sample. Direction alone cannot preserve a speaker. Supply the actual target-language script. This does not translate, convert speech, dub video, lip-sync, quote, spend or generate.',
       inputSchema: listAudioCapabilitiesInputSchema,
       ...(profile === 'openai-directory' ? { outputSchema: withToolErrorOutput(listAudioCapabilitiesOutputSchema) } : {}),
       annotations: {
@@ -55,6 +55,7 @@ export function registerListAudioCapabilitiesTool(
           ...(choices?.suggestions.length ? { suggestions: choices.suggestions } : {}),
           variants: (choices?.variants ?? mode.variants).filter(v => !withSample || (v.available && v.voiceSample === 'optional')).map(variant => {
             const controls = projectAudioVariantSettings(mode.mode, variant, withSample);
+            const scriptGuide = controls.find(field => field.key === 'script')?.scriptGuide;
             const omit = variant.settings.voiceModel === 'qwen3-1.7b' ? ['qwenVoice'] : ['seedAudioVoice','voiceGender'];
             const withoutSource = mode.duration.source === 'requested_or_source_video';
             const settingsGuide = {
@@ -62,7 +63,7 @@ export function registerListAudioCapabilitiesTool(
               optional: controls.filter(field => !field.required).map(field => field.key),
               ...(withoutSource ? { requiredWithoutSource: ['durationSec'] } : {}),
             };
-            return { ...variant, settingsGuide,
+            return { ...variant, settingsGuide, ...(scriptGuide ? { scriptGuide } : {}),
               ...(variant.voiceSample === 'optional' ? { sampleGuide: variant.settings.voiceModel === 'qwen3-1.7b'
                 ? { operation: 'encode_then_synthesize', extraModel: AUDIO_QWEN_CLONE, omit, billing: 'Both stages included in one quote.' }
                 : { operation: 'reference_guided_synthesis', omit } } : {}),

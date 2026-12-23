@@ -1,5 +1,6 @@
 'use client';
 
+import { seedVoicePrompt } from '@/lib/audio-seed-prompt';
 import { audioSoundtrackCopy } from './_lib/audio-soundtrack-copy';
 import { audioQuoteFeedback } from './_lib/audio-quote-feedback';
 import { audioPriceRelation } from '@/lib/audio-quality-options';
@@ -181,6 +182,8 @@ export default function AudioWorkspace({ navigation }: { navigation?: React.Reac
   const showIntensity = pack !== 'voice_only';
   const showVoiceFields = packConfig.includesVoice;
   const needsVoiceSample = showVoiceFields && selection.referenceRequired && !voiceSample;
+  const seedBudget = showVoiceFields && selection.voiceModel === 'seed'
+    ? seedVoicePrompt({ script, locale, language, voiceDelivery, voiceProfile, hasSample: Boolean(voiceSample || needsVoiceSample) }) : null;
   const showSeedAudioVoice = showVoiceFields && selection.voiceModel === 'seed' && !voiceSample && !needsVoiceSample;
   const showMusicToggle = packConfig.supportsMusicToggle;
   const showExportToggle = packConfig.supportsAudioExport;
@@ -222,7 +225,7 @@ export default function AudioWorkspace({ navigation }: { navigation?: React.Reac
   const sourceLengthInvalid = sourceVideo?.durationSec != null &&
     (sourceVideo.durationSec < AUDIO_MIN_DURATION_SEC || sourceVideo.durationSec > AUDIO_CINEMATIC_MAX_DURATION_SEC);
   const canGenerate =
-    Boolean(user) && !isUploadingVoice && !isUploadingSource && !needsVoiceSample &&
+    Boolean(user) && !isUploadingVoice && !isUploadingSource && !needsVoiceSample && !seedBudget?.tooLong &&
     (!sourceVideoRequired || !sourceLengthInvalid) &&
     (!sourceVideoRequired || Boolean(sourceVideo?.url)) &&
     (pack !== 'music_only' || Boolean(sourceVideo?.url) || manualDurationSec >= 3) &&
@@ -346,6 +349,7 @@ export default function AudioWorkspace({ navigation }: { navigation?: React.Reac
   const generationHint = sourceVideoRequired && sourceLengthInvalid ? audioSoundtrackCopy(locale).duration
     : sourceVideoRequired && !sourceVideo?.url ? copy.pricing.missingSourceVideo
     : needsVoiceSample ? audioCreationCopy(locale).addSample
+    : seedBudget?.tooLong ? audioCreationCopy(locale).shortenScript
     : showVoiceFields && !script.trim() ? audioCreationCopy(locale).scriptPrice
     : !showVoiceFields && !prompt.trim() ? copy.pricing.missingPrompt
     : quote ? formatAudioOutputKind(copy, currentOutputKind) : copy.pricing.missingOptions;
@@ -395,7 +399,7 @@ export default function AudioWorkspace({ navigation }: { navigation?: React.Reac
     }}>
       <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
         <AudioWorkspaceComposerSurface
-          navigation={navigation} mix={{ accountId:user.id, locale, script, prompt, stereo, setStereo, voiceModel:selection.voiceModel,
+          navigation={navigation} mix={{ accountId:user.id, locale, script, seedBudget, prompt, stereo, setStereo, voiceModel:selection.voiceModel,
             language, milo, onMiloState, loading, quoteError:quoteError ? audioQuoteFeedback(quoteError, locale) : undefined, retry,
             comparison:audioQuote?.comparison ? formatCurrency(audioQuote.comparison.totalCents, audioQuote.comparison.currency, locale) : audioQuote?.comparison === null ? null : undefined,
             priceRelation:audioPriceRelation(audioQuote?.pricing, audioQuote?.comparison) }}

@@ -64,6 +64,7 @@ async function initializeDatabase(db: DisposablePostgres) {
   };
   for (const [id, settings] of [
     ['recorded', recording],
+    ['long-read', { pack: 'voice_only', voiceModel: 'seed', script: 'A'.repeat(2048), language: 'english' }],
     ['music', { pack: 'music_only', prompt: 'An old track.' }],
   ] as const) {
     const url = `https://${STUDIO_PRIVATE_MEDIA_HOST}/renders/${owner}/${id}.mp3`;
@@ -317,6 +318,27 @@ test(
     await button('Back to voices').click();
     await button('Voice · Alice').waitFor();
     await expect(prompt).toHaveValue('An old line.');
+    // An old take can exceed the remaining space after applying the direction.
+    // Keep every word and the original voice, then quote only after the user edits.
+    await expect(generate).toBeEnabled();
+    const beforeLongRead = quotes;
+    await open('job=long-read&reuse=1');
+    await expect(prompt, { timeout: 30000 }).toHaveValue('A'.repeat(2048));
+    await expect(prompt).toHaveAttribute('aria-invalid', 'true');
+    await expect(generate).toBeDisabled();
+    await expect(generate).toContainText('Shorten the script');
+    const limit = Number((await page.locator('[data-composer-prompt-count]').textContent())?.split('/')[1]);
+    assert.ok(limit > 1700 && limit < 2048);
+    assert.equal(quotes, beforeLongRead);
+    const [recovered] = await Promise.all([
+      page.waitForResponse((response) => new URL(response.url()).pathname === '/api/audio/quote'),
+      prompt.fill('A'.repeat(limit)),
+    ]);
+    assert.equal(recovered.status(), 200);
+    assert.equal(recovered.request().postDataJSON().voiceModel, 'seed');
+    assert.equal(recovered.request().postDataJSON().script.length, limit);
+    await expect(generate).toBeEnabled();
+    assert.equal(quotes, beforeLongRead + 1);
     const otherSession = runtime.auth.createSession(STUDIO_FIXTURE_OWNERS[1], { clientId: 'audio-browser-other' });
     const other = await browser.newContext(otherSession);
     const denied = await other.page.request.get(takePath, { maxRedirects: 0 });
@@ -324,6 +346,6 @@ test(
     assert.equal(denied.headers().location, undefined);
     assert.deepEqual(errors, []);
     assert.doesNotMatch(runtime.readLogs(), /pricing_rules_query_failed/);
-    assert.equal((await runtime.database.pool.query('SELECT count(*)::int AS n FROM app_jobs')).rows[0].n, 2);
+    assert.equal((await runtime.database.pool.query('SELECT count(*)::int AS n FROM app_jobs')).rows[0].n, 3);
   },
 );

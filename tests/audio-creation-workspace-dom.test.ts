@@ -165,6 +165,32 @@ test('actual workspace handles local intent history and retires stale asynchrono
       assert.equal(review.restores.length,count+1,'normalizing a media deep link must not refetch the same job');
       await act(async()=>root.render(null));
     }
+    dom.window.history.replaceState(null,'','?intent=voice');
+    const longScript = 'That night, we took the last train. '.repeat(60).trim();
+    localStorage.setItem('maxvideoai.audio.creation.v1:a',JSON.stringify({version:1,drafts:{voice:{
+      ...newAudioDraft('voice'),voiceModel:'seed',script:longScript,
+    }}}));
+    const beforeLongScript = quotes;
+    await render('a'); await tick();
+    const longField = dom.window.document.querySelector<HTMLTextAreaElement>('#audio-creation-text')!;
+    assert.equal(longField.value,longScript,'keep the complete legacy draft');
+    assert.equal(longField.getAttribute('aria-invalid'),'true');
+    assert.equal(quotes,beforeLongScript);
+    assert.ok(generateButton().disabled);
+    assert.match(dom.window.document.body.textContent!,/Shorten the script/);
+    const counter = dom.window.document.querySelector('[data-composer-prompt-count]')!;
+    const budget = Number(counter.textContent?.split('/')[1]);
+    assert.ok(budget > 1700 && budget < 2048);
+    await act(async()=>{
+      Object.getOwnPropertyDescriptor(dom.window.HTMLTextAreaElement.prototype,'value')!.set!.call(longField,'😀'.repeat(budget));
+      longField.dispatchEvent(new dom.window.Event('input',{bubbles:true}));
+    });
+    await tick();
+    assert.equal(counter.textContent,budget+'/'+budget);
+    assert.notEqual(longField.getAttribute('aria-invalid'),'true');
+    assert.equal(quotes,beforeLongScript+1);
+    assert.equal(generateButton().disabled,false);
+    await act(async()=>root.render(null));
     dom.window.history.replaceState(null,'','?job=missing&reuse=1');
     localStorage.setItem('maxvideoai.audio.creation.v1:a',JSON.stringify({version:1,drafts:{voice:{
       ...newAudioDraft('voice'),voiceModel:'eleven-v4-turbo',elevenVoiceId:'Xb7hH8MSUJpSbSDYk0k2',script:'Old draft',

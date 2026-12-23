@@ -1,5 +1,6 @@
 'use client';
 
+import { seedVoicePrompt } from '@/lib/audio-seed-prompt';
 import { currencyLocale } from '@/i18n/currency-locale';
 import { checkVoiceRecording } from './_lib/audio-voice-file';
 import { AudioHistoryPlayer } from './_components/AudioHistoryPlayer.client';
@@ -61,7 +62,9 @@ function OwnedAudioCreationWorkspace({ userId, lipSyncEnabled, lyria4Enabled }: 
     const patch = plan.choice === 'quality' ? plan.eco : plan.quality;
     return patch ? buildAudioCreationRequest(intent,{...draft,...patch},locale) : undefined;
   }, [intent,draft,locale]);
-  const { quote, loading, error: quoteError, retry, isCurrent: isCurrentQuote } = useAudioCreationQuote(body, userId, isAudioDraftReady(intent, draft) && requestedIntent !== 'video' && !resolvingLink, comparison);
+  const seedBudget = intent === 'voice' && body.voiceModel === 'seed'
+    ? seedVoicePrompt({ ...draft, locale, hasSample: Boolean(draft.reference || draft.referenceRequired) }) : null;
+  const { quote, loading, error: quoteError, retry, isCurrent: isCurrentQuote } = useAudioCreationQuote(body, userId, isAudioDraftReady(intent, draft) && !seedBudget?.tooLong && requestedIntent !== 'video' && !resolvingLink, comparison);
   const [miloGeneration,setMiloGeneration] = useState<PromptAssistanceGenerationState>({blocked:false,hint:null});
   const miloGenerationCurrent = useRef(true);
   useLayoutEffect(() => { miloGenerationCurrent.current = !miloGeneration.blocked; }, [miloGeneration.blocked]);
@@ -265,7 +268,7 @@ function OwnedAudioCreationWorkspace({ userId, lipSyncEnabled, lyria4Enabled }: 
     copy={copy} pathname={pathname ?? '/app/audio'} onChoose={chooseIntent} />;
   if (requestedIntent === 'video') return <VideoSoundtrack key={userId ?? 'guest'} navigation={navigation} />;
   const price = quote ? new Intl.NumberFormat(currencyLocale(locale), { style: 'currency', currency: quote.pricing.currency }).format(quote.pricing.totalCents / 100) : null;
-  const idleHint = intent === 'voice' ? draft.referenceRequired && !draft.reference ? copy.addSample : copy.scriptPrice
+  const idleHint = intent === 'voice' ? draft.referenceRequired && !draft.reference ? copy.addSample : seedBudget?.tooLong ? copy.shortenScript : copy.scriptPrice
     : intent === 'song' ? draft.prompt.trim().length < 10 ? copy.addStyle : copy.addLyrics : copy.quoteIdle;
   const action = <>
     {quoteError && <div className={styles.price} role="alert">
@@ -300,7 +303,7 @@ function OwnedAudioCreationWorkspace({ userId, lipSyncEnabled, lyria4Enabled }: 
     <h1 className="sr-only">{copy.title}</h1>
     {notice ? <div className={styles.status} role="alert">{notice}</div> : null}
     <div className={styles.layout}>
-      <AudioCreationEditor
+      <AudioCreationEditor seedBudget={seedBudget}
         lyria4Enabled={lyria4Enabled} onArrangement={chooseIntent}
         navigation={navigation}
         priceRelation={audioPriceRelation(quote?.pricing, quote?.comparison)}

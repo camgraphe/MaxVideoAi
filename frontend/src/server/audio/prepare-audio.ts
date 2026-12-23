@@ -1,3 +1,4 @@
+import { seedVoicePrompt } from '@/lib/audio-seed-prompt';
 import { inspectVoiceSample } from './voice-sample';
 import { createHash } from 'node:crypto';
 import type { PricingSnapshot } from '@maxvideoai/pricing';
@@ -31,7 +32,7 @@ export function assertExpectedAudioQuote(expected: AudioGenerateRequestBody['exp
   }
 }
 
-export async function prepareAudioRun(body: AudioGenerateRequestBody, userId: string, dependencies: { pricingPolicy?: ResolveServerPricingPolicyDependencies; env?: NodeJS.ProcessEnv; inspectSourceVideo?: typeof inspectSourceVideo; inspectVoiceSample?: typeof inspectVoiceSample } = {}) {
+export function validateNewAudioRequest(body: AudioGenerateRequestBody) {
   const normalized = validateAudioGenerateRequest(body);
   // New quotes enforce the provider limit. Accepted legacy snapshots still use
   // the shared normalization rules that were in effect when they were reserved.
@@ -40,6 +41,21 @@ export async function prepareAudioRun(body: AudioGenerateRequestBody, userId: st
       status: 400, code: 'prompt_too_long', field: 'prompt',
     });
   }
+  if (normalized.voiceModel === 'seed' && normalized.script) {
+    const { limit, tooLong } = seedVoicePrompt({
+      ...normalized, script: normalized.script, hasSample: Boolean(normalized.voiceSampleUrl),
+    });
+    if (tooLong) {
+      throw new AudioGenerationError(`Seed Audio 1.0 allows up to ${limit} script characters with these settings.`, {
+        status: 400, code: 'seed_script_too_long', field: 'script',
+      });
+    }
+  }
+  return normalized;
+}
+
+export async function prepareAudioRun(body: AudioGenerateRequestBody, userId: string, dependencies: { pricingPolicy?: ResolveServerPricingPolicyDependencies; env?: NodeJS.ProcessEnv; inspectSourceVideo?: typeof inspectSourceVideo; inspectVoiceSample?: typeof inspectVoiceSample } = {}) {
+  const normalized = validateNewAudioRequest(body);
   const packConfig = getAudioPackConfig(normalized.pack);
   const sourceJob =
     normalized.sourceJobId

@@ -153,6 +153,8 @@ test('Audio prepare/confirm services preserve exact quote and reservation semant
         progress: 100, message: 'Complete', audioUrl: 'https://media.maxvideoai.com/audio/result.mp3',
       }); },
     });
+    await assert.rejects(prepare({ ...narration, settings: { voiceModel:'seed', script:'x'.repeat(2048) } }, principal),
+      { code:'PARAMETER_INVALID', message:/2,048.*scriptGuide.*same speaker/, nextAction:{ type:'revise_request', field:'settings.script' } });
     const legacyQuote = await prepare({ ...narration, settings: { ...narration.settings, voiceModel: 'seed' } }, principal);
     await assert.rejects(publicConfirm({ quoteId: legacyQuote.quoteId, confirmed: true }, principal),
       (error: unknown) => (error as { code?: string }).code === 'QUOTE_EXPIRED');

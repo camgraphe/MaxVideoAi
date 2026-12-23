@@ -1888,6 +1888,14 @@ owned reference. Selecting `cinematic_voice` for a previous narration retains
 the speaker and omits the standalone MP3 rate. The plugin guide also omits
 preset and gender instructions for an uploaded voice.
 
+When comparing costs, use the actual quotes. Both settings can round to
+the same charge. Legacy Seed 1.0 variants include `scriptGuide`. This shows
+the remaining script length with default direction, with and without a
+recording. Do not silently shorten a line. The final settings determine
+the available space. Reversing just this discovery description and the
+packaged Audio reference in memory reproduces the previous fingerprints
+for both music configurations.
+
 Both tool profiles expose numeric choices for MP3 bitrate, tempo and sample
 rate, and the supported ranges for speed, volume and pitch. The provider and
 mode still determine which controls are valid. ACE-Step and Stable Audio 3
@@ -1895,13 +1903,13 @@ Small SFX now have validated request paths. Dedicated Lyria 4 credentials
 are required to include that instrumental route in discovery and schemas.
 
 The in-memory SDK inventory measured 1,544 instruction bytes. Descriptions
-for discovery, preparation and confirmation measured 619, 1,499 and 747
+for discovery, preparation and confirmation measured 644, 1,499 and 747
 UTF-8 bytes. Input schemas measured 564, 4,451 and 378 bytes respectively.
 The reviewed default policy fingerprint is
-`a93c96cb93dc761b70de4da28570d7744f9a4737ce4e209fb6acd5d14f43cd2a`.
+`44ba8edfaf4b88f65bfa3617900152bec7854c7918504bbfad6fa25fa5ac8816`.
 With the optional music route present, the preparation schema measured
 4,461 bytes and the fingerprint was
-`5671338b0222ed686ce03f5af8f2e15113091f9a712478238755983ccb68d487`.
+`f570fee77ee61307aba4eead045377fa55294f4ba87a19e5674527e34012467b`.
 Reversing the Audio guide, descriptor and schema changes in memory reproduces the
 22 December fingerprint in both profiles of provider availability. The
 curated fixture tracks the default environment. Its 70 decisions and 39

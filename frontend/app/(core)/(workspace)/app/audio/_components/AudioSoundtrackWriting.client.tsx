@@ -1,4 +1,5 @@
 'use client';
+import type { SeedScriptBudget } from '@/lib/audio-seed-prompt';
 import { ComposerPromptHeader } from '@/components/composer/ComposerPromptHeader.client';
 import composerStyles from '@/components/composer/prompt-assistance.module.css';
 import { PromptAssistanceComposer, type PromptAssistanceGenerationState } from '@/components/composer/PromptAssistanceComposer.client';
@@ -10,6 +11,7 @@ import { audioSoundtrackCopy } from '../_lib/audio-soundtrack-copy';
 import styles from './audio-creation.module.css';
 
 type Props = {
+  seedBudget?: SeedScriptBudget | null;
   accountId: string;
   locale: string;
   layers: Parameters<typeof soundtrackAssistanceContext>[0];
@@ -21,13 +23,13 @@ type Props = {
   setScript(text: string): void;
 };
 
-export function AudioSoundtrackWriting({accountId, locale, layers, busy, onGenerationStateChange,
+export function AudioSoundtrackWriting({seedBudget, accountId, locale, layers, busy, onGenerationStateChange,
   script, prompt, setPrompt, setScript}: Props) {
   const copy = audioSoundtrackCopy(locale);
   const contextual = audioCreationGuide(locale).actions;
   const spoken = layers.voice;
   const live = soundtrackAssistanceContext(layers);
-  const limit = spoken ? AUDIO_SCRIPT_MAX_LENGTH : AUDIO_PROMPT_MAX_LENGTH;
+  const limit = spoken ? seedBudget?.limit ?? AUDIO_SCRIPT_MAX_LENGTH : AUDIO_PROMPT_MAX_LENGTH;
   const actions = spoken ? (script.trim() ? [{ label: copy.timing, message: copy.fit }, contextual.voice[1]] : contextual.newVoice)
     : [{ label: copy.write, message: copy.ask }, contextual.sfx[0]];
   const field = (speech: boolean) => {
@@ -35,15 +37,17 @@ export function AudioSoundtrackWriting({accountId, locale, layers, busy, onGener
     const value = speech ? script : prompt;
     const change = speech ? setScript : setPrompt;
     const label = speech ? copy.voice : spoken ? copy.optional : copy.prompt;
+    const budget = speech ? seedBudget : null;
     const max = speech ? AUDIO_SCRIPT_MAX_LENGTH : AUDIO_PROMPT_MAX_LENGTH;
     return <>
       <div className="app-prompt-heading">
         <ComposerPromptHeader promptId={id} promptLabel={label} prompt={value}
-          onPromptChange={change} promptMaxChars={max} promptTooLong={value.length > max}
+          onPromptChange={change} promptMaxChars={budget?.limit ?? max}
+          promptCharCount={budget?.length} promptTooLong={budget?.tooLong ?? value.length > max}
           multiPromptEnabled={false} locale={locale} />
       </div>
       <textarea data-workspace-prompt data-assistance-draft={speech === spoken || undefined}
-        id={id} value={value} rows={3} maxLength={max} placeholder={speech ? copy.scriptHint : copy.promptHint}
+        id={id} value={value} aria-invalid={budget?.tooLong || undefined} rows={3} maxLength={max} placeholder={speech ? copy.scriptHint : copy.promptHint}
         onChange={event => change(event.target.value)} />
     </>;
   };

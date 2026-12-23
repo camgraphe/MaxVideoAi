@@ -1,4 +1,5 @@
 'use client';
+import type { SeedScriptBudget } from '@/lib/audio-seed-prompt';
 import { useRef, useState, type ReactNode } from 'react';
 import { ComposerPromptHeader } from '@/components/composer/ComposerPromptHeader.client';
 import composerStyles from '@/components/composer/prompt-assistance.module.css';
@@ -33,11 +34,12 @@ const sceneImage = {voice:0,music:1,song:2,sfx:3,ambience:4};
 type Props = AudioPricePair & {
   lyria4Enabled?: boolean;
   onArrangement?(target:'music' | 'song'): void; navigation?:ReactNode; result?:ReactNode; history?:ReactNode;
+  seedBudget?: SeedScriptBudget | null;
   action?: ReactNode; locale?: string; assistanceAccountId?: string | null; intent: AudioCreationIntent; draft: AudioCreationDraft;
   copy: AudioCreationCopy; onChange(patch: Partial<AudioCreationDraft>): void; onFile(file: File): void;
   uploading: boolean; onLibrary(): void; onGenerationStateChange?(state: PromptAssistanceGenerationState): void;
 };
-export function AudioCreationEditor({ lyria4Enabled, onArrangement, navigation, history, result, price, comparison, priceRelation, action, locale = 'en', assistanceAccountId, intent, draft: source, copy, onChange,
+export function AudioCreationEditor({ seedBudget, lyria4Enabled, onArrangement, navigation, history, result, price, comparison, priceRelation, action, locale = 'en', assistanceAccountId, intent, draft: source, copy, onChange,
   onFile, uploading, onLibrary, onGenerationStateChange }: Props) {
   // A legacy reference takes priority over an old preset, just as in buildAudioCreationRequest.
   const draft = source.reference && !acceptsVoiceSample(source.voiceModel) ? { ...source, voiceModel: 'seed' as const } : source;
@@ -94,13 +96,14 @@ export function AudioCreationEditor({ lyria4Enabled, onArrangement, navigation, 
     <div className={`app-prompt-surface ${styles.writing}`} data-song={song || undefined}>
       <div className="app-prompt-heading">
         <ComposerPromptHeader key={intent} promptId="audio-creation-text" promptLabel={title} prompt={draft[key]}
-          onPromptChange={value => onChange({ [key]: value })} promptMaxChars={max} promptTooLong={draft[key].length > max}
+          onPromptChange={value => onChange({ [key]: value })} promptMaxChars={seedBudget?.limit ?? max}
+          promptCharCount={seedBudget?.length} promptTooLong={seedBudget?.tooLong ?? draft[key].length > max}
           multiPromptEnabled={false} locale={locale}
           multiPromptAction={spoken && draft.script.trim() ? <span className={styles.counter} title={copy.speechEstimate}>
             <span className="sr-only">{copy.speechEstimate}</span>≈ {estimateVoiceScriptDurationSec(draft.script)} s</span> : !assistanceEnabled ? presets : null} />
       </div>
       <textarea data-workspace-prompt data-assistance-draft={!writingLyrics || undefined} onFocus={() => { if (song) focusSong('prompt'); }} ref={textField} id="audio-creation-text" aria-describedby="audio-text-hint"
-        placeholder={hint} value={draft[key]} maxLength={max} rows={3}
+        placeholder={hint} value={draft[key]} aria-invalid={seedBudget?.tooLong || undefined} maxLength={max} rows={3}
         onChange={event => onChange({ [key]: event.target.value })} />
       <p id="audio-text-hint" className="sr-only">{hint}</p>
       {spoken && !draft[key] && <div className={styles.ideas} role="group" aria-label={copy.ideas}>
@@ -190,7 +193,7 @@ export function AudioCreationEditor({ lyria4Enabled, onArrangement, navigation, 
       manageableReferenceFields={spoken && draft.reference && !legacySample ? ['voice_sample'] : []}
       onGenerationStateChange={onGenerationStateChange}
       locale={locale} modelLabel={writingLyrics ? copy.lyrics : copy.intents[intent][0]} target={target}
-      draftText={draft[target]} maxLength={writingLyrics ? AUDIO_LYRICS_MAX_LENGTH : max} blocked={uploading}
+      draftText={draft[target]} maxLength={writingLyrics ? AUDIO_LYRICS_MAX_LENGTH : seedBudget?.limit ?? max} blocked={uploading}
       onApplyText={text => {
         if (song) focusSong(writingLyrics ? 'lyrics' : 'prompt');
         onChange({ [target]: text });

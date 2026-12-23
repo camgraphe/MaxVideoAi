@@ -32,6 +32,9 @@ export const listAudioCapabilitiesOutputSchema = z.object({
     })).optional(),
     variants: z.array(z.object({
       voiceSample: z.enum(['optional', 'unsupported']).optional(),
+      scriptGuide: z.object({
+        maxPromptChars: z.number(), scriptCharsAtDefaults: z.number(), scriptCharsWithSampleAtDefaults: z.number(),
+      }).optional(),
       settingsGuide: z.object({ required: strings, optional: strings, requiredWithoutSource: strings.optional() }).optional(),
       settings: variantSettings, models: z.array(z.object({ id: z.string(), name: z.string() }).passthrough()),
       available: z.boolean(), unavailableReason: z.string().nullable(),

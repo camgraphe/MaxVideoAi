@@ -32,6 +32,15 @@ read grants stay out of quote identity. An unavailable source or incompatible
 voice must stop preparation. Seed 1.0, Speech-02 and earlier sound choices
 retain their original identifiers and payloads.
 
+[Seed 1.0](https://fal.ai/api/openapi/queue/openapi.json?endpoint_id=bytedance/seed-audio-1.0)
+allows 2,048 Unicode code points in the complete prompt. The text available
+for the line depends on pronunciation, delivery, tone and recording instructions.
+Use `audio-seed-prompt.ts` for the actual provider payload and both web counters.
+Studio, mobile and MCP expose `scriptGuide` for the default settings.
+`validateNewAudioRequest` enforces limits before quoting or looking up the
+source video. Keep the shared snapshot normalization stable for earlier jobs.
+Never trim an existing line to make it fit or automatically change its speaker.
+
 ### What identifies the voice
 
 - Named voices have fixed IDs. Filtering the cast by vocal character or
@@ -141,7 +150,10 @@ a completed voice take. No handoff starts a paid generation.
 
 Use the PostgreSQL 17 test helper with tests/audio-current-routes.test.ts,
 tests/audio-private-input-access.test.ts, tests/mcp-audio-services-postgres.test.ts
-and tests/mcp-audio-public-tools.test.ts. Run the Audio browser tests and the
+and tests/mcp-audio-public-tools.test.ts.
+`tests/connected-audio-browser-integration.test.ts` covers authenticated job
+links, original playback, voice recovery, active quote rules, long legacy
+scripts and account isolation in the committed app. Run the Audio browser tests and the
 multitrack render fixture with synthetic sources. The connected Studio browser
 fixture archives a committed revision. Changes in a working directory alone
 are invisible to that fixture.
