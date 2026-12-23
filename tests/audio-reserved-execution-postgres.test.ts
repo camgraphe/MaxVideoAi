@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { randomUUID } from 'node:crypto';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
@@ -166,6 +167,46 @@ test('web Audio still reserves once then executes the same runtime, preserving o
   assert.equal(settings.providers.tts.requestId, 'fal-eleven-existing');
   assert.deepEqual(settings.providers.tts.timestamps, [{characters:['H'],character_start_times_seconds:[0],character_end_times_seconds:[0.3]}]);
 
+  await t.test('two pending retries and a completed replay share one paid take and one library asset', async () => {
+    const submittedBefore = fixture.submitted;
+    const persistedBefore = fixture.persistCalls;
+    const release = Promise.withResolvers<void>();
+    const reached = Promise.withResolvers<string>();
+    fixture.beforePersist = async jobId => {
+      fixture.beforePersist = null;
+      reached.resolve(jobId);
+      await release.promise;
+    };
+    const body = {
+      pack: 'voice_only' as const, voiceModel: 'eleven-v4' as const,
+      elevenVoiceId: 'CwhRBWXzGAHq8TQ4Fs17', script: 'a'.repeat(1000), submissionId: randomUUID(),
+      expectedQuote: { inputKey: fixture.prepared.inputKey, totalCents: 25, currency: 'USD', expiresAt: Date.now() + 60_000 },
+    };
+    const first = runtime.generateAudioRun({ userId, body });
+    const jobId = await Promise.race([reached.promise, first.then(() => assert.fail('First request skipped persistence'))]);
+    try {
+      const retries = await Promise.all([runtime.generateAudioRun({ userId, body }), runtime.generateAudioRun({ userId, body })]);
+      for (const retry of retries) {
+        assert.equal(retry.jobId, jobId);
+        assert.equal(retry.status, 'pending');
+        assert.equal(retry.audioUrl, null);
+        assert.equal(retry.pricing.totalCents, 25);
+      }
+      await assert.rejects(runtime.generateAudioRun({ userId, body: { ...body, script: 'Change of script' } }),
+        { code: 'audio_submission_conflict' });
+    } finally { release.resolve(); await first; }
+    const replay = await runtime.generateAudioRun({ userId, body });
+    assert.equal(replay.status, 'completed');
+    assert.equal(replay.jobId, jobId);
+    assert.equal(replay.audioUrl, 'https://fixture.example/stored-original.mp3');
+    assert.equal(replay.durationSec, 123.4);
+    assert.equal(fixture.submitted - submittedBefore, 1);
+    assert.equal(fixture.persistCalls - persistedBefore, 1);
+    assert.deepEqual((await database.pool.query('SELECT type,amount_cents FROM app_receipts WHERE job_id=$1', [jobId])).rows,
+      [{ type: 'charge', amount_cents: 25 }]);
+    assert.deepEqual((await database.pool.query('SELECT kind,status FROM job_outputs WHERE job_id=$1', [jobId])).rows,
+      [{ kind: 'audio', status: 'ready' }]);
+  });
 
   await t.test('durable completion persistence outage preserves an accepted render without refund', async () => {
     await database.pool.query('ALTER TABLE app_receipts DROP CONSTRAINT reject_runner_refund');

@@ -14,7 +14,7 @@ import { buildAuthReturnTarget, buildLoginHref } from '@/lib/auth-entry-href';
 import { runAudioGenerate, useInfiniteJobs } from '@/lib/api';
 import { AUDIO_CREATION_INTENTS, AUDIO_INTENT_PACK, buildAudioCreationRequest, isAudioDraftReady, isAudioIntent, type AudioCreationDraft, type AudioCreationIntent } from '@/lib/audio-creation';
 import type { Job } from '@/types/jobs';
-import { getAudioSubmissionId, clearAudioSubmissionId } from './_lib/audio-submission-identity';
+import { useAudioSubmission } from './_hooks/useAudioSubmission';
 import { audioCreationReusePatch } from './_lib/audio-creation-reuse';
 import { audioCreationCopy } from './_lib/audio-creation-copy';
 import { audioQuoteFeedback } from './_lib/audio-quote-feedback';
@@ -69,9 +69,9 @@ function OwnedAudioCreationWorkspace({ userId, lipSyncEnabled, lyria4Enabled }: 
   const miloGenerationCurrent = useRef(true);
   useLayoutEffect(() => { miloGenerationCurrent.current = !miloGeneration.blocked; }, [miloGeneration.blocked]);
   useLayoutEffect(() => () => { miloGenerationCurrent.current = false; }, []);
-  const submissionIds = useRef(new Map<string, string>());
   const [selection, setSelection] = useState<{ owner: string | null; result: AudioJobDetail | null }>({ owner: null, result: null });
   const result = selection.owner === userId ? selection.result : null;
+  const submission = useAudioSubmission(userId, quote?.inputKey, result);
   const setResult = useCallback((job: AudioJobDetail | null) => setSelection({ owner: userId, result: job }), [userId]);
   useAudioCreationPolling(userId, result, setResult);
   const [notice, setNotice] = useState<string | null>(null);
@@ -186,15 +186,16 @@ function OwnedAudioCreationWorkspace({ userId, lipSyncEnabled, lyria4Enabled }: 
   };
 
   const generate = async () => {
-    if (!miloGenerationCurrent.current || !stillOwned() || !isCurrentQuote() || !quote || !userId || quote.expiresAt <= Date.now() || submitting.current.has(quote.inputKey)) return;
+    if (!miloGenerationCurrent.current || !stillOwned() || !isCurrentQuote() || !quote || !userId || quote.expiresAt <= Date.now() || submission.watching || submitting.current.has(quote.inputKey)) return;
     const canContinue = () => miloGenerationCurrent.current && stillOwned() && isCurrentQuote() && quote.expiresAt > Date.now();
     const submitted = { ...body }; const inputKey = quote.inputKey;
     const sequence = ++restoreSequence.current;
     submitting.current.add(inputKey); setPending(previous => [...previous, inputKey]); setNotice(null);
     try {
-      const response = await runAudioGenerate({ ...submitted, submissionId: getAudioSubmissionId(userId, inputKey, submissionIds.current), expectedQuote: { inputKey, totalCents: quote.pricing.totalCents, currency: quote.pricing.currency, expiresAt: quote.expiresAt } }, { canContinue });
+      const attempt = submission.start(userId, inputKey);
+      const response = await runAudioGenerate({ ...submitted, submissionId: attempt.id, expectedQuote: { inputKey, totalCents: quote.pricing.totalCents, currency: quote.pricing.currency, expiresAt: quote.expiresAt } }, { canContinue });
       if (!stillOwned()) return;
-      clearAudioSubmissionId(userId, inputKey, submissionIds.current);
+      submission.receive(attempt, response);
       if (sequence === restoreSequence.current) setResult({ ...response, engineLabel: copy.intents[intent][0], settingsSnapshot: { waveformPeaks: response.waveformPeaks, pack: submitted.pack, script: submitted.script, prompt: submitted.prompt, lyrics: submitted.lyrics, providers: response.providers, voiceModel: submitted.voiceModel, qwenVoice: submitted.qwenVoice, soundModel: submitted.soundModel, voiceBitrateKbps: submitted.voiceBitrateKbps, elevenVoiceId: submitted.elevenVoiceId, elevenStability: submitted.elevenStability, elevenSimilarityBoost: submitted.elevenSimilarityBoost, minimaxVoiceId: submitted.minimaxVoiceId, seedAudioVoice: submitted.seedAudioVoice, seedAudioOutputFormat: submitted.seedAudioOutputFormat, seedAudioSampleRate: Number(submitted.seedAudioSampleRate) || null, voiceDelivery: submitted.voiceDelivery, voiceProfile: submitted.voiceProfile, voiceGender: submitted.voiceGender, seedAudioSpeed: draft.speed, seedAudioVolume: draft.volume, seedAudioPitch: draft.pitch, language: draft.language, musicModel: submitted.musicModel, musicBpm: draft.bpm, mood: draft.mood, intensity: draft.intensity, refs: { voiceSampleUrl: draft.reference?.url }, measuredDurationSec: response.durationSec, requestedDurationSec: response.requestedDurationSec } });
       window.dispatchEvent(new CustomEvent('jobs:status', { detail: { ...response, finalPriceCents: response.pricing.totalCents } }));
       void mutate();
@@ -283,7 +284,8 @@ function OwnedAudioCreationWorkspace({ userId, lipSyncEnabled, lyria4Enabled }: 
       {userId ? <div className="app-generation-controls">
         <GenerationActionHelp hint={miloGeneration.hint}>
           <button type="button" aria-disabled={miloGeneration.blocked || undefined} className={`app-generation-action ${styles.generate}`}
-            disabled={!quote || pending.includes(quote.inputKey) || uploading} onClick={() => void generate()}>
+            aria-busy={submission.watching || Boolean(quote && pending.includes(quote.inputKey)) || undefined}
+            disabled={!quote || submission.watching || pending.includes(quote.inputKey) || uploading} onClick={() => void generate()}>
             <span className="app-generation-label">{copy.generate}</span>
             <ComposerGenerationQuote workspace hasPrice={Boolean(price)} isPricing={loading}
               waitingLabel={!quote && !quoteError && !loading ? idleHint : undefined}>

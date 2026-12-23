@@ -12,6 +12,21 @@ const bundle = build({
     import{DEFAULT_AUDIO_WORKSPACE_COPY as copy}from'./frontend/app/(core)/(workspace)/app/audio/copy';
     import AudioWorkspace from './frontend/app/(core)/(workspace)/app/audio/AudioWorkspace';
     import { AudioOptionsSection } from './frontend/app/(core)/(workspace)/app/audio/_components/audio-options-section';
+    import { useAudioGenerationRunner } from './frontend/app/(core)/(workspace)/app/audio/_hooks/useAudioGenerationRunner';
+    import { useAudioActiveJobPolling } from './frontend/app/(core)/(workspace)/app/audio/_hooks/useAudioActiveJobPolling';
+    function SoundtrackRunner({prompt}){
+      const [activeJob,setActiveJob]=useState(null);
+      const [result,setResult]=useState(null);
+      const [,setPendingAudioGenerations]=useState([]);
+      const [notice,setNotice]=useState(null);
+      const {generate,canSubmit}=useAudioGenerationRunner({
+        activeJob,setActiveJob,setResult,setNotice,setPendingAudioGenerations,onGeneratedJobId(){},
+        userId:'A',canGenerate:true,prompt,pack:'cinematic',locale:'en',copy,
+        sourceVideo:{url:'https://fixture.invalid/synthetic.mp4'},showExportToggle:true,exportAudioFile:true,
+      });
+      useAudioActiveJobPolling({activeJob,setActiveJob,setResult});
+      return <button disabled={!canSubmit} onClick={generate} data-job={result?.jobId} data-state={activeJob?.status}>{notice}</button>;
+    }
     function SoundtrackOptions() {
       const [music, setMusic] = useState(false);
       const [voice, setVoice] = useState(false);
@@ -34,7 +49,7 @@ const bundle = build({
         <button id="clearSource" onClick={handlers.handleClearSourceVideo}>Clear video</button></>;
     }
     const root=createRoot(document.getElementById('root'));
-    window.fx={act,render:owner=>root.render(<Fixture key={owner} userId={owner}/>),renderWorkspace:()=>root.render(<AudioWorkspace/>),renderOptions:()=>root.render(<SoundtrackOptions/>),unmount:()=>root.unmount()};
+    window.fx={act,renderRunner:prompt=>root.render(<SoundtrackRunner prompt={prompt}/>),render:owner=>root.render(<Fixture key={owner} userId={owner}/>),renderWorkspace:()=>root.render(<AudioWorkspace/>),renderOptions:()=>root.render(<SoundtrackOptions/>),unmount:()=>root.unmount()};
   ` },
   bundle: true, write: false, platform: 'browser', format: 'iife', jsx: 'automatic', tsconfig: 'frontend/tsconfig.json',
   define: { 'process.env.NODE_ENV': '"test"' },
@@ -54,6 +69,8 @@ const bundle = build({
         <button onClick={()=>p.handlePackChange('cinematic')}>Only effects</button>
         <button onClick={()=>p.handlePackChange('music_only')}>Music</button><button onClick={()=>p.handleSelectLatestJob('saved-job')}>History</button><button onClick={()=>p.voiceControls.onChange({voiceModel:'eleven-v4-turbo',elevenVoiceId:'CwhRBWXzGAHq8TQ4Fs17'})}>Roger</button><button onClick={p.onClearVoiceSample}>Clear</button><output data-model={p.voiceControls.selection.voiceModel} data-speaker={p.voiceControls.selection.elevenVoiceId} data-notice={p.notice} data-busy={p.isUploadingVoice} data-pack={p.pack} data-music={p.musicEnabled} data-export-audio={p.exportAudioFile}>{p.voiceSample?.name}</output></>;`,
       './_hooks/useAudioActiveJobPolling': `export const useAudioActiveJobPolling=()=>{};`,
+      './useAudioCreationQuote': `export const useAudioCreationQuote=({prompt})=>({isCurrent:()=>true,quote:{inputKey:prompt,pricing:{totalCents:5,currency:'USD'},expiresAt:Date.now()+60000}});`,
+      '@/lib/api': `export const runAudioGenerate=body=>window.issue(body);export const getJobStatus=id=>window.read(id);`,
       './_hooks/useAudioGenerationRunner': `export const useAudioGenerationRunner=()=>({generate(){},quote:null,canSubmit:false});`,
       './_hooks/useAudioGeneratedVideos': `export const useAudioGeneratedVideos=()=>({generatedVideos:[],generatedVideosError:null,isGeneratedVideosLoading:false});`,
       './_hooks/useAudioWorkspaceRestoration': `import{useRef}from'react';export const useAudioWorkspaceRestoration=()=>({manualWorkspaceOverrideRef:useRef(false)});`,
@@ -108,6 +125,52 @@ async function fixture() {
     async close() { await w.fx.act(async () => w.fx.unmount()); w.close(); },
   };
 }
+
+test('the video soundtrack locks only its active quote and waits for its own terminal status before another paid take', async () => {
+  const f = await fixture();
+  const { w } = f;
+  const attempts: string[] = [];
+  let status = { jobId: 'original', status: 'running', progress: 5 };
+  let poll: () => void;
+  w.setInterval = (callback: () => void) => { poll = callback; return 42; };
+  w.issue = async (body: {submissionId: string; expectedQuote: {totalCents: number}}) => {
+    attempts.push(body.submissionId);
+    if (attempts.length === 1) throw new Error('Temporary interruption');
+    return { jobId: 'original', status: 'pending', progress: 0, pricing: body.expectedQuote, outputKind: 'audio' };
+  };
+  w.read = async () => status;
+  const button = () => w.document.querySelector('button');
+  const render = async (value: string) => w.fx.act(async () => w.fx.renderRunner(value));
+  const click = async () => w.fx.act(async () => button().click());
+  try {
+    await render('rain');
+    await click();
+    await click();
+    assert.equal(attempts.length, 2);
+    assert.ok(attempts[0]);
+    assert.equal(attempts[0], attempts[1]);
+    assert.equal(button().dataset.state, 'running');
+    assert.equal(button().disabled, true);
+    await click();
+    assert.equal(attempts.length, 2);
+    await render('wind');
+    assert.equal(button().disabled, false);
+    await render('rain');
+    assert.equal(button().disabled, true);
+    status = { jobId: 'another-take', status: 'completed', progress: 100 };
+    await w.fx.act(async () => poll!());
+    assert.equal(button().disabled, true);
+    assert.equal(button().dataset.job, 'original');
+    status = { jobId: 'original', status: 'failed', progress: 0 };
+    await w.fx.act(async () => poll!());
+    assert.equal(button().dataset.state, 'failed');
+    assert.equal(button().disabled, false);
+    assert.equal(w.sessionStorage.getItem('maxvideoai.audio.submission.v1:A:rain'), null);
+    await click();
+    assert.equal(attempts.length, 3);
+    assert.notEqual(attempts[2], attempts[1]);
+  } finally { await f.close(); }
+});
 
 test('the existing soundtrack voice picker uses the owned transport and displays a successful upload', async () => {
   const f = await fixture();

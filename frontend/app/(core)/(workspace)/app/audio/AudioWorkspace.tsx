@@ -281,6 +281,7 @@ export default function AudioWorkspace({ navigation }: { navigation?: React.Reac
     setMilo(state);
   }, []);
   const { generate: handleGenerate, quote: audioQuote, canSubmit, loading, error: quoteError, retry } = useAudioGenerationRunner({
+    activeJob,
     canContinue: () => !sourceVideoRequired || ready.current,
     userId: user?.id ?? null,
     canGenerate,

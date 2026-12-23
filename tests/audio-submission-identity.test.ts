@@ -15,7 +15,16 @@ test('Audio retains an account-bound attempt through retries/reload and releases
     assert.notEqual(getAudioSubmissionId('owner-b', 'input-a', new Map()), first);
     assert.notEqual(getAudioSubmissionId('owner-a', 'input-b', memory), first);
     clearAudioSubmissionId('owner-a', 'input-a', memory);
-    assert.notEqual(getAudioSubmissionId('owner-a', 'input-a', memory), first);
+    const second = getAudioSubmissionId('owner-a', 'input-a', memory);
+    assert.notEqual(second, first);
+    clearAudioSubmissionId('owner-a', 'input-a', memory, first);
+    assert.equal(getAudioSubmissionId('owner-a', 'input-a', memory), second, 'a late observation cannot release a newer attempt');
+    const concurrent = new Map<string, string>();
+    assert.equal(getAudioSubmissionId('owner-a', 'input-a', concurrent), second);
+    clearAudioSubmissionId('owner-a', 'input-a', concurrent, second);
+    const third = getAudioSubmissionId('owner-a', 'input-a', concurrent);
+    clearAudioSubmissionId('owner-a', 'input-a', memory, second);
+    assert.equal(getAudioSubmissionId('owner-a', 'input-a', new Map()), third, 'the latest attempt also survives a stale tab callback');
     browser.window.sessionStorage.setItem('maxvideoai.audio.submission.v1:owner-a:invalid', '-'.repeat(36));
     assert.match(getAudioSubmissionId('owner-a', 'invalid', memory), /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
   } finally { browser.window.close(); if (previous) Object.defineProperty(globalThis, 'sessionStorage', previous); else Reflect.deleteProperty(globalThis, 'sessionStorage'); }

@@ -91,6 +91,19 @@ describes an approximate 45-second minimum. A shorter instrumental asks for
 the theme in the opening passage. The mixer trims it to the chosen length.
 No automatic fallback or retry is authorized.
 
+### Recovering a submission
+
+`useAudioSubmission` keeps the same random submission ID for one account
+and quoted input across an interrupted request, a pending replay and a
+same-tab reload. A deliberate retry submits that ID with the current
+approved quote. `audio-web-submission.ts` binds it to the normalized payload
+inside the reservation transaction. A pending response acknowledges an
+existing job. Only its completed or failed status releases that ID. A late
+callback cannot release a newer attempt. The standalone and video views
+both leave unrelated drafts usable. The browser never automatically
+submits an order. If session storage is denied, recovery lasts only until
+that workspace unmounts.
+
 ## Guided choices
 
 `audio-quality-options.ts` defines pairs of real settings. These are product

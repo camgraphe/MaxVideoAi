@@ -31,7 +31,7 @@ export function useAudioActiveJobPolling({
       inFlight = true;
       try {
         const status = await getJobStatus(jobId);
-        if (cancelled) return;
+        if (cancelled || status.jobId !== jobId) return;
         const nextOutputKind = inferOutputKind({
           videoUrl: status.videoUrl ?? null,
           audioUrl: status.audioUrl ?? null,

@@ -18,7 +18,8 @@ const mocks: Record<string, string> = {
   'next/dynamic': `export default ()=>()=>null;`,
   '@/hooks/useRequireAuth': `export const useRequireAuth=()=>({user:{id:globalThis.audioReview.owner}});`,
   '@/lib/i18n/I18nProvider': `export const useI18n=()=>({locale:'en'});`,
-  '@/lib/api': `export const runAudioGenerate=body=>new Promise(resolve=>globalThis.audioReview.runs.push({body,resolve}));export const useInfiniteJobs=()=>({stableJobs:[{jobId:'old-job',prompt:'Restore previous job',createdAt:'2026-09-08',status:'completed',audioUrl:'https://fixture.example/old-job.mp3',engineLabel:'MMAudio V2',pricing:{currency:'USD',totalCents:5}}],mutate:()=>{globalThis.audioReview.refreshes++},isLoading:false});`,
+  '@/lib/api': `export const runAudioGenerate=body=>new Promise((resolve,reject)=>globalThis.audioReview.runs.push({body,resolve,reject}));export const useInfiniteJobs=()=>({stableJobs:[{jobId:'old-job',prompt:'Restore previous job',createdAt:'2026-09-08',status:'completed',audioUrl:'https://fixture.example/old-job.mp3',engineLabel:'MMAudio V2',pricing:{currency:'USD',totalCents:5}}],mutate:()=>{globalThis.audioReview.refreshes++},isLoading:false});`,
+  '../_lib/audio-workspace-helpers': `export const fetchJobDetail=()=>new Promise(resolve=>globalThis.audioReview.restores.push(resolve));`,
   './_lib/audio-workspace-helpers': `export const uploadAsset=()=>new Promise(resolve=>globalThis.audioReview.uploads.push(resolve));export const fetchJobDetail=()=>new Promise(resolve=>globalThis.audioReview.restores.push(resolve));`,
 };
 
@@ -54,7 +55,7 @@ test('actual workspace handles local intent history and retires stale asynchrono
   };
   let quoteResponse: 'normal' | 'provider' | 'higher' | 'same' | 'missing' = 'normal';
   const review = { owner:'a', runs:[] as any[], uploads:[] as any[], restores:[] as any[], refreshes:0 };
-  const globals = { window:dom.window, document:dom.window.document, navigator:dom.window.navigator, localStorage:dom.window.localStorage, CustomEvent:dom.window.CustomEvent, React, IS_REACT_ACT_ENVIRONMENT:true, audioReview:review,
+  const globals = { window:dom.window, document:dom.window.document, navigator:dom.window.navigator, localStorage:dom.window.localStorage, sessionStorage:dom.window.sessionStorage, CustomEvent:dom.window.CustomEvent, React, IS_REACT_ACT_ENVIRONMENT:true, audioReview:review,
     Audio: class { duration=1; onloadedmetadata=()=>{}; onerror=()=>{}; set src(_value:string) {queueMicrotask(()=>this.onloadedmetadata())} removeAttribute(){} load(){} },
     fetch: async () => {
       quotes++;
@@ -267,6 +268,40 @@ test('actual workspace handles local intent history and retires stale asynchrono
     assert.equal(review.runs.length,count,'repricing must never submit the draft');
     await act(async()=>root.render(null));
     quoteResponse = 'normal';
+    localStorage.setItem('maxvideoai.audio.creation.v1:a',JSON.stringify({version:1,drafts:{voice:{...newAudioDraft('voice'),script:'Back in a minute.'}}}));
+    await render('a'); await tick();
+    await click('Generate');
+    const interrupted = review.runs.at(-1);
+    const attempt = interrupted.body.submissionId;
+    await act(async()=>interrupted.reject(new Error('Lost response')));
+    await tick();
+    await click('Generate');
+    const recovering = review.runs.at(-1);
+    assert.notEqual(interrupted,recovering);
+    assert.equal(recovering.body.submissionId,attempt);
+    const accepted = { ...generateResult('in-progress'), status:'pending', audioUrl:null };
+    await act(async()=>recovering.resolve(accepted));
+    const key = 'maxvideoai.audio.submission.v1:a:same-config';
+    assert.equal(sessionStorage.getItem(key),attempt,'pending is an acknowledgement, not a new attempt');
+    assert.ok(generateButton().disabled,'disable the same quote while observing its active take');
+    const sent = review.runs.length;
+    await click('Generate');
+    assert.equal(review.runs.length,sent);
+    await act(async()=>root.render(null));
+    await render('a'); await tick();
+    await click('Generate');
+    assert.equal(review.runs.at(-1).body.submissionId,attempt,'reload cannot charge a second take');
+    await act(async()=>review.runs.at(-1).resolve(accepted));
+    const previousReads = review.restores.length;
+    await act(async()=>{await new Promise(resolve=>setTimeout(resolve,5100));});
+    assert.equal(review.restores.length,previousReads+1);
+    await act(async()=>review.restores.at(-1)(generateResult('in-progress')));
+    assert.equal(sessionStorage.getItem(key),null);
+    assert.equal(generateButton().disabled,false);
+    await click('Generate');
+    assert.notEqual(review.runs.at(-1).body.submissionId,attempt,'a deliberate new take is available after completion');
+    await act(async()=>review.runs.at(-1).resolve(generateResult('next-take')));
+    await act(async()=>root.render(null));
     for(const transition of ['roundtrip','remount']) {
       localStorage.setItem('maxvideoai.audio.creation.v1:a',JSON.stringify({version:1,drafts:{voice:{...newAudioDraft('voice'),script:'An owned script'}}}));
       await render('a');await tick();
