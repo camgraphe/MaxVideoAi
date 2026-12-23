@@ -71,7 +71,7 @@ test('Audio override without a profile has the same live admin and billed total 
 test('old Audio clients must refresh their price before the charge boundary', async () => {
   const { AUDIO_PRICING_POLICY_HEADER, AUDIO_PRICING_POLICY_REVISION, isCurrentAudioPricingPolicy } = await import('../frontend/src/lib/audio-pricing-policy');
   assert.equal(isCurrentAudioPricingPolicy(new Headers()), false);
-  assert.equal(isCurrentAudioPricingPolicy(new Headers({ [AUDIO_PRICING_POLICY_HEADER]: 'old' })), false);
+  assert.equal(isCurrentAudioPricingPolicy(new Headers({ [AUDIO_PRICING_POLICY_HEADER]: 'audio-variants-2026-12-22' })), false);
   assert.equal(isCurrentAudioPricingPolicy(new Headers({ [AUDIO_PRICING_POLICY_HEADER]: AUDIO_PRICING_POLICY_REVISION })), true);
   const { readFile } = await import('node:fs/promises');
   const route = await readFile('frontend/app/api/audio/generate/route.ts', 'utf8');

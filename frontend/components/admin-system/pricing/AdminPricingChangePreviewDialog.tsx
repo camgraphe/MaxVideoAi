@@ -65,7 +65,10 @@ export function AdminPricingChangePreviewDialog({
   const titleId = `pricing-preview-${preview.previewFingerprint.slice(0, 12)}`;
   const productState = preview.domain === 'billing_product' && preview.proposedState && typeof preview.proposedState === 'object'
     && !Array.isArray(preview.proposedState) ? preview.proposedState : null;
-  const targetLabel = typeof productState?.label === 'string' ? productState.label : preview.targetId;
+  const rule = preview.domain === 'policy_rule' ? asSnapshot(preview.proposedState) : null;
+  const audioBase = rule?.engineId === 'audio-generation' && !rule.mode && !rule.resolution;
+  const targetLabel = audioBase ? 'Règle générale audio'
+    : typeof productState?.label === 'string' ? productState.label : preview.targetId;
   const beforeCurrency=currencyOf(preview.currentState);
   const afterCurrency=currencyOf(preview.proposedState);
   const changedPrices = preview.rows.filter(row => row.currentTotalCents !== row.proposedTotalCents).length;
@@ -93,6 +96,12 @@ export function AdminPricingChangePreviewDialog({
 
         <div className="space-y-4 overflow-y-auto px-5 py-5">
           {error ? <AdminNotice tone="error"><span role="alert" aria-live="assertive">{error}</span></AdminNotice> : null}
+          {audioBase && rule.marginPercent === 2 && rule.marginFlatCents === 0 && rule.currency === 'USD' &&
+            rule.compatibilityProfile === 'audio-tripled-rounded' &&
+            <p className="text-sm text-text-secondary">
+              Coût total des pistes ×3, arrondi une seule fois aux 0,05 $ supérieurs.
+              Les règles propres à un mode restent prioritaires.
+            </p>}
           {preview.domain==='billing_product' && <ProductChanges preview={preview}/>}
           <PricingWarnings warnings={preview.warnings}/>
           <AdminDataTable viewportClassName="ad-grid pc-preview-table" tableClassName="w-full min-w-[480px]">

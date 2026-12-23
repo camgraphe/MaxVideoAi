@@ -113,18 +113,25 @@ export async function ensureBillingCoreSchema(): Promise<void> {
     }
   }
 
+    // Only the first installation seeds the Audio policy. Never replace an
+    // existing price or recreate a rule after an audited admin rollback.
     await query(`
-      INSERT INTO app_pricing_rules (
-        id,
-        margin_percent,
-        margin_flat_cents,
-        surcharge_audio_percent,
-        surcharge_upscale_percent,
-        currency,
-        effective_from,
-        created_at
+      WITH initial_default AS (
+        INSERT INTO app_pricing_rules (
+          id, margin_percent, margin_flat_cents, surcharge_audio_percent,
+          surcharge_upscale_percent, currency, effective_from, created_at
+        )
+        VALUES ('default', 0.2, 0, 0.2, 0.5, 'USD', NOW(), NOW())
+        ON CONFLICT (id) DO NOTHING
+        RETURNING id
       )
-      VALUES ('default', 0.2, 0, 0.2, 0.5, 'USD', NOW(), NOW())
+      INSERT INTO app_pricing_rules (
+        id, engine_id, margin_percent, margin_flat_cents, surcharge_audio_percent,
+        surcharge_upscale_percent, currency, compatibility_profile
+      )
+      SELECT 'admin-audio-generation', 'audio-generation', 2, 0, 0.2, 0.5, 'USD', 'audio-tripled-rounded'
+      FROM initial_default
+      WHERE NOT EXISTS (SELECT 1 FROM app_pricing_rules)
       ON CONFLICT (id) DO NOTHING;
     `);
 

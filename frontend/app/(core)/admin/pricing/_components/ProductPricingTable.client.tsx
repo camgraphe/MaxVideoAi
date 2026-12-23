@@ -13,10 +13,12 @@ import { AdminActionButton } from '@/components/admin-system/shell/AdminActionLi
 import { AdminDynamicToolPriceField } from '@/components/admin-system/pricing/AdminDynamicToolPriceField.client';
 import { useAdminBillingProductsController } from '../../billing-products/_hooks/useAdminBillingProductsController';
 import { pricingPolicySelectorKey } from '../_lib/pricing-cockpit-view-model';
+import type { AudioPolicyAction } from '../_lib/audio-policy';
 import { RECAST_PRICING_SELECTOR } from '@/lib/character-recast-pricing';
 
 type Selector = { engineId: string; mode?: string; resolution?: string };
 type Props = { category: ProductPricingCategory; onInspectPolicy: (selector: Selector) => void; onLock: (locked: boolean) => void;
+  audioAction?: AudioPolicyAction | null; onPreviewAudio?: () => void;
   policyEditor?: ReactNode; policyEditorKey?: string | null; policyLocked?: boolean };
 async function fetchInventory(url: string): Promise<{ inventory: ProductPricingInventory }> {
   const response = await fetch(url, { cache: 'no-store' });
@@ -33,12 +35,7 @@ function money(cents: number | null, currency: string, digits = 2) {
 function localProduct(row:ProductPricingRow) {
   const units:Record<string,string>={song:'chanson','1k chars':'1 000 car.',board:'planche',run:'exéc.', 's output':'s de sortie'};
   const unit=Object.hasOwn(units,row.unit)?units[row.unit]:row.unit;
-  if(row.category!=='audio') return {...row,unit,scenario:row.scenario.replace('1 run','1 exécution')};
-  const label=row.label.replace('Music Only','Musique').replace('Voice Over','Voix off')
-    .replace('SFX Only','Effets sonores').replace('Song','Chanson').replace('Ambience','Ambiance')
-    .replace('Cinematic Audio','Audio cinéma').replace('Cinematic + Voice','Cinéma et voix')
-    .replace('reference voice','voix de référence').replace('1,000 characters','1 000 caractères');
-  return {...row,unit,label};
+  return { ...row, unit, scenario: row.scenario.replace('1 run', '1 exécution') };
 }
 
 function matchesQuery(value:string, query:string) {
@@ -70,7 +67,7 @@ function ProductDetail({row}:{row:ProductPricingRow}) {
   </>;
 }
 
-export function ProductPricingTable({ category, onInspectPolicy, onLock, policyEditor, policyEditorKey, policyLocked = false }: Props) {
+export function ProductPricingTable({ category, onInspectPolicy, onLock, policyEditor, policyEditorKey, policyLocked = false, audioAction, onPreviewAudio }: Props) {
   const [duration, setDuration] = useState(10);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [query, setQuery] = useState('');
@@ -122,7 +119,15 @@ export function ProductPricingTable({ category, onInspectPolicy, onLock, policyE
           {[3, 5, 10, 30, 60, 120, 184].map((value) => <option key={value} value={value}>{value} s</option>)}
         </select>
       </label>}
+      {category === 'audio' && currentInventory && audioAction?.kind === 'preview' && onPreviewAudio &&
+        <AdminActionButton type="button" disabled={locked || Boolean(row)} onClick={onPreviewAudio}>
+          Prévisualiser Audio ×3
+        </AdminActionButton>}
+      {category === 'audio' && currentInventory && audioAction?.kind === 'current' &&
+        <span className="text-xs text-text-secondary">Coût fournisseur ×3 · Arrondi aux 0,05 $ supérieurs</span>}
     </div>
+    {category === 'audio' && audioAction?.kind === 'exception' &&
+      <AdminNotice tone="warning">La règle {audioAction.ruleId} est prioritaire. Vérifiez ce tarif avant de généraliser le ×3.</AdminNotice>}
     {inventory.isLoading && <p role="status" className="ar-empty">Chargement des prix…</p>}
     {inventory.error && <AdminNotice tone="warning">Prix indisponibles. Actualisez la page pour réessayer.</AdminNotice>}
     {currentInventory && !rows.length && <p role="status" className="ar-empty">Aucun produit trouvé.</p>}

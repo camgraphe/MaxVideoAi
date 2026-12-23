@@ -164,6 +164,49 @@ test('Audio prepare/confirm services preserve exact quote and reservation semant
     assert.equal((await pg.pool.query("SELECT count(*)::int n FROM app_receipts WHERE user_id=$1 AND type='charge'", [principal.userId])).rows[0].n, 1);
   });
 
+  await t.test('moving SFX from the global ×1.30 to Audio ×3 requires fresh approval and a single charge', async t => {
+    const principal = identity('201');
+    await seedWallet(principal, 1000);
+    const env = { FAL_KEY: 'offline', MCP_AUDIO_EXTENDED_ENABLED: 'true', MCP_AUDIO_EXECUTION_MODE: 'site' };
+    const catalog = () => listMcpAudioCapabilities(env);
+    const sitePrepare = createPrepareAudioGenerationService('https://maxvideoai.com', {
+      paidGenerationEnabled: () => true, listCapabilities: catalog,
+      prepareRun: (body, userId) => prepareAudioRun(body, userId, { env, pricingPolicy }),
+    });
+    let executions = 0;
+    const siteConfirm = createConfirmAudioGenerationService('https://maxvideoai.com', {
+      ...createMcpAudioExecutionDependencies(env),
+      paidGenerationEnabled: () => true, listCapabilities: catalog,
+      executeRun: async run => {
+        executions++;
+        await completeAudioJob(run.jobId, { progress: 100, message: 'Complete', audioUrl: 'https://media.maxvideoai.com/audio/result.mp3' });
+      },
+    });
+    const request = { ...sfxRequest, settings: { ...sfxRequest.settings, soundModel: 'stable-audio-3' as const } };
+    t.after(() => pg.pool.query(`DELETE FROM app_pricing_rules WHERE id='admin-audio-generation';
+      UPDATE app_pricing_rules SET margin_percent=.2 WHERE id='default'`));
+    await pg.pool.query("UPDATE app_pricing_rules SET margin_percent=.3 WHERE id='default'");
+    const old = await sitePrepare(request, principal);
+    assert.equal(old.price.amountCents, 5);
+    await pg.pool.query(`INSERT INTO app_pricing_rules(id,engine_id,margin_percent,margin_flat_cents,
+      surcharge_audio_percent,surcharge_upscale_percent,currency,compatibility_profile,effective_from)
+      VALUES ('admin-audio-generation','audio-generation',2,0,0,0,'USD','audio-tripled-rounded',clock_timestamp())`);
+    await assert.rejects(siteConfirm({ quoteId: old.quoteId, confirmed: true }, principal), { code: 'QUOTE_EXPIRED' });
+    const charges = async () => (await pg.pool.query("SELECT amount_cents FROM app_receipts WHERE user_id=$1 AND type='charge'", [principal.userId])).rows;
+    assert.equal(executions, 0);
+    assert.deepEqual(await charges(), []);
+    const fresh = await sitePrepare(request, principal);
+    assert.equal(fresh.price.amountCents, 15);
+    assert.equal((await prepare(request, principal)).price.amountCents, 15);
+    assert.deepEqual(await charges(), []);
+    const confirmed = await siteConfirm({ quoteId: fresh.quoteId, confirmed: true }, principal);
+    const replay = await siteConfirm({ quoteId: fresh.quoteId, confirmed: true }, principal);
+    assert.equal(confirmed.status, 'completed');
+    assert.equal(replay.jobId, confirmed.jobId);
+    assert.equal(executions, 1);
+    assert.deepEqual(await charges(), [{ amount_cents: 15 }]);
+  });
+
   await t.test('site mode uses native price without dispatch schema, rejects a mode switch, and replays one paid job', async () => {
     const principal = identity('199');
     await seedWallet(principal, 1000);

@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import useSWR from 'swr';
+import { audioPolicyAction } from '../_lib/audio-policy';
 
 import type { PricingChangeEvent, PricingChangePreview } from '@/lib/admin/pricing-change-contract';
 import {
@@ -118,17 +119,24 @@ export function useAdminPricingCockpitController() {
     setNotice(null);
   }, [interactionLocked]);
 
-  const openPreview = useCallback(async (kind: 'save' | 'delete' = 'save') => {
+  const audioAction = useMemo(() => audioPolicyAction(inventory), [inventory]);
+  const openPreview = useCallback(async (kind: 'save' | 'delete' | 'audio' = 'save') => {
     if (interactionLocked) return;
-    if (!selectedRow || !activeDraft) return;
-    if (kind === 'delete' && activeDraft.id !== selectedRow.databaseOverride?.id) return;
-    setPreviewing(true);
-    setError(null);
-    setNotice(null);
     try {
-      const proposal = kind === 'delete'
-        ? { operation: 'delete' as const, targetId: selectedRow.databaseOverride?.id ?? '' }
-        : buildPricingPolicyProposal(selectedRow, activeDraft);
+      let proposal: PricingPolicyProposal;
+      if (kind === 'audio') {
+        if (audioAction?.kind !== 'preview') return;
+        proposal = audioAction.proposal;
+      } else {
+        if (!selectedRow || !activeDraft) return;
+        if (kind === 'delete' && activeDraft.id !== selectedRow.databaseOverride?.id) return;
+        proposal = kind === 'delete'
+          ? { operation: 'delete', targetId: selectedRow.databaseOverride?.id ?? '' }
+          : buildPricingPolicyProposal(selectedRow, activeDraft);
+      }
+      setPreviewing(true);
+      setError(null);
+      setNotice(null);
       if (proposal.operation === 'delete' && !proposal.targetId) {
         throw new Error('Only database overrides can be deleted.');
       }
@@ -147,7 +155,7 @@ export function useAdminPricingCockpitController() {
     } finally {
       setPreviewing(false);
     }
-  }, [activeDraft, interactionLocked, selectedRow]);
+  }, [activeDraft, audioAction, interactionLocked, selectedRow]);
 
   const previewRollback = useCallback((event: PricingChangeEvent) => {
     if (interactionLocked) return;
@@ -276,6 +284,7 @@ export function useAdminPricingCockpitController() {
     confirming,
     interactionLocked,
     openPreview,
+    audioAction,
     previewRollback,
     cancelPreview,
     confirmPreview,

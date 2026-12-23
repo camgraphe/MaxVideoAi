@@ -1026,6 +1026,47 @@ The approved versioned Audio rule now uses a 200% markup (provider cost ×3), ze
 
 The historical `audio-current` profile remains available. Historical audit reproduction explicitly retains the former 150% markup and whole-cent Seed estimate; active admin previews use the current policy. Immutable public/billing fixtures remain untouched. The 15 approved Audio public-price changes are recorded separately in `tests/fixtures/audio-pricing-change-2026-09-08.json`, including their previous totals; the read-only public baseline checks every other field and row unchanged. The current full public baseline contains 592 rows.
 
+## One Audio engine rule, 23 December 2026
+
+A database-wide rule overrides the versioned Audio rule. A separate
+`voice_only` entry covers narration alone. For example, with a 30% global
+markup and a 200% voice markup, six Audio packs still inherit 30%. The
+requested engine policy is `audio-generation` without mode or resolution,
+200% markup, no fixed fee, USD and profile `audio-tripled-rounded`. The
+canonical kernel applies one upward five-cent increment to the exact total
+for the whole request. At 3.76 cents for a sound effect the customer pays
+15 cents. A mix including sound design, music, voice and reference encoding
+uses a single combined subtotal. This decision covers all seven Audio packs,
+including both video soundtracks. It leaves video-model sound options,
+image models, transcription, lip sync, tools and historical receipts alone.
+
+For a new empty pricing table the initial default and scoped Audio rule
+are installed together. The schema check never adds this rule to a
+populated table or recreates it after rollback. For an existing installation
+use the authenticated pricing workflow above. There is no implicit
+production price activation from an application deployment.
+
+1. Open **Tarifs → Prix et marges → Audio → Prévisualiser Audio ×3**.
+   The draft uses the authored Audio rule and preserves the add-on fields of
+   the effective rule. The global selector is never the target. An existing
+   engine override keeps its ID. A differing pack-level override takes
+   precedence and is flagged for separate review.
+2. Check the supplier inputs and current versus proposed amounts. Existing
+   matching pack overrides need no change. The preview may include unchanged
+   totals when the source rule changes. Check for new exceptions immediately
+   before approval. A changed fingerprint requires a new preview.
+3. Only an authorized explicit confirmation applies the new rule. Record the
+   event ID and compare fresh web, Studio, MCP and localized public prices.
+   An expired or changed customer quote requires new approval. Keep accepted
+   jobs on their original settlement snapshot. For a reversal use the event
+   in **Historique** and the same preview and confirmation process.
+
+`tests/audio-engine-pricing-postgres.test.ts` checks installation, precedence,
+canonical preview, one confirmed change, localization invalidation, stale web
+quotes, all pack prices and rollback. `tests/mcp-audio-services-postgres.test.ts`
+checks that the earlier five-cent SFX approval cannot become a fifteen-cent
+charge and that replaying a fresh confirmation returns the existing job.
+
 ## GPT Image 2.5 edit-reference policy — 2026-09-16
 
 Flare and Sunburst image edits account for every source image in provider facts while including the first source image in the customer price. Each additional source image adds exactly 1 cent at standard output sizes or 2 cents at 4K. A one-output low-quality edit has a 2-cent customer minimum at standard sizes and a 3-cent minimum at 4K.

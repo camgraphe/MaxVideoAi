@@ -103,6 +103,17 @@ describes an approximate 45-second minimum. A shorter instrumental asks for
 the theme in the opening passage. The mixer trims it to the chosen length.
 No automatic fallback or retry is authorized.
 
+### Audio pricing
+
+The [Audio engine policy](pricing-engine.md#one-audio-engine-rule-23-december-2026)
+targets three times the estimated combined provider cost for every pack,
+including existing video soundtracks. The server rounds up once in USD
+increments of 0.05. Individual stems and the Quality and Economy controls
+never apply their own markup. The Audio policy revision asks first-party
+clients to refresh stale prices. Existing installations require the audited
+admin confirmation. Previewing a rule or updating a client cannot activate
+a new price.
+
 ### Recovering a submission
 
 `useAudioSubmission` keeps the same random submission ID for one account
