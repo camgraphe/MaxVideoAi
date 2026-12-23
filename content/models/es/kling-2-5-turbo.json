@@ -91,7 +91,7 @@
     },
     {
       "label": "Precio",
-      "body": "Se muestra por 5 s en la app; ej. Pro 5 s ≈ $0.35 y 10 s ≈ $0.70; Standard más barato (≈$0.21 / $0.42)"
+      "body": "Compara los precios de los clips de 5 y 10 segundos en la tabla. Consulta el importe en la aplicación antes de generar el video."
     }
   ],
   "promptStructure": {
@@ -146,7 +146,7 @@
     },
     {
       "q": "¿Cómo se cobra Kling?",
-      "a": "Se muestra por 5 s/10 s en la app. Pro ~ $0.35/$0.70; Standard más barato. Usa el chip de precio antes de renderizar."
+      "a": "A partir de un texto, Kling 2.5 Turbo genera clips de 5 o 10 segundos en 1080p. La tabla de precios muestra el costo de cada duración. Comprueba el importe en la aplicación antes de generar el video."
     },
     {
       "q": "¿Cuándo debo usar otro motor?",
@@ -300,7 +300,7 @@
       },
       {
         "q": "¿Cómo se cobra Kling?",
-        "a": "Se muestra por 5 s/10 s en la app. Pro ~ $0.35/$0.70; Standard más barato. Usa el chip de precio antes de renderizar."
+        "a": "A partir de un texto, Kling 2.5 Turbo genera clips de 5 o 10 segundos en 1080p. La tabla de precios muestra el costo de cada duración. Comprueba el importe en la aplicación antes de generar el video."
       },
       {
         "q": "¿Cuándo debo elegir otro motor?",

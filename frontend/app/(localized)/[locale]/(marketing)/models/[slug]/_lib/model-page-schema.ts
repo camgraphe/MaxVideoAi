@@ -160,9 +160,13 @@ export type ModelPublicOffer = {
 
 export function resolveModelOfferScenario(engine: FalEngineEntry, pricingEngine: EngineCaps): ModelPublicOfferScenario | null {
   const hint = engine.pricingHint;
-  const resolution = resolveOfferResolution(pricingEngine, hint?.resolution);
-  if (!resolution) return null;
   const image = engine.category === 'image';
+  // A locked text-to-video mode can be narrower than the engine-wide defaults.
+  const video = image ? undefined : engine.modes.find(({ mode }) => mode === 't2v')?.ui;
+  const resolution = video?.resolutionLocked && video.resolution?.length === 1
+    ? video.resolution[0]
+    : resolveOfferResolution(pricingEngine, hint?.resolution);
+  if (!resolution) return null;
   const lumaVideo = ['lumaRay2', 'lumaRay2_flash', 'luma-ray-3-2'].includes(pricingEngine.id);
   const details = pricingEngine.pricingDetails;
   const qualityField = [...(pricingEngine.inputSchema?.required ?? []), ...(pricingEngine.inputSchema?.optional ?? [])]
