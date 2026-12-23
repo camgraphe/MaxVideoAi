@@ -41,7 +41,7 @@ export function projectAudioVariantFixedOutput(mode: AudioPackId,variant: AudioV
 }
 
 /** Discovery facts from the same variant inputs and validator, without changing quote catalog revisions. */
-export function projectAudioVariantSettings(mode: AudioPackId,variant: AudioVariant): AudioSettingDetails[] {
+export function projectAudioVariantSettings(mode: AudioPackId,variant: AudioVariant, withSample = false): AudioSettingDetails[] {
   const normalized=normalizeCapabilityVariant(mode,variant);
   if (!normalized) return [];
   const config=getAudioPackConfig(mode);
@@ -71,7 +71,7 @@ export function projectAudioVariantSettings(mode: AudioPackId,variant: AudioVari
   if(!config.includesVoice)return fields;
   if (normalized.voiceModel === 'qwen3-1.7b') return [...fields,
     { key: 'script', type: 'text', required: true, values: null, min: null, max: null, default: null, maxChars: AUDIO_SCRIPT_MAX_LENGTH },
-    choice('voiceModel', [normalized.voiceModel]), choice('qwenVoice', AUDIO_QWEN_VOICES), choice('language', AUDIO_LANGUAGE_VALUES),
+    choice('voiceModel', [normalized.voiceModel]), ...(!withSample ? [choice('qwenVoice', AUDIO_QWEN_VOICES)] : []), choice('language', AUDIO_LANGUAGE_VALUES),
   ];
   const bitrates = voiceMp3Rates(normalized.voiceModel);
   if (mode === 'voice_only' && bitrates.length) fields.push({ ...choice('voiceBitrateKbps', bitrates), default: DEFAULT_MP3_SPEECH_KBPS });
@@ -88,8 +88,10 @@ export function projectAudioVariantSettings(mode: AudioPackId,variant: AudioVari
   ];
   if (isMinimaxVoice(normalized.voiceModel)) voice.push(choice('minimaxVoiceId',AUDIO_MINIMAX_VOICE_VALUES));
   else {
-    voice.push(choice('voiceGender',AUDIO_VOICE_GENDER_VALUES),choice('voiceProfile',AUDIO_VOICE_PROFILE_VALUES),choice('voiceDelivery',AUDIO_VOICE_DELIVERY_VALUES));
-    if (normalized.voiceModel === 'seed') voice.push(choice('seedAudioVoice',AUDIO_SEED_AUDIO_VOICE_VALUES));
+    // Only Seed 1.5 without a sample consumes a speaker type. Legacy Seed uses its preset.
+    if (!withSample && normalized.voiceModel === 'seed-1.5') voice.push(choice('voiceGender',AUDIO_VOICE_GENDER_VALUES));
+    voice.push(choice('voiceProfile',AUDIO_VOICE_PROFILE_VALUES),choice('voiceDelivery',AUDIO_VOICE_DELIVERY_VALUES));
+    if (!withSample && normalized.voiceModel === 'seed') voice.push(choice('seedAudioVoice',AUDIO_SEED_AUDIO_VOICE_VALUES));
     voice.push(choice('seedAudioOutputFormat',AUDIO_SEED_AUDIO_OUTPUT_FORMAT_VALUES.filter(value => normalized.voiceModel !== 'seed-1.5' || value !== 'pcm')),choice('seedAudioSampleRate',AUDIO_SEED_AUDIO_SAMPLE_RATE_VALUES));
   }
   for (const key of ['seedAudioSpeed','seedAudioVolume','seedAudioPitch'] as const) voice.push({key,type: 'number',required: false,values: null,

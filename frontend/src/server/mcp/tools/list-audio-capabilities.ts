@@ -50,7 +50,8 @@ export function registerListAudioCapabilitiesTool(
           ...mode,
           ...(choices?.suggestions.length ? { suggestions: choices.suggestions } : {}),
           variants: (choices?.variants ?? mode.variants).filter(v => !input.withVoiceSample || (v.available && v.voiceSample === 'optional')).map(variant => {
-            const controls = projectAudioVariantSettings(mode.mode, variant);
+            const controls = projectAudioVariantSettings(mode.mode, variant, input.withVoiceSample);
+            const omit = variant.settings.voiceModel === 'qwen3-1.7b' ? ['qwenVoice'] : ['seedAudioVoice','voiceGender'];
             const withoutSource = mode.duration.source === 'requested_or_source_video';
             const settingsGuide = {
               required: controls.filter(field => field.required && !(withoutSource && field.key === 'durationSec')).map(field => field.key),
@@ -59,8 +60,8 @@ export function registerListAudioCapabilitiesTool(
             };
             return { ...variant, settingsGuide,
               ...(variant.voiceSample === 'optional' ? { sampleGuide: variant.settings.voiceModel === 'qwen3-1.7b'
-                ? { operation: 'encode_then_synthesize', extraModel: AUDIO_QWEN_CLONE, omit: ['qwenVoice'], billing: 'Both stages included in one quote.' }
-                : { operation: 'reference_guided_synthesis', omit: ['seedAudioVoice'] } } : {}),
+                ? { operation: 'encode_then_synthesize', extraModel: AUDIO_QWEN_CLONE, omit, billing: 'Both stages included in one quote.' }
+                : { operation: 'reference_guided_synthesis', omit } } : {}),
               ...(variant.settings.soundModel === 'ace-step' ? { durationGuide: '5–184 seconds. Use genre tags as the prompt and put sung words in lyrics.' } : {}),
               ...(variant.settings.soundModel === 'stable-audio-3-small-sfx' && mode.mode === 'ambience_only' ? { durationGuide: '3–120 seconds.' } : {}),
               ...(variant.settings.soundModel === 'minimax-music-3' ? { durationGuide: '3–184 seconds maximum. Put section tags on separate lines.' } : {}),
@@ -73,7 +74,11 @@ export function registerListAudioCapabilitiesTool(
       if (input.voiceJobId && (!reuse || !modes.some(m => m.variants.some(v => v.available && v.settings.voiceModel === reuse.settings.voiceModel)))) {
         throw new AgentApiError('ENGINE_UNAVAILABLE', 'The original voice is unavailable for this selection. Do not substitute a different voice.');
       }
-      return { ...catalog, modes, ...(reuse ? { reuse } : {}),
+      // A video mix has its own encoder. Keep the speaker and the original saved audio settings intact.
+      const effectiveReuse = input.mode === 'cinematic_voice' && reuse?.settings.voiceBitrateKbps !== undefined
+        ? { ...reuse, settings: Object.fromEntries(Object.entries(reuse.settings).filter(([key]) => key !== 'voiceBitrateKbps')) }
+        : reuse;
+      return { ...catalog, modes, ...(effectiveReuse ? { reuse: effectiveReuse } : {}),
         ...(modes.some(m => m.variants.some(v => v.voiceSample === 'optional')) ? {
           voiceSampleGuide: 'One authorized speaker per request. Use a clean owned MP3 or WAV, 2–30 seconds, up to 10 MB. Keep separate speakers in separate takes. Reuse the original recording for each line. Similarity is not guaranteed.',
         } : {}) };

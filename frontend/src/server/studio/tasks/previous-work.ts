@@ -24,7 +24,7 @@ function comparisonFacts(value:unknown) {
   const settings=Array.isArray(action.settings)?Object.fromEntries(action.settings.map(v=>{const s=record(v);return [String(s.name),s.value];})):{};
   const references=Array.isArray(action.references)?action.references:[];
   return {action:'pricing.compare',surface:token(action.surface,32),mode:token(action.mode,64),
-    settings:Object.entries(projectStudioQuoteSettings(settings)).map(([name,value])=>({name,value})),
+    settings:Object.entries(projectStudioQuoteSettings(settings,references.some(ref=>record(ref).role==='voice_sample'))).map(([name,value])=>({name,value})),
     referenceCount:references.length,referenceRoles:references.flatMap(v=>token(record(v).role,32)?[record(v).role]:[]).slice(0,16),
     baselineModelId:token(action.baselineModelId),candidateModelIds:tokens(action.candidateModelIds),outputCount:positive(action.outputCount)};
 }

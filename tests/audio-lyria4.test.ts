@@ -76,6 +76,18 @@ test('one direct Interactions call uses the selected Lyria 4 contract, without s
   assert.equal(unexpectedlyInvoked,0);
 });
 
+test('short Lyria 4 instrumentals request an opening phrase for the actual edit length',async()=>{
+  const result = await generateMusicTrack({ ...settings, durationSec:30, prompt, standalone:true }, { gemini:{env,fetchFn:async (_url,init)=>{
+    const brief = JSON.parse(String(init?.body)).input;
+    assert.match(brief,/Target duration around 45 seconds/);
+    assert.match(brief,/first 30 seconds/);
+    assert.doesNotMatch(brief,/Target duration around 30 seconds/);
+    return Response.json({status:'completed',model:'lyria-4',
+      steps:[{type:'model_output',content:[{type:'audio',mime_type:'audio/mpeg',data:'AA=='}]}]});
+  }}});
+  assert.equal(result.model,'lyria-4');
+});
+
 test('a configured music console remembers the requested quality model even after Economy, without changing historical drafts',()=>{
   const fresh = newAudioDraft('music','lyria-4');
   assert.equal(fresh.musicModel,'lyria-4');

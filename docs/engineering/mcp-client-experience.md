@@ -1882,6 +1882,10 @@ historical alternatives. An economy suggestion is a comparison candidate.
 Obtain a fresh quote for the actual request. Filtering by `voiceJobId` removes
 these suggestions so a new line cannot inadvertently replace a saved speaker.
 Studio uses the same projection. Keep the unfiltered revision for confirmation.
+The directory schema advertises the returned identity, settings and original
+owned reference. Selecting `cinematic_voice` for a previous narration retains
+the speaker and omits the standalone MP3 rate. The plugin guide also omits
+preset and gender instructions for an uploaded voice.
 
 Both tool profiles expose numeric choices for MP3 bitrate, tempo and sample
 rate, and the supported ranges for speed, volume and pitch. The provider and
@@ -1893,11 +1897,11 @@ The in-memory SDK inventory measured 1,544 instruction bytes. Descriptions
 for discovery, preparation and confirmation measured 619, 1,499 and 747
 UTF-8 bytes. Input schemas measured 564, 4,451 and 378 bytes respectively.
 The reviewed default policy fingerprint is
-`90bfe069d191895e0be10d3b83a4372507d2c036e27ecced68bf0d8448a41ad8`.
+`a93c96cb93dc761b70de4da28570d7744f9a4737ce4e209fb6acd5d14f43cd2a`.
 With the optional music route present, the preparation schema measured
 4,461 bytes and the fingerprint was
-`c2ce0650bc2eca854632ae1ad042a5e3b533c1b01bbd3e41827ddf3f72bc1c9b`.
-Reversing the Audio descriptor and schema changes in memory reproduces the
+`5671338b0222ed686ce03f5af8f2e15113091f9a712478238755983ccb68d487`.
+Reversing the Audio guide, descriptor and schema changes in memory reproduces the
 22 December fingerprint in both profiles of provider availability. The
 curated fixture tracks the default environment. Its 70 decisions and 39
 policy checks remain unchanged. Offline checks give no new host evidence.

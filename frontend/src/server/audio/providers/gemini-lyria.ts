@@ -18,11 +18,16 @@ export async function generateLyria4Instrumental(input: {
   const key = (deps.env ?? process.env).GOOGLE_LYRIA_API_KEY?.trim();
   if (!key) throw new Error('Google Lyria 4 is unavailable.');
   const route = AUDIO_SOUND_ROUTES['lyria-4'];
+  // Lyria 4 starts around 45 s. The music mixer retains the user's requested edit length.
+  const brief = buildInstrumentalPrompt({ ...input, durationSec: Math.max(input.durationSec,45) });
+  const direction = input.durationSec < 45
+    ? brief + ' Give the first ' + input.durationSec + ' seconds a complete musical phrase with a clear ending before the cut.'
+    : brief;
   const response = await (deps.fetchFn ?? fetch)('https://generativelanguage.googleapis.com/v1beta/interactions', {
     method: 'POST',
     redirect: 'error',
     headers: { 'x-goog-api-key': key, 'Api-Revision': '2026-05-20', 'Content-Type': 'application/json' },
-    body: JSON.stringify({ model:route.model, input:buildInstrumentalPrompt(input), store:false }),
+    body: JSON.stringify({ model:route.model, input:direction, store:false }),
     signal: AbortSignal.timeout(300_000),
   });
   if (!response.ok) throw new Error('Google Lyria 4 request failed (' + response.status + ').');

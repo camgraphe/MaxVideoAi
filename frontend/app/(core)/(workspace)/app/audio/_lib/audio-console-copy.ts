@@ -1,5 +1,5 @@
 const en = {
-  quality: 'Quality', eco: 'Economy', other: 'Alternative', original: 'Original settings', samePrice: 'Same price', unavailable: 'Unavailable',
+  all: 'All', libraryLabel: 'Voices', quality: 'Quality', eco: 'Economy', other: 'Alternative', original: 'Original settings', samePrice: 'Same price', unavailable: 'Unavailable',
   limit: 'Up to 2 min', technical: 'Model settings', castingTab: 'Voices', rate: 'Rendering', speaker: 'Speaker',
   mySample: 'Use my own voice', characters: 'characters', expanded: 'Expand editor', collapsed: 'Reduce editor',
   script: 'Script', direction: 'Direction', casting: 'All voices', imported: 'My voice', playback: 'Listen', reset: 'Reset',
@@ -15,7 +15,7 @@ const en = {
   home: 'Back to voices', volume: 'Playback volume', previous: 'Previous take', nextTake: 'Next take',
 };
 const fr: typeof en = {
-  quality: 'Qualité', eco: 'Éco', other: 'Alternative', original: 'Réglages d’origine', samePrice: 'Même prix', unavailable: 'Indisponible',
+  all: 'Toutes', libraryLabel: 'Catalogue', quality: 'Qualité', eco: 'Éco', other: 'Alternative', original: 'Réglages d’origine', samePrice: 'Même prix', unavailable: 'Indisponible',
   limit: '2 min max.', technical: 'Réglages du modèle', castingTab: 'Voix', rate: 'Rendu', speaker: 'Interprète',
   mySample: 'Utiliser ma voix', characters: 'caractères', expanded: 'Agrandir le texte', collapsed: 'Réduire le texte',
   script: 'Texte', direction: 'Direction', casting: 'Toutes les voix', imported: 'Ma voix', playback: 'Écouter', reset: 'Réinitialiser',
@@ -31,7 +31,7 @@ const fr: typeof en = {
   home: 'Revenir aux voix', volume: 'Volume d’écoute', previous: 'Prise précédente', nextTake: 'Prise suivante',
 };
 const es: typeof en = {
-  quality: 'Calidad', eco: 'Ahorro', other: 'Alternativa', original: 'Ajustes originales', samePrice: 'Mismo precio', unavailable: 'No disponible',
+  all: 'Todas', libraryLabel: 'Catálogo', quality: 'Calidad', eco: 'Ahorro', other: 'Alternativa', original: 'Ajustes originales', samePrice: 'Mismo precio', unavailable: 'No disponible',
   limit: '2 min máx.', technical: 'Ajustes del modelo', castingTab: 'Voces', rate: 'Resultado', speaker: 'Intérprete',
   mySample: 'Usar mi voz', characters: 'caracteres', expanded: 'Ampliar editor', collapsed: 'Reducir editor',
   script: 'Guion', direction: 'Dirección', casting: 'Todas las voces', imported: 'Mi voz', playback: 'Escuchar', reset: 'Restablecer',

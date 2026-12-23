@@ -4,6 +4,8 @@ import type { PromptAssistanceGenerationState } from '@/components/composer/Prom
 import type { AudioVoiceModel } from '@/lib/audio-generation';
 import { audioSoundtrackCopy } from '../_lib/audio-soundtrack-copy';
 import { AudioQualityButtons } from './AudioQualityControl';
+import { AudioSoundtrackPicker, type SoundtrackVoiceControls } from './AudioSoundtrackPicker.client';
+import { AudioSoundtrackSpeaker } from './AudioSoundtrackSpeaker.client';
 import { AudioSoundtrackConsole } from './AudioSoundtrackConsole.client';
 import { AudioSoundtrackWriting } from './AudioSoundtrackWriting.client';
 import styles from './audio-creation.module.css';
@@ -44,8 +46,7 @@ interface AudioWorkspaceComposerSurfaceProps {
     milo: PromptAssistanceGenerationState; onMiloState(state: PromptAssistanceGenerationState): void;
     loading: boolean; quoteError?: string; retry(): void; comparison?: string | null; comparisonHigher?: boolean;
   };
-  soundtrackPicker: React.ReactNode;
-  allowSample: boolean;
+  voiceControls: SoundtrackVoiceControls;
   quotedProviders?: unknown;
   allowFormat: boolean;
   allowSpeed: boolean;
@@ -133,7 +134,7 @@ interface AudioWorkspaceComposerSurfaceProps {
 }
 
 export function AudioWorkspaceComposerSurface({
-  mix, navigation, soundtrackPicker, allowSample, allowFormat, allowSpeed, quotedProviders,
+  mix, navigation, voiceControls, allowFormat, allowSpeed, quotedProviders,
   activeJobId,
   previewJob,
   previewResult,
@@ -230,7 +231,7 @@ export function AudioWorkspaceComposerSurface({
   );
   const options = (
     <section className="grid gap-4 lg:grid-cols-2">
-      {soundtrackPicker}
+      {showVoiceFields && <AudioSoundtrackPicker {...voiceControls} locale={mix.locale} hasSample={Boolean(voiceSample)} busy={isUploadingVoice} />}
       <AudioOptionsSection inline={sourceVideoRequired} quotedProviders={quotedProviders} allowFormat={allowFormat} allowSpeed={allowSpeed}
         copy={copy}
         durationOptions={durationOptions}
@@ -282,9 +283,9 @@ export function AudioWorkspaceComposerSurface({
         showVoiceFields={showVoiceFields}
       />
 
-      {showVoiceFields && allowSample ? (
+      {showVoiceFields ? (
         <AudioVoiceSection
-          copy={copy}
+          copy={copy} locale={mix.locale} legacy={mix.voiceModel === 'seed'}
           inputRef={voiceInputRef}
           isUploading={isUploadingVoice}
           onClear={onClearVoiceSample}
@@ -318,6 +319,9 @@ export function AudioWorkspaceComposerSurface({
           {navigation}
           {sourceVideoRequired ? (
             <AudioSoundtrackConsole locale={mix.locale} source={source}
+              speaker={showVoiceFields && <AudioSoundtrackSpeaker {...voiceControls} locale={mix.locale}
+                selection={{...voiceControls.selection, voice:seedAudioVoice}} sample={voiceSample} busy={isUploadingVoice}
+                onRemove={onClearVoiceSample} onImport={() => voiceInputRef.current?.click()} />}
               music={musicEnabled} onMusic={setMusicEnabled} separate={exportAudioFile} onSeparate={setExportAudioFile}
               voice={showVoiceFields} onVoice={enabled => handlePackChange(enabled ? 'cinematic_voice' : 'cinematic')}
               intensity={intensity} onIntensity={setIntensity} />
@@ -336,7 +340,9 @@ export function AudioWorkspaceComposerSurface({
         {sourceVideoRequired ? (
           <AudioSoundtrackWriting accountId={mix.accountId} locale={mix.locale} busy={isUploadingVoice || isUploadingSource}
             layers={{ voice: showVoiceFields, voiceModel:mix.voiceModel, stereo:mix.stereo, musicEnabled, musicModel,
-              durationSec:sourceVideo?.durationSec, language:mix.language, mood, intensity, musicBpm }}
+              durationSec:sourceVideo?.durationSec, language:mix.language, mood, intensity, musicBpm,
+              voiceGender:voiceControls.voiceGender, voiceProfile:voiceControls.voiceProfile, voiceDelivery:voiceControls.voiceDelivery,
+              elevenVoiceId:voiceControls.selection.elevenVoiceId, hasVoiceSample:Boolean(voiceSample) }}
             onGenerationStateChange={mix.onMiloState} prompt={mix.prompt} script={mix.script}
             setPrompt={setPrompt} setScript={setScript} />
         ) : (

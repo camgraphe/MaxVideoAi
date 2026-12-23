@@ -14,7 +14,7 @@ import { useI18n } from '@/lib/i18n/I18nProvider';
 import { ButtonLink } from '@/components/ui/Button';
 import { buildAuthReturnTarget, buildLoginHref } from '@/lib/auth-entry-href';
 import {
-  AUDIO_MIN_DURATION_SEC, AUDIO_CINEMATIC_MAX_DURATION_SEC,
+  AUDIO_MIN_DURATION_SEC, AUDIO_CINEMATIC_MAX_DURATION_SEC, voiceOutputForModel,
   AUDIO_PROMPT_MAX_LENGTH,
   AUDIO_SCRIPT_MAX_LENGTH,
   DEFAULT_SEED_AUDIO_OUTPUT_FORMAT,
@@ -42,8 +42,7 @@ import {
 import AudioLatestRendersRail from './AudioLatestRendersRail';
 import { AudioGeneratedVideoPickerModal } from './_components/audio-generated-video-picker';
 import { newAudioDraft } from '@/lib/audio-creation';
-import { acceptsVoiceSample, isMinimaxVoice } from '@/lib/audio-generation';
-import { AudioSoundtrackPicker } from './_components/AudioSoundtrackPicker.client';
+import { isMinimaxVoice } from '@/lib/audio-generation';
 import { AudioWorkspaceComposerSurface } from './_components/audio-workspace-composer-surface';
 import { useAudioActiveJobPolling } from './_hooks/useAudioActiveJobPolling';
 import { useAudioGenerationRunner } from './_hooks/useAudioGenerationRunner';
@@ -98,8 +97,10 @@ export default function AudioWorkspace({ navigation }: { navigation?: React.Reac
   const [voiceDelivery, setVoiceDelivery] = useState<AudioVoiceDelivery>(DEFAULT_VOICE_DELIVERY);
   const [language, setLanguage] = useState<AudioLanguage>(DEFAULT_LANGUAGE);
   const [seedAudioVoice, setSeedAudioVoice] = useState<AudioSeedAudioVoice>(DEFAULT_SEED_AUDIO_VOICE);
-  const [seedAudioOutputFormat, setSeedAudioOutputFormat] = useState<AudioSeedAudioOutputFormat>(DEFAULT_SEED_AUDIO_OUTPUT_FORMAT);
-  const [seedAudioSampleRate, setSeedAudioSampleRate] = useState<AudioSeedAudioSampleRate>(DEFAULT_SEED_AUDIO_SAMPLE_RATE);
+  const [storedFormat, setSeedAudioOutputFormat] = useState<AudioSeedAudioOutputFormat>(DEFAULT_SEED_AUDIO_OUTPUT_FORMAT);
+  const [storedRate, setSeedAudioSampleRate] = useState<AudioSeedAudioSampleRate>(DEFAULT_SEED_AUDIO_SAMPLE_RATE);
+  const { outputFormat: seedAudioOutputFormat, sampleRate: seedAudioSampleRate } =
+    voiceOutputForModel(selection.voiceModel, storedFormat, storedRate);
   const [seedAudioSpeed, setSeedAudioSpeed] = useState<number>(DEFAULT_SEED_AUDIO_SPEED);
   const [seedAudioVolume, setSeedAudioVolume] = useState<number>(DEFAULT_SEED_AUDIO_VOLUME);
   const [seedAudioPitch, setSeedAudioPitch] = useState<number>(DEFAULT_SEED_AUDIO_PITCH);
@@ -227,7 +228,7 @@ export default function AudioWorkspace({ navigation }: { navigation?: React.Reac
     ((packConfig.includesVoice && pack !== 'cinematic') || prompt.trim().length > 0);
 
   const {
-    cancelSourceUpload, handleClearSourceVideo,
+    cancelSourceUpload, cancelVoiceUpload, handleClearSourceVideo,
     handleClearVoiceSample,
     handleSelectGeneratedVideo,
     handleSourceFileSelect,
@@ -244,7 +245,7 @@ export default function AudioWorkspace({ navigation }: { navigation?: React.Reac
     setNotice,
     setResult,
     setSourceVideo,
-    setVoiceSample,
+    setVoiceSample, setSelection, voiceModel:selection.voiceModel, locale,
   });
 
   const handlePackChange = useCallback((nextPack: AudioPackId) => {
@@ -253,7 +254,7 @@ export default function AudioWorkspace({ navigation }: { navigation?: React.Reac
     setPack(nextPack);
     if (sourceVideoRequired && nextConfig.requiresVideo) {
       // The layer buttons are independent. Retain the source, music, voice and delivery settings.
-      if (!nextConfig.includesVoice && isUploadingVoice) handleClearVoiceSample();
+      if (!nextConfig.includesVoice) cancelVoiceUpload();
       return;
     }
     resetMusicControlsForPack(nextPack);
@@ -262,7 +263,7 @@ export default function AudioWorkspace({ navigation }: { navigation?: React.Reac
     if (!nextConfig.includesVoice) {
       handleClearVoiceSample();
     }
-  }, [handleClearVoiceSample, isUploadingVoice, sourceVideoRequired, manualWorkspaceOverrideRef, resetMusicControlsForPack]);
+  }, [cancelVoiceUpload, handleClearVoiceSample, sourceVideoRequired, manualWorkspaceOverrideRef, resetMusicControlsForPack]);
 
   const handleGeneratedJobId = useCallback((jobId: string) => {
     router.replace(`${pathname}?intent=video&job=${encodeURIComponent(jobId)}`, { scroll: false });
@@ -395,15 +396,10 @@ export default function AudioWorkspace({ navigation }: { navigation?: React.Reac
             language, milo, onMiloState, loading, quoteError:quoteError ? audioQuoteFeedback(quoteError, locale) : undefined, retry,
             comparison:audioQuote?.comparison ? formatCurrency(audioQuote.comparison.totalCents, audioQuote.comparison.currency, locale) : audioQuote?.comparison === null ? null : undefined,
             comparisonHigher:audioQuote?.comparison ? audioQuote.comparison.totalCents > audioQuote.pricing.totalCents : undefined }}
-          soundtrackPicker={<AudioSoundtrackPicker locale={locale} voice={showVoiceFields}
-            selection={selection} hasSample={Boolean(voiceSample)}
-            onChange={patch => {
-              if (patch.voiceModel === 'seed-1.5' && seedAudioOutputFormat === 'pcm') setSeedAudioOutputFormat('mp3');
-              if (patch.voiceModel === 'seed-1.5' && seedAudioOutputFormat === 'ogg_opus') setSeedAudioSampleRate(48000);
-              setSelection(previous => ({ ...previous, ...patch }));
-            }} language={language} setLanguage={setLanguage} />}
+          voiceControls={{ selection, language, setLanguage, voiceGender, setVoiceGender,
+            voiceDelivery, setVoiceDelivery, voiceProfile, setVoiceProfile,
+            onChange: patch => setSelection(previous => ({ ...previous, ...patch })) }}
           quotedProviders={quote?.meta?.vendorCostComponents}
-          allowSample={acceptsVoiceSample(selection.voiceModel)}
           allowFormat={selection.voiceModel === 'seed' || selection.voiceModel === 'seed-1.5'}
           allowSpeed={isMinimaxVoice(selection.voiceModel) || selection.voiceModel === 'seed' || selection.voiceModel === 'seed-1.5'}
           activeJobId={activeJob?.jobId ?? null}
@@ -454,10 +450,7 @@ export default function AudioWorkspace({ navigation }: { navigation?: React.Reac
           setMusicEnabled={setMusicEnabled}
           setPrompt={setPrompt}
           setScript={setScript}
-          setSeedAudioOutputFormat={next => {
-            if (next === 'ogg_opus' && selection.voiceModel === 'seed-1.5') setSeedAudioSampleRate(48000);
-            setSeedAudioOutputFormat(next);
-          }}
+          setSeedAudioOutputFormat={setSeedAudioOutputFormat}
           setSeedAudioPitch={setSeedAudioPitch}
           setSeedAudioSampleRate={setSeedAudioSampleRate}
           setSeedAudioSpeed={setSeedAudioSpeed}

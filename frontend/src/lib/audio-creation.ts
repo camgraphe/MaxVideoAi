@@ -12,8 +12,7 @@ import {
   AUDIO_MINIMAX_VOICE_VALUES,
   AUDIO_INTENSITY_VALUES,
   AUDIO_MOOD_VALUES,
-  AUDIO_SEED_AUDIO_OUTPUT_FORMAT_VALUES,
-  AUDIO_SEED_AUDIO_SAMPLE_RATE_VALUES,
+  voiceOutputForModel,
   AUDIO_SEED_AUDIO_VOICE_VALUES,
   AUDIO_SFX_DURATION_OPTIONS_SEC,
   AUDIO_SFX_MAX_PROMPT_LENGTH,
@@ -78,15 +77,16 @@ export function repairAudioCreationDraft(intent: AudioCreationIntent, draft: Aud
         : defaults.durationSec;
   // A sample provider ignores the catalogue MP3 control. Keep its saved value
   // so removing a sample after a reload restores the selected voice exactly.
+  const voiceModel = draft.reference && !acceptsVoiceSample(draft.voiceModel) ? 'seed'
+    : draft.referenceRequired && !acceptsVoiceSample(draft.voiceModel) ? 'seed-1.5'
+    : oneOf(draft.voiceModel, AUDIO_VOICE_MODELS, defaults.voiceModel);
   const bitrateModel = draft.reference || draft.referenceRequired ? draft.catalogVoiceModel : draft.voiceModel;
   return {
     ...draft,
     durationSec,
     referenceRequired: intent === 'voice' && (draft.referenceRequired === true || Boolean(draft.reference)),
     catalogVoiceModel: oneOf(draft.catalogVoiceModel, AUDIO_VOICE_MODELS, defaults.voiceModel),
-    voiceModel: draft.reference && !acceptsVoiceSample(draft.voiceModel) ? 'seed'
-      : draft.referenceRequired && !acceptsVoiceSample(draft.voiceModel) ? 'seed-1.5'
-      : oneOf(draft.voiceModel, AUDIO_VOICE_MODELS, defaults.voiceModel),
+    voiceModel,
     qwenVoice: oneOf(draft.qwenVoice, AUDIO_QWEN_VOICES, defaults.qwenVoice),
     soundModel: intent === 'song' && (draft.soundModel === 'minimax-music-3' || draft.soundModel === 'ace-step') ? draft.soundModel
       : (intent === 'ambience' || intent === 'sfx') && (draft.soundModel === 'stable-audio-3' || draft.soundModel === 'stable-audio-3-small-sfx') ? draft.soundModel : undefined,
@@ -99,8 +99,7 @@ export function repairAudioCreationDraft(intent: AudioCreationIntent, draft: Aud
     speed: typeof draft.speed === 'number' && draft.speed >= 0.5 && draft.speed <= 2 ? draft.speed : defaults.speed,
     volume: typeof draft.volume === 'number' && draft.volume >= 0.5 && draft.volume <= 2 ? draft.volume : defaults.volume,
     pitch: typeof draft.pitch === 'number' && draft.pitch >= -12 && draft.pitch <= 12 ? draft.pitch : defaults.pitch,
-    outputFormat: oneOf(draft.outputFormat, AUDIO_SEED_AUDIO_OUTPUT_FORMAT_VALUES, defaults.outputFormat),
-    sampleRate: oneOf(draft.sampleRate, AUDIO_SEED_AUDIO_SAMPLE_RATE_VALUES, defaults.sampleRate),
+    ...voiceOutputForModel(voiceModel,draft.outputFormat,draft.sampleRate),
     voiceDelivery: oneOf(draft.voiceDelivery, AUDIO_VOICE_DELIVERY_VALUES, defaults.voiceDelivery),
     voiceProfile: oneOf(draft.voiceProfile, AUDIO_VOICE_PROFILE_VALUES, defaults.voiceProfile),
     voiceGender: oneOf(draft.voiceGender, AUDIO_VOICE_GENDER_VALUES, defaults.voiceGender),
@@ -132,7 +131,8 @@ export function buildAudioCreationRequest(intent: AudioCreationIntent, draft: Au
     if (isMinimaxVoice(voiceModel)) return { ...voice, ...controls, minimaxVoiceId: draft.minimaxVoiceId };
     return { ...voice, ...controls, ...(voiceModel === 'seed' && !draft.reference ? { seedAudioVoice: draft.voice } : {}),
       voiceSampleUrl: draft.reference?.url, seedAudioOutputFormat: draft.outputFormat, seedAudioSampleRate: draft.sampleRate,
-      voiceDelivery: draft.voiceDelivery, voiceProfile: draft.voiceProfile, voiceGender: draft.voiceGender };
+      voiceDelivery: draft.voiceDelivery, voiceProfile: draft.voiceProfile,
+      ...(!draft.reference && !draft.referenceRequired ? { voiceGender: draft.voiceGender } : {}) };
   }
   if (intent === 'song') return { ...base, prompt: draft.prompt.trim(), lyrics: draft.lyrics.trim(),
     ...(draft.soundModel === 'minimax-music-3' || draft.soundModel === 'ace-step' ? { soundModel: draft.soundModel, durationSec: draft.durationSec } : {}) };

@@ -1,6 +1,7 @@
 'use client';
 
 import { currencyLocale } from '@/i18n/currency-locale';
+import { checkVoiceRecording } from './_lib/audio-voice-file';
 import { AudioHistoryPlayer } from './_components/AudioHistoryPlayer.client';
 import dynamic from 'next/dynamic';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
@@ -184,21 +185,15 @@ function OwnedAudioCreationWorkspace({ userId, lipSyncEnabled, lyria4Enabled }: 
     referenceUpload.current?.abort();
     referenceUpload.current = null;
     setUploading(false);
-    if (file.size > 10 * 1024 * 1024 || !/\.(mp3|wav)$/i.test(file.name)) { setNotice(copy.uploadError); return; }
     const controller = new AbortController();
     referenceUpload.current = controller;
     const isCurrent = () => !controller.signal.aborted && referenceUpload.current === controller && stillOwned() && referenceScope.isCurrent() && referenceVersion.current === version;
     setUploading(true);
     try {
-      const url = URL.createObjectURL(file);
-      try {
-        await new Promise<void>((resolve, reject) => {
-          const audio = new Audio(); const timeout = setTimeout(() => finish(false), 8000);
-          const finish = (ok: boolean) => { clearTimeout(timeout); audio.removeAttribute('src'); audio.load(); if (ok) resolve(); else reject(new Error('duration')); };
-          audio.onloadedmetadata = () => finish(Number.isFinite(audio.duration) && audio.duration >= (draft.voiceModel === 'seed' ? 0.001 : 2) && audio.duration <= 30);
-          audio.onerror = () => finish(false); audio.src = url;
-        });
-      } finally { URL.revokeObjectURL(url); }
+      if (!await checkVoiceRecording(file, controller.signal, draft.voiceModel === 'seed')) {
+        if (isCurrent()) setNotice(draft.voiceModel === 'seed' ? copy.uploadError : copy.sampleHint);
+        return;
+      }
       if (!isCurrent()) return;
       const reference = await uploadAsset(file, 'audio', { expectedUserId: userId, signal: controller.signal });
       if (isCurrent()) update({ reference, referenceRequired: true });

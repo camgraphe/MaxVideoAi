@@ -4,7 +4,7 @@ import { videoDurationPolicy } from '@/lib/video-workflow-capabilities';
 import { createQuoteRepository, generationQuoteCodec } from '@/server/agent-api/quote-repository';
 import { audioQuoteRepositoryForActor } from '@/server/agent-api/audio-quote-repository';
 import { draftSurface } from '@/lib/studio/image-conversation-contract';
-import { getAudioPackConfig, acceptsVoiceSample, isElevenVoice, isMinimaxVoice } from '@/lib/audio-generation';
+import { getAudioPackConfig, acceptsVoiceSample, isElevenVoice, isMinimaxVoice, voiceOutputForModel, voiceMp3Rates } from '@/lib/audio-generation';
 import {
   studioActionRequestSchema,
   type StudioActionRequest,
@@ -97,19 +97,28 @@ export function studioQuoteRevision(
     )
       return revision;
     const voice = model.audio?.voiceModel;
-    const retained = Object.entries(request.settings).filter(([key]) => {
+    const withSample = request.references.some(r => r.role === 'voice_sample');
+    const output = voice === 'seed-1.5' && request.settings.seedAudioOutputFormat
+      ? voiceOutputForModel(voice, request.settings.seedAudioOutputFormat, request.settings.seedAudioSampleRate) : null;
+    const retained = Object.entries(request.settings).filter(([key, value]) => {
+      if (key === 'voiceGender') return !withSample && (voice ?? request.settings.voiceModel) === 'seed-1.5';
+      if (key === 'voiceBitrateKbps') return mode === 'voice_only' && typeof value === 'number' &&
+        voiceMp3Rates(voice ?? request.settings.voiceModel).includes(value);
       if (!voice || voice === request.settings.voiceModel) return true;
       if (key.startsWith('eleven')) return isElevenVoice(voice);
       if (key === 'minimaxVoiceId') return isMinimaxVoice(voice);
       if (key === 'qwenVoice') return voice === 'qwen3-1.7b';
       if (key === 'seedAudioVoice') return voice === 'seed';
       if (isMinimaxVoice(voice) && ['seedAudioSpeed','seedAudioVolume','seedAudioPitch'].includes(key)) return true;
-      if (key.startsWith('seedAudio') || ['voiceDelivery','voiceGender','voiceProfile'].includes(key))
+      if (key.startsWith('seedAudio') || ['voiceDelivery','voiceProfile'].includes(key))
         return voice === 'seed' || voice === 'seed-1.5';
       return true;
     });
     const settings = {
       ...Object.fromEntries(retained),
+      ...(output ? {seedAudioOutputFormat:output.outputFormat} : {}),
+      ...(output && (request.settings.seedAudioSampleRate || output.outputFormat === 'ogg_opus')
+        ? {seedAudioSampleRate:output.sampleRate} : {}),
       ...(model.audio?.soundModel ? { soundModel: model.audio.soundModel } : {}),
       ...(model.audio?.voiceModel ? { voiceModel: model.audio.voiceModel } : {}),
       ...(model.audio?.musicModel ? { musicModel: model.audio.musicModel } : {}),

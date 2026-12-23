@@ -43,6 +43,11 @@ export const listAudioCapabilitiesOutputSchema = z.object({
     duration: z.object({ source: z.string(), minSeconds: z.number().optional(), maxSeconds: z.number().optional(), clipSeconds: z.number().optional(), suggestedSeconds: z.array(z.number()).optional() }).passthrough(),
     references: z.object({ sourceVideo: z.enum(['required', 'optional', 'unsupported']), voiceSample: z.enum(['by_variant', 'unsupported']), identity: z.literal('owned_asset_or_exact_job_output') }).passthrough(),
   }).passthrough()),
+  reuse: z.object({
+    identity: z.enum(['preset','original_sample','direction_only']),
+    settings: audioRequest.shape.settings,
+    references: z.array(z.object({role:z.literal('voice_sample'),asset:toolAsset})).max(1),
+  }).optional(),
   quality: z.object({ standard: z.literal(true), high: z.literal(false) }).passthrough(),
   options: z.object({ qwenVoices: strings.optional(), minimaxVoices: strings, seedVoices: strings, seedFormats: strings, seedSampleRates: z.array(z.number()), languages: strings, moods: strings, musicBpm: z.array(z.number()) }).passthrough(),
   confirmation: z.object({ required: z.literal(true), prepareTool: z.literal('prepare_audio_generation'), confirmTool: z.literal('confirm_audio_generation'), automaticRetry: z.literal(false) }).passthrough(),

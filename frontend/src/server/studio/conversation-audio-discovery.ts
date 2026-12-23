@@ -29,7 +29,7 @@ export function studioAudioWorkflowFacts(mode:AudioMode):StudioAudioWorkflowFact
   const musicDisabled=variants.some(variant=>variant.settings.musicEnabled===false);
   const samples = variants.filter(variant => studioAudioVariantVoiceSample(mode, variant) === 'optional');
   const sampleGuidance = samples.length
-    ? ' Reuse an exact preset or a clean owned voice sample per speaker (MP3/WAV, 2–30 seconds, up to 10 MB). Omit presets with a sample.'
+    ? ' Reuse an exact preset or a clean owned voice sample per speaker (MP3/WAV, 2–30 seconds, up to 10 MB). Omit presets and voiceGender with a sample.'
     : ' Reuse the exact available preset for each speaker.';
   const encoding = samples.some(variant => variant.settings.voiceModel === 'qwen3-1.7b')
     ? ' Qwen includes temporary encoding in the quote.' : '';

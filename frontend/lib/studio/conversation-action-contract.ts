@@ -1,5 +1,6 @@
 import {studioCharacterSaveActionSchema,studioCharacterSelectActionSchema,type StudioCharacterSaveResult,type StudioCharacterSelectResult,studioCharacterBuilderActionSchema,validateStudioCharacterBuilder,STUDIO_CHARACTER_AUTHORING_DIRECTOR_TOOLS} from './conversation-character-authoring-contract';
 import {studioCreatorPrepareSchema,studioCreatorSubtitleExportSchema,studioCreatorSequenceSubtitlesSchema,studioCreatorReadSchema,studioCreatorSubtitleReadSchema,studioCreatorSubtitleEditSchema,STUDIO_CREATOR_DIRECTOR_TOOLS,type StudioCreatorQuote,type StudioCreatorOperationView} from '@/lib/studio/conversation-creator-contract';
+import type {AudioVoiceDelivery,AudioVoiceGender,AudioVoiceProfile} from '@/lib/audio-generation';
 import type {SubtitleDocument} from '@/lib/subtitles/document';
 import type {SeedanceEditSourceFacts} from '@/lib/seedance-edit-source';
 import { z } from 'zod';
@@ -39,6 +40,7 @@ export type StudioConversationQuoteSettings = {
   quality?: string; imageWidth?: number; imageHeight?: number; outputFormat?: string;
   fps?: number; loop?: boolean; hdr?: boolean; exrExport?: boolean; enableWebSearch?: boolean;
   voiceBitrateKbps?: number;
+  voiceGender?: AudioVoiceGender; voiceDelivery?: AudioVoiceDelivery; voiceProfile?: AudioVoiceProfile;
   elevenVoiceId?: string; elevenStability?: number; elevenSimilarityBoost?: number;
   qwenVoice?: string; minimaxVoiceId?: string; seedAudioVoice?: string; soundModel?: string;
   voiceModel?: string; musicModel?: string; seedAudioOutputFormat?: string; seedAudioSampleRate?: number;

@@ -49,7 +49,10 @@ const bundle = build({
       '@/components/ui/Button': `import React from 'react';export const ButtonLink=()=>null;export const Button=React.forwardRef((props,ref)=><button ref={ref} {...props}/>);`,
       './AudioLatestRendersRail': `export default()=>null;`,
       './_components/audio-generated-video-picker': `export const AudioGeneratedVideoPickerModal=()=>null;`,
-      './_components/audio-workspace-composer-surface': `import React from'react';export const AudioWorkspaceComposerSurface=p=><><input type="file" ref={p.voiceInputRef} onChange={e=>void p.onVoiceFileSelect(e.target.files)}/><button onClick={()=>p.handlePackChange('voice_only')}>Voice</button><button onClick={()=>p.handlePackChange('music_only')}>Music</button><button onClick={()=>p.handleSelectLatestJob('saved-job')}>History</button><output data-busy={p.isUploadingVoice} data-pack={p.pack} data-music={p.musicEnabled} data-export-audio={p.exportAudioFile}>{p.voiceSample?.name}</output></>;`,
+      './_components/audio-workspace-composer-surface': `import React from'react';export const AudioWorkspaceComposerSurface=p=><><input type="file" ref={p.voiceInputRef} onChange={e=>void p.onVoiceFileSelect(e.target.files)}/><button onClick={()=>p.handlePackChange('voice_only')}>Voice</button>
+        <button onClick={()=>p.handlePackChange('cinematic_voice')}>With voice</button>
+        <button onClick={()=>p.handlePackChange('cinematic')}>Only effects</button>
+        <button onClick={()=>p.handlePackChange('music_only')}>Music</button><button onClick={()=>p.handleSelectLatestJob('saved-job')}>History</button><button onClick={()=>p.voiceControls.onChange({voiceModel:'eleven-v4-turbo',elevenVoiceId:'CwhRBWXzGAHq8TQ4Fs17'})}>Roger</button><button onClick={p.onClearVoiceSample}>Clear</button><output data-model={p.voiceControls.selection.voiceModel} data-speaker={p.voiceControls.selection.elevenVoiceId} data-notice={p.notice} data-busy={p.isUploadingVoice} data-pack={p.pack} data-music={p.musicEnabled} data-export-audio={p.exportAudioFile}>{p.voiceSample?.name}</output></>;`,
       './_hooks/useAudioActiveJobPolling': `export const useAudioActiveJobPolling=()=>{};`,
       './_hooks/useAudioGenerationRunner': `export const useAudioGenerationRunner=()=>({generate(){},quote:null,canSubmit:false});`,
       './_hooks/useAudioGeneratedVideos': `export const useAudioGeneratedVideos=()=>({generatedVideos:[],generatedVideosError:null,isGeneratedVideosLoading:false});`,
@@ -67,6 +70,17 @@ async function fixture() {
   const w = dom.window as any;
   const requests: Array<{ url: string; init: RequestInit }> = [];
   w.Headers = Headers;
+  w.audioSeconds = 10;
+  w.liveObjectUrls = 0;
+  w.URL.createObjectURL = () => { w.liveObjectUrls++; return 'blob:fixture'; };
+  w.URL.revokeObjectURL = () => w.liveObjectUrls--;
+  w.Audio = class {
+    duration=w.audioSeconds;
+    onloadedmetadata=()=>{};
+    set src(_url:string) { queueMicrotask(() => this.onloadedmetadata()); }
+    removeAttribute() {}
+    load() {}
+  };
   w.MessageChannel = class {
     port1 = { onmessage() {} };
     port2 = { postMessage: () => setTimeout(() => this.port1.onmessage(), 0) };
@@ -129,6 +143,61 @@ test('opening Soundtrack a video defaults to synchronized sound effects with a s
     assert.equal(output.dataset.pack, 'cinematic');
     assert.equal(output.dataset.music, 'false');
     assert.equal(output.dataset.exportAudio, 'true');
+  } finally { await f.close(); }
+});
+
+test('the mix validates a new recording before upload, then restores the selected name and tier on clear', async () => {
+  const f = await fixture();
+  try {
+    await f.w.fx.act(async () => f.w.fx.renderWorkspace());
+    const click = (name:string) => f.w.fx.act(async () => [...f.w.document.querySelectorAll('button')].find(button => button.textContent === name).click());
+    const output = f.w.document.querySelector('output');
+    await click('Voice');
+    await click('Roger');
+    f.w.audioSeconds=1;
+    await f.select();
+    assert.equal(f.requests.length,0);
+    assert.equal(output.dataset.model,'eleven-v4-turbo');
+    assert.match(output.dataset.notice,/2.30/);
+    f.w.audioSeconds=31;
+    await f.select();
+    assert.equal(f.requests.length,0);
+    f.w.audioSeconds=5;
+    await f.select();
+    assert.equal(f.requests.length,1);
+    assert.equal(output.dataset.model,'seed-1.5');
+    assert.equal(output.textContent,'Uploaded voice');
+    await click('Clear');
+    assert.equal(output.dataset.model,'eleven-v4-turbo');
+    assert.equal(output.dataset.speaker,'CwhRBWXzGAHq8TQ4Fs17');
+    assert.equal(output.textContent,'');
+    assert.equal(f.w.liveObjectUrls,0);
+  } finally { await f.close(); }
+});
+
+test('turning narration off cancels a replacement and preserves the previous confirmed speaker', async () => {
+  const f = await fixture();
+  try {
+    await f.w.fx.act(async () => f.w.fx.renderWorkspace());
+    const click = (name:string) => f.w.fx.act(async () => [...f.w.document.querySelectorAll('button')].find(button => button.textContent === name).click());
+    const output = f.w.document.querySelector('output');
+    await click('With voice');
+    await click('Roger');
+    await f.select();
+    assert.equal(output.textContent,'Uploaded voice');
+    let resolve!: (value:unknown) => void;
+    f.w.getSession = () => new Promise(r => { resolve = r; });
+    await f.select();
+    assert.equal(output.dataset.busy,'true');
+    await click('Only effects');
+    assert.equal(output.dataset.busy,'false');
+    await f.w.fx.act(async () => resolve({ data: { session: { user: { id: 'A' }, access_token: 'token-A' } }, error: null }));
+    await click('With voice');
+    assert.equal(f.requests.length,1);
+    assert.equal(output.textContent,'Uploaded voice');
+    assert.equal(output.dataset.model,'seed-1.5');
+    await click('Clear');
+    assert.equal(output.dataset.model,'eleven-v4-turbo');
   } finally { await f.close(); }
 });
 

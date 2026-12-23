@@ -73,7 +73,8 @@ export function buildInitialAudioSettingsSnapshot(params: {
     musicEnabled: normalized.musicEnabled,
     exportAudioFile: normalized.exportAudioFile,
     voiceMode: normalized.voiceMode,
-    voiceGender: normalized.voiceGender,
+    voiceGender: normalized.voiceSampleUrl || (normalized.voiceModel !== 'seed' && normalized.voiceModel !== 'seed-1.5')
+      ? null : normalized.voiceGender,
     voiceProfile: normalized.voiceProfile,
     voiceDelivery: normalized.voiceDelivery,
     language: normalized.language,

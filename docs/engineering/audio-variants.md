@@ -1,6 +1,6 @@
 # Audio variants and voice reuse
 
-Local implementation reviewed on 22 December 2026. Existing Audio pack IDs
+Local implementation reviewed on 23 December 2026. Existing Audio pack IDs
 continue to own billing, Studio workflow certification and saved projects.
 Voice, music and sound choices are parameters within a pack. Their runtime
 values, route IDs and cost components live in `frontend/src/lib/audio-generation.ts`.
@@ -32,6 +32,27 @@ read grants stay out of quote identity. An unavailable source or incompatible
 voice must stop preparation. Seed 1.0, Speech-02 and earlier sound choices
 retain their original identifiers and payloads.
 
+### What identifies the voice
+
+- Named voices have fixed IDs. Filtering the cast by vocal character or
+  playing an official sample changes neither the chosen ID nor the quote.
+  Each portrait is a fictional illustration. It does not depict a performer.
+- Seed Audio 1.5 uses feminine, masculine or neutral direction when there
+  is no recording. A supplied recording determines the speaker instead.
+  Show delivery and tone next to the controls. Keep the gender instruction
+  out of the provider prompt, Milo context and subsequent quote facts when
+  reusing a recording. Legacy Seed keeps its named or automatic preset.
+- Starting an import must leave the current voice recoverable. A new
+  selection, removal or account switch retires pending work. Turning off
+  narration cancels a pending replacement and preserves the earlier recording.
+  Clearing an imported voice restores the original named voice and tier.
+  Use `voiceOutputForModel` when switching from legacy PCM or Ogg settings.
+  Seed 1.5 uses a playable output and requires 48 kHz for Ogg Opus.
+- A standalone MP3 rate is not a setting on a video mix. Request
+  `mode=cinematic_voice` with `voiceJobId` to recover speaker settings
+  suitable for narration over a video. Add the owned source, mood and
+  requested layers separately. A new quote and approval are always required.
+
 ## Execution
 
 The new paths require configured fal access, enabled model routes, private
@@ -48,6 +69,9 @@ or Vertex. One request sends musical direction with `store: false`. Use the
 completed model output, never a user input part. See the [Interactions
 contract](https://ai.google.dev/gemini-api/docs/interactions) and the
 [supplier price](https://ai.google.dev/gemini-api/docs/pricing#lyria-4).
+The [Lyria 4 guide](https://ai.google.dev/gemini-api/docs/music-generation)
+describes an approximate 45-second minimum. A shorter instrumental asks for
+the theme in the opening passage. The mixer trims it to the chosen length.
 No automatic fallback or retry is authorized.
 
 ## Guided choices

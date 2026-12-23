@@ -60,6 +60,19 @@ test('Audio auditions survive Strict Mode, load only on Play and stop when the v
     assert.equal(await page.getByRole('slider').count(), 3);
     const dial = page.getByRole('slider', { name: 'Stability', exact: true });
     const output = async () => JSON.parse(await page.locator('#request').innerText());
+    const types = page.getByRole('group', {name:'Voice type', exact:true});
+    const chooseType = (name:string) => types.getByRole('button',{name,exact:true}).click();
+    assert.equal(await types.count(),1, 'direct voice filters are visible in the casting list');
+    await chooseType('Feminine');
+    assert.equal(await page.getByRole('button',{name:/^Select /}).count(),6);
+    assert.equal(await selected.textContent(),'Brian','filtering does not replace the current speaker');
+    assert.equal((await output()).elevenVoiceId,'nPczCjzI2devNBz1zQrb');
+    await chooseType('Masculine');
+    assert.equal(await page.getByRole('button',{name:/^Select /}).count(),11);
+    await chooseType('Neutral');
+    assert.equal(await page.getByRole('button',{name:'Select River'}).count(),1);
+    await chooseType('All');
+    assert.equal(await page.getByRole('button',{name:/^Select /}).count(),18);
     await dial.press('ArrowUp');
     assert.equal((await output()).elevenStability, .51);
     await page.getByRole('button', { name: '+ MP3 rate', exact: true }).click();
@@ -94,6 +107,9 @@ test('Audio auditions survive Strict Mode, load only on Play and stop when the v
     const dialog = page.getByRole('dialog', { name: 'Compare voices' });
     assert.equal(await dialog.getByRole('listitem').count(), 18);
     assert.equal(previews.length, 1, 'opening the catalog must not stream any samples');
+    await dialog.getByRole('button',{name:'Feminine',exact:true}).click();
+    assert.equal(await dialog.getByRole('listitem').count(),6);
+    assert.equal((await output()).elevenVoiceId,request.elevenVoiceId);
     await dialog.getByLabel('Accent').selectOption('british');
     await dialog.getByLabel('Search by name').fill('alic');
     assert.equal(await dialog.getByRole('listitem').count(), 1);
@@ -132,8 +148,16 @@ test('Audio auditions survive Strict Mode, load only on Play and stop when the v
     assert.equal((await payload()).qwenVoice, 'Vivian');
     assert.equal((await payload()).minimaxVoiceId, undefined);
     await changeModel('seed-1.5');
-    assert.equal(await voice.isDisabled(), true);
+    assert.equal(await types.isVisible(),true,'a directed voice exposes its effective choice immediately');
+    await chooseType('Masculine');
+    assert.equal((await payload()).voiceGender,'male');
     assert.equal((await payload()).seedAudioVoice, undefined);
+    await page.getByLabel('Delivery',{exact:true}).selectOption('intimate');
+    await page.getByLabel('Tone',{exact:true}).selectOption('warm');
+    assert.equal((await payload()).voiceDelivery,'intimate');
+    assert.equal((await payload()).voiceProfile,'warm');
+    await changeModel('seed');
+    assert.equal(await types.count(),0,'legacy presets do not take a gender override');
     await changeModel('eleven-v4-turbo');
     assert.equal((await payload()).elevenVoiceId, request.elevenVoiceId);
     await changeModel('minimax-2.8-turbo');
@@ -164,6 +188,11 @@ test('Audio auditions survive Strict Mode, load only on Play and stop when the v
       await useSample.click();
       assert.equal(await page.getByLabel(modelLabel, { exact: true }).inputValue(), 'seed-1.5');
       assert.equal(await page.evaluate(() => document.activeElement?.textContent), locale === 'fr' ? 'Importer' : 'Importar');
+      const kind = locale === 'fr' ? 'Type de voix' : 'Tipo de voz';
+      assert.equal(await page.getByLabel(kind,{exact:true}).count(),0,'a reference determines the speaker, even before upload');
+      assert.equal(await page.getByLabel(locale === 'fr' ? 'Interprétation' : 'Interpretación',{exact:true}).isVisible(),true);
+      assert.equal(await page.getByLabel('Timbre',{exact:true}).isVisible(),true);
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
     }
     assert.deepEqual(errors, []);
   } finally { await browser.close(); await new Promise<void>(resolve => server.close(() => resolve())); await rm(folder, { recursive: true, force: true }); }

@@ -22,6 +22,15 @@ const cues: Record<typeof AUDIO_ELEVEN_VOICES[number]['name'], [string, string, 
   Will: ['Laid-back', 'Décontractée', 'Desenfadada'],
 };
 
-export function voiceCue(name:typeof AUDIO_ELEVEN_VOICES[number]['name'],locale:string) {
-  return cues[name][locale.startsWith('fr') ? 1 : locale.startsWith('es') ? 2 : 0];
+const tone: typeof cues = {
+  Alice: ['Clear', 'Claire', 'Clara'], Bill: ['Warm', 'Chaleureuse', 'Cálida'], Brian: ['Steady', 'Posée', 'Serena'],
+  Callum: ['Gravelly', 'Rocailleuse', 'Áspera'], Charlie: ['Confident', 'Assurée', 'Segura'], Chris: ['Natural', 'Naturelle', 'Natural'],
+  Daniel: ['Broadcast', 'Journal', 'Informativa'], Eric: ['Tenor', 'Ténor', 'Tenor'], George: ['Resonant', 'Sonore', 'Sonora'],
+  Jessica: ['Playful', 'Enjouée', 'Juguetona'], Laura: ['Upbeat', 'Vive', 'Alegre'], Liam: ['Warm', 'Chaleureuse', 'Cálida'],
+  Lily: ['Velvety', 'Veloutée', 'Suave'], Matilda: ['Alto', 'Alto', 'Contralto'], River: ['Relaxed', 'Détendue', 'Relajada'],
+  Roger: ['Casual', 'Spontanée', 'Espontánea'], Sarah: ['Reassuring', 'Rassurante', 'Tranquila'], Will: ['Laid-back', 'Décontractée', 'Desenfadada'],
+};
+
+export function voiceCue(name:typeof AUDIO_ELEVEN_VOICES[number]['name'],locale:string, compact = false) {
+  return (compact ? tone : cues)[name][locale.startsWith('fr') ? 1 : locale.startsWith('es') ? 2 : 0];
 }

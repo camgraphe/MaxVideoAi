@@ -256,7 +256,7 @@ export function useAudioWorkspaceRestoration({
       setExportAudioFile(nextExportAudioFile);
       const initial = newAudioDraft('voice');
       const restored = detail.settingsSnapshot ? audioCreationReusePatch(detail.settingsSnapshot, initial, copy.controls.voiceSample) : {};
-      setSelection({ ...initial, ...restored, reference: null });
+      setSelection({ ...initial, ...restored, catalogVoiceModel:restored.voiceModel, reference: null });
       setStereo(restored.soundModel === 'mirelo-2.1');
       setVoiceSample(restored.reference ?? null);
 

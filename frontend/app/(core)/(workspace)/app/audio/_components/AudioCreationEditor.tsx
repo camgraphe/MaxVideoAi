@@ -20,8 +20,9 @@ import { isElevenVoice } from '@/lib/audio-generation';
 import { AudioVoicePreview, useVoiceAudition } from './AudioVoicePreview.client';
 import { AudioVoicePortrait } from './AudioVoicePortrait';
 import { AudioVoicePicker } from './AudioVoicePicker.client';
-import { ChevronDown, Pause, Play, Plus } from 'lucide-react';
+import { ArrowLeft, ChevronDown, Pause, Play, Plus } from 'lucide-react';
 import { applyAudioDuration } from '@/lib/audio-quality-options';
+import { AudioVoiceTypes, type VoiceFilter } from './AudioVoiceTypes.client';
 import { AudioVoiceCatalog } from './AudioVoiceCatalog.client';
 import { voiceCue } from '../_lib/audio-voice-cues';
 import { AudioQualityControl, type AudioPricePair } from './AudioQualityControl';
@@ -49,17 +50,17 @@ export function AudioCreationEditor({ lyria4Enabled, onArrangement, navigation, 
   const spoken = intent === 'voice';
   const song = intent === 'song';
   const character = spoken && isElevenVoice(draft.voiceModel) ? findElevenVoice(draft.elevenVoiceId) : null;
-  const [comparing, setComparing] = useState(false);
+  const [comparing, setComparing] = useState<VoiceFilter | null>(null);
   const audition = useVoiceAudition(character?.id);
-  const openVoices = () => { audition.stop(); setComparing(true); };
+  const openVoices = (filter: VoiceFilter = '') => { audition.stop(); setComparing(filter); };
   const auditioning = Boolean(character && audition.playing === character.id);
   const PreviewIcon = auditioning ? Pause : Play;
-  const usingSample = Boolean(draft.reference || draft.referenceRequired);
-  const importButton = spoken && !acceptsVoiceSample(draft.voiceModel) ? (
+  const usingSample = Boolean(uploading || draft.reference || draft.referenceRequired);
+  const importButton = spoken && !usingSample ? (
     <button type="button" className={styles.useSample} title={copy.sameVoice} onClick={() => {
       focusImport.current = true;
-      onChange({ catalogVoiceModel:draft.voiceModel, voiceModel:'seed-1.5', referenceRequired:true,
-        ...(draft.outputFormat === 'pcm' ? {outputFormat:'mp3'} : {}) });
+      const voiceModel = acceptsVoiceSample(draft.voiceModel) ? draft.voiceModel : 'seed-1.5';
+      onChange({ catalogVoiceModel: draft.voiceModel, voiceModel, referenceRequired: true });
     }}><Plus size={16} aria-hidden />{text.imported}</button>
   ) : null;
   const key = spoken ? 'script' : 'prompt';
@@ -124,7 +125,7 @@ export function AudioCreationEditor({ lyria4Enabled, onArrangement, navigation, 
     <div className={styles.desk}>
       {navigation}
       {audition.element}
-      <div className={styles.scene} data-voice={character?.name} data-intent={intent}>
+      <div className={styles.scene} data-voice={character?.name} data-intent={intent} data-directed={spoken && !usingSample && draft.voiceModel === 'seed-1.5' || undefined}>
         <div className={styles.sceneImage} aria-hidden>
           {character ? <AudioVoicePortrait name={character.name} backdrop /> :
             <span className={styles.artwork} style={{ backgroundPositionX: `${sceneImage[intent] * 25}%` }} />}
@@ -138,10 +139,18 @@ export function AudioCreationEditor({ lyria4Enabled, onArrangement, navigation, 
                   onClick={() => void audition.audition(character.id)}><PreviewIcon size={18} fill="currentColor" aria-hidden /></button>
                 <div>
                   <button type="button" className={styles.speakerName} aria-haspopup="dialog" aria-label={`${copy.voice} · ${character.name}`}
-                    onClick={openVoices}>{character.name}<ChevronDown size={18} aria-hidden /></button>
-                  <small>{voiceCue(character.name,locale)}</small>
+                    onClick={() => openVoices()}>{character.name}<ChevronDown size={18} aria-hidden /></button>
+                  <small>{copy.genderLabels[character.gender]} · {voiceCue(character.name,locale,true)}</small>
                 </div>
-              </> : <AudioVoicePicker part="voice" value={draft} hasSample={usingSample} copy={copy} onChange={onChange} />}
+              </> : usingSample ? <>
+                {!draft.reference && <button className={styles.backToVoices} type="button" aria-label={copy.backToVoices} title={copy.backToVoices}
+                  onClick={() => onChange({ voiceModel: draft.catalogVoiceModel ?? 'eleven-v4', referenceRequired: false })}>
+                  <ArrowLeft size={18} aria-hidden />
+                </button>}
+                <strong className={styles.sampleName}>{draft.reference ? copy.reference : text.imported}</strong>
+              </> : draft.voiceModel === 'seed-1.5' ? (
+                <AudioVoiceTypes copy={copy} value={draft.voiceGender} onChange={voiceGender => onChange({ voiceGender })} />
+              ) : <AudioVoicePicker part="voice" value={draft} hasSample={false} copy={copy} onChange={onChange} />}
             </div>
             <div className={styles.sourceRow}>
               <label className={styles.language}><span className="sr-only">{copy.language}</span>
@@ -198,7 +207,7 @@ export function AudioCreationEditor({ lyria4Enabled, onArrangement, navigation, 
     </div>
     <AudioVoicePreview key={intent} history={history} copy={copy} locale={locale} voiceId={character?.id}
       audition={audition} onSelect={elevenVoiceId => onChange({elevenVoiceId})} onCompare={openVoices} />
-    {character && comparing && <AudioVoiceCatalog copy={copy} locale={locale} voiceId={character.id}
-      onSelect={elevenVoiceId => onChange({elevenVoiceId})} onClose={() => setComparing(false)} />}
+    {character && comparing !== null && <AudioVoiceCatalog initialFilter={comparing} copy={copy} locale={locale} voiceId={character.id}
+      onSelect={elevenVoiceId => onChange({elevenVoiceId})} onClose={() => setComparing(null)} />}
   </div>;
 }

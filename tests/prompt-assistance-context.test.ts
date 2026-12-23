@@ -91,6 +91,35 @@ test('Milo edits song lyrics in a separate chat and treats musical direction as 
   }
 });
 
+test('Milo follows the active speaker without assigning a type or a preset to a reference', async () => {
+  const { soundtrackAssistanceContext, audioAssistanceContext } = await import('../frontend/src/lib/prompt-assistance/client-context');
+  const { listAudioCapabilities } = await import('../frontend/src/server/agent-api/audio-capabilities');
+  const { buildPromptAssistanceContext } = await import('../frontend/src/server/prompt-assistance/context');
+  const { newAudioDraft } = await import('../frontend/src/lib/audio-creation');
+  const audio = () => listAudioCapabilities({ FAL_KEY: 'test' });
+  const base = { voice:true, voiceModel:'seed-1.5' as const, musicEnabled:false, musicModel:'clip' as const, stereo:true,
+    durationSec:8, voiceGender:'male', voiceProfile:'warm', voiceDelivery:'intimate', elevenVoiceId:'nPczCjzI2devNBz1zQrb',
+    sourceVideoUrl:'https://private.example/film', voiceSampleUrl:'https://private.example/sample' };
+  const directed = soundtrackAssistanceContext(base);
+  assert.equal(directed.settings.voiceGender,'male');
+  assert.equal(directed.settings.voiceDelivery,'intimate');
+  assert.equal(directed.settings.elevenVoiceId,undefined);
+  const preset = soundtrackAssistanceContext({...base,voiceModel:'eleven-v4'});
+  assert.equal(preset.settings.voiceGender,undefined);
+  assert.equal(preset.settings.voiceName,'Brian');
+  assert.equal(audioAssistanceContext('voice',newAudioDraft('voice')).settings.voiceName,'Brian');
+  for (const voiceModel of ['seed-1.5','seed','qwen3-1.7b'] as const) {
+    const live = soundtrackAssistanceContext({...base, voiceModel, hasVoiceSample:true});
+    assert.doesNotMatch(JSON.stringify(live),/private|voiceGender|elevenVoiceId|voiceName/);
+    const ctx = await buildPromptAssistanceContext('owner',{sessionId:randomUUID(),requestId:randomUUID(),draftRevision:0,
+      locale:'fr',message:'Raccourcis', draft:{...live,target:'script',text:'Turn left.'}},{audio});
+    assert.equal(ctx.settings.hasVoiceSample,true);
+    const guide = ctx.capabilities as { settings:{key:string}[] };
+    assert.deepEqual(guide.settings.filter(s=>['voiceGender','qwenVoice','seedAudioVoice'].includes(s.key)),[]);
+    assert.deepEqual(live.references,[]);
+  }
+});
+
 test('Milo separates video effects from narration and never receives source media or private locators', async () => {
   const { soundtrackAssistanceContext } = await import('../frontend/src/lib/prompt-assistance/client-context');
   const { listAudioCapabilities } = await import('../frontend/src/server/agent-api/audio-capabilities');

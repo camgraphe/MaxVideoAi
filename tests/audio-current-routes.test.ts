@@ -81,6 +81,32 @@ test('voice settings survive Audio draft repair, snapshot, reuse and MCP normali
   }
 });
 
+test('the chosen voice type only directs a new speaker and never overrides a recording', async () => {
+  const draft = { ...newAudioDraft('voice'), script:'Come closer.', voiceModel:'seed-1.5' as const,
+    voiceGender:'male', voiceProfile:'warm', voiceDelivery:'intimate' };
+  const directed = buildAudioCreationRequest('voice', draft, 'en');
+  assert.equal(directed.voiceGender,'male');
+  const referenced = buildAudioCreationRequest('voice', { ...draft, reference:{name:'Sample',url:sample} }, 'en');
+  assert.equal(referenced.voiceGender,undefined,'sample does not send an implicit speaker type to Milo or generation');
+  for (const [body,source] of [[directed,null],[referenced,grant]] as const) {
+    const normalized = validateAudioGenerateRequest(body);
+    const snapshot = buildInitialAudioSettingsSnapshot({ normalized, durationSec: 4, sourceJobId:null, sourceVideoUrl:null });
+    assert.equal(snapshot.voiceGender, source ? null : 'male');
+    await generateReferenceSpeech(normalized,source,async (_id,input) => {
+      const prompt = String(input.prompt);
+      assert.match(prompt,/intimate delivery, warm tone/);
+      if (source) {
+        assert.match(prompt,/Match the speaker/);
+        assert.doesNotMatch(prompt,/One (fe)?male speaker/);
+      } else {
+        assert.match(prompt,/One male speaker/);
+        assert.equal(input.audio_urls,undefined);
+      }
+      return {data:{audio:clip}};
+    });
+  }
+});
+
 test('Qwen encoding is scoped to one take. Seed 1.5 receives a direct sample. No retry or preset fallback', async () => {
   const body = {pack:'voice_only',script:'Turn left.',voiceSampleUrl:sample,language:'english'};
   const qwen = validateAudioGenerateRequest({...body,voiceModel:'qwen3-1.7b'});

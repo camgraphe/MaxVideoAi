@@ -1,4 +1,5 @@
 'use client';
+import { DEFAULT_MP3_SPEECH_KBPS } from '@/lib/audio-generation';
 import { buildAudioCreationRequest, type AudioCreationDraft } from '@/lib/audio-creation';
 import { getAudioSubmissionId, clearAudioSubmissionId } from '../_lib/audio-submission-identity';
 
@@ -120,7 +121,8 @@ export function useAudioGenerationRunner({
   const voice = showVoiceFields ? buildAudioCreationRequest('voice', {
     ...selection, language, script, voice: showSeedAudioVoice ? seedAudioVoice : 'default', voiceGender, voiceDelivery, voiceProfile,
     outputFormat: seedAudioOutputFormat, sampleRate: seedAudioSampleRate, speed: seedAudioSpeed, volume: seedAudioVolume,
-    pitch: seedAudioPitch, reference: voiceSample,
+    pitch: seedAudioPitch, reference: voiceSample, referenceRequired: Boolean(voiceSample),
+    voiceBitrateKbps: pack === 'cinematic_voice' ? DEFAULT_MP3_SPEECH_KBPS : selection.voiceBitrateKbps,
   }, locale) : {};
   const request = {
         ...voice,

@@ -1,4 +1,5 @@
 import { AUDIO_VOICE_MODEL_LABELS, AUDIO_SOUND_ROUTES } from '@/lib/audio-generation';
+import { voiceLabels } from '@/lib/audio-voice-labels';
 import { findElevenVoice } from '@/lib/audio-eleven-voices';
 import type {SeedanceEditSourceFacts} from '../seedance-edit-source';
 import {seedanceEditSourceLabel} from '../seedance-edit-source-copy';
@@ -130,6 +131,9 @@ export function conversationQuotePresentation(request: NonNullable<ImageConversa
       cinematic:t('Video soundtrack','Bande-son vidéo', "Banda sonora de video"), cinematic_voice:t('Video soundtrack with voice','Bande-son vidéo avec voix', "Banda sonora de video con voz"),
     };
     const cloned=request.references?.some(reference=>reference.role==='voice_sample');
+    const { voiceModel, voiceGender, voiceDelivery, voiceProfile } = request.settings;
+    const direction = voiceLabels[locale];
+    const seeded = voiceModel === 'seed' || voiceModel === 'seed-1.5';
     return {title: titles[request.mode],operation: soundtrack
       ? t('This quote adds a soundtrack to the existing video while preserving its visuals.',
         'Ce devis ajoute une bande-son à la vidéo existante et conserve ses images.',
@@ -145,6 +149,9 @@ export function conversationQuotePresentation(request: NonNullable<ImageConversa
         request.settings.voiceModel ? AUDIO_VOICE_MODEL_LABELS[request.settings.voiceModel] : '',
         request.settings.soundModel ? AUDIO_SOUND_ROUTES[request.settings.soundModel].label : '',
         cloned ? t('voice sample','extrait vocal', 'muestra de voz') : request.settings.seedAudioVoice,
+        !cloned && voiceModel === 'seed-1.5' ? direction.genderLabels[voiceGender ?? 'female'] : '',
+        seeded && voiceDelivery ? direction.deliveryLabels[voiceDelivery] : '',
+        seeded && voiceProfile ? direction.profileLabels[voiceProfile] : '',
         voice ? request.settings.seedAudioOutputFormat : request.settings.musicModel, request.settings.mood,
         request.settings.musicEnabled===false ? t('no music','sans musique', "sin música") : ''].filter(Boolean).join(' · ')};
   }

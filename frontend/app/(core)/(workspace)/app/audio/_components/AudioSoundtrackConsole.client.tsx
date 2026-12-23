@@ -9,6 +9,7 @@ import video from './audio-soundtrack.module.css';
 
 type Props = {
   source: ReactNode;
+  speaker?: ReactNode;
   locale: string;
   voice: boolean;
   onVoice(value: boolean): void;
@@ -20,7 +21,7 @@ type Props = {
   onIntensity(value: AudioIntensity): void;
 };
 
-export function AudioSoundtrackConsole({source, locale, voice, onVoice, music, onMusic, separate, onSeparate, intensity, onIntensity}: Props) {
+export function AudioSoundtrackConsole({source, speaker, locale, voice, onVoice, music, onMusic, separate, onSeparate, intensity, onIntensity}: Props) {
   const copy = audioSoundtrackCopy(locale);
   const levels = { subtle: copy.slow, standard: copy.balanced, intense: copy.strong };
   return <section className={`${styles.scene} ${video.console}`} aria-label={copy.effects}>
@@ -34,6 +35,7 @@ export function AudioSoundtrackConsole({source, locale, voice, onVoice, music, o
         </button>;
       })}
     </div>
+    {voice && speaker}
     <div className={video.effects}>
       <strong>{copy.effects}</strong>
       <label>

@@ -123,6 +123,15 @@ export const DEFAULT_MP3_SPEECH_KBPS = 128;
 export function voiceMp3Rates(model: unknown): readonly number[] {
   return isElevenVoice(model) ? [32, 64, 96, 128, 192] : isMinimaxVoice(model) ? [32, 64, 128, 256] : [];
 }
+// Fresh controls and explicit model changes share playable defaults. Direct API inputs remain strict.
+export function voiceOutputForModel(model: AudioVoiceModel, format: unknown, rate: unknown) {
+  const validFormat = AUDIO_SEED_AUDIO_OUTPUT_FORMAT_VALUES.find(value => value === format) ?? DEFAULT_SEED_AUDIO_OUTPUT_FORMAT;
+  const outputFormat = model === 'seed-1.5' && validFormat === 'pcm' ? DEFAULT_SEED_AUDIO_OUTPUT_FORMAT : validFormat;
+  const sampleRate = model === 'seed-1.5' && outputFormat === 'ogg_opus' ? 48000
+    : AUDIO_SEED_AUDIO_SAMPLE_RATE_VALUES.find(value => value === rate) ?? DEFAULT_SEED_AUDIO_SAMPLE_RATE;
+  return { outputFormat, sampleRate };
+}
+
 export const acceptsVoiceSample = (model: unknown) => model === 'seed' || model === 'seed-1.5' || model === 'qwen3-1.7b';
 export const isAudioVoiceModel = (model: unknown): model is AudioVoiceModel => AUDIO_VOICE_MODELS.some(value => value === model);
 

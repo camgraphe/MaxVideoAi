@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import { listenForGuestCreationLogin, consumeGuestCreationFromLocation } from '@/lib/guest-creation-continuation';
-import type { AudioQualityMusicModel } from '@/lib/audio-generation';
+import { voiceOutputForModel, type AudioQualityMusicModel } from '@/lib/audio-generation';
 import { acrossMusicVariants } from '../_lib/audio-sound-guide';
 import { useAudioCreationScope } from './useAudioCreationScope';
 import { AUDIO_CREATION_INTENTS, newAudioDraft, serializeAudioReference, repairAudioCreationDraft, type AudioCreationIntent, type AudioCreationDraft } from '@/lib/audio-creation';
@@ -82,6 +82,9 @@ export function useAudioCreationDraft(userId: string | null, intent: AudioCreati
       if (!scope.isCurrent() || previous.owner !== scope) return previous;
       const current = previous.drafts[intent];
       const next = { ...current, ...patch };
+      if (intent === 'voice' && (patch.voiceModel || patch.outputFormat || patch.sampleRate)) {
+        Object.assign(next, voiceOutputForModel(next.voiceModel, next.outputFormat, next.sampleRate));
+      }
       // Seed and Qwen presets can attach a sample without visiting “My voice”.
       // Capture the active voice only once, before the first reference is attached.
       if (intent === 'voice' && patch.reference && !current.reference && !current.referenceRequired) {

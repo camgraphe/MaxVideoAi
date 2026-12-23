@@ -76,3 +76,25 @@
 .monitor::backdrop { background:#090e10a0; }
 .monitor video { display:block; width:100%; max-height:72dvh; }
 .monitor > button { display:grid; place-items:center; width:44px; height:44px; margin-left:auto; }
+
+.speaker { display:flex; flex-wrap:wrap; align-items:center; gap:0 16px; max-width:100%; min-width:0; }
+.console .speaker > button { display:flex; align-items:center; justify-content:center; gap:4px; min-height:38px; font-size:13px; font-weight:550; color:var(--audio-accent); }
+.console .speaker > button:hover { color:white; }
+.console .speaker .listen { display:flex; gap:8px; }
+.speaker .listen span { width:32px; }
+.speaker .shortName { display:none; }
+.speaker small,.speaker > span { font-size:12px; color:var(--text-secondary); }
+.speaker[data-sample] { width:100%; gap:10px; font-size:13px; }
+.speaker[data-sample] > div { flex:1; }
+.speaker[data-sample] > button { min-width:36px; }
+@container (max-width:680px) {
+  .console .speaker { column-gap:10px; }
+  .speaker .longName { display:none; }
+  .speaker .shortName { display:inline; }
+  .speaker button[aria-haspopup] { max-width:142px; }
+  .console .speaker button { font-size:12px; }
+  .speaker > div[role=group] { gap:10px; }
+}
+@container(max-width:350px) {
+  .speaker > div[role=group] { flex:1 0 100%; gap:16px; }
+}

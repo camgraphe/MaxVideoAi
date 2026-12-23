@@ -4,6 +4,20 @@ import {imageDraftSchema} from '../frontend/src/lib/studio/image-conversation-co
 import {actionFromTool} from '../frontend/lib/studio/conversation-action-contract';
 import {createStudioConversationDirector} from '../frontend/src/server/studio/conversation-director';
 
+import {projectStudioQuoteSettings} from '../frontend/src/server/studio/conversation-quote-facts';
+
+test('Studio carries only effective bounded direction choices to subsequent dialogue turns', () => {
+  const directed = {voiceModel:'seed-1.5',voiceGender:'male',voiceProfile:'deep',voiceDelivery:'natural'};
+  assert.deepEqual(projectStudioQuoteSettings(directed), directed);
+  const withSample = {voiceModel:'seed-1.5',voiceProfile:'deep',voiceDelivery:'natural'};
+  assert.deepEqual(projectStudioQuoteSettings(directed,true), withSample);
+  assert.deepEqual(projectStudioQuoteSettings({...directed,voiceModel:'seed'}), {...withSample,voiceModel:'seed'});
+  assert.deepEqual(projectStudioQuoteSettings({...directed,voiceModel:'eleven-v4'}), {voiceModel:'eleven-v4'});
+  assert.deepEqual(projectStudioQuoteSettings({voiceModel:'seed-1.5',voiceProfile:'untrusted',
+    voiceDelivery:'custom',voiceGender:'userToken',script:'do not persist',voiceSampleUrl:'https://fixture.invalid'}),
+    {voiceModel:'seed-1.5'});
+});
+
 const project = {name: 'Film', revision: 0, memory: {revision: 0, brief: 'Cheap, elegant, no neon', decisions: []}};
 const actions = [
   {action: 'video.prepare', reply: 'A gentle camera move. Review the quote.', prompt: 'A slow push in, warm window light', aspectRatio: '16:9', source: null},
@@ -74,6 +88,13 @@ test('quote presentation describes the actual video/audio settings rather than i
   assert.equal(voice.direction, 'Your film starts here.');
   assert.match(voice.title, /Voice/);
   assert.match(voice.settings, /english/);
+  const direction = { surface: 'audio', mode:'voice_only', prompt:'',
+    settings: { script: 'The car is here.', voiceModel:'seed-1.5', voiceGender:'male', voiceProfile:'warm', voiceDelivery:'intimate' } };
+  const directed = describe(direction as never, 'fr');
+  assert.match(directed.settings,/Masculine.*Intime.*Chaleureux/);
+  const referenced = describe({ ...direction, references:[{role:'voice_sample'}] } as never, 'fr');
+  assert.match(referenced.settings,/extrait vocal/);
+  assert.doesNotMatch(referenced.settings,/Masculine|Féminine/);
   const music = describe({surface: 'audio', mode: 'music_only', prompt: 'Soft piano', settings: {durationSec: 30, musicModel: 'clip', mood: 'dreamy'}} as never, 'fr');
   assert.match(music.title, /Musique/);
   assert.match(music.settings, /30 s/);

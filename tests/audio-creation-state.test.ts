@@ -273,6 +273,31 @@ test('historical Seed voice settings roundtrip through reuse, draft and validate
   assert.equal(buildAudioCreationRequest('voice', initial, 'fr').seedAudioSampleRate, undefined, 'MiniMax does not receive unsupported Seed options');
 });
 
+test('switching voice formats repairs only the incompatible target and keeps historical Seed selectable', async () => {
+  const env = environment();
+  let state!: ReturnType<typeof useAudioCreationDraft>;
+  function Fixture() { state = useAudioCreationDraft('a','voice'); return null; }
+  try {
+    await act(async () => env.root.render(React.createElement(Fixture)));
+    for (const outputFormat of ['pcm','ogg_opus','wav']) {
+      const old = { ...newAudioDraft('voice'),voiceModel:'seed' as const, script:'The sky is clear.',outputFormat,sampleRate:24000 };
+      await act(async () => state.update(old));
+      assert.equal(state.draft.outputFormat,outputFormat);
+      assert.equal(state.draft.sampleRate,24000);
+      await act(async () => state.update({voiceModel:'eleven-v4'}));
+      await act(async () => state.update({voiceModel:'seed-1.5',referenceRequired:true,reference:{url:'https://fixture.invalid/voice.wav',name:'Voice'}}));
+      const restored = repairAudioCreationDraft('voice',{...old,voiceModel:'seed-1.5'});
+      for (const selected of [state.draft,restored]) {
+        assert.equal(selected.outputFormat,outputFormat==='pcm'?'mp3':outputFormat);
+        assert.equal(selected.sampleRate,outputFormat==='ogg_opus'?48000:24000);
+        const sent=validateAudioGenerateRequest(buildAudioCreationRequest('voice',selected,'fr'));
+        assert.equal(sent.seedAudioOutputFormat,selected.outputFormat);
+        assert.equal(sent.seedAudioSampleRate,selected.sampleRate);
+      }
+    }
+  } finally { await env.close(); }
+});
+
 test('choosing a reference cannot silently quote a different voice if the sample is missing', () => {
   const draft = { ...newAudioDraft('voice'), script: 'Wait for the flare.', voiceModel: 'seed-1.5' as const };
   assert.equal(isAudioDraftReady('voice', draft), true, 'script direction is valid when chosen on purpose');

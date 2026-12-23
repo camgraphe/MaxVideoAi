@@ -40,7 +40,8 @@ export async function readOwnedVoiceSettings(principal: AgentPrincipal, jobId: s
   const keys = isElevenVoice(s.voiceModel) ? ['elevenVoiceId','elevenStability','elevenSimilarityBoost']
     : isMinimaxVoice(s.voiceModel) ? ['minimaxVoiceId', ...controls]
     : s.voiceModel === 'qwen3-1.7b' ? sample ? [] : ['qwenVoice']
-    : [...controls, 'voiceProfile','voiceGender','voiceDelivery','seedAudioOutputFormat','seedAudioSampleRate',
+    : [...controls, 'voiceProfile','voiceDelivery','seedAudioOutputFormat','seedAudioSampleRate',
+      ...(s.voiceModel === 'seed-1.5' && !sample ? ['voiceGender'] : []),
       ...(s.voiceModel === 'seed' && !sample ? ['seedAudioVoice'] : [])];
   if (s.pack === 'voice_only' && (isElevenVoice(s.voiceModel) || isMinimaxVoice(s.voiceModel))) keys.push('voiceBitrateKbps');
   const parsed = audioGenerationSettingsSchema.safeParse(Object.fromEntries(['voiceModel','language',...keys]

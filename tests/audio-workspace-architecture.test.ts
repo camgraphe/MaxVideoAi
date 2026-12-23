@@ -36,7 +36,7 @@ const latestRendersRailSource = readFileSync(latestRendersRailPath, 'utf8');
 const composerSurfaceSource = readFileSync(composerSurfacePath, 'utf8');
 
 function getFileInputBlock(source: string, accept: string): string {
-  const acceptIndex = source.indexOf(`accept="${accept}"`);
+  const acceptIndex = source.indexOf(accept.startsWith('{') ? `accept=${accept}` : `accept="${accept}"`);
   assert.notEqual(acceptIndex, -1, `expected file input accepting ${accept}`);
 
   const inputStart = source.lastIndexOf('<input', acceptIndex);
@@ -218,7 +218,8 @@ test('audio upload inputs stay hidden from keyboard traversal', () => {
 
   for (const inputBlock of [
     getFileInputBlock(sourceVideoSectionSource, 'video/*'),
-    getFileInputBlock(voiceSectionSource, 'audio/*'),
+    getFileInputBlock(voiceSectionSource, "{legacy ? 'audio/*' : 'audio/mpeg,audio/wav,.mp3,.wav'}"),
+    getFileInputBlock(readFileSync(join(audioDir, '_components/AudioVoiceControls.client.tsx'),'utf8'), 'audio/mpeg,audio/wav,.mp3,.wav'),
   ]) {
     assert.match(inputBlock, /type="file"/);
     assert.match(inputBlock, /aria-hidden="true"/);

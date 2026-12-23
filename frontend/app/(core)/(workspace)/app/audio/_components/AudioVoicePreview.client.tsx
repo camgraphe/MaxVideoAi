@@ -6,6 +6,7 @@ import type { AudioCreationCopy } from '../_lib/audio-creation-copy';
 import { audioConsoleCopy } from '../_lib/audio-console-copy';
 import { voiceCue } from '../_lib/audio-voice-cues';
 import { AudioVoicePortrait } from './AudioVoicePortrait';
+import { AudioVoiceTypes, type VoiceFilter } from './AudioVoiceTypes.client';
 import styles from './audio-voice-catalog.module.css';
 
 const featured = ['Brian', 'Alice', 'Chris', 'Matilda', 'Jessica', 'Daniel', 'Lily'];
@@ -55,9 +56,11 @@ export function useVoiceAudition(voiceId?:string) {
 
 export function AudioVoicePreview({ voiceId, locale, copy, onSelect, audition, history, onCompare }: {
   voiceId?: string; locale: string; copy: AudioCreationCopy; onSelect(id:string): void;
-  audition: ReturnType<typeof useVoiceAudition>; history?:ReactNode; onCompare():void;
+  audition: ReturnType<typeof useVoiceAudition>; history?:ReactNode; onCompare(filter: VoiceFilter):void;
 }) {
   const [view, setView] = useState<'voices'|'takes'>('voices');
+  const [filter, setFilter] = useState<VoiceFilter>('');
+  const matching = filter ? voices.filter(voice => voice.gender === filter) : voices;
   const text = audioConsoleCopy(locale);
   const casting = Boolean(voiceId && (view === 'voices' || !history));
   if (!history && !voiceId) return null;
@@ -65,13 +68,14 @@ export function AudioVoicePreview({ voiceId, locale, copy, onSelect, audition, h
     <div className={styles.railTop}>
       {voiceId && <button type="button" aria-pressed={casting} onClick={() => setView('voices')}>{text.castingTab}</button>}
       {history && <button type="button" aria-pressed={!casting} onClick={() => { audition.stop(); setView('takes'); }}>{text.takes}</button>}
+      {casting && <button type="button" className={styles.compare} aria-label={copy.compare} title={copy.compare}
+        onClick={() => onCompare(filter)}><Search size={16} aria-hidden /><span>{matching.length}</span></button>}
     </div>
     {casting && voiceId && <>
-      <div className={styles.casting} role="group" aria-label={copy.chooseVoice}>
-        <button type="button" className={styles.compare} aria-label={copy.compare} onClick={onCompare}>
-          <Search size={16} aria-hidden />{text.casting} <span>{voices.length}</span>
-        </button>
-        {voices.map(voice => {
+      <AudioVoiceTypes filter locale={locale} copy={copy} value={filter}
+        onChange={value => { audition.stop(); setFilter(value); }} />
+      <div className={styles.casting} role="group" aria-label={copy.chooseVoice} key={filter}>
+        {matching.map(voice => {
           const current = voice.id === voiceId;
           const active = audition.playing === voice.id;
           const Toggle = active ? Pause : Play;

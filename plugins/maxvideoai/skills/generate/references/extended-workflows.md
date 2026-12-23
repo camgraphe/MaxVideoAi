@@ -15,7 +15,10 @@ For a new line with the same speaker, look up the original Audio job using
 returned settings and references. Direction alone cannot preserve a voice.
 For a recording, use `withVoiceSample=true`, one authorized speaker per take.
 Write the new words in the target language. Keep the original sample across
-takes. Voice synthesis does not translate, convert a recording or lip-sync video.
+takes. Omit preset and gender instructions with a recording. For a video
+soundtrack, look up the same job with the destination mode, then add the
+owned video and layer settings. Leave standalone MP3 bitrate out of a mix.
+Voice synthesis does not translate, convert a recording or lip-sync video.
 
 Use `prepare_audio_generation` for the complete request. Show its exact price
 and wait for explicit approval before `confirm_audio_generation`, once. Recover

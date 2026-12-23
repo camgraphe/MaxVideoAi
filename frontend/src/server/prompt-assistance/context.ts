@@ -30,7 +30,8 @@ export async function buildPromptAssistanceContext(userId:string,raw:PromptAssis
     if(draft.target!==expected)throw new Error('TARGET_UNSUPPORTED');
     maxChars=draft.target==='script'?entry.narration!.maxChars:draft.target==='lyrics'?entry.lyrics!.maxChars:entry.prompt.maxChars;
     model={id:entry.engineId,label:variant.models.map(item=>item.name).join(' · ')};
-    capabilities={mode,variant:variant.settings,settings:projectAudioVariantSettings(entry.mode,variant),references:entry.references};
+    const withSample = draft.references.length > 0 || draft.settings.hasVoiceSample === true || draft.settings.awaitingVoiceSample === true;
+    capabilities={mode,variant:variant.settings,settings:projectAudioVariantSettings(entry.mode,variant,withSample),references:entry.references};
     if(draft.references.length>1||draft.references.some(ref=>ref.fieldId!=='voice_sample'||ref.slot!==0||ref.ref?.kind!=='audio'||variant.voiceSample!=='optional'||entry.references.voiceSample==='unsupported'))throw new Error('REFERENCE_INVALID');
   } else {
     if(draft.target!=='prompt')throw new Error('TARGET_UNSUPPORTED');

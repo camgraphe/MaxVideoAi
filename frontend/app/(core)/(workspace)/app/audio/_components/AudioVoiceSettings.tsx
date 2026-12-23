@@ -26,7 +26,7 @@ export function AudioVoiceSettings({ draft, locale, copy, onChange }: {
     ...(rates.length ? { voiceBitrateKbps: DEFAULT_MP3_SPEECH_KBPS } : {}),
   });
   return <>
-    <div className={styles.dials} role="group" aria-label={copy.options}>
+    {(!draft.referenceRequired || draft.reference) && <div className={styles.dials} role="group" aria-label={copy.options}>
       {eleven ? <>
         <AudioDial label={copy.stability} hint={text.stability} value={draft.elevenStability} format={percent}
           onChange={elevenStability => onChange({ elevenStability })} />
@@ -42,15 +42,34 @@ export function AudioVoiceSettings({ draft, locale, copy, onChange }: {
           onChange={pitch => onChange({ pitch })} />
       </>}
       <button type="button" className={styles.reset} title={text.reset} aria-label={text.reset} onClick={reset}><RotateCcw size={15} aria-hidden /></button>
-    </div>
-    {!eleven && <details className={styles.advanced}><summary>{usesSeed ? text.settings : text.output}</summary>
-      {usesSeed ? <div className={styles.settings}>
-        <label>{copy.format}<select value={draft.outputFormat} onChange={event => onChange({ outputFormat: event.target.value, ...(event.target.value === 'ogg_opus' ? {sampleRate:48000} : {}) })}>{AUDIO_SEED_AUDIO_OUTPUT_FORMAT_VALUES.filter(value => draft.voiceModel !== 'seed-1.5' || value !== 'pcm').map(value => <option key={value} value={value}>{value.toUpperCase()}</option>)}</select></label>
-        <label>{copy.sampleRate}<select value={draft.sampleRate} disabled={draft.outputFormat === 'ogg_opus'} onChange={event => onChange({ sampleRate: Number(event.target.value) })}>{AUDIO_SEED_AUDIO_SAMPLE_RATE_VALUES.map(value => <option key={value} value={value}>{value / 1000} kHz</option>)}</select></label>
-        {([{ field: 'voiceDelivery', label: copy.delivery, options: copy.deliveryLabels }, { field: 'voiceProfile', label: copy.voiceProfile, options: copy.profileLabels },
-          ...(!draft.reference || draft.voiceModel === 'seed' ? [{ field: 'voiceGender' as const, label: copy.voiceGender, options: copy.genderLabels }] : [])] as const)
-          .map(({ field, label, options }) => <label key={field}>{label}<select value={draft[field]} onChange={event => onChange({ [field]: event.target.value })}>{Object.entries(options).map(([value, name]) => <option key={value} value={value}>{name}</option>)}</select></label>)}
-      </div> : rate}
-    </details>}
+    </div>}
+    {usesSeed ? <div className={styles.directionRow}>
+      {([{ field: 'voiceDelivery', label: copy.delivery, options: copy.deliveryLabels },
+        { field: 'voiceProfile', label: copy.voiceProfile, options: copy.profileLabels }] as const).map(({ field, label, options }) => (
+        <label key={field}>{label}
+          <select aria-label={label} value={draft[field]} onChange={event => onChange({ [field]: event.target.value })}>
+            {Object.entries(options).map(([value, name]) => <option key={value} value={value}>{name}</option>)}
+          </select>
+        </label>
+      ))}
+      <details className={styles.advanced}>
+        <summary>{copy.format}</summary>
+        <div className={styles.settings}>
+          <label>{copy.format}
+            <select value={draft.outputFormat} onChange={event => onChange({ outputFormat: event.target.value,
+              ...(event.target.value === 'ogg_opus' ? { sampleRate:48000 } : {}) })}>
+              {AUDIO_SEED_AUDIO_OUTPUT_FORMAT_VALUES.filter(value => draft.voiceModel !== 'seed-1.5' || value !== 'pcm')
+                .map(value => <option key={value} value={value}>{value.toUpperCase()}</option>)}
+            </select>
+          </label>
+          <label>{copy.sampleRate}
+            <select value={draft.sampleRate} disabled={draft.outputFormat === 'ogg_opus'}
+              onChange={event => onChange({ sampleRate: Number(event.target.value) })}>
+              {AUDIO_SEED_AUDIO_SAMPLE_RATE_VALUES.map(value => <option key={value} value={value}>{value / 1000} kHz</option>)}
+            </select>
+          </label>
+        </div>
+      </details>
+    </div> : !eleven && <details className={styles.advanced}><summary>{text.output}</summary>{rate}</details>}
   </>;
 }

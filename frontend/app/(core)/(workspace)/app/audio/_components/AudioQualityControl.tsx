@@ -64,7 +64,6 @@ export function AudioQualityControl(props: Props) {
     dismiss();
     onChange({
       ...patch,
-      ...(patch.voiceModel === 'seed-1.5' && draft.outputFormat === 'pcm' ? { outputFormat: 'mp3' } : {}),
       ...(patch.voiceModel && voiceMp3Rates(patch.voiceModel).length > 0 && !voiceMp3Rates(patch.voiceModel).includes(draft.voiceBitrateKbps)
         ? { voiceBitrateKbps: DEFAULT_MP3_SPEECH_KBPS } : {}),
     });

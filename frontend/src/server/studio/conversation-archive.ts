@@ -76,7 +76,7 @@ function projectRender(row: ArchiveRow, terms: readonly string[]): Render | unde
   const direction = excerpt(shots.join('\n\n') || row.direction, 800, terms);
   return {
     quoteId: row.quoteId, modelId: row.modelId, surface: row.surface, mode: row.mode,
-    settings: projectStudioQuoteSettings(row.settings), ...(direction ? {direction} : {}),
+    settings: projectStudioQuoteSettings(row.settings,storedReferences.some(ref=>ref?.role==='voice_sample')), ...(direction ? {direction} : {}),
     references, referenceCount: storedReferences.length,
     jobId: row.jobId, status: row.status, outputs: row.outputs,
   };

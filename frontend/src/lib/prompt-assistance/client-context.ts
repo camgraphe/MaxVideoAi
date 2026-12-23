@@ -1,6 +1,7 @@
 import type {PromptAssistanceDraftContext} from './contract';
 import {buildAudioCreationRequest,AUDIO_INTENT_PACK,type AudioCreationDraft,type AudioCreationIntent} from '@/lib/audio-creation';
-import {getAudioPackConfig, type AudioLyria3Model, type AudioVoiceModel} from '@/lib/audio-generation';
+import {findElevenVoice} from '@/lib/audio-eleven-voices';
+import {getAudioPackConfig, isElevenVoice, type AudioLyria3Model, type AudioVoiceModel} from '@/lib/audio-generation';
 import type {AssetFieldConfig,ComposerAttachment} from '@/components/composer/composer-types';
 import type {EngineCaps,EngineInputField,Mode} from '@/types/engines';
 import {buildReferenceMentions,selectedReferenceLabel} from '@/components/composer/workspace-reference-mentions';
@@ -46,7 +47,10 @@ export function audioAssistanceContext(
   return {
     surface:'audio', workflow: writingLyrics ? 'song-lyrics' : intent,
     engineId:getAudioPackConfig(AUDIO_INTENT_PACK[intent]).engineId, mode:AUDIO_INTENT_PACK[intent],
-    settings:assistanceSettings(request),
+    settings:assistanceSettings({ ...request,
+      ...(request.elevenVoiceId ? {voiceName:findElevenVoice(request.elevenVoiceId)?.name} : {}),
+      ...(intent === 'voice' && draft.referenceRequired && !draft.reference ? {awaitingVoiceSample:true} : {}),
+    }),
     ...(intent === 'song' ? { readOnlyText:writingLyrics ? { musicalDirection:draft.prompt } : { lyrics:draft.lyrics } } : {}),
     references:intent === 'voice' && draft.reference
       ? [{fieldId:'voice_sample',slot:0,label:'Audio 1',ref:draft.reference.ref??null}] : [],
@@ -54,11 +58,12 @@ export function audioAssistanceContext(
 }
 
 /** Soundtrack writing only needs the chosen layers and the time budget.
- * Never send source files, storage keys, voice samples or a hidden script to chat. */
+ * Speaker labels can help with line delivery. Never send source files, storage keys, voice samples or a hidden script to chat. */
 export function soundtrackAssistanceContext(input: {
   voice: boolean; stereo: boolean; musicEnabled: boolean; musicModel: AudioLyria3Model;
   voiceModel: AudioVoiceModel; durationSec?: number | null;
   mood?: string; intensity?: string; language?: string; musicBpm?: number;
+  voiceGender?: string; voiceDelivery?: string; voiceProfile?: string; elevenVoiceId?: string; hasVoiceSample?: boolean;
 }): PromptAssistanceDraftContext {
   const mode = input.voice ? 'cinematic_voice' : 'cinematic';
   return {
@@ -67,7 +72,14 @@ export function soundtrackAssistanceContext(input: {
     settings: assistanceSettings({
       durationSec: input.durationSec, mood: input.mood, intensity: input.intensity,
       ...(input.stereo ? { soundModel:'mirelo-2.1' } : {}),
-      ...(input.voice ? { voiceModel: input.voiceModel, language: input.language } : {}),
+      ...(input.voice ? {
+        voiceModel:input.voiceModel, language:input.language,
+        ...(input.hasVoiceSample ? {hasVoiceSample:true} :
+          isElevenVoice(input.voiceModel) ? {voiceName:findElevenVoice(input.elevenVoiceId)?.name} :
+          input.voiceModel === 'seed-1.5' ? {voiceGender:input.voiceGender} : {}),
+        ...(input.voiceModel === 'seed-1.5' || input.voiceModel === 'seed'
+          ? {voiceProfile:input.voiceProfile,voiceDelivery:input.voiceDelivery} : {}),
+      } : {}),
       musicEnabled: input.musicEnabled,
       ...(input.musicEnabled ? { musicModel:input.musicModel, musicBpm:input.musicBpm } : {}),
     }),

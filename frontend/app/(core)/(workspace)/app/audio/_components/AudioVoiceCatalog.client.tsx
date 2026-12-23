@@ -5,18 +5,19 @@ import { AUDIO_ELEVEN_VOICES } from '@/lib/audio-eleven-voices';
 import type { AudioCreationCopy } from '../_lib/audio-creation-copy';
 import { AudioVoicePortrait } from './AudioVoicePortrait';
 import { audioConsoleCopy } from '../_lib/audio-console-copy';
+import { AudioVoiceTypes, type VoiceFilter } from './AudioVoiceTypes.client';
 import styles from './audio-voice-catalog.module.css';
 
 import { voiceCue } from '../_lib/audio-voice-cues';
 
-export function AudioVoiceCatalog({ locale, copy, voiceId, onSelect, onClose }: {
-  locale: string; copy: AudioCreationCopy; voiceId: string; onSelect(id: string): void; onClose(): void;
+export function AudioVoiceCatalog({ locale, copy, voiceId, initialFilter = '', onSelect, onClose }: {
+  locale: string; copy: AudioCreationCopy; voiceId: string; initialFilter?: VoiceFilter; onSelect(id: string): void; onClose(): void;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const player = useRef<HTMLAudioElement>(null);
   const [query, setQuery] = useState('');
   const [accent, setAccent] = useState('');
-  const [gender, setGender] = useState('');
+  const [gender, setGender] = useState<VoiceFilter>(initialFilter);
   const [playing, setPlaying] = useState('');
   const [failed, setFailed] = useState('');
   const request = useRef({ sequence: 0 }).current;
@@ -59,11 +60,8 @@ export function AudioVoiceCatalog({ locale, copy, voiceId, onSelect, onClose }: 
       <button type="button" aria-label={copy.close} onClick={onClose}><X size={19} aria-hidden /></button>
     </header>
     <div className={styles.filters}>
+      <AudioVoiceTypes filter locale={locale} copy={copy} value={gender} onChange={value => { stop(); setGender(value); }} />
       <input type="search" aria-label={copy.searchVoice} placeholder={copy.searchVoice} value={query} onChange={event => { stop(); setQuery(event.target.value); }} />
-      <select aria-label={copy.voiceGender} value={gender} onChange={event => { stop(); setGender(event.target.value); }}>
-        <option value="">{copy.allVoices}</option>
-        {Object.entries(copy.genderLabels).map(([id,label]) => <option key={id} value={id}>{label}</option>)}
-      </select>
       <select aria-label={copy.accent} value={accent} onChange={event => { stop(); setAccent(event.target.value); }}>
         <option value="">{copy.allAccents}</option>
         {Object.entries(copy.accentLabels).map(([id,label]) => <option key={id} value={id}>{label}</option>)}

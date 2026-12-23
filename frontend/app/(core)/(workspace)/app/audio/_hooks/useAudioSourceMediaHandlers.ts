@@ -1,6 +1,10 @@
 import { useCallback, useLayoutEffect, useRef, type Dispatch, type MutableRefObject, type RefObject, type SetStateAction } from 'react';
 import { useAudioCreationScope } from './useAudioCreationScope';
 
+import { checkVoiceRecording } from '../_lib/audio-voice-file';
+import { audioCreationCopy } from '../_lib/audio-creation-copy';
+import type { AudioCreationDraft } from '@/lib/audio-creation';
+import { acceptsVoiceSample } from '@/lib/audio-generation';
 import type { AudioWorkspaceCopy } from '../copy';
 import {
   probeVideoDuration,
@@ -25,6 +29,9 @@ type UseAudioSourceMediaHandlersArgs = {
   setNotice: Dispatch<SetStateAction<string | null>>;
   setResult: Dispatch<SetStateAction<AudioResultState | null>>;
   setSourceVideo: Dispatch<SetStateAction<SourceVideoState | null>>;
+  locale?: string;
+  voiceModel?: AudioCreationDraft['voiceModel'];
+  setSelection?: Dispatch<SetStateAction<AudioCreationDraft>>;
   setVoiceSample: Dispatch<SetStateAction<{ url: string; name: string } | null>>;
 };
 
@@ -40,7 +47,7 @@ export function useAudioSourceMediaHandlers({
   setNotice,
   setResult,
   setSourceVideo,
-  setVoiceSample,
+  setVoiceSample, setSelection, locale = 'en', voiceModel = 'seed',
 }: UseAudioSourceMediaHandlersArgs) {
   const mediaScope = useAudioCreationScope(userId);
   const sourceUpload = useRef<AbortController | null>(null);
@@ -57,14 +64,21 @@ export function useAudioSourceMediaHandlers({
     setIsUploadingVoice(false);
     return () => { voiceUpload.current?.abort(); voiceUpload.current = null; };
   }, [mediaScope, setIsUploadingVoice]);
-  const handleClearVoiceSample = useCallback(() => {
+  const cancelVoiceUpload = useCallback(() => {
     if (!mediaScope.isCurrent()) return;
     voiceUpload.current?.abort();
     voiceUpload.current = null;
     setIsUploadingVoice(false);
-    setVoiceSample(null);
     if (voiceInputRef.current) voiceInputRef.current.value = '';
-  }, [setIsUploadingVoice, setVoiceSample, voiceInputRef, mediaScope]);
+  }, [setIsUploadingVoice, voiceInputRef, mediaScope]);
+  const handleClearVoiceSample = useCallback(() => {
+    if (!mediaScope.isCurrent()) return;
+    cancelVoiceUpload();
+    setVoiceSample(null);
+    setSelection?.(previous => previous.referenceRequired ? {
+      ...previous, referenceRequired:false, voiceModel:previous.catalogVoiceModel ?? previous.voiceModel,
+    } : previous);
+  }, [cancelVoiceUpload, setVoiceSample, setSelection, mediaScope]);
   const handleSourceFileSelect = useCallback(async (fileList: FileList | null) => {
     const file = fileList?.[0];
     if (!file || !userId || !mediaScope.isCurrent()) return;
@@ -127,8 +141,21 @@ export function useAudioSourceMediaHandlers({
     setIsUploadingVoice(true);
     setNotice(null);
     try {
+      if (voiceModel !== 'seed') {
+        const valid = await checkVoiceRecording(file, controller.signal);
+        if (!isCurrent()) return;
+        if (!valid) { setNotice(audioCreationCopy(locale).sampleHint); return; }
+      }
       const uploaded = await uploadAsset(file, 'audio', { expectedUserId: userId, signal: controller.signal });
-      if (isCurrent()) setVoiceSample(uploaded);
+      if (isCurrent()) {
+        // A cancelled or failed import never changes the selected speaker.
+        setSelection?.(previous => ({
+          ...previous, referenceRequired:true,
+          catalogVoiceModel:previous.referenceRequired ? previous.catalogVoiceModel : previous.voiceModel,
+          voiceModel:acceptsVoiceSample(previous.voiceModel) ? previous.voiceModel : 'seed-1.5',
+        }));
+        setVoiceSample(uploaded);
+      }
     } catch (error) {
       if (isCurrent()) setNotice(resolveUiErrorMessage(error, copy.messages.voiceUploadFailed, ['Upload failed']));
     } finally {
@@ -139,11 +166,11 @@ export function useAudioSourceMediaHandlers({
       }
     }
   }, [
-    copy.messages.voiceUploadFailed,
+    copy.messages.voiceUploadFailed, locale, voiceModel,
     manualWorkspaceOverrideRef,
     setIsUploadingVoice,
     setNotice,
-    setVoiceSample,
+    setVoiceSample, setSelection,
     voiceInputRef,
     userId,
     mediaScope,
@@ -201,7 +228,7 @@ export function useAudioSourceMediaHandlers({
   }, [manualWorkspaceOverrideRef, setNotice, setResult, setSourceVideo, mediaScope, cancelSourceUpload]);
 
   return {
-    cancelSourceUpload, handleClearVoiceSample,
+    cancelSourceUpload, cancelVoiceUpload, handleClearVoiceSample,
     handleClearSourceVideo,
     handleSelectGeneratedVideo,
     handleSourceFileSelect,
