@@ -45,13 +45,13 @@ export function planningContext(owner: string, scene: StoryboardContext, config:
     surface: 'image', workflow: 'storyboard', engineId: STORYBOARD_IMAGE_ENGINE_ID, mode: 'i2i',
     settings: { resolution: config.resolution, quality: config.quality, numImages: 1, outputFormat: 'png',
       ...(config.customImageSize ? { customImageHeight: config.customImageSize.height, customImageWidth: config.customImageSize.width } : {}) },
-    references: inputs.flatMap((input, slot) => image('image_urls', slot, input.ref, scene.preceding && !slot ? 'Previous board' : `Reference ${slot + 1}`)),
+    references: inputs.flatMap((input, slot) => image('image_urls', slot, input.ref, scene.editShots && !slot ? 'Current board' : scene.preceding && !slot ? 'Previous board' : `Reference ${slot + 1}`)),
     storyboard: scene,
   });
 }
 
 export function videoContext(owner: string, board: ReturnType<typeof storyboardSnapshot>, cuts: number[] | undefined,
-  target: string, attached: boolean, refs: Pick<StoryboardMiloOptions, 'boardRef' | 'openingRef'>) {
+  target: string, attached: boolean, refs: Pick<StoryboardMiloOptions, 'boardRef' | 'openingRef'>, audio?: boolean) {
   const engine = getStoryboardVideoTarget(target);
   if (!engine || !isGridCount(board.frameCount) || !cuts) return;
   const openingOnly = engine.mode === 'i2v';
@@ -63,7 +63,7 @@ export function videoContext(owner: string, board: ReturnType<typeof storyboardS
   ];
   return identity(owner, {
     surface: 'video', workflow: 'storyboard', engineId: engine.id, mode: engine.mode,
-    settings: { durationSec: board.durationSec, aspectRatio: board.orientation === 'portrait' ? '9:16' : '16:9' },
+    settings: { ...(typeof audio === 'boolean' ? { audio } : {}), durationSec: board.durationSec, aspectRatio: board.orientation === 'portrait' ? '9:16' : '16:9' },
     references,
     storyboard: {
       count: board.frameCount, cuts, board: board.sequence?.number, orientation: board.orientation, layout: board.layout,

@@ -136,9 +136,20 @@ starts at the end of the selected version. Video prompts start at zero on each
 board. Each clip still needs its own review, generation and subsequent edit.
 The history owner pages records and can look up an earlier board by job ID.
 
+`storyboard-lineage.ts` follows only the exact previous job IDs through
+the selected version. The local scene reader is available when the loaded
+history contains a complete chain of image-only boards starting at zero.
+It accepts different shot counts and aspect ratios. It adds each board’s
+start time to its local cuts and reads one sheet at a time. A different
+branch, a later revision, a gap in history or a timing mismatch cannot
+silently substitute or shorten the sequence.
+
 `storyboard-panel-patch.ts` decodes the verified original and copies only the
 chosen rectangles from the full-size provider image. The delivered PNG and
-thumbnail share this patched source. The upstream model can redraw an entire
+thumbnail share this patched source. The editor accepts a shared instruction or individual shot
+directions. Explicit directions replace only selected shot lines in the new
+image prompt, the history projection, Milo context and timed video prompt.
+The upstream model can redraw an entire
 sheet internally, so an edit uses the existing complete edit quote regardless
 of panel count. The original remains in history. Direct-provider recovery keeps
 the parent job ID, byte digest, dimensions and selected cells. It rechecks the
@@ -177,6 +188,18 @@ previews. It keeps all shot numbers, reserves space for speech and includes
 the latest edit instructions. The account-scoped handoff carries originals,
 never thumbnail URLs. A video requires a separate quote and explicit launch.
 The two legacy destination aliases still resolve to their original engines.
+
+When the user or Milo edits a prompt, the video review keeps it by version and
+destination in account-scoped React state. Moving a cut updates the two adjacent
+bracketed times when every original line opening is present and in order.
+An edited heading or an unstructured prompt leaves the text untouched and
+disables the sliders until the user restores the suggested version. Time
+ranges elsewhere, such as a spoken line, are never rewritten.
+
+The sound checkbox is initialized from the existing dialogue policy. Its
+explicit value goes to both Milo and the video draft for destinations with
+an audio switch. Kling 4.0, 4.0 Flash and 4.5 Preview use sound direction in
+the prompt and have no audio switch.
 
 ## Verification
 

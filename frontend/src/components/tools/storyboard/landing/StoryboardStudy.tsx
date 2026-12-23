@@ -4,6 +4,9 @@ import type { AppLocale } from '@/i18n/locales';
 import { shotTime, storyboardCuts } from '@/lib/storyboard-timing';
 import { DEFAULT_STORYBOARD_DESTINATION } from '@/lib/storyboard-destinations';
 import { previewStoryboardVideoPrompt } from '../_lib/storyboard-prompt-preview';
+import { StoryboardContinuationDemo } from './StoryboardContinuationDemo.client';
+import { storyboardGuide } from './storyboard-guide';
+import { passengerExample } from './storyboard-passenger';
 import { StoryboardPromptSample } from '../_components/StoryboardPromptSample.client';
 import { STORYBOARD_FILMS } from '@/lib/storyboard-examples';
 import type { StoryboardExample } from '@/lib/storyboard-example';
@@ -61,7 +64,28 @@ export function StoryboardStudy({ locale, scene }: { locale: AppLocale; scene: S
     subject: scene.subject, action: '', directions: scene.directions, style: 'cinema', layout: 'visual',
     orientation: 'landscape', frameCount: 6, durationSec: 10, cuts, destination: DEFAULT_STORYBOARD_DESTINATION.id,
   });
-  return <section className={styles.study} id="storyboard-to-video" aria-labelledby="storyboard-video-title">
+  const guide = storyboardGuide(locale);
+  const passenger = passengerExample(locale);
+  const secondPrompt = previewStoryboardVideoPrompt({
+    subject: passenger.subject, action: '', directions: [...passenger.shots], style: 'cinema', layout: 'visual',
+    orientation: 'landscape', frameCount: 8, durationSec: 15, cuts: storyboardCuts(8), destination: DEFAULT_STORYBOARD_DESTINATION.id,
+  });
+  return <>
+  <section className={styles.study} id="continue-storyboard" aria-labelledby="storyboard-continue-title">
+    <div>
+      <h2 id="storyboard-continue-title">{passenger.heading}</h2>
+      <p>{passenger.answer}</p>
+      <p className={styles.storyTiming}>{passenger.timing}</p>
+      <details>
+        <summary>{passenger.sample}<ChevronDown size={18} aria-hidden /></summary>
+        <StoryboardPromptSample copy={c} text={secondPrompt} />
+      </details>
+    </div>
+    <StoryboardContinuationDemo first={scene.directions} next={passenger.shots} title={passenger.title} alt={passenger.subject}
+      copy={{ ...guide.player, exampleLabel: guide.art, outputTitle: passenger.title, series: scene.title, boardLabel: passenger.board,
+        frameNotice: passenger.playLabel, playback: passenger.playback }} />
+  </section>
+  <section className={styles.study} id="storyboard-to-video" aria-labelledby="storyboard-video-title">
     <div>
       <h2 id="storyboard-video-title">{c.question}</h2>
       <p>{c.answer}</p>
@@ -89,5 +113,6 @@ export function StoryboardStudy({ locale, scene }: { locale: AppLocale; scene: S
         <p>{c.cues[i]}</p>
       </article>)}
     </div>
-  </section>;
+  </section>
+  </>;
 }

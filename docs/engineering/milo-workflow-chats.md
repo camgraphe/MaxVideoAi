@@ -40,6 +40,13 @@ status checks, approval rules, provider transport and recovery. The web
 workspace loads the writer on demand under `NEXT_PUBLIC_PROMPT_ASSISTANCE_LIVE`.
 The usual server enablement and reference-analysis settings remain in force.
 
+A revision reuses the image workflow and supplies the selected board as its
+only reference. The optional `editShots` array must contain unique, increasing
+positions in that board. It cannot coexist with a continuation or a video
+draft. Milo writes the full shot list for context. The editor can copy only
+the explicitly checked subset of the selection. Image generation remains a
+separate, quoted action.
+
 A strict `storyboard` context supplies the brief, layout, orientation, cut
 boundaries and optional board number. The shot-list editor accepts 1,600
 characters with one numbered line per shot and a 150-character limit on each

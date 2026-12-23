@@ -24,8 +24,11 @@ type Props = {
 /** The same account, levels, review steps, reference checks and ledger as Create. */
 export function StoryboardMiloWriter({ copy, locale, context, expectedImages, disabled, onBlock, draft, onChange, children }: Props) {
   const video = context.live?.surface === 'video';
+  const editing = context.live?.storyboard?.editShots;
   const actions = [
-    video ? { label: copy.miloVideo, message: copy.miloVideoMessage } : { label: copy.miloPlan, message: copy.miloPlanMessage },
+    video ? { label: copy.miloVideo, message: copy.miloVideoMessage }
+      : editing ? { label: copy.miloSelectedAction, message: copy.miloSelectedMessage }
+      : { label: copy.miloPlan, message: copy.miloPlanMessage },
     { label: copy.miloPolish, message: copy.miloPolishMessage },
   ];
   return <div className="min-w-0 space-y-2" data-storyboard-milo={context.live?.surface}>

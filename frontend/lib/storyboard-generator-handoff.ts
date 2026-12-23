@@ -39,6 +39,7 @@ export type StoryboardGeneratorHandoff = {
 export type BuildStoryboardGeneratorHandoffOptions = {
   targetModel: StoryboardGeneratorTargetModel;
   videoPrompt?: string;
+  generateAudio?: boolean;
   imageUrl?: string | null;
   thumbUrl?: string | null;
   jobId?: string | null;
@@ -170,7 +171,7 @@ function hasExplicitStoryboardSilence(value: string | null | undefined): boolean
   return voiceOverOff && !/\b(spoken|speaks?|talks?|dialogue|direct-to-camera|line|lines|conversation|parle|dit|replique|habla|dice|dialogo)\b/.test(text);
 }
 
-function resolveStoryboardGeneratorAudioEnabled(
+export function resolveStoryboardGeneratorAudioEnabled(
   targetModel: StoryboardGeneratorTargetModel,
   dialogueOrPrompt: string | null | undefined
 ): boolean {
@@ -342,7 +343,7 @@ export function buildStoryboardGeneratorHandoff(
         : null,
     targetModel: options.targetModel,
     prompt,
-    audioEnabled: resolveStoryboardGeneratorAudioEnabled(options.targetModel, options.dialogue),
+    audioEnabled: options.generateAudio ?? resolveStoryboardGeneratorAudioEnabled(options.targetModel, options.dialogue),
     durationSec: Math.max(1, Math.round(options.durationSec)),
     frameCount: Math.max(1, Math.round(options.frameCount)),
     aspectRatio: resolveStoryboardAspectRatio(options.orientation),

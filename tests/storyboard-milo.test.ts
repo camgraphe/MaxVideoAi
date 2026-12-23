@@ -84,3 +84,22 @@ test('the editor requires an exact ordered list before replacing any directions'
     assert.equal(parseShotList(text, 4), null);
   }
 });
+
+test('Milo shot edits use the current owned board and a bounded ordered selection in the image workflow only', async () => {
+  const update = { ...scene, editShots: [2,5], notes: 'Hold the door open' };
+  const draft = planningContext('owner', update, getStoryboardOutputConfig('hd', 'landscape', 'visual', 6), [{ ref: boardRef }]).live!;
+  assert.equal(draft.references[0].label, 'Current board');
+  assert.deepEqual(draft.references[0].ref, boardRef);
+  const input = request(draft);
+  const resolved = await buildPromptAssistanceContext('owner', input, deps);
+  const params = promptResponseParams({ input_json: input, model: 'gpt-6-luna' } as any, resolved as any, []);
+  assert.match(params.instructions!, /storyboard\.editShots/);
+  const sent = JSON.parse((params.input as { content: string }[])[0].content);
+  assert.deepEqual(sent.storyboard.editShots, [2, 5]);
+  for (const editShots of [[], [0], [1,1], [1,8], [5,2], [2.4]]) {
+    assert.throws(() => request({ ...draft, storyboard: { ...update, editShots } }));
+  }
+  assert.throws(() => request({ ...draft, storyboard: { ...update, preceding: true } }));
+  const video = videoContext('owner', board, scene.cuts, 'happywan', false, { boardRef })!.live!;
+  assert.throws(() => request({ ...video, storyboard: update }));
+});

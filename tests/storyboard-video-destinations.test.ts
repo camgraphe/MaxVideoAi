@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { getRuntimeModelById } from '../frontend/config/model-runtime';
 import { listFalEngines } from '../frontend/src/config/falEngines';
-import { STORYBOARD_DESTINATIONS, STORYBOARD_OPENING_DESTINATION, getStoryboardDestination } from '../frontend/lib/storyboard-destinations';
+import { STORYBOARD_DESTINATIONS, STORYBOARD_OPENING_DESTINATION, storyboardHasNativeSound, getStoryboardDestination } from '../frontend/lib/storyboard-destinations';
 import { buildStoryboardGeneratorHandoff, buildStoryboardGeneratorHandoffUrl, parseStoryboardGeneratorHandoff } from '../frontend/lib/storyboard-generator-handoff';
 import { buildWorkspaceStoryboardHandoffState } from '../frontend/app/(core)/(workspace)/app/_lib/workspace-storyboard-handoff';
 
@@ -46,6 +46,23 @@ for (const destination of STORYBOARD_DESTINATIONS) {
     }
   });
 }
+
+test('sound direction follows the actual video form and no switch is offered on native-only models', () => {
+  for (const destination of [...STORYBOARD_DESTINATIONS, STORYBOARD_OPENING_DESTINATION]) {
+    const engine = engines.find(row => row.id === destination.id)!;
+    assert.equal(storyboardHasNativeSound(destination.id), engine.modeCaps?.[destination.mode]?.audioToggle === false);
+    if (storyboardHasNativeSound(destination.id)) continue;
+    for (const requested of [true, false]) {
+      const transfer = buildStoryboardGeneratorHandoff({
+        ...board, directions: [], targetModel: destination.id, dialogue: requested ? 'Silent' : 'Hello!',
+        generateAudio: requested,
+      });
+      const restored = parseStoryboardGeneratorHandoff(JSON.stringify(transfer))!;
+      assert.equal(restored.audioEnabled, requested);
+      assert.equal(buildWorkspaceStoryboardHandoffState(restored, engines, null).form.audio, requested);
+    }
+  }
+});
 
 test('mismatched destination, slot, engine, opening or unavailable mode cannot silently turn into another video task', () => {
   assert.equal(getStoryboardDestination('kling-v4-5-preview'), undefined);

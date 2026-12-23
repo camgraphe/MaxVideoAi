@@ -415,7 +415,7 @@ test('storyboard tool is reachable from the tools hub as its own workspace', () 
   assert.match(resultPanelSource, /onApplyEdit/);
   assert.match(resultPanelSource, /onApplyToGenerator/);
   assert.match(resultPanelSource, /<StoryboardVideoPrompt/);
-  assert.match(resultPanelSource, /onApplyToGenerator\(Boolean\(attached\), firstOnly, text\)/);
+  assert.match(resultPanelSource, /onApplyToGenerator\(Boolean\(attached\), firstOnly, text, generateAudio\)/);
   assert.match(readFileSync(join(root, 'frontend/src/components/tools/storyboard/_components/StoryboardVideoPrompt.client.tsx'), 'utf8'), /copy\.applyToGenerator/);
   assert.match(resultPanelSource, /klingFirstFrame/);
   assert.match(resultPanelSource, /copy\.klingFirstFrameTitle/);

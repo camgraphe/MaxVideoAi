@@ -91,3 +91,13 @@ test('image output validation preserves typed failure identity and rejects trans
     outputFormat: 'jpeg', quality: null, background: null, style: null,
   });
 });
+
+test('image seed normalization only rounds finite numbers for an engine that declares the field', () => {
+  const base = listFalEngines().find(entry => entry.id === 'gpt-image-2-5-flare')!.engine;
+  const engine = { ...base, inputSchema: { required: [], optional: [{ id: 'seed', label: 'Seed', type: 'number' as const }] } };
+  const resolve = normalization.resolveImageSeed;
+  assert.equal(resolve(base, 'i2i', 3.7), null);
+  assert.equal(resolve(engine, 'i2i', 3.7), 4);
+  assert.equal(resolve(engine, 'i2i', 0), 0);
+  for (const invalid of [NaN, Infinity, '2', null, undefined]) assert.equal(resolve(engine, 'i2i', invalid), null);
+});

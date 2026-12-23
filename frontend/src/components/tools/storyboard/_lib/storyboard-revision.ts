@@ -23,7 +23,33 @@ export function storyboardSnapshot(draft: StoryboardGeneratorHandoffDraft | null
   };
 }
 
-export function storyboardRevisionPrompt(board: ReturnType<typeof storyboardSnapshot>, edit: string, panels?: number[]): string {
+export type ShotEdits = Record<number, string>;
+
+/** Only the visible selection participates. A hidden or unselected edit never becomes a prompt field. */
+export function selectedShotEdits(panels?: number[], edits?: ShotEdits): ShotEdits {
+  const values: ShotEdits = {};
+  for (const index of panels ?? []) {
+    const direction = edits?.[index]?.trim().replace(/\s+/g, ' ').slice(0, 150);
+    if (direction) values[index] = direction;
+  }
+  return values;
+}
+
+export function canApplyStoryboardEdit(edit: string, panels?: number[], edits?: ShotEdits): boolean {
+  if (panels && !panels.length) return false;
+  return Boolean(edit.trim() || panels?.every(index => edits?.[index]?.trim()));
+}
+
+export function storyboardRevisionPrompt(board: ReturnType<typeof storyboardSnapshot>, edit: string,
+  panels?: number[], edits?: ShotEdits): string {
+  const selected = selectedShotEdits(panels, edits);
+  const updated = Object.keys(selected);
+  const directions = Array.from({ length: Math.min(8, board.frameCount) },
+    (_, i) => selected[i + 1] ?? board.directions[i] ?? '');
+  const instruction = [
+    edit.trim().replace(/\s+/g, ' ').slice(0, 1200),
+    updated.length && `Use the new shot directions for shots ${updated.join(', ')} in place of earlier actions.`,
+  ].filter(Boolean).join(' ');
   const grid = isGridCount(board.frameCount) ? storyboardGrid(board.frameCount, board.orientation === 'portrait') : undefined;
   const targets = panels?.map(number => {
     const cell = grid?.cells[number - 1];
@@ -41,10 +67,10 @@ export function storyboardRevisionPrompt(board: ReturnType<typeof storyboardSnap
     board.dialogue && `Dialogue/audio direction: ${board.dialogue}.`,
     ...(board.soundByShot ?? []).map((cue, i) => cue && `Shot ${i + 1} sound: ${cue}`),
     board.revision && `Earlier changes already present: ${board.revision.slice(0, 1000)}`,
-    ...(board.plannedFraming ?? []).map((framing, i) => framing && `Shot ${i + 1} framing: ${framing}`),
-    ...board.directions.map((direction, i) => direction && `Shot ${i + 1} direction: ${direction}`),
+    ...(board.plannedFraming ?? []).map((framing, i) => !selected[i + 1] && framing && `Shot ${i + 1} framing: ${framing}`),
+    ...directions.map((direction, i) => direction && `Shot ${i + 1} direction: ${direction}`),
     targets && `Only replace ${targets}. Preserve all unselected panels, including their framing and annotations. Deliver a complete sheet of identical dimensions.`,
-    `Edit request: ${targets ? 'Only shots ' + panels?.join(', ') + '. ' : ''}${edit.trim().replace(/\s+/g, ' ').slice(0, 1200)}`,
+    `Edit request: ${targets ? 'Only shots ' + panels?.join(', ') + '. ' : ''}${instruction}`,
     board.layout === 'visual'
       ? 'Apply the edit to the intended shots. Keep all frames and gutters in place, without captions, shot numbers or text.'
       : 'Apply the edit to the relevant panels and their metadata. Preserve everything else.',

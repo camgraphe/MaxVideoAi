@@ -1108,6 +1108,12 @@ Seedream cinematic proofs extend `seedream-editorial-images.json` to exact i2i r
 
 `src/components/tools/landing/tool-workspace-assets.ts` owns versioned WebP captures of the current local tool UI. Capture the actual interface, preserve visible settings, state the locale and visitor/authenticated context, and do not fabricate outputs. Replace captures with new versioned files after UI changes. `ToolWorkspacePreview` preserves intrinsic geometry and lazy loading with a full-size link. Angle keeps its route-local frame; its interactive orbit assets and responsive preparation policy remain separate. New direct WebP captures are bounded below 150 KB; validate loading and production-build performance before rollout, without inferring CWV improvements from byte size alone.
 
+The version 3 captures (23 December 2026) show the actual signed-out English
+workspaces in dark mode on a local production build at 1316 × 820. Reproduce
+from the main element at a 1488 × 888 viewport, after fonts and above-fold
+images finish loading. Preserve controls, guest sign-in actions and example
+labels. The four images are approximately 90 to 104 KB each.
+
 ### Storyboard and tool illustrations
 
 `public/assets/tools/atelier-v1` holds original illustrations and isolated

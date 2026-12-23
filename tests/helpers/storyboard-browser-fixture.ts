@@ -35,7 +35,20 @@ export function startStoryboardBrowser(locale = 'en') {
 
 /** All media, status and model responses are local. Images illustrate the UI only. */
 export async function storyboardBrowserNetwork(page: Page) {
-  const history: any[] = [];
+  type Output = {
+    id: string;
+    jobId: string;
+    url: string;
+    thumbUrl: string;
+    width: number;
+    height: number;
+    status: 'ready';
+    kind: 'image';
+    ref: { type: 'job-output'; outputId: string; jobId: string; kind: 'image' };
+    storyboard: ReturnType<typeof extractStoryboardGeneratorDraftFromPrompt>;
+  };
+  const history: Output[] = [];
+  const secondBoardFiles = new Set<string>();
   const submissions: ImageGenerationRequest[] = [];
   const turns: PromptAssistanceRequest[] = [];
   const sessions = new Map<string, unknown>();
@@ -44,7 +57,8 @@ export async function storyboardBrowserNetwork(page: Page) {
   await page.route(/^https:\/\//, route => route.abort());
   await page.route('**/*.webp*', route => {
     const file = new URL(route.request().url()).pathname.split('/').pop()!;
-    const name = /^(high-tide-board|tide-0[1-8])\.webp$/.test(file) ? file : 'high-tide-board.webp';
+    const name = secondBoardFiles.has(file) ? 'high-tide-passenger.webp'
+      : /^(high-tide-board|tide-0[1-8])\.webp$/.test(file) ? file : 'high-tide-board.webp';
     return route.fulfill({ contentType: 'image/webp', path: join('frontend/public/assets/tools/atelier-v1', name) });
   });
   await page.route('**/api/**', async route => {
@@ -55,11 +69,15 @@ export async function storyboardBrowserNetwork(page: Page) {
       const body = route.request().postDataJSON() as ImageGenerationRequest;
       submissions.push(body);
       const jobId = body.jobId;
+      if (!jobId) throw new Error('Expected a stable id for each board');
       const operation = body.storyboardOperation;
       const parent = history.find(item => item.jobId === operation?.parentJobId)?.storyboard;
-      const sequence = operation && parent ? linkedStoryboardSequence(operation, parent.durationSec, parent.sequence) : undefined;
+      const sequence = operation && parent?.durationSec ? linkedStoryboardSequence(operation, parent.durationSec, parent.sequence) : undefined;
       const storyboard = { ...extractStoryboardGeneratorDraftFromPrompt(body.prompt), sequence };
-      const image = { url: url.origin + '/renders/' + jobId + '.webp', width: 1920, height: 800, thumbUrl: url.origin + '/thumb/' + jobId + '.webp' };
+      const file = jobId + '.webp';
+      if (sequence?.number === 2) secondBoardFiles.add(file);
+      const size = secondBoardFiles.has(file) ? { width: 1672, height: 941 } : { width: 1920, height: 800 };
+      const image = { url: url.origin + '/renders/' + file, ...size, thumbUrl: url.origin + '/thumb/' + file };
       const id = 'output-' + jobId;
       history.unshift({ id, jobId, ...image, status: 'ready', kind: 'image', ref: { type: 'job-output', outputId: id, jobId, kind: 'image' }, storyboard });
       return route.fulfill({ json: { ok: true, jobId, mode: 'i2i', pricing, images: [image] } });
@@ -72,7 +90,9 @@ export async function storyboardBrowserNetwork(page: Page) {
       const { request } = route.request().postDataJSON() as { request: PromptAssistanceRequest };
       turns.push(request);
       const reply = { reply: 'Synthetic response', text: request.draft.surface === 'image'
-        ? ['She turns.', 'She runs.', 'Track the train.', 'Water splashes.', 'She boards.', 'Look outside.'].map((line, i) => `${i + 1}. ${line}`).join('\n')
+        ? (request.draft.storyboard?.editShots
+          ? ['Remove the train.', 'She opens the door.', 'Replace the setting.', 'Show the sky.', 'Change the time of day.', 'She drops her bag.']
+          : ['She turns.', 'She runs.', 'Track the train.', 'Water splashes.', 'She boards.', 'Look outside.']).map((line, i) => `${i + 1}. ${line}`).join('\n')
         : request.draft.text + '\nKeep motion fluid.' };
       sessions.set(request.sessionId, { sessionId: request.sessionId, scope: `${request.draft.surface}:storyboard`,
         status: 'active', turns: [{ requestId: request.requestId, message: request.message, reply: reply.reply }], pending: null,

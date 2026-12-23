@@ -10,7 +10,7 @@ import styles from './storyboard-guide.module.css';
 
 type Props = {
   scene: StoryboardExample;
-  labels: ViewerCopy & { previous: string; next: string; shots: string; enlarge: string };
+  labels: ViewerCopy & { previous: string; next: string; shots: string; enlarge: string; nextBoard: string };
 };
 
 const cuts = storyboardCuts(6);
@@ -44,7 +44,7 @@ export function StoryboardSequence({ scene, labels }: Props) {
         <div aria-live="polite" aria-atomic="true">
           <div className={styles.shot}><span>{String(index + 1).padStart(2, '0')} · {shotTime(cuts, index)}</span>{shot.label}</div>
           <p>{shot.beat}</p>
-          <small>{scene.title} · {labels.exampleLabel}</small>
+          <small>{scene.title} · {labels.exampleLabel} · <a href="#continue-storyboard">{labels.nextBoard}</a></small>
         </div>
         <div className={styles.arrows}>
           <button type="button" className={styles.play} onClick={() => setViewer({ start: 0, play: true })} aria-haspopup="dialog">

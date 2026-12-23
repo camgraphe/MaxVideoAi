@@ -30,7 +30,7 @@ import { extractStoryboardGeneratorDraftFromPrompt, type StoryboardGeneratorHand
 import { useStoryboardGuestDraft } from './storyboard/_hooks/useStoryboardGuestDraft';
 import { useStoryboardBrief } from './storyboard/_hooks/useStoryboardBrief';
 import { storyboardLaunchOptions } from './storyboard/_lib/storyboard-target';
-import { storyboardRevisionPrompt, storyboardSnapshot } from './storyboard/_lib/storyboard-revision';
+import { canApplyStoryboardEdit, storyboardRevisionPrompt, storyboardSnapshot, type ShotEdits } from './storyboard/_lib/storyboard-revision';
 import { buildStoryboardPrompt, type StoryboardTargetModel } from './storyboard/_lib/storyboard-prompt';
 import { buildStoryboardShotPlan } from './storyboard/_lib/storyboard-shot-plan';
 import { STORYBOARD_REFERENCE_ENGINE } from './storyboard/_lib/storyboard-workspace-config';
@@ -220,7 +220,7 @@ function OwnedStoryboardWorkspace({ auth }: { auth: ReturnType<typeof useRequire
     window.requestAnimationFrame?.(() => document.getElementById('storyboard-scene')?.focus());
   }
 
-  async function runStoryboard(edit = false, panels?: number[], videoCuts?: number[]) {
+  async function runStoryboard(edit = false, panels?: number[], videoCuts?: number[], edits?: ShotEdits) {
     const request = captureAccountRequest();
     if (!user || !request) {
       setAuthModalOpen(true);
@@ -232,7 +232,7 @@ function OwnedStoryboardWorkspace({ auth }: { auth: ReturnType<typeof useRequire
       setError(copy.missingSubject);
       return;
     }
-    if (edit && (!selectedImage?.url || !editInstruction.trim())) return;
+    if (edit && (!selectedImage?.url || !canApplyStoryboardEdit(editInstruction, panels, edits))) return;
     const displayedPricing = edit ? editPricingSnapshot : generationPricingSnapshot;
     if (!displayedPricing) return;
 
@@ -249,7 +249,7 @@ function OwnedStoryboardWorkspace({ auth }: { auth: ReturnType<typeof useRequire
         : continuation ? { kind: 'continue', parentJobId: continuation.source.jobId } : undefined;
       const sourceImages = edit && selectedImage ? [selectedImage] : [templateReference, ...sceneReferences];
       const outputConfig = edit ? editOutputConfig : tierConfig;
-      const prompt = edit ? storyboardRevisionPrompt({ ...selectedBoard, cuts: videoCuts ?? selectedBoard.cuts }, editInstruction, panels) : buildStoryboardPrompt({
+      const prompt = edit ? storyboardRevisionPrompt({ ...selectedBoard, cuts: videoCuts ?? selectedBoard.cuts }, editInstruction, panels, edits) : buildStoryboardPrompt({
         subject,
         action,
         dialogue,
@@ -448,7 +448,7 @@ function OwnedStoryboardWorkspace({ auth }: { auth: ReturnType<typeof useRequire
         editPricingReady={Boolean(editPricingSnapshot)}
         frameCount={selectedImage ? selectedBoard.frameCount : frameCount}
         orientation={selectedImage ? selectedBoard.orientation : storyboardOrientation}
-        onApplyEdit={(panels, cuts) => void runStoryboard(true, panels, cuts)}
+        onApplyEdit={(panels, cuts, edits) => void runStoryboard(true, panels, cuts, edits)}
         onApplyToGenerator={applySelectedImageToGenerator}
         onDownload={() =>
           selectedImage && triggerAppDownload(selectedImage.url, suggestDownloadFilename(selectedImage.url, 'storyboard-reference'))

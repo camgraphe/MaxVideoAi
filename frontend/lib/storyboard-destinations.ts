@@ -16,8 +16,8 @@ export const STORYBOARD_DESTINATIONS = [
   { ...happyWan, id: 'happywan-prime', label: 'HappyWan Prime' },
   { ...wan, id: 'wan-3', label: 'Wan 3' },
   { ...wan, id: 'wan-3-prime', label: 'Wan 3 Prime' },
-  { ...kling, id: 'kling-v4', label: 'Kling 4.0' },
-  { ...kling, id: 'kling-v4-flash', label: 'Kling 4.0 Flash' },
+  { ...kling, nativeSound: true, id: 'kling-v4', label: 'Kling 4.0' },
+  { ...kling, nativeSound: true, id: 'kling-v4-flash', label: 'Kling 4.0 Flash' },
   { ...kling, id: 'kling-o3-pro', label: 'Kling 3.0 Omni Pro' },
   { ...kling, id: 'kling-o3-standard', label: 'Kling 3.0 Omni Standard' },
   { ...kling, id: 'kling-o3-4k', label: 'Kling 3.0 Omni 4K' },
@@ -35,11 +35,16 @@ export function getStoryboardDestination(key: unknown): StoryboardDestination | 
 // This input is a single, separately rendered opening. Never send a contact
 // sheet as a start image or expose this model in the reference-only list.
 export const STORYBOARD_OPENING_DESTINATION = {
-  id: 'kling-v4-5-preview', family: 'Kling', label: 'Kling 4.5 Preview',
+  id: 'kling-v4-5-preview', nativeSound: true, family: 'Kling', label: 'Kling 4.5 Preview',
   mode: 'i2v', field: 'image_url', opening: false,
 } as const;
 
 export type StoryboardVideoTarget = StoryboardDestination | typeof STORYBOARD_OPENING_DESTINATION;
+
+export function storyboardHasNativeSound(key: unknown): boolean {
+  const target = getStoryboardVideoTarget(key);
+  return Boolean(target && 'nativeSound' in target && target.nativeSound);
+}
 
 export function getStoryboardVideoTarget(key: unknown): StoryboardVideoTarget | undefined {
   return key === STORYBOARD_OPENING_DESTINATION.id ? STORYBOARD_OPENING_DESTINATION : getStoryboardDestination(key);

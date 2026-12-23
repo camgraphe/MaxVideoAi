@@ -34,12 +34,12 @@ export function useStoryboardVideoTransfer({
     (persisted && selectedKlingFirstFrame.jobId && persisted.jobId === selectedKlingFirstFrame.jobId ? persisted.ref : undefined),
   selectedKlingFirstFrame.jobId) : undefined;
 
-  function applySelectedImageToGenerator(useOpening = true, openingOnly = false, videoPrompt?: string) {
+  function applySelectedImageToGenerator(useOpening = true, openingOnly = false, videoPrompt?: string, generateAudio?: boolean) {
     if (!selectedImage?.url || !owner || !captureAccountRequest()) return;
     const opening = useOpening && (openingOnly || getStoryboardDestination(destination)?.opening) ? selectedKlingFirstFrame : null;
     try {
       const handoff = buildStoryboardGeneratorHandoff({
-        ...selectedBoard, videoPrompt,
+        ...selectedBoard, videoPrompt, generateAudio,
         targetModel: openingOnly ? STORYBOARD_OPENING_DESTINATION.id : destination,
         imageUrl: selectedImage.url,
         thumbUrl: selectedImage.thumbUrl ?? null,

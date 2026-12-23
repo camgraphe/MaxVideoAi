@@ -2,17 +2,20 @@
 'use client';
 
 import { useState } from 'react';
-import { buildStoryboardGeneratorPrompt } from '@/lib/storyboard-generator-handoff';
+import { buildStoryboardGeneratorPrompt, resolveStoryboardGeneratorAudioEnabled } from '@/lib/storyboard-generator-handoff';
 import { storyboardCuts } from '@/lib/storyboard-timing';
 import { StoryboardTiming } from './StoryboardTiming.client';
 import { isGridCount } from '@/lib/storyboard-grid';
 import { VisualBoardViewer } from './StoryboardViewer.client';
+import { reviewStoryboardPrompt } from '../_lib/storyboard-review';
+import { storyboardLineage } from '../_lib/storyboard-lineage';
 import { boardHeading, StoryboardContinuationPreview, StoryboardSequenceNav } from './StoryboardSequence.client';
+import type { ShotEdits } from '../_lib/storyboard-revision';
 import { StoryboardPanelEditor } from './StoryboardPanelEditor.client';
 import { Download, Play, Save } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import type { ImageGenerationResponse } from '@/types/image-generation';
-import { getStoryboardDestination, STORYBOARD_DESTINATIONS, STORYBOARD_OPENING_DESTINATION, type StoryboardDestinationId } from '@/lib/storyboard-destinations';
+import { getStoryboardDestination, storyboardHasNativeSound, STORYBOARD_DESTINATIONS, STORYBOARD_OPENING_DESTINATION, type StoryboardDestinationId } from '@/lib/storyboard-destinations';
 import type { StoryboardExample } from '@/lib/storyboard-example';
 import type { StoryboardCopy } from '../_lib/storyboard-workspace-copy';
 import type { StoryboardOrientation } from '../_lib/storyboard-templates';
@@ -54,8 +57,8 @@ type StoryboardResultPanelProps = {
   klingFirstFrame: StoryboardGeneratedImage | null;
   canSendOpening: boolean;
   orientation: StoryboardOrientation;
-  onApplyEdit: (panels?: number[], cuts?: number[]) => void;
-  onApplyToGenerator: (opening: boolean, openingOnly: boolean, videoPrompt: string) => void;
+  onApplyEdit: (panels?: number[], cuts?: number[], edits?: ShotEdits) => void;
+  onApplyToGenerator: (opening: boolean, openingOnly: boolean, videoPrompt: string, generateAudio?: boolean) => void;
   onDownload: () => void;
   onEditInstructionChange: (value: string) => void;
   onSave: () => void;
@@ -121,12 +124,15 @@ function GeneratedBoard({
   const allowOpeningOnly = Boolean(canSendOpening && klingFirstFrame?.url && klingFirstFrame.url !== selectedImage.url);
   const firstOnly = openingOnly && allowOpeningOnly;
   const target = firstOnly ? STORYBOARD_OPENING_DESTINATION.id : destination;
+  const nativeSound = storyboardHasNativeSound(target);
+  const generateAudio = nativeSound ? undefined
+    : review.current?.generateAudio ?? resolveStoryboardGeneratorAudioEnabled(target, board.dialogue);
   const opening = (firstOnly || getStoryboardDestination(destination)?.opening) ? klingFirstFrame : null;
   const attached = firstOnly || useOpening ? opening : null;
   const cuts = isGridCount(frameCount) ? storyboardCuts(frameCount, durationSec, cutEdits ?? board.cuts) : undefined;
   const variant = target + (attached ? '/opening' : '');
   const suggested = buildStoryboardGeneratorPrompt({ ...board, cuts, targetModel: target, startFrameImageUrl: attached?.url });
-  const prompt = edits[variant]?.base === suggested ? edits[variant].text : suggested;
+  const { prompt, timingLinked } = reviewStoryboardPrompt(edits[variant], suggested, frameCount);
   const modified = prompt !== suggested;
   const updatePrompt = (text: string) => review.change({ prompts: { ...edits, [variant]: { base: suggested, text } } });
   const portrait = orientation === 'portrait';
@@ -144,6 +150,7 @@ function GeneratedBoard({
                 <Play className="size-4" />{copy.previewGrid}
               </Button>
               {previewOpen && <VisualBoardViewer src={selectedImage.url} count={frameCount} portrait={portrait}
+                sheetAspect={selectedImage.width && selectedImage.height ? selectedImage.width / selectedImage.height : undefined}
                 cuts={cuts} directions={board.directions} copy={copy} start={0} play durationSec={durationSec} onClose={() => setPreviewOpen(false)} />}
             </>
           )}
@@ -154,8 +161,9 @@ function GeneratedBoard({
         </div>
       </div>
       <StoryboardSequenceNav copy={copy} sequence={board.sequence} currentJobId={activeJobId} disabled={running}
+        boards={storyboardLineage(activeJobId, board, selectedImage, recentOutputs, review.reviewedCuts)}
         outputs={recentOutputs} onLocate={onLocate} />
-      <StoryboardPanelEditor copy={copy} image={selectedImage} frameCount={frameCount} portrait={portrait} cuts={cuts}
+      <StoryboardPanelEditor copy={copy} milo={milo} board={board} image={selectedImage} frameCount={frameCount} portrait={portrait} cuts={cuts}
         running={running} instruction={editInstruction} price={editPriceLabel} pricingReady={editPricingReady} unavailable={editPriceUnavailable}
         retry={retryPrice} onInstruction={onEditInstructionChange} onApply={onApplyEdit} onContinue={onContinue} />
       <fieldset disabled={running} className="min-w-0 space-y-3 rounded-xl border border-border bg-surface p-4 dark:bg-white/[0.04]">
@@ -197,11 +205,21 @@ function GeneratedBoard({
         ) : null}
         {!firstOnly ? <p className="text-xs leading-5 text-text-secondary">{copy.sendHelp}</p> : null}
         {board.sequence?.startSec ? <p className="text-xs text-text-secondary">{copy.localShots}</p> : null}
-        {cuts && <StoryboardTiming copy={copy} cuts={cuts} disabled={modified} onChange={value => review.change({ cuts: value })} />}
-        <StoryboardVideoPrompt copy={copy} prompt={prompt} locale={milo.locale}
-          context={milo.owner ? videoContext(milo.owner, board, cuts, target, Boolean(attached), milo) : undefined}
+        {cuts && <StoryboardTiming copy={copy} cuts={cuts} disabled={!timingLinked} onChange={value => review.change({ cuts: value })} />}
+        {nativeSound ? <p className="text-xs leading-5 text-text-secondary">{copy.nativeAudio}</p> : (
+          <div className="space-y-1">
+            <label className="inline-flex min-h-11 cursor-pointer items-center gap-2 text-sm font-medium">
+              <input type="checkbox" checked={generateAudio} className="size-4 shrink-0"
+                onChange={event => review.change({ generateAudio: event.currentTarget.checked })} />
+              {copy.generateAudio}
+            </label>
+            {!generateAudio && board.dialogue && <p className="text-xs text-text-secondary">{copy.audioMuted}</p>}
+          </div>
+        )}
+        <StoryboardVideoPrompt copy={copy} timingLinked={timingLinked} prompt={prompt} locale={milo.locale}
+          context={milo.owner ? videoContext(milo.owner, board, cuts, target, Boolean(attached), milo, generateAudio) : undefined}
           expectedImages={attached && !firstOnly ? 2 : 1} changed={modified} onChange={updatePrompt}
-          onReset={() => updatePrompt(suggested)} onSend={text => onApplyToGenerator(Boolean(attached), firstOnly, text)} />
+          onReset={() => updatePrompt(suggested)} onSend={text => onApplyToGenerator(Boolean(attached), firstOnly, text, generateAudio)} />
       </fieldset>
       <button type="button" className="text-sm text-text-secondary underline underline-offset-4" disabled={running} onClick={onShowExample}>
         {copy.viewExample}

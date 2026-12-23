@@ -17,10 +17,11 @@ type Props = {
   onChange: (value: string) => void;
   onReset: () => void;
   changed: boolean;
+  timingLinked: boolean;
   onSend?: (text: string) => void;
 };
 
-export function StoryboardVideoPrompt({ copy, context, expectedImages, locale, prompt, changed, onChange, onReset, onSend }: Props) {
+export function StoryboardVideoPrompt({ copy, context, expectedImages, locale, prompt, changed, timingLinked, onChange, onReset, onSend }: Props) {
   const milo = useVideoMilo();
   const input = useRef<HTMLTextAreaElement>(null);
   const [last, setLast] = useState<{ prompt: string; success: boolean } | null>(null);
@@ -47,12 +48,13 @@ export function StoryboardVideoPrompt({ copy, context, expectedImages, locale, p
         <span aria-live="polite">{status ? copy.copied : copy.copyPrompt}</span>
       </button>
     </div>
-    <p className="text-xs leading-5 text-text-secondary">{changed ? copy.timingWarning : copy.promptHelp}</p>
+    <p className="text-xs leading-5 text-text-secondary">{!timingLinked ? copy.timingWarning : changed ? copy.timingLinked : copy.promptHelp}</p>
     {!changed && prompt.includes('…') && <p className="text-xs font-medium text-text-primary">{copy.shortenedPrompt}</p>}
     {context && milo.open
       ? <StoryboardMiloWriter copy={copy} context={context} expectedImages={expectedImages} disabled={false}
           locale={locale} draft={prompt} onBlock={milo.setBlocked} onChange={onChange}>{editor}</StoryboardMiloWriter>
       : editor}
+    {prompt.length > STORYBOARD_GENERATOR_PROMPT_MAX_CHARS && <p role="alert" className="text-sm">{copy.promptTooLong}</p>}
     {status === false && <p role="status" className="text-xs text-text-secondary">{copy.copyManually}</p>}
     <div className="flex flex-wrap items-center justify-between gap-3">
       <span className="text-xs tabular-nums text-text-secondary">{prompt.length} / {STORYBOARD_GENERATOR_PROMPT_MAX_CHARS}</span>

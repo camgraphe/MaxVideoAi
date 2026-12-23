@@ -10,6 +10,7 @@ import { buildToolBreadcrumbJsonLd, buildToolHowToJsonLd, serializeJsonLd } from
 import { isCreatorToolPublic } from '@/lib/toolbox/creator-availability';
 import { directoryCopy } from '../../tool-directory';
 import { storyboardGuide } from './storyboard-guide';
+import { passengerExample } from './storyboard-passenger';
 import { StoryboardStudy } from './StoryboardStudy';
 import { StoryboardSequence } from './StoryboardSequence.client';
 import styles from './storyboard-guide.module.css';
@@ -43,7 +44,7 @@ export function StoryboardLandingPage({ locale }: { locale: AppLocale }) {
         </div>
       </div>
       <StoryboardSequence scene={scene}
-        labels={{ ...c.player, exampleLabel: c.art, frameNotice: c.art, outputTitle: scene.title, previous: c.previous, next: c.next, shots: c.shots }} />
+        labels={{ ...c.player, nextBoard: passengerExample(locale).next, exampleLabel: c.art, frameNotice: c.art, outputTitle: scene.title, previous: c.previous, next: c.next, shots: c.shots }} />
     </section>
     <section className={styles.guide}>
       <h2>{c.guide}</h2>

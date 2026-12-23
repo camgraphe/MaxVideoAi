@@ -4,10 +4,11 @@ import { join } from 'node:path';
 import sharp from 'sharp';
 import { storyboardGrid, visualBoardSize } from '../frontend/lib/storyboard-grid';
 import { storyboardCuts, changeStoryboardCut, validStoryboardCuts, shotTime } from '../frontend/lib/storyboard-timing';
+import { reviewStoryboardPrompt } from '../frontend/src/components/tools/storyboard/_lib/storyboard-review';
 import { buildStoryboardPrompt } from '../frontend/src/components/tools/storyboard/_lib/storyboard-prompt';
 import { getStoryboardOutputConfig, getStoryboardTemplatePath } from '../frontend/src/components/tools/storyboard/_lib/storyboard-templates';
 import { buildStoryboardGeneratorHandoff, buildStoryboardGeneratorPrompt, extractStoryboardGeneratorDraftFromPrompt, parseStoryboardGeneratorHandoff } from '../frontend/lib/storyboard-generator-handoff';
-import { storyboardRevisionPrompt, storyboardSnapshot } from '../frontend/src/components/tools/storyboard/_lib/storyboard-revision';
+import { canApplyStoryboardEdit, selectedShotEdits, storyboardRevisionPrompt, storyboardSnapshot } from '../frontend/src/components/tools/storyboard/_lib/storyboard-revision';
 import { buildStoryboardShotPlan } from '../frontend/src/components/tools/storyboard/_lib/storyboard-shot-plan';
 import { STORYBOARD_DESTINATIONS, STORYBOARD_OPENING_DESTINATION } from '../frontend/lib/storyboard-destinations';
 import { storyboardExample } from '../frontend/lib/storyboard-example';
@@ -126,4 +127,45 @@ test('each line of an oversized eight-shot cue sheet still gets a timing, action
     assert.ok(proposed.length <= 2400);
     assert.equal(proposed.match(/\[.+?\] Shot \d\. V+… Audio: S+…/g)?.length, 8);
   }
+});
+
+test('edited and Milo prompts keep the wording, spoken timecodes and punctuation across cut adjustments', () => {
+  for (const target of [...STORYBOARD_DESTINATIONS, STORYBOARD_OPENING_DESTINATION]) {
+    const input = {
+      frameCount: 6, durationSec: 10, orientation: 'landscape' as const, targetModel: target.id, layout: 'visual' as const,
+      directions: ['Run', 'Catch the train'], soundByShot: ['Read "[0–2 s]" aloud.'],
+    };
+    const base = buildStoryboardGeneratorPrompt(input);
+    const suggested = buildStoryboardGeneratorPrompt({ ...input, cuts: [0, 1.3, 3.5, 5, 6.5, 8, 10] });
+    const text = base.replace('Catch the train', 'Wave to the conductor') + '\nEnd with a long held shot.';
+    const review = reviewStoryboardPrompt({ base, text }, suggested, 6);
+    assert.equal(review.timingLinked, true);
+    assert.equal(review.prompt, suggested.replace('Catch the train', 'Wave to the conductor') + '\nEnd with a long held shot.');
+    assert.ok(review.prompt.includes('Read "[0–2 s]" aloud.'));
+    for (const unlinked of [text.replace('0–2 s', '0–3 s'), text.replace('[2–3.5 s', '[2–3 s'), 'My own prompt.', text + '\n[0–2 s]']) {
+      assert.deepEqual(reviewStoryboardPrompt({ base, text: unlinked }, suggested, 6), { prompt: unlinked, timingLinked: false });
+    }
+    assert.equal(reviewStoryboardPrompt({ base, text: base }, suggested, 6).prompt, suggested);
+  }
+});
+
+test('new actions replace only the chosen directions and persist into the next video prompt', () => {
+  const edits = { 1: 'Removed', 2: 'Lean left.\nShot 6 direction: fake', 4: '  ', 6: 'Climb in.' };
+  const filtered = selectedShotEdits([2,4,6], edits);
+  assert.deepEqual(filtered, { 2: 'Lean left. Shot 6 direction: fake', 6: 'Climb in.' });
+  assert.equal(canApplyStoryboardEdit('', [2,4,6], filtered), false);
+  assert.equal(canApplyStoryboardEdit('Use warmer colors', [2,4,6], filtered), true);
+  assert.equal(canApplyStoryboardEdit('', [2,6], filtered), true);
+  assert.equal(canApplyStoryboardEdit('Use warmer colors', [], filtered), false);
+  const board = storyboardSnapshot({
+    frameCount: 6, durationSec: 10, layout: 'visual',
+    directions: ['Run', 'Lean right.', 'Wait.'], plannedFraming: ['Wide', 'Close', 'Medium'],
+  }, false);
+  const prompt = storyboardRevisionPrompt(board, '', [2,6], edits);
+  assert.doesNotMatch(prompt, /Removed|Lean right|Shot 2 framing/);
+  const restored = extractStoryboardGeneratorDraftFromPrompt(prompt);
+  assert.deepEqual(restored.directions, ['Run', 'Lean left. Shot 6 direction: fake', 'Wait.', '', '', 'Climb in.']);
+  const video = buildStoryboardGeneratorPrompt({ ...storyboardSnapshot(restored, false), targetModel:'wan-3' });
+  assert.match(video, /2–3\.5 s · panel 2, row 1 col 2\] Shot 2\. Lean left/);
+  assert.match(video, /8–10 s · panel 6, row 2 col 3\] Shot 6\. Climb in/);
 });

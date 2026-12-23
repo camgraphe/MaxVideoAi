@@ -870,3 +870,27 @@ test('a Recast guide choice waits for the selected kind of performance before qu
     assert.equal(direct.requests.some(r => r.url.endsWith('/prepare') || r.url.endsWith('/confirm')), false);
   } finally { await direct.dispose(); }
 });
+
+for (const method of ['match', 'direct'] as const) {
+  test('Recast restores the guest method ' + method + ' and never auto-generates on sign-in', async () => {
+    const f = await mount(false, undefined, true);
+    try {
+      f.w.libraryAccess = { userId: null, onSignIn() {}, captureAccountRequest: () => null };
+      await f.act(async () => f.w.fx.render());
+      const text = {
+        method, prompt: 'Hold on the singer at the microphone.', dialogue: '',
+        resolution: '720p', aspectRatio: 'auto', manualSeconds: null,
+      };
+      assert.equal(stageGuestCreation(f.w.sessionStorage, '/app/tools/character-builder', JSON.stringify(text), 'recast-once'), true);
+      f.w.history.replaceState({}, '', '/app/tools/character-builder?mode=recast&continueDraft=recast-once');
+      f.w.accountId = 'account-A';
+      f.w.libraryAccess.userId = 'account-A';
+      await f.act(async () => f.w.fx.render());
+      assert.equal(f.doc.querySelector('textarea').value, text.prompt);
+      assert.equal(f.button(method === 'match' ? 'Suivre la prise' : 'Nouvelle prise').getAttribute('aria-pressed'), 'true');
+      assert.equal(f.w.sessionStorage.getItem('maxvideoai:guest-creation:v1'), null);
+      assert.equal(f.uploads.length, 0);
+      assert.equal(f.requests.some(r => r.url.endsWith('/prepare') || r.url.endsWith('/confirm')), false);
+    } finally { await f.dispose(); }
+  });
+}

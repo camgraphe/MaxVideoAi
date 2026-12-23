@@ -148,6 +148,14 @@ test('the public storyboard is a single six-frame sheet with real timestamps, co
       assert.ok(button.textContent?.includes(times[i]));
       assert.ok(prompt.includes(`[${times[i]} · panel ${i + 1}, row ${i < 3 ? 1 : 2} col ${1 + i % 3}] Shot ${i + 1}.`));
     });
+    const second = page.getElementById('continue-storyboard')!;
+    assert.equal(art.querySelector('a[href="#continue-storyboard"]')?.hash, '#continue-storyboard');
+    assert.equal(second.querySelectorAll('figure [role=group] button').length, 8);
+    assert.equal(second.querySelector('img')?.getAttribute('loading'), 'lazy');
+    assert.match(second.querySelector('figure [role=group] button')!.textContent!, /10–12 s/);
+    const secondPrompt = second.querySelector('pre')!.textContent!;
+    assert.match(secondPrompt, /0–2 s · panel 1, row 1 col 1/);
+    assert.match(secondPrompt, /13–15 s · panel 8, row 2 col 4/);
     assert.equal(page.querySelectorAll('#examples article a[href^="/video/"]').length, 3);
     assert.ok(page.querySelector('#storyboard-to-video a[href="/app/tools/storyboard?example=high-tide&lang=' + locale + '"]'));
     assert.match(page.body.textContent!, /Milo/);

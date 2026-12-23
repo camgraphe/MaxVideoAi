@@ -58,6 +58,10 @@ test('video watch modules own rendering and helper contracts', () => {
   const disclosureSource = readFileSync(join(root,'frontend/components/examples/ExampleReaderDisclosure.client.tsx'),'utf8');
   assert.match(contentSource,/export async function VideoWatchContent/);
   assert.match(contentSource,/ExampleReaderContent/,'direct page shares the gallery reader');
+  const guides = readFileSync(join(root, 'frontend/app/(public-watch)/video/[id]/_components/VideoWatchGuides.tsx'), 'utf8');
+  assert.match(contentSource, /eligiblePath && <VideoWatchGuides/);
+  assert.match(guides, /academyStudyLink\(locale, path\)/);
+  assert.match(guides, /storyboardStudyLink\(locale, path\)/);
   assert.match(contentSource,/buildExampleWatchDetail/,'server owns public projection and quotes');
   assert.match(contentSource,/headingLevel="h1"/,'standalone reader owns one page heading');
   assert.match(contentSource,/videoJsonLd/);assert.match(contentSource,/breadcrumbJsonLd/);

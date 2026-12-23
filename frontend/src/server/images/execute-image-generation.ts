@@ -44,7 +44,7 @@ import { executeDirectImageProviderIfAvailable } from './image-direct-provider-e
 import { assertGoogleVertexImageAvailable } from './google-vertex-image-execution';
 import {
   normalizeImageGenerationMetadata, normalizeOptionalBoolean, resolveImageEnumSetting,
-  resolveImageGenerationOutputSettings, resolveImageMaskUrl,
+  resolveImageGenerationOutputSettings, resolveImageMaskUrl, resolveImageSeed,
 } from './image-generation-normalization';
 import {
   executeImageProviderWithLumaAgentsDirectFallback,
@@ -167,10 +167,7 @@ export async function executeImageGeneration({
     providerImageSize = customSizeResult.size;
   }
 
-  const normalizedSeed =
-    getImageInputField(engine, 'seed', mode) && typeof body.seed === 'number' && Number.isFinite(body.seed)
-      ? Math.round(body.seed)
-      : null;
+  const normalizedSeed = resolveImageSeed(engine, mode, body.seed);
   const { outputFormat, quality, background, style } = resolveImageGenerationOutputSettings({
     engine, mode, body, extras: engineResponseExtras,
   });

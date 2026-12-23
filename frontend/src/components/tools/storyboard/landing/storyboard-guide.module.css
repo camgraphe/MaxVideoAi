@@ -95,3 +95,13 @@
 @media (max-width: 860px) {
   .study { grid-template-columns: minmax(0, 1fr); gap: 32px; }
 }
+
+.legend small a { color: var(--text-primary); text-decoration: underline; text-underline-offset: .23em; }
+.study .storyTiming { margin-top: 12px; }
+.passenger { position: relative; border-radius: 10px; overflow: hidden; aspect-ratio: 1672/941; background: #15231d; }
+.passenger img { display: block; width: 100%; height: auto; }
+.passenger .strip { grid-template-columns: repeat(4, minmax(0,1fr)); }
+.passenger .strip button:hover { box-shadow: inset 0 0 0 2px #f4cb73; }
+.double { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-top: 13px; font-size: 15px; font-weight: 560; }
+.double button { display: inline-flex; gap: 7px; align-items: center; min-height: 44px; padding: 8px 13px; border: 1px solid var(--hairline); border-radius: 8px; font-size: 14px; cursor: pointer; }
+.double button:hover { border-color: currentColor; }

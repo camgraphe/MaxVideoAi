@@ -1,10 +1,7 @@
 import { PageUpdate } from '@/components/seo/PageUpdate';
 import { resolveVideoSitemapDates } from '@/server/sitemaps/video-dates';
-import { academyCopy } from '@/lib/academy/copy';
 import Link from 'next/link';
 import { Suspense } from 'react';
-import { storyboardStudyLink } from '@/lib/storyboard-examples';
-import { academyStudyLink } from '@/lib/academy/entry-links';
 import { cookies } from 'next/headers';
 import { ExampleReaderContent } from '@/components/examples/ExampleReaderContent';
 import { readerCopy } from '@/components/examples/example-reader-copy';
@@ -18,6 +15,7 @@ import { localizeMarketingPathname } from '@/lib/i18n/marketing-locale-switch';
 import { videoWatchCopy } from '../_lib/video-watch-copy';
 import { FALLBACK_POSTER, FALLBACK_THUMB, SITE, serializeJsonLd, toAbsoluteUrl, toDurationIso, type WatchPageData } from '../_lib/video-watch-page-utils';
 import { DeferredVideoWatchRelatedExamples, VideoWatchRelatedExamples } from './VideoWatchRelatedExamples';
+import { VideoWatchGuides } from './VideoWatchGuides';
 import { VideoUnavailableState } from './VideoUnavailableState';
 
 type Props = { page: WatchPageData; quoteContext?: ExampleWatchDetailContext; deferRelated?: boolean; review?: never }
@@ -32,8 +30,6 @@ export async function VideoWatchContent({ page, quoteContext, deferRelated = fal
   const copy = videoWatchCopy(locale);
   if (!detail) return <VideoUnavailableState backHref={localizeMarketingPathname(page?.signals.parentPath ?? '/examples', locale)}/>;
   const eligiblePath = page?.isEligible ? new URL(page.signals.canonicalUrl).pathname : null;
-  const study = eligiblePath ? academyStudyLink(locale, eligiblePath) : null;
-  const storyboard = eligiblePath ? storyboardStudyLink(locale, eligiblePath) : null;
   const playbackPoster = page
     ? buildOptimizedPosterUrl(page.video.thumbUrl ?? FALLBACK_POSTER, { width: 1200, quality: 72 }) ?? page.video.thumbUrl ?? FALLBACK_POSTER
     : detail.posterUrl;
@@ -108,15 +104,7 @@ export async function VideoWatchContent({ page, quoteContext, deferRelated = fal
         />
       </p>
     )}
-    {storyboard && <p className="mt-5 px-5 text-sm leading-6 sm:px-0" data-storyboard-guide>
-      <Link href={storyboard.href} prefetch={false} className="font-medium underline underline-offset-4 hover:text-brand">
-        {storyboard.label}
-      </Link>
-    </p>}
-    {study && <p className="mt-5 px-5 text-sm leading-6 sm:px-0" data-academy-guides="film">
-      <span className="text-text-secondary">{academyCopy[locale].guide} · </span>
-      <Link href={study.href} prefetch={false} className="font-medium underline underline-offset-4 hover:text-brand">{study.title}</Link>
-    </p>}
+    {eligiblePath && <VideoWatchGuides locale={locale} path={eligiblePath} />}
     {page && (deferRelated ? <Suspense fallback={null}><DeferredVideoWatchRelatedExamples page={page} locale={locale}/></Suspense>
       : page.related.length > 0 && <div className="mt-8 px-5 sm:px-0"><VideoWatchRelatedExamples related={page.related} locale={locale}/></div>)}
     {webPageJsonLd && <script type="application/ld+json" dangerouslySetInnerHTML={{__html:serializeJsonLd(webPageJsonLd)}}/>}

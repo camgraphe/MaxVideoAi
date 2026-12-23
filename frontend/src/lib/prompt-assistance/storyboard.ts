@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { validStoryboardPanels } from '@/lib/storyboard-sequence';
 import { validStoryboardCuts } from '@/lib/storyboard-timing';
 
 const shotCount = z.union([z.literal(4), z.literal(6), z.literal(8)]);
@@ -17,7 +18,10 @@ export const storyboardContextSchema = z.object({
   board: z.number().int().positive().optional(),
   preceding: z.boolean().optional(),
   attachedOpening: z.boolean().optional(),
-}).strict().refine(value => validStoryboardCuts(value.count, { 4: 6, 6: 10, 8: 15 }[value.count], value.cuts),
+  editShots: z.array(z.number().int()).min(1).max(8).optional(),
+}).strict().refine(value => !value.editShots || (!value.preceding && !value.attachedOpening
+  && validStoryboardPanels(value.editShots, value.count)), 'Invalid selection for a storyboard edit.')
+  .refine(value => validStoryboardCuts(value.count, { 4: 6, 6: 10, 8: 15 }[value.count], value.cuts),
   'Shot times must match the storyboard duration.');
 
 export type StoryboardContext = z.infer<typeof storyboardContextSchema>;

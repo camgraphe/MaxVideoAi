@@ -20,7 +20,8 @@ export const promptAssistanceDraftSchema = z.object({
   references:z.array(promptReferenceLocationSchema.extend({label:z.string().max(40),ref:toolAssetRefSchema.nullable()})).max(MAX_GENERATION_REFERENCES),
 }).strict().refine(value=>!value.workflow||(promptWorkflows[value.surface] as readonly string[]).includes(value.workflow),'Workflow does not belong to this generator.')
   .refine(draft => draft.workflow === 'storyboard'
-    ? Boolean(draft.storyboard && draft.target === 'prompt' && !draft.readOnlyText)
+    ? Boolean(draft.storyboard && draft.target === 'prompt' && !draft.readOnlyText
+      && (!draft.storyboard.editShots || draft.surface === 'image'))
     : !draft.storyboard, 'Storyboard context only belongs to the storyboard editor.')
   .refine(draft => {
     if (draft.workflow === 'soundtrack' || draft.workflow === 'soundtrack-voice') {

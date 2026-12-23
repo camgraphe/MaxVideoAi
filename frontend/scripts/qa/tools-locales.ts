@@ -41,11 +41,11 @@ const fixtures: LocaleFixture[] = [
     englishPath: '/tools/storyboard',
     localizableInternalPaths: TOOLS_INTERNAL_PATHS,
     requiredTextByLocale: {
-      fr: ['Du scénario au découpage', 'Essayer cette scène'],
-      es: ['Del guion a la secuencia', 'Probar esta escena'],
+      fr: ['Comment créer un storyboard pour une vidéo IA', 'Essayer cette scène'],
+      es: ['Cómo crear un storyboard para video con IA', 'Probar esta escena'],
     },
     forbiddenTextByLocale: {
-      fr: ['From a brief to a sequence'], es: ['From a brief to a sequence'],
+      fr: ['How to make a storyboard for AI video'], es: ['How to make a storyboard for AI video'],
     },
   },
   {

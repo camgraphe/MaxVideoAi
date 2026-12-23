@@ -1,9 +1,10 @@
 'use client';
 import Image from 'next/image';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { ChevronLeft, ChevronRight, Pause, Play, X } from 'lucide-react';
 import { shotTime, storyboardCuts } from '@/lib/storyboard-timing';
 import { storyboardGrid, visualBoardSize, type GridCount } from '@/lib/storyboard-grid';
+import type { storyboardPlayback } from '../_lib/storyboard-lineage';
 import type { StoryboardExample } from '@/lib/storyboard-example';
 
 export type ViewerCopy = Record<'exampleLabel' | 'close' | 'frameNotice' | 'outputTitle' | 'pause' | 'play' | 'shotLabel', string>;
@@ -11,7 +12,7 @@ export type ViewerCopy = Record<'exampleLabel' | 'close' | 'frameNotice' | 'outp
 type ViewerProps = {
   title: string;
   subtitle: string;
-  shots: ReadonlyArray<{ label: string; beat: string }>;
+  shots: ReadonlyArray<{ label: string; beat: string; board?: number; aspect?: number }>;
   portrait?: boolean;
   aspectRatio?: number;
   cuts: number[];
@@ -34,10 +35,10 @@ export function StoryboardExampleViewer({ example, sheet, ...controls }: Control
 }
 
 /** Read the verified original in place. No image optimizer, canvas export, upload or additional job. */
-export function VisualBoardViewer({ src, count, portrait, directions, example, ...controls }: Omit<Controls, 'cuts'> & {
+export function VisualBoardViewer({ src, count, sheetAspect, portrait, directions, example, ...controls }: Omit<Controls, 'cuts'> & {
   example?: StoryboardExample;
   cuts?: number[];
-  src: string; count: GridCount; portrait: boolean; directions: string[];
+  src: string; count: GridCount; portrait: boolean; directions: string[]; sheetAspect?: number;
 }) {
   const { columns, rows, cells } = storyboardGrid(count, portrait);
   const { copy } = controls;
@@ -48,15 +49,45 @@ export function VisualBoardViewer({ src, count, portrait, directions, example, .
     beat: directions[i]?.trim() ?? '',
   }));
   return <StoryboardViewer {...controls} cuts={cuts} title={example?.title ?? copy.outputTitle} subtitle={example ? copy.exampleLabel : copy.frameNotice}
-    shots={shots} portrait={portrait} aspectRatio={(width / columns) / (height / rows)}
-    renderFrame={index => {
-      const { x, y } = cells[index];
-      // Small inset compensates for the template gutters and slight shifts in the rendered dividers.
-      return <div className="absolute -inset-[1.65%]" data-storyboard-frame={index + 1}>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={src} alt={shots[index].label} className="absolute max-w-none"
-          style={{ width: `${columns * 100}%`, height: `${rows * 100}%`, left: `-${x * 100}%`, top: `-${y * 100}%` }} />
-      </div>;
+    shots={shots} portrait={portrait} aspectRatio={(sheetAspect ?? width / height) * rows / columns}
+    renderFrame={index => <StoryboardFrame src={src} count={count} portrait={portrait} index={index} label={shots[index].label} />} />;
+}
+
+export function StoryboardFrame({ src, count, portrait, index, label }: {
+  src: string; count: GridCount; portrait: boolean; index: number; label: string;
+}) {
+  const { columns, rows, cells } = storyboardGrid(count, portrait);
+  const { x, y } = cells[index];
+  // Small inset compensates for the template gutters and slight shifts in rendered dividers.
+  return <div className="absolute -inset-[1.65%]" data-storyboard-frame={index + 1}>
+    {/* eslint-disable-next-line @next/next/no-img-element */}
+    <img src={src} alt={label} className="absolute max-w-none"
+      style={{ width: `${columns * 100}%`, height: `${rows * 100}%`, left: `-${x * 100}%`, top: `-${y * 100}%` }} />
+  </div>;
+}
+
+export function StoryboardSceneViewer({ sequence, copy, onClose, start = 0, play = true }: {
+  start?: number;
+  play?: boolean;
+  sequence: NonNullable<ReturnType<typeof storyboardPlayback>>;
+  copy: ViewerCopy & Record<'boardLabel' | 'series', string>;
+  onClose: () => void;
+}) {
+  const { frames, durationSec, cuts } = sequence;
+  const shots = frames.map(({ board, index }) => {
+    const { width, height } = visualBoardSize(board.count, board.portrait, 1536);
+    const { columns, rows } = storyboardGrid(board.count, board.portrait);
+    return {
+      board: board.number, aspect: (board.sheetAspect ?? width / height) * rows / columns,
+      label: `${copy.boardLabel} ${board.number} · ${copy.shotLabel} ${index + 1}`,
+      beat: board.directions[index] ?? '',
+    };
+  });
+  return <StoryboardViewer shots={shots} title={copy.series} subtitle={copy.frameNotice}
+    start={start} play={play} copy={copy} onClose={onClose} cuts={cuts} durationSec={durationSec}
+    renderFrame={i => {
+      const { board, index } = frames[i];
+      return <StoryboardFrame src={board.src} count={board.count} portrait={board.portrait} index={index} label={shots[i].label} />;
     }} />;
 }
 
@@ -68,7 +99,14 @@ function StoryboardViewer({ title, subtitle, shots, portrait, cuts, aspectRatio 
   const interval = Math.round((cuts[index + 1] - cuts[index]) * 1000);
   const remaining = useRef<number | null>(null);
   const seeking = useRef(false);
+  const keyboardSeek = useRef(false);
+  useLayoutEffect(() => {
+    if (!keyboardSeek.current) return;
+    keyboardSeek.current = false;
+    dialog.current?.querySelector<HTMLButtonElement>('[data-viewer-shot][aria-pressed=true]')?.focus({ preventScroll: true });
+  }, [index]);
   const current = shots[index];
+  const ratio = current.aspect ?? aspectRatio;
   useEffect(() => {
     if (!dialog.current?.open) dialog.current?.showModal();
     const hide = () => { if (document.hidden) setPlaying(false); };
@@ -108,6 +146,7 @@ function StoryboardViewer({ title, subtitle, shots, portrait, cuts, aspectRatio 
     onKeyDown={event => {
       if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
         event.preventDefault();
+        keyboardSeek.current = true;
         jump(index + (event.key === 'ArrowLeft' ? -1 : 1));
       }
     }}>
@@ -116,7 +155,7 @@ function StoryboardViewer({ title, subtitle, shots, portrait, cuts, aspectRatio 
       <button type="button" aria-label={copy.close} className="rounded-full p-2.5 hover:bg-surface-2" onClick={() => dialog.current?.close()}><X /></button>
     </div>
     <div className="relative mx-auto w-full overflow-hidden rounded-xl bg-black"
-      style={{ aspectRatio, maxWidth: `${(portrait ? 60 : 62) * aspectRatio}dvh` }}>
+      style={{ aspectRatio: ratio, maxWidth: `${(portrait || ratio < 1 ? 60 : 62) * ratio}dvh` }}>
       {renderFrame(index, playing)}
     </div>
     <div className="flex items-center gap-2">
@@ -124,8 +163,8 @@ function StoryboardViewer({ title, subtitle, shots, portrait, cuts, aspectRatio 
         {playing ? <Pause size={19} /> : <Play size={19} />}
       </button>
       <div className="flex flex-1 gap-1">
-        {shots.map((shot, i) => (
-          <button type="button" key={i} onClick={() => jump(i)} aria-pressed={i === index}
+        {shots.map((shot, i) => shot.board === current.board && (
+          <button type="button" data-viewer-shot key={i} onClick={() => jump(i)} aria-pressed={i === index}
             style={{ flex: cuts[i + 1] - cuts[i] }} className="group min-h-11" aria-label={shot.label + ' · ' + (i + 1) + ' / ' + count}>
             <span className="block h-1.5 rounded-full bg-border group-hover:bg-text-secondary group-aria-pressed:bg-brand" />
           </button>

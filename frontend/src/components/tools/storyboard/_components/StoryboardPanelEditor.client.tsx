@@ -1,8 +1,14 @@
 /* eslint-disable @next/next/no-img-element */
 'use client';
 
-import { useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { ArrowUpRight, Check, ImagePlus, Loader2, Pencil, X } from 'lucide-react';
+import { canApplyStoryboardEdit, selectedShotEdits, type ShotEdits } from '../_lib/storyboard-revision';
+import { StoryboardPlanAssistant } from './StoryboardPlanAssistant.client';
+import type { StoryboardMiloOptions } from '../_lib/storyboard-milo';
+import type { storyboardSnapshot } from '../_lib/storyboard-revision';
+import { getStoryboardEditOutputConfig } from '../_lib/storyboard-templates';
+import { StoryboardFrame } from './StoryboardViewer.client';
 import { isGridCount, storyboardGrid } from '@/lib/storyboard-grid';
 import { shotTime } from '@/lib/storyboard-timing';
 import { Button } from '@/components/ui/Button';
@@ -13,6 +19,8 @@ type Props = {
   copy: StoryboardCopy;
   image: StoryboardGeneratedImage;
   frameCount: number;
+  board: ReturnType<typeof storyboardSnapshot>;
+  milo: StoryboardMiloOptions;
   portrait: boolean;
   cuts?: number[];
   running: boolean;
@@ -22,18 +30,30 @@ type Props = {
   unavailable: boolean;
   retry: () => void;
   onInstruction: (value: string) => void;
-  onApply: (panels?: number[], cuts?: number[]) => void;
+  onApply: (panels?: number[], cuts?: number[], edits?: ShotEdits) => void;
   onContinue?: () => void;
 };
 
-export function StoryboardPanelEditor({ copy, image, frameCount, portrait, cuts, running,
+export function StoryboardPanelEditor({ copy, image, frameCount, portrait, cuts, board, milo, running,
   instruction, price, pricingReady, unavailable, retry, onInstruction, onApply, onContinue }: Props) {
   const [editing, setEditing] = useState(false);
+  const [edits, setEdits] = useState<ShotEdits>({});
+  const [writing, setWriting] = useState(false);
+  const fields = useRef<HTMLDetailsElement>(null);
+  const { onPlanBlocked } = milo;
+  const blockEdit = useCallback((value: boolean) => {
+    setWriting(value);
+    onPlanBlocked(value);
+  }, [onPlanBlocked]);
   const [whole, setWhole] = useState(false);
   const [selected, setSelected] = useState<number[]>([]);
   const grid = onContinue && isGridCount(frameCount) ? storyboardGrid(frameCount, portrait) : null;
   const choosing = editing && !whole && grid;
-  const valid = !choosing || selected.length > 0;
+  const panels = choosing ? selected : undefined;
+  const changes = selectedShotEdits(panels, edits);
+  const directions = Array.from({ length: Math.min(frameCount, 8) }, (_, i) =>
+    changes[i + 1] || board.directions[i] || board.plannedFraming?.[i]?.slice(0, 150) || '');
+  const valid = canApplyStoryboardEdit(instruction, panels, changes);
   const change = (n: number) => {
     setSelected(current => current.includes(n) ? current.filter(i => i !== n) : [...current, n].sort((a,b) => a - b));
   };
@@ -84,11 +104,51 @@ export function StoryboardPanelEditor({ copy, image, frameCount, portrait, cuts,
         value={instruction} maxLength={1200} aria-label={copy.editLabel} rows={3}
         onChange={event => onInstruction(event.currentTarget.value)}
         placeholder={choosing ? copy.editPanelExample : copy.editPlaceholder} />
+      {choosing && isGridCount(frameCount) && selected.length > 0 && (
+        <div className="space-y-2">
+        {cuts && <StoryboardPlanAssistant key={selected.join(',')} copy={copy} disabled={running}
+          scene={{ count: frameCount, cuts, editShots: selected, layout: board.layout,
+            orientation: board.orientation, board: board.sequence?.number ?? 1, notes: instruction,
+            scene: board.subject.slice(0, 2200), action: board.action.slice(0, 2600), dialogue: board.dialogue.slice(0, 3000) }}
+          directions={directions}
+          milo={{ ...milo, inputs: [{ ref: milo.boardRef }], config: getStoryboardEditOutputConfig(image),
+            onPlanBlocked: blockEdit, onDirections(next) {
+              const updated = { ...edits };
+              selected.forEach(n => { if (next[n - 1] !== directions[n - 1]) updated[n] = next[n - 1]; });
+              setEdits(updated);
+              if (fields.current) fields.current.open = true;
+            } }} />}
+        <details ref={fields} className="rounded-lg border border-border bg-bg p-3">
+          <summary className="cursor-pointer text-sm font-semibold">{copy.perShotEdit}{Object.keys(changes).length > 0 && ' · ' + Object.keys(changes).length}</summary>
+          <p className="mt-2 text-xs leading-5 text-text-secondary">{copy.perShotEditHelp}</p>
+          <div className="mt-2 space-y-3">
+            {selected.map(n => (
+              <label key={n} className="flex items-center gap-3">
+                {image.width && image.height ? (
+                  <span className={`relative block shrink-0 overflow-hidden rounded-md ${portrait ? 'w-10' : 'w-16 sm:w-24'}`}
+                    style={{ aspectRatio: image.width / image.height * choosing.rows / choosing.columns }}>
+                    <StoryboardFrame src={image.url} label="" count={frameCount} portrait={portrait} index={n - 1} />
+                  </span>
+                ) : null}
+                <span className="min-w-0 flex-1 text-xs font-medium tabular-nums">
+                  {copy.shotLabel} {n}{cuts && ' · ' + shotTime(cuts, n - 1)}
+                  <textarea rows={2} maxLength={150} aria-label={`${copy.newDirection} ${n}`}
+                    placeholder={board.directions[n - 1]} value={edits[n] ?? ''}
+                    onChange={event => setEdits({ ...edits, [n]: event.currentTarget.value })}
+                    className="mt-1 block w-full resize-y rounded-md border border-border bg-surface p-2 text-sm font-normal" />
+                </span>
+              </label>
+            ))}
+          </div>
+          {!valid && <p role="status" className="mt-2 text-xs">{copy.missingEdit}</p>}
+        </details>
+        </div>
+      )}
       <div className="flex flex-wrap items-center justify-between gap-3">
         {choosing && <p className="max-w-md text-xs leading-5 text-text-secondary">{copy.keepOthers}</p>}
         {unavailable ? <button type="button" className="min-h-10 text-sm underline" onClick={retry}>{copy.retryPrice}</button> :
-          <Button type="button" variant="primary" disabled={!valid || !instruction.trim() || running || !pricingReady}
-            onClick={() => onApply(choosing ? selected : undefined, cuts)}>
+          <Button type="button" variant="primary" disabled={!valid || writing || running || !pricingReady}
+            onClick={() => onApply(panels, cuts, changes)}>
             <Pencil size={16} />{copy.editAction} · {price}
           </Button>}
       </div>
