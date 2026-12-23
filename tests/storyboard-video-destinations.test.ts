@@ -245,3 +245,51 @@ test('each public sample is an exact original with a supported file type and sha
     }
   }
 });
+
+test('a crop carried by its asset identity fits the live Kling input for all native clean boards', async () => {
+  const { storyboardOpeningCrop } = await import('../frontend/lib/storyboard-opening');
+  const { getStoryboardOutputConfig } = await import('../frontend/src/components/tools/storyboard/_lib/storyboard-templates');
+  const { needsReferencePreflight } = await import('../frontend/src/lib/reference-rights');
+  assert.equal(needsReferencePreflight('/api/tools/storyboard/frame', 'POST', '{}'), true);
+  const engine = engines.find(entry => entry.id === opening.targetModel)!;
+  const field = engine.inputSchema!.required!.concat(engine.inputSchema!.optional ?? []).find(item => item.id === 'image_url')!;
+  const ref = { type: 'asset', kind: 'image', assetId: 'ma_' + '7'.repeat(32) } as const;
+  for (const tier of ['hd', '4k', 'ultra'] as const) {
+    for (const orientation of ['portrait', 'landscape'] as const) {
+      for (const frameCount of [4, 6, 8] as const) {
+        const { resolution, customImageSize } = getStoryboardOutputConfig(tier, orientation, 'visual', frameCount);
+        const [w, h] = resolution.split('x').map(Number);
+        const shape = customImageSize ?? { width: w, height: h };
+        const portrait = orientation === 'portrait';
+        const geometry = storyboardOpeningCrop(shape, frameCount, portrait);
+        assert.ok(geometry);
+        const { crop, output, enlarged } = geometry;
+        assert.equal(enlarged, tier === 'hd' && frameCount === 8);
+        assert.ok(crop.left + crop.width < shape.width / (portrait ? 2 : frameCount / 2));
+        assert.ok(crop.top + crop.height < shape.height / (portrait ? frameCount / 2 : 2));
+        assert.equal(output.width / output.height, portrait ? 9 / 16 : 16 / 9);
+        assert.ok(Math.min(output.width, output.height) >= 300);
+        const eligibility = getMediaInputEligibility({ asset: { kind: 'image', url: 'opening.png',
+          mime: 'image/png', size: output.width * output.height * 4, ...output }, field, engine, mode: 'i2v', context: 'file' });
+        assert.notEqual(eligibility.status, 'blocked', JSON.stringify(eligibility));
+        const raw = JSON.stringify(buildStoryboardGeneratorHandoff({
+          ...opening, frameCount, durationSec: ({ 4:6, 6:10, 8:15 })[frameCount], orientation,
+          startFrameRef: ref, startFrameJobId: null, startFrameWidth: output.width, startFrameHeight: output.height,
+        }));
+        assert.ok(!raw.includes(board.imageUrl) && !raw.includes(board.thumbUrl));
+        const handoff = parseStoryboardGeneratorHandoff(raw);
+        assert.ok(handoff);
+        const state = buildWorkspaceStoryboardHandoffState(handoff, engines, null);
+        const first = state.inputAssets.image_url?.[0];
+        assert.equal(first?.assetId, ref.assetId);
+        assert.equal(first?.id, ref.assetId);
+        assert.deepEqual(first?.ref, ref);
+        assert.equal(first?.storyboardJobId, undefined);
+        assert.equal(first?.url, opening.startFrameImageUrl);
+        assert.equal(state.form.mode, 'i2v');
+        assert.equal(storyboardOpeningCrop(shape, frameCount, !portrait), undefined);
+      }
+    }
+  }
+  assert.equal(storyboardOpeningCrop({ width: 1280, height: 720 }, 6, false), undefined);
+});

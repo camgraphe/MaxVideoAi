@@ -21,7 +21,9 @@
 .left > * { flex: none; min-width: 0; }
 .dialog small { color: var(--hot); font-size: 13px; }
 .preview { border-radius: 7px; background: #101113; display: grid; place-items: center; overflow: hidden; min-height: 107px; }
-.preview img { object-fit: contain; max-height: clamp(130px,26dvh,236px); width: 100%; }
+.crop { position: relative; overflow: hidden; }
+.crop img { position: absolute; max-width: none; max-height: none; }
+.preview > img { object-fit: contain; max-height: clamp(130px,26dvh,236px); width: 100%; }
 .stats { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: 13px; font-variant-numeric: tabular-nums; }
 .stats span + span::before { content: '·'; margin-right: 8px; color: #bfbfc4; }
 .attached { display: flex; align-items: center; gap: 7px; color: #cbccd3; font-size: 14px; }

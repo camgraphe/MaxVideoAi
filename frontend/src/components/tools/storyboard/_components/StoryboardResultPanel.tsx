@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ArrowRight, Clapperboard, Film, List, Pencil, Plus, Replace, Save } from 'lucide-react';
 import type { StoryboardDestinationId, StoryboardVideoResolution } from '@/lib/storyboard-destinations';
 import { isGridCount, type GridCount } from '@/lib/storyboard-grid';
+import { storyboardOpeningCrop } from '@/lib/storyboard-opening';
 import { scriptFields, scriptWithCues, type StoryboardScript } from '@/lib/storyboard-script';
 import type { StoryboardContext } from '@/lib/prompt-assistance/storyboard';
 import { useStoryboardGuestLogin } from '../_hooks/useStoryboardGuestDraft';
@@ -71,8 +72,8 @@ type StoryboardResultPanelProps = {
   canSendOpening: boolean;
   orientation: StoryboardOrientation;
   onApplyEdit: (panels?: number[], cuts?: number[], edits?: ShotEdits, saved?: StoryboardScript) => void;
-  onApplyExample: (count: GridCount, portrait: boolean, prompt: string, audio?: boolean, resolution?: StoryboardVideoResolution, rescue?: boolean) => void;
-  onApplyToGenerator: (opening: boolean, openingOnly: boolean, videoPrompt: string, generateAudio?: boolean, resolution?: StoryboardVideoResolution) => void;
+  onApplyExample: (count: GridCount, portrait: boolean, prompt: string, audio?: boolean, resolution?: StoryboardVideoResolution, rescue?: boolean) => boolean;
+  onApplyToGenerator: (opening: boolean, openingOnly: boolean, videoPrompt: string, generateAudio?: boolean, resolution?: StoryboardVideoResolution) => Promise<boolean>;
   onDownload: () => void;
   onEditInstructionChange: (value: string) => void;
   onSave: () => void;
@@ -140,7 +141,9 @@ function StoryboardDesk(props: StoryboardResultPanelProps) {
       .filter(Boolean).join('\n') : fields.dialogue).slice(0, 3000),
     count, cuts: script.cuts, orientation: props.orientation, layout: board.layout,
   };
-  const canUseOpeningOnly = Boolean(props.canSendOpening && props.klingFirstFrame?.url && props.klingFirstFrame.url !== selectedImage?.url);
+  const crop = activeJobId && props.onContinue && selectedImage && board.layout === 'visual' && !props.klingFirstFrame
+    ? storyboardOpeningCrop(selectedImage, count, portrait) : undefined;
+  const canUseOpeningOnly = Boolean(crop || props.canSendOpening && props.klingFirstFrame?.url && props.klingFirstFrame.url !== selectedImage?.url);
   const cut = storyboardVideoCut({ board, review: review.current, destination: props.destination, script,
     openingUrl: props.klingFirstFrame?.url, allowOpeningOnly: canUseOpeningOnly });
   useStoryboardGuestLogin(milo.owner, {
@@ -153,7 +156,7 @@ function StoryboardDesk(props: StoryboardResultPanelProps) {
     player.pause();
     if (selectedImage) review.change({ cuts }); else props.onCutsChange(cuts);
   }
-  const destination = { copy, review, cut, canUseOpeningOnly, opening: props.klingFirstFrame, onAudio, onDestination: props.onDestinationChange };
+  const destination = { copy, review, cut, canUseOpeningOnly, crop, opening: props.klingFirstFrame, onAudio, onDestination: props.onDestinationChange };
   const audio: DialogueProps = {
     onCuts, savedBoard: Boolean(props.onContinue),
     copy, scene, script, index, cut, direction: directions[index], onAudio,
@@ -239,8 +242,8 @@ function StoryboardDesk(props: StoryboardResultPanelProps) {
     link.click();
   };
   const send = () => {
-    if (selectedImage) props.onApplyToGenerator(cut.attached, cut.firstOnly, cut.prompt, cut.generateAudio, cut.resolution);
-    else if (sample) props.onApplyExample(count, portrait, cut.prompt, cut.generateAudio, cut.resolution, props.example.rescue);
+    if (selectedImage) return props.onApplyToGenerator(cut.attached, cut.firstOnly, cut.prompt, cut.generateAudio, cut.resolution);
+    return sample && props.onApplyExample(count, portrait, cut.prompt, cut.generateAudio, cut.resolution, props.example.rescue);
   };
   function newBoard() {
     if (!selectedImage && !sample && !milo.inputs.length && (builder.prompt.subject || builder.prompt.action || brief.directions.some(Boolean))

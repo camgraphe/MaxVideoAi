@@ -15,20 +15,23 @@ export function storyboardLaunchOptions(search: string): {
   destination: StoryboardDestinationId;
   example: boolean;
   rescue?: true;
+  portrait?: true;
   cuts?: number[];
   jobId?: string;
 } {
   const params = new URLSearchParams(search);
   const target = params.get('target');
   const jobId = params.get('job');
+  const example = !jobId && params.get('example') === 'high-tide';
   const cuts = params.get('cuts')?.slice(0, 60).split(',').map(Number);
   return {
     bundle: target === 'kling' ? 'kling' : 'seedance',
     destination: (getStoryboardDestination(target) ?? DEFAULT_STORYBOARD_DESTINATION).id,
     ...(validBoardJobId(jobId) && { jobId }),
-    example: !jobId && params.get('example') === 'high-tide',
-    ...(!jobId && params.get('example') === 'high-tide' && params.get('revision') === 'rescue' && { rescue: true as const }),
-    ...(!jobId && params.get('example') === 'high-tide' && validStoryboardCuts(6, 10, cuts) ? { cuts } : {}),
+    example,
+    ...(example && params.get('orientation') === 'portrait' && { portrait: true as const }),
+    ...(example && params.get('revision') === 'rescue' && { rescue: true as const }),
+    ...(example && validStoryboardCuts(6, 10, cuts) ? { cuts } : {}),
   };
 }
 
@@ -40,6 +43,7 @@ export function replaceStoryboardJob(jobId: string | null) {
     url.searchParams.delete('cuts');
     url.searchParams.delete('example');
     url.searchParams.delete('revision');
+    url.searchParams.delete('orientation');
     url.searchParams.set('job', jobId);
   } else {
     url.searchParams.delete('job');

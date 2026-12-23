@@ -48,6 +48,12 @@ export function formatStoryboardPrice(value: StoryboardPriceValue, locale: strin
   }
 }
 
+async function readPrice(response: Response): Promise<StoryboardPriceValue> {
+  const { ok, pricing } = await response.json() as { ok?: boolean; pricing?: PricingSnapshot };
+  return ok && pricing?.totalCents != null
+    ? { cents: pricing.totalCents, currency: pricing.currency ?? 'USD', pricing } : null;
+}
+
 export function useStoryboardPricing({
   locale,
   layout = 'annotated',
@@ -62,6 +68,8 @@ export function useStoryboardPricing({
   tierConfig: StoryboardOutputConfig;
   editOutputConfig: StoryboardOutputConfig;
   activePrice: string;
+  openingPrice: string | null;
+  showAdvanced: (open: boolean) => void;
   priceUnavailable: boolean;
   editPriceUnavailable: boolean;
   retryPrice: () => void;
@@ -119,51 +127,63 @@ export function useStoryboardPricing({
     };
   }
 
+  // The optional HD opening is only quoted after the user opens Advanced.
+  // Reuse that same bundle quote if the user checks the option.
+  const boardEstimates = useMemo(() => {
+    const cache = new Map<string, Promise<StoryboardPriceValue>>();
+    function estimate(tier: StoryboardTier, targetModel: StoryboardTargetModel) {
+      const key = [priceRefresh, tier, targetModel].join('/');
+      const known = cache.get(key);
+      if (known) return known;
+      const config = getStoryboardOutputConfig(tier, storyboardOrientation, layout, frameCount);
+      const pending = authFetch('/api/images/estimate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          engineId: STORYBOARD_IMAGE_ENGINE_ID,
+          mode: 'i2i',
+          numImages: 1,
+          referenceImageSizes: [getStoryboardTemplateSize(storyboardOrientation, layout, frameCount)],
+          referenceImageCount,
+          resolution: config.resolution,
+          customImageSize: config.customImageSize,
+          quality: config.quality,
+          source: STORYBOARD_SOURCE,
+          metadata: { storyboard: { role: 'board', targetModel } },
+        }),
+      }).then(readPrice).catch(() => null);
+      cache.set(key, pending);
+      return pending;
+    }
+    return estimate;
+  }, [layout, frameCount, storyboardOrientation, referenceImageCount, priceRefresh]);
+
   useEffect(() => {
     if (!enabled) return;
     let active = true;
-    async function loadPrices() {
-      const entries = await Promise.all(
-        STORYBOARD_TIER_OPTIONS.map(async (tier) => {
-          const config = getStoryboardOutputConfig(tier, storyboardOrientation, layout, frameCount);
-          const response = await authFetch('/api/images/estimate', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              engineId: STORYBOARD_IMAGE_ENGINE_ID,
-              mode: 'i2i',
-              numImages: 1,
-              referenceImageSizes: [getStoryboardTemplateSize(storyboardOrientation, layout, frameCount)],
-              referenceImageCount,
-              resolution: config.resolution,
-              customImageSize: config.customImageSize,
-              quality: config.quality,
-              source: STORYBOARD_SOURCE,
-              metadata: { storyboard: { role: 'board', targetModel } },
-            }),
-          });
-          const payload = (await response.json().catch(() => null)) as {
-            ok?: boolean;
-            pricing?: PricingSnapshot;
-          } | null;
-          return [
-            tier,
-            payload?.ok && payload.pricing?.totalCents != null
-              ? { cents: payload.pricing.totalCents, currency: payload.pricing.currency ?? 'USD', pricing: payload.pricing }
-              : null,
-          ] as const;
-        })
-      );
-      if (!active) return;
-      setTierQuotes({ key: tierKey, prices: Object.fromEntries(entries) as StoryboardPriceState });
-    }
-    void loadPrices().catch(() => {
-      if (active) setTierQuotes({ key: tierKey, prices: { hd: null, '4k': null, ultra: null } });
+    const entries = STORYBOARD_TIER_OPTIONS.map(async tier => [tier, await boardEstimates(tier, targetModel)] as const);
+    void Promise.all(entries).then(values => {
+      if (active) setTierQuotes({ key: tierKey, prices: Object.fromEntries(values) as StoryboardPriceState });
     });
-    return () => {
-      active = false;
-    };
-  }, [enabled, layout, frameCount, storyboardOrientation, targetModel, referenceImageCount, tierKey]);
+    return () => { active = false; };
+  }, [enabled, targetModel, tierKey, boardEstimates]);
+
+  const [advanced, showAdvanced] = useState(false);
+  const [optionalFrame, setOptionalFrame] = useState<{ key: string; value: StoryboardPriceValue }>();
+  const extraKey = tierKey + ':' + storyboardTier;
+  useEffect(() => {
+    if (!enabled || !advanced || selectedUrl || targetModel === 'kling') return;
+    let active = true;
+    void boardEstimates(storyboardTier, 'kling').then(value => {
+      if (active) setOptionalFrame({ key: extraKey, value });
+    });
+    return () => { active = false; };
+  }, [enabled, advanced, selectedUrl, storyboardTier, extraKey, targetModel, boardEstimates]);
+  const bundle = targetModel === 'kling' ? tierPrices?.[storyboardTier]
+    : optionalFrame?.key === extraKey ? optionalFrame.value : undefined;
+  const openingCents = bundle?.pricing?.meta?.storyboard_kling_first_frame_total_cents;
+  const openingPrice = bundle && typeof openingCents === 'number' && Number.isSafeInteger(openingCents) && openingCents >= 0
+    ? formatStoryboardPrice({ cents: openingCents, currency: bundle.currency }, locale) : bundle === undefined ? '...' : null;
 
   const showEditPrice = enabled && (!!selectedUrl || !!tierPrices?.[storyboardTier]?.pricing);
   // Show single and pair prices on entry. Only load the full table for an existing
@@ -191,13 +211,7 @@ export function useStoryboardPricing({
           storyboardSelection: regions.get(quantity),
         }),
       });
-      const payload = (await response.json().catch(() => null)) as {
-        ok?: boolean;
-        pricing?: PricingSnapshot;
-      } | null;
-      return payload?.ok && payload.pricing?.totalCents != null
-        ? { cents: payload.pricing.totalCents, currency: payload.pricing.currency ?? 'USD', pricing: payload.pricing }
-        : null;
+      return readPrice(response);
     }
     const keys = detailed ? [...regions.keys(), 0] : regions.has(2) ? [1, 2] : [0];
     for (const quantity of keys) {
@@ -221,7 +235,7 @@ export function useStoryboardPricing({
   return {
     tierConfig,
     editOutputConfig,
-    activePrice,
+    activePrice, openingPrice, showAdvanced,
     priceUnavailable: tierQuotes?.key === tierKey && !tierPrices?.[storyboardTier]?.pricing,
     editPriceUnavailable: editRate(1).unavailable,
     editRate, showRates: () => setExpanded(true),

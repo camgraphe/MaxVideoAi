@@ -38,7 +38,7 @@ export function resolveStoryboardRequestBillingIdentity({
 }) {
   if (jobSurface !== 'storyboard') return null;
   if (engine.id !== STORYBOARD_IMAGE_ENGINE_ID || engine.providerMeta?.provider !== 'openai_images') {
-    throw new ImageGenerationExecutionError('Refresh Storyboarder to use the current image model.', {
+    throw new ImageGenerationExecutionError('Refresh Storyboard Maker to use the current image model.', {
       mode, code: 'storyboard_model_changed', status: 409,
     });
   }
@@ -47,7 +47,7 @@ export function resolveStoryboardRequestBillingIdentity({
   if (mode !== 'i2i' || numImages !== 1 || body.characterReferences?.length || referenceCount < 1 ||
       referenceCount > STORYBOARD_REFERENCE_SLOT_COUNT + 1 ||
       (isEdit && (referenceCount !== 1 || metadata?.storyboard))) {
-    throw new ImageGenerationExecutionError('Storyboarder requires a single image edit with the expected references.', {
+    throw new ImageGenerationExecutionError('Storyboard Maker requires one image and the expected references.', {
       mode, code: 'storyboard_settings_invalid', status: 400,
     });
   }

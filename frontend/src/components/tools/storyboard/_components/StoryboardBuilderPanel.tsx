@@ -65,6 +65,8 @@ export type StoryboardBuilderPanelProps = {
   };
   submission: {
     activePrice: string;
+    openingPrice: string | null;
+    showAdvanced: (open: boolean) => void;
     signedIn: boolean;
     priceUnavailable: boolean;
     retryPrice: () => void;
@@ -156,7 +158,7 @@ export function StoryboardBuilderPanel({ copy, prompt, references, target, outpu
           </select>
         </label>
       </div>
-      <details className={s.disclosure}>
+      <details className={s.disclosure} onToggle={event => submission.showAdvanced(event.currentTarget.open)}>
         <summary><ChevronRight size={17} />{copy.advanced}
           <small>{[output.layout === 'annotated' ? copy.annotatedBoard : '', opening ? '+ HD' : ''].filter(Boolean).join(' · ')}</small>
         </summary>
@@ -168,8 +170,11 @@ export function StoryboardBuilderPanel({ copy, prompt, references, target, outpu
           </label>
           <span className={s.help}>{output.layout === 'visual' ? copy.cleanSheet : copy.annotatedGuide} · {resolution}</span>
           <label className={s.check}><input type="checkbox" checked={opening}
-            onChange={event => target.onTargetChange(event.currentTarget.checked ? 'kling' : 'seedance')} />{copy.includeOpening}</label>
-          {opening && <p className={s.help}>{copy.openingHelp}</p>}
+            onChange={event => target.onTargetChange(event.currentTarget.checked ? 'kling' : 'seedance')} />
+            <span>{copy.includeOpening}</span>
+            {submission.openingPrice && <strong className={s.supplement}>+{submission.openingPrice}</strong>}
+          </label>
+          <p className={s.help}>{output.layout === 'visual' ? copy.openingHelp : copy.firstFrameRate}</p>
         </div>
       </details>
     </div>

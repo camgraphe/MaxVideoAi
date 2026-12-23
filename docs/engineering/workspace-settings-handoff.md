@@ -36,6 +36,10 @@ orientation, resolution and applicable audio switch. It clears prior parked
 references and native multi-shot state. Unsupported presets fail before
 modifying the current form. The video still needs a quote and explicit launch.
 The private return link uses the existing Activity job selector.
+When Kling 4.5 Preview receives shot 1 cropped from a saved board, the
+image slot uses the derived library asset's canonical ID. It has no job
+marker. The sheet stays in Storyboard Maker and only the shot directions
+remain in the video prompt.
 
 The published High Tide example is the only allowed guest import from
 Storyboard Maker. It carries no owned IDs. The source must exactly match a

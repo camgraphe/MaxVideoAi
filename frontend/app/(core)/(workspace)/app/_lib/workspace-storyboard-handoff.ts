@@ -17,8 +17,9 @@ function buildStoryboardReferenceAsset(handoff: StoryboardGeneratorHandoff): Ref
   }
 
   const sample = typeof window !== 'undefined' && sampleFromHandoff(handoff, window.location.origin);
+  const sourceId = handoff.jobId ?? (handoff.imageRef?.type === 'asset' ? handoff.imageRef.assetId : undefined);
   return {
-    id: sample ? sample.id : handoff.jobId ?? `storyboard_${handoff.createdAt}`,
+    id: sample ? sample.id : sourceId ?? `storyboard_${handoff.createdAt}`,
     fieldId: handoff.referenceFieldId,
     previewUrl: handoff.thumbUrl ?? handoff.imageUrl,
     kind: 'image',
@@ -28,7 +29,7 @@ function buildStoryboardReferenceAsset(handoff: StoryboardGeneratorHandoff): Ref
     url: handoff.imageUrl,
     width: handoff.width ?? null,
     height: handoff.height ?? null,
-    assetId: handoff.jobId ?? undefined,
+    assetId: sourceId,
     storyboardJobId: handoff.jobId ?? undefined,
     ref: handoff.imageRef,
     status: 'ready',

@@ -2,9 +2,8 @@ import { z } from 'zod';
 import { query } from '@/lib/db';
 import { storyboardScriptSchema } from '@/lib/storyboard-script';
 import { validBoardJobId } from '@/lib/storyboard-sequence';
-import { extractStoryboardGeneratorDraftFromPrompt } from '@/lib/storyboard-generator-handoff';
 import { validStoryboardCuts } from '@/lib/storyboard-timing';
-import { findCommittedStoryboardOriginals } from '../images/openai-image-references';
+import { readStoryboardSource } from './storyboard-source';
 
 const updateSchema = z.object({
   jobId: z.string().refine(validBoardJobId),
@@ -16,14 +15,9 @@ const updateSchema = z.object({
  * Compare versions so another tab can never overwrite a later save. */
 export async function saveStoryboardScript(userId: string, value: unknown, execute = query) {
   const { jobId, version, script } = updateSchema.parse(value);
-  const originals = await findCommittedStoryboardOriginals(userId, null, execute, jobId);
-  if (!originals.length) return { status: 404 };
-  const [board] = await execute<{ prompt: string }>(
-    `SELECT prompt FROM app_jobs
-      WHERE job_id = $1 AND user_id = $2 AND surface = 'storyboard' AND status = 'completed' AND hidden IS NOT TRUE
-        AND settings_snapshot->'storyboard'->>'role' IS DISTINCT FROM 'kling_first_frame'`, [jobId, userId]);
-  if (!board?.prompt) return { status: 404 };
-  const { durationSec, frameCount } = extractStoryboardGeneratorDraftFromPrompt(board.prompt);
+  const board = await readStoryboardSource(userId, jobId, execute);
+  if (!board) return { status: 404 };
+  const { durationSec, frameCount } = board.draft;
   if (!durationSec || !frameCount || !validStoryboardCuts(frameCount, durationSec, script.cuts)) return { status: 422 };
   const rows = await execute(
     `UPDATE app_jobs j

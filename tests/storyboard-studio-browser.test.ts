@@ -7,7 +7,10 @@ import { startStoryboardBrowser, storyboardBrowserNetwork } from './helpers/stor
 
 const button = (page: Page, name: string | RegExp) => page.getByRole('button', { name, exact: typeof name === 'string' });
 async function capture(page: Page, stage: string) {
-  if (process.env.STORYBOARD_QA) await page.screenshot({path: join(process.env.STORYBOARD_QA, `studio-simulated-${page.viewportSize()?.width}-${stage}.jpg`), fullPage: true, quality: 87 });
+  if (!process.env.STORYBOARD_QA) return;
+  const name = join(process.env.STORYBOARD_QA, `studio-simulated-${page.viewportSize()?.width}-${stage}`);
+  await page.screenshot({ path: name + '-screen.jpg', quality: 90 });
+  await page.screenshot({ path: name + '.jpg', fullPage: true, quality: 87 });
 }
 
 async function proposal(page: Page, action: string) {
@@ -355,8 +358,8 @@ test('the pencil retouches just one shot at the displayed rate and preserves an 
           await page.goto(fixture.url + '/?example=high-tide');
           const create = button(page, /Create storyboard/);
           await expect(create).toContainText('$0.33');
-          await expect(rates).toContainText('1 shot $0.10');
-          await expect(rates).toContainText('2 shots $0.10');
+          await expect(rates).toContainText('Edit 1 shot $0.10');
+          await expect(rates).toContainText('Edit 2 shots $0.10');
           await expect(page.getByText('One image · 3 × 2 grid', { exact: false })).toBeVisible();
           await rates.getByRole('button').first().click();
           await expect(rates.locator('dl')).toContainText('$0.12');
@@ -473,4 +476,79 @@ test('High Tide is a usable example, but never the reference for a replacement s
     assert.equal(submissions.length, 0);
     assert.deepEqual(errors, []);
   } finally { await browser.close(); await fixture.close(); }
+});
+
+test('Kling 4.5 opens a saved crop only on explicit export, keeps its timed text, and retries without another generation', { timeout: 100_000 }, async () => {
+  const fixture = await startStoryboardBrowser();
+  try {
+    for (const width of [1440, 390]) {
+      const browser = width === 1440 ? await chromium.launch() : await webkit.launch();
+      try {
+        const page = await browser.newPage({ viewport: { width, height: width < 500 ? 844 : 960 } });
+        const { submissions, saved, errors } = await storyboardBrowserNetwork(page);
+        const requests: unknown[] = [];
+        const assetId = 'ma_' + '7'.repeat(32);
+        const ref = { type: 'asset', kind: 'image', assetId };
+        const frame = { ref, url: fixture.url + '/opening.png', thumbUrl: fixture.url + '/opening.webp', width: 1248, height: 702 };
+        await page.route('**/api/tools/storyboard/frame', route => {
+          requests.push(route.request().postDataJSON());
+          return requests.length === 1 ? route.fulfill({ status: 503 }) : route.fulfill({ json: { ok: true, frame } });
+        });
+        await page.goto(fixture.url + '/?example=high-tide');
+        const create = button(page, /Create storyboard/);
+        const advanced = page.locator('summary').filter({ hasText: 'Advanced' });
+        await advanced.click();
+        const extra = page.getByRole('checkbox', { name: /separate HD start/ });
+        await expect(extra).not.toBeChecked();
+        await expect(page.getByText('+$0.12', { exact: true })).toBeVisible();
+        await expect(create).toContainText('$0.33');
+        await extra.check();
+        await expect(create).toContainText('$0.45');
+        await extra.uncheck();
+        await expect(create).toContainText('$0.33');
+        await advanced.click();
+        await create.click();
+        const model = page.getByRole('combobox', { name: 'Video model' });
+        await model.selectOption('kling-v4-5-preview');
+        const text = page.getByRole('textbox', { name: 'Video prompt', exact: true });
+        await expect(text).toHaveValue(/Start from the attached first frame/);
+        const prompt = await text.inputValue();
+        assert.match(prompt, /\[0–2 s\] Shot 1/);
+        assert.doesNotMatch(prompt, /grid|row 1|col 1|@Image1/);
+        await button(page, 'Export').click();
+        const modal = page.getByRole('dialog', { name: 'Ready for Create' });
+        await expect(modal.locator('[data-opening-crop]')).toBeVisible();
+        await expect(modal).toContainText('1248×702');
+        await expect(modal).toContainText('no extra charge');
+        const rect = await modal.locator('[data-opening-crop]').boundingBox();
+        assert.ok(rect && Math.abs(rect.width / rect.height - 16 / 9) < 0.02);
+        await expect(modal.locator('li')).toHaveCount(6);
+        await capture(page, 'opening');
+        assert.equal(requests.length, 0);
+        const send = modal.getByRole('button', { name: 'Open in Create' });
+        await send.click();
+        await expect(modal.getByRole('alert')).toContainText('Could not save');
+        assert.equal(saved.length, 1);
+        assert.deepEqual(requests, [{ jobId: submissions[0].jobId }]);
+        await send.click();
+        await expect(modal).toHaveCount(0);
+        assert.equal(saved.length, 1);
+        assert.equal(requests.length, 2);
+        assert.equal(submissions.length, 1);
+        const transfer = await page.evaluate(key => JSON.parse(sessionStorage.getItem(key + ':owner')!), STORYBOARD_GENERATOR_HANDOFF_STORAGE_KEY);
+        assert.equal(transfer.mode, 'i2v');
+        assert.equal(transfer.imageUrl, frame.url);
+        assert.deepEqual(transfer.imageRef, ref);
+        assert.equal(transfer.width, frame.width);
+        assert.equal(transfer.prompt, prompt);
+        assert.ok(!JSON.stringify(transfer).includes(submissions[0].jobId!));
+        assert.equal(saved[0].script.destination?.target, 'kling-v4-5-preview');
+        await page.reload();
+        await expect(model).toHaveValue('kling-v4-5-preview');
+        await expect(text).toHaveValue(prompt);
+        assert.equal(requests.length, 2);
+        assert.deepEqual(errors, []);
+      } finally { await browser.close(); }
+    }
+  } finally { await fixture.close(); }
 });

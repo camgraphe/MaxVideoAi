@@ -32,11 +32,11 @@ export function StoryboardRates({ copy, boardPrice, editPrice, quantity, count, 
   const failed = unavailable || (boardPrice && editRate(2).unavailable) ||
     (expanded && [...options, 0].some(n => editRate(n).unavailable));
   return <div className={s.rates} data-board-rates>
-    <button className={s.rateSummary} type="button" aria-expanded={expanded} aria-controls={panelId}
+    <button className={s.rateSummary} data-compare={Boolean(boardPrice)} type="button" aria-expanded={expanded} aria-controls={panelId}
       onClick={() => { if (!expanded) showRates(); setExpanded(!expanded); }} title={copy.priceDetails}>
       {boardPrice ? <><span>{copy.boardRate} <strong>{boardPrice}</strong></span>
-        <span>{label(1)} <strong>{editPrice}</strong></span>
-        <span>{label(2)} <strong>{price(2)}</strong></span></> :
+        <span>{copy.editRateOne} <strong>{editPrice}</strong></span>
+        <span>{copy.editRateTwo} <strong>{price(2)}</strong></span></> :
         <><span aria-live="polite">{copy.editTotal} · {label(quantity)} <strong>{editPrice}</strong></span>
           {scriptView && <span>{copy.freePrompt}</span>}</>}
       {expanded ? <X size={15}/> : <Info size={15}/>}

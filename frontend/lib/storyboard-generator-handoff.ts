@@ -323,7 +323,7 @@ export function buildStoryboardGeneratorHandoff(
       || (options.startFrameRef && !imageRef)
       || (imageRef?.type === 'asset' && boardRef?.type === 'asset' && imageRef.assetId === boardRef.assetId)
       || (imageRef?.type === 'job-output' && imageRef.jobId === (options.jobId || (boardRef?.type === 'job-output' && boardRef.jobId)))) {
-      throw new Error('A separate HD opening frame is required.');
+      throw new Error('An independent opening image is required.');
     }
   }
   const prompt = options.videoPrompt ?? buildStoryboardGeneratorPrompt(options);

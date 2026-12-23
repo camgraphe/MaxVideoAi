@@ -253,16 +253,38 @@ an identity. A failed or retired import cannot price or attach a replacement.
 `frontend/lib/storyboard-destinations.ts` owns the import allowlist. Seedance
 and Kling reference modes receive the original board in `image_urls`.
 HappyWan and Wan 3 use `reference_image_urls`. Only the listed Kling modes
-accept the separate opening alongside a board. `kling-v4-5-preview` instead
-opens I2V with just the HD original in `image_url` and written directions.
-It requires an opening that belongs to the selected board. Keep it outside
-the 15 published reference destinations. An unrecognized engine, mode or field is
+accept a separate opening alongside a board. `kling-v4-5-preview` opens I2V
+with a single still in `image_url` and a timed list of written directions.
+Keep it outside the 15 published reference destinations. An unrecognized engine, mode or field is
 rejected before the video composer can change. Resolution options are a
 small tested projection of each Create mode. Default to 720p where available.
 A preset can be changed in either the Prompt tab or the export sheet.
 Both use `StoryboardDestination.client.tsx`. An unsupported resolution is
 rejected before applying a handoff. Older handoffs without this field retain
 their existing Create defaults.
+
+A clean, native 4, 6 or 8-shot result can supply the opening without
+another generation. `storyboard-opening.ts` computes the same centered
+rectangle for the export preview and for the server. It stays inside the
+first panel, excluding its inner dividers, and follows the requested 16:9
+or 9:16 format. Only an eight-shot HD sheet requires enlargement to meet
+the [300 px minimum](https://fal.ai/models/kling/v4.5-preview/image-to-video/api).
+The editor labels that case. Existing users can still explicitly purchase
+a separate HD image in Advanced. Opening Advanced requests the optional
+bundle for the selected tier. The surcharge comes from the same
+`storyboard_kling_first_frame_total_cents` metadata as the total when
+selected. This original takes priority if present.
+
+Only confirming Open in Create can request a crop. `POST /api/tools/storyboard/frame`
+accepts one job ID. It uses the same reference consent and account checks as
+an image upload. `storyboard-source.ts` resolves a ready original for both
+script saving and crop export. `storyboard-frame.ts` reads the account's
+storage key with a size and time limit, verifies the image and source again,
+then uses the normal deduplicated upload service. The handoff carries the
+crop's canonical asset ID, dimensions and URL. Never use the board's job
+as the identity of this new reference. Nothing is charged or generated
+during the transfer. Public examples and annotated boards cannot use this
+crop. If storage fails, keep the export open for retry.
 
 `storyboard-generator-handoff.ts` builds the same prompt that the editor
 previews. It keeps all shot numbers, reserves space for speech and includes
@@ -294,7 +316,10 @@ the prompt and have no audio switch.
   exact durations, concurrent writes and script recovery.
 - `tests/workspace-storyboard-sample-dom.test.ts` verifies import retirement.
 - `tests/workspace-pricing-lifecycle-dom.test.ts` checks quote masking and recovery.
-- `tests/storyboard-panel-patch.test.ts` compares actual output pixels.
+- `tests/storyboard-frame-postgres.test.ts` checks owner, visibility, source
+  replacement and exact first-frame pixels without an extra job.
+- `tests/storyboard-panel-patch.test.ts` and `tests/storyboard-retouch.test.ts`
+  compare full-size and compact replacements against the original pixels.
 - `tests/storyboard-panel-edit-postgres.test.ts` checks original ownership,
   failure and recovery with a disposable PG17 and local provider doubles.
 - `tests/storyboard-video-destinations.test.ts` exercises the effective workspace

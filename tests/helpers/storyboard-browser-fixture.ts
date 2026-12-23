@@ -47,7 +47,9 @@ function storyboardTestEstimate(body: ImageGenerationRequest & { storyboardSelec
   const fees = selection?.frameCount === 4 ? [22, 8, 16, 22] : selection?.frameCount === 8 ? [22, 8, 8, 8, 13] : [22, 10, 10, 12, 12];
   const totalCents = body.source === 'storyboard_edit' ? (small ? 8 : fees[selection?.quantity ?? 0])
     : small ? 12 : body.quality === 'high' ? 123 : 33;
-  return { totalCents, currency: 'USD' };
+  return body.metadata?.storyboard?.targetModel === 'kling' && body.metadata.storyboard.role === 'board'
+    ? { totalCents: totalCents + 12, currency: 'USD', meta: { storyboard_kling_first_frame_total_cents: 12 } }
+    : { totalCents, currency: 'USD' };
 }
 
 export async function storyboardBrowserNetwork(page: Page) {
@@ -77,9 +79,10 @@ export async function storyboardBrowserNetwork(page: Page) {
   }));
   await page.route('**/*.webp*', route => {
     const file = new URL(route.request().url()).pathname.split('/').pop()!;
-    const name = secondBoardFiles.has(file) ? 'high-tide-passenger.webp'
-      : /^(high-tide-board|tide-0[1-8])\.webp$/.test(file) ? file : 'high-tide-board.webp';
-    return route.fulfill({ contentType: 'image/webp', path: join('frontend/public/assets/tools/atelier-v1', name) });
+    const asset = secondBoardFiles.has(file)
+      ? join('tests/fixtures/storyboard/high-tide-passenger.webp')
+      : join('frontend/public/assets/tools/atelier-v1', /^(high-tide-board|tide-0[1-8])\.webp$/.test(file) ? file : 'high-tide-board.webp');
+    return route.fulfill({ contentType: 'image/webp', path: asset });
   });
   await page.route('**/api/**', async route => {
     const url = new URL(route.request().url());

@@ -20,7 +20,7 @@ type Props = {
   onPrompt: () => void;
   onScene: () => void;
   onDownload: () => void;
-  onSend: () => void;
+  onSend: () => boolean | Promise<boolean>;
   save?: ReturnType<typeof useStoryboardScriptSave>;
   image?: string;
   sample?: string;
@@ -39,7 +39,10 @@ export function StoryboardExport({ destination, title, portrait, onClose, onProm
   const [copied, setCopied] = useState<{ value: string; ok: boolean }>();
   const [full, setFull] = useState(false);
   const [sending, setSending] = useState(false);
+  const [sendFailed, setSendFailed] = useState<string>();
+  const crop = firstOnly && image ? destination.crop : undefined;
   const source = firstOnly ? opening?.url : image ?? sample;
+  const ready = Boolean(source || crop);
   const changed = Boolean(save && !save.matches(savedScript));
   const conflict = save?.entry?.state === 'conflict';
   const saveError = save?.entry?.state === 'error';
@@ -65,16 +68,22 @@ export function StoryboardExport({ destination, title, portrait, onClose, onProm
   }
   async function send() {
     if (busy) return;
-    if (!source) return onScene();
+    if (!ready) return onScene();
     if (tooLong || empty) return onPrompt();
+    setSendFailed(undefined);
     setSending(true);
     if (changed && persist && save && !await save.save(savedScript)) {
       if (ref.current?.open) setSending(false);
       return;
     }
     if (!ref.current?.open) return;
-    onSend();
-    onClose();
+    const sent = await onSend();
+    if (!ref.current?.open) return;
+    if (sent) onClose();
+    else {
+      setSendFailed(cut.target);
+      setSending(false);
+    }
   }
 
   return <dialog ref={ref} aria-label={copy.reviewExport} className={view.dialog}
@@ -87,7 +96,13 @@ export function StoryboardExport({ destination, title, portrait, onClose, onProm
       <div className={view.left}>
         <div className={s.heading}><h3>{title}</h3>{sample && <small>{copy.sample}</small>}</div>
         <div className={view.preview}>
-          {source ? <img alt={firstOnly ? copy.klingFirstFrameTitle : copy.exportReference} src={source}/> : <FileImage size={34} />}
+          {crop ? <div data-opening-crop className={view.crop} style={{ aspectRatio: crop.output.width / crop.output.height,
+            width: `min(100%, calc(clamp(130px,26dvh,236px) * ${crop.output.width / crop.output.height}))` }}>
+            <img src={image} alt={copy.openingCrop} style={{
+              width: `${crop.width / crop.crop.width * 100}%`, height: `${crop.height / crop.crop.height * 100}%`,
+              left: `${-crop.crop.left / crop.crop.width * 100}%`, top: `${-crop.crop.top / crop.crop.height * 100}%`,
+            }}/>
+          </div> : source ? <img alt={firstOnly ? copy.klingFirstFrameTitle : copy.exportReference} src={source}/> : <FileImage size={34} />}
         </div>
         <div className={s.heading}>
           <div className={view.stats}><span>{cuts.length - 1} {copy.framesLabel}</span><span>{cuts.at(-1)} s</span>
@@ -97,7 +112,8 @@ export function StoryboardExport({ destination, title, portrait, onClose, onProm
             : onDownload()} title={copy.cleanDownload}
             aria-label={copy.cleanDownload}><Download size={15}/>{copy.download}</button>}
         </div>
-        {source && <div className={view.attached}><Check size={15}/>{firstOnly ? copy.exportOpening :
+        {ready && <div className={view.attached}><Check size={15}/>{crop
+          ? `${copy.openingCrop} · ${crop.output.width}×${crop.output.height}` : firstOnly ? copy.exportOpening :
           attached ? copy.includeOpeningInExport : copy.includeReference}</div>}
         {pendingChanges && <p className={s.warning}>{copy.pendingRetouch}</p>}
         <fieldset className={s.group} disabled={busy}>
@@ -134,9 +150,11 @@ export function StoryboardExport({ destination, title, portrait, onClose, onProm
         {tooLong && <p className={s.warning} role="alert">{copy.promptTooLong}</p>}
       </div>
     </div>
-    <footer><p className={s.help}>{sample ? copy.exportPublicHelp : image ? copy.sendHelp : copy.exportDraftHelp}</p>
+    <footer>{sendFailed === cut.target
+      ? <p role="alert" className={s.warning}>{crop ? copy.openingError : copy.handoffFailed}</p>
+      : <p className={s.help}>{sample ? copy.exportPublicHelp : image ? copy.sendHelp : copy.exportDraftHelp}</p>}
       <button className={s.primary} type="button" disabled={busy || (persist && conflict)} onClick={send}>
-        {busy ? copy.saving : !source ? copy.nextStep + (boardPrice ? ' · ' + boardPrice : '') :
+        {busy ? copy.saving : !ready ? copy.nextStep + (boardPrice ? ' · ' + boardPrice : '') :
           tooLong || empty ? copy.editPrompt : copy.applyToGenerator}
         <ArrowUpRight size={18}/>
       </button>

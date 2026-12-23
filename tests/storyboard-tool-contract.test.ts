@@ -452,6 +452,12 @@ test('launch options keep video choice independent of the legacy image bundle', 
   assert.deepEqual(storyboardLaunchOptions(''), { bundle: 'seedance', destination: 'seedance-2-6', example: false });
   assert.deepEqual(storyboardLaunchOptions('?target=kling'), { bundle: 'kling', destination: 'kling-o3-pro', example: false });
   assert.deepEqual(storyboardLaunchOptions('?target=kling-v4&example=high-tide'), { bundle: 'seedance', destination: 'kling-v4', example: true });
+  assert.deepEqual(storyboardLaunchOptions('?example=high-tide&revision=rescue&orientation=portrait'), {
+    bundle: 'seedance', destination: 'seedance-2-6', example: true, rescue: true, portrait: true,
+  });
+  assert.deepEqual(storyboardLaunchOptions('?job=user-board&example=high-tide&revision=rescue&orientation=portrait'), {
+    bundle: 'seedance', destination: 'seedance-2-6', example: false, jobId: 'user-board',
+  });
   assert.equal(storyboardLaunchOptions('?target=happywan').destination, 'happywan');
   assert.equal(storyboardLaunchOptions('?target=arbitrary').destination, 'seedance-2-6');
 });

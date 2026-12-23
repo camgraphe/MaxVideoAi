@@ -23,6 +23,14 @@ export function visualBoardSize(count: GridCount, portrait: boolean, longEdge: 1
   return portrait ? { width: shortEdge, height: longEdge } : { width: longEdge, height: shortEdge };
 }
 
+/** Only shapes authored for a current clean storyboard can be cut automatically. */
+export function isNativeVisualBoard(count: GridCount, width: number, height: number) {
+  const edge = Math.max(width, height);
+  if (!isGridCount(count) || (edge !== 3840 && edge !== (count === 4 ? 2048 : 1920))) return false;
+  const short = edge === 2048 ? 1152 : visualBoardSize(count, false, edge === 3840 ? 3840 : 1920).height;
+  return Math.min(width, height) === short;
+}
+
 export function visualBoardOrder(count: GridCount, portrait: boolean) {
   const { columns, rows } = storyboardGrid(count, portrait);
   return `Exactly ${count} equal frames in ${rows} rows of ${columns}. Read left to right across each row, from the top row to the bottom.`;

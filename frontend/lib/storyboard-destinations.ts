@@ -40,7 +40,7 @@ export function getStoryboardDestination(key: unknown): StoryboardDestination | 
   return STORYBOARD_DESTINATIONS.find((destination) => destination.id === id);
 }
 
-// This input is a single, separately rendered opening. Never send a contact
+// This input is one still extracted from a clean sheet or rendered separately. Never send a contact
 // sheet as a start image or expose this model in the reference-only list.
 export const STORYBOARD_OPENING_DESTINATION = {
   id: 'kling-v4-5-preview', nativeSound: true, family: 'Kling', label: 'Kling 4.5 Preview',

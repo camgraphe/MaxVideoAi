@@ -58,7 +58,9 @@ export function listenForGuestCreationLogin(surface: CreationSurface, getPayload
       if (!stageGuestCreation(sessionStorage, surface, payload, token)) return;
       // The staged form already includes these settings; rehydrating a job would overwrite edits.
       for (const key of ['job', 'from', 'engine', 'engineId', 'mode', 'reuse', 'example', 'videoPrompt']) next.searchParams.delete(key);
-      if (surface === '/app/tools/storyboard') next.searchParams.delete('cuts');
+      if (surface === '/app/tools/storyboard') {
+        for (const key of ['cuts', 'revision', 'orientation']) next.searchParams.delete(key);
+      }
       // Character and Recast share one path but have separate draft formats.
       if (surface === '/app/tools/character-builder' && new URL(window.location.href).searchParams.get('mode') === 'recast') {
         next.searchParams.set('mode', 'recast');

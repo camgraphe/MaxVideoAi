@@ -44,7 +44,7 @@ type Input = {
 
 export function storyboardVideoCut({ board, review, destination, script, openingUrl, allowOpeningOnly }: Input) {
   const choice = script.destination ?? script.prompt;
-  const firstOnly = Boolean(allowOpeningOnly && openingUrl &&
+  const firstOnly = Boolean(allowOpeningOnly &&
     (review?.openingOnly ?? choice?.target === STORYBOARD_OPENING_DESTINATION.id));
   const target = firstOnly ? STORYBOARD_OPENING_DESTINATION.id : destination;
   const opening = firstOnly || Boolean(openingUrl && getStoryboardDestination(destination)?.opening);

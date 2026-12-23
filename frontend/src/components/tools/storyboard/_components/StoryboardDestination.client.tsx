@@ -1,6 +1,7 @@
 /* eslint-disable @next/next/no-img-element */
 'use client';
 import { getStoryboardDestination, getStoryboardVideoTarget, supportsStoryboardResolution, STORYBOARD_DESTINATIONS, STORYBOARD_OPENING_DESTINATION, type StoryboardDestinationId } from '@/lib/storyboard-destinations';
+import type { StoryboardOpeningCrop } from '@/lib/storyboard-opening';
 import type { StoryboardCopy } from '../_lib/storyboard-workspace-copy';
 import type { StoryboardGeneratedImage } from '../_lib/storyboard-kling-first-frame-storage';
 import type { StoryboardVideoCut } from '../_lib/storyboard-cut';
@@ -12,13 +13,14 @@ export type DestinationProps = {
   cut: StoryboardVideoCut;
   review: ReturnType<typeof useStoryboardReview>;
   canUseOpeningOnly: boolean;
+  crop?: StoryboardOpeningCrop;
   opening: StoryboardGeneratedImage | null;
   onAudio: (value: boolean) => void;
   onDestination: (id: StoryboardDestinationId) => void;
 };
 
 const families = Array.from(new Set(STORYBOARD_DESTINATIONS.map(entry => entry.family)));
-export function StoryboardDestination({ copy, cut, review, opening, canUseOpeningOnly, onDestination, onAudio, waiting }:
+export function StoryboardDestination({ copy, cut, review, opening, crop, canUseOpeningOnly, onDestination, onAudio, waiting }:
   DestinationProps & { waiting?: boolean }) {
   const { target, attached, firstOnly, nativeSound, generateAudio } = cut;
   const resolutions = getStoryboardVideoTarget(target)!.resolutions;
@@ -53,6 +55,9 @@ export function StoryboardDestination({ copy, cut, review, opening, canUseOpenin
         </select>
       </label>
     </div>
+      {firstOnly && crop && <p className={s.help}>
+        {copy.openingCropHelp} {crop.enlarged && copy.openingBigger}
+      </p>}
       {cut.opening && opening && <label className={s.check}>
         {!firstOnly && <input type="checkbox" checked={attached} onChange={e => review.change({ useOpening: e.currentTarget.checked })}/>}
         <img src={opening.thumbUrl ?? opening.url} alt={copy.klingFirstFrameTitle} className="h-14 w-20 shrink-0 rounded-md object-cover"/>

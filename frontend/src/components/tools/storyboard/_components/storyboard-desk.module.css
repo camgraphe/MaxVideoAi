@@ -289,15 +289,18 @@
 .rateTable dd { order: 3; margin: 0; font-weight: 650; color: #fff; }
 .rateSummary > span:not(.sr-only) { line-height: 1.16; }
 .rateSummary > svg { flex: none; }
+.rateSummary[data-compare=true] { min-height: 44px; padding-block: 4px; justify-content: space-between; }
+.rateSummary[data-compare=true] strong { display: block; margin: 2px 0 0; font-size: 14px; }
+.rateSummary[data-compare=true] svg { margin-left: 0; }
 @media (min-width: 881px) {
   .rateInfo { max-height: 30dvh; overflow-y: auto; }
 }
 @media (max-width: 520px), (min-width: 881px) and (max-width: 1300px) {
   .rateSummary { padding-block: 4px; justify-content: space-between; }
-  .rateSummary:has(span:nth-child(3):not(.sr-only)) > span > strong { display: block; margin: 2px 0 0; }
   .rateSummary svg { margin-left: 0; }
 }
 
+.supplement { margin-left: auto; font-size: 13px; white-space: nowrap; color: var(--hot); }
 .exampleSwitch {
   display: inline-flex; gap: 8px; align-items: center; min-height: 36px;
   color: #ffcd7a; text-align: left; font-size: 13px; font-weight: 550;

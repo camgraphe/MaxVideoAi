@@ -56,7 +56,7 @@ function OwnedStoryboardWorkspace({ auth }: { auth: ReturnType<typeof useRequire
   const [destination, setDestination] = useState<StoryboardDestinationId>(launch.destination);
   const [snapshot, setSnapshot] = useState<StoryboardGeneratorHandoffDraft | null>(null);
   const [lengthPresetId, setLengthPresetId] = useState<StoryboardLengthPresetId>('medium');
-  const [storyboardOrientation, setStoryboardOrientation] = useState<StoryboardOrientation>('landscape');
+  const [storyboardOrientation, setStoryboardOrientation] = useState<StoryboardOrientation>(launch.portrait ? 'portrait' : 'landscape');
   const [storyboardTier, setStoryboardTier] = useState<StoryboardTier>(DEFAULT_STORYBOARD_TIER);
   const [editInstruction, setEditInstruction] = useState('');
   const [result, setResult] = useState<ImageGenerationResponse | null>(null);
@@ -132,7 +132,7 @@ function OwnedStoryboardWorkspace({ auth }: { auth: ReturnType<typeof useRequire
     (selectedImage?.height ?? 0) > (selectedImage?.width ?? 0));
   const scriptSave = useStoryboardScriptSave(captureAccountRequest, selectedImageJobId, selectedBoard.scriptVersion, selectedBoard.script);
   const hasBoard = Boolean(selectedBoard.structured && validBoardJobId(selectedImageJobId) && isGridCount(selectedBoard.frameCount));
-  const { priceUnavailable, retryPrice, activePrice, editOutputConfig, editRate, showRates, separateEditsPrice,
+  const { priceUnavailable, retryPrice, activePrice, openingPrice, showAdvanced, editOutputConfig, editRate, showRates, separateEditsPrice,
     tierConfig, tierPriceLabels, generationPricingSnapshot } = useStoryboardPricing({
     editBoard: hasBoard ? selectedBoard : undefined,
     locale, frameCount, layout: brief.layout, storyboardOrientation, storyboardTier, targetModel, selectedImage, enabled: !overCapacity,
@@ -424,7 +424,7 @@ function OwnedStoryboardWorkspace({ auth }: { auth: ReturnType<typeof useRequire
     references: { field: storyboardReferenceField, engine: STORYBOARD_REFERENCE_ENGINE, assets: storyboardReferenceAssets, onFile: handleReferenceFile, onRemove: handleRemoveReferenceSlot, onOpenLibrary: openReferenceLibrary, onError: setError },
     target: { targetModel, style, onTargetChange: handleBundleChange, onStyleChange: brief.setStyle },
     output: { layout: brief.layout, onLayoutChange: brief.setLayout, storyboardOrientation, lengthPresetId, storyboardTier, tierPriceLabels, onOrientationSelect: handleOrientationSelect, onLengthPresetSelect: handleLengthPresetSelect, onTierChange: setStoryboardTier },
-    submission: { activePrice, signedIn: Boolean(user), priceUnavailable, retryPrice, canRun, running, error, message, onGenerate: saved => void runStoryboard(false, undefined, undefined, undefined, saved) },
+    submission: { activePrice, openingPrice, showAdvanced, signedIn: Boolean(user), priceUnavailable, retryPrice, canRun, running, error, message, onGenerate: saved => void runStoryboard(false, undefined, undefined, undefined, saved) },
   };
 
 
