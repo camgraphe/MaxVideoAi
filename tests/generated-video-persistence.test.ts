@@ -50,6 +50,7 @@ const assetStubs = {
   '@/server/storage': 'export const recordUserAsset = async (value) => fixture.mirror.push(value);',
   './asset-listing': 'export const findLibraryAssetByOrigin = async () => null; export const listLibraryAssetPage = async () => ({});',
   './asset-resolvers': 'export const resolveReusableImageDisplay = async () => undefined; export const resolveReusableAssetThumbUrl = async () => null; export const resolveReusableAssetPreviewUrl = async () => null;',
+  './owned-image-thumbnail': 'export const prepareOwnedImageThumbnail=async()=>{throw Error("Unexpected image preparation");};',
   './asset-media': 'export const createRemoteVideoAssetThumbnail = async () => null; export const copyRemoteMedia = (...args) => fixture.copy(...args);',
 };
 test('existing saved copy receives reliable facts, reused on subsequent save; inaccessible refresh stays usable', async () => {

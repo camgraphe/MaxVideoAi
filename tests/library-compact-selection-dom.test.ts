@@ -235,8 +235,10 @@ test('compact grid keeps contained full ratios, audio rows and distinct thumbnai
       thumbUrl: 'https://example.invalid/portrait.webp',
     },
     { ...row(2), name: 'legacy', thumbUrl: row(2).url },
-    { ...row(3), kind: 'video', name: 'clip', thumbUrl: 'https://example.invalid/clip.mp4' },
+    { ...row(3), kind: 'video', name: 'clip', durationSec: 59.98, thumbUrl: 'https://example.invalid/clip.mp4' },
     { ...row(4), kind: 'audio', name: 'song' },
+    { ...row(5), kind: 'video', name: 'blank', thumbUrl: '/assets/frames/thumb-16x9.svg' },
+    { ...row(6), kind: 'video', name: 'private', thumbUrl: 'https://storage.example/editorial/drafts/owned-media/by-content/owned/cover.jpg' },
   ];
   w.eval(bundle);
   try {
@@ -249,6 +251,11 @@ test('compact grid keeps contained full ratios, audio rows and distinct thumbnai
     );
     assert.equal(w.document.querySelector('img')?.getAttribute('width'), '400');
     assert.equal(w.document.querySelector('img')?.getAttribute('height'), '1200');
+    assert.equal(w.document.querySelector('.compact-media-duration')?.textContent, '1:00');
+    const waiting = w.document.querySelector('img');
+    assert.equal(waiting.hasAttribute('data-ready'), false);
+    await w.fx.act(async () => waiting.dispatchEvent(new w.Event('load')));
+    assert.equal(waiting.dataset.ready, 'true');
     const checkbox = w.document.querySelector('input[type=checkbox]');
     await w.fx.act(async () => checkbox.click());
     assert.equal(w.opened.length, 0);
@@ -259,7 +266,7 @@ test('compact grid keeps contained full ratios, audio rows and distinct thumbnai
     assert.equal(w.opened[0].url, row(1).url);
     assert.equal(checkbox.checked, true);
     await w.fx.act(async () => {
-      w.assets = [{ ...row(4), kind: 'audio', name: 'song', durationSec: 12 }];
+      w.assets = [{ ...row(4), kind: 'audio', name: 'song', durationSec: 119.5 }];
       w.fx.render();
     });
     assert.equal(
@@ -267,6 +274,7 @@ test('compact grid keeps contained full ratios, audio rows and distinct thumbnai
       'audio-list'
     );
     assert.equal(w.document.querySelectorAll('audio').length, 0);
+    assert.equal(w.document.querySelector('.compact-media-duration')?.textContent, '2:00');
   } finally {
     await w.fx.act(async () => w.fx.unmount());
     dom.window.close();

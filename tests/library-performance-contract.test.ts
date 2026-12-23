@@ -53,7 +53,7 @@ test('library video cards use thumbnails or placeholders in the grid', () => {
   );
 
   assert.doesNotMatch(source, /<video[\s\S]*src=\{asset\.url\}[\s\S]*preload="metadata"/);
-  assert.match(source, /asset\.thumbUrl\s*\?/);
+  assert.match(source, /hasStoredLibraryThumbnail\(asset\)\s*\?/);
   assert.match(source, /<Film\s+className=/);
 });
 

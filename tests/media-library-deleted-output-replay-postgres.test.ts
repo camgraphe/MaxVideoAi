@@ -29,6 +29,18 @@ test('deleted output identities survive provider replay and stale job projection
   };
   const erase = async (id: string) => { await pg.pool.query("UPDATE job_outputs SET status='deleted' WHERE id=$1", [id]); };
 
+  await t.test('a delayed provisional replay cannot clear a ready poster or move it to replacement media', async () => {
+    const video = makeOutput('completed-poster', 'video');
+    await seed([video]);
+    const incoming = {...video,thumbUrl:'/assets/frames/thumb-16x9.svg'};
+    const {persistAvailableJobOutputs} = await import('../frontend/server/media-library/job-outputs');
+    assert.equal((await persistAvailableJobOutputs([incoming]))[0].thumbUrl,video.thumbUrl);
+    const poster = async () => (await pg.pool.query('SELECT thumb_url FROM job_outputs WHERE id=$1',[video.id])).rows[0].thumb_url;
+    assert.equal(await poster(),video.thumbUrl);
+    await upsertJobOutputs([{...incoming,url:'https://storage.test/new.mp4'}]);
+    assert.equal(await poster(),incoming.thumbUrl);
+  });
+
   await t.test('a repeated callback acknowledges a tombstone without changing any stored output field', async () => {
     const output = makeOutput('deleted-external', 'image');
     await seed([output]); await erase(output.id);

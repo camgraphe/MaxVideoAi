@@ -43,7 +43,7 @@ test('saving a foreign storage URL cannot turn an owned library row into a priva
     '@/lib/supabase-ssr': 'export const getRouteAuthContext = async () => ({userId:fixture.userId});',
     'next/server': 'export const NextResponse = {json:(body, init) => new Response(JSON.stringify(body), init)};',
     '@/server/storage': `export * from './server/storage'; export const recordUserAsset = async () => {};`,
-    '@/server/upload-thumbnails': 'export const createVideoThumbnailFromFile = () => {throw Error("Unexpected thumbnail operation");}; export const createUploadVideoThumbnail = createVideoThumbnailFromFile;',
+    '@/server/upload-thumbnails': 'export const createVideoThumbnailFromFile = () => {throw Error("Unexpected thumbnail operation");}; export const createUploadVideoThumbnail = createVideoThumbnailFromFile; export const createUploadImageThumbnail = createVideoThumbnailFromFile;',
     '@/server/marketing-media/import-reference': 'export const importPublicRecipeReference = () => {fixture.publicImports++; throw Error("Unexpected public reference import");};',
     '@/server/marketing-media/access': 'export const canReadMarketingFile = async () => false;',
   };

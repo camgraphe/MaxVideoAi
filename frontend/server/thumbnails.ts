@@ -10,7 +10,8 @@ import { privateVideoDerivativeWriteOptions } from './owned-private-video-output
 import { normalizeMediaUrl } from '@/lib/media';
 import { ensureExecutableFfmpegPath } from '@/server/ffmpeg-runtime';
 
-const PLACEHOLDER_PREFIX = '/assets/frames/';
+import { isPlaceholderThumbnail } from '@/lib/thumbnail-placeholder';
+export { isPlaceholderThumbnail };
 const requireForRuntime = createRequire(import.meta.url);
 let ffmpegPathResolved = false;
 let resolvedFfmpegPath: string | null = null;
@@ -61,19 +62,6 @@ type EnsureThumbnailOptions = {
   force?: boolean;
   existingThumbUrl?: string | null;
 };
-
-export function isPlaceholderThumbnail(url?: string | null): boolean {
-  if (!url) return true;
-  const trimmed = url.trim();
-  if (!trimmed) return true;
-  if (trimmed.startsWith(PLACEHOLDER_PREFIX)) return true;
-  try {
-    const parsed = new URL(trimmed, 'https://placeholder.local');
-    return parsed.pathname.startsWith(PLACEHOLDER_PREFIX);
-  } catch {
-    return false;
-  }
-}
 
 export async function ensureJobThumbnail(options: EnsureThumbnailOptions): Promise<string | null> {
   const { jobId, userId, videoUrl, aspectRatio, seekSec, existingThumbUrl, force = false } = options;

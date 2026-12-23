@@ -1,9 +1,18 @@
 import { canReadMarketingFile } from '@/server/marketing-media/access';
-import { createSignedDownloadUrl, extractMediaReadKey, ownedMediaStorageKeyForUrl } from './storage-read';
+import { createSignedDownloadUrl, extractMediaReadKey, legacyLibraryMediaKeyForUrl, ownedMediaStorageKeyForUrl, type LibraryMediaRole } from './storage-read';
 
 /** Transient server read access; callers persist the original URL, never this grant. */
 export async function createOwnedMediaReadUrl(
-  input: { url: string; userId?: string | null; allowLegacyAnonymousPublicRead?: boolean; expiresInSeconds?: number; method?: 'GET' | 'HEAD'; downloadFilename?: string },
+  input: {
+    url: string;
+    userId?: string | null;
+    allowLegacyAnonymousPublicRead?: boolean;
+    /** Only for a server-resolved stored library row, never a request-supplied URL. */
+    libraryMediaRole?: LibraryMediaRole;
+    expiresInSeconds?: number;
+    method?: 'GET' | 'HEAD';
+    downloadFilename?: string;
+  },
   dependencies: { sign?: typeof createSignedDownloadUrl } = {},
 ): Promise<string> {
   const storageKey = extractMediaReadKey(input.url);
@@ -17,7 +26,10 @@ export async function createOwnedMediaReadUrl(
     }
     throw new Error('MEDIA_NOT_AVAILABLE');
   }
-  const key = input.userId ? ownedMediaStorageKeyForUrl({ url: input.url, userId: input.userId }) : null;
+  const key = input.userId
+    ? ownedMediaStorageKeyForUrl({ url: input.url, userId: input.userId })
+      ?? (input.libraryMediaRole ? legacyLibraryMediaKeyForUrl({ url: input.url, userId: input.userId, role: input.libraryMediaRole }) : null)
+    : null;
   if (!key) {
     if (storageKey.startsWith('marketing-media/') && await canReadMarketingFile(input.url, input.userId)) return input.url;
     throw new Error('MEDIA_NOT_AVAILABLE');

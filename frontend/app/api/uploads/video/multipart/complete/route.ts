@@ -6,6 +6,7 @@ import { canonicalMediaAssetFields } from '@/lib/media-identity';
 import { getRouteAuthContext } from '@/lib/supabase-ssr';
 import { ensureReusableAsset } from '@/server/media-library';
 import { readVideoUploadMetadata } from '../../_lib/video-upload-metadata';
+import { prepareVideoUploadPoster } from '../../_lib/video-upload-poster';
 import {
   deleteStorageObjectKey,
   getStorageObjectBuffer,
@@ -148,6 +149,7 @@ export async function POST(req: NextRequest) {
       mime,
     });
 
+    const thumbUrl = await prepareVideoUploadPoster(bytes, userId);
     const assetId = await recordUserAsset({
       userId,
       url: uploadResult.url,
@@ -156,11 +158,13 @@ export async function POST(req: NextRequest) {
       height: measured.height,
       size: totalSize,
       source: 'upload',
-      metadata: { originalName: fileName, kind: 'video', chunkedUpload: true,
+      metadata: { originalName: fileName, kind: 'video', chunkedUpload: true, ...(thumbUrl ? { thumbUrl } : {}),
         durationSec: measured.durationSec, mediaFacts: measured.mediaFacts },
     });
 
     const canonicalAsset = await ensureReusableAsset({
+      thumbUrl,
+      allowRemoteThumbnailFallback: false,
       userId,
       url: uploadResult.url,
       kind: 'video',
@@ -189,7 +193,7 @@ export async function POST(req: NextRequest) {
         size: totalSize,
         mime,
         name: fileName,
-        thumbUrl: null,
+        thumbUrl: canonicalAsset ? canonicalAsset.thumbUrl ?? null : thumbUrl,
       },
     }, { headers: { 'Cache-Control': 'private, no-store' } });
   } catch (error) {

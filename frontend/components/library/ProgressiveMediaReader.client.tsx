@@ -140,7 +140,7 @@ export function ProgressiveMediaReader({
             display={original ? undefined : display}
             source={source}
             poster={
-              mediaDisplayUrl(asset.thumbUrl, media.access.thumbnailAccessUrl)
+              hasStoredLibraryThumbnail(asset) ? mediaDisplayUrl(asset.thumbUrl, media.access.thumbnailAccessUrl) : undefined
             }
             label={label}
             locale={locale}
