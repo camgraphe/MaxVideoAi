@@ -1,3 +1,5 @@
+import { PageUpdate } from '@/components/seo/PageUpdate';
+import { publicPageDate } from '@/lib/seo/public-dates';
 import { listRuntimeModels } from '@/config/model-runtime';
 import { localePathnames, type AppLocale } from '@/i18n/locales';
 import { MODELS_SCOPE_NAV_LABELS, getModelsScopePath, type ModelsPageScope } from '../_lib/models-catalog-copy';
@@ -19,6 +21,9 @@ export function ModelsCatalogScopeNav({ locale, scope }: { locale: AppLocale; sc
           {MODELS_SCOPE_NAV_LABELS[locale][target]}
         </a>
       ))}
+      <span className="self-center sm:ml-auto">
+        <PageUpdate day={publicPageDate(getModelsScopePath(scope, 'en'), locale)} locale={locale} />
+      </span>
     </nav>
   );
 }

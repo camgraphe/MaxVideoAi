@@ -1,3 +1,5 @@
+import { PageUpdate } from '@/components/seo/PageUpdate';
+import { publicPageDate } from '@/lib/seo/public-dates';
 import { ArrowUpRight, ChevronDown, Layers, Plus, BookOpen, MessageCircle, ShieldCheck } from 'lucide-react';
 import { SeedanceLaunchLink } from '@/components/marketing/SeedanceLaunchLink';
 import './comparison-opening.css';
@@ -184,6 +186,7 @@ export default async function AiVideoEnginesPage() {
                 {copy.hero.title}
               </h1>
               <p className="mx-auto mt-5 max-w-[680px] text-base leading-7 text-text-secondary">{copy.hero.intro}</p>
+              <PageUpdate day={publicPageDate('/ai-video-engines', locale)} locale={locale} />
 
             </header>
 

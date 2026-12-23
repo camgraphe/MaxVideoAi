@@ -1,3 +1,4 @@
+import { publicPageDate } from '@/lib/seo/public-dates';
 import type { Metadata } from 'next';
 import type { AppLocale } from '@/i18n/locales';
 import { localeRegions } from '@/i18n/locales';
@@ -37,7 +38,7 @@ export default async function BenchmarkLabPage({ params }: { params: Promise<{ l
   const canonicalUrl = buildMetadataUrls(locale, undefined, { englishPath: '/benchmarks' }).canonical;
   return (
     <>
-      <JsonLd json={buildBenchmarkWebPageJsonLd({ canonicalUrl, copy, editorialProfile, inLanguage: localeRegions[locale], modifiedAt: data.methodology.effectiveDate })} />
+      <JsonLd json={buildBenchmarkWebPageJsonLd({ canonicalUrl, copy, editorialProfile, inLanguage: localeRegions[locale], modifiedAt: publicPageDate('/benchmarks', locale, data.methodology.effectiveDate) ?? data.methodology.effectiveDate })} />
       <JsonLd json={buildBenchmarkBreadcrumbJsonLd({ canonicalUrl, copy })} />
       <BenchmarkLabView copy={copy} data={data} editorialProfile={editorialProfile} locale={locale} />
     </>

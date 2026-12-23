@@ -1,7 +1,8 @@
+import { publicPageDate } from '@/lib/seo/public-dates';
 import { localePathnames, type AppLocale } from '@/i18n/locales';
 import { SITE_BASE_URL } from '@/lib/metadataUrls';
 import { getBreadcrumbLabels } from '@/lib/seo/breadcrumbs';
-import { MODELS_SLUG_MAP, getModelsScopePath, type ModelsPageScope } from './models-catalog-utils';
+import { MODELS_SLUG_MAP, getModelsScopePath, getScopeDefaults, type ModelsPageScope } from './models-catalog-utils';
 
 type ModelsCatalogJsonLdCard = {
   id: string;
@@ -80,11 +81,16 @@ export function buildModelsCatalogItemListJsonLd({
   modelCards: ModelsCatalogJsonLdCard[];
   scope: ModelsPageScope;
 }) {
-  const { modelsBasePath } = buildCatalogPaths(activeLocale, scope);
+  const { modelsBasePath, modelsUrl } = buildCatalogPaths(activeLocale, scope);
 
   return {
     '@context': 'https://schema.org',
     '@type': 'ItemList',
+    mainEntityOfPage: {
+      '@type': 'CollectionPage', url: modelsUrl, inLanguage: activeLocale,
+      name: getScopeDefaults(scope, activeLocale).heroTitle,
+      dateModified: publicPageDate(getModelsScopePath(scope, 'en'), activeLocale),
+    },
     itemListElement: modelCards.map((card, index) => ({
       '@type': 'ListItem',
       position: index + 1,

@@ -1,3 +1,5 @@
+import { PageUpdate } from '@/components/seo/PageUpdate';
+import { publicPageDate } from '@/lib/seo/public-dates';
 import type { ComponentProps } from 'react';
 import type { AppLocale } from '@/i18n/locales';
 import type { ModelCommercialData, ModelPagePricing } from '../_lib/model-page-commercial-data';
@@ -23,6 +25,7 @@ export async function ModelCurrentDetails({ pricing, commercial, schema, pricing
       <script key={`schema-${index}`} id={`model-jsonld-${index}`} type="application/ld+json" suppressHydrationWarning
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(payload) }} />
     ))}
+    <PageUpdate subject="model" day={publicPageDate(`/models/${schema.engine.modelSlug}`, locale)} locale={locale} />
     {pricingData ? (
       <ModelDecisionPricingCard pricing={{ ...pricingData, scenarios: scenarios ?? pricingData.scenarios }} offer={publicOffer} locale={locale} />
     ) : <ModelPublicOfferLine offer={publicOffer} locale={locale} />}

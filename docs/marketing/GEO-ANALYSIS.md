@@ -63,12 +63,10 @@ Treat the public v0.3.3 tree and release assets as installation and publication 
 
 ## AI Crawler Access Status (16 September snapshot)
 
-Policy decision update, 28 October 2026: GPTBot and ClaudeBot now have a separately
-approved, deny-by-default policy for exact qualified public page and rendering
-targets. See [the versioned policy and maintenance contract](../seo/ai-training-policy.md).
-The bullets below preserve the September observation; they do not describe that
-later policy decision. Search/retrieval, Google-Extended and other training agents
-retain their existing directives.
+The [current crawler policy](../seo/ai-training-policy.md) covers the 28 October
+opening for GPTBot and ClaudeBot and its 23 December expansion to seven agents,
+published gallery pagination and eligible watch pages. The assessment below
+describes the September baseline.
 
 The public robots policy intentionally separates search/retrieval from training:
 

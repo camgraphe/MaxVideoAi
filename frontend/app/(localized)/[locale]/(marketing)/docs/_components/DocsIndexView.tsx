@@ -65,11 +65,11 @@ export function DocsIndexView({ content, docs, locale, metadataUrls, site }: Doc
           <DocsFeedbackSection content={content} />
           {viewModel.lastUpdatedDate ? (
             <p className="text-xs text-text-muted">
-              {viewModel.lastUpdatedLabel} {viewModel.lastUpdatedDate}
+              {viewModel.lastUpdatedLabel} <time dateTime={viewModel.lastUpdatedDate}>{viewModel.lastUpdatedDate}</time>
             </p>
           ) : null}
         </div>
-        <DocsJsonLdScripts content={content} metadataUrls={metadataUrls} site={site} toc={viewModel.toc} />
+        <DocsJsonLdScripts dateModified={viewModel.lastUpdatedDate ?? undefined} content={content} metadataUrls={metadataUrls} site={site} toc={viewModel.toc} />
       </DocsTocNav>
     </div>
   );

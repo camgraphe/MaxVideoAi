@@ -31,6 +31,7 @@ const companyAllowedFiles = new Set([
   'frontend/config/localized-slugs.json',
   // Qualified robots request targets are policy data, not navigation links.
   'frontend/config/ai-training-public-policy.json',
+  'frontend/config/sitemap-timestamps.ts',
   'frontend/i18n/routing.ts',
   'frontend/lib/seo/hreflang.ts',
   'frontend/next-sitemap.config.js',

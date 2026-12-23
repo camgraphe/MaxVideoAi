@@ -1,3 +1,5 @@
+import { PageUpdate } from '@/components/seo/PageUpdate';
+import { publicPageDate } from '@/lib/seo/public-dates';
 import Image from 'next/image';
 import { ArrowUpRight, ArrowRight } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
@@ -29,6 +31,7 @@ export function GuideDirectory({ locale, guides, copy }: {
         <h1>{copy.title}</h1>
         <div>
           <p>{intro[locale]}</p>
+          <div><PageUpdate subject="guide" day={publicPageDate('/ai-video-engines/best-for', locale)} locale={locale} /></div>
           <Link href="/ai-video-engines" prefetch={false}>{copy.chooseCta} <ArrowRight size={17} aria-hidden /></Link>
         </div>
       </header>

@@ -1,3 +1,5 @@
+import { PageUpdate } from '@/components/seo/PageUpdate';
+import { publicPageDate } from '@/lib/seo/public-dates';
 import {
   ArrowRight,
   BadgeCheck,
@@ -94,7 +96,9 @@ export function MarketingModelPrelaunchPageLayout({
   const homeCrumb = HOME_CRUMB[locale] ?? HOME_CRUMB.en;
   const labels = content.custom.prelaunch.labels;
   const canonical = canonicalUrl.replace(/\/+$/, '') || canonicalUrl;
+  const dateModified = publicPageDate(`/models/${template.slug}`, locale);
   const schemaPayloads = buildModelPrelaunchSchemaPayloads({
+    dateModified,
     canonicalUrl: canonical,
     description: content.seo.description,
     inLanguage: localeRegions[locale] ?? 'en-US',
@@ -156,6 +160,7 @@ export function MarketingModelPrelaunchPageLayout({
                       <h1 className="max-w-3xl text-[clamp(3.05rem,9vw,3.55rem)] font-semibold leading-[0.98] text-[#071126] dark:text-white sm:text-[clamp(3.35rem,7.2vw,3.9rem)] lg:text-[clamp(3.1rem,4.1vw,3.45rem)] xl:text-[clamp(3.15rem,4vw,3.5rem)]">
                         {content.hero.title}
                       </h1>
+                      <PageUpdate subject="model" day={dateModified} locale={locale} />
                       <p className="max-w-3xl text-[22px] font-semibold leading-[1.28] text-[#273654] dark:text-white/90 sm:text-[25px]">
                         {content.overview}
                       </p>

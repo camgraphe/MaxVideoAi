@@ -1,3 +1,4 @@
+import { PageUpdate } from '@/components/seo/PageUpdate';
 import type { ReactNode } from 'react';
 import type { AppLocale } from '@/i18n/locales';
 import { getCompareEditorialCopy } from '../_lib/compare-editorial-copy';
@@ -11,6 +12,7 @@ import { formatCompareReferencePrice } from '../_lib/compare-pricing-copy';
 
 type CompareDetailHeroProps = {
   activeLocale: AppLocale;
+  dateModified?: string;
   compareCopy: ComparePageCopy;
   compareHubHref: string;
   duel?: ReactNode;
@@ -26,6 +28,7 @@ export function CompareDetailHero({
   activeLocale,
   compareCopy,
   compareHubHref,
+  dateModified,
   duel,
   heroIntroTemplate,
   left,
@@ -63,6 +66,12 @@ export function CompareDetailHero({
             {activeLocale === 'es' ? 'Fuentes' : 'Sources'} <span aria-hidden>↓</span>
           </a>
         </p>
+        {dateModified && (
+          <div className="mt-2 text-xs text-text-secondary">
+            MaxVideoAI <span aria-hidden="true">·</span>{' '}
+            <PageUpdate day={dateModified} locale={activeLocale} subject="comparison" />
+          </div>
+        )}
         {pageOverride?.decisionLinks?.length ? (
           <nav aria-label={activeLocale === 'fr' ? 'Comparatifs associés' : activeLocale === 'es' ? 'Comparativas relacionadas' : 'Related comparisons'} className="compare-decision-links">
             {pageOverride.decisionLinks.map(link => <Link key={link.href} href={link.href}>{link.label}</Link>)}

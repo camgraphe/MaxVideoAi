@@ -276,6 +276,7 @@ export function formatBlogPostDate(locale: AppLocale, date: string) {
     month: 'long',
     day: 'numeric',
     year: 'numeric',
+    timeZone: 'UTC',
   }).format(new Date(date));
 }
 

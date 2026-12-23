@@ -97,7 +97,8 @@ test('sitemap data facade delegates route discovery, lastmod, locales, and XML h
   assert.match(facadeSource, /buildModelsSitemapXml/, 'models should stay owned by the dedicated models sitemap');
   assert.match(facadeSource, /videoPagesPath = '\/sitemap-video-pages\.xml'/, 'video watch pages should have a dedicated web sitemap');
   assert.match(facadeSource, /videoPath = '\/sitemap-video\.xml'/, 'video metadata should stay owned by the video sitemap');
-  assert.match(lastmodSource, /getGitLastModified/);
+  assert.doesNotMatch(lastmodSource, /spawnSync|node:child_process|getGitLastModified|mtime|FALLBACK_LASTMOD/);
+  assert.match(lastmodSource, /buildModelRouteEntriesFromRoster/);
   assert.match(xmlSource, /export const escapeXml/);
   sitemapModulePaths.forEach((path) => {
     assert.ok(lineCount(path) < 500, `${path} should stay under 500 lines`);

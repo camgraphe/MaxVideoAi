@@ -1,0 +1,45 @@
+# Public page dates and sitemap maintenance
+
+A revision is the day of a significant change to content, evidence, an important link or structured information. Keep the original publication time. A build, deployment, price read, translation in a different language or template-only change must leave existing dates alone. [Google's sitemap guidance](https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap) and [publication date guidance](https://developers.google.com/search/docs/appearance/publication-dates) explain which dates are useful.
+
+## Where dates come from
+
+| Surface | Owning source | Publishing rule |
+| --- | --- | --- |
+| Blog and docs | The localized MDX entry | Keep `date`. Set `updatedAt` on the changed translation. Use the same fallback as the page if a docs translation is absent. |
+| Models, duels and galleries | `frontend/config/public-content-revisions.json` | A canonical English key maps each published locale to a reviewed day and an input fingerprint. Review fingerprint changes before publishing. |
+| Academy and best-for selections | `frontend/config/review-days.ts` | Move a shared date only after reviewing the whole collection. A scoped manual revision can advance one route. |
+| Public model launches, tools, pricing, policy and other stable pages | `frontend/config/sitemap-timestamps.ts` | Use an evidenced route day for shared changes. Keep effective dates of legal texts separate from release days. |
+| Benchmarks | Page revision in `sitemap-timestamps.ts`, methodology date in its own source | A substantial score release may change the page while leaving the methodology unchanged. Live latency samples never refresh it. |
+| Watch pages | `listEligibleSeoWatchVideos` and `resolveVideoSitemapDates` | Keep the original published or creation instant in `uploadDate` and `video:publication_date`. A later valid editorial revision supplies the HTML and both sitemap days. |
+
+`frontend/lib/seo/public-dates.ts` selects the latest applicable day. `iso-date.ts` accepts ISO calendar days or timezone-qualified instants, rejects future or rolled-over dates and compares in UTC. The video adapter also handles the database timestamp format and rejects the legacy epoch placeholder. Watch editorial timestamps currently come from the row's `updated_at`, which can include administrative saves. Check revision history when assessing a specific change.
+
+The published index has six child files. Its entries must be at least as recent as their latest dated child. Both video files cover the same canonical URLs. Count each URL once. The Next route handlers own the public XML. The auxiliary build artifact from `next-sitemap` has automatic build dates disabled. No route needs Git history or source mtimes at runtime.
+
+Comparisons display a revision separately from price and score snapshots. Only authored recommendations qualify for the extra `Article` entity. Leave an unknown first publication date unset. Commercial and legal pages can expose a genuine `lastmod` without an artificial byline. The crawler audit checks visible dates and JSON-LD on the editorial collections and pages that declare a revision.
+
+## Publishing checklist
+
+1. Run `pnpm seo:discovery` from the repository root. This offline check reads the source routes, localized model roster, public comparisons and gallery content. It ignores stale `.next` artifacts and temporary measurements.
+2. Update MDX or route dates for a substantive change. For changed model, gallery or comparison inputs, run `pnpm seo:discovery --write --date YYYY-MM-DD` using the actual revision day. Inspect the paths in the diff. Handle distinct days in separate passes. The command keeps unchanged days and rejects a backdated revision. A non-editorial adjustment to existing inputs can be acknowledged with `pnpm seo:discovery --write --preserve`. New pages require a real date.
+3. For an inventory-only change run `pnpm seo:discovery --write`. After watch approvals or pagination changes, first refresh the [gallery snapshot](ai-training-policy.md) with `pnpm seo:gallery-links --write`. This reads the public production site. It never writes to the site. Review the exact published paths, then run the offline check again.
+4. Review shared content and template changes manually. Fingerprints cover localized model copy, family content, authored comparison overrides, benchmark scores, specifications and launch reviews. They cannot infer significance or detect every shared dependency. Do not refresh unrelated pages.
+5. Run the tests below, the public exposure guard and the [normal delivery checks](../deployment/github-vercel.md). After production reaches READY, run `pnpm seo:public:check`. The [public audit](../engineering/ci-validation.md#public-seo) checks the XML and anonymous server response. Verify browser presentation separately when a component changes.
+
+```sh
+pnpm seo:discovery
+pnpm exec tsx --tsconfig frontend/tsconfig.json --test tests/{public-discovery-dates,sitemap-index-dates,ai-training-robots,public-seo-audit,video-sitemap-lastmod}.test.ts
+pnpm seo:machine:check
+pnpm lint:exposure
+```
+
+## Initial reconciliation on 23 December 2026
+
+The public site at `89bb448a4` served dates on 424 of 1,662 distinct URLs. Its 871 duel URLs had none. The dated sitemap index masked these gaps. Local Git history was inconsistent across builds, and some route generators did not project any day.
+
+- For existing comparisons, `739f6057a` introduced the decision, sources and score presentation on 21 December. The 23 December additions use `861964e51` and `3083554c1`. The shared revision does not imply a fresh generation test of every pair.
+- Model pages were reconciled against substantive changes to their individual translations. Gallery changes include the prompt links in `c1e6fd165`, Seedance in `9b0aa91f8` and Kling in `861964e51`. Retain later verified manual release dates.
+- The six Sora and Veo translations keep 3 November 2025 as publication day. Their source and FAQ revisions shipped in `228b67789`. The MCP docs update follows the tutorial changes in `1ea310882` and the related integration release.
+- The English refund policy supplies its own 2 June 2026 date. It has no translated counterparts. Other legal pages retain their document dates or the last evidenced text release.
+- Tool and product pages use dated releases for actual content changes, including `c99cf20da` for the tool and Milo revisions, and `89bb448a4` for the audio pricing release. The expiry of an offer is never a revision day.

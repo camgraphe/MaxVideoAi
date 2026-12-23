@@ -258,6 +258,14 @@ comments/blank lines. This catches wrong-host policy and deployment drift withou
 introducing a second robots policy. A policy update needs its existing robots
 contract tests and a deployed version before the live check can pass.
 
+[Public page dates](../seo/public-dates.md) must pass the offline inventory and
+localized revision checks. The production audit also verifies sitemap coverage,
+chronology, consistency between both video files, original upload dates, visible
+revision labels and page metadata. It compares exact [training permissions](../seo/ai-training-policy.md)
+against live approved watch URLs, checks default gallery pagination and flags
+remaining gallery links through a technical watch alias. The report counts
+distinct watch pages directly linked from gallery HTML.
+
 Limits: three concurrent public GETs, 2,500 pages, 20 sitemaps, an 18-minute audit
 deadline (partial report fails explicitly before the 25-minute job limit), 30-second request
 timeouts, 5 MB per document, bounded 429/5xx retries, no redirects followed,

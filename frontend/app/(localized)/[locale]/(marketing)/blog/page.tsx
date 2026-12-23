@@ -1,3 +1,5 @@
+import { PageUpdate } from '@/components/seo/PageUpdate';
+import { latestEditorialDay } from '@/lib/seo/iso-date';
 import { BRAND_SOCIAL_IMAGE } from '@/lib/seo/social-preview-images';
 import type { Metadata } from 'next';
 import { serializeJsonLd } from '@/lib/seo/jsonld';
@@ -168,9 +170,13 @@ export default async function BlogIndexPage(props: { params: Promise<{ locale: A
   const formatReadMoreLabel = (title: string) => `${baseReadMore} — ${title}`;
 
   const englishBlog = buildMetadataUrls('en', BLOG_SLUG_MAP, { englishPath: '/blog' }).canonical;
+  const dateModified = latestEditorialDay(...posts.flatMap(post => [post.updatedAt, post.date]));
   const articleListSchema = {
     '@context': 'https://schema.org',
     '@type': 'ItemList',
+    mainEntityOfPage: {
+      '@type': 'CollectionPage', url: metadataUrls.canonical, name: content.hero.title, inLanguage: locale, dateModified,
+    },
     itemListElement: posts.map((post, index) => {
       const link = getBlogLinkProps(locale, post);
       return {
@@ -212,6 +218,7 @@ export default async function BlogIndexPage(props: { params: Promise<{ locale: A
               <p className="mt-6 max-w-[52ch] text-base leading-7 text-text-secondary sm:text-lg">
                 {content.hero.subtitle}
               </p>
+              <div className="mt-2"><PageUpdate locale={locale} day={dateModified} /></div>
               <Link
                 href="#articles"
                 className="mt-7 inline-flex items-center gap-2 rounded-[7px] bg-text-primary px-5 py-3 text-sm font-semibold text-bg shadow-card transition hover:bg-text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
@@ -271,6 +278,7 @@ export default async function BlogIndexPage(props: { params: Promise<{ locale: A
                         month: 'short',
                         day: 'numeric',
                         year: 'numeric',
+                        timeZone: 'UTC',
                       })}
                     </span>
                     {!illustrated && featured.keywords?.slice(0, 2).map((keyword) => (
@@ -339,6 +347,7 @@ export default async function BlogIndexPage(props: { params: Promise<{ locale: A
                             month: 'short',
                             day: 'numeric',
                             year: 'numeric',
+                            timeZone: 'UTC',
                           })}
                         </span>
                         {post.keywords?.slice(0, 1).map((keyword) => (

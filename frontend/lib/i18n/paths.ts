@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import matter from 'gray-matter';
+import { latestEditorialDay } from '@/lib/seo/iso-date';
 import localizedSlugConfig from '@/config/localized-slugs.json';
 import { routing } from '@/i18n/routing';
 
@@ -8,14 +9,10 @@ export type SupportedLocale = 'en' | 'fr' | 'es';
 
 export const LOCALES: SupportedLocale[] = ['en', 'fr', 'es'];
 export const LOCALE_PREFIXES: Record<SupportedLocale, string> = { en: '', fr: 'fr', es: 'es' };
-const USE_MTIME_FALLBACK =
-  process.env.SITEMAP_USE_MTIME_FALLBACK === 'true' ||
-  (process.env.SITEMAP_USE_MTIME_FALLBACK !== 'false' && process.env.NODE_ENV !== 'production');
-
 export type BlogEntryMeta = {
   canonicalSlug: string;
   localizedSlugs: Record<SupportedLocale, string>;
-  lastModified?: string;
+  lastModifiedByLocale: Partial<Record<SupportedLocale, string>>;
 };
 
 type LocalizedSegmentConfig = Record<SupportedLocale, string> & { en: string };
@@ -100,27 +97,15 @@ function buildBlogEntries(): BlogEntryMeta[] {
         map.set(canonicalSlug, {
           canonicalSlug,
           localizedSlugs: {} as Record<SupportedLocale, string>,
-          lastModified: undefined,
+          lastModifiedByLocale: {},
         });
       }
       const bucket = map.get(canonicalSlug)!;
       bucket.localizedSlugs[locale] = slug;
-      const frontMatterDate = resolveIsoDate(
-        data.updatedAt ??
-          data.updated_at ??
-          data.updated ??
-          data.modifiedAt ??
-          data.modified_at ??
-          data.modified ??
-          data.date ??
-          data.publishedAt ??
-          data.published_at
+      bucket.lastModifiedByLocale[locale] = latestEditorialDay(
+        data.date ?? data.publishedAt ?? data.published_at,
+        data.updatedAt ?? data.updated_at ?? data.updated ?? data.modifiedAt ?? data.modified_at ?? data.modified
       );
-      const lastModified =
-        frontMatterDate ?? (USE_MTIME_FALLBACK ? resolveIsoDate(fs.statSync(filePath).mtime) : undefined);
-      if (lastModified && (!bucket.lastModified || lastModified > bucket.lastModified)) {
-        bucket.lastModified = lastModified;
-      }
     });
   });
   return Array.from(map.values());
@@ -207,13 +192,4 @@ export function buildLanguageAlternates(
   });
   map['x-default'] = buildAbsoluteUrl(englishPath);
   return map;
-}
-
-function resolveIsoDate(value: unknown): string | undefined {
-  if (!value) return undefined;
-  const date = value instanceof Date ? value : new Date(String(value));
-  if (Number.isNaN(date.getTime())) {
-    return undefined;
-  }
-  return date.toISOString();
 }

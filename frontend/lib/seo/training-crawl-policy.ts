@@ -18,7 +18,7 @@ const PRIVATE_PREFIXES = [
   '/private', '/s', '/v', '/video',
 ];
 const ENGLISH_FAMILIES = [
-  'about', 'ai-video-engines', 'benchmarks', 'blog', 'changelog', 'company',
+  'about', 'academy', 'ai-video-engines', 'ai-video-prompt-generator', 'benchmarks', 'blog', 'changelog', 'company',
   'contact', 'docs', 'editorial-standards', 'examples', 'higgsfield-alternative', 'openart-alternative', 'integrations', 'mcp',
   'models', 'pay-as-you-go-ai-video-generator', 'pricing', 'status', 'studio',
   'tools', 'workflows',
@@ -104,9 +104,24 @@ export function isSafeTrainingRenderTarget(target: string): boolean {
     && isPublicImageSource(url.searchParams.get('url')!);
 }
 
-export function buildTrainingPublicRules(snapshot: TrainingCrawlPolicy = policy): string[] {
+// Canonicals from the eligible watch-page sitemap only, never raw IDs, aliases,
+// user-supplied media URLs or a wildcard on the watch route.
+function watchTarget(canonical: string): string[] {
+  if (!canonical.startsWith(ORIGIN + '/video/')) return [];
+  const path = canonical.slice(ORIGIN.length);
+  const slug = path.slice('/video/'.length);
+  return /^\/video\/[a-z0-9]+(?:-[a-z0-9]+)*$/.test(path) && slug.length <= 96
+    && !UUID.test(slug) && !/^(?:job-|[a-f0-9]{20,}$|private$|draft$|test$)/.test(slug)
+    ? [path] : [];
+}
+
+export function buildTrainingPublicRules(
+  snapshot: TrainingCrawlPolicy = policy,
+  watchCanonicals: readonly string[] = [],
+): string[] {
   const targets = [...new Set([
     ...snapshot.pageTargets.filter(isSafeTrainingPageTarget),
+    ...watchCanonicals.flatMap(watchTarget),
     ...snapshot.renderTargets.filter(isSafeTrainingRenderTarget),
   ])].sort();
   return [

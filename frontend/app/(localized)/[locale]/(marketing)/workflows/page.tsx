@@ -9,6 +9,9 @@ import { ButtonLink } from '@/components/ui/Button';
 import type { AppLocale } from '@/i18n/locales';
 import { buildSlugMap } from '@/lib/i18nSlugs';
 import { serializeJsonLd } from '@/lib/seo/jsonld';
+import { PageUpdate } from '@/components/seo/PageUpdate';
+import { publicPageDate } from '@/lib/seo/public-dates';
+import { buildMetadataUrls } from '@/lib/metadataUrls';
 import { buildSeoMetadata } from '@/lib/seo/metadata';
 import { getExamplesHref } from '@/lib/examples-links';
 import { getTranslations } from 'next-intl/server';
@@ -46,6 +49,15 @@ export default async function WorkflowsPage(props: { params: Promise<{ locale: A
   const faqItems = content.faq.items;
   const stepIcons = [ImagePlus, Clapperboard, BadgeDollarSign, PlayCircle];
 
+  const dateModified = publicPageDate('/workflows', locale);
+  const pageJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    name: content.hero.title,
+    url: buildMetadataUrls(locale, WORKFLOWS_SLUG_MAP, { englishPath: '/workflows' }).canonical,
+    inLanguage: locale,
+    dateModified,
+  };
   const faqJsonLd = {
     '@context': 'https://schema.org',
     '@type': 'FAQPage',
@@ -67,6 +79,7 @@ export default async function WorkflowsPage(props: { params: Promise<{ locale: A
           <h1 className="text-3xl font-semibold text-text-primary sm:text-5xl">
             {content.hero.title}
           </h1>
+          <PageUpdate subject="guide" day={dateModified} locale={locale} />
           <p className="sm:max-w-[62ch] text-sm text-text-muted">
             {content.hero.subtitle}
           </p>
@@ -204,7 +217,7 @@ export default async function WorkflowsPage(props: { params: Promise<{ locale: A
           </div>
         </section>
       </div>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(faqJsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd([pageJsonLd, faqJsonLd]) }} />
     </div>
   );
 }

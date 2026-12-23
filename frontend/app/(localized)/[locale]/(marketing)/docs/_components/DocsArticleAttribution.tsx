@@ -53,12 +53,12 @@ export function DocsArticleAttribution({
       <span aria-hidden="true">·</span>
       <span>
         {locale === 'fr' ? 'Publié le' : locale === 'es' ? 'Publicado el' : 'Published'}{' '}
-        {formatDate(date, locale)}
+        <time dateTime={date}>{formatDate(date, locale)}</time>
       </span>
       <span aria-hidden="true">·</span>
       <span>
         {locale === 'fr' ? 'Mis à jour le' : locale === 'es' ? 'Actualizado el' : 'Updated'}{' '}
-        {formatDate(updatedAt ?? date, locale)}
+        <time dateTime={updatedAt ?? date}>{formatDate(updatedAt ?? date, locale)}</time>
       </span>
     </div>
   );

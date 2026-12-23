@@ -70,12 +70,11 @@ type CompareDetailContentProps = {
   scorecardCriteriaLabel: string;
   scorecardProvisionalNote: string | null;
   specRows: CompareSpecRow[];
-  webPageJsonLd: unknown;
+  webPageJsonLd: { dateModified?: string };
 };
 
 export function CompareDetailContent({
-  galleries, returnPath, priceSnapshotAt, specSources,
-  samePromptCases,
+  galleries, returnPath, priceSnapshotAt, specSources, samePromptCases,
   activeLocale,
   breadcrumbJsonLd,
   compareCopy,
@@ -133,10 +132,8 @@ export function CompareDetailContent({
     <CompareEngineHeroCards
       {...pair} {...scores} duel={duel}
       engineScoresBySlug={engineScoresBySlug}
-      leftOverall={leftOverall}
-      resolvedLeftOptions={resolvedLeftOptions}
-      resolvedRightOptions={resolvedRightOptions}
-      rightOverall={rightOverall}
+      leftOverall={leftOverall} rightOverall={rightOverall}
+      resolvedLeftOptions={resolvedLeftOptions} resolvedRightOptions={resolvedRightOptions}
     />
   );
   const opening = { left: galleries.left.slice(0, 3), right: galleries.right.slice(0, 3) };
@@ -151,6 +148,7 @@ export function CompareDetailContent({
       <div className="compare-canvas">
         <div className="compare-flow">
           <CompareDetailHero
+            dateModified={webPageJsonLd.dateModified}
             {...pair}
             compareHubHref={compareHubHref}
             duel={duel ? gallery : undefined}

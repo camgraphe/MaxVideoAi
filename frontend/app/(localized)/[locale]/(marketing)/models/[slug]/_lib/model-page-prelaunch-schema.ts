@@ -1,5 +1,6 @@
 export function buildModelPrelaunchSchemaPayloads({
   canonicalUrl,
+  dateModified,
   description,
   inLanguage,
   modelName,
@@ -9,6 +10,7 @@ export function buildModelPrelaunchSchemaPayloads({
   modelsUrl,
 }: {
   canonicalUrl: string;
+  dateModified?: string;
   description: string;
   inLanguage: string;
   modelName: string;
@@ -21,6 +23,7 @@ export function buildModelPrelaunchSchemaPayloads({
     {
       '@context': 'https://schema.org',
       '@type': 'WebPage',
+      dateModified,
       '@id': `${canonicalUrl}#webpage`,
       url: canonicalUrl,
       name: modelName,
