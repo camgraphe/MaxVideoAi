@@ -1,3 +1,4 @@
+import { insertAudioEnginePrice } from './helpers/audio-price-fixture';
 import { readOwnedVoiceSettings } from '../frontend/src/server/agent-api/audio-voice-reuse';
 import { acceptReferenceRights } from '../frontend/server/reference-rights';
 import assert from 'node:assert/strict';
@@ -188,9 +189,7 @@ test('Audio prepare/confirm services preserve exact quote and reservation semant
     await pg.pool.query("UPDATE app_pricing_rules SET margin_percent=.3 WHERE id='default'");
     const old = await sitePrepare(request, principal);
     assert.equal(old.price.amountCents, 5);
-    await pg.pool.query(`INSERT INTO app_pricing_rules(id,engine_id,margin_percent,margin_flat_cents,
-      surcharge_audio_percent,surcharge_upscale_percent,currency,compatibility_profile,effective_from)
-      VALUES ('admin-audio-generation','audio-generation',2,0,0,0,'USD','audio-tripled-rounded',clock_timestamp())`);
+    await insertAudioEnginePrice(pg);
     await assert.rejects(siteConfirm({ quoteId: old.quoteId, confirmed: true }, principal), { code: 'QUOTE_EXPIRED' });
     const charges = async () => (await pg.pool.query("SELECT amount_cents FROM app_receipts WHERE user_id=$1 AND type='charge'", [principal.userId])).rows;
     assert.equal(executions, 0);

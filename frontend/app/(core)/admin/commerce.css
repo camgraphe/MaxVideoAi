@@ -90,6 +90,7 @@
   .pc-mobile-scenario { display:block; font-size:11px; color:var(--ad-muted); white-space:normal; padding-bottom:6px; }
 }
 @media (max-width:640px) {
+  [data-audio-review] h2 { word-break:normal; text-wrap:balance; }
   [data-audio-review] .pc-preview-table table { min-width:100%; }
   [data-audio-review] .pc-preview-table table :is(th,td) { min-width:0; padding-inline:3px; font-size:12px; }
   [data-audio-review] .pc-preview-table table td:first-child { min-width:84px; }
