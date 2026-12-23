@@ -15,7 +15,7 @@ import { ReferenceLibraryPicker, type ReferencePickerSelection } from './Referen
 import Link from 'next/link';
 import { useEffect, useId, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
-import { AudioWaveform, Ellipsis, Film } from 'lucide-react';
+import { AudioWaveform, Ellipsis, Film, ImageIcon } from 'lucide-react';
 import { MediaActionPanel } from './MediaActionPanel.client';
 import { LibraryImageThumbnail } from './LibraryImageThumbnail.client';
 import { mediaActionCopy, compactMediaSource } from './media-action-copy';
@@ -411,6 +411,11 @@ function AssetLibraryCollection({
                     const sizeLabel = formatSize(asset.size);
                     const assetHref = getAssetHref?.(asset) ?? null;
                     const assetHrefLabel = getAssetHrefLabel?.(asset) ?? 'Open asset source';
+                    const coverFallback = (
+                      <div className="flex h-full w-full items-center justify-center bg-surface-2 text-text-secondary">
+                        {asset.kind === 'video' ? <Film className="h-8 w-8" aria-hidden /> : <ImageIcon className="h-8 w-8" aria-hidden />}
+                      </div>
+                    );
                     return (
                       <div
                         key={asset.id}
@@ -432,12 +437,8 @@ function AssetLibraryCollection({
                           {asset.kind === 'video' ? (
                             <>
                               {hasStoredLibraryThumbnail(asset) ? (
-                                <LibraryImageThumbnail asset={asset} posterOnly className="absolute inset-0 h-full w-full object-cover" />
-                              ) : (
-                                <div className="flex h-full w-full items-center justify-center bg-surface-2 text-text-secondary">
-                                  <Film className="h-8 w-8" aria-hidden />
-                                </div>
-                              )}
+                                <LibraryImageThumbnail asset={asset} posterOnly fallback={coverFallback} className="absolute inset-0 h-full w-full object-cover" />
+                              ) : coverFallback}
                               {(asset.previewAccessUrl || asset.previewUrl) && activePreviewId === asset.id ? (
                                 <LibraryInlineVideo
                                   asset={asset}
@@ -461,7 +462,7 @@ function AssetLibraryCollection({
                               {!isPageLayout ? <LibraryInlineAudio asset={asset} controls preload="none" className="w-full max-w-[260px]" /> : null}
                             </div>
                           ) : (
-                            <LibraryImageThumbnail asset={asset} className="absolute inset-0 h-full w-full object-cover" />
+                            <LibraryImageThumbnail asset={asset} fallback={coverFallback} className="absolute inset-0 h-full w-full object-cover" />
                           )}
                           {isPageLayout ? <button type="button" className="app-media-card-open absolute inset-0 z-10" onClick={() => setSelectedId(asset.id)} aria-label={asset.name ?? actionCopy.title} title={asset.name ?? actionCopy.title}>
                             <span className="app-media-card-action-chip" aria-hidden><Ellipsis /></span>

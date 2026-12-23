@@ -1,6 +1,5 @@
 'use client';
 import { AppGlyph } from '@/components/app/AppGlyph';
-import { hasStoredLibraryThumbnail } from '@/lib/library-image';
 import { LibraryImageThumbnail } from './LibraryImageThumbnail.client';
 import { mediaActionCopy, compactMediaSource } from './media-action-copy';
 import { referencePickerCopy } from './reference-picker-copy';
@@ -48,11 +47,7 @@ export function ImmediateReferenceGrid({
               onClick={() => onChoose(asset)}
             >
               <span className="app-picker-cover" data-media-kind={asset.kind}>
-                {hasStoredLibraryThumbnail(asset) ? (
-                  <LibraryImageThumbnail asset={asset} posterOnly />
-                ) : (
-                  <AppGlyph name={asset.kind} />
-                )}
+                <LibraryImageThumbnail asset={asset} posterOnly fallback={<AppGlyph name={asset.kind} />} />
                 <span className="app-picker-check" aria-hidden>
                   {active ? '✓' : '+'}
                 </span>

@@ -44,8 +44,9 @@ function CompactThumbnail({ asset, userId }: { asset: AssetBrowserAsset; userId:
   );
 }
 function duration(value?: number | null) {
-  if (value == null) return '';
-  return `${Math.floor(value / 60)}:${String(Math.round(value % 60)).padStart(2, '0')}`;
+  if (value == null || !Number.isFinite(value)) return '';
+  const seconds = Math.max(0, Math.round(value));
+  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
 }
 export const CompactMediaGrid = memo(function CompactMediaGrid({
   assets,

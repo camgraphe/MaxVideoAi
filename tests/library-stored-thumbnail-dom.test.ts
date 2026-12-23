@@ -35,9 +35,27 @@ test('stored signed and unknown-host thumbnails retain exact URLs, lazy loading 
       assert.equal(dom.window.document.querySelectorAll('img').length, 0);
     }
     const poster = { url: 'https://private.example/full-video.mp4', thumbUrl: 'https://private.example/missing-poster.jpg' };
-    await act(async () => root.render(React.createElement(LibraryImageThumbnail, { asset: poster, posterOnly: true })));
+    await act(async () => root.render(React.createElement(LibraryImageThumbnail, { asset: poster, posterOnly: true, fallback: "Video" })));
     await act(async () => dom.window.document.querySelector('img')!.dispatchEvent(new dom.window.Event('error')));
     assert.equal(dom.window.document.querySelectorAll('img').length, 0, 'a failed poster disappears without fetching the full video as an image');
+    const cover = dom.window.document.getElementById('root')!;
+    assert.equal(cover.textContent, 'Video', 'a failed poster retains the picker icon');
+    const bad = { kind: 'image' as const, url: 'https://private.example/missing.png', thumbUrl: '/missing.webp' };
+    await act(async () => root.render(React.createElement(LibraryImageThumbnail, { asset: bad, fallback: 'Image' })));
+    for (const src of [bad.thumbUrl, bad.url]) {
+      const current = cover.querySelector('img')!;
+      assert.equal(current.getAttribute('src'), src);
+      await act(async () => current.dispatchEvent(new dom.window.Event('error')));
+    }
+    assert.equal(cover.querySelector('img'), null);
+    assert.equal(cover.textContent, 'Image', 'an unavailable image never leaves a broken browser icon');
+    await act(async () => root.render(React.createElement(LibraryImageThumbnail, { asset: { ...bad, thumbUrl: '/repaired.webp' } })));
+    assert.equal(cover.querySelector('img')?.getAttribute('src'), '/repaired.webp', 'a repaired source is retried');
+    for (const kind of ['video', 'audio'] as const) {
+      await act(async () => root.render(React.createElement(LibraryImageThumbnail, { asset: { kind, url: '/original.mp4' }, fallback: kind })));
+      assert.equal(cover.querySelector('img'), null);
+      assert.equal(cover.textContent, kind);
+    }
   } finally {
     await act(async () => root.unmount()); dom.window.close();
     for (const [key, descriptor] of saved) { if (descriptor) Object.defineProperty(globalThis, key, descriptor); else Reflect.deleteProperty(globalThis, key); }

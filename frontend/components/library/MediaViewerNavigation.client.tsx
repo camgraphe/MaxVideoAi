@@ -1,5 +1,4 @@
 'use client';
-import { hasStoredLibraryThumbnail } from '@/lib/library-image';
 import type { AssetBrowserAsset } from './AssetLibraryBrowser';
 import { LibraryImageThumbnail } from './LibraryImageThumbnail.client';
 /** Never warms originals; parent replaces the exact displayed source and every action together. */
@@ -43,11 +42,7 @@ export function MediaViewerNavigation({
             if (item !== assets[index]) onSelect(item);
           }}
         >
-          {hasStoredLibraryThumbnail(item) ? (
-            <LibraryImageThumbnail asset={item} posterOnly alt="" />
-          ) : (
-            <span>{item.kind === 'audio' ? '♪' : '▧'}</span>
-          )}
+          <LibraryImageThumbnail asset={item} posterOnly alt="" fallback={<span>{item.kind === 'audio' ? '♪' : '▧'}</span>} />
         </button>
       ))}
       <button

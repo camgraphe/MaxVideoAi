@@ -455,7 +455,10 @@ Cards mount no video or audio. A static loading indicator appears while a
 thumbnail is pending and clears on native image load.
 Missing thumbnails, legacy `/assets/frames/` artwork, AV URLs and thumbnails
 pointing at the original (including a different query string) produce a media
-icon in the compact grid. The picker retains the authorized image fallback.
+icon in the compact grid. An image picker may fall back to the authorized image original. Video and
+audio originals are never requested as images. Failed sources retain a
+media-type icon in the picker and inspector navigation. A renewed grant or
+corrected thumbnail with a different URL can render immediately.
 Legacy source and listing queries share `legacyKindSql`, which uses recorded
 image, video or audio MIME before falling back to filename extensions. This
 prevents an audio-only MP4 from becoming a duplicate video with no poster.
@@ -801,7 +804,7 @@ remain informational. The UI only polls while original deletion is pending.
 
 The inspector's temporary image uses the same 16px contain viewport as its final
 reader; it cannot inherit a portrait's intrinsic minimum height. Failed stored
-posters disappear without fetching full originals in grids. Private thumbnail
+posters leave an icon without fetching full originals in grids. Private thumbnail
 reads require the deployment's `S3_PUBLIC_BASE_URL` to recognize the canonical
 storage host; the library branch preview uses the production CDN hostname with
 the existing owner checks and signing configuration.
