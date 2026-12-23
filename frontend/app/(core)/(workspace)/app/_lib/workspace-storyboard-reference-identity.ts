@@ -1,3 +1,4 @@
+import { identifiedStoryboardSample } from '@/lib/storyboard-sample-sheet';
 import type { ToolAssetRef } from '@/lib/toolbox/contract';
 import { storyboardImageRef } from '@/lib/storyboard-reference-identity';
 export { storyboardImageRef } from '@/lib/storyboard-reference-identity';
@@ -24,4 +25,10 @@ export function readStoryboardOutputRef(payload: unknown, jobId: string): ToolAs
   const ref = storyboardImageRef(row.ref, jobId);
   return row.jobId === jobId && row.kind === 'image' && row.status === 'ready'
     && ref?.type === 'job-output' && ref.jobId === jobId && ref.outputId === row.id ? ref : undefined;
+}
+
+/** A local sample is a preview until the normal upload issues an owned identity. */
+export function pendingStoryboardSample(asset: ReferenceAsset | null) {
+  if (typeof window === 'undefined' || asset?.kind !== 'image' || asset.ref || asset.assetId || asset.storyboardJobId) return null;
+  return identifiedStoryboardSample(asset.id, asset.url, window.location.origin);
 }

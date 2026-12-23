@@ -46,6 +46,7 @@ export interface ImageGenerationRequest {
   engineId?: string;
   membershipTier?: string;
   source?: 'storyboard' | 'storyboard_edit';
+  storyboardScript?: import('@/lib/storyboard-script').StoryboardScript;
   storyboardOperation?: import('@/lib/storyboard-sequence').StoryboardOperation;
   metadata?: {
     storyboard?: {

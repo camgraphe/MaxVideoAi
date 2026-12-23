@@ -1,7 +1,7 @@
 import { isKlingV4FalQueueEngineId, isKlingV4SubjectEngineId } from '@/lib/kling-v4-family';
 import { isKlingV45EngineId } from '@/lib/kling-v4-5-preview-controls';
 import { klingTakeInputError } from '../_lib/workspace-kling-v45';
-import { getWorkspaceReferenceUploadStatus } from '../_lib/workspace-reference-fields';
+import { getWorkspaceReferenceReadiness } from '../_lib/workspace-reference-fields';
 import type { ReferenceUploadStatus } from '@/components/composer/composer-types';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { ChangeEvent, Dispatch, FormEvent, SetStateAction } from 'react';
@@ -111,7 +111,7 @@ export function useWorkspacePricingGate({
   klingElements = [],
   supportsKlingV3Controls = false,
 }: UseWorkspacePricingGateOptions): UseWorkspacePricingGateResult {
-  const referenceUploadStatus = getWorkspaceReferenceUploadStatus({
+  const { referenceUploadStatus, awaitingSampleImport } = getWorkspaceReferenceReadiness({
     engine: selectedEngine, mode: submissionMode, inputAssets, klingElements, supportsKlingV3Controls,
   });
   const elementValidation = selectedEngine && isKlingV4SubjectEngineId(selectedEngine.id) ? buildKlingElementsPayload({
@@ -135,7 +135,7 @@ export function useWorkspacePricingGate({
     engine: selectedEngine, mode: submissionMode, inputAssets, outputDurationSec: effectiveDurationSec, locale,
   });
   const { preflight, preflightError: quoteError, videoDurationBlocked: serverVideoDurationBlocked, setPreflightError, isPricing, price, currency } = useWorkspacePreflightQuote({
-    request: form && selectedEngine && !referenceUploadStatus && !modeUnavailableMessage && !waitingForVideoSource && !waitingForExcerpt && !elementError && !referenceModeGuidance && !videoDurationError ? buildWorkspacePreflightRequest({
+    request: form && selectedEngine && !referenceUploadStatus && !modeUnavailableMessage && !waitingForVideoSource && !waitingForExcerpt && !awaitingSampleImport && !elementError && !referenceModeGuidance && !videoDurationError ? buildWorkspacePreflightRequest({
       form, selectedEngine, memberTier, supportsAudioToggle,
       effectiveDurationSec, voiceControlEnabled, submissionMode, inputAssets, klingElements,
     }) : null,

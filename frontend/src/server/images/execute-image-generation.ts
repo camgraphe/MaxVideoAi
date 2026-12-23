@@ -324,6 +324,7 @@ export async function executeImageGeneration({
         characterReferences,
         metadata: requestMetadata,
         storyboardSequence: storyboardOperation.sequence,
+        storyboardScript: storyboardOperation.script,
         membershipTier,
         visibility,
         indexable,

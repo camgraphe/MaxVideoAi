@@ -1,6 +1,6 @@
 export type ReviewedVideoPrompt = { base: string; text: string };
 
-// Recognize only the numbered line openings written by Storyboard Studio.
+// Recognize only the numbered line openings written by Storyboard Maker.
 // Clocks in dialogue, scene notes and free-form prompts belong to the author.
 const RANGE = /^\[\d+(?:\.\d)?–\d+(?:\.\d)? s( · panel \d+, row \d+ col \d+)?\]/gm;
 
@@ -20,6 +20,23 @@ export function reviewStoryboardPrompt(edited: ReviewedVideoPrompt | undefined, 
     return { prompt: edited.text, timingLinked: false };
   }
   let index = 0;
-  const prompt = edited.text.replace(RANGE, () => current[index++].text);
+  const rows = (value: string) => value.split('\n').filter(line => /^\[\d+(?:\.\d)?–/.test(line));
+  const before = rows(edited.base);
+  const next = rows(suggested);
+  // Retiming and a new voice line can arrive together. Replace fields that
+  // still match the old suggestion. Leave the author's directions untouched.
+  const prompt = edited.text.split('\n').map(line => {
+    const i = index;
+    if (i >= count || !line.startsWith(original[i].text)) return line;
+    index++;
+    if (line === before[i]) return next[i];
+    const previousAudio = before[i].match(/ Audio: .+$/)?.[0] ?? '';
+    const newAudio = next[i].match(/ Audio: .+$/)?.[0] ?? '';
+    const body = line.slice(original[i].text.length);
+    if (previousAudio !== newAudio && (!previousAudio || body.includes(previousAudio))) {
+      return current[i].text + (previousAudio ? body.replace(previousAudio, () => newAudio) : body + newAudio);
+    }
+    return current[i].text + body;
+  }).join('\n');
   return { prompt, timingLinked: true };
 }

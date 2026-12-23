@@ -2,11 +2,11 @@ import type { AppLocale } from '@/i18n/locales';
 
 const copy = {
   en: {
-    title: 'AI Storyboard Generator for Video | MaxVideoAI',
+    title: 'AI Storyboard Maker for Video | MaxVideoAI', heading: ['AI Storyboard', 'Maker'],
     description: 'Turn a script into 4, 6 or 8 storyboard frames. Set shot times, revise individual panels and send the board to a video generator with a timed prompt.',
     home: 'Home', tools: 'All tools', service: 'AI storyboard generator',
-    intro: 'Turn a script into an AI storyboard with 4, 6 or 8 shots. Set the timing, redraw a single frame and send the sequence to video with a matching prompt.',
-    create: 'Create a storyboard', tryScene: 'Try this scene',
+    intro: 'Turn a script into a storyboard. Direct each shot, drag the cuts and get a video prompt with the timing built in.',
+    create: 'Open Storyboard Maker', tryScene: 'Try this scene',
     art: 'Illustrated example', previous: 'Previous shot', next: 'Next shot', shots: 'Explore the shots',
     player: { play: 'Play', pause: 'Pause', close: 'Close', shotLabel: 'Shot', enlarge: 'Enlarge this shot' },
     guide: 'How to make a storyboard for AI video',
@@ -17,8 +17,9 @@ const copy = {
     ],
     faq: 'Storyboard questions', related: 'Related tools',
     questions: [
+      ['Can I add dialogue to individual shots?', 'In Shots, open Dialogue & sound. Enter the speaker, the line and any sound cue, or ask Milo to suggest a line that fits the shot. Each cue goes into the timed video prompt. The clean reference image leaves out dialogue and timecodes. Use an audio-capable video generator and check the result.'],
       ['What does the AI storyboard generator create?', 'Each board is one downloadable image. Choose a grid of equal frames or add shot notes under each frame. Check any generated lettering. The shot list and video prompt are available separately in the editor.'],
-      ['Can I change just one storyboard frame?', 'Yes. Open Edit shots and select one or more frames. Write one instruction for the selection, give each shot a new action or ask Milo for suggestions. Check the changes you want to keep. MaxVideoAI replaces only the selected areas and keeps the original board in your history. For a new look across every frame, choose Edit whole board.'],
+      ['Can I change just one storyboard frame?', 'Yes. Open Shots and select one or more frames. Write one instruction for the selection, give each shot a new action or ask Milo for suggestions. Check the changes you want to keep. MaxVideoAI replaces only the selected areas and keeps the original board in your history. For a new look across every frame, choose Edit whole board.'],
       ['How do I storyboard a longer video?', 'Choose Continue on a new board. The previous board fills one reference slot so the new scene can pick up from its last shot. A 10-second board followed by a 15-second board covers 25 seconds. Each has a separate prompt starting at zero. Generate the two clips separately and join them in an editor.'],
       ['Can I start with a face or a product?', 'Yes. Add photos you have permission to use and describe what should stay consistent. Check faces, labels and small details in the finished board.'],
       ['Which video generators accept the board?', 'Compatible Seedance, HappyWan, Wan and Kling options appear with the result. Kling 4.5 Preview takes the optional HD opening frame and the written shot list only. The video model may vary the timing and cuts.'],
@@ -26,11 +27,11 @@ const copy = {
     ],
   },
   fr: {
-    title: 'Générateur de storyboard IA pour la vidéo | MaxVideoAI',
+    title: 'Générateur de storyboard IA pour la vidéo | MaxVideoAI', heading: ['Storyboard', 'Maker'],
     description: 'Découpez un scénario en 4, 6 ou 8 plans. Réglez les coupes, retouchez une case et envoyez la planche avec son prompt minuté au générateur vidéo.',
     home: 'Accueil', tools: 'Tous les outils', service: 'Générateur de storyboard IA',
-    intro: 'Découpez un scénario en 4, 6 ou 8 plans avec l’IA. Réglez le rythme, retouchez une seule case et envoyez la planche avec son prompt vidéo minuté.',
-    create: 'Créer un storyboard', tryScene: 'Essayer cette scène',
+    intro: 'Passez du scénario au storyboard. Dirigez chaque plan et déplacez les coupes pour obtenir un prompt vidéo minuté.',
+    create: 'Ouvrir Storyboard Maker', tryScene: 'Essayer cette scène',
     art: 'Exemple illustré', previous: 'Plan précédent', next: 'Plan suivant', shots: 'Parcourir les plans',
     player: { play: 'Lire', pause: 'Pause', close: 'Fermer', shotLabel: 'Plan', enlarge: 'Agrandir ce plan' },
     guide: 'Comment créer un storyboard pour une vidéo IA',
@@ -41,6 +42,7 @@ const copy = {
     ],
     faq: 'Questions sur le storyboard', related: 'Outils complémentaires',
     questions: [
+      ['Comment ajouter une réplique à un plan ?', 'Dans Plans, ouvrez Dialogue et son. Notez le personnage, sa réplique et les sons, ou demandez à Milo une phrase adaptée à la durée. Le prompt vidéo reprend chaque indication. La planche de référence reste sans dialogue ni minutage. Choisissez un générateur avec son et vérifiez le résultat.'],
       ['Quel fichier vais-je obtenir ?', 'Chaque planche est une image téléchargeable. Choisissez des cases de même taille, seules ou accompagnées de notes de réalisation. Relisez le texte généré. Le découpage et le prompt vidéo restent accessibles séparément dans l’éditeur.'],
       ['Puis-je modifier un seul plan ?', 'Oui. Sélectionnez une ou plusieurs cases. Donnez une consigne commune, détaillez chaque action ou demandez des idées à Milo. Cochez les changements à reprendre. MaxVideoAI ne remplace que les zones sélectionnées. La planche d’origine reste dans l’historique. Vous pouvez aussi retoucher toute la planche.'],
       ['Comment préparer une vidéo plus longue ?', 'Continuez sur une nouvelle planche. La précédente occupe un emplacement de référence pour reprendre au dernier plan. Une planche de 10 secondes suivie d’une autre de 15 secondes couvre 25 secondes. Chaque prompt repart de zéro. Générez les deux clips séparément puis assemblez-les au montage.'],
@@ -50,11 +52,11 @@ const copy = {
     ],
   },
   es: {
-    title: 'Generador de storyboard con IA para video | MaxVideoAI',
+    title: 'Generador de storyboard con IA para video | MaxVideoAI', heading: ['Storyboard', 'Maker'],
     description: 'Convierte un guion en 4, 6 u 8 planos. Ajusta los cortes, retoca viñetas y envía el storyboard al generador de video con un prompt que indica los tiempos.',
     home: 'Inicio', tools: 'Todas las herramientas', service: 'Generador de storyboard con IA',
-    intro: 'Convierte un guion en un storyboard con IA de 4, 6 u 8 planos. Ajusta los tiempos, retoca una sola viñeta y envía la secuencia con su prompt de video.',
-    create: 'Crear un storyboard', tryScene: 'Probar esta escena',
+    intro: 'Convierte tu guion en un storyboard. Dirige cada plano y arrastra los cortes para obtener un prompt de video con los tiempos precisos.',
+    create: 'Abrir Storyboard Maker', tryScene: 'Probar esta escena',
     art: 'Ejemplo ilustrado', previous: 'Plano anterior', next: 'Plano siguiente', shots: 'Explorar los planos',
     player: { play: 'Ver', pause: 'Pausa', close: 'Cerrar', shotLabel: 'Plano', enlarge: 'Ampliar este plano' },
     guide: 'Cómo crear un storyboard para video con IA',
@@ -65,6 +67,7 @@ const copy = {
     ],
     faq: 'Preguntas sobre el storyboard', related: 'Herramientas relacionadas',
     questions: [
+      ['¿Cómo añado diálogo a un plano?', 'En Planos, abre Diálogo y sonido. Indica el personaje, la frase y los sonidos, o pide a Milo una frase que quepa en el plano. El prompt de video incluye cada indicación. La imagen de referencia queda sin diálogos ni tiempos. Elige un generador con sonido y revisa el resultado.'],
       ['¿Qué archivo obtengo?', 'Cada storyboard es una imagen descargable. Elige viñetas del mismo tamaño con o sin notas de dirección. Revisa los textos generados. La lista de planos y el prompt de video están disponibles por separado en el editor.'],
       ['¿Puedo cambiar un solo plano?', 'Sí. Elige una o varias viñetas. Escribe una instrucción común, describe una acción por plano o pide sugerencias a Milo. Marca las propuestas que quieras usar. MaxVideoAI solo sustituye las zonas seleccionadas y conserva el original en el historial. También puedes editar el storyboard completo.'],
       ['¿Cómo preparo un video más largo?', 'Continúa en un nuevo storyboard. El anterior ocupa un espacio de referencia para retomar la acción desde el último plano. Dos secuencias de 10 y 15 segundos suman 25 segundos. Cada prompt empieza en cero. Genera los dos clips por separado y únelos en un editor.'],

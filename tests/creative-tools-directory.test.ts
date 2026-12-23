@@ -93,7 +93,7 @@ test('the catalogue search supports accents, intent and filters and returns to a
   } finally { await f.close(); }
 });
 
-test('the three public Storyboard Studio paths describe the same editable illustrated six-shot sequence', async () => {
+test('the three public Storyboard Maker paths describe the same editable illustrated six-shot sequence', async () => {
   const { generateMetadata } = await components();
   for (const locale of locales) {
     const path = localizePathFromEnglish(locale, '/tools/storyboard');

@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { replaceStoryboardJob } from '../_lib/storyboard-target';
 import { authFetch } from '@/lib/authFetch';
 import type { CaptureStoryboardAccountRequest } from './useStoryboardAccountScope';
 import type { StoryboardGeneratorHandoffDraft } from '@/lib/storyboard-generator-handoff';
@@ -41,7 +42,17 @@ type StoryboardRecentOutputsResponse = {
 
 const STORYBOARD_RECENT_OUTPUTS_URL = '/api/media-library/recent-outputs?limit=18&kind=image&surface=storyboard';
 
-export function useStoryboardRecentOutputs(captureAccountRequest: CaptureStoryboardAccountRequest) {
+type InitialSelection = {
+  jobId?: string;
+  onOpen: (output: StoryboardRecentOutput) => void;
+  onMissing: () => void;
+};
+
+export function useStoryboardRecentOutputs(captureAccountRequest: CaptureStoryboardAccountRequest, initial?: InitialSelection) {
+  const selection = useRef(initial);
+  const requested = initial?.jobId;
+  const [opening, setOpening] = useState(Boolean(requested));
+  useEffect(() => { selection.current = initial; }, [initial]);
   const [outputs, setOutputs] = useState<StoryboardRecentOutput[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -91,12 +102,28 @@ export function useStoryboardRecentOutputs(captureAccountRequest: CaptureStorybo
 
   const refresh = useCallback(() => read(), [read]);
   useEffect(() => {
-    void refresh();
-    return () => { sequence.current += 1; };
-  }, [refresh]);
+    let active = true;
+    async function initialize() {
+      const first = await refresh();
+      if (!requested || !active) return;
+      const match = first.find(row => row.jobId === requested) ?? (await read({ jobId: requested }))[0];
+      if (!active) return;
+      if (captureAccountRequest()?.isCurrent()) {
+        // Consume once so a refresh, a new board or an account switch cannot
+        // select a prior version again. The reader always verifies ownership.
+        if (match) selection.current?.onOpen(match);
+        else selection.current?.onMissing();
+        replaceStoryboardJob(null);
+      }
+      setOpening(false);
+    }
+    void initialize();
+    return () => { active = false; sequence.current += 1; };
+  }, [refresh, read, requested, captureAccountRequest]);
 
   return {
     outputs,
+    opening,
     loading,
     error,
     refresh,

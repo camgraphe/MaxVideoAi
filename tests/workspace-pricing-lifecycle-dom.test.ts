@@ -374,3 +374,33 @@ test('explicit quote retry creates a fresh observation for identical wire input 
     assert.ok(requests.every(entry=>entry.body===requests[0].body));assert.doesNotMatch(requests[0].body,/nonce|retry/);
   } finally {await act(async()=>root.unmount());dom.window.close();for (const [key,descriptor] of previous){if(descriptor)Object.defineProperty(globalThis,key,descriptor);else Reflect.deleteProperty(globalThis,key);}}
 });
+
+test('the public storyboard stays viewable without pricing a media ID until Create issues one', async () => {
+  const f = await mount();
+  try {
+    const engine = listFalEngines().find(entry => entry.id === 'happywan')!.engine;
+    const field = 'reference_image_urls';
+    const url = 'http://localhost/assets/tools/atelier-v1/high-tide-board.webp';
+    const sample = { id: 'public-high-tide-6-landscape', fieldId: field, name: 'Example', kind: 'image' as const,
+      type: 'image/webp', size: 0, url, previewUrl: url, status: 'ready' as const };
+    await f.update({ selectedEngine: engine, submissionMode: 'ref2v', accountId: null, accessToken: null,
+      form: { ...f.options.form!, engineId: engine.id, mode: 'ref2v' }, inputAssets: { [field]: [sample] } });
+    await f.tick();
+    assert.equal(f.requests.length, 0);
+    masked(f);
+    assert.equal(f.current.preflightError, undefined);
+    assert.equal(f.current.referenceUploadStatus, null, 'the guest is not uploading');
+    assert.equal(f.current.referenceModeGuidance, null, 'do not divert a guest to image-to-video');
+    await f.update({ accountId: 'owner', accessToken: 'fixture', inputAssets: { [field]: [{ ...sample, status: 'uploading' }] } });
+    await f.tick();
+    assert.equal(f.requests.length, 0);
+    assert.equal(f.current.referenceUploadStatus, 'uploading');
+    await f.update({ inputAssets: { [field]: [{ ...sample, id: 'uploaded', assetId: 'owned' }] } });
+    await f.tick();
+    assert.equal(f.requests.length, 1);
+    await f.respond(0);
+    assert.equal(f.current.price, 1.25);
+    await f.update({ inputAssets: { [field]: [sample] } });
+    masked(f);
+  } finally { await f.dispose(); }
+});

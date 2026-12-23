@@ -67,7 +67,7 @@ export async function buildPromptAssistanceContext(userId:string,raw:PromptAssis
     }
   }
   if(new Set(draft.references.map(item=>`${item.fieldId}:${item.slot}`)).size!==draft.references.length)throw new Error('REFERENCE_INVALID');
-  if (draft.workflow === 'storyboard') maxChars = Math.min(maxChars, draft.surface === 'image' ? 1600 : 2400);
+  if (draft.workflow === 'storyboard') maxChars = Math.min(maxChars, draft.storyboard?.voice ? 240 : draft.surface === 'image' ? 1600 : 2400);
   if(maxChars===0)throw new Error('TARGET_UNSUPPORTED');
   if(draft.text.length>maxChars)throw new Error('DRAFT_TOO_LONG');
   const resolved=await Promise.all(draft.references.map(async reference=>{

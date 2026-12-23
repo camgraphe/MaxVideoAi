@@ -48,6 +48,7 @@ import {
   resolveVideoSettingsSnapshot,
   type VideoJobPayload,
 } from '../_lib/workspace-video-settings';
+import { sampleFromHandoff } from '@/lib/storyboard-sample-sheet';
 import { buildWorkspaceStoryboardHandoffState } from '../_lib/workspace-storyboard-handoff';
 import { sharedVideoLoadFailureCopy } from '../_lib/workspace-shared-video-copy';
 import { useVideoEditorialPreset } from './useVideoEditorialPreset';
@@ -586,7 +587,7 @@ export function useWorkspaceVideoSettings({
       replaceRoute(next ? `/app?${next}` : '/app');
     };
 
-    if (!handoff) {
+    if (!handoff || (storageScope === 'anon' && !sampleFromHandoff(handoff, window.location.origin))) {
       window.sessionStorage.removeItem(storyboardHandoffKey);
       stripStoryboardParam();
       setNotice('Storyboard handoff expired. Generate or select a storyboard again.');
@@ -627,7 +628,7 @@ export function useWorkspaceVideoSettings({
       setCompositeOverrideSummary(null);
       setSharedPrompt(null);
       setSharedVideoSettings(null);
-      setNotice(null);
+      setNotice(storageScope === 'anon' ? publicReferenceImportCopy(locale, true) : null);
       window.sessionStorage.removeItem(storyboardHandoffKey);
       stripStoryboardParam();
       queueMicrotask(() => {
@@ -645,6 +646,7 @@ export function useWorkspaceVideoSettings({
     engines,
     focusComposer,
     hydratedForScope,
+    locale,
     recallFailureMessage,
     replaceRoute,
     searchString,

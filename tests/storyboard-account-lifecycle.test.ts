@@ -231,11 +231,16 @@ test('unresolved authentication does not double initial estimates or retire a sa
   const f=await mountStoryboard({userId:null,loading:true});try{
     const estimates=()=>f.w.requests.filter((r:any)=>r.url==='/api/images/estimate');
     assert.equal(estimates().length,0,'the loading shell must not mount guest pricing');
-    await f.auth('account-A');assert.equal(estimates().length,3);
+    await f.auth('account-A');
+    assert.equal(estimates().length,4,'three board options and one non-binding retouch estimate');
+    const edits = estimates().map((entry: any) => JSON.parse(entry.init.body)).filter((body: any) => body.source === 'storyboard_edit');
+    assert.equal(edits.length, 1);
+    assert.deepEqual(edits[0].referenceImageSizes, [{ width: 3840, height: 1600 }]);
+    assert.equal(f.w.resultPanel.editPricingReady, false);
     await f.edit('Keep the current owned draft');
     await f.auth('account-A',true,'renewed-A');await f.auth('account-A',false,'renewed-A');
     assert.equal(f.w.builder.prompt.subject,'Keep the current owned draft');
-    assert.equal(estimates().length,3,'same-account refresh must not remount pricing');
+    assert.equal(estimates().length,4,'same-account refresh must not remount pricing');
   }finally{await f.close();}
 });
 
@@ -253,9 +258,16 @@ test('example is reversible, does not upload demo assets, and preserves each cut
     assert.equal(f.w.resultPanel.plan.shots[1].direction, 'Pan left past the clock');
     await f.w.fx.act(async () => f.w.resultPanel.onToggleExample());
     assert.equal(f.w.builder.prompt.subject, 'Keep this initial brief');
-    assert.equal(f.w.requests.length, 0);
+    const publicCostsOnly = () => {
+      assert.ok(f.w.requests.length >= 3);
+      for (const request of f.w.requests) {
+        assert.equal(request.url, '/api/images/estimate');
+        assert.doesNotMatch(request.init?.body ?? '', /initial brief|Pan left|imageUrls|high-tide|tide-0/);
+      }
+    };
+    publicCostsOnly();
     await f.w.fx.act(async () => f.w.builder.submission.onGenerate());
-    assert.equal(f.w.requests.length, 0);
+    publicCostsOnly();
     assert.ok(f.w.document.querySelector('[role=dialog]'));
   } finally { await f.close(); }
 });
@@ -298,7 +310,8 @@ test('one-use guest storyboard continuation restores text and settings without f
   const f = await mountStoryboard({ userId: null });
   const scene = { subject: 'A new guest scene', action: 'Starting on the platform', visualNotes: 'Teal', dialogue: 'All aboard',
     style: 'ugc', byLength: { 4: ['A', 'B', 'C', 'D'], 8: ['1','2','3','4','5','6','7','8'] } };
-  const draft = { brief: scene, previous: null, length: 'short', orientation: 'portrait', tier: 'hd', bundle: 'kling', destination: 'kling-v4' };
+  const prompt = { base: 'Initial text', text: 'My edited script' };
+  const draft = { brief: scene, prompt, previous: null, length: 'short', orientation: 'portrait', tier: 'hd', bundle: 'kling', destination: 'kling-v4' };
   try {
     assert.equal(stageGuestCreation(f.w.sessionStorage, '/app/tools/storyboard', JSON.stringify(draft), 'single-token'), true);
     f.w.history.replaceState({}, '', '/app/tools/storyboard?continueDraft=single-token');
@@ -308,9 +321,11 @@ test('one-use guest storyboard continuation restores text and settings without f
     assert.equal(f.w.builder.output.storyboardTier, 'hd');
     assert.equal(f.w.builder.target.targetModel, 'kling');
     assert.equal(f.w.resultPanel.destination, 'kling-v4');
+    assert.equal(f.w.resultPanel.review.current.prompts['kling-v4'].text, prompt.text);
     assert.equal(f.w.resultPanel.plan.shots[0].direction, 'A');
     assert.equal(f.w.resultPanel.plan.shots.length, 4);
     await f.w.fx.act(async () => f.w.builder.output.onLengthPresetSelect('long'));
+    assert.equal(f.w.resultPanel.review.current, undefined);
     assert.equal(f.w.resultPanel.plan.shots[7].direction, '8');
     assert.equal(f.w.location.search, '');
     assert.equal(f.w.requests.some((r: any) => r.url === '/api/images/generate'), false);
@@ -392,5 +407,49 @@ test('selective edits and three linked sheets keep exact originals and independe
     assert.ok(!f.w.resultPanel.board.sequence);
     assert.equal(f.w.builder.prompt.subject, '');
     assert.equal(renders().length, 4);
+  } finally { await f.close(); }
+});
+
+test('Storyboard resolves a private Activity or Create return link once, including boards outside page one', async () => {
+  for (const recent of [true, false]) {
+    const f = await mountStoryboard({ holdHistory: true, search: '?lang=fr&job=older-board' });
+    const output = { id: 'output', jobId: 'older-board', kind: 'image', url: 'https://example.invalid/older-board.png',
+      width: 3840, height: 1600, storyboard: { frameCount: 6, durationSec: 10, orientation: 'landscape',
+        subject: 'At the station', script: { cuts: [0,2.1,3.5,5,6.5,8,10], name: 'Board from Activity',
+          destination: { target: 'happywan', opening: false, resolution: '1080p' } } } };
+    try {
+      const reads = () => f.w.requests.filter((row: any) => row.url.includes('recent-outputs'));
+      await f.respond(reads()[0], { ok: true, outputs: recent ? [output] : [] });
+      if (!recent) {
+        assert.match(reads()[1].url, /kind=image&surface=storyboard&jobId=older-board/);
+        assert.equal(reads()[1].init.headers.Authorization, 'Bearer token-account-A');
+        await f.respond(reads()[1], { ok: true, outputs: [output] });
+      }
+      assert.equal(reads().length, recent ? 1 : 2);
+      assert.equal(f.w.resultPanel.selectedImage.url, output.url);
+      assert.equal(f.w.resultPanel.destination, 'happywan');
+      assert.equal(f.w.resultPanel.script.name, 'Board from Activity');
+      assert.equal(f.w.resultPanel.script.destination.resolution, '1080p');
+      assert.equal(f.w.location.search, '?lang=fr');
+      await f.w.fx.act(async () => f.w.resultPanel.onApplyToGenerator());
+      assert.equal(f.w.location.search, '?lang=fr&job=older-board');
+      assert.doesNotMatch(f.w.navigations.at(-1), /older-board|At.the.station|\.png/);
+      assert.equal(f.w.requests.some((request: any) => request.url.includes('generate')), false);
+    } finally { await f.close(); }
+  }
+});
+
+test('Storyboard never substitutes another board for a missing deep link or starts a private lookup for a guest', async () => {
+  const guest = await mountStoryboard({ userId: null, search: '?job=private' });
+  try {
+    assert.ok(!guest.w.requests.some((entry: any) => entry.url.includes('recent-outputs')));
+    assert.equal(guest.w.resultPanel.selectedImage, null);
+  } finally { await guest.close(); }
+  const f = await mountStoryboard({ search: '?job=foreign-board&example=high-tide' });
+  try {
+    assert.equal(f.w.resultPanel.selectedImage, null);
+    assert.match(f.w.builder.submission.error, /unavailable in this account/);
+    assert.ok(!f.w.location.search.includes('job='));
+    assert.equal(f.w.requests.filter((row: any) => row.url.includes('jobId=foreign-board')).length, 1);
   } finally { await f.close(); }
 });

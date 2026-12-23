@@ -108,6 +108,11 @@ test('Storyboarder prices the direct OpenAI workflow identically in estimates an
       }
     }
     for (const [editReferenceSize, price] of [
+      [{ width: 1920, height: 800 }, 8],
+      [{ width: 800, height: 1920 }, 8],
+      [{ width: 3840, height: 1600 }, 22],
+      [{ width: 1600, height: 3840 }, 22],
+      [{ width: 2048, height: 1152 }, 8],
       [{ width: 1920, height: 1080 }, 8],
       [{ width: 2160, height: 3840 }, 22],
       [undefined, 30],

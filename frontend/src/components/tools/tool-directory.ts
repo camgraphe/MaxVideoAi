@@ -28,7 +28,7 @@ const wording = {
     search: 'Find a tool', clear: 'Clear search', reset: 'Show all tools', empty: 'No tools match this search.',
     planning: 'Plan & cast', editing: 'Edit & animate', finishing: 'Finishing',
     cards: {
-      storyboard: ['Storyboard Studio', 'Turn a scene into 4, 6 or 8 shots, ready for video.', 'sequence story script grid frames'],
+      storyboard: ['Storyboard Maker', 'Turn a scene into 4, 6 or 8 shots, ready for video.', 'sequence story script grid frames'],
       'character-builder': ['Character Studio', 'Create one character and save a wardrobe of looks.', 'identity face cast outfit'],
       recast: ['Recast', 'Give a role to your character or direct a new take.', 'actor identity performance replace face voice'],
       angle: ['Camera angles', 'See the same subject from a new viewpoint.', 'perspective orbit camera shot'],
@@ -43,7 +43,7 @@ const wording = {
     search: 'Rechercher un outil', clear: 'Effacer la recherche', reset: 'Voir tous les outils', empty: 'Aucun outil ne correspond à cette recherche.',
     planning: 'Scène et casting', editing: 'Retouche et animation', finishing: 'Finitions',
     cards: {
-      storyboard: ['Storyboard Studio', 'Découpez une scène en 4, 6 ou 8 plans pour la vidéo.', 'scénario séquence histoire grille dessin'],
+      storyboard: ['Storyboard Maker', 'Découpez une scène en 4, 6 ou 8 plans pour la vidéo.', 'scénario séquence histoire grille dessin'],
       'character-builder': ['Character Studio', 'Créez un personnage et gardez ses différentes tenues.', 'identité visage casting looks'],
       recast: ['Recast', 'Confiez un rôle à votre personnage ou dirigez une nouvelle prise.', 'acteur casting changer visage voix scène'],
       angle: ['Angles de caméra', 'Retrouvez le même sujet sous un autre angle.', 'perspective point de vue orbite cadrage'],
@@ -58,7 +58,7 @@ const wording = {
     search: 'Buscar una herramienta', clear: 'Borrar búsqueda', reset: 'Ver todas las herramientas', empty: 'No hay herramientas para esta búsqueda.',
     planning: 'Escena y reparto', editing: 'Edición y animación', finishing: 'Acabado',
     cards: {
-      storyboard: ['Storyboard Studio', 'Divide una escena en 4, 6 u 8 planos para tu video.', 'guion secuencia guión gráfico'],
+      storyboard: ['Storyboard Maker', 'Divide una escena en 4, 6 u 8 planos para tu video.', 'guion secuencia guión gráfico'],
       'character-builder': ['Character Studio', 'Crea un personaje y guarda sus distintos looks.', 'identidad rostro reparto vestuario'],
       recast: ['Recast', 'Dale un papel a tu personaje o dirige una nueva toma.', 'actor cambiar cara voz actuación'],
       angle: ['Ángulos de cámara', 'Muestra al mismo sujeto desde otro punto de vista.', 'perspectiva órbita encuadre'],

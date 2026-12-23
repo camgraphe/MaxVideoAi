@@ -1,3 +1,4 @@
+import { sampleFromHandoff } from '@/lib/storyboard-sample-sheet';
 import type { StoryboardGeneratorHandoff } from '@/lib/storyboard-generator-handoff';
 import type { EngineCaps } from '@/types/engines';
 import { coerceFormState } from './workspace-engine-helpers';
@@ -15,14 +16,15 @@ function buildStoryboardReferenceAsset(handoff: StoryboardGeneratorHandoff): Ref
     throw new Error('Storyboard reference image is unavailable.');
   }
 
+  const sample = typeof window !== 'undefined' && sampleFromHandoff(handoff, window.location.origin);
   return {
-    id: handoff.jobId ?? `storyboard_${handoff.createdAt}`,
+    id: sample ? sample.id : handoff.jobId ?? `storyboard_${handoff.createdAt}`,
     fieldId: handoff.referenceFieldId,
     previewUrl: handoff.thumbUrl ?? handoff.imageUrl,
     kind: 'image',
-    name: handoff.mode === 'i2v' ? 'Storyboard first frame' : 'Storyboard reference',
+    name: sample ? 'High Tide · Storyboard' : handoff.mode === 'i2v' ? 'Storyboard first frame' : 'Storyboard reference',
     size: 0,
-    type: 'image/png',
+    type: sample ? 'image/webp' : 'image/png',
     url: handoff.imageUrl,
     width: handoff.width ?? null,
     height: handoff.height ?? null,
@@ -97,8 +99,12 @@ export function buildWorkspaceStoryboardHandoffState(
     numFrames: null,
     aspectRatio: handoff.aspectRatio,
     audio: handoff.audioEnabled,
+    ...(handoff.resolution && { resolution: handoff.resolution }),
   };
   const form = coerceFormState(engine, mode, previousForm);
+  if (handoff.resolution && form.resolution !== handoff.resolution) {
+    throw new Error('This video resolution is unavailable. Reopen the storyboard and choose another preset.');
+  }
 
   const inputAssets: Record<string, (ReferenceAsset | null)[]> = {};
   if (handoff.imageUrl && handoff.referenceFieldId) {

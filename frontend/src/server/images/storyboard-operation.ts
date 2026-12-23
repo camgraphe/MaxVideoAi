@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { query } from '@/lib/db';
 import type { ImageGenerationRequest } from '@/types/image-generation';
+import { readStoryboardScript, type StoryboardScript } from '@/lib/storyboard-script';
 import { extractStoryboardGeneratorDraftFromPrompt } from '@/lib/storyboard-generator-handoff';
 import { isGridCount, type GridCount } from '@/lib/storyboard-grid';
 import { STORYBOARD_SOURCE, STORYBOARD_EDIT_SOURCE, STORYBOARD_IMAGE_ENGINE_ID } from '@/lib/storyboard-pricing';
@@ -44,8 +45,15 @@ export async function prepareStoryboardOperation({
   outputFormat: string | null;
   prompt: string;
   engineId: string;
-}, execute: typeof query = query): Promise<{ sequence?: StoryboardSequence; patch?: StoryboardPanelPatch }> {
-  if (body.storyboardOperation === undefined) return {};
+}, execute: typeof query = query): Promise<{ sequence?: StoryboardSequence; patch?: StoryboardPanelPatch; script?: StoryboardScript }> {
+  let script: StoryboardScript | undefined;
+  if (body.storyboardScript !== undefined) {
+    const draft = extractStoryboardGeneratorDraftFromPrompt(prompt);
+    script = readStoryboardScript(body.storyboardScript, draft.frameCount, draft.durationSec);
+    if (!script || jobSurface !== 'storyboard' || engineId !== STORYBOARD_IMAGE_ENGINE_ID ||
+      !(body.source === STORYBOARD_EDIT_SOURCE || (body.source === STORYBOARD_SOURCE && body.metadata?.storyboard?.role === 'board'))) reject();
+  }
+  if (body.storyboardOperation === undefined) return script ? { script } : {};
   const request = operationSchema.safeParse(body.storyboardOperation);
   if (!request.success || jobSurface !== 'storyboard' || engineId !== STORYBOARD_IMAGE_ENGINE_ID || body.maskUrl) reject();
   const operation = request.data;
@@ -72,14 +80,14 @@ export async function prepareStoryboardOperation({
   if (edit && (next.frameCount !== count || next.durationSec !== prior.durationSec || next.layout !== prior.layout ||
     (prior.orientation && next.orientation !== prior.orientation))) reject();
   const sequence = linkedStoryboardSequence(operation, prior.durationSec, readStoryboardSequence(parent.sequence));
-  if (!edit || !operation.panels) return { sequence };
+  if (!edit || !operation.panels) return { sequence, script };
   if (!validStoryboardPanels(operation.panels, count) || outputFormat !== 'png' || !info.storyboardDigest ||
     !outputSize || outputSize.width < info.width || outputSize.height < info.height ||
     outputSize.width * info.height !== outputSize.height * info.width ||
     (prior.orientation && (prior.orientation === 'portrait') !== (info.height > info.width)) ||
     info.width * info.height > 8_294_400) reject();
   return {
-    sequence, patch: { parentJobId: operation.parentJobId, count, panels: operation.panels, digest: info.storyboardDigest,
+    sequence, script, patch: { parentJobId: operation.parentJobId, count, panels: operation.panels, digest: info.storyboardDigest,
       width: info.width, height: info.height },
   };
 }

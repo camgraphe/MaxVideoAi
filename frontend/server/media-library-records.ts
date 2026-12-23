@@ -58,6 +58,7 @@ export type JobOutputRecord = {
   isSaved?: boolean;
   jobPrompt?: string | null;
   storyboardSequence?: unknown;
+  storyboardScript?: unknown;
   jobDurationSec?: number | null;
   jobAspectRatio?: string | null;
 };
@@ -121,6 +122,7 @@ export type DbJobOutputRow = {
   saved_asset_id?: string | null;
   job_prompt?: string | null;
   storyboard_sequence?: unknown;
+  storyboard_script?: unknown;
   job_duration_sec?: number | null;
   job_aspect_ratio?: string | null;
 };
@@ -413,6 +415,7 @@ export function mapOutputRow(row: DbJobOutputRow): JobOutputRecord {
     createdAt: normalizeTimestamp(row.created_at),
     savedAssetId: row.saved_asset_id ?? null,
     isSaved: Boolean(row.saved_asset_id),
+    ...(row.storyboard_script ? { storyboardScript: row.storyboard_script } : {}),
     ...(row.storyboard_sequence ? { storyboardSequence: row.storyboard_sequence } : {}),
     jobPrompt: typeof row.job_prompt === 'string' ? row.job_prompt : null,
     jobDurationSec: normalizeInteger(row.job_duration_sec),

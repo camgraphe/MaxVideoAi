@@ -1,6 +1,7 @@
-// Original editorial stills, shared by the public walkthrough and the empty studio.
-// They never become references or imply a job ran on the viewer's account.
-export const HIGH_TIDE_SHEET = '/assets/tools/atelier-v1/high-tide-board.webp';
+// Original editorial stills, shared by the public walkthrough and the empty editor.
+// An explicit export can send this public reference to Create. The sample
+// has no private job identity and never appears in the owner's board history.
+export { HIGH_TIDE_SHEET } from './storyboard-sample-sheet';
 
 const SCENE = {
   en: {
@@ -9,13 +10,13 @@ const SCENE = {
     notes: 'Art Deco station, teal skylight and amber lamps. Keep her red satchel and wet, cropped hair consistent.',
     shots: [
       ['Low angle', 'She looks up. Something huge blocks the light.'],
-      ['Wide', 'The courier runs across the flooded station.'],
+      ['Wide shot', 'The courier runs across the flooded station.'],
       ['Tracking', 'Keep pace with her as the last train pulls away.'],
       ['Close-up', 'Her eyes lock on an open door.'],
-      ['Low angle', 'Her boots hit the water, sending spray up the platform.'],
+      ['Insert', 'Her boots hit the water, sending spray up the platform.'],
       ['Insert', 'She grabs the brass rail with one hand.'],
-      ['Reveal', 'She swings aboard just as the doors close.'],
-      ['Final shot', 'Through the window, she sees the manta glide past.'],
+      ['Close-up', 'She swings aboard just as the doors close.'],
+      ['Through glass', 'Through the window, she sees the manta glide past.'],
     ],
   },
   fr: {
@@ -27,10 +28,10 @@ const SCENE = {
       ['Plan large', 'La coursière traverse la gare inondée en courant.'],
       ['Travelling', 'On la suit de profil le long du train qui démarre.'],
       ['Gros plan', 'Son regard accroche une porte ouverte.'],
-      ['Au sol', 'Ses bottes soulèvent des gerbes d’eau sur le quai.'],
+      ['Insert', 'Ses bottes soulèvent des gerbes d’eau sur le quai.'],
       ['Insert', 'Sa main se referme sur la barre en laiton.'],
-      ['Plan moyen', 'Elle saute dans le train juste avant la fermeture des portes.'],
-      ['Plan final', 'À travers la vitre, elle voit passer la raie manta.'],
+      ['Gros plan', 'Elle saute dans le train juste avant la fermeture des portes.'],
+      ['À travers la vitre', 'À travers la vitre, elle voit passer la raie manta.'],
     ],
   },
   es: {
@@ -42,10 +43,10 @@ const SCENE = {
       ['Plano general', 'La mensajera corre por la estación inundada.'],
       ['Travelling', 'La seguimos de perfil mientras arranca el tren.'],
       ['Primer plano', 'Su mirada se fija en una puerta abierta.'],
-      ['A ras de suelo', 'Sus botas levantan agua al golpear el andén.'],
+      ['Detalle', 'Sus botas levantan agua al golpear el andén.'],
       ['Detalle', 'Su mano se aferra a la barra de latón.'],
-      ['Plano medio', 'Sube de un salto justo antes de que se cierren las puertas.'],
-      ['Plano final', 'Ve pasar la mantarraya a través de la ventanilla.'],
+      ['Primer plano', 'Sube de un salto justo antes de que se cierren las puertas.'],
+      ['Tras el cristal', 'Ve pasar la mantarraya a través de la ventanilla.'],
     ],
   },
 } as const;

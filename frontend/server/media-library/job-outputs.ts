@@ -253,6 +253,8 @@ export async function listRecentOutputPage(params: {
             saved.id AS saved_asset_id,
             j.prompt AS job_prompt,
             CASE WHEN $4::text = 'storyboard' THEN j.settings_snapshot->'storyboardSequence' END AS storyboard_sequence,
+            CASE WHEN $4::text = 'storyboard' AND j.surface='storyboard' THEN COALESCE(j.settings_snapshot->'storyboardReview',
+              jsonb_build_object('script',j.settings_snapshot->'storyboardScript','version',0)) END AS storyboard_script,
             j.duration_sec AS job_duration_sec,
             j.aspect_ratio AS job_aspect_ratio
        FROM job_outputs o

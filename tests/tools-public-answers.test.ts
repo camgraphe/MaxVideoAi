@@ -131,33 +131,48 @@ test('the public Recast comparison agrees with its localized schema, app link an
   }
 });
 
-test('the public storyboard is a single six-frame sheet with real timestamps, copyable prompt and visible steps', async () => {
+test('the public storyboard has six clean frames, an independent timeline and two new four-shot boards with local prompts', async () => {
   const { StoryboardLandingPage } = await cssImports();
   for (const locale of locales) {
-    const page = doc(renderToStaticMarkup(React.createElement(StoryboardLandingPage, { locale })));
+    const page = doc(renderToStaticMarkup(React.createElement(ImageConfigContext.Provider, {
+      value: { ...imageConfigDefault, remotePatterns: [{ protocol: 'https', hostname: 'media.maxvideoai.com' }] },
+    }, React.createElement(StoryboardLandingPage, { locale }))));
     assert.equal(page.querySelectorAll('h1').length, 1);
     const art = page.querySelector('figure')!;
-    assert.equal(art.querySelectorAll('img').length, 1);
-    assert.match(art.querySelector('img')!.getAttribute('src')!, /high-tide-board/);
-    const shots = [...art.querySelectorAll('button[aria-pressed]')];
+    assert.equal(page.querySelector('h1')!.textContent, locale === 'en' ? 'AI Storyboard Maker' : 'Storyboard Maker');
+    assert.match(page.querySelector('section img')!.getAttribute('src')!, /tide-01/);
+    const shots = [...art.querySelectorAll('[data-storyboard-shots] button[aria-pressed]')];
     assert.equal(shots.length, 6);
+    assert.equal(art.querySelectorAll('[data-cut-editor] [role=slider]').length, 5);
+    assert.equal(art.querySelectorAll('[data-cut-editor] input[type=range]').length, 1);
     const prompt = page.querySelector('#video-prompt pre')?.textContent!;
     assert.ok(prompt && !prompt.includes('undefined'));
     const times = ['0–2 s', '2–3.5 s', '3.5–5 s', '5–6.5 s', '6.5–8 s', '8–10 s'];
     shots.forEach((button, i) => {
-      assert.ok(button.textContent?.includes(times[i]));
+      assert.match(button.querySelector('img')!.getAttribute('src')!, /high-tide-board/);
+      assert.equal(button.querySelector('img')!.parentElement?.textContent, '');
+      assert.equal(button.textContent?.includes(times[i]), false);
+      assert.ok(button.getAttribute('aria-label')?.includes(times[i]));
       assert.ok(prompt.includes(`[${times[i]} · panel ${i + 1}, row ${i < 3 ? 1 : 2} col ${1 + i % 3}] Shot ${i + 1}.`));
     });
     const second = page.getElementById('continue-storyboard')!;
-    assert.equal(art.querySelector('a[href="#continue-storyboard"]')?.hash, '#continue-storyboard');
-    assert.equal(second.querySelectorAll('figure [role=group] button').length, 8);
-    assert.equal(second.querySelector('img')?.getAttribute('loading'), 'lazy');
-    assert.match(second.querySelector('figure [role=group] button')!.textContent!, /10–12 s/);
-    const secondPrompt = second.querySelector('pre')!.textContent!;
-    assert.match(secondPrompt, /0–2 s · panel 1, row 1 col 1/);
-    assert.match(secondPrompt, /13–15 s · panel 8, row 2 col 4/);
-    assert.equal(page.querySelectorAll('#examples article a[href^="/video/"]').length, 3);
-    assert.ok(page.querySelector('#storyboard-to-video a[href="/app/tools/storyboard?example=high-tide&lang=' + locale + '"]'));
+    assert.equal(page.querySelector('a[href="#continue-storyboard"]')?.getAttribute('href'), '#continue-storyboard');
+    const sheets = [...second.querySelectorAll('figure')];
+    assert.equal(sheets.length, 2);
+    sheets.forEach((sheet, i) => {
+      assert.equal(sheet.querySelector('img')?.getAttribute('loading'), 'lazy');
+      assert.match(sheet.querySelector('img')!.getAttribute('src')!, i ? /draw-reveal/ : /draw-standoff/);
+      const panels = [...sheet.querySelectorAll('[role=group] button')];
+      assert.equal(panels.length, 4);
+      assert.ok(panels.every(p => p.textContent === ''));
+      assert.match(panels[0].getAttribute('aria-label')!, i ? /6–7\.5 s/ : /0–1\.5 s/);
+      const boardPrompt = sheet.querySelector('pre')!.textContent!;
+      assert.match(boardPrompt, /0–1\.5 s · panel 1, row 1 col 1/);
+      assert.match(boardPrompt, /4\.5–6 s · panel 4, row 2 col 2/);
+      if (i) assert.match(boardPrompt, /Hold still|Ne bougez plus|No te muevas/);
+    });
+    assert.equal(page.querySelectorAll('#examples article a[href^="/video/"] img[loading="lazy"]').length, 3);
+    assert.ok(page.querySelector('#video-prompt a[href="/app/tools/storyboard?example=high-tide&lang=' + locale + '"]'));
     assert.match(page.body.textContent!, /Milo/);
     assert.match(page.body.textContent!, /25 se/);
     const json = [...page.querySelectorAll('script[type="application/ld+json"]')].map(e => JSON.parse(e.textContent!));

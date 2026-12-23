@@ -23,7 +23,6 @@ const STYLE_LABELS: Record<StoryboardStyle, string> = {
 };
 
 const MAX_FIELD_CHARS = 900;
-const MAX_DIALOGUE_CHARS = 380;
 
 function normalizePromptLine(value: string | null | undefined): string {
   return typeof value === 'string' ? value.replace(/\s+/g, ' ').trim() : '';
@@ -41,17 +40,15 @@ export function buildKlingStoryboardFirstFramePrompt(input: KlingStoryboardFirst
   const subject = truncatePromptPart(input.subject);
   const action = truncatePromptPart(input.action);
   const visualNotes = truncatePromptPart(input.visualNotes);
-  const dialogue = truncatePromptPart(input.dialogue, MAX_DIALOGUE_CHARS);
   const firstShot = input.shotPlan?.shots[0] ?? null;
   const lines = [
-    `Create one clean full-frame opening image for a ${input.durationSec}s Kling video in ${aspectRatio}.`,
+    `Create one clean full-frame opening image for the video in ${aspectRatio}.`,
     `Use the storyboard board reference to extract Panel 1 only, then expand that panel into a polished full-screen ${aspectRatio} first frame.`,
     'Do not include the storyboard board, panel grid, borders, gutters, labels, metadata rows, captions, speech bubbles, UI chrome, watermark, or prompt text.',
     'The image must look like the actual first frame of the final video, not like a storyboard sheet or contact sheet.',
     `Subject: ${subject || 'the main subject from Panel 1'}.`,
     action ? `Opening action intent: ${action}.` : null,
     visualNotes ? `Scene notes: ${visualNotes}.` : null,
-    dialogue ? `Dialogue context for expression and timing only: ${dialogue}. Do not render subtitles or dialogue text.` : null,
     firstShot?.direction?.trim() ? `Panel 1 plan: ${truncatePromptPart(firstShot.direction, 180)}` : firstShot
       ? `Panel 1 plan: ${firstShot.title}. Framing: ${firstShot.framing}. Beat: ${firstShot.actionBeat}. Visual priority: ${firstShot.visualPriority}.`
       : null,

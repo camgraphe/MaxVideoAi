@@ -18,8 +18,14 @@ export const storyboardContextSchema = z.object({
   board: z.number().int().positive().optional(),
   preceding: z.boolean().optional(),
   attachedOpening: z.boolean().optional(),
+  voice: z.object({
+    shot: z.number().int().min(1).max(8), speaker: z.string().max(60), direction: z.string().max(300),
+    sound: z.string().max(150),
+  }).strict().optional(),
   editShots: z.array(z.number().int()).min(1).max(8).optional(),
-}).strict().refine(value => !value.editShots || (!value.preceding && !value.attachedOpening
+}).strict().refine(value => !value.voice || (!value.editShots && !value.attachedOpening
+  && value.voice.shot <= value.count), 'Dialogue belongs to a single shot.')
+  .refine(value => !value.editShots || (!value.preceding && !value.attachedOpening
   && validStoryboardPanels(value.editShots, value.count)), 'Invalid selection for a storyboard edit.')
   .refine(value => validStoryboardCuts(value.count, { 4: 6, 6: 10, 8: 15 }[value.count], value.cuts),
   'Shot times must match the storyboard duration.');

@@ -1,6 +1,6 @@
 import { readStoryboardCuts, SHOT_TIMING_KEY, shotTime, storyboardCuts } from './storyboard-timing';
 import { isGridCount, storyboardGrid, VISUAL_BOARD_MARKER, visualBoardOrder, type StoryboardLayout } from './storyboard-grid';
-import { getStoryboardVideoTarget, type StoryboardVideoTarget } from './storyboard-destinations';
+import { getStoryboardVideoTarget, supportsStoryboardResolution, type StoryboardVideoResolution, type StoryboardVideoTarget } from './storyboard-destinations';
 import type { ToolAssetRef } from '@/lib/toolbox/contract';
 import { storyboardImageRef } from '@/lib/storyboard-reference-identity';
 
@@ -28,6 +28,7 @@ export type StoryboardGeneratorHandoff = {
   targetModel: StoryboardGeneratorTargetModel;
   prompt: string;
   audioEnabled: boolean;
+  resolution?: StoryboardVideoResolution;
   durationSec: number;
   frameCount: number;
   aspectRatio: '16:9' | '9:16';
@@ -38,7 +39,9 @@ export type StoryboardGeneratorHandoff = {
 
 export type BuildStoryboardGeneratorHandoffOptions = {
   targetModel: StoryboardGeneratorTargetModel;
+  resolution?: StoryboardVideoResolution;
   videoPrompt?: string;
+  exactAudio?: boolean;
   generateAudio?: boolean;
   imageUrl?: string | null;
   thumbUrl?: string | null;
@@ -68,6 +71,8 @@ export type BuildStoryboardGeneratorHandoffOptions = {
 
 export type StoryboardGeneratorHandoffDraft = {
   sequence?: import('./storyboard-sequence').StoryboardSequence;
+  script?: import('./storyboard-script').StoryboardScript;
+  scriptVersion?: number;
   targetModel?: 'seedance' | 'kling' | null;
   subject?: string | null;
   action?: string | null;
@@ -199,6 +204,10 @@ export function extractStoryboardGeneratorDraftFromPrompt(
         : null;
   const durationMatch = source.match(/reference image for a\s+(\d+)s\s+AI video/i);
   const frameCountMatch = source.match(/Use\s+(\d+)\s+clearly separated panels/i);
+  const panels = Number(frameCountMatch?.[1]);
+  // New image prompts intentionally have no timestamps. Timings are kept in the job's storyboardScript.
+  const preset = /^(?:Create one|Edit the attached) storyboard reference image for an AI video\./.test(source)
+    && isGridCount(panels) ? { 4: 6, 6: 10, 8: 15 }[panels] : null;
   const directions = Array.from({ length: 8 }, (_, index) =>
     extractPromptLine(source, `Shot ${index + 1} direction`) ?? ''
   );
@@ -227,7 +236,7 @@ export function extractStoryboardGeneratorDraftFromPrompt(
     ...(plannedFraming.some(Boolean) ? { plannedFraming } : {}),
     ...(soundByShot.some(Boolean) ? { soundByShot } : {}),
     ...(directions.some(Boolean) ? { directions: directions.slice(0, Number(frameCountMatch?.[1] ?? 8)) } : {}),
-    durationSec: durationMatch ? Math.max(1, Number(durationMatch[1])) : context.durationSec ?? null,
+    durationSec: durationMatch ? Math.max(1, Number(durationMatch[1])) : preset ?? context.durationSec ?? null,
     frameCount: frameCountMatch ? Math.max(1, Number(frameCountMatch[1])) : null,
     orientation: promptOrientation ?? resolveStoryboardOrientationFromContext(context),
     audioEnabled: targetModel ? resolveStoryboardGeneratorAudioEnabled(targetModel, dialogue) : hasExplicitStoryboardDialogue(dialogue),
@@ -237,8 +246,8 @@ export function extractStoryboardGeneratorDraftFromPrompt(
 export function buildStoryboardGeneratorPrompt(options: BuildStoryboardGeneratorHandoffOptions): string {
   const destination = getStoryboardVideoTarget(options.targetModel);
   if (!destination) throw new Error('Unsupported storyboard destination.');
-  const subject = truncatePromptPart(normalizeOptionalText(options.subject), STORYBOARD_GENERATOR_SUBJECT_MAX_CHARS);
-  const action = truncatePromptPart(normalizeOptionalText(options.action), STORYBOARD_GENERATOR_ACTION_MAX_CHARS);
+  const subject = truncatePromptPart(stripFinalSentencePunctuation(normalizeOptionalText(options.subject)), STORYBOARD_GENERATOR_SUBJECT_MAX_CHARS);
+  const action = truncatePromptPart(stripFinalSentencePunctuation(normalizeOptionalText(options.action)), STORYBOARD_GENERATOR_ACTION_MAX_CHARS);
   const dialogue = truncatePromptPart(normalizeOptionalText(options.dialogue), STORYBOARD_GENERATOR_DIALOGUE_MAX_CHARS);
   const isKling = destination.family === 'Kling';
   const hasStartFrame = Boolean(normalizeOptionalText(options.startFrameImageUrl));
@@ -260,7 +269,7 @@ export function buildStoryboardGeneratorPrompt(options: BuildStoryboardGenerator
   ];
   const audio = (options.soundByShot ?? []).slice(0, Math.min(8, options.frameCount)).map(normalizePromptLine);
   const audioLength = audio.reduce((total, row) => total + row.length, 0);
-  const audioRatio = Math.min(1, STORYBOARD_GENERATOR_DIALOGUE_MAX_CHARS / Math.max(1, audioLength));
+  const audioRatio = options.exactAudio ? 1 : Math.min(1, STORYBOARD_GENERATOR_DIALOGUE_MAX_CHARS / Math.max(1, audioLength));
   if (!audioLength && dialogue) lines.push(`Dialogue/audio summary: ${dialogue}`);
   const parts: Array<[string, string, string?]> = [];
   if (subject) parts.push(['Subject summary: ', subject]);
@@ -297,6 +306,9 @@ export function buildStoryboardGeneratorHandoff(
 ): StoryboardGeneratorHandoff {
   const destination = getStoryboardVideoTarget(options.targetModel);
   if (!destination) throw new Error('Unsupported storyboard destination.');
+  if (options.resolution !== undefined && !supportsStoryboardResolution(destination.id, options.resolution)) {
+    throw new Error('Unsupported storyboard video resolution.');
+  }
   const firstOnly = destination.mode === 'i2v';
   const imageUrl = normalizeOptionalText(firstOnly ? options.startFrameImageUrl : options.imageUrl);
   const jobId = normalizeOptionalText(firstOnly ? options.startFrameJobId : options.jobId) || null;
@@ -343,6 +355,7 @@ export function buildStoryboardGeneratorHandoff(
         : null,
     targetModel: options.targetModel,
     prompt,
+    ...(options.resolution && { resolution: options.resolution }),
     audioEnabled: options.generateAudio ?? resolveStoryboardGeneratorAudioEnabled(options.targetModel, options.dialogue),
     durationSec: Math.max(1, Math.round(options.durationSec)),
     frameCount: Math.max(1, Math.round(options.frameCount)),
@@ -369,6 +382,7 @@ export function parseStoryboardGeneratorHandoff(value: string | null | undefined
     if (!raw?.targetModel) return null;
     const destination = getStoryboardVideoTarget(raw.targetModel);
     if (!destination || destination.id !== raw.engineId || raw.referenceFieldId !== destination.field) return null;
+    if (raw.resolution !== undefined && !supportsStoryboardResolution(destination.id, raw.resolution)) return null;
     if (!destination.opening && (raw.startFrameImageUrl || raw.startFrameFieldId || raw.startFrameRef)) return null;
     if (raw.mode !== destination.mode || raw.version !== (destination.mode === 'i2v' ? 2 : 1)) return null;
     const jobId = normalizeOptionalText(raw.jobId) || null;
@@ -419,6 +433,7 @@ export function parseStoryboardGeneratorHandoff(value: string | null | undefined
       targetModel: raw.targetModel,
       prompt: raw.prompt,
       audioEnabled,
+      ...(raw.resolution && { resolution: raw.resolution }),
       durationSec: Math.max(1, Math.round(raw.durationSec)),
       frameCount: Math.max(1, Math.round(raw.frameCount)),
       aspectRatio: raw.aspectRatio,

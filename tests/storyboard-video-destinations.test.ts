@@ -2,7 +2,9 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { getRuntimeModelById } from '../frontend/config/model-runtime';
 import { listFalEngines } from '../frontend/src/config/falEngines';
-import { STORYBOARD_DESTINATIONS, STORYBOARD_OPENING_DESTINATION, storyboardHasNativeSound, getStoryboardDestination } from '../frontend/lib/storyboard-destinations';
+import { getMediaInputEligibility } from '../frontend/lib/media-input-eligibility';
+import { identifiedStoryboardSample, sampleFromHandoff, storyboardSampleSheet } from '../frontend/lib/storyboard-sample-sheet';
+import { storyboardVideoResolution, STORYBOARD_DESTINATIONS, STORYBOARD_OPENING_DESTINATION, storyboardHasNativeSound, getStoryboardDestination } from '../frontend/lib/storyboard-destinations';
 import { buildStoryboardGeneratorHandoff, buildStoryboardGeneratorHandoffUrl, parseStoryboardGeneratorHandoff } from '../frontend/lib/storyboard-generator-handoff';
 import { buildWorkspaceStoryboardHandoffState } from '../frontend/app/(core)/(workspace)/app/_lib/workspace-storyboard-handoff';
 
@@ -188,4 +190,57 @@ test('the opening-only prompt recovers both authored and automatic shots from th
   assert.match(prompt, /Shot 1. Look through the window/);
   assert.ok(prompt.includes(shotPlan.shots[1].framing.replace(/\.$/, '')));
   assert.match(prompt, /Shot 6\./);
+});
+
+test('offered resolution presets reach the real Create form across all models, orientations and timings', () => {
+  for (const target of [...STORYBOARD_DESTINATIONS, STORYBOARD_OPENING_DESTINATION]) {
+    const engine = engines.find(row => row.id === target.id)!;
+    assert.deepEqual(target.resolutions, engine.modeCaps?.[target.mode]?.resolutions ?? engine.resolutions, target.id);
+    const chosen = storyboardVideoResolution(target.id);
+    assert.ok(target.resolutions.some(value => value === chosen));
+    for (const resolution of target.resolutions) {
+      for (const orientation of ['portrait', 'landscape'] as const) {
+        for (const [durationSec, frameCount] of [[6, 4], [10, 6], [15, 8]]) {
+          const options = { ...opening, targetModel: target.id, resolution, orientation, durationSec, frameCount };
+          const raw = buildStoryboardGeneratorHandoff(options);
+          const handoff = parseStoryboardGeneratorHandoff(JSON.stringify(raw));
+          assert.ok(handoff);
+          const { form } = buildWorkspaceStoryboardHandoffState(handoff, engines, null);
+          assert.equal(form.resolution, resolution, target.id);
+          assert.equal(form.durationSec, durationSec);
+          assert.equal(form.aspectRatio, orientation === 'portrait' ? '9:16' : '16:9');
+          assert.equal(parseStoryboardGeneratorHandoff(JSON.stringify({ ...raw, resolution: '8k' })), null);
+        }
+      }
+    }
+  }
+  assert.equal(storyboardVideoResolution('happywan'), '720p');
+  assert.equal(storyboardVideoResolution('kling-o3-pro', '720p'), '1080p');
+  assert.equal(storyboardVideoResolution('kling-o3-4k'), '4k');
+  assert.throws(() => buildStoryboardGeneratorHandoff({ ...opening, resolution: '720p' }), /resolution/);
+});
+
+test('each public sample is an exact original with a supported file type and shape in every reference destination', () => {
+  const origin = 'https://maxvideoai.com';
+  for (const target of STORYBOARD_DESTINATIONS) {
+    const engine = engines.find(row => row.id === target.id)!;
+    const field = [...(engine.inputSchema?.required ?? []), ...(engine.inputSchema?.optional ?? [])].find(item => item.id === target.field)!;
+    assert.ok(field);
+    for (const frameCount of [4, 6, 8] as const) {
+      for (const portrait of [true, false]) {
+        const sample = storyboardSampleSheet(frameCount, portrait);
+        const { width, height, id, src } = sample;
+        const handoff = buildStoryboardGeneratorHandoff({ frameCount, durationSec: ({ 4: 6, 6: 10, 8: 15 })[frameCount],
+          targetModel: target.id, imageUrl: origin + src, width, height, orientation: portrait ? 'portrait' : 'landscape' });
+        assert.deepEqual(sampleFromHandoff(handoff, origin), sample);
+        assert.equal(sampleFromHandoff({ ...handoff, startFrameImageUrl: origin + src }, origin), null);
+        assert.deepEqual(identifiedStoryboardSample(id, handoff.imageUrl, origin), sample);
+        assert.equal(identifiedStoryboardSample(id, 'https://elsewhere.invalid' + src, origin), null);
+        assert.equal(identifiedStoryboardSample(id, origin + src + '?crop=1', origin), null);
+        const eligibility = getMediaInputEligibility({ asset: { kind: 'image', url: 'high-tide.webp',
+          mime: 'image/webp', size: 900_000, width, height }, field, engine, mode: 'ref2v', context: 'file' });
+        assert.notEqual(eligibility.status, 'blocked', target.id + ' ' + JSON.stringify(eligibility));
+      }
+    }
+  }
 });

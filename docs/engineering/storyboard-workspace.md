@@ -6,20 +6,27 @@ by confirmed account id or guest. Account changes discard the previous brief,
 references, selected history, results, notices and request lifetime before the
 next account renders. A token refresh for the same account preserves that state. While initial auth is
 unresolved, the outer boundary renders the existing loading shell before mounting
-pricing hooks; account resolution must not issue a second set of three estimates.
+pricing hooks. Account resolution must not request the same prices twice.
 
-## Storyboard Studio and the guest example (23 December 2026)
+## Storyboard Maker and the guest example (23 December 2026)
 
 The public guide lives at `/tools/storyboard`. Its High Tide images are
 illustrations. `storyboard-example.ts` owns both the six published directions
 and the 4/6/8-shot variants in the editor. `storyboard-examples.ts` separately
 links to published films with their original prompts and reference images.
+The second example, Quick Draw, cuts between two positions in a duel across
+two four-shot boards. It has a separate shot list, dialogue and local clock.
+The High Tide reader links its changed cut points to the editor in the URL.
+`scripts/prepare-storyboard-examples.ts` in the frontend prepares the alternate
+example grids. Both editors and the clean download use `storyboardSampleSheet`.
 Only those exact watch pages link back to this study.
 
 `?example=high-tide` loads an editable example. The local timed reader plays
 the stills over 6, 10 or 15 seconds. Playback and editing the example do not
 start a job. On an explicit login, `useStoryboardGuestDraft` stages only
-validated brief text and settings for one-time continuation. A private job
+validated brief text and settings for one-time continuation. The login
+listener captures the current script after changes to lines or cut points.
+It never serializes a media URL, access token or executable request. A private job
 link requires authentication. The guest cannot load history or estimate a
 generation against another account.
 
@@ -38,16 +45,24 @@ in the original account's history.
 
 `useStoryboardRecentOutputs` additionally uses a request sequence, so an older
 refresh cannot overwrite a newer response or its loading/error state. Its
-account-bound capture function stays stable during token refresh.
+account-bound capture function stays stable during token refresh. A private
+`?job=` link from Activity, or browser Back after exporting, checks the first
+18 boards and then the exact owned job if needed. The editor consumes the
+selector once and reports a missing board without substituting a sibling.
 
 The existing pricing hook still owns generation/edit estimates and tariff
 revision refresh. It is remounted by the account boundary, and its obsolete
 effects cannot apply prices to the next account. The auth modal is a presentational
-component under `_components/StoryboardAuthModal.tsx`.
+component under `_components/StoryboardAuthModal.tsx`. A guest can see
+the estimates. The request sends only image settings, geometry and counts.
+An estimate for a future edit never becomes a binding snapshot for a
+specific output. Select a saved original to quote its actual dimensions.
+Moving a cut, updating the audio script or changing destination costs nothing
+in the editor. Milo retains its own existing status and approval flow.
 
 ## Provider and billing
 
-Storyboard Studio sends boards, edits and the optional bundled opening image to GPT Image
+Storyboard Maker sends boards, edits and the optional bundled opening image to GPT Image
 2.6 Sunburst through the direct OpenAI Images provider. The optional HD opening,
 four-shot board and annotated HD board use 2048 × 1152 or the transposed size.
 Six and eight-shot image-only sheets use 1920 × 800 or 3840 × 1600, transposed
@@ -93,29 +108,53 @@ a visual marker retain this layout. Regenerate the six visual masks with
 The pinned template is a structural reference. A generated divider may
 deviate from it. Check the original before editing across a shifted divider.
 
-`storyboard-timing.ts` stores absolute boundaries in seconds at 0.1 second
-precision. The two endpoints are fixed. Four, six and eight panels span 6, 10
-and 15 seconds respectively. Numbered dialogue lines can target a panel.
-Unnumbered lines start at the second panel. The original image prompt records
-the timings, directions, fallback framing and sound cues so history, revisions
-and the video composer can reconstruct the same shot plan.
+`storyboard-timing.ts` stores absolute boundaries at 0.1 second precision.
+The two endpoints are fixed. Four, six and eight panels span 6, 10 and 15
+seconds respectively. Drag a cut with the pointer or use the arrow keys to
+change both adjacent ranges. Timing presets redistribute the same duration.
+`useStoryboardPlayback` reads the selected board with its own local clock.
+`useStoryboardUndo` groups pointer drags and consecutive typing. Undo
+affects creative settings and preserves output history and receipts.
 
-The public example and private draft use `storyboard-prompt-preview.ts` to
-exercise the same mapping as an actual render. The editor always offers a
-timed text prompt. Every reference-mode shot points to a table cell, with its
-range, action and optional sound. Opening-only clips use a written sequence.
-There is no native multi-shot field or additional video mode. The full prompt
-fits 2,400 characters. It reserves room for every timing and up to 520
-characters of sound, then shortens long visual directions. Review abbreviated
-lines before sending. Timing is direction for the model, not an exact edit list.
+The internal plan can read the legacy timing and sound lines.
+`storyboard-image-prompt.ts` removes all application clocks from the image
+request and keeps dialogue and sound cues off the default clean sheet.
+Opening-frame prompts also omit this information. Editing controls,
+shot numbers and the playback clock live outside the stills. User-written
+visual directions remain text for the image model. A generated image still
+needs inspection for unwanted lettering or a misplaced cut.
 
-`useStoryboardReview` keeps local timing changes and free-text revisions per
-version and destination while browsing the last 30 edited boards in the mounted
-account. A draft can override a suggestion only for its exact base prompt.
-Selecting another version never hands off a revised prompt with the wrong
-image. Local review changes are transient. The account history stores the
-rendered version and its shot plan. A reload cannot restore unsent manual video
-edits.
+The `Prompt` tab and `Export to Create` preview share `storyboardVideoCut`.
+Each line identifies one panel by number, row and column, plus its time,
+action and optional sound. Opening-only clips use a written sequence.
+Create receives one prompt with the standard reference or image mode.
+The timing is guidance and the video model can interpret the cuts.
+Shorten visual directions before sacrificing time labels or spoken words.
+When exact cues exceed the 2,400-character transfer budget the editor keeps
+the full text for saving and copying and routes the user back to editing.
+An individually authored prompt and its suggested base each allow 12,000
+characters in the private script.
+
+## Saving and reopening a script
+
+`frontend/lib/storyboard-script.ts` validates the name, cuts, cues, audio
+preference, target, opening option, resolution and optional revised text.
+A null cue inherits an earlier line. Silence overrides previous speech.
+Each image creation or revision stores an immutable initial script separately
+in `settings_snapshot.storyboardScript`. The original image prompt and
+provider receipt remain unchanged by subsequent script saves.
+
+`useStoryboardReview` tracks unsaved edits by version, model and opening
+choice in a bounded in-memory map under the account boundary. `Save script`,
+Cmd/Ctrl+S or exporting with saving enabled calls
+`PUT /api/tools/storyboard/script`. The server verifies the completed owned
+original, the prompt's shot count and duration, and the expected version.
+Only `settings_snapshot.storyboardReview` changes. Concurrent saves return
+409 and preserve the local draft. The user can choose to export their copy
+without overwriting a newer one. A matching saved version skips the write.
+The owned Storyboard reader projects the latest valid script and version.
+A refreshed board can then restore the selected destination, exact timing,
+dialogue and the reviewed prompt. Unsent changes stay in the mounted editor.
 
 ## Corrections and longer scenes
 
@@ -156,13 +195,13 @@ the parent job ID, byte digest, dimensions and selected cells. It rechecks the
 original and reuses the received replacement on retry. An unavailable or
 changed original blocks publication of the unpatched provider result.
 
-For Milo chat ownership and proposal review see [Milo workflow chats](milo-workflow-chats.md#storyboard-studio).
+For Milo chat ownership and proposal review see [Milo workflow chats](milo-workflow-chats.md#storyboard-maker).
 
 ## Browser storage and generator handoff
 
-The workspace uses account-suffixed browser keys:
+The workspace uses account-suffixed browser keys.
 
-- `maxvideoai.storyboard.klingFirstFrames.v1:<userId>` in local storage;
+- `maxvideoai.storyboard.klingFirstFrames.v1:<userId>` in local storage.
 - `maxvideoai.storyboard.generatorHandoff.v1:<userId>` in session storage.
 
 The video workspace consumes and removes only its own handoff, using its confirmed
@@ -171,6 +210,14 @@ are not deleted or migrated into an arbitrary account; saved boards and included
 frames remain available through the server's owned history. The first-frame
 storage helper retains an unscoped compatibility signature for existing utility
 callers; the authenticated workspace always supplies the account id.
+
+For `High Tide` only, `:anon` can carry an exact published illustration
+into Create for inspection. `sampleFromHandoff` pins the origin, shape, shot
+count, clock and URL and refuses private fields. `useWorkspaceStoryboardSample`
+imports the same published file through the normal upload and validation
+pipeline once the user is signed in. Guest preview has no media ID.
+`getWorkspaceReferenceReadiness` holds the quote until the reference has
+an identity. A failed or retired import cannot price or attach a replacement.
 
 ## Video destinations
 
@@ -181,12 +228,17 @@ accept the separate opening alongside a board. `kling-v4-5-preview` instead
 opens I2V with just the HD original in `image_url` and written directions.
 It requires an opening that belongs to the selected board. Keep it outside
 the 15 published reference destinations. An unrecognized engine, mode or field is
-rejected before the video composer can change.
+rejected before the video composer can change. Resolution options are a
+small tested projection of each Create mode. Default to 720p where available.
+A preset can be changed in either the Prompt tab or the export sheet.
+Both use `StoryboardDestination.client.tsx`. An unsupported resolution is
+rejected before applying a handoff. Older handoffs without this field retain
+their existing Create defaults.
 
 `storyboard-generator-handoff.ts` builds the same prompt that the editor
 previews. It keeps all shot numbers, reserves space for speech and includes
-the latest edit instructions. The account-scoped handoff carries originals,
-never thumbnail URLs. A video requires a separate quote and explicit launch.
+the latest edit instructions. The account-scoped handoff carries original
+media for generation and can carry a separate preview for display. A video requires a separate quote and explicit launch.
 The two legacy destination aliases still resolve to their original engines.
 
 When the user or Milo edits a prompt, the video review keeps it by version and
@@ -208,7 +260,11 @@ the prompt and have no audio switch.
   selective suggestions, timing, edits, handoff and a return to a previous board.
 - `tests/storyboard-grid-timing.test.ts` checks mask geometry and restores the
   full timeline, shot sounds and revisions on every supported destination.
-- `tests/storyboard-milo.test.ts` checks both chats and the server guide.
+- `tests/storyboard-milo.test.ts` checks all three writing contexts and the server guide.
+- `tests/storyboard-script-postgres.test.ts` covers private saves, visibility,
+  exact durations, concurrent writes and script recovery.
+- `tests/workspace-storyboard-sample-dom.test.ts` verifies import retirement.
+- `tests/workspace-pricing-lifecycle-dom.test.ts` checks quote masking and recovery.
 - `tests/storyboard-panel-patch.test.ts` compares actual output pixels.
 - `tests/storyboard-panel-edit-postgres.test.ts` checks original ownership,
   failure and recovery with a disposable PG17 and local provider doubles.

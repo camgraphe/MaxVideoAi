@@ -10,7 +10,7 @@ const en = {
     'upscale-video': { title: 'Upscale video', body: 'Enlarge a clip for a higher-resolution export.', tag: 'Video → video' },
     'background-removal': { title: 'Remove background', body: 'Keep the subject. Set the scene.', tag: 'Video → video' },
     'character-builder': { title: 'Character Studio', body: 'Create a character, save new looks and bring it to video with Recast.', tag: '01 / Identity' },
-    storyboard: { title: 'Storyboard Studio', body: 'Plan 4, 6 or 8 shots and send your board to video.', tag: '03 / Sequence' },
+    storyboard: { title: 'Storyboard Maker', body: 'Plan 4, 6 or 8 shots and send your board to video.', tag: '03 / Sequence' },
     angle: { title: 'Angle', body: 'Change the viewpoint in a still image.', tag: '02 / Perspective' },
   },
 };
@@ -25,7 +25,7 @@ const fr: Copy = { ...en, sourcePreviewUnavailable: 'Aperçu de la source indisp
   'upscale-video': { title: 'Agrandir une vidéo', body: 'Exportez un plan en plus haute résolution.', tag: 'Vidéo → vidéo' },
   'background-removal': { title: 'Détourer une vidéo', body: 'Gardez le sujet. Changez le décor.', tag: 'Vidéo → vidéo' },
   'character-builder': { title: 'Character Studio', body: 'Créez un personnage, sauvegardez ses looks et animez-le avec Recast.', tag: '01 / Identité' },
-  storyboard: { title: 'Storyboard Studio', body: 'Préparez 4, 6 ou 8 plans et passez à la vidéo.', tag: '03 / Séquence' },
+  storyboard: { title: 'Storyboard Maker', body: 'Préparez 4, 6 ou 8 plans et passez à la vidéo.', tag: '03 / Séquence' },
   angle: { title: 'Angle', body: 'Changez le point de vue dans une image fixe.', tag: '02 / Perspective' },
 } };
 const es: Copy = { ...en, sourcePreviewUnavailable: 'Vista previa de la fuente no disponible.', retrySourcePreview: 'Reintentar', workspace: 'Herramientas creativas', title: 'Herramientas', subtitle: 'Termina un video, mejora una imagen o desarrolla la siguiente parte del proyecto.', quick: 'Herramientas rápidas', workshops: 'Talleres', workshopHint: 'Lleva tus ideas más lejos.', filtersLabel: 'Filtrar herramientas por tipo de medio', available: 'Disponible', resultCountSingular: 'herramienta', results: 'herramientas', all: 'Todos', image: 'Imagen', video: 'Video', audio: 'Audio', open: 'Abrir herramienta', workshopOpen: 'Entrar al taller', illustration: 'Ilustración', noAudio: 'Aún no hay herramientas de acabado de audio.', audioHint: 'Crea música, voces y sonidos en Audio.', audioOpen: 'Abrir Audio', source: 'Origen', import: 'Importar', library: 'Elegir en Medios', url: 'Pegar URL', original: 'Original', result: 'Resultado', preserved: 'Tu original queda intacto.', advanced: 'Opciones', implementation: 'Método de procesamiento', empty: 'Espacio para tus medios.', emptyHint: 'Importa un archivo o elige uno en Medios.', reuse: 'Reutilizar este resultado', back: 'Herramientas', settings: 'Ajustes', retryPrice: 'Actualizar precio', upscale: 'Ampliar', removeBackground: 'Quitar fondo', priceLoading: 'Calculando precio…', size: 'Tamaño', format: 'Formato', background: 'Fondo', keepAudio: 'Mantener audio', done: 'Listo', compare: 'Comparar', signIn: 'Iniciar sesión', processing: 'Procesando el archivo…', processingHint: 'Esperando el resultado final. Mantén esta página abierta.', tools: {
@@ -38,7 +38,7 @@ const es: Copy = { ...en, sourcePreviewUnavailable: 'Vista previa de la fuente n
   'upscale-video': { title: 'Ampliar video', body: 'Exporta un clip con mayor resolución.', tag: 'Video → video' },
   'background-removal': { title: 'Quitar fondo', body: 'Conserva el sujeto. Cambia la escena.', tag: 'Video → video' },
   'character-builder': { title: 'Character Studio', body: 'Crea un personaje, guarda nuevos looks y llévalo al video con Recast.', tag: '01 / Identidad' },
-  storyboard: { title: 'Storyboard Studio', body: 'Planifica 4, 6 u 8 planos y pasa al video.', tag: '03 / Secuencia' },
+  storyboard: { title: 'Storyboard Maker', body: 'Planifica 4, 6 u 8 planos y pasa al video.', tag: '03 / Secuencia' },
   angle: { title: 'Angle', body: 'Cambia el punto de vista de una imagen fija.', tag: '02 / Perspectiva' },
 } };
 export type ToolboxVisualId = keyof Copy['tools'];

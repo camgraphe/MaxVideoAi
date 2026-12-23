@@ -1,3 +1,4 @@
+import { readStoryboardScript, scriptFields } from '@/lib/storyboard-script';
 import { readStoryboardSequence } from '@/lib/storyboard-sequence';
 import { imageDisplayFields } from '@/lib/image-display';
 import { extractStoryboardGeneratorDraftFromPrompt } from '@/lib/storyboard-generator-handoff';
@@ -12,7 +13,10 @@ export function buildRecentOutputStoryboardHandoff(output: JobOutputRecord) {
         height: output.height,
     });
     const sequence = readStoryboardSequence(output.storyboardSequence);
-    return sequence ? { ...draft, sequence } : draft;
+    const stored = output.storyboardScript as { script?: unknown; version?: number } | null;
+    const script = readStoryboardScript(stored?.script, draft.frameCount, draft.durationSec);
+    const scriptVersion = Number.isSafeInteger(stored?.version) ? stored?.version : 0;
+    return { ...draft, ...(sequence && { sequence }), ...(script && { ...scriptFields(script), scriptVersion }) };
 }
 export function buildRecentOutputImage(output: JobOutputRecord | null | undefined) {
     if (!output?.url)

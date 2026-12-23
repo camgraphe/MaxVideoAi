@@ -15,7 +15,7 @@ export function VideoBackgroundChangerPage({ media }: { media: VideoBackgroundMe
     <section className={[styles["hero"],styles["wrap"]].join(" ")} aria-labelledby="hero-title">
       <p className={[styles["eyebrow"]].join(" ")}><span></span>AI VIDEO BACKGROUND CHANGER</p>
       <div className={[styles["hero-grid"]].join(" ")}>
-        <h1 id="hero-title">Change the scene.<br /><span>Start with your take.</span></h1>
+        <h1 id="hero-title">Change the scene.{' '}<br /><span>Start with your take.</span></h1>
         <div className={[styles["hero-intro"]].join(" ")}><p>Describe a new location for your video. In the example below, a six-second clip filmed in a home office becomes a scene in a spacecraft. Compare the face, gestures and voice in both takes.</p><Link className={[styles["button"],styles["primary"]].join(" ")} href="/app?engine=wan-3-prime&mode=v2v" prefetch={false}>Change my video background <span aria-hidden="true">↗</span></Link><p className={[styles["button-note"]].join(" ")}>Opens Wan 3 Prime · Modify Video<br />Review the price before you generate.</p></div>
       </div>
     </section>

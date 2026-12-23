@@ -32,10 +32,14 @@ The same tab restores its active chat after reload. There is no history picker o
 
 Deployed legacy clients used broad surface scopes. On first encounter, only their unresolved exchange or analysis identities cross into the new storage. They are settled under the original IDs without importing a mixed transcript or permitting new messages against that old scope. The user then starts a new workflow chat. Recovery never automatically dispatches another model call or repeats an analysis confirmation.
 
-## Storyboard Studio
+## Storyboard Maker
 
-`image:storyboard` plans the shot list. `video:storyboard` refines the video
-prompt for the selected destination. Both use the existing signed-in composer,
+`image:storyboard` plans the shot list. `image:storyboard-voice` writes one
+line for the active shot, with its speaker, action, sound and cut points.
+A voice proposal is bounded to 240 characters. It has its own conversation
+even when the planning writer is mounted beside it. `video:storyboard`
+refines the timed prompt for the selected destination with the current
+resolution and sound preference. All use the existing signed-in composer,
 status checks, approval rules, provider transport and recovery. The web
 workspace loads the writer on demand under `NEXT_PUBLIC_PROMPT_ASSISTANCE_LIVE`.
 The usual server enablement and reference-analysis settings remain in force.

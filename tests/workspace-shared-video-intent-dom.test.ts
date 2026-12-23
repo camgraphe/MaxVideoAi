@@ -18,7 +18,7 @@ const video = (id: string) => ({ ok: true, video: {
   durationSec: 24, aspectRatio: '16:9', outputWidth: 1280, outputHeight: 720, hasAudio: true, createdAt: '',
 } });
 
-async function mount(initialSearch: string, storage: Record<string, string> = {}) {
+async function mount(initialSearch: string, storage: Record<string, string> = {}, scope = 'intent-tests') {
   const dom = new JSDOM('<div id="root"></div>', { url: `http://localhost/app?${initialSearch}` });
   for (const [key, value] of Object.entries(storage)) dom.window.sessionStorage.setItem(key, value);
   const previous = new Map<string, PropertyDescriptor | undefined>();
@@ -32,16 +32,18 @@ async function mount(initialSearch: string, storage: Record<string, string> = {}
   }
   let searchString = initialSearch, current!: ReturnType<typeof useWorkspaceRouteFormState> & ReturnType<typeof useWorkspaceAssetState>;
   const replacements: string[] = [];
+  const notices: unknown[] = [];
+  const setNotice = (notice: unknown) => { notices.push(notice); };
   const replaceRoute = (href: string) => replacements.push(href);
   function Fixture() {
-    const route = useWorkspaceRouteFormState('intent-tests'), assets = useWorkspaceAssetState('intent-tests');
+    const route = useWorkspaceRouteFormState(scope), assets = useWorkspaceAssetState(scope);
     const params = new URLSearchParams(searchString);
     useWorkspaceVideoSettings({
-      ...route, ...assets, accountScope: 'intent-tests', activeDraftReady: true, draftRevision: JSON.stringify([route.prompt, route.form]),
+      ...route, ...assets, accountScope: scope === 'anon' ? 'public' : scope, activeDraftReady: true, draftRevision: JSON.stringify([route.prompt, route.form]),
       engines, engineMap, provider: 'fal', fromVideoId: params.get('from'), requestedJobId: null, searchString,
-      authChecked: true, hydratedForScope: 'intent-tests', storageScope: 'intent-tests', effectiveRequestedEngineId: params.get('engine'),
+      authChecked: true, hydratedForScope: scope, storageScope: scope, effectiveRequestedEngineId: params.get('engine'),
       effectiveRequestedEngineToken: null, rendersLength: 0, readScopedStorage: () => null, writeScopedStorage: noop,
-      replaceRoute, focusComposer: noop, setSelectedPreview: noop, setNotice: noop,
+      replaceRoute, focusComposer: noop, setSelectedPreview: noop, setNotice,
     });
     current = { ...route, ...assets };
     return null;
@@ -55,7 +57,7 @@ async function mount(initialSearch: string, storage: Record<string, string> = {}
     request.resolve(new Response(JSON.stringify(body), { status: 200 }));
   };
   return {
-    get current() { return current; }, requests, replacements, change, resolve, storage: dom.window.sessionStorage,
+    get current() { return current; }, requests, replacements, notices, change, resolve, storage: dom.window.sessionStorage,
     async dispose() {
       await act(async () => root.unmount()); dom.window.close();
       for (const [key, descriptor] of previous) {
@@ -133,5 +135,41 @@ test('a Storyboard handoff replaces the previous draft including references that
     assert.equal(readParkedSources('intent-tests', handoff.engineId)?.size, 0);
   } finally {
     await view.dispose();
+  }
+});
+
+test('anonymous Create handoff is one-use and accepts only the corresponding published High Tide sheet', async () => {
+  const { buildStoryboardGeneratorHandoff, STORYBOARD_GENERATOR_HANDOFF_STORAGE_KEY } = await import('../frontend/lib/storyboard-generator-handoff');
+  const { storyboardSampleSheet } = await import('../frontend/lib/storyboard-sample-sheet');
+  const sample = storyboardSampleSheet(8, true);
+  const key = STORYBOARD_GENERATOR_HANDOFF_STORAGE_KEY + ':anon';
+  const original = buildStoryboardGeneratorHandoff({
+    targetModel: 'happywan', imageUrl: 'http://localhost' + sample.src, width: sample.width, height: sample.height,
+    frameCount: 8, durationSec: 15, subject: 'At the train station', orientation: 'portrait',
+  });
+  const tampered = [
+    { ...original, imageUrl: 'https://other.invalid' + sample.src }, { ...original, imageUrl: original.imageUrl + '?alt' },
+    { ...original, jobId: 'private' }, { ...original, width: 7 }, { ...original, durationSec: 10 },
+    { ...original, thumbUrl: 'https://other.invalid/poster' }, { ...original, aspectRatio: '16:9' },
+  ];
+  for (const payload of [original, ...tampered]) {
+    const f = await mount('storyboard=1', { [key]: JSON.stringify(payload) }, 'anon');
+    try {
+      assert.equal(f.storage.getItem(key), null);
+      assert.equal(f.requests.length, 0);
+      assert.ok(f.replacements.length > 0);
+      if (payload === original) {
+        assert.equal(f.current.form?.engineId, 'happywan');
+        assert.equal(f.current.prompt, original.prompt);
+        const image = f.current.inputAssets.reference_image_urls?.[0];
+        assert.equal(image?.url, original.imageUrl);
+        assert.equal(image?.id, sample.id);
+        assert.equal(image?.assetId, undefined);
+        assert.ok(f.notices.some(text => String(text).includes('Sign in to import')));
+      } else {
+        assert.equal(Object.keys(f.current.inputAssets).length, 0);
+        assert.notEqual(f.current.prompt, original.prompt);
+      }
+    } finally { await f.dispose(); }
   }
 });

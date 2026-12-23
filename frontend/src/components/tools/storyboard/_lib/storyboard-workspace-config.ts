@@ -15,7 +15,7 @@ export const STORYBOARD_REFERENCE_FIELD: EngineInputField = {
 };
 export const STORYBOARD_REFERENCE_ENGINE: EngineCaps = {
   id: STORYBOARD_IMAGE_ENGINE_ID,
-  label: 'Storyboard Studio',
+  label: 'Storyboard Maker',
   provider: 'MaxVideoAI',
   status: 'live',
   latencyTier: 'standard',

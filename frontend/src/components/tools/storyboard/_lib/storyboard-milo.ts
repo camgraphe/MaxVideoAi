@@ -1,5 +1,6 @@
 import type { PromptAssistanceContext } from '@/components/composer/usePromptAssistancePreview';
-import { getStoryboardVideoTarget } from '@/lib/storyboard-destinations';
+import { promptSessionScope } from '@/lib/prompt-assistance/session';
+import { getStoryboardVideoTarget, type StoryboardVideoResolution } from '@/lib/storyboard-destinations';
 import type { PromptAssistanceDraftContext } from '@/lib/prompt-assistance/contract';
 import type { StoryboardContext } from '@/lib/prompt-assistance/storyboard';
 import { STORYBOARD_IMAGE_ENGINE_ID } from '@/lib/storyboard-pricing';
@@ -17,7 +18,7 @@ export type StoryboardMiloOptions = {
   onDirections: (directions: string[]) => void;
   scene: Omit<StoryboardContext, 'cuts' | 'count' | 'orientation' | 'layout'>;
   config: StoryboardOutputConfig;
-  inputs: Array<{ ref?: ToolAssetRef }>;
+  inputs: Array<{ ref?: ToolAssetRef; board?: boolean }>;
   boardRef?: ToolAssetRef;
   openingRef?: ToolAssetRef;
 };
@@ -27,7 +28,7 @@ type Reference = PromptAssistanceDraftContext['references'][number];
 function identity(owner: string, live: PromptAssistanceDraftContext): PromptAssistanceContext {
   return {
     accountKey: owner,
-    scopeKey: JSON.stringify([owner, live.surface, 'storyboard']),
+    scopeKey: JSON.stringify([owner, live.surface, promptSessionScope(live).split(':')[1]]),
     contextKey: JSON.stringify(live),
     live,
   };
@@ -45,13 +46,13 @@ export function planningContext(owner: string, scene: StoryboardContext, config:
     surface: 'image', workflow: 'storyboard', engineId: STORYBOARD_IMAGE_ENGINE_ID, mode: 'i2i',
     settings: { resolution: config.resolution, quality: config.quality, numImages: 1, outputFormat: 'png',
       ...(config.customImageSize ? { customImageHeight: config.customImageSize.height, customImageWidth: config.customImageSize.width } : {}) },
-    references: inputs.flatMap((input, slot) => image('image_urls', slot, input.ref, scene.editShots && !slot ? 'Current board' : scene.preceding && !slot ? 'Previous board' : `Reference ${slot + 1}`)),
+    references: inputs.flatMap((input, slot) => image('image_urls', slot, input.ref, (scene.editShots || input.board) && !slot ? 'Current board' : scene.preceding && !slot ? 'Previous board' : `Reference ${slot + 1}`)),
     storyboard: scene,
   });
 }
 
 export function videoContext(owner: string, board: ReturnType<typeof storyboardSnapshot>, cuts: number[] | undefined,
-  target: string, attached: boolean, refs: Pick<StoryboardMiloOptions, 'boardRef' | 'openingRef'>, audio?: boolean) {
+  target: string, attached: boolean, refs: Pick<StoryboardMiloOptions, 'boardRef' | 'openingRef'>, audio?: boolean, resolution?: StoryboardVideoResolution) {
   const engine = getStoryboardVideoTarget(target);
   if (!engine || !isGridCount(board.frameCount) || !cuts) return;
   const openingOnly = engine.mode === 'i2v';
@@ -63,11 +64,13 @@ export function videoContext(owner: string, board: ReturnType<typeof storyboardS
   ];
   return identity(owner, {
     surface: 'video', workflow: 'storyboard', engineId: engine.id, mode: engine.mode,
-    settings: { ...(typeof audio === 'boolean' ? { audio } : {}), durationSec: board.durationSec, aspectRatio: board.orientation === 'portrait' ? '9:16' : '16:9' },
+    settings: { ...(resolution && { resolution }), ...(typeof audio === 'boolean' ? { audio } : {}), durationSec: board.durationSec, aspectRatio: board.orientation === 'portrait' ? '9:16' : '16:9' },
     references,
     storyboard: {
       count: board.frameCount, cuts, board: board.sequence?.number, orientation: board.orientation, layout: board.layout,
-      scene: board.subject.slice(0, 2200), action: board.action.slice(0, 2600), dialogue: board.dialogue.slice(0, 3000),
+      scene: board.subject.slice(0, 2200), action: board.action.slice(0, 2600), dialogue: (board.soundByShot?.some(Boolean)
+        ? board.soundByShot.map((line, i) => line && (i + 1) + '. ' + line).filter(Boolean).join('\n')
+        : board.dialogue).slice(0, 3000),
       attachedOpening: attached,
     },
   });

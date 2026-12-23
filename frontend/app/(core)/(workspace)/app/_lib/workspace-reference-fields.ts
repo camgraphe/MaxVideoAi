@@ -1,3 +1,4 @@
+import { pendingStoryboardSample } from './workspace-storyboard-reference-identity';
 import type { AssetFieldConfig, ReferenceUploadStatus } from '@/components/composer/composer-types';
 import type { KlingElementState } from '@/components/KlingElementsBuilder';
 import type { EngineCaps, Mode } from '@/types/engines';
@@ -15,17 +16,23 @@ import {
   shouldIgnoreKlingO3FrameAssets,
 } from './kling-o3-unified-workflow';
 
-/** Status follows generation slots, including references edited outside the compact panel. */
-export function getWorkspaceReferenceUploadStatus({
-  engine, mode, inputAssets, klingElements, supportsKlingV3Controls,
-}: {
+type ReferenceInputs = {
   engine: EngineCaps | null;
   mode: Mode;
   inputAssets: Record<string, (ReferenceAsset | null)[]>;
   klingElements: KlingElementState[];
   supportsKlingV3Controls: boolean;
-}): ReferenceUploadStatus {
-  if (!engine) return null;
+};
+
+export function getWorkspaceReferenceUploadStatus(options: ReferenceInputs): ReferenceUploadStatus {
+  return getWorkspaceReferenceReadiness(options).referenceUploadStatus;
+}
+
+/** Status follows generation slots, including references edited outside the compact panel. */
+export function getWorkspaceReferenceReadiness({
+  engine, mode, inputAssets, klingElements, supportsKlingV3Controls,
+}: ReferenceInputs): { referenceUploadStatus: ReferenceUploadStatus; awaitingSampleImport: boolean } {
+  if (!engine) return { referenceUploadStatus: null, awaitingSampleImport: false };
   const ignoreFrames = shouldIgnoreKlingO3FrameAssets(engine.id, mode);
   const alternateOpening = getAlternateCreateOpeningFrame(engine, mode)?.alternate;
   const active = isKlingV4FalQueueEngineId(engine.id)
@@ -36,8 +43,11 @@ export function getWorkspaceReferenceUploadStatus({
     ? klingElements.flatMap(element => [element.frontal, ...element.references, element.video])
     : [];
   const assets = [...active, ...subjects];
-  if (assets.some(asset => asset?.status === 'error')) return 'error';
-  return assets.some(asset => asset?.status === 'uploading') ? 'uploading' : null;
+  return {
+    awaitingSampleImport: active.some(asset => asset?.status === 'ready' && pendingStoryboardSample(asset)),
+    referenceUploadStatus: assets.some(asset => asset?.status === 'error') ? 'error'
+      : assets.some(asset => asset?.status === 'uploading') ? 'uploading' : null,
+  };
 }
 
 export type WorkspaceReferenceAvailability = {

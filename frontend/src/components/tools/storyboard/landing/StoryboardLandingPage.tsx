@@ -10,7 +10,7 @@ import { buildToolBreadcrumbJsonLd, buildToolHowToJsonLd, serializeJsonLd } from
 import { isCreatorToolPublic } from '@/lib/toolbox/creator-availability';
 import { directoryCopy } from '../../tool-directory';
 import { storyboardGuide } from './storyboard-guide';
-import { passengerExample } from './storyboard-passenger';
+import { walkthrough } from './storyboard-walkthrough';
 import { StoryboardStudy } from './StoryboardStudy';
 import { StoryboardSequence } from './StoryboardSequence.client';
 import styles from './storyboard-guide.module.css';
@@ -19,41 +19,27 @@ export function StoryboardLandingPage({ locale }: { locale: AppLocale }) {
   const c = storyboardGuide(locale);
   const scene = storyboardExample(locale);
   const canonicalUrl = 'https://maxvideoai.com' + localizePathFromEnglish(locale, '/tools/storyboard');
-  const name = 'Storyboard Studio';
+  const name = c.heading.join(' ');
   const schema = [
     buildToolBreadcrumbJsonLd({ locale, canonicalUrl, breadcrumb: { home: c.home, tools: c.tools, current: name } }),
     buildMarketingServiceJsonLd({ name, description: c.intro, serviceType: c.service, url: canonicalUrl }),
     buildToolHowToJsonLd({ canonicalUrl, name: c.guide, description: c.intro, steps: c.steps }),
   ];
-  return <div className={`container-page ${styles.page}`}>
+  return <div className={styles.page}>
     {schema.map(item => <script type="application/ld+json" key={item['@type']} dangerouslySetInnerHTML={{ __html: serializeJsonLd(item) }} />)}
-    <ToolGuideBar locale={locale} active="storyboard" current={name} all={c.tools} />
-    <section className={styles.intro}>
-      <div className={styles.lead}>
-        <h1>{name}</h1>
-        <p>{c.intro}</p>
-        <div className={styles.actions}>
-          <Link href={`/app/tools/storyboard?lang=${locale}`} prefetch={false} data-analytics-event="tool_cta_click"
-            data-analytics-tool-name="storyboard" data-analytics-tool-surface="public" data-analytics-cta-location="hero">
-            {c.create}<ArrowUpRight size={18} aria-hidden />
-          </Link>
-          <Link href={`/app/tools/storyboard?example=high-tide&lang=${locale}`} prefetch={false} data-analytics-event="tool_cta_click"
-            data-analytics-tool-name="storyboard" data-analytics-tool-surface="public" data-analytics-cta-location="example">
-            {c.tryScene}
-          </Link>
-        </div>
-      </div>
-      <StoryboardSequence scene={scene}
-        labels={{ ...c.player, nextBoard: passengerExample(locale).next, exampleLabel: c.art, frameNotice: c.art, outputTitle: scene.title, previous: c.previous, next: c.next, shots: c.shots }} />
-    </section>
-    <section className={styles.guide}>
-      <h2>{c.guide}</h2>
-      <ol>{c.steps.map((step, index) => <li id={`step-${index + 1}`} key={step.title}>
-        <h3>{index + 1}. {step.title}</h3>
-        <p>{step.body}</p>
-      </li>)}</ol>
-    </section>
-    <StoryboardStudy locale={locale} scene={scene} />
+    <StoryboardSequence locale={locale} scene={scene}
+      labels={{ ...c.player, ...walkthrough(locale), exampleLabel: c.art, frameNotice: c.art, outputTitle: scene.title,
+        previous: c.previous, next: c.next, shots: c.shots, create: c.create, tryScene: c.tryScene, heading: c.heading, intro: c.intro }}
+      navigation={<ToolGuideBar locale={locale} active="storyboard" current="Storyboard Maker" all={c.tools} />}
+      steps={<>
+        <h2>{c.guide}</h2>
+        <ol>{c.steps.map((step, index) => <li id={`step-${index + 1}`} key={step.title}>
+          <h3>{step.title}</h3>
+          <p>{step.body}</p>
+        </li>)}</ol>
+      </>}
+    />
+    <StoryboardStudy locale={locale} />
     <div className={styles.more}>
       <section>
         <h2>{c.faq}</h2>

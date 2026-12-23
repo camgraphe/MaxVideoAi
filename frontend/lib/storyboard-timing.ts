@@ -26,6 +26,24 @@ export function storyboardCuts(count: GridCount, duration?: number, saved?: read
   return Array.from({ length: count + 1 }, (_, index) => Math.round(index * total * 10 / count) / 10);
 }
 
+export type StoryboardPace = 'suggested' | 'even' | 'build' | 'reveal';
+
+/** Scale absolute boundaries to tenths. A preset changes no cues, duration,
+ * image or provider settings. Leave short historical clips on their valid map. */
+export function storyboardPace(count: GridCount, duration: number, style: StoryboardPace): number[] {
+  const pattern = storyboardCuts(count, duration);
+  if (style === 'suggested') return pattern;
+  const weights = Array.from({ length: count }, (_, i) =>
+    style === 'build' ? count * 2 - 2 * i + 2 : style === 'reveal' && i === count - 1 ? 2 : 1);
+  const sum = weights.reduce((n, w) => n + w, 0);
+  let progress = 0;
+  const cuts = [0, ...weights.map(weight => {
+    progress += weight;
+    return Math.round(10 * duration * progress / sum) / 10;
+  })];
+  return validStoryboardCuts(count, duration, cuts) ? cuts : pattern;
+}
+
 export function changeStoryboardCut(cuts: readonly number[], index: number, time: number) {
   const next = [...cuts];
   if (!Number.isInteger(index) || index <= 0 || index >= cuts.length - 1 || !Number.isFinite(time)) return next;

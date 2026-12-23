@@ -64,6 +64,7 @@ export function useStoryboardPricing({
   editPriceUnavailable: boolean;
   retryPrice: () => void;
   editPriceLabel: string;
+  separateEditsPrice: (count: number) => string | null;
   tierPriceLabels: Record<StoryboardTier, string>;
   generationPricingSnapshot: PricingSnapshot | null;
   editPricingSnapshot: PricingSnapshot | null;
@@ -78,8 +79,11 @@ export function useStoryboardPricing({
   }, []);
   const tierConfig = getStoryboardOutputConfig(storyboardTier, storyboardOrientation, layout, frameCount);
   const selectedUrl = selectedImage?.url;
-  const selectedWidth = selectedImage?.width ?? null;
-  const selectedHeight = selectedImage?.height ?? null;
+  // Before the first render, show a public estimate for one revision of
+  // the chosen sheet size. Only an owned output unlocks a binding edit quote.
+  const [tierWidth, tierHeight] = tierConfig.resolution.split('x').map(Number);
+  const selectedWidth = selectedUrl ? selectedImage?.width ?? null : tierConfig.customImageSize?.width ?? tierWidth;
+  const selectedHeight = selectedUrl ? selectedImage?.height ?? null : tierConfig.customImageSize?.height ?? tierHeight;
   const editOutputConfig = useMemo(() => getStoryboardEditOutputConfig({ width: selectedWidth, height: selectedHeight }),
     [selectedWidth, selectedHeight]);
   const tierKey = `${layout}:${frameCount}:${storyboardOrientation}:${targetModel}:${referenceImageCount}:${priceRefresh}`;
@@ -133,9 +137,9 @@ export function useStoryboardPricing({
     };
   }, [enabled, layout, frameCount, storyboardOrientation, targetModel, referenceImageCount, tierKey]);
 
+  const showEditPrice = enabled && (!!selectedUrl || !!tierPrices?.[storyboardTier]?.pricing);
   useEffect(() => {
-    if (!selectedUrl) return;
-    if (!enabled) return;
+    if (!showEditPrice) return;
     let active = true;
     async function loadEditPrice() {
       const response = await authFetch('/api/images/estimate', {
@@ -170,7 +174,7 @@ export function useStoryboardPricing({
     return () => {
       active = false;
     };
-  }, [enabled, selectedUrl, selectedWidth, selectedHeight, editOutputConfig, editKey]);
+  }, [showEditPrice, selectedWidth, selectedHeight, editOutputConfig, editKey]);
 
   const tierPriceLabels = useMemo(() => Object.fromEntries(
     STORYBOARD_TIER_OPTIONS.map(tier => [tier, formatStoryboardPrice(tierPrices?.[tier] ?? null, locale)])
@@ -186,8 +190,10 @@ export function useStoryboardPricing({
     editPriceUnavailable: editQuote?.key === editKey && !editPrice?.pricing,
     retryPrice: () => setPriceRefresh((value) => value + 1),
     editPriceLabel,
+    separateEditsPrice: count => editPrice && count > 1
+      ? formatStoryboardPrice({ cents: editPrice.cents * count, currency: editPrice.currency }, locale) : null,
     tierPriceLabels,
     generationPricingSnapshot: tierPrices?.[storyboardTier]?.pricing ?? null,
-    editPricingSnapshot: editPrice?.pricing ?? null,
+    editPricingSnapshot: selectedUrl ? editPrice?.pricing ?? null : null,
   };
 }

@@ -1,6 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
+import type { StoryboardCues } from '@/lib/storyboard-script';
 import type { StoryboardLayout } from '@/lib/storyboard-grid';
 import { storyboardCuts } from '@/lib/storyboard-timing';
 import { storyboardExample } from '@/lib/storyboard-example';
@@ -26,10 +27,11 @@ function exampleBrief(locale: string): Brief {
   };
 }
 
-export function useStoryboardBrief(locale: string, count: StoryboardFrameCount, startWithExample: boolean) {
+export function useStoryboardBrief(locale: string, count: StoryboardFrameCount, startWithExample: boolean, initialCuts?: number[]) {
   const example = useMemo(() => storyboardExample(locale, count), [locale, count]);
   const [layout, setLayout] = useState<StoryboardLayout>('visual');
-  const [brief, setBrief] = useState<Brief>(() => startWithExample ? exampleBrief(locale) : blank);
+  const [brief, setBrief] = useState<Brief>(() => startWithExample
+    ? { ...exampleBrief(locale), ...(initialCuts && { timing: { 6: initialCuts } }) } : blank);
   const [previous, setPrevious] = useState<Brief | null>(startWithExample ? blank : null);
   const [activeOptionalField, setField] = useState<StoryboardOptionalField | null>(null);
   const directions = brief.byLength[count] ?? [];
@@ -49,7 +51,10 @@ export function useStoryboardBrief(locale: string, count: StoryboardFrameCount, 
 
   function toggleExample() {
     setPrevious(previous ? null : brief);
-    setBrief(previous ?? exampleBrief(locale));
+    const empty = !brief.subject && !brief.action && !directions.some(Boolean);
+    setBrief(previous ?? { ...exampleBrief(locale), ...(empty && {
+      name: brief.name, timing: brief.timing, cues: brief.cues, audio: brief.audio, dialogue: brief.dialogue,
+    }) });
     setField(null);
     const input = document.getElementById('storyboard-scene');
     input?.focus({ preventScroll: true });
@@ -57,13 +62,18 @@ export function useStoryboardBrief(locale: string, count: StoryboardFrameCount, 
   }
 
   return {
+    name: brief.name, setName: (name: string) => update({ name }),
+    cues: brief.cues?.[count],
+    onCues: (value: StoryboardCues) => update({ cues: { ...brief.cues, [count]: value } }),
+    generateAudio: brief.audio, setGenerateAudio: (audio: boolean) => update({ audio }),
     cuts, setCuts: (value: number[]) => update({ timing: { ...brief.timing, [count]: value } }),
     setDirections: (value: string[]) => update({ byLength: { ...brief.byLength, [count]: value } }),
     example, directions, setDirection, toggleExample, usingExample: Boolean(previous),
     layout, setLayout,
-    startNext: (nextLayout: StoryboardLayout) => {
+    clear: () => { setBrief(blank); setPrevious(null); setField(null); setLayout('visual'); },
+    startNext: (nextLayout: StoryboardLayout, name?: string) => {
       setPrevious(null);
-      setBrief({ ...blank, style: brief.style });
+      setBrief({ ...blank, style: brief.style, name });
       setField(null);
       setLayout(nextLayout);
     },

@@ -30,6 +30,21 @@ input marker stays compatible with preflight's existing shape; the composer proj
 never promotes that marker to a Milo asset reference. Private setup persistence retains
 the explicit reference and the Storyboard job hint separately.
 
+Storyboard Maker exports to Create on user confirmation. Its one-use
+account handoff supplies the original, timed text, destination, duration,
+orientation, resolution and applicable audio switch. It clears prior parked
+references and native multi-shot state. Unsupported presets fail before
+modifying the current form. The video still needs a quote and explicit launch.
+The private return link uses the existing Activity job selector.
+
+The published High Tide example is the only allowed guest import from
+Storyboard Maker. It carries no owned IDs. The source must exactly match a
+registered same-origin illustration and geometry. The guest can review the
+form. The active sample blocks preflight until a signed-in import goes through
+the standard file validation and media upload. The slot identity, abort signal
+and account lifetime fence the request. See [Storyboard Maker](storyboard-workspace.md)
+for the script, pricing and upload contracts.
+
 ## Restoration rules
 
 - A model link selects its engine once after account/draft hydration. It must not

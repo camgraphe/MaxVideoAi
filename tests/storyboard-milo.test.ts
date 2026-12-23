@@ -103,3 +103,31 @@ test('Milo shot edits use the current owned board and a bounded ordered selectio
   const video = videoContext('owner', board, scene.cuts, 'happywan', false, { boardRef })!.live!;
   assert.throws(() => request({ ...video, storyboard: update }));
 });
+
+test('a dialogue proposal has its own recovery scope and only fits the selected shot in the storyboard workflow', async () => {
+  const voice = { shot: 2, speaker: 'June', direction: 'She calls out to the conductor.', sound: 'Train whistle' };
+  const cuts = [0, 2.4, 3.5, 5, 6.5, 8, 10];
+  const config = getStoryboardOutputConfig('4k', 'landscape', 'visual', 6);
+  const plan = planningContext('owner', scene, config, []);
+  const line = planningContext('owner', { ...scene, cuts, voice }, config, [{ ref: boardRef, board: true }]);
+  assert.notEqual(line.scopeKey, plan.scopeKey);
+  const input = request(line.live!, 'Hold that train!');
+  assert.equal(input.draft.references[0].label, 'Current board');
+  assert.equal(promptSessionScopeSchema.parse(promptSessionScope(input.draft)), 'image:storyboard-voice');
+  const resolved = await buildPromptAssistanceContext('owner', input, deps);
+  assert.equal(resolved.maxChars, 240);
+  const params = promptResponseParams({ input_json: input, model: 'gpt-6-luna' } as any, resolved as any, []);
+  assert.match(params.instructions!, /single spoken line/);
+  assert.match(params.instructions!, /storyboard\.cuts\[shot\]/);
+  assert.doesNotMatch(params.instructions!, /number and a period/);
+  const sent = JSON.parse((params.input as { content: string }[])[0].content);
+  assert.deepEqual(sent.storyboard.voice, voice);
+  assert.deepEqual(sent.storyboard.cuts, cuts);
+  await assert.rejects(buildPromptAssistanceContext('owner', request(line.live!, 'x'.repeat(241)), deps), /DRAFT_TOO_LONG/);
+  for (const bad of [{ shot: 0 }, { shot: 7 }, { speaker: 'x'.repeat(61) }, { url: 'https://example.com' }]) {
+    assert.throws(() => request({ ...line.live!, storyboard: { ...scene, voice: { ...voice, ...bad } } }));
+  }
+  assert.throws(() => request({ ...line.live!, storyboard: { ...scene, voice, editShots: [1] } }));
+  const video = videoContext('owner', board, cuts, 'happywan', false, { boardRef })!.live!;
+  assert.throws(() => request({ ...video, storyboard: { ...scene, voice } }));
+});

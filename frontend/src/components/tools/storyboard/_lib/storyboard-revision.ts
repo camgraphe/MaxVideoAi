@@ -8,6 +8,8 @@ export function storyboardSnapshot(draft: StoryboardGeneratorHandoffDraft | null
   return {
     structured: Boolean(draft?.frameCount && isGridCount(draft.frameCount) && draft.durationSec && [6, 10, 15].includes(draft.durationSec)),
     sequence: draft?.sequence,
+    script: draft?.script,
+    scriptVersion: draft?.scriptVersion ?? 0,
     layout: draft?.layout ?? 'annotated' as const,
     subject: draft?.subject ?? '',
     action: draft?.action ?? '',

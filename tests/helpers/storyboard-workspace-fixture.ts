@@ -3,7 +3,7 @@ import { build } from 'esbuild';
 import { JSDOM } from 'jsdom';
 
 /** Keep the real controller, hooks and API adapters; replace host auth, transport and leaf views. */
-export async function mountStoryboard(options: { userId?: string | null; loading?: boolean; holdHistory?: boolean; storage?: Record<string, string> } = {}) {
+export async function mountStoryboard(options: { search?: string; userId?: string | null; loading?: boolean; holdHistory?: boolean; storage?: Record<string, string> } = {}) {
   const frontend = path.resolve('frontend');
   const stubs: Record<string, string> = {
     'next/link': `export default function Link({children}){return children;}`,
@@ -19,7 +19,7 @@ export async function mountStoryboard(options: { userId?: string | null; loading
     '@/lib/client-image-upload': `export const prepareImageFileForUpload=file=>window.prepareUpload(file);`,
     '@/lib/api': `export {runImageGeneration} from './lib/api-generation';export {saveImageToLibrary} from './lib/api-assets';export {hideJob} from './lib/api-jobs';`,
     './storyboard/_components/StoryboardBuilderPanel': `export function StoryboardBuilderPanel(p){window.builder=p;return null;}`,
-    './storyboard/_components/StoryboardResultPanel': `import React from 'react';export function StoryboardResultPanel(p){window.resultPanel=p;window.frames.push({user:window.fixtureAuth.user?.id??null,subject:window.builder.prompt.subject,history:p.recentOutputs.map(x=>x.id),selected:p.selectedImage?.url??null});return <pre id="state">{JSON.stringify({subject:window.builder.prompt.subject,history:p.recentOutputs.map(x=>x.id),selected:p.selectedImage?.url??null})}</pre>;}`,
+    './storyboard/_components/StoryboardResultPanel': `import React from 'react';export function StoryboardResultPanel(p){window.resultPanel=p;window.builder=p.builder;window.frames.push({user:window.fixtureAuth.user?.id??null,subject:window.builder.prompt.subject,history:p.recentOutputs.map(x=>x.id),selected:p.selectedImage?.url??null});return <pre id="state">{JSON.stringify({subject:window.builder.prompt.subject,history:p.recentOutputs.map(x=>x.id),selected:p.selectedImage?.url??null})}</pre>;}`,
     './storyboard/_components/StoryboardReferenceLibraryModal': `export const StoryboardReferenceLibraryModal=p=>{window.referenceLibrary=p;return null;};`,
   };
   const result = await build({ absWorkingDir: frontend, bundle: true, platform: 'browser', format: 'iife', jsx: 'automatic', write: false,
@@ -38,7 +38,7 @@ export async function mountStoryboard(options: { userId?: string | null; loading
       const root=createRoot(document.getElementById('root'));window.fx={act,render:()=>root.render(<Workspace/>),unmount:()=>root.unmount()};
     `},
   });
-  const dom=new JSDOM('<div id="root"></div>',{url:'http://localhost/app/tools/storyboard',runScripts:'outside-only'});
+  const dom=new JSDOM('<div id="root"></div>',{url:'http://localhost/app/tools/storyboard'+(options.search??''),runScripts:'outside-only'});
   const w=dom.window as any;
   w.MessageChannel=class {port1={onmessage:()=>{}};port2={postMessage:()=>setTimeout(()=>this.port1.onmessage(),0)};};
   w.URL.createObjectURL=(file: File)=>'blob:'+file.name;
