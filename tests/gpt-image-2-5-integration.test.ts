@@ -18,12 +18,12 @@ import { getModelPageTemplateConfig } from '../frontend/app/(localized)/[locale]
 
 const expectedEndpoints = {
   'gpt-image-2-5-flare': {
-    t2i: 'openai/gpt-image-2.5/flare/text-to-image',
-    i2i: 'openai/gpt-image-2.5/flare/edit',
+    t2i: 'gpt-image-2.5-flare',
+    i2i: 'gpt-image-2.5-flare',
   },
   'gpt-image-2-5-sunburst': {
-    t2i: 'openai/gpt-image-2.5/sunburst/text-to-image',
-    i2i: 'openai/gpt-image-2.5/sunburst/edit',
+    t2i: 'gpt-image-2.5-sunburst',
+    i2i: 'gpt-image-2.5-sunburst',
   },
 } as const;
 
@@ -35,10 +35,12 @@ const expectedMarketingImages = {
 } as const;
 
 for (const [engineId, endpoints] of Object.entries(expectedEndpoints)) {
-  test(`${engineId} exposes the two exact fal.ai routes`, () => {
+  test(`${engineId} publishes only the direct OpenAI model for both modes`, () => {
     const entry = listFalEngines().find((candidate) => candidate.id === engineId);
 
     assert.ok(entry);
+    assert.equal(entry.engine.providerMeta?.provider, 'openai_images');
+    assert.equal(entry.engine.providerMeta.modelSlug, endpoints.t2i);
     assert.equal(entry.modes.find((mode) => mode.mode === 't2i')?.falModelId, endpoints.t2i);
     assert.equal(entry.modes.find((mode) => mode.mode === 'i2i')?.falModelId, endpoints.i2i);
   });

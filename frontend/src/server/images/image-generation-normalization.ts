@@ -1,12 +1,29 @@
 import type { ImageGenerationMode, ImageGenerationRequest, ImageGenerationResponse } from '@/types/image-generation';
 import type { EngineCaps } from '@/types/engines';
-import { canonicalizeImageFieldValue, getImageFieldValues } from '@/lib/image/inputSchema';
+import { canonicalizeImageFieldValue, getImageFieldValues, getImageInputField } from '@/lib/image/inputSchema';
 import { seedreamOutputSettingsError } from '@/lib/image/seedream';
 import { NANO_BANANA_3_ENGINE_ID, normalizeNanoBanana3Settings } from '@/lib/image/nano-banana-3';
 import { failImageGenerationExecution } from './image-generation-error';
 
 export function normalizeOptionalBoolean(value: unknown): boolean | null {
   return typeof value === 'boolean' ? value : null;
+}
+
+/** Apply the shared mask field contract before provider-specific reference preparation. */
+export function resolveImageMaskUrl(
+  engine: EngineCaps,
+  mode: ImageGenerationMode,
+  value: unknown,
+  extras?: Partial<ImageGenerationResponse>,
+): string | null {
+  if (!getImageInputField(engine, 'mask_url', mode) || typeof value !== 'string') return null;
+  const url = value.trim();
+  if (!url) return null;
+  if (!/^https?:\/\//i.test(url)) {
+    failImageGenerationExecution(mode, 'invalid_mask_url', 'Mask URL must be an absolute URL (https://...).',
+      400, { url }, extras);
+  }
+  return url;
 }
 
 export function resolveImageEnumSetting(allowed: string[], input: unknown): {

@@ -7,7 +7,7 @@ type GoogleVertexImageParams = Parameters<typeof executeGoogleVertexImageGenerat
 type BytePlusSeedreamParams = Parameters<typeof executeBytePlusSeedreamGeneration>[0];
 
 type DirectImageProviderParams = GoogleVertexImageParams & Pick<BytePlusSeedreamParams, 'watermark'>
-  & Pick<OpenAIImageExecutionParams, 'outputCompression' | 'background' | 'complexity' | 'preparedReferenceUrls' | 'customImageSize' | 'imagePaymentStatus'>;
+  & Pick<OpenAIImageExecutionParams, 'outputCompression' | 'background' | 'complexity' | 'preparedReferenceUrls' | 'customImageSize' | 'imagePaymentStatus' | 'gpt25Payload'>;
 
 export async function executeDirectImageProviderIfAvailable(
   params: DirectImageProviderParams

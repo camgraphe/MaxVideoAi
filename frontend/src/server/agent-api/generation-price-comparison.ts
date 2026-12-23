@@ -1,3 +1,4 @@
+import { STUDIO_DEFAULT_IMAGE_MODEL_ID } from '@/lib/studio/image-defaults';
 import { isImageToVideoWithoutReferences, isVisualGuideSelection, VIDEO_FRAME_IMAGE_GUIDANCE } from '@/lib/video-image-intent';
 import { getRuntimeModelById } from "@/config/model-runtime";
 import { AgentApiError, type AgentApiErrorCode } from "./errors";
@@ -364,7 +365,9 @@ export async function compareGenerationPrices(
     if (input.modelOrder === 'recommended') {
       const mode = base.mode as Mode;
       const picker = getPickerRecommendations(candidates.map(candidate => candidate.engine), mode, 'assistant').flatMap(group => group.ids);
-      const priorities = [...new Set([...(input.candidateModelIds ?? []), ...(input.studioEdit?.preferred ?? [])])];
+      const priorities = studioImage && !input.operation && !input.baselineModelId && !input.candidateModelIds?.length
+        ? [STUDIO_DEFAULT_IMAGE_MODEL_ID]
+        : [...new Set([...(input.candidateModelIds ?? []), ...(input.studioEdit?.preferred ?? [])])];
       const rank = (ids: string[], id: string) => {
         const index = ids.indexOf(id);
         return index === -1 ? Infinity : index;

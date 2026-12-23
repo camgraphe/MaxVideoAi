@@ -4,6 +4,7 @@ import {toolAssetRefSchema} from '@/lib/toolbox/contract';
 import {NANO21_ENGINE_ID} from '@/lib/nano-banana-2-1';
 import {NANO_BANANA_3_ENGINE_ID, NANO_BANANA_3_MAX_REFERENCES} from '@/lib/image/nano-banana-3';
 import {isGptImage26EngineId} from '@/lib/image/gptImage26';
+import {STUDIO_DEFAULT_IMAGE_MODEL_ID} from '@/lib/studio/image-defaults';
 import {isKlingImageV4EngineId, KLING_IMAGE_V4_MAX_REFERENCES} from '@/lib/image/kling-image-v4';
 import {isSeedreamSingleImageEngineId} from '@/lib/image/seedream';
 
@@ -17,7 +18,7 @@ export function studioImageReferenceLimit(modelId?: string | null): number {
     : modelId && isSeedreamSingleImageEngineId(modelId) ? 10 : STUDIO_CONVERSATION_MAX_REFERENCES;
 }
 export function validateStudioImageReferences(value: {modelId?: string | null; references?: readonly unknown[] | null}, context: z.RefinementCtx) {
-  const maximum = studioImageReferenceLimit(value.modelId);
+  const maximum = studioImageReferenceLimit(value.modelId ?? STUDIO_DEFAULT_IMAGE_MODEL_ID);
   if ((value.references?.length ?? 0) > maximum) context.addIssue({code: z.ZodIssueCode.too_big,
     type: 'array', maximum, inclusive: true, path: ['references'], message: `Choose at most ${maximum} references for this image model.`});
 }
