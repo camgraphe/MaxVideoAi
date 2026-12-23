@@ -115,3 +115,9 @@
   .mat[data-portrait=true] .label svg { display: none; }
   .mat[data-portrait=true] .empty { font-size: 10px; }
 }
+
+.card[data-revised=true] .label b { color: var(--hot); }
+.card[data-revised=true] .label b::after {
+  content: ''; display: inline-block; vertical-align: 2px; margin-left: 5px;
+  border-radius: 50%; width: 5px; height: 5px; background: currentColor;
+}

@@ -3,6 +3,7 @@ import { query } from '@/lib/db';
 import type { ImageGenerationRequest } from '@/types/image-generation';
 import { readStoryboardScript, type StoryboardScript } from '@/lib/storyboard-script';
 import { extractStoryboardGeneratorDraftFromPrompt } from '@/lib/storyboard-generator-handoff';
+import { storyboardRetouchLayout, type StoryboardRetouchLayout } from '@/lib/storyboard-retouch';
 import { isGridCount, type GridCount } from '@/lib/storyboard-grid';
 import { STORYBOARD_SOURCE, STORYBOARD_EDIT_SOURCE, STORYBOARD_IMAGE_ENGINE_ID } from '@/lib/storyboard-pricing';
 import { linkedStoryboardSequence, readStoryboardSequence, validBoardJobId, validStoryboardPanels, type StoryboardSequence } from '@/lib/storyboard-sequence';
@@ -13,7 +14,8 @@ import { findCommittedStoryboardOriginals } from './openai-image-references';
 const parentJobId = z.string().refine(validBoardJobId);
 const operationSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('continue'), parentJobId }).strict(),
-  z.object({ kind: z.literal('edit'), parentJobId, panels: z.array(z.number().int()).min(1).max(8).optional() }).strict(),
+  z.object({ kind: z.literal('edit'), parentJobId, panels: z.array(z.number().int()).min(1).max(8).optional(),
+    render: z.literal('selection').optional() }).strict(),
 ]);
 
 /** This is the entire recovery instruction. No client URLs, keys, masks, prompts or original bytes. */
@@ -24,6 +26,7 @@ export type StoryboardPanelPatch = {
   panels: number[];
   width: number;
   height: number;
+  render?: StoryboardRetouchLayout;
 };
 
 function reject(): never {
@@ -80,14 +83,18 @@ export async function prepareStoryboardOperation({
   if (edit && (next.frameCount !== count || next.durationSec !== prior.durationSec || next.layout !== prior.layout ||
     (prior.orientation && next.orientation !== prior.orientation))) reject();
   const sequence = linkedStoryboardSequence(operation, prior.durationSec, readStoryboardSequence(parent.sequence));
+  if (edit && operation.render && !operation.panels) reject();
   if (!edit || !operation.panels) return { sequence, script };
   if (!validStoryboardPanels(operation.panels, count) || outputFormat !== 'png' || !info.storyboardDigest ||
     !outputSize || outputSize.width < info.width || outputSize.height < info.height ||
     outputSize.width * info.height !== outputSize.height * info.width ||
     (prior.orientation && (prior.orientation === 'portrait') !== (info.height > info.width)) ||
     info.width * info.height > 8_294_400) reject();
+  const render = operation.render && prior.layout === 'visual'
+    ? storyboardRetouchLayout(info, { frameCount: count, quantity: operation.panels.length }) : undefined;
+  if (operation.render && (!render || outputSize.width !== info.width || outputSize.height !== info.height)) reject();
   return {
     sequence, script, patch: { parentJobId: operation.parentJobId, count, panels: operation.panels, digest: info.storyboardDigest,
-      width: info.width, height: info.height },
+      width: info.width, height: info.height, ...(render ? { render } : {}) },
   };
 }

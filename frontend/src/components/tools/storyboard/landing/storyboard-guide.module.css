@@ -294,3 +294,21 @@
   .actions svg, .player i, .caption b { display: none; }
   .arrows button:last-child { margin-left: 4px; }
 }
+
+.try { flex-wrap: wrap; }
+.try .tryEdit {
+  padding: 8px 13px;
+  min-height: 40px;
+  border: 1px solid #ffc96a80;
+  color: #ffcd7b;
+  background: #e2a5370a;
+  border-radius: 7px;
+}
+.try .tryEdit[aria-pressed=true] { border-color: #ffcd7b; background: #ffcd7b16; }
+.try span { flex: 1 1 250px; line-height: 1.55; }
+.strip button[data-revised=true] .caption { color: #ffce7e; }
+.strip button[data-revised=true] .caption b { color: inherit; }
+@media (max-width: 720px) {
+  .try { gap: 5px 15px; }
+  .try span { flex-basis: 100%; }
+}

@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { statSync } from 'node:fs';
 import { getRuntimeModelById } from '../frontend/config/model-runtime';
 import { listFalEngines } from '../frontend/src/config/falEngines';
 import { getMediaInputEligibility } from '../frontend/lib/media-input-eligibility';
@@ -227,8 +228,8 @@ test('each public sample is an exact original with a supported file type and sha
     const field = [...(engine.inputSchema?.required ?? []), ...(engine.inputSchema?.optional ?? [])].find(item => item.id === target.field)!;
     assert.ok(field);
     for (const frameCount of [4, 6, 8] as const) {
-      for (const portrait of [true, false]) {
-        const sample = storyboardSampleSheet(frameCount, portrait);
+      for (const portrait of [true, false]) for (const rescue of frameCount === 6 ? [false, true] : [false]) {
+        const sample = storyboardSampleSheet(frameCount, portrait, rescue);
         const { width, height, id, src } = sample;
         const handoff = buildStoryboardGeneratorHandoff({ frameCount, durationSec: ({ 4: 6, 6: 10, 8: 15 })[frameCount],
           targetModel: target.id, imageUrl: origin + src, width, height, orientation: portrait ? 'portrait' : 'landscape' });
@@ -238,7 +239,7 @@ test('each public sample is an exact original with a supported file type and sha
         assert.equal(identifiedStoryboardSample(id, 'https://elsewhere.invalid' + src, origin), null);
         assert.equal(identifiedStoryboardSample(id, origin + src + '?crop=1', origin), null);
         const eligibility = getMediaInputEligibility({ asset: { kind: 'image', url: 'high-tide.webp',
-          mime: 'image/webp', size: 900_000, width, height }, field, engine, mode: 'ref2v', context: 'file' });
+          mime: 'image/webp', size: statSync('frontend/public' + src).size, width, height }, field, engine, mode: 'ref2v', context: 'file' });
         assert.notEqual(eligibility.status, 'blocked', target.id + ' ' + JSON.stringify(eligibility));
       }
     }

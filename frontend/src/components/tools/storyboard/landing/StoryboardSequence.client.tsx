@@ -1,10 +1,11 @@
 'use client';
 
 import React, { useMemo, useRef, useState, type ReactNode } from 'react';
-import { ArrowDown, ArrowUpRight, Check, ChevronDown, ChevronLeft, ChevronRight, Copy, Download, Maximize2, Pause, Play, RotateCcw } from 'lucide-react';
+import { ArrowDown, ArrowUpRight, Check, ChevronDown, ChevronLeft, ChevronRight, Copy, Download, Maximize2, Pause, Play, Replace, RotateCcw } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { HIGH_TIDE_SHEET, type StoryboardExample } from '@/lib/storyboard-example';
+import { storyboardSampleSheet } from '@/lib/storyboard-sample-sheet';
+import { storyboardExample, type StoryboardExample } from '@/lib/storyboard-example';
 import { buildStoryboardGeneratorPrompt } from '@/lib/storyboard-generator-handoff';
 import { DEFAULT_STORYBOARD_DESTINATION } from '@/lib/storyboard-destinations';
 import { shotTime, storyboardCuts } from '@/lib/storyboard-timing';
@@ -26,7 +27,10 @@ type Props = {
 };
 const original = storyboardCuts(6);
 
-export function StoryboardSequence({ locale, scene, labels: c, navigation, steps }: Props) {
+export function StoryboardSequence({ locale, scene: initial, labels: c, navigation, steps }: Props) {
+  const [rescue, setRescue] = useState(false);
+  const scene = useMemo(() => rescue ? storyboardExample(locale, 6, true) : initial, [locale, rescue, initial]);
+  const sheet = storyboardSampleSheet(6, false, rescue).src;
   const [cuts, setCuts] = useState(original);
   const player = useStoryboardPlayback(cuts);
   const { index, select, playing, toggle } = player;
@@ -35,7 +39,7 @@ export function StoryboardSequence({ locale, scene, labels: c, navigation, steps
   const count = scene.shots.length;
   const move = (offset: number) => select((index + offset + count) % count);
   const changed = cuts.some((t, i) => original[i] !== t);
-  const edit = `/app/tools/storyboard?example=high-tide&lang=${locale}` + (changed ? '&cuts=' + cuts.join(',') : '');
+  const edit = `/app/tools/storyboard?example=high-tide&lang=${locale}` + (rescue ? '&revision=rescue' : '') + (changed ? '&cuts=' + cuts.join(',') : '');
   const prompt = useMemo(() => buildStoryboardGeneratorPrompt({
     subject: scene.subject, directions: scene.directions, layout: 'visual',
     orientation: 'landscape', frameCount: 6, durationSec: 10, cuts, targetModel: DEFAULT_STORYBOARD_DESTINATION.id,
@@ -83,7 +87,7 @@ export function StoryboardSequence({ locale, scene, labels: c, navigation, steps
           </div>
         </figcaption>
         <div className={styles.strip} role="group" aria-label={c.shots} data-storyboard-shots>
-          {scene.shots.map((item, i) => <button key={item.src} type="button" onClick={() => select(i)}
+          {scene.shots.map((item, i) => <button key={item.src} type="button" data-revised={rescue && (i === 2 || i === 4)} onClick={() => select(i)}
             aria-pressed={i === index} aria-label={`${c.shotLabel} ${i + 1} · ${item.label} · ${shotTime(cuts, i)}`} onKeyDown={event => {
               const offset = ({ ArrowLeft: -1, ArrowRight: 1, ArrowUp: -3, ArrowDown: 3 } as Record<string, number>)[event.key];
               if (!offset) return;
@@ -93,7 +97,7 @@ export function StoryboardSequence({ locale, scene, labels: c, navigation, steps
               event.currentTarget.parentElement?.querySelectorAll('button')[next]?.focus();
             }}>
             <span className={styles.thumb}>
-              <Image src={HIGH_TIDE_SHEET} alt="" width={1920} height={800} loading="lazy"
+              <Image src={sheet} alt="" width={1920} height={800} loading="lazy"
                 sizes="(min-width: 1580px) 720px, (min-width: 761px) 46vw, 94vw"
                 style={{ left: `${-(i % 3) * 100}%`, top: '50%', transform: `translateY(${-25 - Math.floor(i / 3) * 50}%)` }} />
             </span>
@@ -102,11 +106,15 @@ export function StoryboardSequence({ locale, scene, labels: c, navigation, steps
         </div>
         <StoryboardTiming player={player} cuts={cuts} copy={c} onChange={setCuts} />
         <div className={styles.try}>
-          <span>{c.follow}</span>
+          <button type="button" className={styles.tryEdit} aria-pressed={rescue} data-try-retouch
+            onClick={() => { player.pause(); setRescue(!rescue); select(2); }}>
+            {rescue ? <RotateCcw size={16}/> : <Replace size={16}/>}{rescue ? c.restore : c.previewEdit}
+          </button>
+          <span aria-live="polite">{rescue ? c.editNote : c.follow}</span>
           {changed && <button type="button" onClick={() => setCuts(original)}><RotateCcw size={14} />{c.resetCuts}</button>}
           <a href="#video-prompt">{c.seePrompt} <ArrowDown size={15}/></a>
         </div>
-        {viewer !== null && <StoryboardExampleViewer start={viewer} play={false} example={scene} sheet={HIGH_TIDE_SHEET} cuts={cuts} copy={c}
+        {viewer !== null && <StoryboardExampleViewer start={viewer} play={false} example={scene} sheet={sheet} cuts={cuts} copy={c}
           durationSec={10} onClose={() => setViewer(null)} />}
       </figure>
     </section>
@@ -152,7 +160,7 @@ function TimedScript({ labels: c, scene, index, select, cuts, prompt, edit }: {
     <div>
       <Link href={edit} prefetch={false} data-analytics-event="tool_cta_click" data-analytics-tool-name="storyboard"
         data-analytics-tool-surface="public" data-analytics-cta-location="shot_list">{c.edit}<ArrowUpRight size={16}/></Link>
-      <a href={HIGH_TIDE_SHEET} download aria-label={c.download} title={c.download}><Download size={17}/></a>
+      <a href={storyboardSampleSheet(6, false, scene.rescue).src} download aria-label={c.download} title={c.download}><Download size={17}/></a>
     </div>
     <details ref={full}>
       <summary>{c.full}<ChevronDown size={16}/></summary>

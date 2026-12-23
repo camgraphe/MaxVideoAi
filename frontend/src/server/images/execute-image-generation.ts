@@ -206,16 +206,9 @@ export async function executeImageGeneration({
     normalizeOptionalBoolean(body.limitGenerations) === true;
   const watermark = false;
   const includedKlingFirstFrameParentJobId = await resolveIncludedKlingFirstFrameParentJobId({
-    userId,
-    jobId,
-    mode,
-    engineId: engine.id,
-    jobSurface,
-    source: body.source,
-    metadata: requestMetadata,
-    resolution,
-    quality,
-    referenceImageCount: combinedImageUrls.length,
+    userId, jobId, mode, engineId: engine.id,
+    jobSurface, source: body.source, metadata: requestMetadata,
+    resolution, quality, referenceImageCount: combinedImageUrls.length,
   });
 
   let pricingResult: Awaited<ReturnType<typeof resolveImageGenerationPricingSnapshot>>;
@@ -225,6 +218,7 @@ export async function executeImageGeneration({
       editReferenceSize: storyboardBillingIdentity && body.source === STORYBOARD_EDIT_SOURCE
         ? resolveGptImage2AutoInputImageSize(combinedImageUrls.map((url) => storedAssetInfoByUrl.get(url)))
         : null,
+      storyboardRender: storyboardOperation.patch?.render,
       complexity: gpt26?.complexity,
       combinedImageCount: combinedImageUrls.length,
       enableWebSearch, thinkingLevel, ...(nano21 ?? {}), numImages, billingProductKey, billingQuantityMultiplier,
@@ -262,6 +256,7 @@ export async function executeImageGeneration({
         numImages,
         resolution,
         ...(customImageSize ? { customImageSize } : {}),
+        ...(storyboardOperation.patch?.render ? { storyboardSelection: storyboardOperation.patch.render } : {}),
         ...(characterReferences.length ? { characterReferenceCount: characterReferences.length } : {}),
         ...(resolvedAspectRatio ? { aspectRatio: resolvedAspectRatio } : {}),
         ...(normalizedSeed != null ? { seed: normalizedSeed } : {}),

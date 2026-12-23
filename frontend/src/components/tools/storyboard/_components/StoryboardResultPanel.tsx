@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import { ArrowRight, Clapperboard, Film, List, Pencil, Plus, Save } from 'lucide-react';
+import { ArrowRight, Clapperboard, Film, List, Pencil, Plus, Replace, Save } from 'lucide-react';
 import type { StoryboardDestinationId, StoryboardVideoResolution } from '@/lib/storyboard-destinations';
 import { isGridCount, type GridCount } from '@/lib/storyboard-grid';
 import { scriptFields, scriptWithCues, type StoryboardScript } from '@/lib/storyboard-script';
@@ -62,17 +62,16 @@ type StoryboardResultPanelProps = {
   copy: StoryboardCopy;
   durationSec: number;
   editInstruction: string;
-  editPriceLabel: string;
+  editRate: ReturnType<typeof import('../_hooks/useStoryboardPricing').useStoryboardPricing>['editRate'];
+  showRates: () => void;
   separateEditsPrice: (count: number) => string | null;
-  editPricingReady: boolean;
-  editPriceUnavailable: boolean;
   retryPrice: () => void;
   frameCount: number;
   klingFirstFrame: StoryboardGeneratedImage | null;
   canSendOpening: boolean;
   orientation: StoryboardOrientation;
   onApplyEdit: (panels?: number[], cuts?: number[], edits?: ShotEdits, saved?: StoryboardScript) => void;
-  onApplyExample: (count: GridCount, portrait: boolean, prompt: string, audio?: boolean, resolution?: StoryboardVideoResolution) => void;
+  onApplyExample: (count: GridCount, portrait: boolean, prompt: string, audio?: boolean, resolution?: StoryboardVideoResolution, rescue?: boolean) => void;
   onApplyToGenerator: (opening: boolean, openingOnly: boolean, videoPrompt: string, generateAudio?: boolean, resolution?: StoryboardVideoResolution) => void;
   onDownload: () => void;
   onEditInstructionChange: (value: string) => void;
@@ -231,17 +230,17 @@ function StoryboardDesk(props: StoryboardResultPanelProps) {
     if (sample && !props.usingExample) props.onToggleExample();
     showExport(true);
   };
-  const exampleSheet = sample ? storyboardSampleSheet(count, portrait).src : undefined;
+  const exampleSheet = sample ? storyboardSampleSheet(count, portrait, props.example.rescue).src : undefined;
   const download = () => {
     if (!exampleSheet) return props.onDownload();
     const link = document.createElement('a');
     link.href = exampleSheet;
-    link.download = 'High-Tide-' + count + (portrait ? '-portrait' : '-landscape') + '.webp';
+    link.download = (props.example.rescue ? 'High-Tide-rescue-' : 'High-Tide-') + count + (portrait ? '-portrait' : '-landscape') + '.webp';
     link.click();
   };
   const send = () => {
     if (selectedImage) props.onApplyToGenerator(cut.attached, cut.firstOnly, cut.prompt, cut.generateAudio, cut.resolution);
-    else if (sample) props.onApplyExample(count, portrait, cut.prompt, cut.generateAudio, cut.resolution);
+    else if (sample) props.onApplyExample(count, portrait, cut.prompt, cut.generateAudio, cut.resolution, props.example.rescue);
   };
   function newBoard() {
     if (!selectedImage && !sample && !milo.inputs.length && (builder.prompt.subject || builder.prompt.action || brief.directions.some(Boolean))
@@ -249,10 +248,12 @@ function StoryboardDesk(props: StoryboardResultPanelProps) {
     props.onNewBoard();
   }
   const tabs = { scene: [Clapperboard, copy.subjectStepTitle], shots: [List, copy.shotsTab], video: [Film, copy.videoTab] } as const;
+  const quantity = selectedImage && (!props.onContinue || selection.whole) ? 0 : selection.panels.length || 1;
+  const { priceLabel: editPriceLabel, unavailable: editUnavailable, pricing } = props.editRate(quantity);
   const shotPanel = selectedImage ?
     <StoryboardPanelEditor onVideo={() => switchTab('video', true)} image={selectedImage} board={board} audio={audio} selection={selection} onSelect={select} onToggle={toggle}
-      allowSelection={Boolean(props.onContinue)} running={running} instruction={props.editInstruction} price={props.editPriceLabel}
-      pricingReady={props.editPricingReady} separatePrice={props.separateEditsPrice(selection.panels.length)}
+      allowSelection={Boolean(props.onContinue)} running={running} instruction={props.editInstruction} price={editPriceLabel}
+      pricingReady={Boolean(pricing)} separatePrice={props.separateEditsPrice(selection.panels.length)}
       onInstruction={props.onEditInstructionChange} onApply={(panels, cuts, edits) => props.onApplyEdit(panels, cuts, edits, cut.savedScript)}/> :
     <StoryboardShotMap audio={audio} plan={props.plan} onSelect={player.select} onChange={props.onDirectionChange}
       onVideo={() => switchTab('video', true)} planner={plan} disabled={running}/>;
@@ -297,8 +298,9 @@ function StoryboardDesk(props: StoryboardResultPanelProps) {
         </div>
         {!builder.overCapacity && <StoryboardRates copy={copy} scriptView={tab === 'video'} bundle={builder.target.targetModel === 'kling'}
           boardPrice={selectedImage ? undefined : submission.priceUnavailable ? '—' : submission.activePrice}
-          editPrice={props.editPriceUnavailable || (!selectedImage && submission.priceUnavailable) ? '—' : props.editPriceLabel}
-          unavailable={props.editPriceUnavailable || (!selectedImage && submission.priceUnavailable)} onRetry={props.retryPrice}/>}
+          quantity={quantity} count={count} editRate={props.editRate} showRates={props.showRates}
+          editPrice={!selectedImage && submission.priceUnavailable ? '—' : editPriceLabel}
+          unavailable={editUnavailable || (!selectedImage && submission.priceUnavailable)} onRetry={props.retryPrice}/>}
         <section id="storyboard-inspector" className={s.content} role="tabpanel" aria-labelledby={'tool-' + tab}>
           {tab === 'scene' && (selectedImage ? <div className={s.form}>
             <div className={s.scroller}>
@@ -326,7 +328,11 @@ function StoryboardDesk(props: StoryboardResultPanelProps) {
           </div> : <StoryboardBuilderPanel {...builder} planner={plan} script={cut.savedScript}
             preface={props.previous ? <StoryboardContinuationPreview copy={copy} previous={props.previous} duration={props.durationSec}
               running={running} onBack={props.onCancelContinue}/> : sample && !props.usingExample ?
-              <button type="button" className={s.inline} onClick={props.onToggleExample}>{copy.useBrief}<ArrowRight size={16}/></button> : null}/>)}
+              <button type="button" className={s.inline} onClick={props.onToggleExample}>{copy.useBrief}<ArrowRight size={16}/></button> :
+              sample && count === 6 ? <button type="button" className={s.exampleSwitch} aria-pressed={props.example.rescue}
+                onClick={() => { player.pause(); player.select(2); brief.toggleRescue(); }}>
+                <Replace size={16}/>{props.example.rescue ? copy.restoreExample : copy.tryRetouch}
+              </button> : null}/>)}
           {tab === 'shots' && shotPanel}
           {tab === 'video' && <StoryboardVideoPrompt destination={destination} milo={milo} board={board}
             index={index} disabled={running} hasBoard={Boolean(selectedImage)} hasSample={sample} onExport={openExport}

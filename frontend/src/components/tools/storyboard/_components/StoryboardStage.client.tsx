@@ -40,7 +40,7 @@ export function StoryboardStage({ copy, title, count, portrait, player, script, 
   const grid = storyboardGrid(count, portrait);
   const size = visualBoardSize(count, portrait, 1536);
   const original = output?.width && output.height ? output.width / output.height : size.width / size.height;
-  const sheet = output?.url ?? (example ? storyboardSampleSheet(count, portrait).src : null);
+  const sheet = output?.url ?? (example ? storyboardSampleSheet(count, portrait, example.rescue).src : null);
   const aspect = sheet ? original * grid.rows / grid.columns : portrait ? 9 / 16 : 16 / 9;
   const selected = player.index;
   const viewer = { copy, start: selected, durationSec: player.end, cuts, play: false, onClose: () => show(false) };
@@ -50,7 +50,7 @@ export function StoryboardStage({ copy, title, count, portrait, player, script, 
     const label = labels[i] || copy.shotLabel;
     const asset = example?.shots[i];
     const chosen = editing ? editing.includes(i + 1) : active;
-    return <article className={s.card} key={i} data-active={active} data-selected={chosen} data-editor-shot={i + 1}>
+    return <article className={s.card} key={i} data-active={active} data-selected={chosen} data-revised={Boolean(example?.rescue && (i === 2 || i === 4))} data-editor-shot={i + 1}>
       <button type="button" className={s.picture} aria-pressed={chosen}
         aria-label={`${copy.shotLabel} ${i + 1} · ${label}`} disabled={disabled}
         onClick={event => inspect(i, event.shiftKey || event.metaKey || event.ctrlKey)}>

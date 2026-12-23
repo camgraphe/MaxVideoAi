@@ -35,7 +35,7 @@ test('private panel edits and continuations verify originals before billing and 
   await pool.query("INSERT INTO job_outputs VALUES('original','owner','other',$1,'image','ready',0)", [url]);
   const dimensions = { width: 1920, height: 800 };
   const make = async (background: string) => sharp({ create: { ...dimensions, channels: 3, background } }).png().toBuffer();
-  const original = await make('#22dd33'), generated = await make('#ee1100');
+  const original = await make('#22dd33');
   let originalBytes = original;
   const deps = {
     queryFn: async <T>(sql: string, values?: readonly unknown[]) => (await pool.query(sql, [...(values ?? [])])).rows as T[],
@@ -54,8 +54,17 @@ test('private panel edits and continuations verify originals before billing and 
     prompt: edit, engineId: STORYBOARD_IMAGE_ENGINE_ID, jobSurface: 'storyboard', urls: [url],
     outputSize: dimensions, outputFormat: 'png', facts: references.storedAssetInfoByUrl,
   };
-  const { sequence, patch } = await prepareStoryboardOperation(input, deps.queryFn);
-  assert.ok(patch);
+  const { sequence, patch: previousFormat } = await prepareStoryboardOperation(input, deps.queryFn);
+  assert.ok(previousFormat && !previousFormat.render);
+  const { patch } = await prepareStoryboardOperation({ ...input,
+    body: { ...input.body, storyboardOperation: { ...operation, panels: [2, 5], render: 'selection' } },
+  }, deps.queryFn);
+  assert.ok(patch?.render);
+  const { width, height } = patch.render;
+  assert.ok(width * height < dimensions.width * dimensions.height);
+  const generated = await sharp({ create: { width, height, channels: 3, background: '#ee1100' } })
+    .composite([{ input: { create: { width, height:height / 2, channels:3, background:'#dd0022' } }, left:0, top:height / 2 }])
+    .png().toBuffer();
   assert.deepEqual(sequence, { rootJobId: 'root', number: 2, startSec: 6, previousJobId: 'root', revisesJobId: 'original', panels: [2, 5] });
   const next = await prepareStoryboardOperation({ ...input,
     urls: ['template', url], body: { source: 'storyboard', metadata: { storyboard: { role: 'board' } },
@@ -69,6 +78,9 @@ test('private panel edits and continuations verify originals before billing and 
     { userId: 'other' }, { jobSurface: 'image' }, { outputFormat: 'jpeg' }, { urls: [url + '.thumbnail'] },
     { outputSize: { width: 1024, height: 1024 } }, { prompt: edit.replace('Use 6', 'Use 8') },
     { body: { ...input.body, storyboardOperation: { kind: 'continue', parentJobId: 'original' } } },
+    ...[undefined, [1, 2, 3, 4, 5], [2, 7]].map(panels => ({
+      body: { ...input.body, storyboardOperation: { ...operation, panels, render: 'selection' } },
+    })),
     ...[[], [7], [0], [1, 1], [1.5], [5, 2], null].map(panels => ({ body: { ...input.body, storyboardOperation: { ...operation, panels } } })),
   ]) {
     await assert.rejects(prepareStoryboardOperation({ ...input, ...change } as typeof input, deps.queryFn),
@@ -106,8 +118,16 @@ test('private panel edits and continuations verify originals before billing and 
   } as OpenAIImageExecutionParams;
   await assert.rejects(executeOpenAIImageGeneration(params, {
     ...storage, assertAvailableFn: () => undefined,
-    generateFn: async () => {
+    generateFn: async (mode, payload) => {
       submissions++;
+      assert.equal(mode, 'i2i');
+      assert.equal(payload.size, `${width}x${height}`);
+      assert.equal(payload.n, 1);
+      assert.deepEqual(payload.images, [{ image_url: 'https://storage.example.test/signed-original' }]);
+      assert.match(payload.prompt, /Output row 1, column 1 replaces source frame 2/);
+      assert.match(payload.prompt, /Output row 2, column 1 replaces source frame 5/);
+      assert.match(payload.prompt, /Red bag/);
+      assert.doesNotMatch(payload.prompt, /complete sheet|10s|Shot boundaries|Edit the attached storyboard/);
       return { requestId: 'request', body: { data: [{ b64_json: generated.toString('base64') }] } };
     },
     ambiguousFn: async () => undefined, failFn: async () => { throw new Error('An accepted response must not refund'); },
@@ -127,7 +147,7 @@ test('private panel edits and continuations verify originals before billing and 
   assert.equal(result[0], 0x22);
   assert.equal(result[3 * 800], 0xee);
   assert.equal(result[3 * 1600], 0x22);
-  assert.equal(result[3 * (1920 * 440 + 800)], 0xee);
+  assert.equal(result[3 * (1920 * 440 + 800)], 0xdd);
   assert.equal(await recoverOpenAIImageResult('edit', 'owner', storage), null);
   assert.deepEqual([submissions, uploads, preparations, completions], [1, 2, 1, 1]);
 });

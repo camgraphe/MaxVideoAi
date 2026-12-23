@@ -13,8 +13,8 @@ import type { StoryboardBrief as Brief } from './useStoryboardGuestDraft';
 
 const blank: Brief = { subject: '', action: '', dialogue: '', visualNotes: '', style: 'cinema', byLength: {} };
 
-function exampleBrief(locale: string): Brief {
-  const example = storyboardExample(locale);
+function exampleBrief(locale: string, rescue = false): Brief {
+  const example = storyboardExample(locale, 6, rescue);
   return {
     ...blank,
     subject: example.subject,
@@ -27,14 +27,18 @@ function exampleBrief(locale: string): Brief {
   };
 }
 
-export function useStoryboardBrief(locale: string, count: StoryboardFrameCount, startWithExample: boolean, initialCuts?: number[]) {
-  const example = useMemo(() => storyboardExample(locale, count), [locale, count]);
+export function useStoryboardBrief(locale: string, count: StoryboardFrameCount, startWithExample: boolean, initialCuts?: number[], rescue = false) {
+  const alternate = useMemo(() => storyboardExample(locale, 6, true), [locale]);
   const [layout, setLayout] = useState<StoryboardLayout>('visual');
   const [brief, setBrief] = useState<Brief>(() => startWithExample
-    ? { ...exampleBrief(locale), ...(initialCuts && { timing: { 6: initialCuts } }) } : blank);
+    ? { ...exampleBrief(locale, rescue), ...(initialCuts && { timing: { 6: initialCuts } }) } : blank);
   const [previous, setPrevious] = useState<Brief | null>(startWithExample ? blank : null);
   const [activeOptionalField, setField] = useState<StoryboardOptionalField | null>(null);
   const directions = brief.byLength[count] ?? [];
+  const previewRescue = count === 6 && directions.length === 6 &&
+    directions.every((text, i) => text.trim() === alternate.directions[i]);
+  const example = useMemo(() => previewRescue ? alternate : storyboardExample(locale, count),
+    [locale, count, previewRescue, alternate]);
   const cuts = storyboardCuts(count, undefined, brief.timing?.[count]);
 
   function update(fields: Partial<Brief>) {
@@ -58,7 +62,8 @@ export function useStoryboardBrief(locale: string, count: StoryboardFrameCount, 
       const inherited = exampleBrief(locale);
       const byLength = { ...current.byLength };
       for (const n of [4, 6, 8] as const) {
-        if (byLength[n]) byLength[n] = byLength[n]?.map((text, i) => text === inherited.byLength[n]?.[i] ? '' : text);
+        if (byLength[n]) byLength[n] = byLength[n]?.map((text, i) =>
+          text === inherited.byLength[n]?.[i] || (n === 6 && text === alternate.directions[i]) ? '' : text);
       }
       return { ...current, subject, byLength, visualNotes: current.visualNotes === example.notes ? '' : current.visualNotes };
     });
@@ -91,6 +96,10 @@ export function useStoryboardBrief(locale: string, count: StoryboardFrameCount, 
     generateAudio: brief.audio, setGenerateAudio: (audio: boolean) => update({ audio }),
     cuts, setCuts: (value: number[]) => update({ timing: { ...brief.timing, [count]: value } }),
     setDirections: (value: string[]) => update({ byLength: { ...brief.byLength, [count]: value } }),
+    toggleRescue: () => {
+      if (!previous || !canPreview || count !== 6) return;
+      update({ byLength: { ...brief.byLength, 6: storyboardExample(locale, 6, !example.rescue).directions } });
+    },
     example, canPreview, directions, setDirection, toggleExample, usingExample: Boolean(previous),
     layout, setLayout,
     clear: () => { setBrief(blank); setPrevious(null); setField(null); setLayout('visual'); },

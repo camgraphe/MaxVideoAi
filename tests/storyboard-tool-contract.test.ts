@@ -246,7 +246,9 @@ test('storyboard tool is reachable from the tools hub as its own workspace', () 
   assert.match(workspaceSource, /setStoryboardOrientation/);
   assert.match(workspaceSource, /previewingTemplate/);
   assert.match(workspaceSource, /setPreviewingTemplate/);
-  assert.match(workspaceSource, /editPriceLabel/);
+  assert.match(workspaceSource, /editRate\(panels\?\.length \?\? 0\)/);
+  assert.match(workspaceSource, /rate\.selection && \{ render: 'selection'/);
+  assert.match(pricingHookSource, /storyboardRetouchLayout/);
   assert.match(workspaceSource, /lengthPresetId/);
   assert.match(workspaceSource, /visualNotes/);
   assert.match(workspaceSource, /getStoryboardTemplateSize\(storyboardOrientation, brief\.layout, frameCount\)/);

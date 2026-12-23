@@ -98,7 +98,7 @@ function OwnedStoryboardWorkspace({ auth }: { auth: ReturnType<typeof useRequire
   const lengthPreset = useMemo(() => getStoryboardLengthPreset(lengthPresetId), [lengthPresetId]);
   const durationSec = lengthPreset.durationSec;
   const frameCount = lengthPreset.frameCount;
-  const brief = useStoryboardBrief(locale, frameCount, launch.example, launch.cuts);
+  const brief = useStoryboardBrief(locale, frameCount, launch.example, launch.cuts, launch.rescue);
   const { prompt: { subject, action, dialogue, visualNotes }, directions, style } = brief;
   const [continuation, setContinuation] = useState<{
     source: StoryboardRecentOutput & { jobId: string };
@@ -131,7 +131,10 @@ function OwnedStoryboardWorkspace({ auth }: { auth: ReturnType<typeof useRequire
   const selectedBoard = storyboardSnapshot(selectedRecentOutput ? selectedRecentOutput.storyboard : snapshot,
     (selectedImage?.height ?? 0) > (selectedImage?.width ?? 0));
   const scriptSave = useStoryboardScriptSave(captureAccountRequest, selectedImageJobId, selectedBoard.scriptVersion, selectedBoard.script);
-  const { priceUnavailable, editPriceUnavailable, retryPrice, activePrice, editOutputConfig, editPriceLabel, separateEditsPrice, tierConfig, tierPriceLabels, generationPricingSnapshot, editPricingSnapshot } = useStoryboardPricing({
+  const hasBoard = Boolean(selectedBoard.structured && validBoardJobId(selectedImageJobId) && isGridCount(selectedBoard.frameCount));
+  const { priceUnavailable, retryPrice, activePrice, editOutputConfig, editRate, showRates, separateEditsPrice,
+    tierConfig, tierPriceLabels, generationPricingSnapshot } = useStoryboardPricing({
+    editBoard: hasBoard ? selectedBoard : undefined,
     locale, frameCount, layout: brief.layout, storyboardOrientation, storyboardTier, targetModel, selectedImage, enabled: !overCapacity,
     referenceImageCount: 1 + sceneReferences.length,
   });
@@ -199,7 +202,6 @@ function OwnedStoryboardWorkspace({ auth }: { auth: ReturnType<typeof useRequire
     showTemplatePreview();
   }
 
-  const hasBoard = Boolean(selectedBoard.structured && validBoardJobId(selectedImageJobId) && isGridCount(selectedBoard.frameCount));
   function startNextBoard() {
     if (!selectedImage?.url || !hasBoard || !selectedImageJobId || !user || running) return;
     const source = selectedRecentOutput ?? recentOutputs.find(row => row.jobId === selectedImageJobId) ?? {
@@ -240,7 +242,8 @@ function OwnedStoryboardWorkspace({ auth }: { auth: ReturnType<typeof useRequire
       return;
     }
     if (edit && (!selectedImage?.url || !canApplyStoryboardEdit(editInstruction, panels, edits))) return;
-    const displayedPricing = edit ? editPricingSnapshot : generationPricingSnapshot;
+    const rate = editRate(panels?.length ?? 0);
+    const displayedPricing = edit ? rate.pricing : generationPricingSnapshot;
     if (!displayedPricing) return;
 
     setRunning(true);
@@ -252,7 +255,7 @@ function OwnedStoryboardWorkspace({ auth }: { auth: ReturnType<typeof useRequire
         ...getStoryboardTemplateSize(storyboardOrientation, brief.layout, frameCount),
       };
       const operation: StoryboardOperation | undefined = edit
-        ? hasBoard && selectedImageJobId ? { kind: 'edit', parentJobId: selectedImageJobId, ...(panels ? { panels } : {}) } : undefined
+        ? hasBoard && selectedImageJobId ? { kind: 'edit', parentJobId: selectedImageJobId, ...(panels ? { panels, ...(rate.selection && { render: 'selection' as const }) } : {}) } : undefined
         : continuation ? { kind: 'continue', parentJobId: continuation.source.jobId } : undefined;
       const sourceImages = edit && selectedImage ? [selectedImage] : [templateReference, ...sceneReferences];
       const outputConfig = edit ? editOutputConfig : tierConfig;
@@ -373,7 +376,7 @@ function OwnedStoryboardWorkspace({ auth }: { auth: ReturnType<typeof useRequire
         }
       }
       if (!request.isCurrent()) return;
-      setMessage(`${edit ? copy.savedEditReceipt : copy.savedBoardReceipt} · ${edit ? editPriceLabel : activePrice}`);
+      setMessage(`${edit ? copy.savedEditReceipt : copy.savedBoardReceipt} · ${edit ? rate.priceLabel : activePrice}`);
       if (edit) setEditInstruction('');
       void refreshRecentOutputs();
     } catch (runError) {
@@ -457,8 +460,7 @@ function OwnedStoryboardWorkspace({ auth }: { auth: ReturnType<typeof useRequire
         board={selectedBoard}
         layout={brief.layout}
         editInstruction={editInstruction}
-        editPriceLabel={editPriceLabel} separateEditsPrice={separateEditsPrice}
-        editPricingReady={Boolean(editPricingSnapshot)}
+        editRate={editRate} showRates={showRates} separateEditsPrice={separateEditsPrice}
         frameCount={selectedImage ? selectedBoard.frameCount : frameCount}
         orientation={selectedImage ? selectedBoard.orientation : storyboardOrientation}
         onApplyEdit={(panels, cuts, edits, saved) => void runStoryboard(true, panels, cuts, edits, saved)}
@@ -477,7 +479,6 @@ function OwnedStoryboardWorkspace({ auth }: { auth: ReturnType<typeof useRequire
         canSendOpening={Boolean(selectedKlingFirstFrame?.jobId || selectedKlingFirstFrame?.ref)}
         destination={destination}
         onDestinationChange={value => { setDestination(value); review.change({ destination: value }); }}
-        editPriceUnavailable={editPriceUnavailable}
         retryPrice={retryPrice}
         example={brief.example} usingExample={brief.usingExample}
         onToggleExample={brief.toggleExample}

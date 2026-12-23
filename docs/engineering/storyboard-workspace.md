@@ -16,7 +16,12 @@ and the 4/6/8-shot variants in the editor. `storyboard-examples.ts` separately
 links to published films with their original prompts and reference images.
 The second example, Quick Draw, cuts between two positions in a duel across
 two four-shot boards. It has a separate shot list, dialogue and local clock.
-The High Tide reader links its changed cut points to the editor in the URL.
+The High Tide reader links its changed cut points and optional rescue edit
+to the editor. The switch replaces shots 3 and 5 on the same board. The
+localized directions, image, prompt, clean download and Create handoff must
+agree. The two example versions are prepared illustrations. No provider
+call or debit occurs when a visitor compares them. An original scene,
+changed visual directions or a user reference retires the example image.
 `scripts/prepare-storyboard-examples.ts` in the frontend prepares the alternate
 example grids. Both editors and the clean download use `storyboardSampleSheet`.
 Only those exact watch pages link back to this study.
@@ -95,7 +100,11 @@ The original remains the generation input. Only the first board slot accepts a
 pinned bundled template. The server verifies owned originals against storage
 before preparing their signed URLs. A historical Storyboard image can also be
 read from its completed, owned job if the original output projection is absent.
-For edits, the verified original dimensions determine the historical price floor.
+Whole-sheet edits retain the historical price floor for the verified
+original. For smaller replacements, the compatibility floor follows the
+rendered region, capped at the original's floor. The native output tariff
+and the existing commercial edit policy apply independently. Both paths
+use one full original as a continuity reference.
 
 ## Grids, shot timing and review
 
@@ -183,17 +192,37 @@ start time to its local cuts and reads one sheet at a time. A different
 branch, a later revision, a gap in history or a timing mismatch cannot
 silently substitute or shorten the sequence.
 
-`storyboard-panel-patch.ts` decodes the verified original and copies only the
-chosen rectangles from the full-size provider image. The delivered PNG and
-thumbnail share this patched source. The editor accepts a shared instruction or individual shot
-directions. Explicit directions replace only selected shot lines in the new
-image prompt, the history projection, Milo context and timed video prompt.
-The upstream model can redraw an entire
-sheet internally, so an edit uses the existing complete edit quote regardless
-of panel count. The original remains in history. Direct-provider recovery keeps
-the parent job ID, byte digest, dimensions and selected cells. It rechecks the
-original and reuses the received replacement on retry. An unavailable or
-changed original blocks publication of the unpatched provider result.
+## Selected image edits
+
+A new board is one image operation. The inspector's first two retouch
+prices refer to totals for one or two selected cells. Expand the strip to
+compare larger selections. Only an owned, completed board can turn a quote
+into an edit. Submission uses the same price entry as the action button.
+
+For native visual grids, `storyboard-retouch.ts` packs one to four selected
+frames into one smaller raster. The server independently derives its size
+from the verified original and the sorted shot numbers before any reservation.
+The estimate needs only dimensions, frame count and selection count. The
+request and the completed job retain the full sheet dimensions.
+`storyboardPricingSize` projects the same provider raster for the quote and
+the reservation. A 3840 × 1600 six-shot board requests 1280 × 800 for one
+frame and 1280 × 1600 for two. The provider receives one request with the
+original as a visual reference, the requested changes and an explicit map
+from source cells to output positions. The archived shot plan remains complete.
+Five or more shots, annotated layouts, older or unexpected sizes and requests
+without the explicit selection option retain the full-sheet operation.
+
+`storyboard-panel-patch.ts` decodes the verified original and writes only
+the selected rectangles. For a compact response it checks the returned
+dimensions, isolates each replacement before resampling and preserves thin
+dark dividers detected across the grid. The delivered PNG, renditions and
+thumbnail share this patched source. Individual directions replace the
+selected shot lines in the edit, history, Milo context and timed video prompt.
+The original remains in history. Direct-provider recovery pins the parent job
+ID, byte digest, original dimensions, selected cells and optional output
+layout. It rechecks the original and reuses the received replacement on
+retry. An unavailable or changed original blocks publication of the unpatched
+provider result.
 
 For Milo chat ownership and proposal review see [Milo workflow chats](milo-workflow-chats.md#storyboard-maker).
 

@@ -6,7 +6,8 @@ import { authFetch } from '@/lib/authFetch';
 import { CUSTOMER_PRICING_REFRESH_EVENT } from '@/lib/customer-tariff-revision';
 import type { PricingSnapshot } from '@/types/engines';
 import { STORYBOARD_EDIT_SOURCE, STORYBOARD_IMAGE_ENGINE_ID, STORYBOARD_SOURCE } from '@/lib/storyboard-pricing';
-import type { GridCount, StoryboardLayout } from '@/lib/storyboard-grid';
+import { storyboardRetouchLayout } from '@/lib/storyboard-retouch';
+import { isGridCount, type GridCount, type StoryboardLayout } from '@/lib/storyboard-grid';
 import type { StoryboardTargetModel } from '../_lib/storyboard-prompt';
 import {
   getStoryboardTemplateSize,
@@ -30,6 +31,7 @@ export type UseStoryboardPricingParams = {
   storyboardTier: StoryboardTier;
   targetModel: StoryboardTargetModel;
   referenceImageCount: number;
+  editBoard?: { frameCount: number; layout: StoryboardLayout };
   selectedImage: {
     url?: string | null;
     width?: number | null;
@@ -55,7 +57,7 @@ export function useStoryboardPricing({
   storyboardTier,
   targetModel,
   referenceImageCount,
-  selectedImage,
+  selectedImage, editBoard,
 }: UseStoryboardPricingParams): {
   tierConfig: StoryboardOutputConfig;
   editOutputConfig: StoryboardOutputConfig;
@@ -64,13 +66,16 @@ export function useStoryboardPricing({
   editPriceUnavailable: boolean;
   retryPrice: () => void;
   editPriceLabel: string;
+  editRate: (quantity: number) => { selection: boolean; priceLabel: string; unavailable: boolean; pricing: PricingSnapshot | null };
+  showRates: () => void;
   separateEditsPrice: (count: number) => string | null;
   tierPriceLabels: Record<StoryboardTier, string>;
   generationPricingSnapshot: PricingSnapshot | null;
   editPricingSnapshot: PricingSnapshot | null;
 } {
   const [tierQuotes, setTierQuotes] = useState<{ key: string; prices: StoryboardPriceState } | null>(null);
-  const [editQuote, setEditQuote] = useState<{ key: string; price: StoryboardPriceValue } | null>(null);
+  const [editQuotes, setEditQuotes] = useState<{ key: string; prices: Record<number, StoryboardPriceValue> }>();
+  const [expanded, setExpanded] = useState(false);
   const [priceRefresh, setPriceRefresh] = useState(0);
   useEffect(() => {
     const refresh = () => setPriceRefresh((value) => value + 1);
@@ -87,9 +92,32 @@ export function useStoryboardPricing({
   const editOutputConfig = useMemo(() => getStoryboardEditOutputConfig({ width: selectedWidth, height: selectedHeight }),
     [selectedWidth, selectedHeight]);
   const tierKey = `${layout}:${frameCount}:${storyboardOrientation}:${targetModel}:${referenceImageCount}:${priceRefresh}`;
-  const editKey = JSON.stringify([selectedUrl, selectedWidth, selectedHeight, priceRefresh]);
+  const selectionCount = selectedUrl ? editBoard?.frameCount : frameCount;
+  const visual = (selectedUrl ? editBoard?.layout : layout) === 'visual';
+  // Prices depend on the raster and tariff, never a private URL or prompt.
+  const editKey = JSON.stringify([!!selectedUrl, selectedWidth, selectedHeight, visual, selectionCount, priceRefresh]);
   const tierPrices = tierQuotes?.key === tierKey ? tierQuotes.prices : null;
-  const editPrice = editQuote?.key === editKey ? editQuote.price : null;
+  const quotes = editQuotes?.key === editKey ? editQuotes.prices : {};
+  const regions = useMemo(() => {
+    const choices = new Map<number, { frameCount: GridCount; quantity: number }>();
+    if (visual && selectionCount && isGridCount(selectionCount)) {
+      for (let quantity = 1; quantity <= 4; quantity++) {
+        const selection = { frameCount: selectionCount, quantity };
+        if (storyboardRetouchLayout({ width: selectedWidth, height: selectedHeight }, selection)) choices.set(quantity, selection);
+      }
+    }
+    return choices;
+  }, [selectionCount, visual, selectedWidth, selectedHeight]);
+  const editPrice = quotes[regions.has(1) ? 1 : 0] ?? null;
+  function editRate(quantity: number) {
+    const selection = regions.has(quantity);
+    const price = quotes[selection ? quantity : 0];
+    const unavailable = price === null;
+    return {
+      selection, unavailable, priceLabel: unavailable ? '—' : formatStoryboardPrice(price ?? null, locale),
+      pricing: selectedUrl ? price?.pricing ?? null : null,
+    };
+  }
 
   useEffect(() => {
     if (!enabled) return;
@@ -138,10 +166,16 @@ export function useStoryboardPricing({
   }, [enabled, layout, frameCount, storyboardOrientation, targetModel, referenceImageCount, tierKey]);
 
   const showEditPrice = enabled && (!!selectedUrl || !!tierPrices?.[storyboardTier]?.pricing);
+  // Show single and pair prices on entry. Only load the full table for an existing
+  // board or on an explicit request to compare prices. Reuse across edits.
+  const detailed = !!selectedUrl || expanded;
+  const estimates = useMemo(() => ({
+    key: editKey, pending: new Map<number, Promise<StoryboardPriceValue>>(),
+  }), [editKey]);
   useEffect(() => {
     if (!showEditPrice) return;
     let active = true;
-    async function loadEditPrice() {
+    async function loadEditPrice(quantity: number): Promise<StoryboardPriceValue> {
       const response = await authFetch('/api/images/estimate', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -154,27 +188,29 @@ export function useStoryboardPricing({
           customImageSize: editOutputConfig.customImageSize,
           quality: editOutputConfig.quality,
           source: STORYBOARD_EDIT_SOURCE,
+          storyboardSelection: regions.get(quantity),
         }),
       });
       const payload = (await response.json().catch(() => null)) as {
         ok?: boolean;
         pricing?: PricingSnapshot;
       } | null;
-      if (!active) return;
-      setEditQuote({
-        key: editKey,
-        price: payload?.ok && payload.pricing?.totalCents != null
-          ? { cents: payload.pricing.totalCents, currency: payload.pricing.currency ?? 'USD', pricing: payload.pricing }
-          : null,
+      return payload?.ok && payload.pricing?.totalCents != null
+        ? { cents: payload.pricing.totalCents, currency: payload.pricing.currency ?? 'USD', pricing: payload.pricing }
+        : null;
+    }
+    const keys = detailed ? [...regions.keys(), 0] : regions.has(2) ? [1, 2] : [0];
+    for (const quantity of keys) {
+      const pending = estimates.pending.get(quantity) ?? loadEditPrice(quantity).catch(() => null);
+      estimates.pending.set(quantity, pending);
+      void pending.then(price => {
+        if (active) setEditQuotes(old => ({
+          key: estimates.key, prices: { ...(old?.key === estimates.key ? old.prices : {}), [quantity]: price },
+        }));
       });
     }
-    void loadEditPrice().catch(() => {
-      if (active) setEditQuote({ key: editKey, price: null });
-    });
-    return () => {
-      active = false;
-    };
-  }, [showEditPrice, selectedWidth, selectedHeight, editOutputConfig, editKey]);
+    return () => { active = false; };
+  }, [showEditPrice, selectedWidth, selectedHeight, editOutputConfig, regions, detailed, estimates]);
 
   const tierPriceLabels = useMemo(() => Object.fromEntries(
     STORYBOARD_TIER_OPTIONS.map(tier => [tier, formatStoryboardPrice(tierPrices?.[tier] ?? null, locale)])
@@ -187,7 +223,8 @@ export function useStoryboardPricing({
     editOutputConfig,
     activePrice,
     priceUnavailable: tierQuotes?.key === tierKey && !tierPrices?.[storyboardTier]?.pricing,
-    editPriceUnavailable: editQuote?.key === editKey && !editPrice?.pricing,
+    editPriceUnavailable: editRate(1).unavailable,
+    editRate, showRates: () => setExpanded(true),
     retryPrice: () => setPriceRefresh((value) => value + 1),
     editPriceLabel,
     separateEditsPrice: count => editPrice && count > 1

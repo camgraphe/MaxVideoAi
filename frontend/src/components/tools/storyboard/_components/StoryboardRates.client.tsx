@@ -2,12 +2,17 @@
 import { useId, useState } from 'react';
 import { Info, X } from 'lucide-react';
 import type { StoryboardCopy } from '../_lib/storyboard-workspace-copy';
+import type { useStoryboardPricing } from '../_hooks/useStoryboardPricing';
 import s from './storyboard-desk.module.css';
 
 type Props = {
   copy: StoryboardCopy;
   boardPrice?: string;
   editPrice: string;
+  quantity: number;
+  count: number;
+  editRate: ReturnType<typeof useStoryboardPricing>['editRate'];
+  showRates: () => void;
   bundle: boolean;
   scriptView: boolean;
   onRetry: () => void;
@@ -16,25 +21,39 @@ type Props = {
 
 /** A selection of several panels is a single provider operation. The exact
  * price above the form and the submission both come from the same quote. */
-export function StoryboardRates({ copy, boardPrice, editPrice, bundle, scriptView, onRetry, unavailable }: Props) {
+export function StoryboardRates({ copy, boardPrice, editPrice, quantity, count, editRate, showRates,
+  bundle, scriptView, onRetry, unavailable }: Props) {
   const panelId = useId();
   const [expanded, setExpanded] = useState(false);
+  const label = (n: number) => !n ? copy.wholeRate : n === 1 ? copy.revisionRate :
+    n === 2 ? copy.pairRate : copy.rateGroup.replace('{count}', String(n));
+  const price = (n: number) => boardPrice === '—' ? '—' : editRate(n).priceLabel;
+  const options = [1, 2, 3, 4].filter(n => n < count && editRate(n).selection);
+  const failed = unavailable || (boardPrice && editRate(2).unavailable) ||
+    (expanded && [...options, 0].some(n => editRate(n).unavailable));
   return <div className={s.rates} data-board-rates>
     <button className={s.rateSummary} type="button" aria-expanded={expanded} aria-controls={panelId}
-      onClick={() => setExpanded(!expanded)} title={copy.priceDetails}>
+      onClick={() => { if (!expanded) showRates(); setExpanded(!expanded); }} title={copy.priceDetails}>
       {boardPrice ? <><span>{copy.boardRate} <strong>{boardPrice}</strong></span>
-        <span>{copy.revisionRate} <strong>{editPrice}</strong></span></> :
-        <><span>{copy.editTotal} <strong>{editPrice}</strong></span>
+        <span>{label(1)} <strong>{editPrice}</strong></span>
+        <span>{label(2)} <strong>{price(2)}</strong></span></> :
+        <><span aria-live="polite">{copy.editTotal} · {label(quantity)} <strong>{editPrice}</strong></span>
           {scriptView && <span>{copy.freePrompt}</span>}</>}
       {expanded ? <X size={15}/> : <Info size={15}/>}
       <span className="sr-only">{copy.priceDetails}</span>
     </button>
     <div id={panelId} hidden={!expanded} className={s.rateInfo}>
-      <p>{boardPrice ? copy.afterRender : copy.onePrice}</p>
+      <p>{copy.afterRender}</p>
+      {expanded && <dl className={s.rateTable}>
+        {[...options, 0].map(n => <div key={n} data-current={!boardPrice && (options.includes(quantity) ? quantity : 0) === n}>
+          <dt>{n || options.length + 1 === count ? label(n) : copy.rateGroup.replace('{count}', `${options.length + 1}–${count}`)}</dt>
+          <dd>{price(n)}</dd>
+        </div>)}
+      </dl>}
       {bundle && boardPrice && <p>{copy.firstFrameRate}</p>}
       <p>{copy.freeChanges}</p>
     </div>
-    {unavailable && <p className={s.rateError} role="status">{copy.priceUnavailable}
+    {failed && <p className={s.rateError} role="status">{copy.priceUnavailable}
       <button type="button" className="underline" onClick={onRetry}>{copy.retryPrice}</button>
     </p>}
   </div>;

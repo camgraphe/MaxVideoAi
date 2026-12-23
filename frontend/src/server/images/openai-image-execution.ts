@@ -1,3 +1,5 @@
+import { storyboardRenderSize } from '@/lib/storyboard-retouch';
+import { storyboardSelectionPrompt } from './storyboard-selection';
 import { getRuntimeModelById } from '@/config/model-runtime';
 import { normalizeGptImage26Settings } from '@/lib/image/gptImage26';
 import { isGptImage25EngineId } from '@/lib/image/gptImage2';
@@ -52,12 +54,16 @@ export async function executeOpenAIImageGeneration(params: OpenAIImageExecutionP
   try {
     (deps.assertAvailableFn ?? assertOpenAIImageAvailable)(params.engine);
     const is25 = isGptImage25EngineId(params.engine.id);
+    const selection = params.storyboardPatch?.render ? params.storyboardPatch : undefined;
     const settings = is25 ? null : normalizeGptImage26Settings({ resolution: params.resolution, quality: params.quality ?? undefined,
       complexity: params.complexity ?? undefined, outputFormat: params.outputFormat ?? undefined, outputCompression: params.outputCompression,
       background: params.background ?? undefined, numImages: params.numImages,
-      customImageSize: params.customImageSize } as Parameters<typeof normalizeGptImage26Settings>[0]);
+      customImageSize: params.customImageSize,
+      ...(selection?.render ? storyboardRenderSize(selection.render) : {}),
+    } as Parameters<typeof normalizeGptImage26Settings>[0]);
     const payload = settings ? buildOpenAIImagePayload({
-      modelId: params.engine.providerMeta?.modelSlug ?? '', mode: params.mode, prompt: params.effectivePrompt, settings,
+      modelId: params.engine.providerMeta?.modelSlug ?? '', mode: params.mode, settings,
+      prompt: selection ? storyboardSelectionPrompt(params.effectivePrompt, selection) : params.effectivePrompt,
       referenceUrls: params.preparedReferenceUrls ?? await (deps.prepareReferencesFn ?? prepareOpenAIImageReferences)({ userId: params.userId, urls: params.combinedImageUrls }),
     }) : params.gpt25Payload;
     if (!payload || payload.model !== directOpenAIImageModel(params.engine) || payload.n !== params.numImages

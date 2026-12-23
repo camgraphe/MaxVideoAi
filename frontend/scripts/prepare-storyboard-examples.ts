@@ -5,7 +5,7 @@ import { storyboardExample } from '../lib/storyboard-example';
 import { storyboardGrid } from '../lib/storyboard-grid';
 import { storyboardSampleSheet } from '../lib/storyboard-sample-sheet';
 
-async function prepare() {
+async function prepareOtherGrids() {
   for (const portrait of [false, true]) {
     for (const count of [4, 6, 8] as const) {
       // The published six-shot landscape sheet is an independent authored original.
@@ -30,5 +30,23 @@ async function prepare() {
         .composite(tiles).webp({ quality: 87 }).toFile(join('public', src));
     }
   }
+}
+
+async function prepare() {
+  if (!process.argv.includes('--retouch-only')) await prepareOtherGrids();
+  // Like the landscape comparison, replace only the two authored cells.
+  // Lossless encoding keeps every pixel of the other four frames untouched.
+  const source = storyboardSampleSheet(6, true);
+  const target = storyboardSampleSheet(6, true, true);
+  const { columns, rows, cells } = storyboardGrid(6, true);
+  const scene = storyboardExample('en', 6, true);
+  const w = target.width / columns;
+  const h = target.height / rows;
+  const tiles = await Promise.all([2, 4].map(async index => ({
+    input: await sharp(join('public', scene.shots[index].src))
+      .resize(w, h, { fit: 'cover', position: index === 2 ? 'right' : 'centre' }).png().toBuffer(),
+    top: h * cells[index].y, left: w * cells[index].x,
+  })));
+  await sharp(join('public', source.src)).composite(tiles).webp({ lossless: true }).toFile(join('public', target.src));
 }
 void prepare().catch(error => { console.error(error); process.exitCode = 1; });

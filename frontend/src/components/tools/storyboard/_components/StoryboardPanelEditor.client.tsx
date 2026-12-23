@@ -39,6 +39,7 @@ export function StoryboardPanelEditor({ image, board, audio, selection, onSelect
   const whole = selection.whole || !allowSelection;
   const panels = whole ? undefined : selected;
   const changes = selectedShotEdits(panels, edits);
+  const kept = whole ? 0 : scene.count - selected.length;
   const single = !whole && selected.length === 1;
   const shared = !whole && (selected.length > 1 || Boolean(instruction));
   const label = whole ? copy.editSheet : selected.length === 1 ? copy.editOne + ' ' + shotNumber(selected[0])
@@ -99,7 +100,8 @@ export function StoryboardPanelEditor({ image, board, audio, selection, onSelect
                 maxLength={150} value={edits[n] ?? ''} onChange={event => update({ edits: { ...edits, [n]: event.currentTarget.value } })} />
             </span>
           </label>)}
-        <p className={s.help}>{copy.keepOthers}</p>
+        <p className={s.help}>{kept === 0 ? copy.originalKept : kept === 1 ? copy.oneShotKept :
+          copy.otherShotsKept.replace('{count}', String(kept))}</p>
       </>}
       {allowSelection && <StoryboardDialogue key={audio.index} {...audio} />}
     </div>
@@ -107,8 +109,8 @@ export function StoryboardPanelEditor({ image, board, audio, selection, onSelect
       {!valid && Boolean(instruction || Object.keys(changes).length) && <p role="status" className={s.help}>{copy.missingEdit}</p>}
       {audio.open && !valid && !instruction && !Object.keys(changes).length ?
         <button type="button" className={s.primary} onClick={onVideo}>{copy.openPrompt}<ArrowRight size={17}/></button> : <>
-      <p className={s.help}>{whole ? copy.freeChanges : separatePrice ?
-        copy.separatePrice.replace('{count}', String(selected.length)).replace('{total}', separatePrice) : copy.onePrice}</p>
+      <p className={s.help}>{whole ? copy.originalKept : separatePrice ?
+        copy.separatePrice.replace('{count}', String(selected.length)).replace('{total}', separatePrice) : single ? copy.freeChanges : copy.onePrice}</p>
       <button type="button" className={s.primary} disabled={!valid || writing || running || !pricingReady}
         onClick={() => onApply(panels, script.cuts, changes)}>
         <Pencil size={16}/> {running ? copy.generating : label} {pricingReady && '· ' + price}

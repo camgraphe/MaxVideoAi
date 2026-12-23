@@ -2,6 +2,8 @@ import type { AppLocale } from '@/i18n/locales';
 
 const labels = {
   en: {
+    previewEdit: 'Try a retouch on shots 3 and 5', restore: 'Show the original',
+    editNote: 'The conductor reaches out in shot 3. She catches his wrist in shot 5. All four other shots and all cuts stay in place.',
     cutAt: 'Cut after shot', shotTiming: 'Shot timing', movePlayhead: 'Playhead',
     dragCuts: 'Drag a cut or use the arrow keys to adjust timing.', resetCuts: 'Reset timing',
     videoPrompt: 'Video prompt', full: 'Full prompt', edit: 'Edit this scene', download: 'Download board',
@@ -10,6 +12,8 @@ const labels = {
     seePrompt: 'See the video prompt', nextStory: 'Continue a storyboard',
   },
   fr: {
+    previewEdit: 'Voir la retouche des plans 3 et 5', restore: 'Revoir l’original',
+    editNote: 'Le contrôleur tend la main au plan 3. Elle saisit son poignet au plan 5. Les quatre autres plans et les coupes restent en place.',
     cutAt: 'Coupe après le plan', shotTiming: 'Minutage des plans', movePlayhead: 'Tête de lecture',
     dragCuts: 'Faites glisser une coupe ou ajustez-la avec les flèches.', resetCuts: 'Rétablir les durées',
     videoPrompt: 'Prompt vidéo', full: 'Prompt complet', edit: 'Modifier cette scène', download: 'Télécharger la planche',
@@ -18,6 +22,8 @@ const labels = {
     seePrompt: 'Voir le prompt vidéo', nextStory: 'Enchaîner deux planches',
   },
   es: {
+    previewEdit: 'Ver el retoque de los planos 3 y 5', restore: 'Ver el original',
+    editNote: 'El revisor le tiende la mano en el plano 3. Ella lo sujeta por la muñeca en el plano 5. Los otros cuatro planos y los cortes se conservan.',
     cutAt: 'Corte después del plano', shotTiming: 'Duración de los planos', movePlayhead: 'Cabezal de reproducción',
     dragCuts: 'Arrastra un corte o usa las flechas para ajustar el tiempo.', resetCuts: 'Restablecer tiempos',
     videoPrompt: 'Prompt de video', full: 'Prompt completo', edit: 'Editar esta escena', download: 'Descargar hoja',

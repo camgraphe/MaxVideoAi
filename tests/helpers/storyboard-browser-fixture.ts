@@ -36,10 +36,16 @@ export function startStoryboardBrowser(locale = 'en') {
 
 /** All media, status and model responses are local. Images illustrate the UI only. */
 // Deterministic test estimates only. PostgreSQL cases cover actual tariff calculation.
-function storyboardTestEstimate(body: ImageGenerationRequest) {
+function storyboardTestEstimate(body: ImageGenerationRequest & { storyboardSelection?: { quantity: number; frameCount: number } }) {
   const size = body.customImageSize;
   const small = size ? Math.max(size.width, size.height) <= 2048 : /^(2048x1152|1152x2048)$/.test(body.resolution ?? '');
-  const totalCents = body.source === 'storyboard_edit' ? (small ? 8 : 22)
+  const selection = body.storyboardSelection ?? (body.storyboardOperation?.kind === 'edit' &&
+    body.storyboardOperation.render === 'selection' ? {
+      frameCount: extractStoryboardGeneratorDraftFromPrompt(body.prompt).frameCount ?? 6,
+      quantity: body.storyboardOperation.panels?.length ?? 0,
+    } : undefined);
+  const fees = selection?.frameCount === 4 ? [22, 8, 16, 22] : selection?.frameCount === 8 ? [22, 8, 8, 8, 13] : [22, 10, 10, 12, 12];
+  const totalCents = body.source === 'storyboard_edit' ? (small ? 8 : fees[selection?.quantity ?? 0])
     : small ? 12 : body.quality === 'high' ? 123 : 33;
   return { totalCents, currency: 'USD' };
 }

@@ -147,7 +147,7 @@ test('an edit on a historical board sends its original to Sunburst with the disp
     const original = f.w.resultPanel.recentOutputs[0];
     await f.w.fx.act(async () => f.w.resultPanel.onSelectRecentOutput(original));
     await f.w.fx.act(async () => f.w.resultPanel.onEditInstructionChange('Make the jacket blue'));
-    assert.equal(f.w.resultPanel.editPricingReady, true);
+    assert.equal(Boolean(f.w.resultPanel.editRate(0).pricing), true);
     await f.w.fx.act(async () => f.w.resultPanel.onApplyEdit());
     const request = f.w.requests.find((x: { url: string }) => x.url === '/api/images/generate');
     const payload = JSON.parse(request.init.body);
@@ -232,15 +232,15 @@ test('unresolved authentication does not double initial estimates or retire a sa
     const estimates=()=>f.w.requests.filter((r:any)=>r.url==='/api/images/estimate');
     assert.equal(estimates().length,0,'the loading shell must not mount guest pricing');
     await f.auth('account-A');
-    assert.equal(estimates().length,4,'three board options and one non-binding retouch estimate');
+    assert.equal(estimates().length,5,'three board options and non-binding estimates for one or two retouches');
     const edits = estimates().map((entry: any) => JSON.parse(entry.init.body)).filter((body: any) => body.source === 'storyboard_edit');
-    assert.equal(edits.length, 1);
+    assert.deepEqual(Array.from(edits, (e: any) => e.storyboardSelection), [{ frameCount: 6, quantity: 1 }, { frameCount: 6, quantity: 2 }]);
     assert.deepEqual(edits[0].referenceImageSizes, [{ width: 3840, height: 1600 }]);
-    assert.equal(f.w.resultPanel.editPricingReady, false);
+    assert.equal(Boolean(f.w.resultPanel.editRate(1).pricing), false);
     await f.edit('Keep the current owned draft');
     await f.auth('account-A',true,'renewed-A');await f.auth('account-A',false,'renewed-A');
     assert.equal(f.w.builder.prompt.subject,'Keep the current owned draft');
-    assert.equal(estimates().length,4,'same-account refresh must not remount pricing');
+    assert.equal(estimates().length,5,'same-account refresh must not remount pricing');
   }finally{await f.close();}
 });
 
@@ -360,7 +360,7 @@ test('selective edits and three linked sheets keep exact originals and independe
     await act(async () => f.w.resultPanel.onEditInstructionChange('Darken the sky'));
     const cuts = [0, 1, 3.5, 5, 6.5, 8, 10];
     await act(async () => f.w.resultPanel.onApplyEdit([1, 5], cuts));
-    assert.deepEqual(request(1).storyboardOperation, { kind: 'edit', parentJobId: 'sheet-0', panels: [1, 5] });
+    assert.deepEqual(request(1).storyboardOperation, { kind: 'edit', parentJobId: 'sheet-0', panels: [1, 5], render: 'selection' });
     assert.match(request(1).prompt, /Only replace panel 1 \(row 1, column 1\), panel 5 \(row 2, column 2\)/);
     assert.deepEqual(request(1).imageUrls, ['https://example.invalid/sheet-0.png']);
     await finish(1);

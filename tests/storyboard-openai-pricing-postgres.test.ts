@@ -11,6 +11,7 @@ import {
   STORYBOARD_IMAGE_ENGINE_ID,
   STORYBOARD_SOURCE,
 } from '../frontend/src/lib/storyboard-pricing';
+import { storyboardRetouchLayout, type StoryboardSelection } from '../frontend/lib/storyboard-retouch';
 import { estimateWebImageGeneration } from '../frontend/src/server/images/estimate-image-generation';
 import { resolveImageGenerationPricingSnapshot } from '../frontend/src/server/images/image-generation-pricing';
 import {
@@ -55,7 +56,7 @@ test('Storyboarder prices the direct OpenAI workflow identically in estimates an
     await db.pool.query('UPDATE app_customer_tariff_state SET active = TRUE, revision = 1');
 
     async function compare({
-      config, source, metadata, referenceImageCount, editReferenceSize, price, includedParentJobId = null,
+      config, source, metadata, referenceImageCount, editReferenceSize, storyboardSelection, price, includedParentJobId = null,
     }: {
       config: ReturnType<typeof getStoryboardOutputConfig>;
       source: ImageGenerationRequest['source'];
@@ -63,15 +64,19 @@ test('Storyboarder prices the direct OpenAI workflow identically in estimates an
       referenceImageCount: number;
       editReferenceSize?: { width: number; height: number };
       price: number;
+      storyboardSelection?: StoryboardSelection;
       includedParentJobId?: string | null;
     }) {
       const estimate = await estimateWebImageGeneration({
-        ...base, ...config, source, metadata, referenceImageCount,
+        ...base, ...config, source, metadata, referenceImageCount, storyboardSelection,
         referenceImageSizes: editReferenceSize ? [editReferenceSize] : [],
       });
+      const render = storyboardRetouchLayout(editReferenceSize, storyboardSelection);
+      if (storyboardSelection) assert.ok(render);
       const { pricing } = await resolveImageGenerationPricingSnapshot({
         ...config, engine, mode: base.mode, numImages: base.numImages, source, metadata: metadata ?? null,
-        durationSec: 1, editReferenceSize, complexity: 'high', combinedImageCount: referenceImageCount,
+        durationSec: 1, complexity: 'high', combinedImageCount: referenceImageCount,
+        editReferenceSize, storyboardRender: render,
         enableWebSearch: false, billingProductKey: null, billingQuantityMultiplier: 1,
         jobSurface: 'storyboard', includedKlingFirstFrameParentJobId: includedParentJobId,
         resolvedAspectRatio: null, trustedQuotedBilling: undefined,
@@ -121,6 +126,27 @@ test('Storyboarder prices the direct OpenAI workflow identically in estimates an
         referenceImageCount: 1, editReferenceSize, price });
     }
 
+    for (const [frameCount, prices] of [[4, [8, 16, 22]], [6, [10, 10, 12, 12]], [8, [8, 8, 8, 13]]] as const) {
+      for (const orientation of ['landscape', 'portrait'] as const) {
+        for (const tier of ['4k', 'hd'] as const) {
+          const config = getStoryboardOutputConfig(tier, orientation, 'visual', frameCount);
+          const [width, height] = config.resolution.split('x').map(Number);
+          const editReferenceSize = config.customImageSize ?? { width, height };
+          for (const [index, price] of prices.entries()) {
+            await compare({ config, source: STORYBOARD_EDIT_SOURCE, referenceImageCount: 1, editReferenceSize,
+              price: tier === 'hd' ? 8 : price, storyboardSelection: { frameCount, quantity: index + 1 } });
+          }
+        }
+      }
+    }
+    const size = { width: 3840, height: 1600 };
+    const compact = { ...base, resolution: 'custom', customImageSize: size, quality: 'medium', source: STORYBOARD_EDIT_SOURCE,
+      referenceImageCount: 1, referenceImageSizes: [size], storyboardSelection: { frameCount: 6, quantity: 1 } } as const;
+    for (const invalid of [{ source: STORYBOARD_SOURCE }, { numImages: 2 }, { referenceImageCount: 2 },
+      { referenceImageSizes: [{ width: 1920, height: 800 }] }, { storyboardSelection: { frameCount: 4, quantity: 1 } },
+      { storyboardSelection: { frameCount: 6, quantity: 6 } }, { storyboardSelection: { frameCount: 6, quantity: 0 } }]) {
+      await assert.rejects(estimateWebImageGeneration({ ...compact, ...invalid } as any), { code: 'invalid_parameter' });
+    }
     const parentJobId = 'storyboard_paid_portrait';
     const jobId = getStoryboardKlingFirstFrameJobId(parentJobId);
     const metadata = { storyboard: { role: 'kling_first_frame', targetModel: 'kling', parentJobId } } as const;

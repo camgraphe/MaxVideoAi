@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import type { StoryboardLayout } from '@/lib/storyboard-grid';
+import { storyboardGrid, type StoryboardLayout } from '@/lib/storyboard-grid';
 import s from './storyboard-desk.module.css';
 import type { StoryboardScript } from '@/lib/storyboard-script';
 import { ArrowRight, Check, ChevronRight, Loader2, Minus, Plus } from 'lucide-react';
@@ -82,25 +82,29 @@ export function StoryboardBuilderPanel({ copy, prompt, references, target, outpu
     script: StoryboardScript; planner: ReactNode; preface?: ReactNode;
   }) {
   const opening = target.targetModel === 'kling';
+  const count = getStoryboardLengthPreset(output.lengthPresetId).frameCount;
+  const grid = storyboardGrid(count, output.storyboardOrientation === 'portrait');
   const fields = {
     action: [copy.actionLabel, copy.actionPlaceholder, prompt.onActionChange],
     dialogue: [copy.dialogueLabel, copy.dialoguePlaceholder, prompt.onDialogueChange],
     visualNotes: [copy.visualNotesLabel, copy.visualNotesPlaceholder, prompt.onVisualNotesChange],
   } as const;
   const active = prompt.activeOptionalField;
-  const config = getStoryboardOutputConfig(output.storyboardTier, output.storyboardOrientation, output.layout,
-    getStoryboardLengthPreset(output.lengthPresetId).frameCount);
+  const config = getStoryboardOutputConfig(output.storyboardTier, output.storyboardOrientation, output.layout, count);
   const resolution = config.customImageSize ? `${config.customImageSize.width}×${config.customImageSize.height}` : config.resolution.replace('x', '×');
   const tiers = { hd: copy.hdTier, '4k': copy.fourKTier, ultra: copy.ultraTier };
   return <fieldset disabled={submission.running} className={s.form}>
     <div className={s.scroller}>
-      {preface}
-      <label className={s.group}>
-        <strong>{continuing ? copy.continueScene : copy.subjectStepTitle}</strong>
+      {continuing && preface}
+      <div className={s.group}>
+        <div className={s.heading}>
+          <label htmlFor="storyboard-scene"><strong>{continuing ? copy.continueScene : copy.subjectStepTitle}</strong></label>
+          {!continuing && preface}
+        </div>
         <textarea id="storyboard-scene" aria-label={copy.subjectLabel} rows={4} value={prompt.subject} maxLength={2200}
           placeholder={continuing ? copy.continueScene : copy.subjectPlaceholder}
           onChange={event => prompt.onSubjectChange(event.currentTarget.value)} />
-      </label>
+      </div>
       <div className={s.optionals}>
         {(Object.keys(fields) as StoryboardOptionalField[]).map(field => {
           const Icon = active === field ? Minus : prompt[field].trim() ? Check : Plus;
@@ -175,7 +179,8 @@ export function StoryboardBuilderPanel({ copy, prompt, references, target, outpu
         {!overCapacity && !submission.priceUnavailable && submission.activePrice !== '...' ? <span>· {submission.activePrice}</span> : null}
         {submission.running ? <Loader2 className="animate-spin" size={18} /> : <ArrowRight size={18}/>}
       </button>
-      <p className={s.help}>{copy.generationFootnote}</p>
+      <p className={s.help}>{(opening ? copy.generationWithOpening : copy.generationFootnote)
+        .replace('{cols}', String(grid.columns)).replace('{rows}', String(grid.rows))}</p>
     </div>
   </fieldset>;
 }

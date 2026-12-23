@@ -2,7 +2,7 @@ import type { GridCount } from './storyboard-grid';
 
 /** Panel numbers are one based, just like the editor and prompt. */
 export type StoryboardOperation =
-  | { kind: 'edit'; parentJobId: string; panels?: number[] }
+  | { kind: 'edit'; parentJobId: string; panels?: number[]; render?: 'selection' }
   | { kind: 'continue'; parentJobId: string };
 
 export type StoryboardSequence = {

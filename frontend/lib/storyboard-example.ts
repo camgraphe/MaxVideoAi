@@ -51,17 +51,34 @@ const SCENE = {
   },
 } as const;
 
-export function storyboardExample(locale: string, count = 6) {
+const RESCUE = {
+  en: [['Reverse angle', 'A conductor leans out of the train and reaches back for the courier.'],
+    ['Insert', 'Her hand catches his wrist. He pulls her on board.']],
+  fr: [['Contrechamp', 'Le contrôleur se penche hors du train et tend la main à la coursière.'],
+    ['Insert', 'Elle saisit son poignet. Il la hisse à bord.']],
+  es: [['Contraplano', 'El revisor se asoma por la puerta del tren y le tiende la mano a la mensajera.'],
+    ['Detalle', 'Ella lo sujeta por la muñeca. Él la ayuda a subir.']],
+} as const;
+
+export function storyboardExample(locale: string, count = 6, retouched = false) {
   const language = locale.split('-')[0];
-  const scene = SCENE[language === 'fr' || language === 'es' ? language : 'en'];
+  const key = language === 'fr' || language === 'es' ? language : 'en';
+  const scene = SCENE[key];
+  const rescue = retouched && count === 6;
   const order = count === 4 ? [2, 4, 7, 8] : count === 8 ? [1, 2, 3, 4, 5, 6, 7, 8] : [1, 2, 3, 5, 7, 8];
-  const shots = order.map((n) => ({
-    src: `/assets/tools/atelier-v1/tide-0${n}.webp`,
-    position: n === 5 || n === 6 ? '50% 56%' : '50% 18%',
-    label: scene.shots[n - 1][0],
-    beat: scene.shots[n - 1][1],
-  }));
-  return { ...scene, shots, directions: shots.map((shot) => `${shot.label} — ${shot.beat}`) };
+  const shots = order.map((n, i) => {
+    if (rescue && (i === 2 || i === 4)) {
+      const [label, beat] = RESCUE[key][i === 2 ? 0 : 1];
+      return { src: `/assets/tools/atelier-v1/tide-retouch-0${i + 1}.webp`, position: i === 2 ? '50% 17%' : '50% 55%', label, beat };
+    }
+    return {
+      src: `/assets/tools/atelier-v1/tide-0${n}.webp`,
+      position: n === 5 || n === 6 ? '50% 56%' : '50% 18%',
+      label: scene.shots[n - 1][0],
+      beat: scene.shots[n - 1][1],
+    };
+  });
+  return { ...scene, rescue, shots, directions: shots.map((shot) => `${shot.label} — ${shot.beat}`) };
 }
 
 export type StoryboardExample = ReturnType<typeof storyboardExample>;

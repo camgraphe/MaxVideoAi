@@ -65,10 +65,10 @@ export function useStoryboardVideoTransfer({
     }
   }
 
-  function applyExampleToGenerator(count: GridCount, portrait: boolean, videoPrompt: string, generateAudio?: boolean, resolution?: StoryboardVideoResolution) {
+  function applyExampleToGenerator(count: GridCount, portrait: boolean, videoPrompt: string, generateAudio?: boolean, resolution?: StoryboardVideoResolution, rescue = false) {
     if (selectedImage || (owner && !captureAccountRequest())) return;
     try {
-      const sample = storyboardSampleSheet(count, portrait);
+      const sample = storyboardSampleSheet(count, portrait, rescue);
       const handoff = buildStoryboardGeneratorHandoff({
         frameCount: count, durationSec: ({ 4: 6, 6: 10, 8: 15 })[count],
         orientation: portrait ? 'portrait' : 'landscape', videoPrompt, generateAudio, resolution, targetModel: destination,
