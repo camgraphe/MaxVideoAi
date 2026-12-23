@@ -6,7 +6,7 @@ import { normalizeGenerationRequest } from '../frontend/src/server/agent-api/gen
 import { validateCanonicalGenerationCapabilities } from '../frontend/src/server/agent-api/generation-capability-validation';
 import { priceCanonicalGeneration } from '../frontend/src/server/agent-api/generation-pricing';
 import { buildPaidVideoRequestBody } from '../frontend/src/server/agent-api/paid-video-request-body';
-import { studioVideoActionSchema, STUDIO_MEDIA_DIRECTOR_TOOLS } from '../frontend/lib/studio/conversation-media-contract';
+import { studioMediaIntentSchema, STUDIO_MEDIA_DIRECTOR_TOOLS } from '../frontend/lib/studio/conversation-media-contract';
 import { buildBillingPricingFacts } from '../frontend/src/lib/pricing-billing-facts';
 import { buildManualTariffScenario } from '../frontend/src/lib/pricing-manual-scenario';
 import { computeCanonicalBillingSnapshot } from '../frontend/server/pricing/quote-billing';
@@ -35,9 +35,13 @@ test('current fal main prompt bound is 26000 on all four V4 routes, with unchang
  assert.doesNotThrow(()=>buildKlingV4FalRequest({engineId:'kling-v4',prompt:'',multiPrompt:[{prompt:'x'.repeat(512),duration:3}],durationSec:3}));
  assert.throws(()=>buildKlingV4FalRequest({engineId:'kling-v4',prompt:'',multiPrompt:[{prompt:'x'.repeat(513),duration:3}],durationSec:3}));
  const action={action:'video.prepare',reply:'Review',prompt:'x'.repeat(26000),aspectRatio:'16:9',source:null,modelId:'kling-v4',mode:'t2v'};
- assert.equal(studioVideoActionSchema.safeParse(action).success,true);
- assert.equal(studioVideoActionSchema.safeParse({...action,prompt:'x'.repeat(26001)}).success,false);
- assert.equal((STUDIO_MEDIA_DIRECTOR_TOOLS.find(tool=>tool.name==='video_prepare')!.properties.prompt as {maxLength:number}).maxLength,26000);
+ assert.equal(studioMediaIntentSchema.safeParse(action).success,true);
+ assert.equal(studioMediaIntentSchema.safeParse({...action,prompt:'x'.repeat(26001)}).success,false);
+ const preview={...action,modelId:'kling-v4-5-preview'};
+ assert.equal(studioMediaIntentSchema.safeParse({...preview,prompt:'x'.repeat(52000)}).success,true);
+ assert.equal(studioMediaIntentSchema.safeParse({...preview,prompt:'x'.repeat(52001)}).success,false);
+ assert.equal(studioMediaIntentSchema.safeParse({...preview,prompt:'界'.repeat(22001)}).success,false);
+ assert.equal((STUDIO_MEDIA_DIRECTOR_TOOLS.find(tool=>tool.name==='video_prepare')!.properties.prompt as {maxLength:number}).maxLength,52000);
 });
 
 test('Modify omission binds exact owned source duration to the quote and leaves the provider duration omitted',async()=>{

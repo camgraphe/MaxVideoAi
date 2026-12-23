@@ -1,3 +1,4 @@
+import { formatAspectRatioLabel } from '@/server/fal-webhook-media';
 import { isKlingV4FalQueueEngineId } from '@/lib/kling-v4-family';
 import { bindGenerationLineageQuote, prepareGenerationLineage } from './prepare-generation-lineage';
 import { isHappyWanEngineId } from '@/lib/happywan';
@@ -345,10 +346,17 @@ export async function executeVideoGeneration(params: ExecuteVideoGenerationOptio
   const quoteError = bindGenerationLineageQuote(billing, lineage, params.klingFinal);
   if (quoteError) return quoteError;
 
+  // Persist the verified opening frame's shape for the pending card. Framing is
+  // inherited, so keep it out of i2v settings, billing and the provider request.
+  const opening = engine.id === 'kling-v4-5-preview' && mode === 'i2v'
+    ? attachmentProcessing.trustedMediaReferences?.find(ref => ref.kind === 'image' && ref.fieldId === 'image_url')
+    : undefined;
+  const inheritedShape = opening?.width && opening.height ? formatAspectRatioLabel(opening.width, opening.height) : null;
+  const displayRatio = inheritedShape ?? aspectRatio;
   const placeholderThumb =
-    aspectRatio === '9:16'
+    displayRatio === '9:16'
       ? '/assets/frames/thumb-9x16.svg'
-      : aspectRatio === '1:1'
+      : displayRatio === '1:1'
         ? '/assets/frames/thumb-1x1.svg'
         : '/assets/frames/thumb-16x9.svg';
 
@@ -451,7 +459,7 @@ export async function executeVideoGeneration(params: ExecuteVideoGenerationOptio
     lumaGenerationSource,
     body,
     routeContext,
-    requestOptions,
+    requestOptions: inheritedShape ? { ...requestOptions, aspectRatio: inheritedShape } : requestOptions,
     userId,
     localKey,
     requestStartedAt,

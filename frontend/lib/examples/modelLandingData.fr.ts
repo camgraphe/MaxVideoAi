@@ -50,11 +50,11 @@ export const FR_KLING_V4_ADDITION = {
 } satisfies Pick<LocalizedModelDescriptor, 'summary' | 'promptPatterns' | 'strengthsLimits' | 'faq'>;
 
 export const FR_KLING_V45_ADDITION = {
-  summary: 'Kling 4.5 Preview génère des vidéos sonores de 3 à 45 secondes à partir de texte ou d’une image. Testez le rythme en mode Draft 480p, puis finalisez la prise retenue en 1080p.',
+  summary: 'Kling 4.5 Preview génère des vidéos sonores de 3 à 45 secondes à partir de texte ou d’une image. Testez le rythme avec un brouillon en 480p, puis finalisez la prise retenue en 1080p.',
   promptPatterns: 'Avec Kling 4.5 Preview, décrivez l’action, les coupes et le son dans un seul prompt. Essayez « Une coursière à vélo dérape sous un rideau métallique qui se ferme. Au claquement du rideau, coupe sur son frère qui rattrape le colis. » Écoutez le claquement pour comparer les prises.',
   strengthsLimits: 'Avec Kling 4.5 Preview, vous pouvez fournir une image de départ et une image de fin. La première fixe le format. La finalisation porte sur tous les plans de la prise. Pour modifier l’action ou le rythme, créez une autre prise.',
   pricingNotes: 'Une vidéo publique en 480p illustre le rendu de Kling 4.5 Preview. Seul un brouillon éligible de votre compte peut être finalisé en 1080p. Visionnez-le sans attendre et confirmez le second devis avant l’heure limite affichée sur la prise. Le 1080p direct évite le coût du brouillon.',
-  faq: [{ question: 'Puis-je finaliser un seul plan dans un Draft de 45 secondes avec Kling 4.5 Preview ?', answer: 'La finalisation porte sur les 45 secondes. Pour choisir une prise différente par plan, générez chaque plan séparément. Vérifiez l’heure limite du brouillon retenu, confirmez le prix du 1080p et contrôlez le rendu. Certains détails peuvent changer.' }],
+  faq: [{ question: 'Puis-je finaliser un seul plan dans un brouillon de 45 secondes avec Kling 4.5 Preview ?', answer: 'La finalisation porte sur les 45 secondes. Pour choisir une prise différente par plan, générez chaque plan séparément. Vérifiez l’heure limite du brouillon retenu, confirmez le prix du 1080p et contrôlez le rendu. Certains détails peuvent changer.' }],
 } satisfies Pick<LocalizedModelDescriptor, 'summary' | 'promptPatterns' | 'strengthsLimits' | 'pricingNotes' | 'faq'>;
 
 export const FR_KLING_V4_FLASH_ADDITION = {

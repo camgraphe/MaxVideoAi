@@ -79,12 +79,13 @@ test('reviewed best-for leaders stay localized while Seedance 2.0 stays 4K-speci
       locale,
       pricingPath: locale === 'fr' ? '/fr/tarifs' : locale === 'es' ? '/es/precios' : '/pricing',
     });
-    assert.match(examplesLinks[0]?.href ?? '', /seedance-2-5-vs-seedance-2-5-flash$/, `${locale} leads with a current comparison`);
-    assert.match(examplesLinks[1]?.href ?? '', /kling-v4-vs-seedance-2-5$/);
-    assert.match(examplesLinks[2]?.href ?? '', /minimax-h3-vs-seedance-2-5$/);
-    assert.match(examplesLinks[3]?.href ?? '', /kling-3-pro-vs-seedance-2-5$/);
-    assert.ok(examplesLinks.some(({href}) => href.endsWith('/seedance-2-0-vs-seedance-2-0-fast')), 'retain the established comparison');
-    assert.equal(examplesLinks.length, 5);
+    assert.match(examplesLinks[0]?.href ?? '', /kling-v4-5-preview-vs-seedance-2-6$/, `${locale} leads with a current comparison`);
+    assert.match(examplesLinks[1]?.href ?? '', /seedance-2-5-vs-seedance-2-5-flash$/);
+    assert.match(examplesLinks[2]?.href ?? '', /kling-v4-vs-seedance-2-5$/);
+    assert.match(examplesLinks[3]?.href ?? '', /minimax-h3-vs-seedance-2-5$/);
+    assert.match(examplesLinks[4]?.href ?? '', /kling-3-pro-vs-seedance-2-5$/);
+    assert.match(examplesLinks[5]?.href ?? '', /seedance-2-0-vs-seedance-2-0-fast$/, 'retain the established comparison');
+    assert.equal(examplesLinks.length, 6);
 
     const seedance20Path = `content/models/${locale}/seedance-2-0.json`;
     assert.match(readRepositoryFile(seedance20Path), new RegExp(target.replaceAll('/', '\\/')));

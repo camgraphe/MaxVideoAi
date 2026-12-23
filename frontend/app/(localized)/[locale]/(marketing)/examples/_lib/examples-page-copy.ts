@@ -259,7 +259,9 @@ export function buildExamplesNextStepLinks({
   const selected = comparisons[family];
   if (selected) return selected
     .filter(([slug]) => isPublishedComparisonSlug(slug))
-    .slice(0, 4 + Number(selected.some(([slug]) => slug.includes('seedance-2-5-flash') && isPublishedComparisonSlug(slug))))
+    .slice(0, 4
+      + Number(selected.some(([slug]) => slug.includes('seedance-2-5-flash') && isPublishedComparisonSlug(slug)))
+      + Number(family === 'seedance' && isPublishedComparisonSlug('kling-v4-5-preview-vs-seedance-2-6')))
     .map(([slug, label]) => comparisonLink(slug, label));
   return [
     { href: buildModelHref(appLocale, 'seedance-2-5'), label: 'Seedance 2.5', modelSlug: 'seedance-2-5' },

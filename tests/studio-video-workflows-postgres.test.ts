@@ -177,7 +177,7 @@ test('all certified video tuples share MCP exact price, owned payload and one-at
       const [raw]=await deps.executor.query<{active:boolean}>('SELECT active FROM app_customer_tariff_state WHERE singleton=TRUE');
       return computeCanonicalBillingSnapshot(context,{...options,loadCustomerTariffState:async()=>({...state,active:raw.active})});
     }});
-  const hasReviewedTariff=(request:CanonicalGenerationRequest)=>isSeedance26EngineId(request.engineId)||isHappyWanEngineId(request.engineId)||[MAGI_2_ID,'kling-v4','kling-v4-flash','seedance-2-5-flash'].includes(request.engineId)||Boolean(videoOperationTariffIdentity(request.engineId,request.mode,request.operation))||(request.engineId==='veo-3-1'&&request.mode==='i2v'&&[4,6].includes(Number(request.settings.durationSec)))||(request.engineId==='seedance-2-5'&&request.mode==='v2v');
+  const hasReviewedTariff=(request:CanonicalGenerationRequest)=>isSeedance26EngineId(request.engineId)||isHappyWanEngineId(request.engineId)||[MAGI_2_ID,'kling-v4','kling-v4-flash','kling-v4-5-preview','seedance-2-5-flash'].includes(request.engineId)||Boolean(videoOperationTariffIdentity(request.engineId,request.mode,request.operation))||(request.engineId==='veo-3-1'&&request.mode==='i2v'&&[4,6].includes(Number(request.settings.durationSec)))||(request.engineId==='seedance-2-5'&&request.mode==='v2v');
   const preparePrice:PrepareGenerationDependencies['priceGeneration']=async(request,tier,refs)=>hasReviewedTariff(request)
     ?withDbTransaction(executor=>lasPricing(request,tier,{executor,candidate:catalog.find(c=>c.engine.id===request.engineId)!,resolvedReferences:refs.resolvedReferences,fluxDraftSource:refs.fluxDraftSource}))
     :priceCanonicalGeneration(request,tier,undefined,refs);
@@ -217,6 +217,12 @@ test('all certified video tuples share MCP exact price, owned payload and one-at
     assert.ok(Number.isSafeInteger(quote.price.amountCents)&&quote.price.amountCents>0);assert.equal(provider.captures.length,before,'Preparation never dispatches');
     if(candidate.engine.id==='kling-v4')assert.equal(quote.price.amountCents,mode==='v2v'?127:71,
       'V4 uses its stored native fixture price and the measured 6-second Modify source');
+    if(candidate.engine.id==='kling-v4-5-preview'){
+      assert.equal(request.settings.durationSec,3);
+      assert.equal(request.settings.resolution,'480p');
+      assert.equal(request.settings.aspectRatio,mode==='i2v'?undefined:'16:9');
+      assert.equal(quote.price.amountCents,30,'The first 480p Draft duration rounds once for both input modes');
+    }
     if(candidate.engine.id==='kling-v4-flash')assert.equal(quote.price.amountCents,37,'Flash uses its approved 3-second 720p customer price');
     if(candidate.engine.id===MAGI_2_ID)assert.equal(quote.price.amountCents,magiCustomerCents);
     if(candidate.engine.id==='seedance-2-5'&&mode==='v2v')assert.equal(quote.price.amountCents,308,'LAS quotes the measured 6-second source plus 4-second output from its reviewed literal tariff');

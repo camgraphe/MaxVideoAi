@@ -85,6 +85,10 @@ test('the same web submission path quotes, reserves and queues the owned take an
       const mode = count ? 'i2v' : 't2v';
       const draftJobId = 'take-' + count;
       const inputs = frames.slice(0, count);
+      const framing = ['16:9','9:16','4:3'][count];
+      // The stored opening image sets the framing, even when the browser reports stale 16:9 dimensions.
+      if (count) await db.pool.query("UPDATE user_assets SET width=$1,height=$2 WHERE asset_id=$3",
+        [count === 1 ? 941 : 1448, count === 1 ? 1672 : 1086, frames[0].assetId]);
       const initial = await submit(draftJobId, mode, {
         engineId: engine.id, mode, resolution: '480p', durationSec: 10, durationOption: 10,
         payment: { mode: 'wallet' }, prompt, audio: true, iterationCount: 1, ...(count ? { inputs } : { aspectRatio: '16:9' }),
@@ -95,6 +99,7 @@ test('the same web submission path quotes, reserves and queues the owned take an
       assert.equal(first.requestBody.resolution, '480p');
       assert.equal(first.requestBody.start_image_url, inputs[0]?.url);
       assert.equal(first.requestBody.end_image_url, inputs[1]?.url);
+      assert.equal(first.requestBody.aspect_ratio, count ? undefined : '16:9');
       const videoUrl = 'https://media.maxvideoai.com/private/' + draftJobId + '.mp4';
       await db.pool.query("UPDATE app_jobs SET status='completed',video_url=$1 WHERE job_id=$2", [videoUrl,draftJobId]);
       await db.pool.query("INSERT INTO job_outputs VALUES($1,$1,$2,0,'video','ready',$3,NULL)", [draftJobId,userId,videoUrl]);
@@ -118,8 +123,10 @@ test('the same web submission path quotes, reserves and queues the owned take an
       assert.equal(accepted.body.ok, true, JSON.stringify(accepted));
       assert.equal(submissions.at(-1)?.model, KLING_V45_FINAL_ENDPOINT);
       assert.deepEqual(submissions.at(-1)?.requestBody, { draft_id: draftId });
-      const jobs = (await db.pool.query('SELECT job_id,settings_snapshot,final_price_cents,visibility,has_audio FROM app_jobs WHERE job_id IN ($1,$2) ORDER BY final_price_cents', [draftJobId,finalJobId])).rows;
+      const jobs = (await db.pool.query('SELECT job_id,settings_snapshot,final_price_cents,visibility,has_audio,aspect_ratio FROM app_jobs WHERE job_id IN ($1,$2) ORDER BY final_price_cents', [draftJobId,finalJobId])).rows;
       assert.deepEqual(jobs.map(j => j.final_price_cents), [99,369]);
+      assert.deepEqual(jobs.map(j => j.aspect_ratio), [framing,framing], 'both library entries retain the verified framing');
+      if (count) assert.ok(jobs.every(j => j.settings_snapshot.core.aspectRatio == null), 'framing is inherited, never an i2v parameter');
       assert.ok(jobs.every(j => j.visibility === 'private' && j.has_audio));
       assert.equal(jobs[1].settings_snapshot.klingDraftOrigin.draftJobId, draftJobId);
       assert.equal(jobs[1].settings_snapshot.core.resolution, '1080p');
