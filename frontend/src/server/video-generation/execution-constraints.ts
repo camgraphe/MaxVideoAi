@@ -1,3 +1,4 @@
+import { getKlingV45ConstraintViolation } from '@/lib/kling-v4-5-preview';
 import { isSeedance25EngineId, isSeedance26EngineId } from '@/lib/seedance-model-variants';
 import { getKlingV4FlashConstraintViolation } from '@/lib/kling-v4-flash';
 import { validateH3MiddleFrame, orderedH3References } from '@/lib/h3-reference-controls';
@@ -251,6 +252,17 @@ export function validateProviderSpecificConstraints(params: {
   normalizedMode: Mode;
   payload: Record<string, unknown>;
 }): VideoExecutionValidationResult {
+  if (params.engineId === 'kling-v4-5-preview') {
+    const { image_url, loop, generate_audio, ...input } = params.payload;
+    delete input._uploadedFileMB;
+    const violation = getKlingV45ConstraintViolation(params.normalizedMode, {
+      ...input,
+      ...(image_url !== undefined ? { start_image_url: image_url } : {}),
+      ...(loop !== undefined && loop !== false ? { loop } : {}),
+      ...(generate_audio !== undefined && generate_audio !== true ? { generate_audio } : {}),
+    });
+    return violation ? { ok: false, error: { code: 'ENGINE_CONSTRAINT', ...violation } } : { ok: true };
+  }
   if (params.engineId === 'kling-v4-flash') {
     const { image_url, elements, loop, prompt, ...input } = params.payload;
     delete input._uploadedFileMB;

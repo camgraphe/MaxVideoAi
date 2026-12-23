@@ -3,7 +3,9 @@ import test from 'node:test';
 
 import { listFalEngines } from '../frontend/src/config/falEngines';
 import { AgentApiError } from '../frontend/src/server/agent-api/errors';
-import { priceCanonicalGeneration } from '../frontend/src/server/agent-api/generation-pricing';
+import { priceCanonicalGeneration, priceProjectBudgetLine } from '../frontend/src/server/agent-api/generation-pricing';
+import { computeConfiguredPreflight } from '../frontend/src/server/engines';
+import { klingV45CustomerTariffs } from '../frontend/config/kling-v4-5-preview-customer-tariffs';
 import { computeCanonicalBillingSnapshot } from '../frontend/server/pricing/quote-billing';
 import {
   calculateAgentProjectBudget,
@@ -95,6 +97,37 @@ function line(overrides: Record<string, unknown> = {}) {
 }
 
 function input(proposals: AgentProjectBudgetInput['proposals']): AgentProjectBudgetInput { return { proposals }; }
+
+test('Kling 4.5 budgets add separately priced attempts and a full-resolution render in both modes', async () => {
+  const candidate = registryCapability('kling-v4-5-preview');
+  const deps = makeDeps({
+    listPublicEngines: async () => [candidate],
+    priceGeneration: (request, tier, model) => priceProjectBudgetLine(request, tier, model, {
+      computeVideoPreflight: (params, options) => computeConfiguredPreflight(params, {
+        ...options,
+        computePublicSnapshot: context => computeCanonicalBillingSnapshot(context, {
+          pricingPolicy: { loadOverrides: async () => ({ status: 'loaded', rules: [] }) },
+          loadCustomerTariffState: async () => ({
+            status: 'loaded', active: true, revision: 1, versionedCells: klingV45CustomerTariffs, databaseCells: [],
+          }),
+        }),
+      }),
+      estimateImage: async () => assert.fail('Unexpected image pricing'),
+    }),
+  });
+  for (const referenceRoles of [[], ['first_frame'], ['first_frame', 'last_frame']]) {
+    const shared = { engineId: candidate.engine.id, mode: referenceRoles.length ? 'i2v' : 't2v', referenceRoles };
+    const value = input([{ name: 'Three drafts and one full render', lines: [
+      line({ ...shared, settings: { durationSec: 10, resolution: '480p' }, attemptsPerClip: 3 }),
+      line({ ...shared, settings: { durationSec: 10, resolution: '1080p' } }),
+    ] }]);
+    assert.equal(calculateProjectBudgetInputSchema.safeParse(value).success, true);
+    const result = await calculateAgentProjectBudget(value, principal, deps);
+    assert.deepEqual(result.proposals[0]?.lines.map(item => item.unitPrice.amountCents), [99, 369]);
+    assert.equal(result.proposals[0]?.total.amountCents, 666);
+    assert.equal(result.quoteRequired, true);
+  }
+});
 
 test('FLUX 3 Max project budgets preserve keyframe pairing and canonical prices in every mode', async () => {
   const candidate = registryCapability('flux-3-max');
@@ -230,6 +263,20 @@ async function assertLineError(
     return true;
   });
 }
+
+test('Kling 4.5 budgets reject missing opening frames and conflicting framing before pricing', async () => {
+  const engineId = 'kling-v4-5-preview';
+  const deps = makeDeps({ listPublicEngines: async () => [registryCapability(engineId)] });
+  const price = (referenceRoles: string[], extra = {}) => calculateAgentProjectBudget(input([{
+    name: 'Image opening', lines: [line({ engineId, mode: 'i2v', referenceRoles,
+      settings: { durationSec: 10, resolution: '480p', ...extra } })],
+  }]), principal, deps);
+  const location = { proposalIndex: 0, lineIndex: 0, field: 'references' };
+  await assertLineError(price(['last_frame']), 'REFERENCE_REQUIRED', location);
+  await assertLineError(price(['source', 'first_frame']), 'REFERENCE_INVALID', location);
+  await assertLineError(price(['first_frame'], { aspectRatio: '16:9' }), 'PARAMETER_INVALID', { ...location, field: 'aspectRatio' });
+  assert.equal(deps.calls.length, 0);
+});
 
 test('Kling V4 declarative references require owned media before project pricing', async () => {
   for (const [mode, referenceRoles] of [

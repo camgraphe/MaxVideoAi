@@ -61,13 +61,13 @@ function signature(value: unknown): unknown {
   return typeof value;
 }
 
-test('all 70 normal-template model documents expose strict decision content in every locale', () => {
+test('all 71 normal-template model documents expose strict decision content in every locale', () => {
   const expectedFiles = listModelPageTemplateSlugs().map((slug) => `${slug}.json`).sort();
   const completeInventory = [
     ...expectedFiles,
     ...listPrelaunchModelPageTemplateSlugs().map((slug) => `${slug}.json`),
   ].sort();
-  assert.equal(expectedFiles.length, 70);
+  assert.equal(expectedFiles.length, 71);
   for (const slug of ['happywan', 'happywan-prime']) assert.ok(expectedFiles.includes(`${slug}.json`));
   for (const locale of LOCALES) {
     assert.deepEqual(files(locale), completeInventory, `${locale} model inventory`);

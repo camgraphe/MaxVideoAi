@@ -272,7 +272,9 @@
     "magi-2-vs-seedance-2-6",
     "seedance-2-5-vs-seedance-2-6",
     "seedance-2-6-vs-wan-3",
-    "kling-v4-vs-wan-3"
+    "kling-v4-vs-wan-3",
+    "kling-v4-vs-kling-v4-5-preview",
+    "kling-v4-5-preview-vs-seedance-2-6"
   ],
   "bestForPages": [
     {
@@ -373,12 +375,23 @@
     }
   ],
   "relatedComparisons": {
+    "kling-v4-vs-kling-v4-5-preview": [
+      "kling-v4-5-preview-vs-seedance-2-6",
+      "kling-v4-vs-kling-v4-flash",
+      "kling-v4-vs-seedance-2-6"
+    ],
+    "kling-v4-5-preview-vs-seedance-2-6": [
+      "kling-v4-vs-kling-v4-5-preview",
+      "kling-v4-vs-seedance-2-6",
+      "happywan-vs-seedance-2-6"
+    ],
     "happywan-vs-seedance-2-6": [
       "happywan-vs-seedance-2-5",
       "kling-v4-vs-seedance-2-6",
       "magi-2-vs-seedance-2-6"
     ],
     "kling-v4-vs-seedance-2-6": [
+      "kling-v4-5-preview-vs-seedance-2-6",
       "kling-v4-vs-seedance-2-5",
       "seedance-2-5-vs-seedance-2-6",
       "kling-v4-vs-wan-3"
@@ -776,6 +789,7 @@
       "seedance-2-5-flash-vs-veo-3-1-fast"
     ],
     "kling-v4-vs-kling-v4-flash": [
+      "kling-v4-vs-kling-v4-5-preview",
       "seedance-2-5-vs-seedance-2-5-flash"
     ],
     "ltx-2-5-fast-vs-ltx-2-5-pro": [

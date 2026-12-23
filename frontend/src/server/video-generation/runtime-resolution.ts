@@ -28,6 +28,7 @@ export function resolveRuntimeResolutionPolicy(
   const usesSchemaDefaults = isPrivateRuntimeEngineId(engine.id)
     || isFlux3MaxEngineId(engine.id)
     || isHappyWanEngineId(engine.id)
+    || engine.id === 'kling-v4-5-preview'
     || engine.id === MAGI_2_ID
     || isKling3TurboEngineId(engine.id)
     || isMinimaxH3MaxEngineId(engine.id);

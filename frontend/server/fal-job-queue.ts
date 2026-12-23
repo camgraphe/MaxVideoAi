@@ -1,3 +1,4 @@
+import { isKlingV45EngineId } from '@/lib/kling-v4-5-preview-controls';
 import { isKlingImageV4EngineId, KLING_IMAGE_V4_ENDPOINTS } from '@/lib/image/kling-image-v4';
 import { isKlingV4FalQueueEngineId } from '@/lib/kling-v4-family';
 import { isHappyWanEngineId } from '@/lib/happywan';
@@ -18,6 +19,7 @@ export async function resolveFalJobQueue(
   // Legacy requires a matching server-owned ID-only enqueue, not an absent log.
   // The job marker commits with every new V4 accepted association, before logging.
   const isKlingImage = isKlingImageV4EngineId(job.engineId);
+  const preview = isKlingV45EngineId(job.engineId);
   const requiresReceipt = isKlingImage || isKlingV4FalQueueEngineId(job.engineId);
   const rows = requiresReceipt
     ? await queryFn<{ receipt: unknown; receipt_present: boolean; receipt_required: boolean; legacy_enqueued: boolean }>(
@@ -41,7 +43,7 @@ export async function resolveFalJobQueue(
   const evidence = rows[0];
   // Missing/failed ownership or receipt reads refuse inside status/result so the
   // recovery callers retain their existing pending/retry behavior.
-  if (!requiresReceipt || (!isKlingImage && evidence?.receipt_present === false
+  if (!requiresReceipt || (!isKlingImage && !preview && evidence?.receipt_present === false
     && evidence.receipt_required === false && evidence.legacy_enqueued === true)) {
     const options = { requestId: job.requestId, ...(dependencies.signal ? { abortSignal: dependencies.signal } : {}) };
     return {
@@ -59,6 +61,9 @@ export async function resolveFalJobQueue(
   const fetchFn = createFalQueueReadFetch(dependencies.fetchFn);
   const read = async (kind: 'statusUrl' | 'responseUrl'): Promise<Record<string, unknown>> => {
     const receipt = readFalQueueReceipt(evidence?.receipt, job.requestId);
+    if (preview !== receipt.endpoint.startsWith('kling/v4.5-preview/')) {
+      throw new Error('Fal queue receipt does not match the Kling version.');
+    }
     if (isKlingImage && !Object.values(KLING_IMAGE_V4_ENDPOINTS).some(endpoint => endpoint === receipt.endpoint)) {
       throw new Error('Fal queue receipt endpoint does not match the image job.');
     }

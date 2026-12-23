@@ -141,6 +141,26 @@ function resolveHappyWanPublicScenario(input: PublicModelQuoteInput): ManualTari
   }
 }
 
+// A draft conversion must first resolve its owned source on the server. Public
+// estimates only select a direct video, including the equivalent 1080p price.
+const klingV45QuoteFields = new Set([
+  'modelId', 'mode', 'durationSec', 'resolution', 'aspectRatio', 'referenceImageCount', 'audio', 'quantity', 'hasVideoInput',
+]);
+
+function resolveKlingV45PublicScenario(input: PublicModelQuoteInput): ManualTariffCoverageScenario | null {
+  const engine = getFalEngineById(input.modelId)?.engine;
+  const { mode, resolution, durationSec, aspectRatio } = input;
+  if (!engine || (mode !== 't2v' && mode !== 'i2v') || (input.audio !== undefined && input.audio !== true)
+    || input.hasVideoInput || Object.entries(input).some(([key, value]) => value !== undefined && !klingV45QuoteFields.has(key))) return null;
+  const inputImageCount = input.referenceImageCount ?? (mode === 'i2v' ? 1 : 0);
+  if (mode === 'i2v' && (inputImageCount < 1 || aspectRatio !== undefined)) return null;
+  try {
+    return buildManualTariffCoverageScenario({
+      engine, mode, resolution, durationSec, aspectRatio, inputImageCount, hasVideoInput: false, addons: { audio: true },
+    }, `${engine.id}:${mode}:${resolution}`);
+  } catch { return null; }
+}
+
 /** Public quoting accepts only catalog-supported exact scenarios and public model identities. */
 export function resolvePublicModelScenario(input: PublicModelQuoteInput): ManualTariffCoverageScenario | null {
   const model = getRuntimeModelById(input.modelId);
@@ -153,6 +173,7 @@ export function resolvePublicModelScenario(input: PublicModelQuoteInput): Manual
         ? !Number.isSafeInteger(input.durationSec) : input.durationSec > 120) ||
       !input.mode || !input.resolution || (input.quantity ?? 1) !== 1) return null;
   if (isHappyWanEngineId(model.id)) return resolveHappyWanPublicScenario(input);
+  if (model.id === 'kling-v4-5-preview') return resolveKlingV45PublicScenario(input);
   if (input.referenceImageCount !== undefined && (!Number.isSafeInteger(input.referenceImageCount)
     || input.referenceImageCount < 0 || input.referenceImageCount > 32)) return null;
   if (input.operation !== undefined) {

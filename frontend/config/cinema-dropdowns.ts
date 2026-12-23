@@ -84,6 +84,7 @@ export function withCinemaPanels(menus: Dropdowns, locale: AppLocale, featured: 
 
   if (compare) {
     const [versions, pairs] = take(compare.items, [
+      'kling-v4-vs-kling-v4-5-preview',
       'seedance-2-5-vs-seedance-2-5-flash', 'kling-v4-vs-kling-v4-flash', 'wan-3-vs-wan-3-prime',
       'minimax-h3-vs-minimax-h3-max', 'seedance-2-0-vs-seedance-2-0-fast', 'ltx-2-5-fast-vs-ltx-2-5-pro',
     ]);

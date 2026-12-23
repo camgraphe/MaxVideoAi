@@ -10,7 +10,7 @@ import type { Mode } from '@/types/engines';
 import { AgentApiError, type AgentApiErrorCode } from './errors';
 import type { GenerationActor } from './generation-actor';
 import { GenerationCapabilityError, validateCanonicalGenerationCapabilities } from './generation-capability-validation';
-import { GenerationNormalizationError, normalizeGenerationRequest, orderedGenerationReferenceRole } from './generation-normalization';
+import { GenerationNormalizationError, klingV45GenerationDefaults, normalizeGenerationRequest, orderedGenerationReferenceRole } from './generation-normalization';
 import { readGenerationPricing, GenerationPriceLookupError, type GenerationPricingReadDependencies } from './generation-pricing-read';
 import type { GenerationPriceComparisonInput, GenerationPriceOption } from './generation-price-comparison';
 import type { CanonicalGenerationRequest } from './generation-types';
@@ -120,6 +120,7 @@ export async function priceComparisonScenario(
         (value) => value !== "auto" && value !== "custom",
       ),
       aspectRatio: defaultAspectRatio(details.aspectRatios, references),
+      ...klingV45GenerationDefaults(modelId, base.mode),
     };
     if (input.studioEdit && base.mode === 'v2v') {
       const source = references.find(ref => ref.role === 'source' && ref.mediaKind === 'video');

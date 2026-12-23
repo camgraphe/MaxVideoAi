@@ -268,7 +268,7 @@ function OwnedLibraryPageClient({ user, authLoading }: { user: { id: string } | 
                 /> : undefined}
                 emptySearchLabel={copy.browser.emptySearch}
                 getAssetHref={(asset) => (asset.kind === 'audio' ? null : getAssetJobHref(asset))}
-                getAssetHrefLabel={(asset) => asset.kind === 'video' && getAssetJobHref(asset)?.startsWith('/app?job=')
+                getAssetHrefLabel={(asset) => asset.kind === 'video' && /^\/app\?(?:job|from)=/.test(getAssetJobHref(asset) ?? '')
                   ? (locale.startsWith('fr') ? 'Reprendre les réglages' : locale.startsWith('es') ? 'Recuperar ajustes' : 'Reuse settings')
                   : activeView === 'review' ? copy.review.openRender : copy.assets.openAssetButton}
                 hasMore={hasMore}

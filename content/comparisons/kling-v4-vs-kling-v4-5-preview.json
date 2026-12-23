@@ -1,0 +1,117 @@
+{
+  "slug": "kling-v4-vs-kling-v4-5-preview",
+  "en": {
+    "meta": {
+      "title": "Kling 4.0 vs Kling 4.5 Preview · Draft or shot timing?",
+      "description": "Try 45-second scenes in Kling 4.5 Preview with 480p Draft and 1080p finishing. Compare the two charges with direct 1080p and Kling 4.0 shot controls.",
+      "titleBranding": "none"
+    },
+    "decisionSummary": "Use Kling 4.5 Preview to test takes up to 45 seconds in 480p Draft. Finish your pick in 1080p before the deadline on that take. Kling 4.0 supports 30 seconds, timing per shot, multiple references and 4K.",
+    "showReferencePrice": true,
+    "heroIntro": "Try two endings to a 40-second chase in separate Drafts. Listen for the cue that triggers the final cut. For a shorter sequence, Kling 4.0 lets you set exactly six seconds for a tracking shot and two for the close-up that follows.",
+    "capabilityScoreboard": {
+      "title": "Draft, shot length and output resolution",
+      "scoreNote": "Kling 4.5 Preview defaults to 480p Draft. Review it right away. Our first two Drafts gave us about an hour to finish. Check the deadline on your take before confirming a separate 1080p quote for its full length. Direct 1080p skips the Draft charge."
+    },
+    "faq": {
+      "items": [
+        {
+          "question": "Can I wait until tomorrow to finish a Draft?",
+          "answer": "Schedule the review before you generate. Our first two 480p tests each allowed about an hour. Use the deadline shown on your own take. If your client needs a day to decide and you need a 1080p file, generate directly in 1080p."
+        },
+        {
+          "question": "Can I finish just one shot from a 45-second Draft?",
+          "answer": "Each generation is one take, even when it contains several shots. Finalizing a 45-second Draft renders all 45 seconds in 1080p. If you want to choose a different take for each shot, generate the shots separately."
+        },
+        {
+          "question": "Can I change the prompt before finishing a Draft?",
+          "answer": "Finalization uses the selected Draft. You cannot change the prompt, images, duration or aspect ratio. Start a new take for any changes. Fine details may vary in 1080p, so check the final render."
+        },
+        {
+          "question": "Is Draft cheaper than generating directly in 1080p?",
+          "answer": "For one take you intend to finish, direct 1080p skips the Draft charge. If you try three Drafts and finish one, you pay for three 480p generations and one 1080p finalization."
+        },
+        {
+          "question": "Can I reuse my Kling 4.0 references?",
+          "answer": "With Kling 4.5 Preview, choose one image as the opening frame and add a final frame if you need a specific ending. For separate character and location references or a source video to edit, use Kling 4.0."
+        }
+      ]
+    }
+  },
+  "fr": {
+    "meta": {
+      "title": "Kling 4.0 vs Kling 4.5 Preview · Draft ou durée par plan ?",
+      "description": "Comparez le mode Draft de Kling 4.5 Preview et le découpage de Kling 4.0. Quel budget prévoir pour un essai en 480p suivi d’une finalisation en 1080p ?",
+      "titleBranding": "none"
+    },
+    "decisionSummary": "Avec Kling 4.5 Preview, testez des prises de 45 secondes maximum en mode Draft 480p. Finalisez votre choix en 1080p avant l’heure limite affichée. Jusqu’à 30 secondes, Kling 4.0 permet de régler la durée par plan et de livrer en 4K.",
+    "showReferencePrice": true,
+    "heroIntro": "Testez deux fins pour une poursuite de 40 secondes avec deux essais en mode Draft. Écoutez le bruit qui doit déclencher la dernière coupe. Pour une séquence plus courte, Kling 4.0 permet de prévoir six secondes de travelling, puis deux secondes de gros plan.",
+    "capabilityScoreboard": {
+      "title": "Mode Draft, durée et résolution",
+      "scoreNote": "Kling 4.5 Preview démarre en mode Draft 480p. Visionnez le résultat sans attendre. Lors de nos deux premiers essais, nous avions environ une heure pour finaliser. Vérifiez l’heure limite de la prise avant de confirmer le second devis pour toute sa durée. Le 1080p direct évite le coût du brouillon."
+    },
+    "faq": {
+      "items": [
+        {
+          "question": "Puis-je attendre demain pour finaliser mon brouillon ?",
+          "answer": "Prévoyez le visionnage avant de générer. Pour nos deux premiers essais en 480p, le délai était d’environ une heure. Fiez-vous à l’heure limite affichée sur votre prise. Si le client a besoin d’une journée pour décider et que vous devez livrer en 1080p, choisissez le 1080p direct."
+        },
+        {
+          "question": "Puis-je finaliser un seul plan dans un Draft de 45 secondes ?",
+          "answer": "Chaque génération constitue une prise, même si elle contient plusieurs plans. La finalisation en 1080p porte sur les 45 secondes. Pour sélectionner une prise différente pour chaque plan, générez les plans séparément."
+        },
+        {
+          "question": "Puis-je corriger le prompt avant de finaliser ?",
+          "answer": "La finalisation reprend le Draft choisi, sans modification du prompt, des images, de la durée ni du format. Pour changer un de ces éléments, créez une autre prise. Vérifiez le rendu en 1080p. Certains détails peuvent varier."
+        },
+        {
+          "question": "Le mode Draft coûte-t-il moins cher que le 1080p direct ?",
+          "answer": "Pour une seule prise que vous comptez garder, le 1080p direct évite le coût du brouillon. Si vous testez trois brouillons et en finalisez un, vous payez trois générations en 480p et une finalisation en 1080p."
+        },
+        {
+          "question": "Puis-je réutiliser mes références de Kling 4.0 ?",
+          "answer": "Avec Kling 4.5 Preview, choisissez une image de départ et ajoutez une image de fin si le dernier cadrage est important. Gardez Kling 4.0 pour fournir des références distinctes du personnage et du décor ou pour modifier une vidéo."
+        }
+      ]
+    }
+  },
+  "es": {
+    "meta": {
+      "title": "Kling 4.0 vs Kling 4.5 Preview · ¿Draft o duración por plano?",
+      "description": "Compara el modo Draft de Kling 4.5 Preview y el control por plano de Kling 4.0. Calcula el costo de probar en 480p y finalizar en 1080p.",
+      "titleBranding": "none"
+    },
+    "decisionSummary": "Con Kling 4.5 Preview, prueba tomas de hasta 45 segundos en modo Draft a 480p. Finaliza la que elijas en 1080p antes de la hora límite. Kling 4.0 permite definir la duración de cada plano y generar hasta 30 segundos en 4K.",
+    "showReferencePrice": true,
+    "heroIntro": "Prueba dos finales para una persecución de 40 segundos en borradores distintos. Escucha el sonido que marca el último corte. Para una secuencia más corta, en Kling 4.0 puedes pedir seis segundos de seguimiento y dos de primer plano.",
+    "capabilityScoreboard": {
+      "title": "Modo Draft, duración y resolución",
+      "scoreNote": "Kling 4.5 Preview usa el modo Draft a 480p de forma predeterminada. Revisa el resultado de inmediato. En las dos primeras pruebas tuvimos cerca de una hora para finalizar. Consulta la hora límite de la toma antes de confirmar la segunda cotización por toda su duración. Generar en 1080p directamente evita el costo del borrador."
+    },
+    "faq": {
+      "items": [
+        {
+          "question": "¿Puedo esperar hasta mañana para finalizar un borrador?",
+          "answer": "Coordina la revisión antes de generar. En las dos primeras pruebas en 480p tuvimos cerca de una hora. Guíate por la hora límite de tu toma. Si el cliente necesita un día para decidir y tienes que entregar en 1080p, genera directamente en 1080p."
+        },
+        {
+          "question": "¿Puedo finalizar un solo plano de un borrador de 45 segundos?",
+          "answer": "Cada generación cuenta como una toma, aunque incluya varios planos. Al finalizar en 1080p, se procesan los 45 segundos completos. Para elegir una toma distinta para cada plano, genera los planos por separado."
+        },
+        {
+          "question": "¿Puedo cambiar el prompt antes de finalizar?",
+          "answer": "La versión final usa el borrador que elegiste. No puedes cambiar el prompt, las imágenes, la duración ni la relación de aspecto. Para hacer cambios, genera otra toma. Revisa el resultado en 1080p porque algunos detalles pueden variar."
+        },
+        {
+          "question": "¿Cuesta menos usar Draft que generar directamente en 1080p?",
+          "answer": "Si ya sabes que vas a conservar la toma, el 1080p directo te ahorra el costo del borrador. Si pruebas tres borradores y finalizas uno, pagas tres generaciones en 480p y una finalización en 1080p."
+        },
+        {
+          "question": "¿Puedo reutilizar mis referencias de Kling 4.0?",
+          "answer": "En Kling 4.5 Preview elige una imagen inicial y agrega una imagen final si necesitas un encuadre específico para el cierre. Usa Kling 4.0 si quieres dar referencias distintas para el personaje y el escenario o editar un video."
+        }
+      ]
+    }
+  }
+}

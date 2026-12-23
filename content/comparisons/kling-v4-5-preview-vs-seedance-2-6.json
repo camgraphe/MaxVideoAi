@@ -1,0 +1,129 @@
+{
+  "slug": "kling-v4-5-preview-vs-seedance-2-6",
+  "en": {
+    "meta": {
+      "title": "Kling 4.5 Preview vs Seedance 2.6 · Draft or video editing?",
+      "description": "Try 480p Draft and finish a 45-second take in 1080p with Kling 4.5 Preview. Compare costs, reference inputs and video editing with Seedance 2.6.",
+      "titleBranding": "none"
+    },
+    "decisionSummary": "Use Kling 4.5 Preview to try a scene up to 45 seconds in 480p Draft. Finish it in 1080p before its deadline. Seedance 2.6 generates up to 30 seconds from mixed references and can edit or extend a clip.",
+    "showReferencePrice": true,
+    "heroIntro": "Try two camera moves as separate Drafts for a 35-second dance sequence. Check which cut lands on the beat before you finish the take. If you already have a rehearsal video and a costume photo, use them together as references in Seedance 2.6.",
+    "capabilityScoreboard": {
+      "title": "Draft and reference options",
+      "scoreNote": "Review your 480p Draft as soon as it is ready. Our first text and image tests each allowed about an hour to finish. Check the deadline on your take. Finishing the whole take in 1080p requires a separate quote and confirmation. Direct 1080p is also available."
+    },
+    "faq": {
+      "items": [
+        {
+          "question": "Can a teammate finish a 480p example from the gallery?",
+          "answer": "A gallery clip shows the result. To finish a Draft, open the eligible take in the account that created it. Review it promptly and confirm the 1080p price before the deadline shown on that take."
+        },
+        {
+          "question": "Can I change the choreography when I finish a Draft?",
+          "answer": "Finalization keeps the selected Draft’s prompt, images, duration and framing. It covers the whole take, including every shot. Fine details can vary in 1080p. For a different move, start another Draft or use a rehearsal video as a reference in Seedance 2.6."
+        },
+        {
+          "question": "How should I budget for multiple Drafts?",
+          "answer": "Count every 480p Draft and add a separate 1080p charge for each take you finish. If you stop after reviewing a Draft, you pay only for that Draft."
+        },
+        {
+          "question": "Can I add a few seconds to a clip I already have?",
+          "answer": "Use the extension mode in Seedance 2.6. In Kling 4.5 Preview you can use the last frame as the opening image of a new clip. A still carries the composition into the next shot but leaves the motion and sound for you to describe."
+        },
+        {
+          "question": "Can I use a portrait without making it the first frame?",
+          "answer": "Yes, with Seedance 2.6. Add the portrait as a character reference and describe the opening shot separately. In Kling 4.5 Preview the starting image sets the first frame and its aspect ratio. You can also supply the last frame."
+        },
+        {
+          "question": "Which model works for a silent cut or a square video?",
+          "answer": "Seedance 2.6 lets you turn generated audio off and offers 16:9 or 9:16 for a new clip on MaxVideoAI. Kling 4.5 Preview generates native audio every time and offers six formats from text, including 1:1, 4:3 and 21:9. You can mute the result in editing."
+        }
+      ]
+    }
+  },
+  "fr": {
+    "meta": {
+      "title": "Kling 4.5 Preview vs Seedance 2.6 · Draft ou retouche vidéo ?",
+      "description": "Comparez le mode Draft 480p de Kling 4.5 Preview aux références et à la retouche vidéo de Seedance 2.6. Vérifiez le coût de la finalisation en 1080p.",
+      "titleBranding": "none"
+    },
+    "decisionSummary": "Avec Kling 4.5 Preview, testez une scène de 45 secondes maximum en mode Draft 480p. Finalisez-la en 1080p avant l’heure limite. Seedance 2.6 combine les références pour créer jusqu’à 30 secondes et peut modifier ou prolonger une vidéo.",
+    "showReferencePrice": true,
+    "heroIntro": "Pour une chorégraphie de 35 secondes, essayez deux mouvements de caméra dans deux prises en mode Draft. Repérez la coupe qui tombe sur le bon temps avant de finaliser. Si vous avez filmé la répétition et photographié le costume, combinez ces références dans Seedance 2.6.",
+    "capabilityScoreboard": {
+      "title": "Mode Draft et références",
+      "scoreNote": "Visionnez votre Draft 480p dès qu’il est prêt. Lors de nos premiers essais à partir de texte et d’image, le délai de finalisation était d’environ une heure. Vérifiez l’heure limite de votre prise. Pour la finaliser en entier en 1080p, confirmez un second devis. Le 1080p direct est également disponible."
+    },
+    "faq": {
+      "items": [
+        {
+          "question": "Un collègue peut-il finaliser une vidéo 480p trouvée dans la galerie ?",
+          "answer": "La vidéo publique illustre le rendu. Pour finaliser un brouillon, ouvrez la prise éligible dans le compte qui l’a créée. Visionnez-la sans attendre et confirmez le prix du 1080p avant l’heure limite affichée."
+        },
+        {
+          "question": "Puis-je modifier la chorégraphie au moment de finaliser ?",
+          "answer": "La finalisation reprend le prompt, les images, la durée et le cadrage du Draft choisi. Elle porte sur tous les plans de la prise. Certains détails peuvent varier en 1080p. Pour changer le mouvement, créez un autre Draft ou utilisez la vidéo de répétition comme référence dans Seedance 2.6."
+        },
+        {
+          "question": "Comment chiffrer plusieurs essais en mode Draft ?",
+          "answer": "Comptez chaque essai en 480p et ajoutez une finalisation en 1080p pour chaque prise retenue. Si vous vous arrêtez après le brouillon, vous ne payez que celui-ci."
+        },
+        {
+          "question": "Comment ajouter quelques secondes à une vidéo existante ?",
+          "answer": "Utilisez le mode de prolongation de Seedance 2.6. Avec Kling 4.5 Preview, vous pouvez prendre la dernière image comme point de départ d’un nouveau clip. Cette image reprend le cadrage. Il vous reste à décrire le mouvement et le son pour assurer le raccord."
+        },
+        {
+          "question": "Puis-je fournir un portrait sans ouvrir la vidéo sur ce visage ?",
+          "answer": "Oui, avec Seedance 2.6. Ajoutez le portrait comme référence du personnage et décrivez le premier plan séparément. Avec Kling 4.5 Preview, l’image de départ fixe le premier cadrage et le format de la vidéo. Vous pouvez aussi fournir l’image de fin."
+        },
+        {
+          "question": "Quel modèle choisir pour une vidéo muette ou carrée ?",
+          "answer": "Seedance 2.6 permet de désactiver le son et propose le 16:9 ou le 9:16 pour une nouvelle vidéo sur MaxVideoAI. À partir de texte, Kling 4.5 Preview propose six formats dont le carré, le 4:3 et le 21:9. Il génère toujours une piste audio que vous pouvez couper au montage."
+        }
+      ]
+    }
+  },
+  "es": {
+    "meta": {
+      "title": "Kling 4.5 Preview vs Seedance 2.6 · ¿Draft o edición de video?",
+      "description": "Compara el modo Draft en 480p de Kling 4.5 Preview con las referencias y la edición de Seedance 2.6. Revisa el costo de finalizar en 1080p.",
+      "titleBranding": "none"
+    },
+    "decisionSummary": "Con Kling 4.5 Preview, prueba escenas de hasta 45 segundos en modo Draft a 480p y finaliza en 1080p antes de la hora límite. Seedance 2.6 combina referencias en videos de hasta 30 segundos y permite editar o extender un clip.",
+    "showReferencePrice": true,
+    "heroIntro": "Para una coreografía de 35 segundos, prueba dos movimientos de cámara en borradores distintos. Fíjate en qué toma coincide el corte con el ritmo antes de finalizar. Si ya grabaste el ensayo y tienes una foto del vestuario, combina ambas referencias en Seedance 2.6.",
+    "capabilityScoreboard": {
+      "title": "Modo Draft y opciones de referencia",
+      "scoreNote": "Revisa el borrador en 480p en cuanto esté listo. En las primeras pruebas con texto e imagen tuvimos cerca de una hora para finalizar. Consulta la hora límite de tu toma. Para finalizarla completa en 1080p, confirma una segunda cotización. También puedes generar directamente en 1080p."
+    },
+    "faq": {
+      "items": [
+        {
+          "question": "¿Alguien de mi equipo puede finalizar un video en 480p de la galería?",
+          "answer": "El video público muestra el resultado. Para finalizar un borrador, abre la toma disponible en la cuenta que la creó. Revísala de inmediato y confirma el precio de la versión en 1080p antes de la hora límite indicada."
+        },
+        {
+          "question": "¿Puedo cambiar la coreografía al finalizar un borrador?",
+          "answer": "Al finalizar se conservan el prompt, las imágenes, la duración y el encuadre del borrador. El proceso incluye todos los planos de la toma. Algunos detalles pueden variar en 1080p. Para cambiar el movimiento, genera otro borrador o usa el video del ensayo como referencia en Seedance 2.6."
+        },
+        {
+          "question": "¿Cómo calculo el presupuesto para varias pruebas en modo Draft?",
+          "answer": "Cuenta cada borrador en 480p y agrega el costo de finalizar en 1080p cada toma que elijas. Si te quedas con el borrador, solo pagas ese paso."
+        },
+        {
+          "question": "¿Cómo agrego unos segundos a un video que ya tengo?",
+          "answer": "Usa el modo de extensión de Seedance 2.6. En Kling 4.5 Preview puedes tomar el último fotograma como imagen inicial de un video nuevo. Esa imagen conserva el encuadre. Describe el movimiento y el sonido para dar continuidad a la escena."
+        },
+        {
+          "question": "¿Puedo usar un retrato sin que sea la primera imagen del video?",
+          "answer": "Sí, con Seedance 2.6. Agrega el retrato como referencia del personaje y describe el primer plano por separado. En Kling 4.5 Preview, la imagen inicial establece el primer fotograma y la relación de aspecto del video. También puedes agregar una imagen final."
+        },
+        {
+          "question": "¿Qué modelo elijo para un video sin sonido o en formato cuadrado?",
+          "answer": "Seedance 2.6 permite desactivar el audio y ofrece 16:9 o 9:16 para un video nuevo en MaxVideoAI. A partir de texto, Kling 4.5 Preview ofrece seis formatos, entre ellos 1:1, 4:3 y 21:9. Siempre genera una pista de audio que puedes silenciar durante la edición."
+        }
+      ]
+    }
+  }
+}

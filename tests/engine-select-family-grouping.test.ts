@@ -218,7 +218,8 @@ test('family priority reorders the displayed groups without changing the source 
     'minimax-h3-max',
   ]);
   const launch = ['seedance-2-6', 'seedance-2-6-flash'].filter(id => getRuntimeModelById(id)?.publication.app.published);
-  assert.deepEqual(groups.slice(0, 4).map(group => group.id), ['seedance', 'magi', 'happywan', 'kling']);
+  assert.deepEqual(groups.slice(0, 4).map(group => group.id), ['kling', 'seedance', 'magi', 'happywan']);
+  assert.equal(groups[0].engines[0].id, 'kling-v4-5-preview');
   assert.ok(groups.some(group => group.engines.some(item => item.id === 'flux-3-max')));
   assert.deepEqual(groups.find((group) => group.id === 'seedance')?.engines.map(({ id }) => id).slice(0, 5 + launch.length), [
     ...launch,

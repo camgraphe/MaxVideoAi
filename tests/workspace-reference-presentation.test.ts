@@ -31,3 +31,16 @@ test('custom labels and exact field identity remain unchanged', () => {
   assert.deepEqual(custom, before);
   assert.equal(custom.id, 'mask_video_url');
 });
+
+test('Kling first and last frame tabs match the localized input names without changing custom roles', () => {
+  const opening = field('image_url', 'image', 'First frame', 1);
+  const closing = field('end_image_url', 'image', 'Last frame', 1);
+  for (const [locale, first, last] of [
+    ['en', 'First frame', 'Last frame'], ['fr', 'Image de début', 'Image de fin'], ['es', 'Imagen inicial', 'Imagen final'],
+  ]) {
+    assert.equal(resolveWorkspaceReferenceFieldTitle(opening, 'primary', locale), first);
+    assert.equal(resolveWorkspaceReferenceFieldTitle(closing, 'frame', locale), last);
+  }
+  assert.equal(resolveWorkspaceReferenceFieldTitle({ ...opening, label: 'Character portrait' }, 'primary', 'fr'), 'Character portrait');
+  assert.equal(resolveWorkspaceReferenceFieldTitle({ ...closing, id: 'keyframe_2' }, 'frame', 'es'), 'Last frame');
+});

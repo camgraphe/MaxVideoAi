@@ -7,6 +7,7 @@ import type { EngineCaps, EngineModeUiCaps as CapabilityCaps, Mode } from '@/typ
 import { DEFAULT_CONTROLS_COPY, mergeControlsCopy } from '@/components/SettingsControls';
 import { useI18n } from '@/lib/i18n/I18nProvider';
 import { SelectMenu } from '@/components/ui/SelectMenu';
+import { klingV45ResolutionChoice } from '@/lib/kling-v4-5-preview-controls';
 import { formatCompactResolutionLabel, formatResolutionLabel } from '@/lib/resolution-labels';
 import { seedanceEditSourceLabel } from '@/lib/seedance-edit-source-copy';
 import { videoExtensionCopy } from '@/lib/video-extension';
@@ -362,6 +363,8 @@ export function CoreSettingsBar({
   const resolutionOptionsList = resolutionOptions.map((option) => {
     const resolutionCopy = controlsCopy.resolution;
     const optionKey = String(option);
+    const takeLabel = klingV45ResolutionChoice(engine.id, optionKey, locale);
+    if (takeLabel) return { value: option, label: takeLabel };
     const baseMap: Record<string, string> = {
       '512P': '512P',
       '768P': '768P',

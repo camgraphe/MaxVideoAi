@@ -5,7 +5,7 @@ import { isPurchaseRoutingEngine } from './video-purchase-decision';
 import type { EngineCaps } from '@/types/engines';
 
 export function usesCustomerVideoProjection(engineId: unknown): boolean {
-  return engineId === MAGI_2_ID || isPurchaseRoutingEngine(engineId) || isHappyWanEngineId(engineId)
+  return engineId === 'kling-v4-5-preview' || engineId === MAGI_2_ID || isPurchaseRoutingEngine(engineId) || isHappyWanEngineId(engineId)
     || (typeof engineId === 'string' && isSeedance26EngineId(engineId));
 }
 

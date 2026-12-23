@@ -11,6 +11,7 @@ import { LibraryOrganizationError, requireLibraryOwner, onlyFields } from './org
 import { normalizeLibraryBrowseScope, libraryBrowseLimit, parseBrowseCursor, browseCursorBinding, encodeBrowseCursor } from './browse-validation';
 import { listStoryboardKlingFirstFrameOutputs } from './job-outputs';
 import { buildRecentOutputStoryboardHandoff, buildRecentOutputImage } from './output-handoff';
+import { publishedUploadRecipes } from './published-upload-recipes';
 import { libraryBrowseCtes, browseOrder } from './browse-sql';
 import { assertBrowseCollection, browseRowReference, type BrowseRow } from './browse-projection';
 export async function browseLibrary(input: {
@@ -50,12 +51,14 @@ export async function browseLibrary(input: {
     if (result.error)
         throw new LibraryOrganizationError(result.error, 409);
     const rows = result.rows.slice(0, limit), hasMore = result.rows.length > limit;
+    const recipeIds = await publishedUploadRecipes(input.userId, rows, { query });
     const records = await projectMissingAudioDurations(input.userId, rows.map(row => mapAssetRow({ ...row, id: row.display_id, url: row.display_url, user_id: input.userId, source_job_id: row.jobId, source_output_id: row.outputId,
         metadata: { ...normalizeMetadata(row.metadata), ...(row.original_name ? { originalName: row.original_name } : {}) } })));
     const firstFrames = scope.surface === 'storyboard' ? await listStoryboardKlingFirstFrameOutputs({ userId: input.userId, parentJobIds: rows.flatMap(row => row.jobId ? [row.jobId] : []) }, { ensureSchema: false }) : new Map();
     const assets: LibraryBrowseAsset[] = await Promise.all(records.map(async (record, index) => {
         const row = rows[index], libraryRef = browseRowReference(row);
         return { ...serializeLibraryAsset(record, await createLibraryMediaReadAccess(input.userId, record, browseRowReference(row))),
+            ...(recipeIds.has(row.display_id) ? { publicRecipeVideoId: recipeIds.get(row.display_id) } : {}),
             ...(row.external_fal_job_id ? { externalFalJobId: row.external_fal_job_id } : {}),
             ...(libraryRef.type === 'job-output' ? { ref: { type: 'job-output' as const, jobId: libraryRef.jobId, outputId: libraryRef.outputId, kind: libraryRef.kind } } : {}),
             libraryRef, sourceRevision: row.revision, organization: { key: row.organization_key, favorite: row.favorite, trashedAt: row.trashed_at, collectionIds: row.collection_ids },

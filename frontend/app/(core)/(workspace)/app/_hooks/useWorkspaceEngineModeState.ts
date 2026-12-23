@@ -1,5 +1,6 @@
 import { projectCreatePreferences, rememberCreatePreferences } from '../_lib/workspace-create-continuity';
 import { isKlingV4FalQueueEngineId } from '@/lib/kling-v4-family';
+import { isKlingV45EngineId } from '@/lib/kling-v4-5-preview-controls';
 import { isKlingO3EngineId } from '../_lib/kling-o3-unified-workflow';
 import { normalizeVideoOperation, resolveVideoOperationEngine } from '@/lib/video-operation';
 import { isArchivedGenerationModel, archivedGenerationMessage } from '@/lib/model-generation-policy';
@@ -161,7 +162,16 @@ export function useWorkspaceEngineModeState({
     if (!engine || !form?.operation) return engine;
     return resolveVideoOperationEngine(engine, form.mode, form.operation);
   }, [capabilityEngine, form]);
+  // An image workflow link waits for one opening frame. After that, removing all frames returns to text.
+  const takeRequest = requestedWorkflow && isKlingV45EngineId(selectedEngine?.id) && requestedWorkflow.mode === 'i2v'
+    ? JSON.stringify([storageScope, requestedWorkflow]) : null;
+  const suppliedFrameRequest = useRef<string | null>(null);
+  useEffect(() => {
+    if (!takeRequest) suppliedFrameRequest.current = null;
+    else if (inputAssets.image_url?.some(Boolean)) suppliedFrameRequest.current = takeRequest;
+  }, [inputAssets, takeRequest]);
   const requestedMode = selectedEngine && requestedWorkflow && matchesEngineToken(selectedEngine, requestedWorkflow.engineToken)
+    && (!takeRequest || suppliedFrameRequest.current !== takeRequest)
     ? requestedWorkflow.mode : null;
   const {
     supportsKlingV3Controls,
@@ -344,7 +354,7 @@ export function useWorkspaceEngineModeState({
       return;
     }
     if (!authChecked || hydratedForScope !== storageScope || !form) return;
-    const requestKey = JSON.stringify([storageScope, requestedWorkflow.engineToken, requestedWorkflow.mode, requestedWorkflow.mediaToken, requestedWorkflow.operation]);
+    const requestKey = JSON.stringify([storageScope, requestedWorkflow.engineToken, requestedWorkflow.mode, requestedWorkflow.mediaToken, requestedWorkflow.operation, requestedWorkflow.resolution]);
     if (appliedWorkflowRequestRef.current === requestKey) return;
     const engine = engines.find((entry) => matchesEngineToken(entry, requestedWorkflow.engineToken));
     if (!engine) return;
@@ -359,8 +369,11 @@ export function useWorkspaceEngineModeState({
         ? Object.values(engine.operationCaps ?? {}).find(value => value.mode === mode && value.defaultForMode)?.operation
         : undefined);
       try { operation = normalizeVideoOperation(engine.id, mode, requestedOperation); } catch { return current; }
-      if (current.engineId === engine.id && current.mode === mode && current.operation === operation) return current;
-      return coerceFormStateForEngineChange(engine, mode, {...current,operation});
+      const base = current.engineId === engine.id && current.mode === mode && current.operation === operation
+        ? current : coerceFormStateForEngineChange(engine, mode, { ...current, operation });
+      const resolution = requestedWorkflow.resolution;
+      if (!resolution || !isKlingV45EngineId(engine.id) || !engine.resolutions.includes(resolution) || base.resolution === resolution) return base;
+      return rememberCreatePreferences({ ...base, resolution }, { resolution });
     });
   }, [authChecked, engines, form, hydratedForScope, requestedWorkflow, setForm, storageScope]);
 

@@ -1,6 +1,12 @@
-// Editorial order, not a model score. Four established questions followed by two launches.
+// The questions follow editorial order, independent of model scores.
 // Publication, availability and locale eligibility are evaluated by each surface.
 export const versionChoices = [
+  {
+    slug: 'kling-v4-vs-kling-v4-5-preview',
+    en: 'When should I use Draft instead of going straight to 1080p?',
+    fr: 'Quand choisir le mode Draft plutôt que le 1080p direct ?',
+    es: '¿Cuándo conviene usar Draft en vez de generar en 1080p?',
+  },
   {
     slug: 'kling-v4-vs-kling-v4-flash',
     en: 'Can Flash deliver a 30-second shot?',

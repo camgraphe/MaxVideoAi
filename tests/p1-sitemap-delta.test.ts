@@ -14,6 +14,8 @@ const modelPaths = modelRoster
   .map(({ modelSlug }) => `/models/${modelSlug}`);
 const dynamicPaths = new Set([...modelPaths, ...comparisonPaths]);
 const newComparisons = [
+  'kling-v4-vs-kling-v4-5-preview',
+  'kling-v4-5-preview-vs-seedance-2-6',
   'happywan-vs-seedance-2-6',
   'kling-v4-vs-seedance-2-6',
   'kling-v4-vs-wan-3',
@@ -24,22 +26,22 @@ const newComparisons = [
 
 test('P1 and subsequent candidates add the selected launch routes while retaining the historical inventory', () => {
   const releases = ['seedance-2-6','seedance-2-6-flash'].filter(slug => modelPaths.includes('/models/' + slug)).length;
-  assert.equal(modelPaths.length - fixture.publishedModelCount, 19 + releases);
+  assert.equal(modelPaths.length - fixture.publishedModelCount, 20 + releases);
   for (const slug of newComparisons) {
     assert.ok(dynamicPaths.has(`/ai-video-engines/${slug}`), slug);
     assert.deepEqual(getIndexableComparisonLocales(slug), ['en', 'fr', 'es'], slug);
   }
   assert.equal(comparisonPaths.length - fixture.publishedComparisonCount, 23 + newComparisons.length);
-  assert.equal(dynamicPaths.size - fixture.dynamicEnglishCanonicalCount, 42 + releases + newComparisons.length);
+  assert.equal(dynamicPaths.size - fixture.dynamicEnglishCanonicalCount, 43 + releases + newComparisons.length);
 
   const localizedLocCount = modelPaths.length * 3 + getHubComparisonSlugsForSitemap().reduce(
     (total, slug) => total + getIndexableComparisonLocales(slug).length,
     0,
   );
-  // MAGI-2 adds one model page and two comparison pages in all three locales.
+  // The Kling 4.5 Preview model joins the prior inventory in all three locales.
   assert.equal(
     localizedLocCount - fixture.localizedLocCount,
-    38 - 82 + 3 + 6 + 15 + 3 + 6 + 21 + 3 + 15 + 3 + 9 + (releases + newComparisons.length) * 3,
+    38 - 82 + 3 + 6 + 15 + 3 + 6 + 21 + 3 + 15 + 3 + 9 + 3 + (releases + newComparisons.length) * 3,
   );
   const v4 = modelRoster.find(model => model.modelSlug === 'kling-v4');
   assert.ok(v4);
@@ -55,6 +57,7 @@ test('P1 and subsequent candidates add the selected launch routes while retainin
   assert.equal(dynamicPaths.has('/models/nano-banana-2-1'), true);
   for (const path of fixture.expectedNewEnglishPaths) assert.equal(dynamicPaths.has(path), true, path);
   for (const path of [
+    '/models/kling-v4-5-preview',
     '/models/magi-2',
     '/ai-video-engines/magi-2-vs-seedance-2-5',
     '/ai-video-engines/happywan-vs-magi-2',

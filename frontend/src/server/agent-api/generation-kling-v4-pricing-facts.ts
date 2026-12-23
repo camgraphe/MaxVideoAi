@@ -1,4 +1,4 @@
-import { isKlingV4FalQueueEngineId } from '@/lib/kling-v4-family';
+import { isKlingV4SubjectEngineId } from '@/lib/kling-v4-family';
 import { klingV4FlashPricingUsage } from '@/lib/kling-v4-flash-pricing';
 import { klingV4PricingUsage } from '@/lib/kling-v4-pricing';
 import type { PricingContext } from '@/lib/pricing-context';
@@ -10,7 +10,7 @@ export function canonicalKlingV4PricingFacts(
   request: CanonicalGenerationRequest,
   references: readonly ResolvedReference[] | undefined,
 ): Pick<PricingContext, 'hasVideoInput' | 'inputVideoDurationSec' | 'inheritedDurationSec'> {
-  if (!isKlingV4FalQueueEngineId(request.engineId)) return {};
+  if (!isKlingV4SubjectEngineId(request.engineId)) return {};
   let inputVideoDurationSec = 0;
   const sources: ResolvedReference[] = [];
   for (const input of request.references) {

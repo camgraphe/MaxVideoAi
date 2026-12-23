@@ -30,6 +30,7 @@ export function readExternalFalRecordedFiles(input: RecordedInput, serialized: s
   let candidate: unknown;
   try { candidate = JSON.parse(serialized); } catch { return null; }
   if (!candidate || typeof candidate !== 'object' || !('format' in candidate)) return null;
+  if (candidate.format === 'maxvideoai-kling45-recorded-files-v1') return readPreviewRecordedFiles(input, candidate);
   if (candidate.format === 'maxvideoai-happywan-recorded-files-v1') return readHappyWanRecordedFiles(input, candidate);
   if (candidate.format !== 'maxvideoai-recorded-fal-files-v1') return null;
   if (input.engineId !== 'kling-v4-flash') throw new Error('IMPORT_RECORDED_FILES_ENGINE');
@@ -66,6 +67,34 @@ function readHappyWanRecordedFiles(input: RecordedInput, candidate: unknown) {
     || !bound(submission) || !['IN_QUEUE', 'IN_PROGRESS', 'COMPLETED'].some(state => state === submission.status)
     || !bound(status) || status.status !== 'COMPLETED'
     || !result.video || typeof result.video !== 'object' || !('url' in result.video) || typeof result.video.url !== 'string' || !result.video.url) {
+    throw new Error('IMPORT_RECORDED_FILES_BINDING');
+  }
+  return importDigest(result);
+}
+
+const previewFiles = z.object({
+  format: z.literal('maxvideoai-kling45-recorded-files-v1'), assembledAt: z.string().datetime(),
+  files: z.object({ started: file, ack: file, status: file, result: file }).strict(),
+}).strict();
+
+/** Four unmodified local receipts. Expiry prevents a conversion, not the adoption of the original. */
+function readPreviewRecordedFiles(input: RecordedInput, candidate: unknown) {
+  if (input.engineId !== 'kling-v4-5-preview') throw new Error('IMPORT_RECORDED_FILES_ENGINE');
+  const bundle = previewFiles.parse(candidate);
+  const { started, ack, status, result } = readFiles(bundle.files);
+  const url = `https://queue.fal.run/kling/v4.5-preview/requests/${input.providerRequestId}`;
+  const bound = (record: Record<string, unknown>) => record.request_id === input.providerRequestId
+    && record.response_url === url && record.status_url === url + '/status' && record.cancel_url === url + '/cancel';
+  const time = Date.parse(String(started.time));
+  const output = z.object({ video: z.object({ url: z.string().url() }),
+    draft_id: z.string().min(1).nullish(), draft_expires_at: z.number().int().positive().nullish() }).safeParse(result);
+  if (!Number.isFinite(time) || time > Date.parse(bundle.assembledAt)
+    || started.endpoint !== input.endpoint || !started.inputs || importDigest(started.inputs) !== importDigest(input.providerInput)
+    || !bound(ack) || !['IN_QUEUE', 'IN_PROGRESS', 'COMPLETED'].includes(String(ack.status))
+    || !bound(status) || status.status !== 'COMPLETED' || !output.success
+    || (input.providerInput.resolution === '480p'
+      ? !output.data.draft_id || !output.data.draft_expires_at || output.data.draft_expires_at <= time
+      : output.data.draft_id != null || output.data.draft_expires_at != null)) {
     throw new Error('IMPORT_RECORDED_FILES_BINDING');
   }
   return importDigest(result);

@@ -114,6 +114,12 @@ async function main(): Promise<void> {
   if (!isDeepStrictEqual(magiLaunch.rows, magiPublicIds.map(id => ({
     id, surface: id.split(':')[0], engineId: 'magi-2', status: 'unavailable',
   })))) throw new Error('MAGI-2 public prices require an active customer tariff.');
+  const klingV45Launch = JSON.parse(await readFile(
+    new URL('../../tests/fixtures/kling-v4-5-preview-public-projections-2026-12-22.json', import.meta.url), 'utf8',
+  )) as { rows: typeof rows };
+  if (!isDeepStrictEqual(klingV45Launch.rows, videoLaunchPublicIds('kling-v4-5-preview').map(id => ({
+    id, surface: id.split(':')[0], engineId: 'kling-v4-5-preview', status: 'unavailable',
+  })))) throw new Error('Kling 4.5 Preview public prices require an active customer tariff.');
   const nanoBanana3Launch = JSON.parse(await readFile(
     new URL('../../tests/fixtures/nano-banana-3-public-projections-2026-12-09.json', import.meta.url), 'utf8',
   )) as { rows: typeof rows };
@@ -284,7 +290,7 @@ async function main(): Promise<void> {
   }
   // Approved archive sunsets: remove purchasable surfaces and invalidate Product offers.
   // Keep the pre-archive fixtures intact as historical pricing evidence.
-  const expectedWithLaunch = [...expected, ...launchAdditions.rows, ...fluxMaxLaunch.rows, ...nano21Launch.rows, ...seedreamLaunch.rows, ...seedanceFlash.rows, ...released26, ...happyWanLaunch.rows, ...magiLaunch.rows, ...nanoBanana3Launch.rows, ...novemberImageAdmission.rows, ...novemberMarketing.rows, ...klingPublicDiscovery.rows, ...klingPricingDiscovery.rows, ...klingImageLaunch.rows].map((row) => {
+  const expectedWithLaunch = [...expected, ...launchAdditions.rows, ...fluxMaxLaunch.rows, ...nano21Launch.rows, ...seedreamLaunch.rows, ...seedanceFlash.rows, ...released26, ...happyWanLaunch.rows, ...magiLaunch.rows, ...klingV45Launch.rows, ...nanoBanana3Launch.rows, ...novemberImageAdmission.rows, ...novemberMarketing.rows, ...klingPublicDiscovery.rows, ...klingPricingDiscovery.rows, ...klingImageLaunch.rows].map((row) => {
     const repair = customerOfferRepairs.get(row.id);
     if (!repair) return row;
     if (row.surface !== 'json-ld' || row.status !== 'exact' || row.customerTotalCents !== repair.previousCents) {

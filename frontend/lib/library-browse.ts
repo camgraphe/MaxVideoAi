@@ -22,6 +22,7 @@ export type LibraryBrowseAsset = MediaLibraryAsset & {
     isSaved?: boolean;
     savedAssetId?: string | null;
     externalFalJobId?: string;
+    publicRecipeVideoId?: string;
     storyboard?: unknown;
     klingFirstFrame?: unknown;
 };

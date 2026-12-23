@@ -1,4 +1,6 @@
 import { z } from 'zod';
+import { KLING_V45_ASPECT_RATIOS, KLING_V45_ENDPOINTS, KLING_V45_RESOLUTIONS } from '@/config/fal-engines/kling-v4-5-preview';
+import { getKlingV45ConstraintViolation } from '@/lib/kling-v4-5-preview';
 import { KLING_V4_RESOLUTIONS } from '@/config/fal-engines/kling-v4';
 import { getKlingV4ConstraintViolation, KLING_V4_ENDPOINTS } from '@/lib/kling-v4';
 import { getKlingV4FlashConstraintViolation, KLING_V4_FLASH_ENDPOINTS } from '@/lib/kling-v4-flash';
@@ -34,13 +36,24 @@ const flashSchema = schema.extend({ engineId: z.literal('kling-v4-flash'), mode:
   }).strict(),
 });
 export type KlingV4FlashExternalFalImport = z.infer<typeof flashSchema>;
-export type KlingExternalFalImport = KlingV4ExternalFalImport | KlingV4FlashExternalFalImport;
+const previewSchema = schema.extend({
+  engineId: z.literal('kling-v4-5-preview'), mode: z.enum(['t2v', 'i2v']),
+  providerInput: z.object({ prompt: z.string().min(1), duration: z.number().int().min(3).max(45),
+    resolution: z.enum(KLING_V45_RESOLUTIONS), aspect_ratio: z.string().optional(),
+    start_image_url: url.optional(), end_image_url: url.optional() }).strict(),
+});
+export type KlingV45ExternalFalImport = z.infer<typeof previewSchema>;
+export type KlingExternalFalImport = KlingV4ExternalFalImport | KlingV4FlashExternalFalImport | KlingV45ExternalFalImport;
+type PortableInput = Omit<KlingV4ExternalFalImport['providerInput'], 'resolution'> & {
+  resolution?: KlingExternalFalImport['providerInput']['resolution'];
+};
 export function isKlingExternalFalImport(input: { engineId: string }): input is KlingExternalFalImport {
-  return input.engineId === 'kling-v4' || input.engineId === 'kling-v4-flash';
+  return input.engineId === 'kling-v4' || input.engineId === 'kling-v4-flash' || input.engineId === 'kling-v4-5-preview';
 }
 
 /** Normalize documented defaults for validation/reuse only; never rewrite the accepted journal. */
-function effectiveProviderInput(input: KlingExternalFalImport): KlingV4ExternalFalImport['providerInput'] {
+function effectiveProviderInput(input: KlingExternalFalImport): PortableInput {
+  if (input.engineId === 'kling-v4-5-preview') return input.providerInput;
   const nullable = new Set({
     t2v: ['prompt', 'multi_prompt'], i2v: ['prompt', 'multi_prompt', 'end_image_url'],
     ref2v: ['prompt', 'multi_prompt', 'start_image_url', 'image_urls', 'video_urls', 'elements'],
@@ -56,7 +69,7 @@ function effectiveProviderInput(input: KlingExternalFalImport): KlingV4ExternalF
 }
 
 /** Traversal order is explicit, including every view of every authored subject. */
-export function klingV4ReferenceSlots(provider: KlingV4ExternalFalImport['providerInput']) {
+export function klingV4ReferenceSlots(provider: PortableInput) {
   const refs: { slotId: string; kind: 'image' | 'video'; providerUrl: string }[] = [];
   const add = (slotId: string, kind: 'image' | 'video', providerUrl?: string | null) => { if (providerUrl) refs.push({ slotId, kind, providerUrl }); };
   add('start_image_url', 'image', provider.start_image_url); add('end_image_url', 'image', provider.end_image_url);
@@ -91,6 +104,15 @@ export function parseKlingV4FlashExternalFalImport(value: unknown): KlingV4Flash
   return parsed;
 }
 
+export function parseKlingV45ExternalFalImport(value: unknown): KlingV45ExternalFalImport {
+  const parsed = previewSchema.parse(value);
+  if (parsed.endpoint !== KLING_V45_ENDPOINTS[parsed.mode]) throw new Error('IMPORT_ENDPOINT_MODE_MISMATCH');
+  const violation = getKlingV45ConstraintViolation(parsed.mode, parsed.providerInput);
+  if (violation) throw new Error('IMPORT_KLING_INPUT_INVALID:' + violation.message);
+  validateReferenceMappings(parsed);
+  return parsed;
+}
+
 function validateReferenceMappings(parsed: KlingExternalFalImport) {
   const slots = klingV4ReferenceSlots(parsed.providerInput);
   if (JSON.stringify(slots) !== JSON.stringify(parsed.references.map(({ slotId, kind, providerUrl }) => ({ slotId, kind, providerUrl })))) {
@@ -98,6 +120,16 @@ function validateReferenceMappings(parsed: KlingExternalFalImport) {
   }
   if (parsed.references.some(ref => ref.kind !== 'image' && ref.storedRepresentation)) throw new Error('IMPORT_REFERENCE_TRANSFORM_KIND');
   if (parsed.media.poster.url === parsed.media.preview.url) throw new Error('IMPORT_MEDIA_ROLES_MUST_DIFFER');
+}
+
+/** For the gallery column only. The original i2v request inherits its frame and has no aspect control. */
+export function klingV45MeasuredAspect(width: number, height: number) {
+  // The encoder rounds dimensions to whole blocks (e.g. 848x480 and 480x848).
+  return KLING_V45_ASPECT_RATIOS.find(ratio => {
+    if (ratio === 'auto') return false;
+    const [w, h] = ratio.split(':').map(Number);
+    return Math.abs(width * h / (height * w) - 1) < 0.025;
+  }) ?? `${width}:${height}`;
 }
 
 /** Reuse uses owned originals; the immutable externalImport keeps the historical provider URLs. */
@@ -113,7 +145,7 @@ export function klingV4ImportSettings(input: KlingExternalFalImport, assets: { p
   return {
     prompt: provider.prompt ?? '', negativePrompt: null,
     core: { durationSec, durationOption: durationSec === null ? null : String(durationSec),
-      resolution: provider.resolution ?? (input.engineId === 'kling-v4-flash' ? '720p' : '1080p'), aspectRatio: provider.aspect_ratio ?? (['t2v', 'ref2v'].includes(input.mode) ? '16:9' : null), audio: null, fps: null, iterationCount: 1, numFrames: null },
+      resolution: provider.resolution ?? (input.engineId === 'kling-v4-flash' ? '720p' : '1080p'), aspectRatio: provider.aspect_ratio ?? (['t2v', 'ref2v'].includes(input.mode) ? '16:9' : null), audio: input.engineId === 'kling-v4-5-preview' ? true : null, fps: null, iterationCount: 1, numFrames: null },
     advanced: { seed: null, multiPrompt: provider.multi_prompt ?? null, extraInputValues: null },
     refs: { imageUrl: ref('start_image_url')?.url ?? null, endImageUrl: ref('end_image_url')?.url ?? null,
       referenceImages: images ?? null, videoUrls: videos ?? (ref('video_url') ? [ref('video_url')!.url] : null),

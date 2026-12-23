@@ -163,6 +163,7 @@ const MODEL_MENU = buildMarketingModelMenu(listRuntimeModels());
 // its additional section and move to the front of the cinema navigation.
 export function buildMarketingVideoReleases(models: readonly RuntimeModelEntry[]): MarketingNavItem[] {
   return publishedModelMenuEntries(models, [
+    { slug: 'kling-v4-5-preview', label: 'Kling 4.5 Preview' },
     { slug: 'seedance-2-6', label: 'Seedance 2.6' },
     { slug: 'seedance-2-6-flash', label: 'Seedance 2.6 Flash' },
   ]).map(({ slug, label, brandId }) => ({
@@ -188,7 +189,9 @@ const PRIORITY_EXAMPLES = PRIORITY_EXAMPLE_FAMILIES.flatMap(id => EXAMPLES_MENU.
 const OTHER_EXAMPLES = EXAMPLES_MENU.filter(item => !PRIORITY_EXAMPLE_FAMILIES.includes(item.slug));
 const FOOTER_EXAMPLES_MENU: LabeledSlug[] = [...PRIORITY_EXAMPLES, ...OTHER_EXAMPLES];
 
-const COMPARE_MENU: LabeledSlug[] = [
+const COMPARE_MENU: Array<LabeledSlug & { replaces?: string }> = [
+  { slug: 'kling-v4-5-preview-vs-seedance-2-6', label: 'Kling 4.5 Preview vs Seedance 2.6', replaces: 'wan-3-vs-wan-3-prime' },
+  { slug: 'kling-v4-vs-kling-v4-5-preview', label: 'Kling 4.0 vs Kling 4.5 Preview', replaces: 'seedance-2-5-vs-wan-3' },
   { slug: 'happywan-vs-seedance-2-5', label: 'HappyWan vs Seedance 2.5' },
   { slug: 'happywan-vs-wan-3', label: 'HappyWan vs Wan 3' },
   { slug: 'seedance-2-5-vs-seedance-2-5-flash', label: 'Seedance 2.5 vs Flash' },
@@ -240,7 +243,15 @@ export const MARKETING_FOOTER_EXAMPLES: MarketingNavItem[] = FOOTER_EXAMPLES_MEN
 
 export function buildMarketingCompareMenu(models: readonly RuntimeModelEntry[]): LabeledSlug[] {
   const isPublishedComparisonSlug = createPublishedComparisonSlugLookup(models);
-  const published = COMPARE_MENU.filter(({ slug }) => isPublishedComparisonSlug(slug));
+  // Keep the classic menu bounded. Both earlier pairs remain in the cinema
+  // recommendations where indexable, and return here if a release is withdrawn.
+  const replaced = new Set<string>();
+  const published: LabeledSlug[] = [];
+  for (const { replaces, ...item } of COMPARE_MENU) {
+    if (replaced.has(item.slug) || !isPublishedComparisonSlug(item.slug)) continue;
+    published.push(item);
+    if (replaces) replaced.add(replaces);
+  }
   const capacity = 10 + published.filter(({ slug }) => ['kling-v4-vs-kling-v4-flash', 'seedance-2-5-vs-seedance-2-5-flash'].includes(slug)).length;
   return published.slice(0, capacity);
 }

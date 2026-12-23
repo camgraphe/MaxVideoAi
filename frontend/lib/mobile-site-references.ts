@@ -1,6 +1,6 @@
 import { FEATURES } from '../content/feature-flags';
 import { VIDEO_MEDIA_FIELD_CANDIDATES } from './video-media-field-candidates';
-import { isKlingV4FalQueueEngineId } from '../src/lib/kling-v4-family';
+import { isKlingV4SubjectEngineId } from '../src/lib/kling-v4-family';
 import {
   supportsWorkspaceKlingV3Controls,
   workspaceKlingSubjectsActive,
@@ -190,7 +190,7 @@ export function projectMobileSiteReferences(
           fieldId: 'elements',
           role: 'subject',
           min: 0,
-          ...(isKlingV4FalQueueEngineId(engine.id) ? { max: 7 } : mode === 'v2v' ? { max: 3 } : {}),
+          ...(isKlingV4SubjectEngineId(engine.id) ? { max: 7 } : mode === 'v2v' ? { max: 3 } : {}),
         });
       }
       if (

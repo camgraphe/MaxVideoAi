@@ -1,0 +1,92 @@
+{
+  "passenger": {
+    "seoTitle": "Kling 4.5 Preview multi-shot action and camera cuts",
+    "h1": "How a motorcycle chase keeps its direction across cuts",
+    "metaDescription": "Watch an 18-second chase cut between a motorcycle and a train. Reuse the full Kling 4.5 prompt to test screen direction, camera distance and native sound.",
+    "shortDescription": "Follow the train wheels, the rider and the wide view of the viaduct. Each cut adds a piece of spatial information before the rider reveals what she is carrying.",
+    "editorialPromptBreakdown": "The text asks for eight camera positions. Close-ups of turning wheels set a rhythm before the wide shot establishes the distance between the motorcycle and the carriage. Watch the toy in midair, where the path briefly looks weightless. Try holding the wide angle through the throw and compare the trajectory in a new 480p take.",
+    "targetKeyword": "Kling 4.5 multi-shot chase",
+    "intent": "camera-motion"
+  },
+  "going-up": {
+    "seoTitle": "Kling 4.5 Preview vertical video and character scale",
+    "h1": "How a hotel elevator frames a giant in a vertical shot",
+    "metaDescription": "See a 9:16 creature reveal in a narrow elevator. Reuse the 14-second Kling 4.5 text prompt to test staging, scale and a change of light in vertical video.",
+    "shortDescription": "The bellhop gives the viewer a human measure of the elevator. An eye appears high above him, and the light from the stage finally makes the creature’s size clear.",
+    "editorialPromptBreakdown": "The prompt places the bellhop below the eye in a tall frame. That makes the viewer look up before the elevator opens. The pink ribbon is easiest to spot against the brighter stage. Try a slower change in light and keep the eye in the top third of the frame.",
+    "targetKeyword": "Kling 4.5 vertical creature reveal",
+    "intent": "prompt-example"
+  },
+  "tango": {
+    "seoTitle": "Kling 4.5 Preview first and last frame animation",
+    "h1": "How two reference images turn a fencing duel into a tango",
+    "metaDescription": "Compare two source images with the nine-second Kling 4.5 video. Reuse the opening duel and the final dance pose to try a different transition between them.",
+    "shortDescription": "The first frame introduces two fencers. The second sets a low-angle tango dip. The camera moves through their footwork, a musician’s reaction and the falling foils on the way to the final pose.",
+    "editorialPromptBreakdown": "The two images supply the opening and closing compositions. The prompt makes the metal clashes set the tempo and calls for a close-up of the feet. That cut helps the duel turn into a dance. Keep the two frames and replace the reaction shot with a longer view of the footwork to compare continuity.",
+    "targetKeyword": "Kling 4.5 first and last frame",
+    "intent": "image-to-video"
+  },
+  "blue-hour": {
+    "seoTitle": "Kling 4.5 Preview anime motion and sound design",
+    "h1": "How a hand-drawn ray crosses a rain-soaked city",
+    "metaDescription": "Watch a 19-second anime sequence shift from rushing rain to a quiet encounter at sea. Reuse the Kling 4.5 prompt to test speed lines, scale and sound.",
+    "shortDescription": "Ink lines and the clatter of metal stairs carry the courier through the storm. As the sound drops away, the frame opens up and the difference in size between the two rays becomes clear.",
+    "editorialPromptBreakdown": "The text asks for the speed lines of a sports manga and the stillness of a painted seascape. Listen for the gap in the rain around twelve seconds and the two calls that follow. The pickup happens between shots. Try adding a close-up of the courier’s hands there if that action matters to your story.",
+    "targetKeyword": "Kling 4.5 anime video",
+    "intent": "audio-enabled"
+  },
+  "birthday": {
+    "seoTitle": "Kling 4.5 Preview stop-motion comedy with native sound",
+    "h1": "How a fire brigade of felt mice lands a silent gag",
+    "metaDescription": "Watch a nine-second stop-motion rescue with a siren, a pause and a splash. Reuse the Kling 4.5 text prompt to compare comic timing across 480p drafts.",
+    "shortDescription": "Felt firefighters rush to a birthday candle in a tiny engine. A sudden break in the sound gives the audience time to see what happened before the hose finally fires.",
+    "editorialPromptBreakdown": "The sound cue does much of the editing work. The prompt asks for a frantic snare and a squeaky siren, then silence before the wet impact. Watch the firefighter blink after the splash. To change the timing, keep the same shots and let the silence last one extra beat.",
+    "targetKeyword": "Kling 4.5 stop-motion comedy",
+    "intent": "audio-enabled"
+  },
+  "last-show": {
+    "seoTitle": "Kling 4.5 Preview match cuts across two time periods",
+    "h1": "How a cinema dance links color and monochrome footage",
+    "metaDescription": "See a 36-second Kling 4.5 sequence alternate between a projectionist and an old home movie. Reuse the wide-screen prompt to test match cuts and repeated gestures.",
+    "shortDescription": "Warm color anchors the present, while the projected film stays monochrome. A pendant and two taps of a shoe connect the projectionist to the child dancing on her father’s feet.",
+    "editorialPromptBreakdown": "The prompt assigns a different image texture to each period and repeats the same small movement. Listen for the shoe taps near the end. In the dance, the hand and its shadow briefly drift apart. Try using only the two taps as the visual and sound bridge and compare how quickly the connection becomes clear.",
+    "targetKeyword": "Kling 4.5 cinematic match cuts",
+    "intent": "prompt-example"
+  },
+  "red-corner": {
+    "seoTitle": "Kling 4.5 Preview dialogue and sound bridges",
+    "h1": "How a boxing bell cuts to a classroom singalong",
+    "metaDescription": "Watch a 12-second Kling 4.5 comedy use a bell to connect two spaces. Reuse the original prompt to test a spoken cue, a group reply and a reaction shot.",
+    "shortDescription": "The first half plays like a heavyweight boxing drama. The bell changes the setting, and the children’s answer changes the meaning of the boxer’s intense expression.",
+    "editorialPromptBreakdown": "The text asks for one misleading sound cut. Follow the bell into the classroom, then listen for the group response to “Meow!” The coach’s face changes in a reverse angle early on. Try holding the boxer in a single close-up until the bell to see whether that removes the distracting change.",
+    "targetKeyword": "Kling 4.5 dialogue and sound bridge",
+    "intent": "audio-enabled"
+  },
+  "fetch": {
+    "seoTitle": "Kling 4.5 Preview clay animation and radio dialogue",
+    "h1": "How a lunar flag chase cuts back to mission control",
+    "metaDescription": "Watch a clay dog run across a crater in a 15-second sci-fi comedy. Reuse the Kling 4.5 prompt for a 4:3 frame, radio dialogue and a cut to mission control.",
+    "shortDescription": "A dog grabs the flag and races over the lunar surface. A cut to the monitor in Houston shifts the viewpoint just before the controller speaks into the microphone.",
+    "editorialPromptBreakdown": "The text specifies clay thumbprints, wool hair and a bark heard over the radio. The lunar puppets show more handmade texture than the controller in Houston. Try repeating the clay and wool instructions in the mission control shot while keeping the radio cue unchanged.",
+    "targetKeyword": "Kling 4.5 clay animation",
+    "intent": "model-demo"
+  },
+  "night-music": {
+    "seoTitle": "Kling 4.5 Preview action-synced sound effects",
+    "h1": "How a museum thief turns laser beams into a harp",
+    "metaDescription": "Hear a laser alarm become a harp in a 16-second Kling 4.5 heist. Reuse the original prompt to test note timing, camera cuts and the echo of a marble room.",
+    "shortDescription": "The first note changes the scene. The overhead view lays out the red beams, and the cut to the guard turns the attempted robbery into an impromptu performance.",
+    "editorialPromptBreakdown": "The prompt ties each note to contact with a beam and leaves the room echo audible. The opening note makes that rule clear, though later finger positions do not match every note. Try asking for three widely spaced plucks and holding the same camera angle through all three.",
+    "targetKeyword": "Kling 4.5 synchronized sound effects",
+    "intent": "audio-enabled"
+  },
+  "route-nine": {
+    "seoTitle": "Kling 4.5 Preview 45-second storytelling with dialogue",
+    "h1": "How a night bus carries a 45-second underwater story",
+    "metaDescription": "Watch one 45-second Kling 4.5 generation in 21:9 with dialogue, engine noise and an underwater reveal. Reuse the full scene-by-scene text prompt.",
+    "shortDescription": "A knock on the window starts the journey. The bus and the sound of its engine tie the shots together as the passengers move from a working port into an underwater world.",
+    "editorialPromptBreakdown": "The prompt brings the voices close over the engine and uses a stop bell and returning gulls to mark the journey home. The destination display briefly reads 12 despite the film title. Try identifying the bus by a painted symbol or a distinctive color if the route must stay recognizable across shots.",
+    "targetKeyword": "Kling 4.5 45-second video",
+    "intent": "prompt-example"
+  }
+}

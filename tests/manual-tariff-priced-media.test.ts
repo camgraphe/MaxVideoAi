@@ -18,6 +18,10 @@ test('real generation zero media counts and unused source metadata resolve the c
     const context = { ...scenario.context, referenceImageCount: scenario.context.referenceImageCount ?? 0,
       inputImageCount: scenario.context.inputImageCount ?? 0, inputVideoDurationSec: scenario.context.inputVideoDurationSec ?? 0 };
     assert.deepEqual(project(context).selector, scenario.selector, scenario.id);
+    if (scenario.modelId === 'kling-v4-5-preview') {
+      assert.throws(() => project({ ...context, inputVideoDurationSec: 3.25 }), /Unsupported Kling 4.5 Preview tariff selection/, scenario.id);
+      continue;
+    }
     if (!['gemini-omni-flash', 'wan-3', 'wan-3-prime', 'kling-v4', 'kling-v4-flash', 'happywan', 'happywan-prime'].includes(scenario.modelId)
       && !supportsSeedanceInputTariff(scenario.modelId,scenario.selector.mode,scenario.selector.billingInputType)) {
       const extra = { ...context, inputVideoDurationSec: 3.25 };

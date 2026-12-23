@@ -6,6 +6,8 @@ import { isSeedance26EngineId } from '@/lib/seedance-model-variants';
 import { MAGI_2_ID } from '@/lib/magi-2';
 import { getHappyWanEditorialPreviewKey, isCinematicPreviewMediaUrl } from './model-page-cinematic-editorial-review';
 import { getMagi2CapabilityDemo } from './model-page-magi-2-films';
+import { KLING_V45_ID } from '@/config/fal-engines/kling-v4-5-preview';
+import { klingCapabilityFilm } from './model-page-kling-v45-films';
 
 const digest = z.string().regex(/^[a-f0-9]{64}$/);
 const mediaUrl = z.string().regex(/^(?:\/api\/preview-media\/happywan\/modes|https:\/\/media\.maxvideoai\.com\/editorial\/public\/model-examples\/happywan-modes)\/[a-f0-9]{64}\.(?:webp|mp4|m4a)$/);
@@ -16,6 +18,7 @@ const base = { src: mediaUrl, originalSha256: digest };
 const asset = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('image'), ...base, ...dimensions }),
   z.object({ kind: z.literal('video'), ...base, ...dimensions, poster: mediaUrl, audio: z.boolean(), durationSeconds: z.number().positive(),
+    displayFormat: z.string().optional(),
     filmstrip: filmstrip.optional() }),
   z.object({ kind: z.literal('audio'), ...base, durationSeconds: z.number().positive() }),
 ]);
@@ -45,6 +48,7 @@ export function getCapabilityDemoMedia(modelSlug: string, capabilityId: string, 
     return found ? { ...found.demo, jobId: found.film.jobId } : null;
   }
   if (modelSlug === MAGI_2_ID) return getMagi2CapabilityDemo(capabilityId, publicGallery);
+  if (modelSlug === KLING_V45_ID) return klingCapabilityFilm(capabilityId, publicGallery);
   const demo = data.models[modelSlug]?.[capabilityId];
   if (!demo) return undefined;
   // Keep the mode's authored copy and actions while its reviewed media is pending.

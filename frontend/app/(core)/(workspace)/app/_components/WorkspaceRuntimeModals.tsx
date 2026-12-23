@@ -18,6 +18,12 @@ import type {
 } from '../_lib/workspace-assets';
 import type { WorkspaceAuthGateModalProps } from './WorkspaceAuthGateModal';
 import type { WorkspaceTopUpModalProps } from './WorkspaceTopUpModal';
+import type { KlingDraftReviewModalProps } from './KlingDraftReviewModal.client';
+
+const KlingDraftReviewModal = dynamic<KlingDraftReviewModalProps>(
+  () => import('./KlingDraftReviewModal.client').then((mod) => mod.KlingDraftReviewModal),
+  { ssr: false }
+);
 
 const AssetLibraryModal = dynamic<AssetLibraryModalProps>(
   () => import('@/components/library/AssetLibraryModal').then((mod) => mod.AssetLibraryModal),
@@ -43,6 +49,7 @@ export function WorkspaceRuntimeModals({
   engine,
   mode,
   workflowIntent,
+  klingDraftReview,
   viewerGroup,
   onCloseViewer,
   onRefreshJob,
@@ -95,6 +102,7 @@ export function WorkspaceRuntimeModals({
   engine?: EngineCaps;
   mode?: Mode;
   workflowIntent?: Mode | null;
+  klingDraftReview?: KlingDraftReviewModalProps | null;
   viewerGroup: VideoGroup | null;
   onCloseViewer: () => void;
   onRefreshJob: (jobId: string) => Promise<void>;
@@ -150,7 +158,9 @@ export function WorkspaceRuntimeModals({
   const imports = useLibraryImportQueue(owner ?? undefined, queueContext.current);
   return (
     <>
-      {viewerGroup ? (
+      {klingDraftReview ? (
+        <KlingDraftReviewModal key={`${klingDraftReview.account.userId}:${klingDraftReview.jobId}`} {...klingDraftReview} />
+      ) : viewerGroup ? (
         <GroupViewerModal
           group={viewerGroup}
           onClose={onCloseViewer}

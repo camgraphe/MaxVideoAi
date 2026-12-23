@@ -10,6 +10,7 @@ import { workspaceModelReviewCopy } from './workspace-model-review-copy';
 import { getEngineModeLabel } from './workspace-engine-helpers';
 
 import { preparePickerScenario, pickerAudioControl, type PickerScenario } from './workspace-picker-scenario';
+import { isKlingV45EngineId } from '@/lib/kling-v4-5-preview-controls';
 
 type PickerPreparedOption = EnginePickerOption & { request: PreflightClientRequest | null; iterations: number };
 export function buildWorkspacePickerOptions({ current, engines, locale, memberTier, disabledEngineReasons, overrides }: {
@@ -52,8 +53,9 @@ export function buildWorkspacePickerOptions({ current, engines, locale, memberTi
         ? audioCopy.retainedSourceAudio
         : candidate.engine.audio ? `${audioControl.label}: ${audioCopy.includedAudio}` : audioControl.value;
     const operationLabel = sourceWorkflow ? currentModel ? getEngineModeLabel(engine.id, candidateMode, locale) : (fr ? 'Créer' : es ? 'Crear' : 'Create') : null;
+    const resolution = candidate.setup.form.resolution?.toLowerCase();
     const summary = [operationLabel, Number.isFinite(candidate.effectiveDurationSec) ? `${candidate.effectiveDurationSec} s` : null,
-      candidate.setup.form.resolution?.toLowerCase(), audioLabel,
+      isKlingV45EngineId(engine.id) && resolution === '480p' ? 'Draft 480p' : resolution, audioLabel,
       candidate.setup.form.iterations > 1 ? `×${candidate.setup.form.iterations}` : null].filter(Boolean).join(' · ');
     const settingLabels: Record<string, string> = fr ? { fps: 'Images par seconde', output_format: 'Format du fichier', enable_prompt_expansion: 'Amélioration du prompt' }
       : es ? { fps: 'Fotogramas por segundo', output_format: 'Formato del archivo', enable_prompt_expansion: 'Mejora del prompt' }

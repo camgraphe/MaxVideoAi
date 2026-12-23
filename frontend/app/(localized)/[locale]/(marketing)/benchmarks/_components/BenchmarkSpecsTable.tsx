@@ -55,7 +55,9 @@ export function BenchmarkSpecsTable({ copy, locale, rows }: BenchmarkSpecsTableP
                   </Link>
                 </th>
                 <td className="px-5 py-4 text-sm font-medium text-text-primary">{row.maxDuration}</td>
-                <td className="px-5 py-4 text-sm font-medium text-text-primary">{row.maxResolution}</td>
+                <td className="px-5 py-4 text-sm font-medium text-text-primary">
+                  {row.nativeDraft ? `Draft ${row.nativeDraft}` : row.maxResolution}
+                </td>
                 <td className="px-5 py-4 text-sm font-medium text-text-primary">{row.releaseDate}</td>
                 <td className="px-5 py-4">
                   <div className="flex max-w-[230px] flex-wrap gap-1.5">

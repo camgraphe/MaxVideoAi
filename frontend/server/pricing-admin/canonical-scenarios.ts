@@ -4,7 +4,7 @@ import { isHappyWanEngineId } from '@/lib/happywan';
 import { isKlingImageV4EngineId } from '@/lib/image/kling-image-v4';
 import { isNewSeedreamEngineId } from '@/lib/image/seedream-pricing';
 import { isGptImage26EngineId } from '@/lib/image/gptImage26';
-import { isKlingV4FalQueueEngineId } from '@/lib/kling-v4-family';
+import { isKlingV4SubjectEngineId } from '@/lib/kling-v4-family';
 import {
   quoteCanonicalPricing,
   resolvePricingPolicy,
@@ -28,7 +28,7 @@ import { isRecastPolicySelector, validateRecastPolicyRule } from './recast-polic
 export function hasDedicatedCustomerTariff(engineId: string): boolean {
   return isSeedance26EngineId(engineId) || engineId === MAGI_2_ID || isHappyWanEngineId(engineId) || engineId === 'seedance-2-5-flash'
     || isNewSeedreamEngineId(engineId) || [NANO21_ENGINE_ID, NANO_BANANA_3_ENGINE_ID].includes(engineId)
-    || isKlingV4FalQueueEngineId(engineId) || isGptImage26EngineId(engineId)
+    || engineId === 'kling-v4-5-preview' || isKlingV4SubjectEngineId(engineId) || isGptImage26EngineId(engineId)
     || isKlingImageV4EngineId(engineId);
 }
 
@@ -226,17 +226,18 @@ function quoteCanonicalScenarios(
           reason: 'product_policy_not_authoritative', warning: 'Recast requires an exact scoped supplier-cost pricing rule; its current price is unavailable.',
           policyProvenance: { source: policy.source, matchedBy: policy.matchedBy, sourceRuleId: policy.sourceRuleId, compatibilityProfile: profileId } };
       }
-      if (scenario.engineId === MAGI_2_ID || isHappyWanEngineId(scenario.engineId)) {
+      if (scenario.engineId === 'kling-v4-5-preview' || scenario.engineId === MAGI_2_ID || isHappyWanEngineId(scenario.engineId)) {
         return { status: 'unsupported', scenarioId: scenario.id, engineId: scenario.engineId, surface: scenario.surface,
           reason: 'product_policy_not_authoritative',
-          warning: scenario.engineId === MAGI_2_ID ? 'MAGI-2 requires an active customer tariff for the selected settings.'
+          warning: scenario.engineId === 'kling-v4-5-preview' ? 'Kling 4.5 Preview uses approved customer tariffs for the selected mode, resolution and duration.'
+            : scenario.engineId === MAGI_2_ID ? 'MAGI-2 requires an active customer tariff for the selected settings.'
             : 'HappyWan uses active customer rates per output and input second.',
           policyProvenance: { source: policy.source, matchedBy: policy.matchedBy, sourceRuleId: policy.sourceRuleId, compatibilityProfile: profileId } };
       }
       if (hasDedicatedCustomerTariff(scenario.engineId)) {
         return { status: 'unsupported', scenarioId: scenario.id, engineId: scenario.engineId, surface: scenario.surface,
           reason: 'product_policy_not_authoritative',
-          warning: isSeedance26EngineId(scenario.engineId) ? 'Seedance 2.6 requires an approved exact customer tariff.' : isKlingImageV4EngineId(scenario.engineId) ? 'Kling Image 4.0 requires an approved exact customer tariff.' : scenario.engineId === 'seedance-2-5-flash' ? 'Seedance 2.5 Flash requires approved customer tariffs; legacy percentage-policy previews cannot reprice it.' : isNewSeedreamEngineId(scenario.engineId) ? 'Seedream 5.5 and Flash use versioned per-image customer tariffs; percentage-policy previews cannot reprice them.' : isGptImage26EngineId(scenario.engineId) ? 'GPT Image 2.6 requires reviewed customer tariffs; supplier input costs remain unqualified.' : isKlingV4FalQueueEngineId(scenario.engineId)
+          warning: isSeedance26EngineId(scenario.engineId) ? 'Seedance 2.6 requires an approved exact customer tariff.' : isKlingImageV4EngineId(scenario.engineId) ? 'Kling Image 4.0 requires an approved exact customer tariff.' : scenario.engineId === 'seedance-2-5-flash' ? 'Seedance 2.5 Flash requires approved customer tariffs; legacy percentage-policy previews cannot reprice it.' : isNewSeedreamEngineId(scenario.engineId) ? 'Seedream 5.5 and Flash use versioned per-image customer tariffs; percentage-policy previews cannot reprice them.' : isGptImage26EngineId(scenario.engineId) ? 'GPT Image 2.6 requires reviewed customer tariffs; supplier input costs remain unqualified.' : isKlingV4SubjectEngineId(scenario.engineId)
             ? 'Kling 4 uses approved customer tariffs; legacy percentage-policy previews cannot reprice it.'
             : 'Nano Banana 2.1 uses its fixed per-image customer tariff; percentage-policy previews cannot reprice it.',
           policyProvenance: { source: policy.source, matchedBy: policy.matchedBy, sourceRuleId: policy.sourceRuleId, compatibilityProfile: profileId } };

@@ -67,7 +67,8 @@ export function buildAllModelComparisonScenarios(auditScenarios: PricingAuditSce
       mode,
       resolution,
       durationSec,
-      input: image ? { quantity: 1, referenceImageCount: 0 } : { audio: false, aspectRatio: entry.engine.aspectRatios[0] ?? '16:9' },
+      input: image ? { quantity: 1, referenceImageCount: 0 }
+        : { audio: entry.id === 'kling-v4-5-preview', aspectRatio: entry.engine.aspectRatios[0] ?? '16:9' },
     };
     return [{ scenario, entry }];
   });

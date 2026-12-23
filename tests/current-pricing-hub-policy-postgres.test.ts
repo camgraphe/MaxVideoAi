@@ -1,15 +1,20 @@
+import { klingV45PresetInputs } from './helpers/kling-v4-5-preview-launch-presets';
 import { seedance26PresetInputs, seedance26PricingIds } from './helpers/seedance-26-launch-presets';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import type { PoolClient, QueryResult } from 'pg';
+import { NextRequest } from 'next/server';
+import { POST as publicQuote } from '../frontend/app/api/pricing/quote/route';
 
-import { getBaseEnginesByCategory } from '../frontend/src/lib/engines';
+import { getBaseEngineIncludingHidden, getBaseEnginesByCategory } from '../frontend/src/lib/engines';
+import { computeMarketingPricePoints } from '../frontend/src/lib/pricing-marketing';
+import { computeConfiguredPreflight } from '../frontend/src/server/engines';
 import { getDb } from '../frontend/src/lib/db';
 import type { PublicModelQuoteInput } from '../frontend/lib/pricing-public-model-contract';
 import { buildCurrentPricingHubData as buildHub } from '../frontend/app/(localized)/[locale]/(marketing)/pricing/_lib/currentPricingHubData';
 import { createScopedPublicModelQuoter, quotePublicModelScenario, resolvePublicModelScenario } from '../frontend/server/pricing/quote-public-model-scenario';
-import { confirmCustomerTariffChange, previewCustomerTariffChange } from '../frontend/server/pricing-admin/customer-tariff-service';
+import { confirmCustomerTariffChange, loadCustomerTariffScenarioDetail, previewCustomerTariffChange } from '../frontend/server/pricing-admin/customer-tariff-service';
 import { startDisposablePostgres, type DisposablePostgres } from './helpers/disposable-postgres';
 
 type Counts = Record<'policy' | 'begin' | 'state' | 'selected' | 'commit' | 'rollback' | 'other', number>;
@@ -59,7 +64,7 @@ const happyWanPresetInputs: PublicModelQuoteInput[] = ['happywan', 'happywan-pri
 const magiPresetInputs: PublicModelQuoteInput[] = ([[10, false], [8, false], [10, true]] as const)
   .map(([durationSec, audio]) => ({ modelId: 'magi-2', mode: 't2v', durationSec, resolution: '1080p', audio }));
 // Every new launch preset adds one attempt and its own tariff transaction.
-const launchPresetCount = nano3Inputs.length + klingLaunchInputs.length + happyWanPresetInputs.length + magiPresetInputs.length + seedance26PresetInputs.length;
+const launchPresetCount = nano3Inputs.length + klingLaunchInputs.length + happyWanPresetInputs.length + magiPresetInputs.length + seedance26PresetInputs.length + klingV45PresetInputs.length;
 const modelQuoteAttempts = 153 + launchPresetCount;
 // The two existing H3 base presets now reach their zero-extra-reference tariff.
 const h3BaseResolutions = ['768P', '4K'];
@@ -123,6 +128,7 @@ test('default Pricing shares one successful policy read while preserving every i
       const klingInputs: PublicModelQuoteInput[] = [];
       const seedance26Inputs: PublicModelQuoteInput[] = [];
       const magiInputs: PublicModelQuoteInput[] = [];
+      const klingV45Inputs: PublicModelQuoteInput[] = [];
       const happyWanInputs: PublicModelQuoteInput[] = [];
       const h3Inputs: PublicModelQuoteInput[] = [];
       const baseline = await buildCurrentPricingHubData(locale, async input => {
@@ -131,6 +137,7 @@ test('default Pricing shares one successful policy read while preserving every i
         if (input.modelId === 'flux-3-max') maxInputs.push(input);
         if (seedance26PricingIds.includes(input.modelId)) seedance26Inputs.push(input);
         if (input.modelId === 'magi-2') magiInputs.push(input);
+        if (input.modelId === 'kling-v4-5-preview') klingV45Inputs.push(input);
         if (input.modelId === 'happywan' || input.modelId === 'happywan-prime') happyWanInputs.push(input);
         if (input.modelId === 'nano-banana-2-1') nativeInputs.push(input);
         if (input.modelId === 'nano-banana-3') nano3QuoteInputs.push(input);
@@ -154,6 +161,10 @@ test('default Pricing shares one successful policy read while preserving every i
       assert.deepEqual(seedance26Inputs.map(input => resolvePublicModelScenario(input)?.selector), seedance26PresetInputs.map(input => ({
         engineId: input.modelId, mode: 't2v', resolution: input.resolution, durationSec: String(input.durationSec),
         aspectRatio: '16:9', billingInputType: 'no_video_input',
+      })));
+      assert.deepEqual(klingV45Inputs, klingV45PresetInputs);
+      assert.deepEqual(klingV45Inputs.map(input => resolvePublicModelScenario(input)?.selector), klingV45PresetInputs.map(input => ({
+        engineId: input.modelId, mode: 't2v', resolution: input.resolution, durationSec: String(input.durationSec),
       })));
       assert.deepEqual(magiInputs, magiPresetInputs);
       assert.deepEqual(magiInputs.map(input => resolvePublicModelScenario(input)?.selector), magiPresetInputs.map(input => ({
@@ -238,6 +249,55 @@ test('active and missing tariff cells preserve complete EN/FR/ES hub output and 
           commit: tariffTransactions, rollback: 0, other: 0 });
       }
     }
+  });
+});
+
+test('Kling 4.5 HTTP prices follow active per-mode tariffs and expose no draft conversion controls', async () => {
+  await fixture(async (database, observe) => {
+    const modelId = 'kling-v4-5-preview';
+    const settings = { modelId, mode: 'i2v', resolution: '1080p', durationSec: 10 };
+    const request = async (input: Record<string, unknown>) => {
+      const response = await publicQuote(new NextRequest('http://localhost/api/pricing/quote', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(input),
+      }));
+      assert.equal(response.headers.get('Cache-Control'), 'no-store');
+      return response.json();
+    };
+    assert.deepEqual(await request(settings), { status: 'unavailable' });
+    await database.pool.query('UPDATE app_customer_tariff_state SET active = TRUE');
+    observe.reset();
+    for (const invalid of [{ durationSec: 2 }, { durationSec: 46 }, { durationSec: 5.1 }, { resolution: '720p' },
+      { resolution: undefined }, { mode: undefined }, { durationSec: undefined }, { audio: false }, { aspectRatio: '16:9' },
+      { draftId: 'draft' }, { draft_id: 'draft' }, { draftJobId: 'draft' }, { workflowStep: 'final' }, { operation: 'finalize' }]) {
+      assert.deepEqual(await request({ ...settings, ...invalid }), { status: 'unavailable' });
+    }
+    assert.deepEqual(observe.counts, freshCounts(), 'unsupported settings reach neither policy nor tariff storage');
+    const before = await request(settings);
+    assert.equal(before.amountCents, 369);
+    assert.equal((await request({ ...settings, durationSec: 3, resolution: '480p' })).amountCents, 30);
+    assert.equal((await request({ ...settings, durationSec: 45, referenceImageCount: 2 })).amountCents, 1661);
+    const engine = getBaseEngineIncludingHidden(modelId)!;
+    const estimate = (mode: 't2v' | 'i2v', resolution: '480p' | '1080p') =>
+      computeConfiguredPreflight({ engine: modelId, mode, resolution, durationSec: 10 },
+        { resolvedEngine: engine, bootstrap: false });
+    assert.equal((await estimate('t2v', '480p')).total, 99);
+    assert.equal((await estimate('i2v', '1080p')).total, before.amountCents);
+    const points = await computeMarketingPricePoints(engine, { requireCurrentPolicy: true });
+    assert.deepEqual(points.map(point => [point.resolution, point.cents]), [['480p', 9.9], ['1080p', 36.9]]);
+    const detail = await loadCustomerTariffScenarioDetail(modelId, { mode: 'i2v', resolution: '1080p', durationSec: '10' });
+    assert.equal(detail.currentCents, 369);
+    assert.equal(detail.supplierComparison.supplierList.status, 'published_list_estimate');
+    assert.equal(detail.supplierComparison.supplierList.amountUsd, 2.46);
+    const change = { operation: 'create' as const, scenarioId: detail.scenarioId, customerCents: 375 };
+    const preview = await previewCustomerTariffChange(change);
+    assert.equal(preview.previousCell?.source, 'versioned');
+    await confirmCustomerTariffChange(change, preview.fingerprint, actor, () => {});
+    const after = await request({ ...settings, referenceImageCount: 2 });
+    assert.equal(after.amountCents, 375);
+    assert.equal((await estimate('i2v', '1080p')).total, after.amountCents);
+    assert.notEqual(after.revision, before.revision);
+    assert.equal((await request({ ...settings, mode: 't2v' })).amountCents, 369);
+    assert.equal((await request({ ...settings, resolution: '480p' })).amountCents, 99);
   });
 });
 

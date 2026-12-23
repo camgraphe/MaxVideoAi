@@ -2,7 +2,8 @@ import { parseDurationOptionValue } from '@/components/settings-controls/setting
 import type { AssetFieldRole } from '@/components/composer/composer-types';
 import type { KlingElementState } from '@/components/KlingElementsBuilder';
 import { parseFlux3MaxKeyframeIndexes } from '@/lib/flux-3-max';
-import { isKlingV4FalQueueEngineId } from '@/lib/kling-v4-family';
+import { isKlingV4FalQueueEngineId, isKlingV4SubjectEngineId } from '@/lib/kling-v4-family';
+import { isKlingV45EngineId } from '@/lib/kling-v4-5-preview-controls';
 import { getMediaInputEligibility } from '@/lib/media-input-eligibility';
 import { resolveEngineReferenceBudget } from '@/lib/reference-budget';
 import { getVideoSchemaControlConstraintViolation } from '@/lib/video-input-schema';
@@ -141,7 +142,8 @@ export function projectCreatePreferences(form: FormState, engine: EngineCaps, mo
 
   const defaults = coerceFormState(engine, mode, null);
   const caps = getModeCaps(engine, mode);
-  const resolution = (!caps?.resolutionLocked && preferences.resolution
+  // Entering Kling Draft should not silently turn a previous model's HD choice into a direct final take.
+  const resolution = isKlingV45EngineId(engine.id) ? form.resolution : (!caps?.resolutionLocked && preferences.resolution
     ? resolveExampleResolution(engine, mode, preferences.resolution) : null) ?? defaults.resolution;
   const aspectRatio = caps?.aspectRatio?.find(value => value === preferences.aspectRatio) ?? defaults.aspectRatio;
   if (videoDurationPolicy(engine, mode, caps) !== 'requested') return { ...form, resolution, aspectRatio };
@@ -288,7 +290,7 @@ export function projectCreateSubjects({
   });
   const klingElements: KlingElementState[] = [];
   const remaining = new Map<string, WorkspaceParkedCreateSubject>();
-  const targetV4 = isKlingV4FalQueueEngineId(engine.id);
+  const targetV4 = isKlingV4SubjectEngineId(engine.id);
   const fields = getWorkspaceMediaFields(engine);
   for (const entry of [...active, ...parked]) {
     if (klingElements.some(element => element.id === entry.element.id)) continue;
@@ -296,7 +298,7 @@ export function projectCreateSubjects({
     const { submissionMode, supportsKlingV3Controls } = resolveWorkspaceWorkflow({ engine, form, inputAssets, klingElements: proposed });
     const mode = { selectedEngineId: engine.id, submissionMode, supportsKlingV3Controls };
     if (
-      targetV4 === isKlingV4FalQueueEngineId(entry.engineId)
+      targetV4 === isKlingV4SubjectEngineId(entry.engineId)
       && WORKSPACE_CREATE_MODES.includes(submissionMode)
       && workspaceKlingSubjectsActive(mode)
       && workspaceAssetsSupportMode(fields, inputAssets, submissionMode)

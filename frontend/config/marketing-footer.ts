@@ -24,7 +24,9 @@ export const FOOTER_COMPARISONS = select(MARKETING_NAV_COMPARE, [
   'happywan-vs-seedance-2-5',
   'happywan-vs-wan-3',
   'seedance-2-5-vs-seedance-2-5-flash',
-  'kling-v4-vs-seedance-2-5',
+  MARKETING_NAV_COMPARE.some(item => item.key === 'kling-v4-5-preview-vs-seedance-2-6')
+    ? 'kling-v4-5-preview-vs-seedance-2-6'
+    : 'kling-v4-vs-seedance-2-5',
   // Established acquisition pages retained alongside current launches (D85 GSC).
   'seedance-2-0-vs-seedance-2-0-fast',
   'gemini-omni-flash-vs-veo-3-1',

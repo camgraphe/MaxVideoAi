@@ -110,6 +110,7 @@ export type CompareSpecValues = {
   referenceVideo: string;
   maxResolution: string;
   maxDuration: string;
+  nativeDraft?: string;
   generationDurations?: Array<{ mode: string; seconds: number[] }>;
   extensionDuration?: string;
   extensionCombinedLimit?: number;

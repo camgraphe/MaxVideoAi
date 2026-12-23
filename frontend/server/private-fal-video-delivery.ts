@@ -4,7 +4,7 @@ import { isOwnedPrivateVideoOutput } from '@/server/owned-private-video-output';
 import { ensureJobThumbnail } from '@/server/thumbnails';
 
 const ACTIVE = ['pending', 'queued', 'running', 'processing', 'in_progress'];
-export const HAPPYWAN_DELIVERY_LEASE_MS = 6 * 60_000;
+export const PRIVATE_FAL_DELIVERY_LEASE_MS = 6 * 60_000;
 
 /** The accepted provider request is the recovery identity. A receipt can enqueue it once without downloading. */
 export async function queuePrivateFalDelivery(job: { jobId: string; engineId: string; requestId: string }) {

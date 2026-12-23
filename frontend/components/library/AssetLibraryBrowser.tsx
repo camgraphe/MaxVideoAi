@@ -58,6 +58,7 @@ export type AssetBrowserAsset = MediaReadAccess & {
   canDelete?: boolean;
   jobId?: string | null;
   externalFalJobId?: string;
+  publicRecipeVideoId?: string;
   sourceOutputId?: string | null;
   isSaved?: boolean;
   savedAssetId?: string | null;

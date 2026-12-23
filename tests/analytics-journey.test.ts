@@ -202,6 +202,7 @@ test('Studio and MCP primary action attributes survive the bounded click project
 test('new public model identities survive generation projection without admitting private strings', () => {
   for (const [engine, mode] of [
     ['kling-v4', 'ref2v'], ['nano-banana-2-1', 'i2i'], ['kling-v4-flash', 'ref2v'],
+    ['kling-v4-5-preview', 't2v'], ['kling-v4-5-preview', 'i2v'],
     ['gpt-image-2-6-flare', 't2i'], ['gpt-image-2-6-sunburst', 'i2i'],
   ]) {
     assert.deepEqual(projectAllowedAnalyticsPayload('generation_started', {

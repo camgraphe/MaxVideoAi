@@ -5,6 +5,7 @@ import {videoDurationPolicy,videoInheritsSourceFraming,videoSourceDurationLabel,
 import clsx from 'clsx';
 import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
+import { klingV45ResolutionChoice } from '@/lib/kling-v4-5-preview-controls';
 import { formatResolutionLabel } from '@/lib/resolution-labels';
 import { matchesDurationOptionValue } from '@/components/settings-controls/settings-control-duration';
 import { SettingsAdvancedPanel } from '@/components/settings-controls/SettingsAdvancedPanel';
@@ -295,6 +296,8 @@ export function SettingsControls({
                 labelFor={(opt) => {
                   const resolutionCopy = controlsCopy.resolution;
                   const optionKey = String(opt);
+                  const takeLabel = klingV45ResolutionChoice(engine.id, optionKey, locale);
+                  if (takeLabel) return takeLabel;
                   const baseMap: Record<string, string> = {
                     '512P': '512P',
                     '768P': '768P',

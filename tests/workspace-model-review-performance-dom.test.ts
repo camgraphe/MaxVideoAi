@@ -76,11 +76,11 @@ async function mount(large = false) {
     const props = {
       suspended: true, activeDraft: {}, draft: {}, gallery: {}, generation: {}, inputSchema: {},
       handleRefreshJob: noop,
-      app: { engines, uiLocale: 'en', authStatus: 'authed', user: { id: 'model-review-performance' }, session: { access_token: 'synthetic-token' } },
+      app: { engines, engineMap: new Map(engines.map(engine => [engine.id, engine])), recentJobs: [], uiLocale: 'en', authStatus: 'authed', user: { id: 'model-review-performance' }, session: { access_token: 'synthetic-token' } },
       assets: { inputAssets: setup.inputAssets, setInputAssets: noop },
       composer: { selectedEngine: engines[0], applyPreparedForm: noop, handleEngineChange: noop },
       noticeState: { showNotice: noop }, previewState: {}, pricing: { setAuthModalOpen: noop },
-      renderState: { pendingGroups: [] },
+      renderState: { pendingGroups: [], renders: [] },
       routeForm: { ...setup, memberTier: 'Member', setKlingElements: noop, setPrompt: noop, setNegativePrompt: noop,
         setMultiPromptEnabled: noop, setMultiPromptScenes: noop, setShotType: noop, setVoiceIdsInput: noop, setCfgScale: noop },
     } as unknown as React.ComponentProps<typeof WorkspaceAppReadyView>;

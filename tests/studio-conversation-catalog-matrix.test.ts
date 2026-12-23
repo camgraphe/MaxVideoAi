@@ -25,7 +25,7 @@ const sourceDeps:AgentModelCatalogDeps={
 };
 const currentCertified=[
   ...['seedance-2-6','seedance-2-6-flash'].filter(id => getRuntimeModelById(id)?.publication.app.published),
-  'gpt-image-2-6-flare','gpt-image-2-6-sunburst','kling-v4-flash','kling-image-v4',
+  'gpt-image-2-6-flare','gpt-image-2-6-sunburst','kling-v4-flash','kling-v4-5-preview','kling-image-v4',
   'gemini-omni-flash','gpt-image-2-5-flare','gpt-image-2-5-sunburst','happy-horse-1-1','happywan','happywan-prime','magi-2',
   'kling-3-4k','kling-3-pro','kling-3-standard','kling-o3-4k','kling-o3-pro','kling-o3-standard','kling-v4',
   'luma-ray-3-2','luma-uni-1','luma-uni-1-max','minimax-h3','minimax-hailuo-02-text',
@@ -72,6 +72,11 @@ test('the real published catalog reaches Studio without the five-model pilot res
   const {catalog}=await services();
   assert.deepEqual(catalog.filter(entry=>getRuntimeModelById(entry.engine.id)?.lifecycle==='current').map(entry=>entry.engine.id).sort(),currentCertified.slice().sort());
   assert.deepEqual(catalog.find(entry=>entry.engine.id==='kling-v4')?.publicModes,['t2v','i2v','ref2v','v2v']);
+  const preview = catalog.find(entry => entry.engine.id === 'kling-v4-5-preview');
+  assert.deepEqual(preview?.publicModes, ['t2v', 'i2v']);
+  const details45 = studioVisualCapabilityDetails(preview!);
+  assert.equal(details45.maxReferences, 2);
+  assert.equal('subjectReferenceAllowance' in details45, false);
   for(const id of [...archive,'seedance-2-0-fast-byteplus'])
     assert.equal(catalog.some(entry=>entry.engine.id===id),false,id);
   assert.deepEqual(catalog.filter(entry=>getRuntimeModelById(entry.engine.id)?.lifecycle==='legacy').map(entry=>entry.engine.id).sort(),executableLegacy.slice().sort(),'Published legacy explicit choices remain executable.');
@@ -135,7 +140,7 @@ test('direct new video quotes also start at preview size without changing explic
     assert.equal(request.engineId,modelId);
     return request.settings;
   };
-  for (const [modelId,resolution] of [['happywan','480p'],['seedance-2-5','480p'],['wan-3','480p'],['kling-v4','720p'],['minimax-h3','480P']]) {
+  for (const [modelId,resolution] of [['happywan','480p'],['seedance-2-5','480p'],['wan-3','480p'],['kling-v4','720p'],['kling-v4-5-preview','480p'],['minimax-h3','480P']]) {
     const initial=await prepare(modelId);
     const exact=await prepare(modelId,resolution);
     assert.deepEqual(initial,exact,modelId);
@@ -143,8 +148,33 @@ test('direct new video quotes also start at preview size without changing explic
     assert.equal((await prepare(modelId,undefined,true)).durationSec,initial.durationSec);
   }
   assert.equal((await prepare('happywan','1080p')).resolution,'1080p');
+  assert.equal((await prepare('kling-v4-5-preview')).durationSec, 10);
+  assert.equal((await prepare('kling-v4-5-preview','1080p')).resolution, '1080p');
   assert.equal((await prepare('happywan',undefined,true)).resolution,'1080p');
   await assert.rejects(prepare('happywan','999p'),/resolution/);
+});
+
+test('Milo preserves the owned opening and closing images and inherits framing on Kling 4.5', async () => {
+  const {image, video} = await services();
+  const factories = {image: () => image, video: () => video, audio: () => { throw new Error('No audio request'); }} as StudioMediaFactories;
+  const ids = [assetId, 'ma_' + 'b'.repeat(32)];
+  const references = (['first_frame', 'last_frame'] as const).map((role, index) => ({
+    ref: { type: 'asset' as const, assetId: ids[index], kind: 'image' as const }, role,
+  }));
+  const prepare = (aspectRatio: string | null) => studioMediaRequest(actor, {
+    action: 'video.prepare', reply: 'Review the clip.', modelId: 'kling-v4-5-preview', source: null,
+    prompt: 'The dancer spins through a doorway and lands on the blue mark.', aspectRatio, references,
+  }, { ...input, references: ids }, factories, true, {
+    resolveMedia: async (_, ref) => ({
+      kind: 'image', url: `https://fixture.invalid/${ref.type === 'asset' ? ref.assetId : ref.outputId}.png`,
+      mime: 'image/png', sizeBytes: 1234, originalName: 'frame.png', mediaFacts: { width: 1280, height: 720 },
+    }) as never,
+  });
+  const request = await prepare(null) as CanonicalGenerationRequest;
+  assert.equal(request.mode, 'i2v');
+  assert.deepEqual(request.settings, { durationSec: 10, resolution: '480p' });
+  assert.deepEqual(request.references, references.map(({ref, role}) => ({kind: 'asset', assetId: ref.assetId, role})));
+  await assert.rejects(prepare('9:16'), /first image sets the framing/);
 });
 
 test('original image and text/first-frame video creation preserve request and quote validation',async t=>{
@@ -167,7 +197,8 @@ test('original image and text/first-frame video creation preserve request and qu
         ?? mode.references.find(ref=>ref.type==='image'&&mode.referenceRequirement?.alternatives.some(alternative=>
           'type' in alternative&&alternative.type==='image'&&alternative.roles.some(role=>ref.roles.includes(role))));
       const references=reference?[{ref:{type:'asset' as const,assetId,kind:'image' as const},role:reference.roles[0],slot:null}]:[];
-      const selection={modelId:candidate.engine.id,mode:mode.mode,prompt:input.message,aspectRatio,settings,references,outputCount:1 as const};
+      const selection={modelId:candidate.engine.id,mode:mode.mode,prompt:input.message,
+        aspectRatio:mode.inheritsSourceFraming ? null : aspectRatio,settings,references,outputCount:1 as const};
       const request=candidate.surface==='image'
         ?imageRequestFromDraft({reply:'Review the selected request.',image:selection} as never,input,catalog)
         :await studioMediaRequest(actor,{action:'video.prepare',...selection} as never,input,factories,true,{

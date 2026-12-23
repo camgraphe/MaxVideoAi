@@ -1,4 +1,5 @@
-import { isKlingV4FalQueueEngineId } from '@/lib/kling-v4-family';
+import { isKlingV4SubjectEngineId } from '@/lib/kling-v4-family';
+import { isKlingV45EngineId } from '@/lib/kling-v4-5-preview-controls';
 import { normalizeVideoOperation, resolveVideoOperationEngine } from '@/lib/video-operation';
 import { snapshotReferenceInputs } from './workspace-snapshot-reference-inputs';
 import { resolveExampleResolution } from './workspace-example-resolution';
@@ -231,7 +232,7 @@ export function resolveVideoSettingsSnapshot(
   const advanced = readRecord(record.advanced);
   const refs = readRecord(record.refs);
   const meta = readRecord(record.meta);
-  const multiPromptScenes = readMultiPromptScenes(advanced.multiPrompt, options.createLocalId, engine.id === 'kling-v4');
+  const multiPromptScenes = readMultiPromptScenes(isKlingV45EngineId(engine.id) ? undefined : advanced.multiPrompt, options.createLocalId, engine.id === 'kling-v4');
 
   return {
     engine,
@@ -276,8 +277,8 @@ export function resolveVideoSettingsSnapshot(
       extraInputValues: { ...(coerceStoredExtraInputValues(advanced.extraInputValues) ?? {}), ...(typeof record.sourceJobId === 'string' ? { source_job_id: record.sourceJobId } : {}), ...(typeof record.sourceOutputId === 'string' ? { source_output_id: record.sourceOutputId } : {}) },
     },
     inputAssets: readSnapshotInputAssets(snapshotReferenceInputs(refs, engine, mode) ?? null) ?? {},
-    klingElements: Object.prototype.hasOwnProperty.call(refs, 'elements')
-      ? readSnapshotKlingElements(refs.elements, options.createLocalId, options.createFallbackKlingElement, isKlingV4FalQueueEngineId(engine.id))
+    klingElements: !isKlingV45EngineId(engine.id) && Object.prototype.hasOwnProperty.call(refs, 'elements')
+      ? readSnapshotKlingElements(refs.elements, options.createLocalId, options.createFallbackKlingElement, isKlingV4SubjectEngineId(engine.id))
       : [options.createFallbackKlingElement()],
   };
 }

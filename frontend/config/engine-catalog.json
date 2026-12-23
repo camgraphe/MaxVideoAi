@@ -5908,6 +5908,7 @@
       "stage": "indexed",
       "showInNav": true,
       "publishedModelSlugs": [
+        "kling-v4-5-preview",
         "kling-v4",
         "kling-v4-flash",
         "kling-3-turbo-pro",
@@ -5922,6 +5923,7 @@
         "kling-2-5-turbo"
       ],
       "currentModelSlugs": [
+        "kling-v4-5-preview",
         "kling-v4",
         "kling-v4-flash",
         "kling-3-turbo-pro",
@@ -6257,6 +6259,7 @@
       "stage": "indexed",
       "showInNav": true,
       "publishedModelSlugs": [
+        "kling-v4-5-preview",
         "kling-v4",
         "kling-v4-flash",
         "kling-3-turbo-pro",
@@ -6271,6 +6274,7 @@
         "kling-2-5-turbo"
       ],
       "currentModelSlugs": [
+        "kling-v4-5-preview",
         "kling-v4",
         "kling-v4-flash",
         "kling-3-turbo-pro",
@@ -6614,6 +6618,7 @@
       "stage": "indexed",
       "showInNav": true,
       "publishedModelSlugs": [
+        "kling-v4-5-preview",
         "kling-v4",
         "kling-v4-flash",
         "kling-3-turbo-pro",
@@ -6628,6 +6633,7 @@
         "kling-2-5-turbo"
       ],
       "currentModelSlugs": [
+        "kling-v4-5-preview",
         "kling-v4",
         "kling-v4-flash",
         "kling-3-turbo-pro",
@@ -7014,6 +7020,7 @@
       "stage": "indexed",
       "showInNav": true,
       "publishedModelSlugs": [
+        "kling-v4-5-preview",
         "kling-v4",
         "kling-v4-flash",
         "kling-3-turbo-pro",
@@ -7028,6 +7035,7 @@
         "kling-2-5-turbo"
       ],
       "currentModelSlugs": [
+        "kling-v4-5-preview",
         "kling-v4",
         "kling-v4-flash",
         "kling-3-turbo-pro",
@@ -7413,6 +7421,7 @@
       "stage": "indexed",
       "showInNav": true,
       "publishedModelSlugs": [
+        "kling-v4-5-preview",
         "kling-v4",
         "kling-v4-flash",
         "kling-3-turbo-pro",
@@ -7427,6 +7436,7 @@
         "kling-2-5-turbo"
       ],
       "currentModelSlugs": [
+        "kling-v4-5-preview",
         "kling-v4",
         "kling-v4-flash",
         "kling-3-turbo-pro",
@@ -7774,6 +7784,7 @@
       "stage": "indexed",
       "showInNav": true,
       "publishedModelSlugs": [
+        "kling-v4-5-preview",
         "kling-v4",
         "kling-v4-flash",
         "kling-3-turbo-pro",
@@ -7788,6 +7799,7 @@
         "kling-2-5-turbo"
       ],
       "currentModelSlugs": [
+        "kling-v4-5-preview",
         "kling-v4",
         "kling-v4-flash",
         "kling-3-turbo-pro",
@@ -8766,6 +8778,7 @@
       "stage": "indexed",
       "showInNav": true,
       "publishedModelSlugs": [
+        "kling-v4-5-preview",
         "kling-v4",
         "kling-v4-flash",
         "kling-3-turbo-pro",
@@ -8780,6 +8793,7 @@
         "kling-2-5-turbo"
       ],
       "currentModelSlugs": [
+        "kling-v4-5-preview",
         "kling-v4",
         "kling-v4-flash",
         "kling-3-turbo-pro",
@@ -9756,6 +9770,7 @@
       "stage": "indexed",
       "showInNav": true,
       "publishedModelSlugs": [
+        "kling-v4-5-preview",
         "kling-v4",
         "kling-v4-flash",
         "kling-3-turbo-pro",
@@ -9770,6 +9785,7 @@
         "kling-2-5-turbo"
       ],
       "currentModelSlugs": [
+        "kling-v4-5-preview",
         "kling-v4",
         "kling-v4-flash",
         "kling-3-turbo-pro",
@@ -10763,6 +10779,7 @@
       "stage": "indexed",
       "showInNav": true,
       "publishedModelSlugs": [
+        "kling-v4-5-preview",
         "kling-v4",
         "kling-v4-flash",
         "kling-3-turbo-pro",
@@ -10777,6 +10794,7 @@
         "kling-2-5-turbo"
       ],
       "currentModelSlugs": [
+        "kling-v4-5-preview",
         "kling-v4",
         "kling-v4-flash",
         "kling-3-turbo-pro",
@@ -11149,6 +11167,7 @@
       "stage": "indexed",
       "showInNav": true,
       "publishedModelSlugs": [
+        "kling-v4-5-preview",
         "kling-v4",
         "kling-v4-flash",
         "kling-3-turbo-pro",
@@ -11163,6 +11182,7 @@
         "kling-2-5-turbo"
       ],
       "currentModelSlugs": [
+        "kling-v4-5-preview",
         "kling-v4",
         "kling-v4-flash",
         "kling-3-turbo-pro",
@@ -11529,9 +11549,9 @@
     }
   },
   {
-    "engineId": "kling-v4",
-    "modelSlug": "kling-v4",
-    "marketingName": "Kling 4.0",
+    "engineId": "kling-v4-5-preview",
+    "modelSlug": "kling-v4-5-preview",
+    "marketingName": "Kling 4.5 Preview",
     "provider": "Kling by Kuaishou",
     "brandId": "kling",
     "family": "kling",
@@ -11539,6 +11559,7 @@
       "stage": "indexed",
       "showInNav": true,
       "publishedModelSlugs": [
+        "kling-v4-5-preview",
         "kling-v4",
         "kling-v4-flash",
         "kling-3-turbo-pro",
@@ -11553,6 +11574,574 @@
         "kling-2-5-turbo"
       ],
       "currentModelSlugs": [
+        "kling-v4-5-preview",
+        "kling-v4",
+        "kling-v4-flash",
+        "kling-3-turbo-pro",
+        "kling-3-turbo-standard",
+        "kling-o3-pro",
+        "kling-o3-standard",
+        "kling-o3-4k",
+        "kling-3-pro",
+        "kling-3-standard",
+        "kling-3-4k"
+      ]
+    },
+    "versionLabel": "4.5 Preview",
+    "availability": "available",
+    "logoPolicy": "logoAllowed",
+    "lifecycle": "current",
+    "successorId": null,
+    "successorSlug": null,
+    "surfaces": {
+      "modelPage": {
+        "indexable": true,
+        "includeInSitemap": true
+      },
+      "examples": {
+        "includeInFamilyResolver": true,
+        "includeInFamilyCopy": true
+      },
+      "compare": {
+        "suggestOpponents": [
+          "kling-v4",
+          "seedance-2-6"
+        ],
+        "publishedPairs": [
+          "kling-v4",
+          "seedance-2-6"
+        ],
+        "includeInHub": true
+      },
+      "app": {
+        "enabled": true,
+        "launchBadge": "new"
+      },
+      "pricing": {
+        "includeInEstimator": true
+      }
+    },
+    "surfacesSource": "registry",
+    "engine": {
+      "id": "kling-v4-5-preview",
+      "label": "Kling 4.5 Preview",
+      "provider": "Kling by Kuaishou",
+      "version": "4.5 Preview",
+      "status": "live",
+      "availability": "available",
+      "latencyTier": "standard",
+      "queueDepth": 0,
+      "region": "global",
+      "modes": [
+        "t2v",
+        "i2v"
+      ],
+      "maxDurationSec": 45,
+      "resolutions": [
+        "480p",
+        "1080p"
+      ],
+      "aspectRatios": [
+        "16:9",
+        "9:16",
+        "1:1",
+        "4:3",
+        "3:4",
+        "21:9",
+        "auto"
+      ],
+      "fps": [],
+      "audio": true,
+      "upscale4k": false,
+      "extend": false,
+      "motionControls": false,
+      "keyframes": false,
+      "params": {},
+      "inputLimits": {
+        "promptMaxChars": 52000,
+        "promptMaxCharsSource": "official",
+        "imageMaxMB": 30
+      },
+      "inputSchema": {
+        "required": [
+          {
+            "id": "prompt",
+            "type": "text",
+            "label": "Prompt",
+            "modes": [
+              "t2v",
+              "i2v"
+            ],
+            "requiredInModes": [
+              "t2v",
+              "i2v"
+            ],
+            "description": "Describe the action, cuts and sound. Up to 52,000 English characters or 22,000 other characters, weighted for mixed text."
+          },
+          {
+            "source": "either",
+            "maxCount": 1,
+            "maxSizeMB": 30,
+            "modes": [
+              "i2v"
+            ],
+            "imageAspectRatio": {
+              "min": 0.4,
+              "max": 2.5
+            },
+            "id": "image_url",
+            "engineParam": "start_image_url",
+            "type": "image",
+            "label": "First frame",
+            "minCount": 1,
+            "requiredInModes": [
+              "i2v"
+            ]
+          }
+        ],
+        "optional": [
+          {
+            "source": "either",
+            "maxCount": 1,
+            "maxSizeMB": 30,
+            "modes": [
+              "i2v"
+            ],
+            "imageAspectRatio": {
+              "min": 0.4,
+              "max": 2.5
+            },
+            "id": "end_image_url",
+            "type": "image",
+            "label": "Last frame",
+            "minCount": 0
+          },
+          {
+            "id": "duration",
+            "type": "enum",
+            "label": "Duration (seconds)",
+            "modes": [
+              "t2v",
+              "i2v"
+            ],
+            "values": [
+              "3",
+              "4",
+              "5",
+              "6",
+              "7",
+              "8",
+              "9",
+              "10",
+              "11",
+              "12",
+              "13",
+              "14",
+              "15",
+              "16",
+              "17",
+              "18",
+              "19",
+              "20",
+              "21",
+              "22",
+              "23",
+              "24",
+              "25",
+              "26",
+              "27",
+              "28",
+              "29",
+              "30",
+              "31",
+              "32",
+              "33",
+              "34",
+              "35",
+              "36",
+              "37",
+              "38",
+              "39",
+              "40",
+              "41",
+              "42",
+              "43",
+              "44",
+              "45"
+            ],
+            "default": "10",
+            "min": 3,
+            "max": 45
+          },
+          {
+            "id": "resolution",
+            "type": "enum",
+            "label": "Resolution",
+            "modes": [
+              "t2v",
+              "i2v"
+            ],
+            "values": [
+              "480p",
+              "1080p"
+            ],
+            "default": "480p"
+          },
+          {
+            "id": "aspect_ratio",
+            "type": "enum",
+            "label": "Aspect ratio",
+            "modes": [
+              "t2v"
+            ],
+            "values": [
+              "16:9",
+              "9:16",
+              "1:1",
+              "4:3",
+              "3:4",
+              "21:9",
+              "auto"
+            ],
+            "default": "16:9"
+          }
+        ],
+        "constraints": {
+          "ownedAssetModes": [
+            "i2v"
+          ],
+          "minImageSidePx": 300,
+          "maxImageSizeMB": 30
+        }
+      },
+      "pricingDetails": {
+        "currency": "USD",
+        "perSecondCents": {
+          "default": 6.6,
+          "byResolution": {
+            "480p": 6.6,
+            "1080p": 24.6
+          }
+        }
+      },
+      "updatedAt": "2026-12-22T00:00:00Z",
+      "ttlSec": 600,
+      "modeCaps": {
+        "t2v": {
+          "modes": [
+            "t2v"
+          ],
+          "duration": {
+            "options": [
+              "3",
+              "4",
+              "5",
+              "6",
+              "7",
+              "8",
+              "9",
+              "10",
+              "11",
+              "12",
+              "13",
+              "14",
+              "15",
+              "16",
+              "17",
+              "18",
+              "19",
+              "20",
+              "21",
+              "22",
+              "23",
+              "24",
+              "25",
+              "26",
+              "27",
+              "28",
+              "29",
+              "30",
+              "31",
+              "32",
+              "33",
+              "34",
+              "35",
+              "36",
+              "37",
+              "38",
+              "39",
+              "40",
+              "41",
+              "42",
+              "43",
+              "44",
+              "45"
+            ],
+            "default": "10"
+          },
+          "resolution": [
+            "480p",
+            "1080p"
+          ],
+          "audioToggle": false,
+          "aspectRatio": [
+            "16:9",
+            "9:16",
+            "1:1",
+            "4:3",
+            "3:4",
+            "21:9",
+            "auto"
+          ],
+          "notes": "3–45 seconds with native sound. Describe cuts, dialogue and timing in one prompt."
+        },
+        "i2v": {
+          "modes": [
+            "i2v"
+          ],
+          "duration": {
+            "options": [
+              "3",
+              "4",
+              "5",
+              "6",
+              "7",
+              "8",
+              "9",
+              "10",
+              "11",
+              "12",
+              "13",
+              "14",
+              "15",
+              "16",
+              "17",
+              "18",
+              "19",
+              "20",
+              "21",
+              "22",
+              "23",
+              "24",
+              "25",
+              "26",
+              "27",
+              "28",
+              "29",
+              "30",
+              "31",
+              "32",
+              "33",
+              "34",
+              "35",
+              "36",
+              "37",
+              "38",
+              "39",
+              "40",
+              "41",
+              "42",
+              "43",
+              "44",
+              "45"
+            ],
+            "default": "10"
+          },
+          "resolution": [
+            "480p",
+            "1080p"
+          ],
+          "audioToggle": false,
+          "aspectRatio": [],
+          "notes": "3–45 seconds with native sound. Describe cuts, dialogue and timing in one prompt."
+        }
+      },
+      "brandId": "kling",
+      "providerMeta": {
+        "provider": "kling",
+        "modelSlug": "kling/v4.5-preview/text-to-video"
+      }
+    },
+    "modes": [
+      {
+        "mode": "t2v",
+        "falModelId": "kling/v4.5-preview/text-to-video",
+        "ui": {
+          "modes": [
+            "t2v"
+          ],
+          "duration": {
+            "options": [
+              "3",
+              "4",
+              "5",
+              "6",
+              "7",
+              "8",
+              "9",
+              "10",
+              "11",
+              "12",
+              "13",
+              "14",
+              "15",
+              "16",
+              "17",
+              "18",
+              "19",
+              "20",
+              "21",
+              "22",
+              "23",
+              "24",
+              "25",
+              "26",
+              "27",
+              "28",
+              "29",
+              "30",
+              "31",
+              "32",
+              "33",
+              "34",
+              "35",
+              "36",
+              "37",
+              "38",
+              "39",
+              "40",
+              "41",
+              "42",
+              "43",
+              "44",
+              "45"
+            ],
+            "default": "10"
+          },
+          "resolution": [
+            "480p",
+            "1080p"
+          ],
+          "audioToggle": false,
+          "aspectRatio": [
+            "16:9",
+            "9:16",
+            "1:1",
+            "4:3",
+            "3:4",
+            "21:9",
+            "auto"
+          ],
+          "notes": "3–45 seconds with native sound. Describe cuts, dialogue and timing in one prompt."
+        }
+      },
+      {
+        "mode": "i2v",
+        "falModelId": "kling/v4.5-preview/image-to-video",
+        "ui": {
+          "modes": [
+            "i2v"
+          ],
+          "duration": {
+            "options": [
+              "3",
+              "4",
+              "5",
+              "6",
+              "7",
+              "8",
+              "9",
+              "10",
+              "11",
+              "12",
+              "13",
+              "14",
+              "15",
+              "16",
+              "17",
+              "18",
+              "19",
+              "20",
+              "21",
+              "22",
+              "23",
+              "24",
+              "25",
+              "26",
+              "27",
+              "28",
+              "29",
+              "30",
+              "31",
+              "32",
+              "33",
+              "34",
+              "35",
+              "36",
+              "37",
+              "38",
+              "39",
+              "40",
+              "41",
+              "42",
+              "43",
+              "44",
+              "45"
+            ],
+            "default": "10"
+          },
+          "resolution": [
+            "480p",
+            "1080p"
+          ],
+          "audioToggle": false,
+          "aspectRatio": [],
+          "notes": "3–45 seconds with native sound. Describe cuts, dialogue and timing in one prompt."
+        }
+      }
+    ],
+    "features": {
+      "audio": {
+        "value": true
+      },
+      "motionControls": {
+        "value": false
+      },
+      "keyframes": {
+        "value": false
+      },
+      "extend": {
+        "value": false
+      }
+    }
+  },
+  {
+    "engineId": "kling-v4",
+    "modelSlug": "kling-v4",
+    "marketingName": "Kling 4.0",
+    "provider": "Kling by Kuaishou",
+    "brandId": "kling",
+    "family": "kling",
+    "familyExamplesPage": {
+      "stage": "indexed",
+      "showInNav": true,
+      "publishedModelSlugs": [
+        "kling-v4-5-preview",
+        "kling-v4",
+        "kling-v4-flash",
+        "kling-3-turbo-pro",
+        "kling-3-turbo-standard",
+        "kling-o3-pro",
+        "kling-o3-standard",
+        "kling-o3-4k",
+        "kling-3-pro",
+        "kling-3-standard",
+        "kling-3-4k",
+        "kling-2-6-pro",
+        "kling-2-5-turbo"
+      ],
+      "currentModelSlugs": [
+        "kling-v4-5-preview",
         "kling-v4",
         "kling-v4-flash",
         "kling-3-turbo-pro",
@@ -31147,6 +31736,7 @@
       "stage": "indexed",
       "showInNav": true,
       "publishedModelSlugs": [
+        "kling-v4-5-preview",
         "kling-v4",
         "kling-v4-flash",
         "kling-3-turbo-pro",
@@ -31161,6 +31751,7 @@
         "kling-2-5-turbo"
       ],
       "currentModelSlugs": [
+        "kling-v4-5-preview",
         "kling-v4",
         "kling-v4-flash",
         "kling-3-turbo-pro",
@@ -32850,6 +33441,7 @@
       "stage": "indexed",
       "showInNav": true,
       "publishedModelSlugs": [
+        "kling-v4-5-preview",
         "kling-v4",
         "kling-v4-flash",
         "kling-3-turbo-pro",
@@ -32864,6 +33456,7 @@
         "kling-2-5-turbo"
       ],
       "currentModelSlugs": [
+        "kling-v4-5-preview",
         "kling-v4",
         "kling-v4-flash",
         "kling-3-turbo-pro",

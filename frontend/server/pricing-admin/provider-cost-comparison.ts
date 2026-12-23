@@ -165,7 +165,7 @@ export function providerComparisonInputFromScenario(input: {
     aspectRatio: tokenEstimate?.aspectRatio ?? seedance15AspectRatio ?? aspectRatio,
     step: input.context?.workflowStep ?? 'normal',
     billingInputType,
-    audio: typeof scenario.input.audio === 'boolean'
+    audio: scenario.engineId === 'kling-v4-5-preview' ? true : typeof scenario.input.audio === 'boolean'
       ? scenario.input.audio
       : seedance15AudioDefault === 'true' ? true : seedance15AudioDefault === 'false' ? false : undefined,
     videoTokens: tokenEstimate?.tokenCount ?? seedance15Tokens,

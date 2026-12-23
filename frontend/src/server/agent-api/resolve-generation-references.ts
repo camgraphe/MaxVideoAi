@@ -1,4 +1,5 @@
 import { isKlingV4FalQueueEngineId } from '@/lib/kling-v4-family';
+import { isKlingV45EngineId } from '@/lib/kling-v4-5-preview-controls';
 import { isHappyWanEngineId } from '@/lib/happywan';
 import { hasDuplicateFrameUrls } from '@/lib/video-input-schema';
 import {validateKlingV4OwnedMedia,type KlingV4OwnedMediaDependencies} from '@/app/api/generate/_lib/kling-v4-owned-media';
@@ -113,7 +114,17 @@ export async function verifyResolvedGenerationReferencesForActor(
   if (isKlingV4FalQueueEngineId(request.engineId) && resolved.length) {
     if (request.references.some(reference=>reference.kind!=='asset')) throw new AgentApiError('REFERENCE_INVALID','Kling 4 requires owned original references.');
     const subjectSlots = new Set(request.subjects?.flatMap(subject => subject.kind === 'video' ? [subject.referenceSlot] : []) ?? []);
-    const media = resolved.map((reference,index)=>({fieldId:`${reference.role === 'reference' && reference.slot !== undefined && subjectSlots.has(reference.slot) ? 'canonical_subject_video' : 'canonical_reference'}.${index}`,kind:reference.mediaKind,url:reference.storageUrl}));
+    const media = resolved.map((reference, index) => {
+      const { role, slot, mediaKind: kind, storageUrl: url } = reference;
+      if (isKlingV45EngineId(request.engineId)) {
+        if (role !== 'source' && role !== 'first_frame' && role !== 'last_frame') {
+          throw new AgentApiError('REFERENCE_INVALID', 'Choose a first frame and an optional last frame.');
+        }
+        return { fieldId: role === 'last_frame' ? 'end_image_url' : 'image_url', kind, url };
+      }
+      const subject = role === 'reference' && slot !== undefined && subjectSlots.has(slot);
+      return { fieldId: `${subject ? 'canonical_subject_video' : 'canonical_reference'}.${index}`, kind, url };
+    });
     const verified = await validateKlingV4OwnedMedia({engineId:request.engineId,mode:request.mode as 't2v'|'i2v'|'ref2v'|'v2v',userId:principal.userId,
       attachments:resolved.map((reference,index)=>({assetId:reference.assetId,kind:reference.mediaKind,url:reference.storageUrl,slotId:media[index].fieldId,name:reference.originalName??'reference',type:reference.mimeType,size:reference.sizeBytes??0})),
       referenceMediaItems:media,trustedResolvedReferences:resolved,deps:dependencies.klingV4MediaDependencies});

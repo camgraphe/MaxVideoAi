@@ -53,7 +53,7 @@ for (const locale of ['en', 'fr', 'es'] as const) {
     assert.ok(featured.some(([slug]) => slug === expected));
     for (const list of [header, footer]) {
       assert.equal(new Set(list.map(item => item.key)).size, list.length);
-      assert.equal(list.length, list === header ? 15 : 10);
+      assert.equal(list.length, list === header ? 17 : 11);
       for (const { key } of list) {
         assert.ok(published(key), key);
         assert.ok(isComparisonIndexable(locale, key), key);

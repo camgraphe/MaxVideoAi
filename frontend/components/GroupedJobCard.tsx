@@ -13,6 +13,7 @@ import { CURRENCY_LOCALE } from '@/lib/intl';
 import { recordedEditTiming } from '@/lib/seedance-edit-timing';
 import { GalleryActionButton } from './library/GalleryActionButton.client';
 import { GalleryVideoContinuationActions } from './library/GalleryVideoContinuationActions.client';
+import { KlingDraftActions } from './library/KlingDraftActions.client';
 import { GroupedJobCardMenu } from './GroupedJobCardMenu';
 import { shouldWarmVisiblePreview } from './GroupedJobCardMedia';
 import { GroupedJobCardPreviewGrid } from './GroupedJobCardPreviewGrid';
@@ -375,6 +376,7 @@ export function GroupedJobCard({
         </div>
       </div>}
 
+      {!isImageGroup && !isCurated ? <KlingDraftActions card={group} /> : null}
       {showMenu && menuOpen ? (
         <GroupedJobCardMenu
           allowRemove={allowRemove}

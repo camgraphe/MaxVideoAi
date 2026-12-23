@@ -43,11 +43,19 @@ export const EN_SEEDANCE_FLASH_ADDITION = {
 
 // Applied only after Kling V4 passes the family's publication and media-readiness gates.
 export const EN_KLING_V4_ADDITION = {
-  summary: 'Kling 4.0 adds 3–30 second scenes at 720p or 1080p, a prompt and duration per shot, image and video subject references, and a separate source-video editing mode. Earlier Kling examples keep their original model labels and settings.',
+  summary: 'Kling 4.0 supports 3–30 second scenes at 720p, 1080p or 4K SDR. Set a duration for each shot, supply image or video references, or edit an existing clip.',
   promptPatterns: 'For Kling 4.0, choose a single prompt or describe each shot with its own duration. Give every reference a clear role and direct dialogue, ambience and effects in the prompt. A multi-shot plan does not apply to video editing.',
-  strengthsLimits: 'Kling 4.0 is limited to 720p and 1080p in this workflow; it does not inherit the 4K options of other Kling variants. Native audio has no on/off control. Check reference roles and review each cut before reusing a setup.',
-  faq: [{ question: 'How should I compare Kling 4.0 with earlier Kling examples?', answer: 'Keep the model label, prompt and settings attached to each original clip. Kling 4.0 offers 3–30 second generation, shot prompts with durations, visual references and source-video editing at 720p or 1080p. Earlier Kling models have their own limits. Compare complete clips at matching settings and review a new quote before generating.' }],
+  strengthsLimits: 'Kling 4.0 generates native audio with every scene. Check how the model uses each reference and review the cuts before reusing a setup.',
+  faq: [{ question: 'How should I compare Kling 4.0 with earlier Kling examples?', answer: 'Check each clip’s original model, prompt and settings. For Kling 4.0, match the duration and choose 720p, 1080p or 4K SDR. Review the current quote for the same inputs before generating.' }],
 } satisfies Pick<LocalizedModelDescriptor, 'summary' | 'promptPatterns' | 'strengthsLimits' | 'faq'>;
+
+export const EN_KLING_V45_ADDITION = {
+  summary: 'Kling 4.5 Preview creates 3–45 seconds of video with sound from text or an opening image. Try the timing in 480p Draft, then finish the take you choose in 1080p.',
+  promptPatterns: 'For Kling 4.5 Preview, put the action, cuts and sound in one prompt. Try “A bike courier skids under a closing gate. Cut on the clang to her brother catching the parcel.” Listen for the clang as you compare takes.',
+  strengthsLimits: 'Kling 4.5 Preview can use a first and last frame. The first sets the aspect ratio. Finishing applies to every shot in the take. To change the action or timing, generate another take.',
+  pricingNotes: 'A public 480p clip shows what Kling 4.5 Preview produced. Only an eligible Draft in your own account can be finished in 1080p. Review it right away and confirm the separate quote before the deadline on your take. Generating directly in 1080p skips the Draft charge.',
+  faq: [{ question: 'Can I finish just one shot from a 45-second Kling 4.5 Preview Draft?', answer: 'Finishing applies to all 45 seconds. Generate your shots separately if you want to choose a different take for each one. Check the deadline for the selected Draft, confirm the 1080p price and review the result for details that may have changed.' }],
+} satisfies Pick<LocalizedModelDescriptor, 'summary' | 'promptPatterns' | 'strengthsLimits' | 'pricingNotes' | 'faq'>;
 
 export const EN_KLING_V4_FLASH_ADDITION = {
   summary: "Kling 4.0 Flash adds 3–20 second scenes at 720p from text, an opening image or visual references. Its gallery includes native multi-shot sequences with dialogue.",

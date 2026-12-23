@@ -8,6 +8,7 @@ export type PaygDiscoveryConfigs = {
 };
 
 const PRICE_LOOKUP_CONFIGS = [
+  { id: 'kling-v4-5-preview', presetId: 'entry-route' },
   { id: 'flux-3-max', presetId: '5s-720p' },
   { id: 'minimax-h3', presetId: 'entry-route' },
   { id: 'seedance-2-5', presetId: '5s-720p' },
@@ -34,12 +35,13 @@ const PRICE_LOOKUP_CONFIGS = [
 
 const PREFERRED_EXAMPLES = [
   { id: 'gemini-omni-flash', presetId: '5s-720p' },
+  { id: 'kling-v4-5-preview', presetId: 'entry-route' },
   { id: 'kling-v4', presetId: '5s-720p' },
   { id: 'flux-3-max', presetId: '5s-720p' },
   { id: 'minimax-h3', presetId: 'entry-route' },
   { id: 'seedance-2-5', presetId: '5s-720p' },
-  { id: 'seedance-2-5-flash', presetId: '5s-720p' },
   { id: 'ltx-2-5-pro', presetId: '10s-720p' },
+  { id: 'seedance-2-5-flash', presetId: '5s-720p' },
   { id: 'kling-3-turbo-pro', presetId: '8s-1080p' },
   { id: 'kling-3-turbo-standard', presetId: '5s-720p' },
   { id: 'minimax-h3-max', presetId: 'entry-route' },
@@ -55,6 +57,7 @@ const PREFERRED_EXAMPLES = [
 ] as const satisfies PaygDiscoveryConfigs['examples'];
 
 const SUPPORTED_MODEL_CONFIGS = [
+  { id: 'kling-v4-5-preview', fallbackLabel: 'Kling 4.5 Preview' },
   { id: 'flux-3-max', fallbackLabel: 'FLUX 3 Max' },
   { id: 'minimax-h3', fallbackLabel: 'MiniMax H3' },
   { id: 'kling-v4', fallbackLabel: 'Kling 4.0' },

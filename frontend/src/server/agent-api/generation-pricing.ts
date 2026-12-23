@@ -436,7 +436,7 @@ async function priceVideoPreflight(
     ...(aspectRatio === undefined
       ? {}
       : { aspectRatio: aspectRatio as NonNullable<PreflightRequest['aspectRatio']> }),
-    fps: typeof settings.fps === 'number' ? settings.fps : 24,
+    ...(typeof settings.fps === 'number' ? { fps: settings.fps } : request.engineId === 'kling-v4-5-preview' ? {} : { fps: 24 }),
     ...(typeof settings.loop === 'boolean' ? { loop: settings.loop } : {}),
     ...(typeof settings.audio === 'boolean' ? { audio: settings.audio } : {}),
     hasVideoInput: hasCanonicalVideoInput(request, referenceContext),

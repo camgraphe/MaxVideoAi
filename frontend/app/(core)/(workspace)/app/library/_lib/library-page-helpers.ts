@@ -326,9 +326,12 @@ export function isMaxVideoGeneratedAsset(asset: Pick<AssetBrowserAsset, 'jobId' 
   );
 }
 
-export function getAssetJobHref(asset: Pick<AssetBrowserAsset, 'jobId' | 'source' | 'kind' | 'externalFalJobId'>): string | null {
+export function getAssetJobHref(asset: Pick<AssetBrowserAsset, 'jobId' | 'source' | 'kind' | 'externalFalJobId' | 'publicRecipeVideoId'>): string | null {
   if (asset.kind === 'video' && asset.source === 'upload' && asset.externalFalJobId && asset.externalFalJobId === asset.jobId) {
     return `/app?job=${encodeURIComponent(asset.externalFalJobId)}`;
+  }
+  if (asset.kind === 'video' && asset.source === 'upload' && !asset.jobId && !asset.externalFalJobId && asset.publicRecipeVideoId) {
+    return `/app?from=${encodeURIComponent(asset.publicRecipeVideoId)}`;
   }
   if (!isMaxVideoGeneratedAsset(asset)) return null;
   const jobId = asset.jobId;

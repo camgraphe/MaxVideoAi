@@ -1,6 +1,7 @@
 import { resolveFalJobQueue } from '@/server/fal-job-queue';
-import { HAPPYWAN_ENGINE_IDS, isHappyWanEngineId } from '@/lib/happywan';
-import { HAPPYWAN_DELIVERY_LEASE_MS } from '@/server/private-fal-video-delivery';
+import { PRIVATE_FAL_OUTPUT_ENGINES } from './owned-private-video-output';
+import { isHappyWanEngineId } from '@/lib/happywan';
+import { PRIVATE_FAL_DELIVERY_LEASE_MS } from '@/server/private-fal-video-delivery';
 import { claimGenerationPoll } from '@/server/generation-poll-state';
 import { NextResponse } from 'next/server';
 import { query } from '@/lib/db';
@@ -62,7 +63,7 @@ export async function runFalPoll(dependencies: Partial<typeof defaults> = {}, { 
            : `AND NOT ${PRIVATE_VIDEO_DELIVERY}`}
      ORDER BY updated_at ASC
      LIMIT ${privateDeliveryOnly ? 1 : 10}`,
-    [HAPPYWAN_ENGINE_IDS]
+    [PRIVATE_FAL_OUTPUT_ENGINES]
   );
   if (privateDeliveryOnly && !rows.length) return NextResponse.json({ ok: true, checked: 0, updates: 0 });
 
@@ -145,7 +146,7 @@ export async function runFalPoll(dependencies: Partial<typeof defaults> = {}, { 
     };
 
     const pollClaim = await claimGenerationPoll(job.job_id, query,
-      privateDeliveryOnly ? { leaseDurationMs: HAPPYWAN_DELIVERY_LEASE_MS } : undefined);
+      privateDeliveryOnly ? { leaseDurationMs: PRIVATE_FAL_DELIVERY_LEASE_MS } : undefined);
     if (!pollClaim) continue;
     try {
       const now = Date.now();
