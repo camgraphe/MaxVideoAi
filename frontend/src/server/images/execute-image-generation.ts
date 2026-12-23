@@ -41,7 +41,10 @@ import { prepareImageGenerationReferences } from './image-generation-references'
 import { copyGeneratedImagesToStorage } from './image-output-storage';
 import { executeDirectImageProviderIfAvailable } from './image-direct-provider-execution';
 import { assertGoogleVertexImageAvailable } from './google-vertex-image-execution';
-import { normalizeImageGenerationMetadata, normalizeOptionalBoolean, resolveImageEnumSetting, resolveImageGenerationOutputSettings } from './image-generation-normalization';
+import {
+  normalizeImageGenerationMetadata, normalizeOptionalBoolean, resolveImageEnumSetting,
+  resolveImageGenerationOutputSettings, resolveImageMaskUrl,
+} from './image-generation-normalization';
 import {
   executeImageProviderWithLumaAgentsDirectFallback,
   lumaAgentsImageDirectEnabled,
@@ -170,20 +173,7 @@ export async function executeImageGeneration({
     engine, mode, body, extras: engineResponseExtras,
   });
 
-  const maskUrlField = getImageInputField(engine, 'mask_url', mode);
-  const maskUrl =
-    maskUrlField && typeof body.maskUrl === 'string' && body.maskUrl.trim().length ? body.maskUrl.trim() : null;
-  if (maskUrl && !/^https?:\/\//i.test(maskUrl)) {
-    fail(
-      mode,
-      'invalid_mask_url',
-      'Mask URL must be an absolute URL (https://...).',
-      400,
-      { url: maskUrl },
-      engineResponseExtras
-    );
-  }
-
+  const maskUrl = resolveImageMaskUrl(engine, mode, body.maskUrl, engineResponseExtras);
   const gpt25Payload = isGptImage25EngineId(engine.id) ? await prepareGpt25Payload({
     userId, engine, mode, prompt: effectivePrompt, numImages, resolution, customImageSize,
     quality, outputFormat, background, referenceUrls: combinedImageUrls, maskUrl,
