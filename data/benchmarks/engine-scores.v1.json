@@ -1,6 +1,6 @@
 {
   "version": "v1",
-  "last_updated": "2026-12-19",
+  "last_updated": "2026-12-23",
   "method": "manual-v1-internet-calibrated-with-platform-pricing",
   "scores": [
     {
@@ -719,6 +719,38 @@
         "textRendering": "low",
         "lipsyncQuality": "very-low",
         "sequencingQuality": "low",
+        "controllability": "medium",
+        "speedStability": "low",
+        "pricing": "medium"
+      }
+    },
+    {
+      "modelSlug": "kling-v4-5-preview",
+      "editorialOverall": 9.2,
+      "fidelity": 8.9,
+      "visualQuality": 9.3,
+      "motion": 8.8,
+      "consistency": 8.4,
+      "anatomy": 8.3,
+      "textRendering": 6.5,
+      "lipsyncQuality": 8.7,
+      "sequencingQuality": 9.5,
+      "controllability": 8.6,
+      "speedStability": 7.2,
+      "pricing": 8.2,
+      "last_updated": "2026-12-23",
+      "reviewStatus": "editorial-estimated",
+      "evidenceFile": "kling-v4-5-preview-evidence.v1.json",
+      "reviewNote": "Editorial launch grade for multi-shot filmmaking with native sound. The eleven criteria describe the original 480p samples.",
+      "reviewConfidence": {
+        "fidelity": "medium",
+        "visualQuality": "medium",
+        "motion": "medium",
+        "consistency": "medium",
+        "anatomy": "medium",
+        "textRendering": "low",
+        "lipsyncQuality": "low",
+        "sequencingQuality": "medium",
         "controllability": "medium",
         "speedStability": "low",
         "pricing": "medium"

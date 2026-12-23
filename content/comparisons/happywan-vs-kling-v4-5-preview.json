@@ -1,0 +1,117 @@
+{
+  "slug": "happywan-vs-kling-v4-5-preview",
+  "en": {
+    "meta": {
+      "title": "HappyWan vs Kling 4.5 Preview · Direct a 45-second scene",
+      "description": "Compare a Kling 4.5 Preview Draft with HappyWan for a 45-second video. Check first and last frames, reference clips, audio and 1080p costs.",
+      "titleBranding": "none"
+    },
+    "decisionSummary": "Both can make a 45-second scene. Choose Kling 4.5 Preview to test the cut in a 480p Draft and finish the take in 1080p before its deadline. Choose HappyWan to direct the scene with video and audio references.",
+    "showReferencePrice": true,
+    "heroIntro": "A rider is catching up to a train. If the surprise depends on when we see what she’s carrying, try two cuts in Kling. If she needs to move like a specific stunt performer and wear the jacket in a wardrobe photo, give HappyWan the rehearsal clip and the photo.",
+    "capabilityScoreboard": {
+      "title": "Testing the cut or directing with references",
+      "scoreNote": "Our first Kling Drafts gave us about an hour to decide. Check the deadline on your own take. Finishing the entire take costs extra. You can also generate directly in 1080p."
+    },
+    "faq": {
+      "items": [
+        {
+          "question": "Do both models accept an opening and a closing image?",
+          "answer": "Yes. In Kling, add the first frame and optionally the last. HappyWan also lets you supply just the final image. That helps when the shot has to land on an exact composition but you want to explore how it starts."
+        },
+        {
+          "question": "Can I bring in a rehearsal video and a voice track?",
+          "answer": "Use HappyWan’s Reference mode. It accepts up to 50 images, 10 video clips and 10 audio clips, subject to input length limits. Kling 4.5 Preview takes text or a first image with an optional last image."
+        },
+        {
+          "question": "How do I keep the soundtrack out of a take?",
+          "answer": "HappyWan lets you turn generated audio off. Kling 4.5 Preview generates sound with every take. Mute or replace that track during editing if you need a silent export."
+        },
+        {
+          "question": "Is every 480p take eligible for a 1080p finish?",
+          "answer": "The option belongs to an eligible Kling Draft in the account that made it. A 480p HappyWan video has no such link. In Kling, check the price and deadline before confirming. Fine details can vary."
+        },
+        {
+          "question": "Can I extend just the chase after the first cut?",
+          "answer": "HappyWan can extend an existing clip. A Kling finish keeps the full duration, shot sequence and inputs of the chosen Draft. For a different ending, try a fresh take."
+        }
+      ]
+    }
+  },
+  "fr": {
+    "meta": {
+      "title": "HappyWan vs Kling 4.5 Preview · Filmer 45 secondes",
+      "description": "Pour une scène de 45 secondes, comparez le Draft de Kling 4.5 Preview aux références de HappyWan. Cadrage, son et coût du rendu en 1080p.",
+      "titleBranding": "none"
+    },
+    "decisionSummary": "Les deux modèles peuvent filmer 45 secondes. Avec Kling 4.5 Preview, testez le montage en Draft 480p et finalisez en 1080p avant l’heure limite. Avec HappyWan, guidez la scène à partir de vidéos et de sons.",
+    "showReferencePrice": true,
+    "heroIntro": "Une motarde rattrape un train. La surprise tient au moment où l’on découvre ce qu’elle transporte. Essayez deux découpages dans Kling. Si vous voulez reprendre les gestes d’une cascadeuse et la veste repérée aux essayages, donnez à HappyWan la vidéo de répétition et la photo du costume.",
+    "capabilityScoreboard": {
+      "title": "Tester le découpage ou guider la scène",
+      "scoreNote": "Sur nos premiers essais avec Kling, nous avions environ une heure pour choisir. Regardez l’heure limite sur votre prise. La finalisation de la prise entière est facturée en plus. Vous pouvez aussi générer directement en 1080p."
+    },
+    "faq": {
+      "items": [
+        {
+          "question": "Puis-je fixer les images de début et de fin avec les deux modèles ?",
+          "answer": "Oui. Dans Kling, ajoutez la première image et éventuellement la dernière. HappyWan accepte aussi la dernière image seule. C’est utile quand vous avez en tête le cadrage final et que vous cherchez encore l’ouverture."
+        },
+        {
+          "question": "Puis-je utiliser une vidéo de répétition et une voix enregistrée ?",
+          "answer": "Le mode Références de HappyWan accepte jusqu’à 50 images, 10 vidéos et 10 extraits audio, dans la limite des durées autorisées. Kling 4.5 Preview part d’un texte ou d’une première image, avec une dernière image facultative."
+        },
+        {
+          "question": "Comment obtenir une vidéo sans bande-son ?",
+          "answer": "Dans HappyWan, désactivez la génération audio. Kling 4.5 Preview produit du son à chaque prise. Pour un export silencieux, coupez la piste au montage."
+        },
+        {
+          "question": "Peut-on finaliser toutes les prises en 480p ?",
+          "answer": "Cette option est liée à un Draft Kling éligible sur le compte qui l’a créé. Une vidéo HappyWan en 480p ne propose pas cette passerelle. Dans Kling, vérifiez le prix et l’heure limite avant de confirmer. Certains détails peuvent changer."
+        },
+        {
+          "question": "Puis-je prolonger la poursuite après un premier montage ?",
+          "answer": "HappyWan peut prolonger une vidéo existante. Dans Kling, la finalisation conserve la durée, le découpage et les images de départ de la prise choisie. Pour essayer une autre fin, lancez une nouvelle prise."
+        }
+      ]
+    }
+  },
+  "es": {
+    "meta": {
+      "title": "HappyWan vs Kling 4.5 Preview · Una escena de 45 segundos",
+      "description": "Compara el Draft de Kling 4.5 Preview con las referencias de HappyWan para un video de 45 segundos. Revisa encuadre, audio y precios en 1080p.",
+      "titleBranding": "none"
+    },
+    "decisionSummary": "Ambos modelos pueden crear una escena de 45 segundos. Con Kling 4.5 Preview, prueba el montaje en Draft a 480p y finaliza en 1080p antes de la hora límite. Con HappyWan, guía la escena con referencias de video y audio.",
+    "showReferencePrice": true,
+    "heroIntro": "Una motociclista alcanza un tren. La sorpresa depende del instante en que vemos lo que lleva. Prueba dos montajes en Kling. Si quieres que se mueva como una doble de acción y lleve la chaqueta de una foto de vestuario, dale a HappyWan el video del ensayo y la foto.",
+    "capabilityScoreboard": {
+      "title": "Probar el montaje o dirigir con referencias",
+      "scoreNote": "En nuestras primeras pruebas con Kling tuvimos cerca de una hora para decidir. Revisa la hora límite de tu toma. La versión final de la toma completa se cobra por separado. También puedes generar directamente en 1080p."
+    },
+    "faq": {
+      "items": [
+        {
+          "question": "¿Puedo elegir el primer y el último fotograma en ambos modelos?",
+          "answer": "Sí. En Kling, agrega la imagen inicial y, si quieres, la final. HappyWan también acepta solo la imagen final. Es útil cuando ya conoces el encuadre de cierre y quieres probar distintas formas de abrir la escena."
+        },
+        {
+          "question": "¿Puedo usar un video de ensayo y una voz grabada?",
+          "answer": "En el modo Referencias de HappyWan puedes incluir hasta 50 imágenes, 10 videos y 10 clips de audio, con límites de duración. Kling 4.5 Preview parte de texto o de una imagen inicial con una imagen final opcional."
+        },
+        {
+          "question": "¿Cómo genero un video sin sonido?",
+          "answer": "En HappyWan puedes desactivar el audio generado. Kling 4.5 Preview crea sonido en cada toma. Si necesitas exportar sin sonido, silencia la pista al editar."
+        },
+        {
+          "question": "¿Puedo finalizar cualquier toma de 480p en 1080p?",
+          "answer": "La opción está ligada a un Draft de Kling que siga vigente en la cuenta que lo creó. Un video de HappyWan en 480p no tiene esa opción. En Kling, revisa el precio y la hora límite antes de confirmar. Algunos detalles pueden variar."
+        },
+        {
+          "question": "¿Puedo alargar la persecución después del primer montaje?",
+          "answer": "HappyWan puede extender un video existente. Kling conserva la duración, el montaje y las imágenes de la toma elegida al finalizarla. Para probar otro final, genera una nueva toma."
+        }
+      ]
+    }
+  }
+}

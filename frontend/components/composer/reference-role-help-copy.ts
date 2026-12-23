@@ -1,6 +1,6 @@
 export function referenceRoleHelpCopy(locale: string) {
   return locale === 'fr' ? {
-    label: 'À propos de',
+    label: (field: string) => `Aide pour « ${field} »`,
     image: { title: 'Images', description: 'Guident les sujets, le style et la composition.' },
     video: { title: 'Vidéos', description: 'Guident les mouvements et le style visuel.' },
     audio: { title: 'Audio', description: 'Guide le son, le rythme ou la voix, selon le modèle.' },
@@ -9,7 +9,7 @@ export function referenceRoleHelpCopy(locale: string) {
     guide: { title: 'Image guide', description: 'Une image guide unique pour modifier la vidéo. Utilisez-la à la place des images clés.' },
     source: { title: 'Vidéo source', description: 'Le clip à modifier ou à prolonger, selon le mode choisi.' },
   } : locale === 'es' ? {
-    label: 'Acerca de',
+    label: (field: string) => `Ayuda sobre «${field}»`,
     image: { title: 'Imágenes', description: 'Guían los sujetos, el estilo y la composición.' },
     video: { title: 'Videos', description: 'Guían el movimiento y el estilo visual.' },
     audio: { title: 'Audio', description: 'Guía el sonido, el ritmo o la voz, según el modelo.' },
@@ -18,7 +18,7 @@ export function referenceRoleHelpCopy(locale: string) {
     guide: { title: 'Imagen guía', description: 'Una sola imagen guía para modificar el video. Úsala en lugar de los fotogramas clave.' },
     source: { title: 'Video fuente', description: 'El clip que se modifica o amplía, según el modo elegido.' },
   } : {
-    label: 'About',
+    label: (field: string) => `About ${field}`,
     image: { title: 'Images', description: 'Guide subjects, style and composition.' },
     video: { title: 'Videos', description: 'Guide motion and visual style.' },
     audio: { title: 'Audio', description: 'Guides sound, rhythm or voice, depending on the model.' },

@@ -1,0 +1,284 @@
+{
+  "version": "v1",
+  "modelSlug": "kling-v4-5-preview",
+  "modelVersion": "kling/v4.5-preview",
+  "reviewedAt": "2026-12-23",
+  "reviewStatus": "editorial-estimated",
+  "methodologyFile": "benchmark-methodology.v1.json",
+  "scoreFile": "engine-scores.v1.json",
+  "editorialReview": {
+    "basis": "First-party review of thirteen original 480p short films with native sound, supplied images, prompts, output settings and receipts. Two in-product takes also included a check of the optional finishing quote.",
+    "ownedCompletedSamples": 13,
+    "ownedQualityScoredSamples": 13,
+    "publicSamples": 12,
+    "standardSamples": 0,
+    "filmSamples": 13,
+    "controlledBenchmark": false,
+    "independentReviewCompleted": false,
+    "promptPackCompleted": false,
+    "promptPackVersion": "1.1.0",
+    "overall": 9.2,
+    "overallBasis": "MaxVideoAI assigned the launch grade of 9.2 for multi-shot storytelling, especially cuts timed to sound, visual callbacks and the range from live action to painted animation. The technical mean below gives continuity its own weight.",
+    "technicalMean": 8.7,
+    "overallFields": [
+      "fidelity",
+      "motion",
+      "consistency"
+    ]
+  },
+  "sources": [
+    {
+      "id": "passenger",
+      "kind": "original-and-provider-receipt",
+      "sha256": "c1a79eb73dca2af365fa83eea8c4dabe765194e716d0058897c269b79ebe5592",
+      "durationSec": 18,
+      "mode": "t2v",
+      "resolution": "480p",
+      "inferenceSeconds": 163.65
+    },
+    {
+      "id": "going-up",
+      "kind": "original-and-provider-receipt",
+      "sha256": "7bc566ba092628612c2d9909caf3c62001f6ec6001e386daaf825096f5f54e8c",
+      "durationSec": 14,
+      "mode": "t2v",
+      "resolution": "480p",
+      "inferenceSeconds": 254.05
+    },
+    {
+      "id": "tango",
+      "kind": "original-and-provider-receipt",
+      "sha256": "99898bd841996a166a96ed81c6b94943b0c320872e072d56f731b0cc310cf1c5",
+      "durationSec": 9,
+      "mode": "i2v",
+      "resolution": "480p",
+      "inferenceSeconds": 176.61
+    },
+    {
+      "id": "blue-hour",
+      "kind": "original-and-provider-receipt",
+      "sha256": "aa6077f9a914b72f10ded2b84ecc7adca5d25a32b015a990d1eaaa26adefb244",
+      "durationSec": 19,
+      "mode": "t2v",
+      "resolution": "480p",
+      "inferenceSeconds": 305.74
+    },
+    {
+      "id": "birthday",
+      "kind": "original-and-provider-receipt",
+      "sha256": "79d02d82c52cd0eb0f0f94c830cd8c110d286e3da5b939406bf033018bacae39",
+      "durationSec": 9,
+      "mode": "t2v",
+      "resolution": "480p"
+    },
+    {
+      "id": "last-show",
+      "kind": "original-and-provider-receipt",
+      "sha256": "32fdf0f65cc9e21da2ee2d4219572045d7cfdb221b81a50be44cb2fcf4193300",
+      "durationSec": 36,
+      "mode": "t2v",
+      "resolution": "480p",
+      "inferenceSeconds": 249.19
+    },
+    {
+      "id": "red-corner",
+      "kind": "original-and-provider-receipt",
+      "sha256": "80c72215a4b7329b4175ac3b769598d14772cf6fa14b17e8e41d155100dcaec3",
+      "durationSec": 12,
+      "mode": "t2v",
+      "resolution": "480p",
+      "inferenceSeconds": 136.5
+    },
+    {
+      "id": "fetch",
+      "kind": "original-and-provider-receipt",
+      "sha256": "340134c1e417fa58d1ff3d4b4ca39c8271912cbc0e6416cc7e1146e5939571f6",
+      "durationSec": 15,
+      "mode": "t2v",
+      "resolution": "480p",
+      "inferenceSeconds": 241.87
+    },
+    {
+      "id": "night-music",
+      "kind": "original-and-provider-receipt",
+      "sha256": "c5a173af3db762fa5c513d986703df9f680b3d8e3afc092016761241aa47ecbb",
+      "durationSec": 16,
+      "mode": "t2v",
+      "resolution": "480p",
+      "inferenceSeconds": 255.42
+    },
+    {
+      "id": "route-nine",
+      "kind": "original-and-provider-receipt",
+      "sha256": "b0c521a3314450ba01655e3551e53aed1b01a37d49130fa051f2daeed427f7bf",
+      "durationSec": 45,
+      "mode": "t2v",
+      "resolution": "480p",
+      "inferenceSeconds": 268.28
+    },
+    {
+      "id": "crooked-kiss",
+      "kind": "original-and-job-receipt",
+      "sha256": "842b478cd6bf72c76b13b60efe828aab444c022fc6379be7b78ca44ab6942d1b",
+      "durationSec": 16,
+      "mode": "i2v",
+      "resolution": "480p",
+      "customerCents": 159
+    },
+    {
+      "id": "photo-finish",
+      "kind": "original-and-job-receipt",
+      "sha256": "e236aab599433ea6f665db310511b9af38ffe9a9695de632ce8a46e4632cbdf9",
+      "durationSec": 12,
+      "mode": "i2v",
+      "resolution": "480p",
+      "customerCents": 119
+    },
+    {
+      "id": "held-back-portrait",
+      "kind": "unpublished-original",
+      "durationSec": 10,
+      "mode": "i2v",
+      "resolution": "480p",
+      "inferenceSeconds": 118.57
+    }
+  ],
+  "criterionAssessments": {
+    "fidelity": {
+      "score": 8.9,
+      "confidence": "medium",
+      "sourceIds": [
+        "photo-finish",
+        "crooked-kiss",
+        "blue-hour",
+        "passenger"
+      ],
+      "rationale": "The photographer, squeak, laugh and sepia still arrive in the requested order. The painted mouths separate and meet as directed. The ray rescue skips the grasp, and the western opens closer to a held portrait than a tilt."
+    },
+    "visualQuality": {
+      "score": 9.3,
+      "confidence": "medium",
+      "sourceIds": [
+        "crooked-kiss",
+        "blue-hour",
+        "fetch",
+        "going-up"
+      ],
+      "rationale": "Thick pigment holds up in extreme close-up. The palette and line work survive a move from stairs to open water. The lunar interiors feel less tactile than the clay surface. Dark elevator details read best when the doors open."
+    },
+    "motion": {
+      "score": 8.8,
+      "confidence": "medium",
+      "sourceIds": [
+        "passenger",
+        "tango",
+        "last-show",
+        "held-back-portrait"
+      ],
+      "rationale": "Moving wheels and the cut to the viaduct make the chase easy to follow. Fencing steps become a dance without losing momentum. The thrown toy floats briefly, and a fall in the unused vertical take skips part of the movement."
+    },
+    "consistency": {
+      "score": 8.4,
+      "confidence": "medium",
+      "sourceIds": [
+        "red-corner",
+        "blue-hour",
+        "last-show",
+        "crooked-kiss"
+      ],
+      "rationale": "The painted faces retain their distinct geometry and the locket connects two periods. The anime style holds across locations. In the boxing reverse shot the older coach changes appearance and then returns."
+    },
+    "anatomy": {
+      "score": 8.3,
+      "confidence": "medium",
+      "sourceIds": [
+        "photo-finish",
+        "last-show",
+        "night-music"
+      ],
+      "rationale": "A close-up laugh and a gloved hand catching the hat read well. In the dance, a hand and its shadow drift apart. Finger positions do not match every plucked laser note."
+    },
+    "textRendering": {
+      "score": 6.5,
+      "confidence": "low",
+      "sourceIds": [
+        "route-nine",
+        "photo-finish",
+        "crooked-kiss"
+      ],
+      "rationale": "The bus shows readable incidental digits, including 12. Its working title referred to a different route, but the prompt did not specify a numeral. The western and painting avoid captions as requested. No exact lettering test was run."
+    },
+    "lipsyncQuality": {
+      "score": 8.7,
+      "confidence": "low",
+      "sourceIds": [
+        "photo-finish",
+        "route-nine",
+        "red-corner"
+      ],
+      "rationale": "The outlaw delivers the line in a visible close-up before the squeak. The underwater conversation remains clear over the engine, and the bell lands on the cut. Only short stretches show an unobstructed speaking face."
+    },
+    "sequencingQuality": {
+      "score": 9.5,
+      "confidence": "medium",
+      "sourceIds": [
+        "passenger",
+        "photo-finish",
+        "birthday",
+        "last-show",
+        "route-nine",
+        "red-corner"
+      ],
+      "rationale": "The western holds the reverse angle until the joke, the mouse crew pauses before the spray, and two taps reprise a dance across decades. The reunion stays intelligible through a 45-second take. The boxing identity error limits continuity across cuts."
+    },
+    "controllability": {
+      "score": 8.6,
+      "confidence": "medium",
+      "sourceIds": [
+        "photo-finish",
+        "tango",
+        "crooked-kiss",
+        "held-back-portrait"
+      ],
+      "rationale": "Opening frames preserved both portrait and landscape composition. Two images bookend the dance and the prompt directs inserts between them. The rejected fall shows why an opening image alone cannot fix action timing. There is no per-shot duration control."
+    },
+    "speedStability": {
+      "score": 7.2,
+      "confidence": "low",
+      "sourceIds": [
+        "passenger",
+        "going-up",
+        "tango",
+        "blue-hour",
+        "last-show",
+        "red-corner",
+        "fetch",
+        "night-music",
+        "route-nine",
+        "held-back-portrait"
+      ],
+      "rationale": "All ten direct test submissions returned usable files. Reported inference ranged from 118.57 to 305.74 seconds across different lengths and modes. This small, mixed sample excludes upload, queue, storage and delivery time."
+    },
+    "pricing": {
+      "score": 8.2,
+      "confidence": "medium",
+      "sourceIds": [
+        "photo-finish",
+        "crooked-kiss"
+      ],
+      "rationale": "The two in-product Drafts cost USD 1.19 for 12 seconds and USD 1.59 for 16 seconds. Their optional 1080p offers were USD 4.43 and USD 5.91. Trying alternatives at 480p is good value. Finishing a single Draft costs more in total than starting directly at 1080p."
+    }
+  },
+  "publicCopy": {
+    "en": "Our 480p films stood out for cuts timed to sound. A face changed in one reverse shot.",
+    "fr": "Sur nos films en 480p, les coupes tombent juste avec le son. Un visage change dans un contrechamp.",
+    "es": "En nuestras pruebas a 480p, los cortes siguen bien el sonido. Una cara cambió en un contraplano."
+  },
+  "limitations": [
+    "All samples used 480p Draft. We reviewed the 1080p offers on two first-frame takes and did not order a finish.",
+    "The thirteen films used distinct prompts. They do not measure performance against another model on matched inputs.",
+    "Ten direct submissions supplied inference times. One routed submission and two in-product takes are excluded from that timing set. No test receipt populates the public live latency table manually.",
+    "One rejected vertical take is included in the review but withheld from publication. It carries no public identifier.",
+    "Text and lip sync have limited evidence. No exact signage or long dialogue exercise was included."
+  ]
+}

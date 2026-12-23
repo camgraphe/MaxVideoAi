@@ -245,8 +245,8 @@
         {
           "id": "image",
           "label": "Première image",
-          "title": "Changer d’angle en pleine action",
-          "body": "Importez une image de départ au format du film. Décrivez le geste en cours, puis demandez un autre point de vue sur ce même mouvement.",
+          "title": "Changer d’angle à partir d’un portrait",
+          "body": "Partez d’un portrait vertical. Demandez un contrechamp sur le photographe, puis revenez sur le visage de la femme pour sa réplique. La caméra change de point de vue et le film garde le format du portrait.",
           "stages": [
             "Première image",
             "Action et coupes",
