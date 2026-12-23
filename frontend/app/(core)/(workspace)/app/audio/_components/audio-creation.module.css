@@ -54,7 +54,7 @@
 .speakerLine,.sourceRow,.speakerName,.speaker > span { display:flex; gap:10px; align-items:center; }
 .speakerLine small { display:block; font-size:13px; color:var(--text-secondary); }
 .speakerName,.speaker>span { font-size:clamp(21px,3.3cqi,36px); letter-spacing:-.03em; gap:8px; line-height:1.2; font-weight:550; color:inherit; text-align:left; }
-.scene button { background:none; border:0; padding:0; }
+.scene :where(button) { background:none; border:0; padding:0; }
 .sceneHeading .sample { display:grid; place-items:center; color:#23170e; background:#ffdfaf; border:0; border-radius:50%; width:48px; height:48px; padding:0; flex:none; }
 .sceneHeading .sample:hover,.sceneHeading .sample[aria-pressed=true] { background:#ffc265; }
 .speaker { position:relative; max-width:100%; min-width:0; }
@@ -71,7 +71,9 @@
 .scene .reset { position:absolute; right:-8px; top:calc(50% - 20px); display:grid; place-items:center; width:34px; min-height:40px; color:var(--text-secondary); }
 .voiceIdentity { color:inherit; text-align:left; }
 .reset:hover,.voiceIdentity:hover .speakerName { color:var(--audio-accent); }
-.scene :target { outline:2px solid var(--audio-accent); outline-offset:3px; scroll-margin-block:180px; }
+/* Pricing links reach a control under both sticky toolbars. Keep its mode and source visible. */
+.scene [id^="audio-"] { scroll-margin-block-start:24rem; }
+.scene button:target:not([aria-pressed=true]) { outline:2px solid var(--audio-accent); outline-offset:3px; }
 .scene:not([data-intent=voice]) { padding-right:23%; padding-left:clamp(16px,2.7cqi,32px); }
 .guidance { width:100%; min-width:0; display:grid; gap:10px; }
 .arrangement,.arrangement>div,.arrangement .language,.soundTools { display:flex; align-items:center; }

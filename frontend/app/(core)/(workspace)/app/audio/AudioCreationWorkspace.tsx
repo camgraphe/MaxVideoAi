@@ -154,6 +154,7 @@ function OwnedAudioCreationWorkspace({ userId, lipSyncEnabled, lyria4Enabled }: 
     url.searchParams.set('intent', next);
     url.searchParams.delete('job');
     url.searchParams.delete('reuse');
+    url.hash = '';
     if (url.href !== window.location.href) window.history.pushState(null, '', url);
     invalidateRestoreSequence();
     setNotice(null);
@@ -211,6 +212,7 @@ function OwnedAudioCreationWorkspace({ userId, lipSyncEnabled, lyria4Enabled }: 
       url.searchParams.set('intent', next);
       url.searchParams.set('job', result!.jobId);
       url.searchParams.set('reuse', '1');
+      url.hash = '';
       window.history.pushState(null, '', url);
       return;
     }
