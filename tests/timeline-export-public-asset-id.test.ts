@@ -60,6 +60,7 @@ test('new export publication creates a resolvable local asset with export proven
     '@/lib/schema':'export const ensureMediaLibrarySchema=async()=>{};export const ensureAssetSchema=async()=>{};export const ensureMediaLibraryOrganizationSchema=async()=>{};',
     '@/server/storage':'export const recordUserAsset=async()=>{};',
     './asset-listing':'export const findLibraryAssetByOrigin=()=>{throw Error("No listing");};export const listLibraryAssetPage=findLibraryAssetByOrigin;',
+    './owned-image-thumbnail': 'export const prepareOwnedImageThumbnail=async()=>{throw Error("Unexpected image preparation");};',
     './asset-media':'export const copyRemoteMedia=()=>{throw Error("No network");};export const createRemoteVideoAssetThumbnail=copyRemoteMedia;',
     './asset-resolvers':'export const resolveReusableImageDisplay=async()=>undefined;export const resolveReusableAssetPreviewUrl=async()=>null;export const resolveReusableAssetThumbUrl=async input=>input.thumbUrl;',
   };

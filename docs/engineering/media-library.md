@@ -421,21 +421,59 @@ the page and the reference picker. Styling is scoped under
 `.compact-library`, loaded after the app shell by `AppRuntime`; it does not import
 the prototype shell or override legacy card classes.
 
-The grid/list/mosaic layouts retain up to 96 recently visible cards for two minutes
-(or the current viewport if larger). `RecentMediaItems` stores only layout keys;
+The grid, list and mosaic layouts retain up to 96 recently visible cards for two minutes.
+When more than 96 are visible, the budget rises to 192 for two minutes from the last
+dense layout query. All current cards remain visible even beyond that budget.
+The scroll container reserves its scrollbar gutter to keep page appends from
+changing the available width. `RecentMediaItems` stores only layout keys and
 the existing image nodes survive short return scrolls, so private `no-store` thumbnails
 are not downloaded again. Entries removed from the current collection are retired;
 owner/scope unmounts clear the window. Expiry is pruned on the next layout query.
 There is no persistent byte cache, eager whole-library warmup or HTTP policy change.
 `media-library-management-browser` checks private no-store return scrolling and bounds.
+
+On 2026-12-23 the local Chromium pagination fixture started at 2056 × 1081 with
+30 results per page. It exercised widths 2044, 2056, 2068, 2056, 1875, 2056,
+1440 and 2056, then scrolled to 30, 200, 415, 600, 0, 180 and 0 pixels. Both
+runs requested the same 120 posters before interaction. For 180 distinct
+posters the baseline made 323 requests (143 repeats) and the updated version
+made 180 (zero repeats). This measures request churn with synthetic private
+no-store posters.
+
+A separate cold-load comparison used the same fixture with synthetic assets,
+a 115 ms delay per page, five alternating runs per version and viewport, and
+a fresh browser context for each run. The table shows medians. These are local
+measurements, not field data. Every visible image decoded in both builds.
+
+| Viewport | LCP before | LCP after | CLS before and after | Initial poster requests in each build |
+| --- | ---: | ---: | ---: | ---: |
+| 390 × 844 | 204 ms | 204 ms | 0 | 14 |
+| 2056 × 1081 | 236 ms | 232 ms | 0.00005 | 120 |
+
 When pagination exceeds the retained window, React Aria can recycle a row wrapper
 for another media. `CompactThumbnail` is keyed by the media identity so its image
 decoder and failed-read state are recreated for that new media; a retained media
 keeps its existing node and healthy signed source. `media-gallery-pagination-dom`
 and the paginated management browser fixture cover append and return scrolling.
 
-Cards mount no video/audio. A stored thumbnail must be distinct from the original;
-legacy `thumbUrl===url`, missing thumbnails and AV URLs produce a placeholder.
+Cards mount no video or audio. A static loading indicator appears while a
+thumbnail is pending and clears on native image load.
+Missing thumbnails, legacy `/assets/frames/` artwork, AV URLs and thumbnails
+pointing at the original (including a different query string) produce a media
+icon in the compact grid. An image picker may fall back to the authorized image original. Video and
+audio originals are never requested as images. Failed sources retain a
+media-type icon in the picker and inspector navigation. A renewed grant or
+corrected thumbnail with a different URL can render immediately.
+Reference pickers may display inline PNG, JPEG, WebP, GIF, AVIF or SVG image posters.
+Saving or adopting a poster uses the stricter `persist` check, so inline data
+never becomes the saved thumbnail URL.
+Legacy source and listing queries share `legacyKindSql`, which uses recorded
+image, video or audio MIME before falling back to filename extensions. This
+prevents an audio-only MP4 from becoming a duplicate video with no poster.
+Remote image copies validate the raster type and decode the first frame before
+writing any object. The stored MIME follows the bytes. A generic content type
+is acceptable for a real image, while an error document or a broken PNG fails
+with `INVALID_IMAGE`. The original bytes and their SHA-256 remain unchanged.
 Private thumbnail grants use `useLibraryMediaAccess` with the actual account and
 no mount-time renewal. Original/read refs and original download/source URLs stay
 on the retained media DTO. An unavailable or retired lease never authorizes
@@ -774,7 +812,7 @@ remain informational. The UI only polls while original deletion is pending.
 
 The inspector's temporary image uses the same 16px contain viewport as its final
 reader; it cannot inherit a portrait's intrinsic minimum height. Failed stored
-posters disappear without fetching full originals in grids. Private thumbnail
+posters leave an icon without fetching full originals in grids. Private thumbnail
 reads require the deployment's `S3_PUBLIC_BASE_URL` to recognize the canonical
 storage host; the library branch preview uses the production CDN hostname with
 the existing owner checks and signing configuration.

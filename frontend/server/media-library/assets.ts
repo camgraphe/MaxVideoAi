@@ -1,5 +1,7 @@
 import { parseImageDisplay } from '@/lib/image-display';
 import { readGeneratedVideoFacts } from '@/lib/generated-video-media-facts';
+import { prepareOwnedImageThumbnail } from './owned-image-thumbnail';
+import { adoptFinalOutputPoster } from './saved-output-poster';
 import { resolveOwnedGeneratedVideo } from './generated-video-source';
 import { randomUUID } from 'crypto';
 import { persistLibraryAssetWithOrganization } from './organization-promotion';
@@ -104,6 +106,7 @@ export async function ensureReusableAsset(params: {
     ? await resolveOwnedGeneratedVideo({ userId: params.userId, sourceOutputId: params.sourceOutputId,
         sourceJobId: params.sourceJobId, url: params.url.trim() }) : undefined;
   const suppliedMetadata = { ...(params.metadata ?? {}) };
+  delete suppliedMetadata.thumbUrl;
   if (measureCopiedAudio) {
     delete suppliedMetadata.durationSec;
     delete suppliedMetadata.mediaFacts;
@@ -113,10 +116,7 @@ export async function ensureReusableAsset(params: {
     delete suppliedMetadata.mediaFacts;
   }
   const identity = resolveLibraryAssetIdentity({
-    userId: params.userId,
-    kind: params.kind,
-    url: normalizedUrl,
-    source,
+    userId: params.userId, kind: params.kind, url: normalizedUrl, source,
     sourceOutputId: params.sourceOutputId ?? null,
   });
   const durationSec =
@@ -163,6 +163,9 @@ export async function ensureReusableAsset(params: {
   );
   const sameOriginal = existing[0] && (existing[0].url === normalizedUrl
     || normalizeMetadata(existing[0].metadata).originUrl === normalizedUrl);
+  if (existing[0] && sameOriginal && source === 'saved_job_output' && params.sourceOutputId === existing[0].source_output_id) {
+    existing[0] = await adoptFinalOutputPoster(existing[0], normalizedUrl, resolvedThumbUrl);
+  }
   const existingMeasuredFacts = existing[0]
     ? readGeneratedVideoFacts(normalizeMetadata(existing[0].metadata).mediaFacts, existing[0].url) : null;
   const shouldRefreshMeasuredCopy = Boolean(sameOriginal && ownedGeneratedVideo?.mediaFacts && !existingMeasuredFacts);
@@ -207,7 +210,7 @@ export async function ensureReusableAsset(params: {
             AND ($8::jsonb IS NULL OR url = $9 OR metadata->>'originUrl' = $9)
           RETURNING id, public_id, user_id, kind, url, thumb_url, preview_url, mime_type, width, height, size_bytes, source,
                     source_job_id, source_output_id, status, metadata, created_at`,
-        [identity, params.userId, resolvedThumbUrl, resolvedPreviewUrl, durationSec, mediaWidth, mediaHeight,
+        [identity, params.userId, existing[0].thumb_url ?? resolvedThumbUrl, resolvedPreviewUrl, durationSec, mediaWidth, mediaHeight,
           shouldBackfillFacts ? JSON.stringify(mediaFacts) : null, normalizedUrl]
       );
       return mapAssetRow(rows[0] ?? existing[0]);
@@ -222,7 +225,7 @@ export async function ensureReusableAsset(params: {
         kind: params.kind,
         mimeType: params.mimeType,
         fileName: params.label,
-        ownedGeneratedVideo,
+        ownedGeneratedVideo, createThumbnail: !resolvedThumbUrl,
       }).catch((error) => {
         // An optional metadata refresh must not invalidate an already saved original.
         if (shouldRefreshMeasuredCopy && existing[0]) return null;
@@ -238,8 +241,9 @@ export async function ensureReusableAsset(params: {
         mediaFacts: ownedGeneratedVideo?.mediaFacts,
       };
   if (!copied) return mapAssetRow(existing[0]);
-  if (!resolvedThumbUrl && copied.thumbUrl) {
-    resolvedThumbUrl = copied.thumbUrl;
+  resolvedThumbUrl ??= copied.thumbUrl;
+  if (!resolvedThumbUrl && !shouldCopy && params.kind === 'image' && (source === 'angle' || source === 'import')) {
+    resolvedThumbUrl = await prepareOwnedImageThumbnail(params.userId, copied.url);
   }
   if (!resolvedThumbUrl && params.kind === 'video' && params.allowRemoteThumbnailFallback !== false) {
     resolvedThumbUrl = await createRemoteVideoAssetThumbnail({

@@ -1428,6 +1428,16 @@ Unreadable media returns `METADATA_UNVERIFIED` rather than a successful import
 whose Modify quote cannot resolve. `tests/video-upload-completion-metadata.test.ts`
 exercises both routes with real media, including portrait MOV and large payloads.
 
+The completion routes also pass those same measured bytes to
+`video-upload-poster.ts` before recording the library entries. They keep a
+single private poster on the legacy upload and the canonical asset and return
+the selected durable thumbnail with separate read grants. An encoder failure
+keeps the validated video usable. Avoid a second download of a large upload
+just to produce a frame. The immediate picker needs the original, canonical
+ID, thumbnail, measured facts and response-only access fields together.
+`library-picker-upload-dom` covers both image and video selections and retires
+delayed results when the initiating account changes.
+
 Both video inputs use `uploadVideoFile`, including Kling element videos. Files
 above 4 MiB use its existing multipart protocol instead of one oversized function
 request. Each part and finalization recheck the initiating owner. Server limits,
@@ -1725,6 +1735,46 @@ Before public delivery of the new audio route, qualify its deployed FFmpeg bundl
 authenticated read/prepare flow and private Range responses on the Git preview;
 local encoder/adapter tests alone are not deployment qualification.
 
+
+### Saved library thumbnails
+
+The library treats empty frame artwork as an absent thumbnail. The shared
+`isPlaceholderThumbnail` and `hasStoredLibraryThumbnail` guards keep browser
+and server decisions aligned. Saved outputs first use a real thumbnail, then
+the exact ready output matching owner, source, kind and supplied IDs. When
+neither provides a poster, `copyRemoteMedia` uses the bytes already being
+saved. A short video may produce no frame at 750 ms, so the extractor also
+tries its first frame. Uploads and prepared excerpts retain their existing
+storage policies. New saved-copy derivatives and thumbnails of owned Angle
+and imported images use the protected owner-hashed storage namespace.
+`prepareOwnedImageThumbnail` accepts only a managed key for that owner and
+bounds reads to 32 MiB and ten seconds. These derivatives use renewable,
+account-scoped display grants. For older ready video outputs with a Fal
+original, a stored, owner-verified poster and an exact job-output reference
+allow renewable reads of owned variants. The provider URL stays unchanged.
+Selection and download use the original.
+
+For older rows, the authenticated library explicitly supplies the media role to
+the owned read helper. Flat keys under `user-assetsthumbs` and `rendersthumbs`
+qualify only as thumbnails. Flat keys under `rendersimages` and `library`
+qualify as image originals. Only an owned, saved video can use
+`library/<owner>/<filename>.mp4` as its original. These historical spellings
+are intentional. Each key must match the configured storage host, exact account
+segment and a single filename of the appropriate type. Query strings, additional path segments, foreign owners and
+role substitutions do not qualify. This limited compatibility keeps a valid
+older thumbnail from failing an entire results page. It does not change general
+storage ownership, upload paths or the behavior of an unauthorized original.
+
+When the completed poster arrives later, `adoptFinalOutputPoster` can replace
+a blank saved poster and the matching legacy mirror in one SQL statement.
+Replayed provisional video callbacks preserve a stored poster only for the
+same original. The browse path performs no storage writes or media extraction.
+For historical repair, first inventory read-only, scope changes to a bounded
+set of owned, active rows, and verify any persisted derivative with an
+authorized read and decode before linking it. Check exact stored snapshots
+and matching originals inside the transaction. Skip changed, foreign,
+deleted, external or ambiguous sources. Never modify job or payment status.
+The image-job projection workflow above remains separate.
 
 ### Prepared private/library image displays
 

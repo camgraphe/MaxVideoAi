@@ -9,6 +9,7 @@ import sharp from 'sharp';
 import { normalizeMediaUrl } from '@/lib/media';
 import { ensureExecutableFfmpegPath } from '@/server/ffmpeg-runtime';
 import { uploadImageToStorage } from '@/server/storage';
+import { ownedPrivateVideoWriteOptions } from './owned-private-video-output';
 import type { PrivateMediaStorageScope } from '@/server/private-media-storage';
 
 const requireForRuntime = createRequire(import.meta.url);
@@ -24,9 +25,22 @@ type UploadThumbnailParams = {
   acl?: string | null;
   cacheControl?: string;
   privateStorageScope?: PrivateMediaStorageScope;
+  ownedLibraryPoster?: boolean;
   beforeUpload?: (key: string) => Promise<void>;
   signal?: AbortSignal;
 };
+
+function thumbnailDestination(params: UploadThumbnailParams) {
+  // A plain ACL is insufficient on a bucket that also serves public assets.
+  if (params.ownedLibraryPoster && !params.privateStorageScope) return ownedPrivateVideoWriteOptions(params.userId);
+  return {
+    userId: params.userId ?? undefined,
+    prefix: 'user-asset-thumbs',
+    privateStorageScope: params.privateStorageScope,
+    ...(params.acl !== undefined ? { acl: params.acl } : {}),
+    ...(params.cacheControl !== undefined ? { cacheControl: params.cacheControl } : {}),
+  };
+}
 
 function normalizePositiveInt(value: number, fallback: number): number {
   if (!Number.isFinite(value) || value <= 0) return fallback;
@@ -73,12 +87,8 @@ export async function createUploadImageThumbnail(params: UploadThumbnailParams):
     const upload = await uploadImageToStorage({
       data: thumb,
       mime: 'image/webp',
-      userId: params.userId ?? undefined,
-      prefix: 'user-asset-thumbs',
-      privateStorageScope: params.privateStorageScope,
+      ...thumbnailDestination(params),
       fileName: `${baseName(params.fileName)}-thumb.webp`,
-      ...(params.acl !== undefined ? { acl: params.acl } : {}),
-      ...(params.cacheControl !== undefined ? { cacheControl: params.cacheControl } : {}),
       beforeUpload: params.beforeUpload,
       ...(params.signal ? { signal: params.signal } : {}),
     });
@@ -110,12 +120,8 @@ export async function createUploadVideoThumbnail(params: UploadThumbnailParams):
     const upload = await uploadImageToStorage({
       data: thumb,
       mime: 'image/jpeg',
-      userId: params.userId ?? undefined,
-      prefix: 'user-asset-thumbs',
-      privateStorageScope: params.privateStorageScope,
+      ...thumbnailDestination(params),
       fileName: `${baseName(params.fileName)}-thumb.jpg`,
-      ...(params.acl !== undefined ? { acl: params.acl } : {}),
-      ...(params.cacheControl !== undefined ? { cacheControl: params.cacheControl } : {}),
       beforeUpload: params.beforeUpload,
       ...(params.signal ? { signal: params.signal } : {}),
     });
@@ -129,19 +135,19 @@ export async function createUploadVideoThumbnail(params: UploadThumbnailParams):
   }
 }
 
-function runFfmpeg(ffmpegPath: string, inputPath: string, outputPath: string, signal?: AbortSignal): Promise<void> {
-  const args = ['-y', '-ss', '0.75', '-i', inputPath, '-frames:v', '1', '-vf', 'scale=640:-2', '-q:v', '4', outputPath];
-
-  return new Promise((resolve, reject) => {
-    execFile(ffmpegPath, args, { timeout: 30_000, signal }, (error) => {
-      if (error) {
-        reject(error);
-      } else {
-        resolve();
-      }
+async function runFfmpeg(ffmpegPath: string, inputPath: string, outputPath: string, signal?: AbortSignal) {
+  // Very short clips can exit successfully without producing a frame at 750 ms.
+  for (const seek of ['0.75', '0']) {
+    signal?.throwIfAborted();
+    const args = ['-y', '-ss', seek, '-i', inputPath, '-frames:v', '1', '-vf', 'scale=640:640:force_original_aspect_ratio=decrease:out_range=full,format=yuvj420p', '-q:v', '4', outputPath];
+    await new Promise<void>((resolve, reject) => {
+      execFile(ffmpegPath, args, { timeout: 30_000, signal }, error => error ? reject(error) : resolve());
     });
-  });
+    if ((await stat(outputPath).catch(() => null))?.size) return;
+  }
+  throw new Error('VIDEO_FRAME_UNAVAILABLE');
 }
+
 const MAX_VIDEO_THUMBNAIL_BYTES = 10 * 1024 * 1024;
 
 export async function createVideoThumbnailFromFile(params: {

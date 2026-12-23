@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { query } from '@/lib/db';
 import type { LibraryMediaReference } from '@/lib/media-library-organization';
 import type { MediaReadAccess } from '@/lib/media-read-access';
-import { extractStorageKeyFromUrl, ownedMediaStorageKeyForUrl } from '@/server/storage-read';
+import { extractStorageKeyFromUrl, legacyLibraryMediaKeyForUrl, ownedMediaStorageKeyForUrl, type LibraryMediaRole } from '../storage-read';
 import { normalizeMediaAssetSource, type MediaAssetRecord } from '../media-library-records';
 import { assetProjection, legacyProjection, outputProjection, legacyKindSql, libraryLegacyAssetSourceSql, librarySavedAssetSourceSql } from './organization-source-sql';
 import { unavailableOrganizationSourceUrls, type OrganizationSource } from './organization-sources';
@@ -14,14 +14,39 @@ export function libraryReadRevision(asset: Pick<MediaAssetRecord, 'url' | 'thumb
 
 export type LibraryReadAsset = Pick<MediaAssetRecord, 'id' | 'publicId' | 'kind' | 'source' | 'url' | 'thumbUrl' | 'previewUrl' | 'metadata'>;
 
-function canGrantLibraryRead(userId: string, asset: LibraryReadAsset): boolean {
-  if (asset.source === 'upload') return !!extractStorageKeyFromUrl(asset.url);
-  return asset.source === 'saved_job_output' && !!ownedMediaStorageKeyForUrl({ userId, url: asset.url });
+export function historicalOriginalRole(asset: LibraryReadAsset): LibraryMediaRole | undefined {
+  if (asset.kind === 'image') return 'image-original';
+  return asset.source === 'saved_job_output' && asset.kind === 'video' ? 'video-original' : undefined;
+}
+
+function canGrantLibraryRead(userId: string, asset: LibraryReadAsset, reference?: LibraryMediaReference): boolean {
+  if (asset.source === 'upload') {
+    return Boolean(extractStorageKeyFromUrl(asset.url) || ownedMediaStorageKeyForUrl({ userId, url: asset.url }));
+  }
+  const role = historicalOriginalRole(asset);
+  if (role && (asset.source === 'saved_job_output' || asset.source === 'character')
+    && legacyLibraryMediaKeyForUrl({ userId, url: asset.url, role })) return true;
+  const ownedImport = (asset.source === 'angle' && asset.kind === 'image')
+    || (asset.source === 'import' && (asset.kind === 'image' || asset.kind === 'video'));
+  if (asset.source !== 'saved_job_output' && !ownedImport) return false;
+  if (ownedMediaStorageKeyForUrl({ userId, url: asset.url })) return true;
+
+  // Older ready outputs can have a provider original and private local variants.
+  // Keep the original unchanged. Only sign independently verified owned variants.
+  if (reference?.type !== 'job-output' || reference.kind !== 'video' || asset.kind !== 'video'
+    || asset.source !== 'saved_job_output' || !asset.thumbUrl || !ownedMediaStorageKeyForUrl({ userId, url: asset.thumbUrl })) return false;
+  try {
+    const url = new URL(asset.url);
+    return url.protocol === 'https:' && !url.username && !url.password && !url.port && !url.hash
+      && (url.hostname === 'fal.media' || url.hostname.endsWith('.fal.media'));
+  } catch {
+    return false;
+  }
 }
 
 /** Same canonical descriptor for browse, renewal and successful upload serialization. */
 export function libraryMediaReadDescriptor(userId: string, asset: LibraryReadAsset, reference?: LibraryMediaReference): MediaReadAccess {
-  if (!canGrantLibraryRead(userId, asset)) return {};
+  if (!canGrantLibraryRead(userId, asset, reference)) return {};
   const sourceRef = reference ?? { type: asset.publicId ? 'asset' : 'legacy', assetId: asset.publicId ?? asset.id, kind: asset.kind };
   const readAccessRef: LibraryMediaReference = sourceRef.type === 'job-output'
     ? { type: sourceRef.type, jobId: sourceRef.jobId, outputId: sourceRef.outputId, kind: sourceRef.kind }

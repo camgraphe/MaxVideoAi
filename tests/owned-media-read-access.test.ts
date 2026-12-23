@@ -229,19 +229,80 @@ test('the actual backfill reads a public anonymous original without signing and 
 
 test('library promotion fetches the authorized source and persists only the new durable original',async(t)=>{
  const {copyRemoteMedia}=await mediaPending;
- const buffer=Buffer.from('exact source image bytes');
+ const buffer=await sharp({create:{width:1088,height:608,channels:3,background:'#9d7c48'}}).png().toBuffer();
  t.mock.method(globalThis,'fetch',async (input: RequestInfo | URL)=>{
   const parsed=new URL(String(input));
   return parsed.origin===base && parsed.pathname==='/renders/images/owner/original.png' && parsed.searchParams.has('X-Amz-Signature')
-   ? new Response(buffer,{status:200,headers:{'content-type':'image/png'}})
+   ? new Response(buffer,{status:200,headers:{'content-type':'application/octet-stream'}})
    : new Response('',{status:403});
  });
  const copied=await copyRemoteMedia({userId:'owner',url:owned,kind:'image',mimeType:'image/png'}, {
   uploadImage:async input=>{
-   assert.equal(input.userId,'owner');assert.deepEqual(input.data,buffer);
+   assert.equal(input.userId,'owner');assert.deepEqual(input.data,buffer);assert.equal(input.mime,'image/png');
    return {key:'media-assets/owner/copy.png',url:`${base}/media-assets/owner/copy.png`,width:1088,height:608,size:buffer.length,mime:'image/png'};
   },
  });
  assert.deepEqual(copied,{url:`${base}/media-assets/owner/copy.png`,thumbUrl:null,mimeType:'image/png',width:1088,height:608,sizeBytes:buffer.length,sourceSha256:createHash('sha256').update(buffer).digest('hex')});
  assert.ok(!JSON.stringify(copied).includes('X-Amz-'));
+});
+
+test('library copies reject fake and truncated images before writing the original or a poster', async (t) => {
+  const { copyRemoteMedia } = await mediaPending;
+  const png = await sharp({ create: { width: 64, height: 64, channels: 3, background: '#082a33' } }).png().toBuffer();
+  const invalid = [Buffer.from('abc'), Buffer.from('<html>expired response</html>'),
+    Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12"></svg>'),
+    png.subarray(0, Math.floor(png.length / 2))];
+  let writes = 0;
+  let received = 0;
+  t.mock.method(globalThis, 'fetch', async () => new Response(invalid[received++], { headers: { 'content-type': 'image/png' } }));
+  for (let index = 0; index < invalid.length; index++) {
+    await assert.rejects(copyRemoteMedia({ userId: 'owner', url: owned, kind: 'image', createThumbnail: true }, {
+      uploadImage: async () => { writes++; throw new Error('UNEXPECTED_UPLOAD'); },
+    }), /^Error: INVALID_IMAGE$/);
+  }
+  assert.equal(received, invalid.length);
+  assert.equal(writes, 0);
+});
+
+test('historical library image reads are explicitly scoped by owner, role and exact flat key', async () => {
+  const { createOwnedMediaReadUrl } = await import('../frontend/server/owned-media-read-access');
+  const calls: string[] = [];
+  const sign = async (key: string) => { calls.push(key); return 'authorized'; };
+  for (const [root, role] of [['user-assetsthumbs', 'thumbnail'], ['rendersthumbs', 'thumbnail'],
+    ['rendersimages', 'image-original'], ['library', 'image-original']] as const) {
+    const key = root + '/alice/stored-1.webp';
+    const url = base + '/' + key;
+    assert.equal(await createOwnedMediaReadUrl({ url, userId: 'alice', libraryMediaRole: role }, { sign }), 'authorized');
+    assert.equal(calls.at(-1), key);
+    await assert.rejects(createOwnedMediaReadUrl({ url, userId: 'alice' }, { sign }), /MEDIA_NOT_AVAILABLE/);
+    const opposite = role === 'thumbnail' ? 'image-original' : 'thumbnail';
+    await assert.rejects(createOwnedMediaReadUrl({ url, userId: 'alice', libraryMediaRole: opposite }, { sign }), /MEDIA_NOT_AVAILABLE/);
+    for (const invalid of [url.replace('alice', 'bob'), url.replace(root, root + '-old'), url + '?signature=x',
+      url.replace('stored-1', 'nested/file'), url.replace('stored-1', '%2Ffile'), url.replace('.webp', '.mp4')]) {
+      await assert.rejects(createOwnedMediaReadUrl({ url: invalid, userId: 'alice', libraryMediaRole: role }, { sign }), /MEDIA_NOT_AVAILABLE/);
+    }
+  }
+  assert.equal(calls.length, 4);
+});
+
+test('legacy saved MP4 access stays confined to the original video role, exact account and flat library key', async () => {
+  const { createLibraryMediaReadAccess } = await import('../frontend/server/media-library/read-access');
+  const { createOwnedMediaReadUrl } = await import('../frontend/server/owned-media-read-access');
+  const url = base + '/library/alice/old.mp4';
+  const thumbnail = base + '/user-asset-thumbs/alice/available.webp';
+  const asset = { id: 'legacy', publicId: null, source: 'saved_job_output' as const, kind: 'video' as const, url,
+    thumbUrl: thumbnail, metadata: {} };
+  const display = await createLibraryMediaReadAccess('alice', asset);
+  assert.ok(display.accessUrl && new URL(display.accessUrl).searchParams.has('X-Amz-Signature'));
+  assert.ok(display.thumbnailAccessUrl && new URL(display.thumbnailAccessUrl).searchParams.has('X-Amz-Signature'));
+  assert.deepEqual(await createLibraryMediaReadAccess('bob', asset), {});
+  assert.deepEqual(await createLibraryMediaReadAccess('alice', { ...asset, kind: 'image' }), {});
+  assert.deepEqual(await createLibraryMediaReadAccess('alice', { ...asset, source: 'character' }), {});
+  await assert.rejects(createOwnedMediaReadUrl({ userId: 'alice', url }), /MEDIA_NOT_AVAILABLE/);
+  for (const invalid of ['library/bob/old.mp4', 'library/alice/folder/old.mp4', 'library/alice/old.mp4?token=untrusted',
+    'rendersimages/alice/old.mp4', 'rendersthumbs/alice/old.mp4', 'library/alice/old.webp', 'library/alice/path%2Fold.mp4']) {
+    assert.deepEqual(await createLibraryMediaReadAccess('alice', { ...asset, url: base + '/' + invalid }), {});
+  }
+  const withVideoAsThumbnail = await createLibraryMediaReadAccess('alice', { ...asset, thumbUrl: url });
+  assert.equal(withVideoAsThumbnail.thumbnailAccessUrl, undefined);
 });
