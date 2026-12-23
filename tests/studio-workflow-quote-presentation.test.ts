@@ -38,6 +38,32 @@ test('a finished video soundtrack quote identifies its source video and referenc
   assert.equal(conversationQuotePresentation(request,'fr').title,'Bande-son vidéo avec voix');
 });
 
+test('Audio and Studio give the same names to pronunciation, speakers, mood and song timing', async () => {
+  const { audioCreationCopy } = await import('../frontend/app/(core)/(workspace)/app/audio/_lib/audio-creation-copy');
+  const { audioCreationGuide } = await import('../frontend/app/(core)/(workspace)/app/audio/_lib/audio-creation-guide');
+  const narration = normalizeAudioGenerationRequest({ schemaVersion:1, outputCount:1, surface:'audio', mode:'voice_only',
+    engineId:'audio-voice-only', prompt:'', references:[],
+    settings:{ script:'Take a left.', voiceModel:'minimax-2.8-hd', minimaxVoiceId:'Wise_Woman', language:'english', voiceBitrateKbps:256 } });
+  const song = normalizeAudioGenerationRequest({ schemaVersion:1, outputCount:1, surface:'audio', mode:'song',
+    engineId:'audio-song', prompt:'Bright acoustic guitar', references:[],
+    settings:{ lyrics:'[Verse]\nI saw you running.', soundModel:'minimax-music-3', durationSec:30 } });
+  for (const [locale, english] of [['fr','Anglais'], ['en','English'], ['es','Inglés']] as const) {
+    const copy = audioCreationCopy(locale);
+    assert.equal(copy.languageLabels.english, english);
+    const voice = conversationQuotePresentation(narration, locale);
+    assert.ok(voice.settings.includes(english));
+    assert.match(voice.settings, /Wise Woman.*256 kb/);
+    const video = conversationQuotePresentation({ ...narration, mode:'cinematic_voice', settings:{
+      ...narration.settings, musicModel:'lyria-3.5', mood:'documentary' } }, locale);
+    assert.ok(video.settings.includes(audioCreationGuide(locale).moods.documentary));
+    assert.ok(video.settings.includes('Lyria 3.5'));
+    assert.doesNotMatch(video.settings, /kb\/s|Wise_Woman|documentary|lyria-/);
+    const vocals = conversationQuotePresentation(song, locale);
+    assert.match(vocals.settings,/30 s m[aá]x/i);
+    assert.ok(vocals.direction.includes('I saw you running.'));
+  }
+});
+
 test('both cinematic soundtrack quotes identify the existing video and preserve its visuals', () => {
   for (const withVoice of [false, true]) {
     const request = normalizeAudioGenerationRequest({ schemaVersion: 1, outputCount: 1, surface: 'audio',

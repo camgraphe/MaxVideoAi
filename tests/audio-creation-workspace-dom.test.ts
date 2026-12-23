@@ -172,6 +172,8 @@ test('actual workspace handles local intent history and retires stale asynchrono
     }}}));
     const beforeLongScript = quotes;
     await render('a'); await tick();
+    const languages = dom.window.document.querySelectorAll('select[aria-label="Language"] option');
+    assert.deepEqual(Array.from(languages).map(option=>option.textContent),['Auto-detect','English','French','Spanish','German']);
     const longField = dom.window.document.querySelector<HTMLTextAreaElement>('#audio-creation-text')!;
     assert.equal(longField.value,longScript,'keep the complete legacy draft');
     assert.equal(longField.getAttribute('aria-invalid'),'true');

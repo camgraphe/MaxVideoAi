@@ -1,6 +1,6 @@
 'use client';
 import { ChevronDown } from 'lucide-react';
-import { presetVoiceName } from '../_lib/audio-creation-reuse';
+import { presetVoiceName } from '@/lib/audio-voice-labels';
 import { AUDIO_ELEVEN_VOICES } from '@/lib/audio-eleven-voices';
 import { AUDIO_MINIMAX_VOICE_VALUES, AUDIO_QWEN_VOICES, AUDIO_SEED_AUDIO_VOICE_VALUES, AUDIO_VOICE_MODELS,
   AUDIO_VOICE_MODEL_LABELS, acceptsVoiceSample, isElevenVoice, isMinimaxVoice, type AudioVoiceModel } from '@/lib/audio-generation';

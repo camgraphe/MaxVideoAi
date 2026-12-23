@@ -1,13 +1,9 @@
+import { presetVoiceName } from '@/lib/audio-voice-labels';
 import { acceptsVoiceSample, AUDIO_MINIMAX_VOICE_VALUES, AUDIO_QWEN_VOICES, AUDIO_SEED_AUDIO_VOICE_VALUES, isElevenVoice, isMinimaxVoice, isAudioVoiceModel, coerceAudioMusicModel, AUDIO_SOUND_MODELS } from '@/lib/audio-generation';
 import { DEFAULT_ELEVEN_VOICE_ID, findElevenVoice } from '@/lib/audio-eleven-voices';
 import type { AudioCreationDraft } from '@/lib/audio-creation';
 import type { MediaReadAccess } from '@/lib/media-read-access';
 import type { AudioJobSettingsSnapshot } from './audio-workspace-types';
-
-export function presetVoiceName(id: string) {
-  if (id === 'English_FriendlyPerson') return 'Friendly Person · EN';
-  return id.split(/_(?:mixed|en|zh|es)(?:_|$)/)[0].split('_').map(part => part.charAt(0).toUpperCase() + part.slice(1)).join(' ');
-}
 
 /** The active model alone identifies the speaker, including in old multi-provider snapshots. */
 export function reusableSpeakerName(snapshot: AudioJobSettingsSnapshot | null | undefined, referenceLabel: string) {

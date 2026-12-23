@@ -20,8 +20,8 @@ export function AudioSoundtrackPicker({ locale, hasSample, selection, onChange, 
   const seed = selection.voiceModel === 'seed' || selection.voiceModel === 'seed-1.5';
   return <fieldset disabled={busy} className="grid gap-3 text-sm text-text-secondary sm:grid-cols-2 lg:col-span-2 [&_label]:grid [&_label]:min-w-0 [&_label]:gap-1 [&_select]:w-full [&_select]:rounded-lg [&_select]:border [&_select]:border-hairline [&_select]:bg-bg [&_select]:p-2 [&_select]:text-text-primary [&_input]:rounded-lg [&_input]:border [&_input]:border-hairline [&_input]:bg-bg [&_input]:p-2" >
     <AudioVoicePicker separateSeedPicker value={selection} copy={copy} hasSample={hasSample} onChange={onChange} />
-    <label>{copy.language}<select value={language} onChange={e => setLanguage(e.target.value as AudioLanguage)}>
-      {AUDIO_LANGUAGE_VALUES.map(v => <option value={v} key={v}>{v === 'auto' ? copy.auto : v}</option>)}
+    <label>{copy.language}<select title={copy.pronunciationHint} value={language} onChange={e => setLanguage(e.target.value as AudioLanguage)}>
+      {AUDIO_LANGUAGE_VALUES.map(v => <option value={v} key={v}>{copy.languageLabels[v]}</option>)}
     </select></label>
     {isElevenVoice(selection.voiceModel) && <>
       <label>{copy.stability}<input type="number" min="0" max="1" step="0.01" value={selection.elevenStability} onChange={e => onChange({elevenStability:Number(e.target.value)})} /></label>

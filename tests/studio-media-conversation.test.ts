@@ -87,7 +87,7 @@ test('quote presentation describes the actual video/audio settings rather than i
   const voice = describe({surface: 'audio', mode: 'voice_only', prompt: '', settings: {script: 'Your film starts here.', language: 'english', voiceModel: 'seed', seedAudioOutputFormat: 'mp3'}} as never, 'en');
   assert.equal(voice.direction, 'Your film starts here.');
   assert.match(voice.title, /Voice/);
-  assert.match(voice.settings, /english/);
+  assert.match(voice.settings, /English/);
   const direction = { surface: 'audio', mode:'voice_only', prompt:'',
     settings: { script: 'The car is here.', voiceModel:'seed-1.5', voiceGender:'male', voiceProfile:'warm', voiceDelivery:'intimate' } };
   const directed = describe(direction as never, 'fr');
@@ -98,4 +98,6 @@ test('quote presentation describes the actual video/audio settings rather than i
   const music = describe({surface: 'audio', mode: 'music_only', prompt: 'Soft piano', settings: {durationSec: 30, musicModel: 'clip', mood: 'dreamy'}} as never, 'fr');
   assert.match(music.title, /Musique/);
   assert.match(music.settings, /30 s/);
+  assert.match(music.settings, /Lyria 3 Clip.*Onirique/);
+  assert.doesNotMatch(music.settings, /dreamy|\bclip\b/);
 });

@@ -43,6 +43,9 @@ Never trim an existing line to make it fit or automatically change its speaker.
 
 ### What identifies the voice
 
+- Audio and Studio display the same localized pronunciation, mood and speaker
+  names from `audio-voice-labels.ts`. Preserve the original language enum,
+  model ID and preset ID in every request. Show a maximum for Music 3 duration.
 - Named voices have fixed IDs. Filtering the cast by vocal character or
   playing an official sample changes neither the chosen ID nor the quote.
   On a small screen, the three types below the speaker name open the

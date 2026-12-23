@@ -7,7 +7,7 @@ import { PromptAssistanceComposer, type PromptAssistanceGenerationState } from '
 import { audioAssistanceContext } from '@/lib/prompt-assistance/client-context';
 import { PROMPT_ASSISTANCE_PREVIEW } from '@/lib/prompt-assistance/preview-state';
 import {
-  acceptsVoiceSample, AUDIO_VOICE_GENDER_VALUES, AUDIO_SFX_MAX_PROMPT_LENGTH, AUDIO_PROMPT_MAX_LENGTH, AUDIO_LYRICS_MAX_LENGTH,
+  acceptsVoiceSample, AUDIO_LANGUAGE_VALUES, isElevenVoice, AUDIO_VOICE_GENDER_VALUES, AUDIO_SFX_MAX_PROMPT_LENGTH, AUDIO_PROMPT_MAX_LENGTH, AUDIO_LYRICS_MAX_LENGTH,
   AUDIO_SCRIPT_MAX_LENGTH, estimateVoiceScriptDurationSec,
 } from '@/lib/audio-generation';
 import { serializeAudioReference, type AudioCreationDraft, type AudioCreationIntent } from '@/lib/audio-creation';
@@ -17,7 +17,6 @@ import { audioCreationGuide } from '../_lib/audio-creation-guide';
 import { AudioVoiceControls } from './AudioVoiceControls.client';
 import { AudioSoundControls } from './AudioSoundControls';
 import { findElevenVoice } from '@/lib/audio-eleven-voices';
-import { isElevenVoice } from '@/lib/audio-generation';
 import { AudioVoicePreview, useVoiceAudition } from './AudioVoicePreview.client';
 import { AudioVoicePortrait } from './AudioVoicePortrait';
 import { AudioVoicePicker } from './AudioVoicePicker.client';
@@ -166,9 +165,9 @@ export function AudioCreationEditor({ seedBudget, lyria4Enabled, onArrangement, 
             </div>
             <div className={styles.sourceRow}>
               <label className={styles.language}><span className="sr-only">{copy.language}</span>
-                <select aria-label={copy.language} value={draft.language} onChange={event => onChange({ language: event.target.value })}>
-                  <option value="auto">{copy.auto}</option><option value="english">English</option>
-                  <option value="french">Français</option><option value="spanish">Español</option><option value="german">Deutsch</option>
+                <select aria-label={copy.language} title={copy.pronunciationHint} value={draft.language}
+                  onChange={event => onChange({ language: event.target.value })}>
+                  {AUDIO_LANGUAGE_VALUES.map(id => <option value={id} key={id}>{copy.languageLabels[id]}</option>)}
                 </select>
               </label>
               {importButton}

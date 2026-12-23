@@ -8,7 +8,7 @@ import { isElevenVoice, isMinimaxVoice, type AudioVoiceGender } from '@/lib/audi
 import type { AudioCreationDraft } from '@/lib/audio-creation';
 import { audioCreationCopy } from '../_lib/audio-creation-copy';
 import { audioConsoleCopy } from '../_lib/audio-console-copy';
-import { presetVoiceName } from '../_lib/audio-creation-reuse';
+import { presetVoiceName } from '@/lib/audio-voice-labels';
 import { AudioVoiceCatalog } from './AudioVoiceCatalog.client';
 import { useVoiceAudition } from './AudioVoicePreview.client';
 import { AudioVoiceTypes } from './AudioVoiceTypes.client';
@@ -38,7 +38,7 @@ export function AudioSoundtrackSpeaker({ locale, selection, onChange, voiceGende
   const [host, setHost] = useState<HTMLElement | null>(null);
   const Toggle = audition.playing ? Pause : Play;
   const label = character?.name ?? (isMinimaxVoice(voiceModel) ? presetVoiceName(selection.minimaxVoiceId)
-    : voiceModel === 'qwen3-1.7b' ? selection.qwenVoice
+    : voiceModel === 'qwen3-1.7b' ? presetVoiceName(selection.qwenVoice)
     : voiceModel === 'seed' && selection.voice !== 'default' ? presetVoiceName(selection.voice) : copy.chooseVoice);
   if (sample) return <div className={video.speaker} data-sample>
     <strong title={sample.name}>{text.imported}</strong>

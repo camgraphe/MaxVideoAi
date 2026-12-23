@@ -1,3 +1,4 @@
+import { audioMoodLabels } from '@/lib/audio-voice-labels';
 import type { AudioCreationIntent } from '@/lib/audio-creation';
 import type { AudioIntensity, AudioMood } from '@/lib/audio-generation';
 
@@ -20,7 +21,7 @@ const fr: Guide = {
     sfx: 'Qu’entend-on au début, puis à la fin ? Précisez la matière et la distance.',
     ambience: 'Où sommes-nous ? Décrivez le fond sonore et les détails qui évoluent.',
   },
-  moods: { epic: 'Épique', tense: 'Suspense', intimate: 'Intime', dark: 'Sombre', dreamy: 'Onirique', 'sci-fi': 'Science-fiction', documentary: 'Documentaire' },
+  moods: audioMoodLabels.fr,
   examples: {
     voice: [
       { label: 'Réplique', text: 'Tu vois la lumière au bout du quai ? Quand elle s’éteint, on court.' },
@@ -85,7 +86,7 @@ const en: Guide = {
     sfx: 'What happens first and last? Include the material and how close it sounds.',
     ambience: 'Where are we? Describe the background and how the little details change.',
   },
-  moods: { epic: 'Epic', tense: 'Suspense', intimate: 'Intimate', dark: 'Dark', dreamy: 'Dreamy', 'sci-fi': 'Science fiction', documentary: 'Documentary' },
+  moods: audioMoodLabels.en,
   examples: {
     voice: [
       { label: 'Dialogue', text: 'See that light at the end of the platform? When it goes out, we run.' },
@@ -150,7 +151,7 @@ const es: Guide = {
     sfx: '¿Qué se oye al principio y al final? Indica el material y la distancia.',
     ambience: '¿Dónde estamos? Describe el sonido de fondo y los detalles que van cambiando.',
   },
-  moods: { epic: 'Épico', tense: 'Suspense', intimate: 'Íntimo', dark: 'Oscuro', dreamy: 'De ensueño', 'sci-fi': 'Ciencia ficción', documentary: 'Documental' },
+  moods: audioMoodLabels.es,
   examples: {
     voice: [
       { label: 'Diálogo', text: '¿Ves la luz al final del andén? Cuando se apague, corremos.' },
