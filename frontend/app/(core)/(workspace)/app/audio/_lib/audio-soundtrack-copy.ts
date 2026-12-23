@@ -17,10 +17,10 @@ const fr: typeof en = {
   slow: 'Discrète', balanced: 'Équilibrée', strong: 'Intense', layerIntensity: 'Intensité',
 };
 const es: typeof en = {
-  source: 'Elegir un vídeo', range: '3 a 10 s', effects: 'Efectos sincronizados', sourceSound: 'Se sustituirá el sonido original.',
+  source: 'Elegir un video', range: '3 a 10 s', effects: 'Efectos sincronizados', sourceSound: 'Se sustituirá el sonido original.',
   voice: 'Voz en off', music: 'Música', track: 'Archivo de audio aparte', layers: 'Pistas', optional: 'Efectos (opcional)',
   prompt: 'Efectos de sonido', promptHint: '¿Qué quieres escuchar? Por ejemplo, pasos sobre la grava y después el clic de una cerradura.',
-  scriptHint: 'Escribe las palabras que se dirán durante el plano.', settings: 'Ajustes de mezcla', duration: 'Elige un vídeo de 3 a 10 segundos.',
+  scriptHint: 'Escribe las palabras que se dirán durante el plano.', settings: 'Ajustes de mezcla', duration: 'Elige un video de 3 a 10 segundos.',
   write: 'Describir sonidos', ask: 'Pregúntame qué ocurre en el plano y escribe una descripción breve para crear efectos sincronizados. Excluye el diálogo, el canto y la música.',
   timing: 'Ajustar al plano', fit: 'Acorta mi voz en off para ajustarla a la duración del plano. Deja solo el texto hablado. Pregúntame la duración si es necesario.',
   slow: 'Sutil', balanced: 'Equilibrada', strong: 'Intensa', layerIntensity: 'Intensidad',

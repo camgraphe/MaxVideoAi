@@ -7,6 +7,6 @@ export function audioNarrationWarning(script?: string | null, durationSec?: numb
   const voice = estimateVoiceScriptDurationSec(script);
   if (voice <= video) return null;
   if (locale.startsWith('fr')) return `Voix ≈ ${voice} s pour ${video} s de vidéo. Le prix couvre tout le texte, même si la fin est coupée.`;
-  if (locale.startsWith('es')) return `Voz ≈ ${voice} s para ${video} s de vídeo. El precio incluye todo el texto, aunque se corte el final.`;
+  if (locale.startsWith('es')) return `Voz ≈ ${voice} s para ${video} s de video. El precio incluye todo el texto, aunque se corte el final.`;
   return `About ${voice} s of speech for a ${video} s video. The price covers the full script even if the ending is cut off.`;
 }

@@ -46,7 +46,7 @@ const es: typeof en = {
   similarity: 'Fidelidad', likeness: 'Semejanza con el timbre de la voz elegida.',
   speed: 'Velocidad de habla. 1× es el ritmo natural.', pitch: 'Sube o baja la voz por semitonos.',
   level: 'Volumen de la voz en el archivo generado.', settings: 'Más ajustes', save: 'Guardar',
-  timer: 'Duración del sonido.', beat: 'Pulsaciones por minuto.', use: 'Usar', next: 'Pasar a vídeo', takes: 'Tomas',
+  timer: 'Duración del sonido.', beat: 'Pulsaciones por minuto.', use: 'Usar', next: 'Pasar a video', takes: 'Tomas',
   extra: 'Más', seek: 'Posición de reproducción', restart: 'Volver al inicio', loop: 'Repetir', pause: 'Pausa',
   voiceHint: 'Muestras en inglés. Los retratos son ficticios.', sample: 'Muestra', newLine: 'Otra frase', output: 'Salida MP3',
   take: 'Toma', freeListen: 'Escuchar una muestra', auditionHint: 'Usa el botón de reproducción para escuchar y el nombre para elegir.',

@@ -34,8 +34,8 @@ const copy = {
   },
   es: {
     voice: 'Voz en off', reference: 'Mi voz', music: 'Instrumental', song: 'Música con voz',
-    sfx: 'Efecto de sonido', ambience: 'Ambiente', video: 'Sonido para vídeo', videoVoice: 'Vídeo con voz en off',
-    characters: 'caracteres', sample: 'muestra', max: 'máx.', source: 'vídeo de origen',
+    sfx: 'Efecto de sonido', ambience: 'Ambiente', video: 'Sonido para video', videoVoice: 'Video con voz en off',
+    characters: 'caracteres', sample: 'muestra', max: 'máx.', source: 'video de origen',
   },
 };
 
