@@ -134,7 +134,7 @@ export function ProductPricingTable({ category, onInspectPolicy, onLock, policyE
     <PricingWarnings warnings={currentInventory?.warnings??[]}/>
     {rows.length>0 && <>
       <p className="pc-explain"><span>{rows.length} scénario{rows.length===1?'':'s'} · Marge brute estimée avant frais. Les valeurs unitaires servent à comparer les offres.</span><span>USD</span></p>
-      <div className="ad-grid pc-price-grid"><table aria-label="Coûts et prix des produits">
+      <div className="ad-grid pc-price-grid" data-category={category}><table aria-label="Coûts et prix des produits">
         <thead><tr><th>Produit</th><th>Scénario</th><th className="ad-num">Coût unitaire</th><th className="ad-num">Prix unitaire</th>
           <th className="ad-num">Coût total</th><th className="ad-num">Prix client</th><th className="ad-num">Marge</th></tr></thead>
         <tbody>{rows.map(item=>{

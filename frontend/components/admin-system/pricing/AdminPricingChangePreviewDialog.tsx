@@ -67,6 +67,10 @@ export function AdminPricingChangePreviewDialog({
     && !Array.isArray(preview.proposedState) ? preview.proposedState : null;
   const rule = preview.domain === 'policy_rule' ? asSnapshot(preview.proposedState) : null;
   const audioBase = rule?.engineId === 'audio-generation' && !rule.mode && !rule.resolution;
+  // Compare durations in numeric order without mutating the server's preview.
+  const displayRows = audioBase
+    ? [...preview.rows].sort((a, b) => a.scenarioId.localeCompare(b.scenarioId, 'fr', { numeric: true }))
+    : preview.rows;
   const targetLabel = audioBase ? 'Règle générale audio'
     : typeof productState?.label === 'string' ? productState.label : preview.targetId;
   const beforeCurrency=currencyOf(preview.currentState);
@@ -114,7 +118,7 @@ export function AdminPricingChangePreviewDialog({
               </tr>
             </thead>
             <tbody>
-              {preview.rows.map((row) => (
+              {displayRows.map((row) => (
                 <tr key={row.scenarioId} className="border-t border-hairline align-top">
                   <td className="px-3 py-2">
                     <span className="block font-medium text-text-primary">{(row.scenarioLabel ?? row.scenarioId).replace('Minimum per run','Minimum par exécution').replace('1 run','1 exécution')}</span>

@@ -70,7 +70,18 @@
 .pc-history table td { font-size:12px; }
 
 .pc-product-editor { padding-block-start: 14px; border-block-start: 1px solid var(--ad-line); }
-.pc-product-search .ad-input { padding-inline-start:32px; }
+.pc-catalogue .pc-product-search .ad-input { padding-inline-start:32px; }
+.pc-price-grid[data-category="audio"] :is(.pc-open,.pc-scenario) {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  padding-block: 4px;
+  line-height: 1.3;
+}
+.pc-price-grid[data-category="audio"] .pc-open { max-width:clamp(128px,24cqw,310px); }
+.pc-price-grid[data-category="audio"] .pc-scenario { max-width:clamp(122px,17cqw,216px); }
+@container report (max-width:640px) {
+  .pc-price-grid[data-category="audio"] .pc-open { max-width:clamp(110px,36cqw,166px); }
+}
 .pc-product-search svg { position:absolute; left:10px; color:var(--ad-muted); }
 .pc-batch [data-batch-review-row] td { padding:5px 8px; font-size:12px; }
 .pc-batch { margin-block-end: 10px; }

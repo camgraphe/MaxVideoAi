@@ -66,3 +66,28 @@ test('price review leads with readable scenarios and accurate changed count whil
   assert.match(document.querySelector('footer')!.textContent!, /Annuler.*Confirmer et appliquer maintenant/);
   dom.window.close();
 });
+
+test('Audio ×3 review orders durations naturally and never rewrites the preview or targets the global rule', () => {
+  const rows = [10, 120, 3].map(seconds => ({
+    scenarioId: `admin-audio:ambience_only:1:${seconds}`, scenarioLabel: `Ambiance · Stable Audio 3 Medium · ${seconds} s`,
+    engineId: 'audio-generation', surface: 'audio', currentTotalCents: 5, proposedTotalCents: 15,
+    deltaCents: 10, deltaPercent: 2, currentProvenance: provenance,
+    proposedProvenance: { ...provenance, matchedBy: 'engine', sourceRuleId: 'admin-audio-generation' },
+    compatibilityProfile: 'audio-tripled-rounded',
+  }));
+  const preview = { previewFingerprint: 'fixture', operation: 'create', domain: 'policy_rule',
+    targetId: 'admin-audio-generation', currentState: null, proposedState: {
+      engineId: 'audio-generation', marginPercent: 2, marginFlatCents: 0, currency: 'USD',
+      compatibilityProfile: 'audio-tripled-rounded',
+    }, affectedScenarioIds: rows.map(row => row.scenarioId), affectedSurfaces: ['audio'], warnings: [], rows };
+  const dom = new JSDOM(renderToStaticMarkup(React.createElement(AdminPricingChangePreviewDialog,
+    { preview, busy: false, onCancel() {}, onConfirm() {} })));
+  const document = dom.window.document;
+  assert.match(document.querySelector('h2')!.textContent!, /Règle générale audio/);
+  assert.match(document.body.textContent!, /Coût total des pistes ×3.*0,05 \$ supérieurs/);
+  const names = Array.from(document.querySelectorAll('tbody tr td:first-child'), td => td.textContent);
+  assert.deepEqual(names, [3, 10, 120].map(seconds => `Ambiance · Stable Audio 3 Medium · ${seconds} s`));
+  assert.deepEqual(rows.map(row => row.scenarioId), preview.affectedScenarioIds);
+  assert.match(document.querySelector('details')!.textContent!, /admin-audio:ambience_only:1:10/);
+  dom.window.close();
+});
