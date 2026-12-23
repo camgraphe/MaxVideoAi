@@ -1,4 +1,5 @@
 import { VIDEO_OPERATIONS, type VideoOperation } from '@/lib/video-operation';
+import { isKlingV45EngineId, KLING_V45_DEFAULTS } from '@/lib/kling-v4-5-preview-controls';
 import { getArchivedWorkspaceEngine } from './workspace-archived-engine';
 import type { MultiPromptScene } from '@/components/Composer';
 import { LOGIN_LAST_TARGET_KEY, LOGIN_SKIP_ONBOARDING_KEY } from '@/lib/auth-storage';
@@ -21,6 +22,7 @@ type SearchParamsLike = Pick<URLSearchParams, 'get' | 'toString'> | null | undef
 export type WorkspaceWorkflowRequest = {
   engineToken: string;
   mode: Mode;
+  resolution?: '480p' | '1080p';
   mediaToken: string | null;
   operation?: VideoOperation;
 };
@@ -80,7 +82,10 @@ export function resolveWorkspaceRequestParams(
   const requestedJobId = readTrimmedParam(searchParams, 'job');
   const requestedEngineId = readTrimmedParam(searchParams, 'engine') ?? readTrimmedParam(searchParams, 'engineId');
   const requestedModeRaw = readTrimmedParam(searchParams, 'mode')?.toLowerCase() ?? null;
-  const requestedMode = isModeValue(requestedModeRaw) ? requestedModeRaw : null;
+  const resolution = isKlingV45EngineId(requestedEngineId) && !fromVideoId && !requestedJobId
+    ? readTrimmedParam(searchParams, 'resolution') : null;
+  const takeResolution = resolution === '480p' || resolution === '1080p' ? resolution : null;
+  const requestedMode = isModeValue(requestedModeRaw) ? requestedModeRaw : takeResolution ? 't2v' : null;
   const resolvedRequestedEngineId =
     requestedEngineId?.trim().toLowerCase() === 'pika-image-to-video' ? 'pika-text-to-video' : requestedEngineId;
   const requestedEngineToken = normalizeEngineToken(resolvedRequestedEngineId);
@@ -96,6 +101,7 @@ export function resolveWorkspaceRequestParams(
     requestedEngineToken,
     requestedWorkflow: requestedEngineToken && requestedMode
       ? { engineToken: requestedEngineToken, mode: requestedMode, mediaToken: readTrimmedParam(searchParams, 'media'),
+        ...(takeResolution ? { resolution: takeResolution } : {}),
         ...(VIDEO_OPERATIONS.includes(readTrimmedParam(searchParams, 'operation') as VideoOperation) ? {operation:readTrimmedParam(searchParams, 'operation') as VideoOperation} : {}) }
       : null,
     searchString,
@@ -198,13 +204,16 @@ export function readStoredWorkspaceForm(storageScope: string, formValue: string 
 }
 
 function buildRequestedEngineFallbackForm(engineId: string, mode: Mode): FormState {
+  // This form can be persisted before the server catalogue arrives. Keep the
+  // advertised starting quote without overwriting an existing user's duration.
+  const defaults = isKlingV45EngineId(engineId) ? KLING_V45_DEFAULTS : null;
   return {
     engineId,
     mode,
-    durationSec: 4,
-    durationOption: 4,
+    durationSec: defaults?.durationSec ?? 4,
+    durationOption: defaults ? String(defaults.durationSec) : 4,
     numFrames: undefined,
-    resolution: '720p',
+    resolution: defaults?.resolution ?? '720p',
     aspectRatio: '16:9',
     fps: 24,
     iterations: 1,

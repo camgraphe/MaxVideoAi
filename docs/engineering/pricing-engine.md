@@ -1,5 +1,41 @@
 # Pricing Engine
 
+## Kling 4.5 Preview launch tariffs (2026-12-22)
+
+The fal [text-to-video](https://fal.ai/models/kling/v4.5-preview/text-to-video)
+and [image-to-video](https://fal.ai/models/kling/v4.5-preview/image-to-video)
+pages list the same output-second rates. The supplier facts in
+`frontend/src/lib/kling-v4-5-preview-pricing.ts` preserve tenths of a cent and
+the source for each mode. They estimate LIST cost. An actual account charge
+requires separate settlement evidence.
+
+| Resolution | fal LIST per second | 5 s retail | 10 s retail | 45 s retail |
+| --- | ---: | ---: | ---: | ---: |
+| 480p | $0.066 | $0.50 | $0.99 | $4.46 |
+| 1080p | $0.246 | $1.85 | $3.69 | $16.61 |
+
+`frontend/config/kling-v4-5-preview-customer-tariffs.ts` freezes 172 fixed USD
+amounts across two modes, two resolutions and every whole duration from 3 to
+45 seconds. The approved 50% markup yields 99 or 369 tenths of a cent per
+second. Each cell rounds the full video up once. Native sound is included.
+Adding a closing frame uses the same image-to-video cell. Each 480p draft
+has its own quote. To finalize an owned draft, the server uses its original
+mode and duration to request a fresh 1080p quote before the expiry recorded
+on that specific draft. This uses the same cell
+as direct 1080p generation. At the launch rates three 10 s drafts and one
+10 s finalization cost $6.66 in total. The public pricing endpoint accepts
+direct settings only. It cannot select a draft for conversion.
+
+Billing, public quotes and Admin Pricing read the same active tariff revision
+and exact database overrides. An inactive state, missing cell or unsupported
+setting leaves the quote unavailable. New cells stay outside historical
+percentage-policy replay. The estimator starts at 10 s in 480p and uses
+the current quote API. Catalogue labels use the current 10 s text scenario
+so rounding a shorter clip cannot inflate the displayed per-second rate.
+The Pricing matrix shows the 480p entry route beside
+the 1080p presets. `tests/kling-v4-5-preview-tariffs.test.ts` checks all 172
+amounts, supplier evidence, estimator controls and localized matrix results.
+
 ## Kling 4.0 native 4K tariffs (2026-11-23)
 
 Kling 4.0 sends `resolution: "4k"` for native SDR output on its four existing fal

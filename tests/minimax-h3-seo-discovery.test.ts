@@ -114,15 +114,18 @@ test('bounded discovery retains both H3 variants and Seedance 2.5 alongside Happ
     ],
   );
   assert.equal(MARKETING_NAV_COMPARE.length, 12);
-  assert.equal(MARKETING_NAV_COMPARE[0]?.key, 'happywan-vs-seedance-2-5');
-  assert.equal(MARKETING_NAV_COMPARE[2]?.key, 'seedance-2-5-vs-seedance-2-5-flash');
-  assert.equal(MARKETING_NAV_COMPARE[5]?.key, 'minimax-h3-vs-seedance-2-5');
+  assert.equal(MARKETING_NAV_COMPARE[0]?.key, 'kling-v4-5-preview-vs-seedance-2-6');
+  assert.equal(MARKETING_NAV_COMPARE[1]?.key, 'kling-v4-vs-kling-v4-5-preview');
+  assert.equal(MARKETING_NAV_COMPARE[2]?.key, 'happywan-vs-seedance-2-5');
+  assert.equal(MARKETING_NAV_COMPARE[4]?.key, 'seedance-2-5-vs-seedance-2-5-flash');
+  assert.equal(MARKETING_NAV_COMPARE[7]?.key, 'minimax-h3-vs-seedance-2-5');
 
   const popular = getPopularComparisons();
-  assert.equal(compareHubConfig.popularComparisons.length, 59, 'inventory includes the six new Seedance 2.6 and Wan 3 comparisons');
-  assert.deepEqual(popular.slice(0, 9).map(({ slug }) => slug), [
+  assert.equal(compareHubConfig.popularComparisons.length, 61, 'inventory includes both Kling 4.5 Preview comparisons');
+  assert.deepEqual(popular.slice(0, 11).map(({ slug }) => slug), [
     'happywan-vs-seedance-2-5', 'happywan-vs-seedance-2-6', 'kling-v4-vs-wan-3',
     'magi-2-vs-seedance-2-5', 'happywan-vs-magi-2', 'flux-3-vs-flux-3-max',
+    'kling-v4-vs-kling-v4-5-preview', 'kling-v4-5-preview-vs-seedance-2-6',
     'kling-v4-vs-seedance-2-6', 'seedance-2-5-vs-seedance-2-6', 'minimax-h3-vs-seedance-2-5',
   ]);
 

@@ -98,7 +98,10 @@ test('every public video model preserves its selected Create, Modify and Extend 
     assert.deepEqual(saved.setup.form, JSON.parse(JSON.stringify(setup.form)), `${engine.id}/${mode}: active draft preserves all fields`);
     const restored = buildInitialWorkspaceFormState({ engines: [engine], storedFormRaw: parseStoredForm(JSON.stringify(setup.form)),
       effectiveRequestedEngineId: null, effectiveRequestedEngineToken: '', effectiveRequestedMode: null });
-    assert.deepEqual(restored.form, setup.form, `${engine.id}/${mode}: legacy reload preserves all fields`);
+    if (engine.id === 'kling-v4-5-preview') {
+      // The resolution controls Draft. A saved provider flag must never be resubmitted.
+      assert.deepEqual(restored.form, { ...setup.form, extraInputValues: {} }, `${mode}: keep authored controls and discard unsupported provider flags`);
+    } else assert.deepEqual(restored.form, setup.form, `${engine.id}/${mode}: legacy reload preserves all fields`);
   }
 });
 test('incomplete and oversized setups refuse serialization without dropping references', () => {

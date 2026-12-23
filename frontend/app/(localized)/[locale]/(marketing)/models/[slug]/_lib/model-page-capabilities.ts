@@ -1,6 +1,7 @@
 import type { ExampleGalleryVideo } from '@/components/examples/examples-gallery-types';
 import { z } from 'zod';
 import { getFalEngineBySlug } from '@/config/falEngines';
+import { KLING_V45_ID } from '@/config/fal-engines/kling-v4-5-preview';
 import type { AppLocale } from '@/i18n/locales';
 import fluxVisuals from '@/config/model-flux-workflow-visuals.json';
 import klingVisuals from '@/config/model-kling-v4-workflow-visuals.json';
@@ -77,6 +78,7 @@ export function buildCinematicCapabilities(copy: z.infer<typeof cinematicCapabil
     if (!engine?.engine.modes.includes(value.mode)) throw new Error(`Unsupported cinematic workflow: ${target}/${value.mode}`);
     if (target !== model && !value.label.includes(engine.marketingName)) throw new Error('Cross-model actions must name the destination');
     const params = new URLSearchParams({ engine: engine.id, mode: value.mode, lang: locale });
+    if (engine.id === KLING_V45_ID) params.set('resolution', '480p');
     return { ...value, href: `/app?${params}` };
   }
   return { ...copy, locale, items: copy.items.map(item => {
@@ -124,7 +126,7 @@ export function buildCinematicCapabilities(copy: z.infer<typeof cinematicCapabil
     const scene = getSeedanceScene(model, item.id);
     // Never attach an old example to a replacement film, or borrow another mode’s inputs.
     const plan = scene && !demo ? scene : undefined;
-    const reviewedHref = demo && scene && 'jobId' in demo
+    const reviewedHref = demo && 'jobId' in demo && (scene || 'reuseOriginal' in demo)
       ? destination(item.actions[0]).href + '&from=' + encodeURIComponent(demo.jobId) : undefined;
     const recipe = board ?? film ?? plan;
     const recipeMode = plan ? item.actions[0].mode : board ? 'ref2v' : item.id === 'image' ? 'i2v' : 'fl2v';

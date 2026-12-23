@@ -1,6 +1,6 @@
 import { localeRegions, type AppLocale } from '@/i18n/locales';
 import { computeCurrentPublicSnapshot } from '@/server/pricing/quote-public';
-import { computeMarketingPricePoints, computeMarketingPriceRange, type MarketingPricePoint } from '@/lib/pricing-marketing';
+import { computeMarketingPricePoints, computeMarketingPriceRange, marketingVideoReference, type MarketingPricePoint } from '@/lib/pricing-marketing';
 import { formatResolutionLabel } from '@/lib/resolution-labels';
 import { formatPricePerUnit } from '@/lib/pricing-unit-display';
 import type { EngineCaps } from '@/types/engines';
@@ -144,16 +144,16 @@ async function computePerSecondValue(
   addons?: Record<string, boolean>,
   currentSnapshot: typeof computeCurrentPublicSnapshot = computeCurrentPublicSnapshot,
 ): Promise<{ label: string; perSecond: number } | null> {
-  const durationSec = selectQuickDurations(engineCaps)[0] ?? 5;
+  const reference = marketingVideoReference(engineCaps, selectQuickDurations(engineCaps)[0]);
   try {
     const snapshot = await currentSnapshot({
       engine: engineCaps,
-      durationSec,
+      ...reference,
       resolution,
       membershipTier: 'member',
       ...(addons ? { addons } : {}),
     });
-    const seconds = typeof snapshot.base.seconds === 'number' ? snapshot.base.seconds : durationSec;
+    const seconds = typeof snapshot.base.seconds === 'number' ? snapshot.base.seconds : reference.durationSec;
     if (!seconds) return null;
     const perSecond = snapshot.totalCents / seconds / 100;
     const currency = snapshot.currency ?? 'USD';
@@ -168,16 +168,15 @@ export async function buildPricePerSecondLabel(
 ): Promise<string | null> {
   const resolution = resolveDefaultResolution(engine);
   if (!resolution) return null;
-  const durationOptions = selectQuickDurations(engine);
-  const durationSec = durationOptions[0] ?? 5;
+  const reference = marketingVideoReference(engine, selectQuickDurations(engine)[0]);
   try {
     const snapshot = await currentSnapshot({
       engine,
-      durationSec,
+      ...reference,
       resolution,
       membershipTier: 'member',
     });
-    const seconds = typeof snapshot.base.seconds === 'number' ? snapshot.base.seconds : durationSec;
+    const seconds = typeof snapshot.base.seconds === 'number' ? snapshot.base.seconds : reference.durationSec;
     if (!seconds) return null;
     const perSecond = snapshot.totalCents / seconds / 100;
     return `${formatPerSecond(locale, snapshot.currency ?? 'USD', perSecond)}/s`;

@@ -441,6 +441,8 @@ test('Seedance family comparisons use video showdowns while Mini and Gemini page
     'seedance-2-5-vs-seedance-2-6',
     'seedance-2-6-vs-wan-3',
     'kling-v4-vs-wan-3',
+    'kling-v4-vs-kling-v4-5-preview',
+    'kling-v4-5-preview-vs-seedance-2-6',
   ]);
   assert.match(configSource, /export const SCOREBOARD_ONLY_COMPARISONS/);
   assert.match(configSource, /compareConfig as \{ scoreboardOnlyComparisons\?: string\[\] \}/);

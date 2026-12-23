@@ -18,7 +18,7 @@ const MODEL_FAMILY_PREFERRED_IDS: Record<(typeof MODEL_FAMILIES)[number], readon
   seedance: ['seedance-2-5', 'seedance-2-0', 'seedance-2-0-fast', 'seedance-2-0-mini'],
   'happy-horse': ['happy-horse-1-1', 'happy-horse-1-0'],
   'seedance-mini': ['seedance-2-0-mini'],
-  kling: ['kling-v4', 'kling-3-turbo-pro', 'kling-3-turbo-standard', 'kling-3-pro', 'kling-3-standard', 'kling-2-5-turbo'],
+  kling: ['kling-v4', 'kling-v4-5-preview', 'kling-3-turbo-pro', 'kling-3-turbo-standard', 'kling-3-pro', 'kling-3-standard', 'kling-2-5-turbo'],
   veo: ['veo-3-1', 'veo-3-1-fast', 'veo-3-1-lite'],
   gemini: ['gemini-omni-flash'],
   hailuo: ['minimax-h3', 'minimax-h3-max', 'minimax-hailuo-02-text'],

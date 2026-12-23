@@ -1,5 +1,5 @@
 import { isSeedance25EngineId, seedance26RequiresOwnedMedia } from '@/lib/seedance-model-variants';
-import { isKlingV4FalQueueEngineId } from '@/lib/kling-v4-family';
+import { isKlingV4SubjectEngineId } from '@/lib/kling-v4-family';
 import { HAPPYWAN_REFERENCE_LIMITS, isHappyWanEngineId } from '@/lib/happywan';
 import { getUserMembershipStatus, type UserMembershipStatus } from '@/server/membership/user-membership-status';
 
@@ -17,7 +17,7 @@ import type {
   CanonicalVideoGenerationMode,
 } from './generation-types';
 import { CANONICAL_VIDEO_GENERATION_MODES } from './generation-types';
-import { MAX_CANONICAL_REFERENCES } from './generation-normalization';
+import { klingV45GenerationDefaults, MAX_CANONICAL_REFERENCES } from './generation-normalization';
 import {
   type AgentModelCatalogDeps,
   type AgentModelAccessContext,
@@ -539,7 +539,10 @@ export async function calculateAgentProjectBudget(
           'references',
         );
       }
-      const settings = normalizeSettings(rawLine.settings, proposalIndex, lineIndex);
+      const settings = {
+        ...klingV45GenerationDefaults(engineId, mode),
+        ...normalizeSettings(rawLine.settings, proposalIndex, lineIndex),
+      };
       if (seedance26RequiresOwnedMedia(engineId, mode)
         || (isSeedance25EngineId(engineId) && ['i2v', 'v2v', 'extend'].includes(mode))
         || (['seedance-2-0', 'seedance-2-0-fast', 'seedance-2-0-mini'].includes(engineId)
@@ -591,7 +594,7 @@ export async function calculateAgentProjectBudget(
       } catch (error) {
         mapCapabilityError(error, proposalIndex, lineIndex);
       }
-      if (isKlingV4FalQueueEngineId(engineId) && ['i2v', 'ref2v', 'v2v'].includes(mode) && referenceRoles.length > 0) {
+      if (isKlingV4SubjectEngineId(engineId) && ['i2v', 'ref2v', 'v2v'].includes(mode) && referenceRoles.length > 0) {
         editProjectLine(
           'REFERENCE_REQUIRED',
           'Kling reference pricing requires actual owned media to verify reference types and video timing. Use prepare_generation with asset references for a fixed customer quote.',

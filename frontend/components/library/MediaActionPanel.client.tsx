@@ -3,7 +3,7 @@ import { useLibraryDisplayAccess } from '@/hooks/useLibraryMediaAccess';
 import { isEditorialOwnedMediaUrl, mediaDisplayUrl } from '@/lib/media-read-access';
 import { libraryOriginalAccessHref } from '@/lib/library-media-access';
 
-import { useState, type ReactNode, type Ref } from 'react';
+import { useContext, useState, type ReactNode, type Ref } from 'react';
 import { Download, Share2, Link2, Check, ExternalLink } from 'lucide-react';
 import { ProgressiveMediaReader } from './ProgressiveMediaReader.client';
 import { MediaViewerNavigation } from './MediaViewerNavigation.client';
@@ -14,6 +14,7 @@ import { buildAppDownloadUrl, suggestDownloadFilename } from '@/lib/download';
 import { copyTextToClipboard } from '@/lib/clipboard';
 import type { AssetBrowserAsset } from './AssetLibraryBrowser';
 import { SeedanceDraftFinalAction } from './SeedanceDraftFinalAction.client';
+import { KlingDraftActions, KlingDraftContext } from './KlingDraftActions.client';
 import { VideoSharePanel } from './VideoSharePanel.client';
 
 /** One original, one reader, and the same selected output for every action. */
@@ -68,8 +69,14 @@ export function MediaActionContent({ asset, locale, children, details }: { asset
     </div>
     {children || details ? <aside className="app-media-panel-actions">
       {children}
-      {asset.kind === 'video' && asset.jobId ? <SeedanceDraftFinalAction jobId={asset.jobId} locale={locale} /> : null}
+      {asset.kind === 'video' && asset.jobId ? <VideoDraftAction jobId={asset.jobId} locale={locale} /> : null}
       {details ? <details className="app-media-details"><summary>{labels[4]}</summary><div>{details}</div></details> : null}
-    </aside> : asset.kind === 'video' && asset.jobId ? <SeedanceDraftFinalAction jobId={asset.jobId} locale={locale} asAside /> : null}
+    </aside> : asset.kind === 'video' && asset.jobId ? <VideoDraftAction jobId={asset.jobId} locale={locale} asAside /> : null}
   </div>;
+}
+
+function VideoDraftAction({ jobId, locale, asAside }: { jobId: string; locale: string; asAside?: boolean }) {
+  const commands = useContext(KlingDraftContext);
+  if (commands?.isKling45(jobId)) return <KlingDraftActions jobId={jobId} />;
+  return <SeedanceDraftFinalAction jobId={jobId} locale={locale} asAside={asAside} />;
 }

@@ -18,12 +18,21 @@ function isPerImageEngine(engine: EngineCaps) {
   return engine.pricing?.unit === 'image' || engine.modes.every((mode) => mode === 't2i' || mode === 'i2i');
 }
 
-function selectMarketingResolutions(resolutions: string[], limit = 3): string[] {
+/** Use the advertised 10 s Draft for Kling 4.5 unit labels. A shorter
+ * rounded quote would inflate both displayed per-second amounts. */
+export function marketingVideoReference(engine: EngineCaps, fallbackDurationSec = DEFAULT_DURATION_SEC): {
+  mode?: 't2v'; durationSec: number;
+} {
+  if (engine.id !== 'kling-v4-5-preview') return { durationSec: fallbackDurationSec };
+  return { mode: 't2v', durationSec: Number(engine.modeCaps?.t2v?.duration?.default ?? 10) };
+}
+
+function selectMarketingResolutions(resolutions: string[], limit = 3, preferred = PREFERRED_RESOLUTIONS): string[] {
   const normalized = resolutions.filter((value) => value && value !== 'auto');
   if (!normalized.length) return [];
   const byKey = new Map(normalized.map((value) => [value.toLowerCase(), value]));
   const ordered: string[] = [];
-  PREFERRED_RESOLUTIONS.forEach((key) => {
+  preferred.forEach((key) => {
     const match = byKey.get(key);
     if (match) ordered.push(match);
   });
@@ -46,20 +55,21 @@ export async function computeMarketingPricePoints(
     currentSnapshot?: typeof computeCurrentPublicSnapshot }
 ): Promise<MarketingPricePoint[]> {
   const hasOnlyImageModes = engine.modes.length > 0 && engine.modes.every((mode) => mode === 't2i' || mode === 'i2i');
-  const mode = hasOnlyImageModes && engine.modes.includes('t2i') ? 't2i' : undefined;
+  const reference = marketingVideoReference(engine);
+  const mode = hasOnlyImageModes && engine.modes.includes('t2i') ? 't2i' : reference.mode;
   // Marketing has no owned source images, so edit-only/reference-required
   // engines cannot supply a reference-free image scenario here.
   if (hasOnlyImageModes && !mode) return [];
   if (mode && engine.inputSchema?.required?.some((field) =>
     field.type === 'image' && (!field.modes?.length || field.modes.includes(mode))
   )) return [];
-  const durationSec = isPerImageEngine(engine) ? 1 : options?.durationSec ?? DEFAULT_DURATION_SEC;
+  const durationSec = isPerImageEngine(engine) ? 1 : options?.durationSec ?? reference.durationSec;
   const memberTier = options?.memberTier ?? 'member';
   const resolutionLimit = options?.limit === null ? 0 : options?.limit ?? 3;
   const resolutions =
     engine.id === 'gpt-image-2' || isGptImage25EngineId(engine.id)
       ? [...GPT_IMAGE_2_CANONICAL_SIZE_VALUES]
-      : selectMarketingResolutions(engine.resolutions ?? [], resolutionLimit);
+      : selectMarketingResolutions(engine.resolutions ?? [], resolutionLimit, reference.mode ? engine.resolutions : undefined);
   if (!resolutions.length) return [];
   const qualities: Array<GptImage25Quality | undefined> = isGptImage25EngineId(engine.id)
     ? GPT_IMAGE_2_5_MARKETING_QUALITIES

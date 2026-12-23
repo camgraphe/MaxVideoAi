@@ -1,9 +1,12 @@
 import { createHash } from 'node:crypto';
-import { isHappyWanEngineId } from '@/lib/happywan';
+import { HAPPYWAN_ENGINE_IDS } from '@/lib/happywan';
 import { EDITORIAL_OWNED_MEDIA_PREFIX, extractMediaReadKey, extractStorageKeyFromUrl, isOwnedMediaStorageKey } from './storage-read';
 
-export function requiresPrivateHappyWanOutput(engineId: unknown, privateOutput: boolean | undefined): boolean {
-  return privateOutput === true && isHappyWanEngineId(engineId);
+/** Webhooks, interactive refresh and scheduled delivery must recognize exactly the same private jobs. */
+export const PRIVATE_FAL_OUTPUT_ENGINES = [...HAPPYWAN_ENGINE_IDS, 'kling-v4-5-preview'] as const;
+
+export function requiresOwnedPrivateFalOutput(engineId: unknown, privateOutput: boolean | undefined): boolean {
+  return privateOutput === true && PRIVATE_FAL_OUTPUT_ENGINES.some(id => id === engineId);
 }
 
 export function isOwnedPrivateVideoOutput(url: string | null | undefined, userId: string | null | undefined): boolean {

@@ -1,3 +1,4 @@
+import { getKlingV45ControlViolation } from '@/lib/kling-v4-5-preview';
 import { isSeedance26EngineId } from '@/lib/seedance-model-variants';
 import { isFluxLtxSourceOperation } from '@/lib/flux-ltx-operations';
 import { isHappyWanEngineId, isHappyWanSourceDuration } from '@/lib/happywan';
@@ -204,6 +205,11 @@ export async function computeConfiguredPreflight(
     };
   }
 
+  if (engine.id === 'kling-v4-5-preview') {
+    const message = getKlingV45ControlViolation(request.mode, { ...request })
+      ?? (!Number.isInteger(request.durationSec) ? 'Choose a whole number of seconds.' : null);
+    if (message) return { ok: false, messages: [message], error: { code: 'ENGINE_CONSTRAINT', message } };
+  }
   // Never silently downgrade a 2.6 quote (e.g. Flash 4K → 720p).
   if (isSeedance26EngineId(engine.id) && (
     !engine.modes.includes(request.mode) || !Number.isInteger(request.durationSec) ||

@@ -291,7 +291,7 @@ test('comparison returns a null percentage when the current total is zero', () =
 });
 
 test('published Kling 4, Flash and GPT 2.6 prices use approved tariffs rather than legacy percentage previews', () => {
-  const modelIds = ['kling-v4', 'kling-v4-flash', 'gpt-image-2-6-flare', 'gpt-image-2-6-sunburst', 'seedance-2-5-flash', ...seedance26PricingIds];
+  const modelIds = ['kling-v4', 'kling-v4-5-preview', 'kling-v4-flash', 'gpt-image-2-6-flare', 'gpt-image-2-6-sunburst', 'seedance-2-5-flash', ...seedance26PricingIds];
   const scenarios = buildPricingAuditScenarios().filter((scenario) => modelIds.includes(scenario.engineId));
   assert.ok(scenarios.length > 0, 'published pricing must have audit scenarios');
   assert.deepEqual([...new Set(scenarios.map(scenario => scenario.engineId))].sort(), [...modelIds].sort());
@@ -325,6 +325,7 @@ test('canonical projection returns one explicit outcome for every selected scena
       ...['happywan-prime', 'happywan'].flatMap(modelId => ['member', 'plus', 'pro'].map(tier =>
         `billing:${modelId}:t2v:5:1080p:${tier}`)),
       ...['member', 'plus', 'pro'].map(tier => `billing:kling-image-v4:t2i:1:2K:${tier}`),
+      ...['member', 'plus', 'pro'].map(tier => `billing:kling-v4-5-preview:t2v:10:480p:${tier}`),
       ...['member', 'plus', 'pro'].map(tier => `billing:kling-v4-flash:t2v:5:720p:${tier}`),
       ...['member', 'plus', 'pro'].map(tier => `billing:magi-2:t2v:5:1080p:${tier}`),
       'billing:nano-banana-2-1:t2i:1:1k:member',
@@ -343,6 +344,7 @@ test('canonical projection returns one explicit outcome for every selected scena
       'estimator:happywan-prime:5:1080p',
       'estimator:happywan:5:1080p',
       'estimator:kling-image-v4:1:2K',
+      'estimator:kling-v4-5-preview:10:480p',
       'estimator:kling-v4-flash:5:720p',
       'estimator:magi-2:5:1080p',
       'estimator:nano-banana-2-1:1:1k',

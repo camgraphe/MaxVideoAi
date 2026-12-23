@@ -395,9 +395,9 @@ test('the published preparation tool resumes an imported Seedance starting image
 test('directory accepts unambiguous numbered opening and ending frames without changing canonical order or price', async t => {
   const opening = {kind: 'asset' as const, assetId: 'owned-first-image', role: 'first_frame' as const};
   const ending = {kind: 'asset' as const, assetId: 'owned-last-image', role: 'last_frame' as const};
-  for (const profile of ['direct','openai-directory'] as const) {
+  for (const engineId of ['happywan', 'kling-v4-5-preview']) for (const profile of ['direct','openai-directory'] as const) {
     const { deps, captures } = baseDependencies({
-      listPublicEngines: async () => [registryCapability('happywan')],
+      listPublicEngines: async () => [registryCapability(engineId)],
       resolveGenerationReferences: async (request, actor) => {
         assert.equal(actor.userId, principal.userId);
         assert.deepEqual(request.references, [opening, ending]);
@@ -421,8 +421,8 @@ test('directory accepts unambiguous numbered opening and ending frames without c
     t.after(async () => { await client.close(); await server.close(); });
     await client.listTools();
     const call = (references: unknown[]) => client.callTool({name:'prepare_generation', arguments:{
-      ...videoInput, engineId:'happywan', mode:'i2v', references,
-      settings:{durationSec:30, resolution:'1080p', aspectRatio:'16:9', audio:false},
+      ...videoInput, engineId, mode:'i2v', references,
+      settings: engineId === 'kling-v4-5-preview' ? {} : {durationSec:30, resolution:'1080p', aspectRatio:'16:9', audio:false},
     }});
     for (const ambiguous of [
       [{...opening, slot:1}, {...ending, slot:0}],
@@ -438,15 +438,15 @@ test('directory accepts unambiguous numbered opening and ending frames without c
     if (profile === 'direct') {
       assert.equal(pair.isError, true);
       assert.equal(captures.inserted.length, 0);
-      continue;
-    }
-    assert.ok(!pair.isError, JSON.stringify(pair.structuredContent));
+    } else assert.ok(!pair.isError, JSON.stringify(pair.structuredContent));
     const canonical = await call([opening, ending]);
     assert.ok(!canonical.isError, JSON.stringify(canonical.structuredContent));
-    assert.deepEqual(pair.structuredContent, canonical.structuredContent);
+    if (profile === 'openai-directory') assert.deepEqual(pair.structuredContent, canonical.structuredContent);
     assert.deepEqual(captures.priced[0].references, [opening, ending]);
-    assert.equal(captures.priced[0].settings.durationSec, 30);
-    assert.equal(captures.inserted.length, 2);
+    if (engineId === 'kling-v4-5-preview') {
+      assert.deepEqual(captures.priced[0].settings, {durationSec: 10, resolution: '480p'});
+    } else assert.equal(captures.priced[0].settings.durationSec, 30);
+    assert.equal(captures.inserted.length, profile === 'direct' ? 1 : 2);
   }
 });
 

@@ -26,8 +26,10 @@ export function buildCinematicGalleryItems(items: ModelExamplesGalleryItem[], mo
     const preset = item.prompt ? findGalleryVideoPreset(modelSlug, item.prompt) : null;
     const release = getPublicWatchIdentity(item.id);
     const rawPath = `/video/${encodeURIComponent(item.id)}`;
-    const watchLink = release && item.href.split(/[?#]/, 1)[0] === rawPath
-      ? { href: buildVideoWatchPath(item.id) + item.href.slice(rawPath.length), alt: release.title }
+    const path = item.href.split(/[?#]/, 1)[0];
+    const watchPath = buildVideoWatchPath(item.id);
+    const watchLink = release && (path === rawPath || path === watchPath)
+      ? { href: watchPath + item.href.slice(path.length), alt: release.title }
       : {};
     let creation: { href: string; refineHref: string } | undefined;
     if (item.recreateHref) {

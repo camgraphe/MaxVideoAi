@@ -43,7 +43,12 @@ export function selectCapabilityScoreboardRows(rows: CompareSpecRow[]): CompareS
 }
 
 function referenceImageLimit(entry: EngineCatalogEntry): string {
-  const schema = getFalEngineById(entry.engineId)?.engine.inputSchema;
+  const engine = getFalEngineById(entry.engineId)?.engine;
+  if (engine && !engine.modes.includes('ref2v')) return 'Not supported';
+  const schema = engine?.inputSchema;
+  // An opening frame can share the image budget with the reference list.
+  const budget = schema?.referenceBudget;
+  if (budget?.modes?.includes('ref2v') && budget.maxByType?.image) return String(budget.maxByType.image);
   const fields = [...(schema?.required ?? []), ...(schema?.optional ?? [])];
   const field = fields.find(input => input.type === 'image' && input.modes?.includes('ref2v'));
   return field?.maxCount ? String(field.maxCount) : 'Data pending';
@@ -120,7 +125,7 @@ export function buildCompareSpecRows({
     },
     ...(withCapabilityScoreboard ? [
       { key: 'referenceImages', label: capabilityLabels[activeLocale].referenceImages, left: referenceImageLimit(left), right: referenceImageLimit(right) },
-      { key: 'nativeDraft', label: capabilityLabels[activeLocale].nativeDraft, left: nativeDraft(left), right: nativeDraft(right) },
+      { key: 'nativeDraft', label: capabilityLabels[activeLocale].nativeDraft, left: leftSpecs.nativeDraft ?? nativeDraft(left), right: rightSpecs.nativeDraft ?? nativeDraft(right) },
     ] : []),
     { key: 'maxDuration', label: compareDurationLabels(activeLocale).newClip, left: leftSpecs.maxDuration, right: rightSpecs.maxDuration,
       sublines: compareDurationDetails(leftSpecs, activeLocale), rightSublines: compareDurationDetails(rightSpecs, activeLocale) },

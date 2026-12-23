@@ -1,3 +1,4 @@
+import { klingV45CustomerTariffs } from '../frontend/config/kling-v4-5-preview-customer-tariffs';
 import { seedance26CustomerTariffs } from '../frontend/config/seedance-26-customer-tariffs';
 import { magi2CustomerTariffs } from '../frontend/config/magi-2-customer-tariffs';
 import assert from 'node:assert/strict';
@@ -38,7 +39,7 @@ test('inactive store loads versioned and database cells with one revision', asyn
   assert.equal(state.revision, 7);
   assert.equal(state.databaseCells.length, 1);
   assert.deepEqual(state.databaseCells[0]?.selector, base.selector);
-  const authoredTariffs = [...versionedTariffs.cells, ...klingLaunchTariffs, ...happyWanCustomerTariffs, ...magi2CustomerTariffs, ...seedance26CustomerTariffs];
+  const authoredTariffs = [...versionedTariffs.cells, ...klingLaunchTariffs, ...happyWanCustomerTariffs, ...magi2CustomerTariffs, ...seedance26CustomerTariffs, ...klingV45CustomerTariffs];
   assert.equal(seedance26CustomerTariffs.length, 972 + 648);
   assert.equal(state.versionedCells.length, authoredTariffs.length);
   assert.deepEqual(state.versionedCells.map(({ id, selector, price }) => ({ id, selector, price })),
@@ -55,7 +56,7 @@ test('an exact read isolates each launch selector and its continuous alternative
       return [];
     },
   };
-  for (const cell of seedance26CustomerTariffs) {
+  for (const cell of [...seedance26CustomerTariffs, ...klingV45CustomerTariffs]) {
     const selector = cell.selector.inputVideoDurationSec === 'continuous'
       ? { ...cell.selector, inputVideoDurationSec: '7' } : cell.selector;
     const state = await loadCustomerTariffQuoteState(selector, executor);
@@ -64,7 +65,7 @@ test('an exact read isolates each launch selector and its continuous alternative
     assert.equal(state.revision, reads);
     assert.deepEqual(state.versionedCells, [cell], cell.id);
   }
-  assert.equal(reads, 1620);
+  assert.equal(reads, 1620 + 172);
 });
 
 test('database outage never masquerades as the empty inactive store', async () => {

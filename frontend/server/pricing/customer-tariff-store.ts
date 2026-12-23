@@ -2,6 +2,7 @@ import { isValidManualTariffPrice, type ManualTariffCell, type ManualTariffSelec
 
 import versionedDocument from '@/config/customer-tariffs.json';
 import klingLaunchTariffs from '@/config/kling-v4-customer-tariffs.json';
+import { klingV45CustomerTariffs } from '@/config/kling-v4-5-preview-customer-tariffs';
 import { happyWanCustomerTariffs } from '@/config/happywan-customer-tariffs';
 import { seedance26CustomerTariffs } from '@/config/seedance-26-customer-tariffs';
 import { magi2CustomerTariffs } from '@/config/magi-2-customer-tariffs';
@@ -199,6 +200,7 @@ function projectSelectedState(state: RawState, selectors: ManualTariffSelector[]
       ...happyWanCustomerTariffs,
       ...magi2CustomerTariffs,
       ...seedance26CustomerTariffs,
+      ...klingV45CustomerTariffs,
     ]
       // Avoid serializing the entire authored catalogue on every quote. Keep
       // exact key equality, authoring order, duplicates and all SQL reads intact.

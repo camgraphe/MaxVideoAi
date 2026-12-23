@@ -1,9 +1,10 @@
 import happyWan from '@/config/happywan-public-watch-identities.json';
+import kling45 from '@/config/kling-v4-5-preview-public-watch-identities.json';
 import magi from '@/config/magi-2-public-watch-identities.json';
 import seedance26 from '@/config/seedance-26-public-watch-identities.json';
 
-const identities = [...happyWan, ...magi, ...seedance26];
-const promptLed = new Set(seedance26.map(film => film.id));
+const identities = [...happyWan, ...magi, ...seedance26, ...kling45];
+const promptLed = new Set([...seedance26, ...kling45].map(film => film.id));
 const byId = new Map(identities.map(identity => [identity.id, identity]));
 const idBySlug = new Map(identities.map(({ id, slug }) => [slug, id]));
 

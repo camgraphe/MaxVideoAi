@@ -30,6 +30,9 @@ import {
 } from './minimax-h3-unified-workflow';
 import { isVideoSourceWorkflow } from '@/lib/video-source-workflow';
 import { resolveKlingV4CreateMode } from './workspace-kling-v4-media';
+import { isKlingV45EngineId, isKlingV45PromptWithinLimit } from '@/lib/kling-v4-5-preview-controls';
+import { supportsWorkspaceKlingV3Controls } from '@/lib/kling-subject-mode';
+import { klingTakeMode } from './workspace-kling-v45';
 import {
   getWorkspaceMediaFields,
   hasMultimodalReferenceFields,
@@ -61,10 +64,7 @@ export function resolveWorkspaceWorkflow({ engine: selectedEngine, capabilityEng
   inputAssets: Record<string, (ReferenceAsset | null)[]>;
   klingElements: KlingElementState[];
 }) {
-  const supportsKlingV3Controls = selectedEngine?.id === 'kling-3-pro' ||
-    selectedEngine?.id === 'kling-3-standard' ||
-    selectedEngine?.id === 'kling-3-4k' ||
-    Boolean(selectedEngine?.id.startsWith('kling-o3-'));
+  const supportsKlingV3Controls = supportsWorkspaceKlingV3Controls(selectedEngine?.id);
 
   const supportsKlingV3VoiceControl = false;
   const supportsKlingV4Controls = selectedEngine?.id === 'kling-v4';
@@ -125,6 +125,7 @@ export function resolveWorkspaceWorkflow({ engine: selectedEngine, capabilityEng
 
   const implicitMode = (() => {
     if (!selectedEngine) return form?.mode ?? 't2v';
+    if (isKlingV45EngineId(selectedEngine.id)) return klingTakeMode(inputAssets, requestedMode === 'i2v' && form?.mode === 'i2v');
     if (supportsKlingV4Controls || selectedEngine.id === 'kling-v4-flash') return resolveKlingV4CreateMode(inputAssets, klingElements);
     if (isUnifiedSeedance) {
       const inferred = getUnifiedSeedanceMode(inputAssets);
@@ -321,7 +322,9 @@ export function resolveWorkspaceComposerFacts({
     .filter((value) => value.length > 0);
   const voiceControlEnabled = Boolean(supportsKlingV3VoiceControl && voiceIds.length);
   const promptMaxChars = !multiPromptActive ? (selectedEngine?.inputLimits.promptMaxChars ?? null) : null;
-  const promptCharLimitExceeded = typeof promptMaxChars === 'number' && promptMaxChars > 0 && prompt.length > promptMaxChars;
+  const promptCharLimitExceeded = isKlingV45EngineId(selectedEngine?.id)
+    ? !isKlingV45PromptWithinLimit(prompt.trim())
+    : typeof promptMaxChars === 'number' && promptMaxChars > 0 && prompt.length > promptMaxChars;
   const noPrompt = selectedEngine?.activeVideoOperation && ![...(selectedEngine.inputSchema?.required ?? []), ...(selectedEngine.inputSchema?.optional ?? [])].some(field => field.id === 'prompt');
   const effectivePrompt = noPrompt ? '' : multiPromptActive ? buildMultiPromptSummary(multiPromptScenes) : prompt;
   const effectiveDurationSec = (() => {

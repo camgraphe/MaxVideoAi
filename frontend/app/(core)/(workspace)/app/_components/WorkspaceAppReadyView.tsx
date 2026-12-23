@@ -2,6 +2,8 @@
 
 import { useSeedanceDraftWorkflow } from '../_hooks/useSeedanceDraftWorkflow';
 import { SeedanceDraftFinalAction } from '@/components/library/SeedanceDraftFinalAction.client';
+import { KlingDraftActions, KlingDraftContext } from '@/components/library/KlingDraftActions.client';
+import { useWorkspaceKlingDrafts } from '../_hooks/useWorkspaceKlingDrafts';
 import { Button } from '@/components/ui/Button';
 import { useMemo } from 'react';
 import { useSeedanceDraftLocalPreview } from '../_hooks/useSeedanceDraftLocalPreview';
@@ -269,6 +271,14 @@ export function WorkspaceAppReadyView({
   });
   const workflowAccount = app.authStatus === 'authed' && app.user?.id && app.session?.access_token
     ? { userId: app.user.id, token: app.session.access_token } : null;
+  const klingDrafts = useWorkspaceKlingDrafts({
+    account: workflowAccount, app, renderState, selected: compositeOverrideSummary,
+    viewer: previewState.viewerTarget?.kind === 'summary' ? previewState.viewerTarget.summary : null,
+    openWallet: () => {
+      setViewerTarget(null);
+      pricing.setTopUpModal({ message: workspaceCopy.wallet.insufficient });
+    },
+  });
   const draftRequest = settingsReady && selectedEngine?.id === 'seedance-2-5' && form ? prepareSeedanceDraftWorkspaceRequest({
     selectedEngineId: selectedEngine.id, selectedEngineLabel: selectedEngine.label, activeMode, submissionMode, form, prompt,
     inputSchema: selectedEngine.inputSchema, inputSchemaSummary, extraInputFields, inputAssets,
@@ -286,7 +296,7 @@ export function WorkspaceAppReadyView({
   if (suspended || !selectedEngine || !form) return null;
 
   return (
-    <>
+    <KlingDraftContext.Provider value={klingDrafts.commands}>
       <WorkspaceRecentReferences userId={app.user?.id} locale={uiLocale} engineId={selectedEngine.id} engine={selectedEngine}
         fields={inputSchemaSummary.assetFields} inputAssets={inputAssets} inputSchema={selectedEngine.inputSchema}
         mode={submissionMode} workflowIntent={activeManualMode} onInsert={handleSelectLibraryAsset} availability={{
@@ -441,11 +451,14 @@ export function WorkspaceAppReadyView({
             setViewMode={setViewMode}
           />
         }
-        previewSupplement={draftWorkflow.selected && draftWorkflow.draftId ? <div>
+        previewSupplement={<>
+          {displayCompositeGroup ? <KlingDraftActions preview={displayCompositeGroup} /> : null}
+          {draftWorkflow.selected && draftWorkflow.draftId ? <div>
           {draftWorkflow.canResume ? <Button size="sm" variant="outline" onClick={() => void draftWorkflow.resume()}>Réessayer l’envoi du même Draft</Button> : null}
           <SeedanceDraftFinalAction jobId={draftWorkflow.draftId} locale={uiLocale} account={workflowAccount} />
           <Button size="sm" variant="outline" disabled={draftWorkflow.pending || !draftWorkflow.view || ['pending', 'finalizing', 'unavailable'].includes(draftWorkflow.view.eligibility)} onClick={draftWorkflow.restart}>Nouveau Draft</Button>
-        </div> : <SeedanceDraftLocalPreviewResult preview={draftPreview} />}
+          </div> : <SeedanceDraftLocalPreviewResult preview={draftPreview} />}
+        </>}
       />}
       </WorkspaceRecentReferences>
       {modelReview.panel ? <WorkspaceModelReview savedOnly review={modelReview} engines={engines} locale={uiLocale}
@@ -455,6 +468,7 @@ export function WorkspaceAppReadyView({
         currentError={draftWorkflow.selected ? draftWorkflow.error : preflightError}
         /> : null}
       <WorkspaceRuntimeModals
+        klingDraftReview={klingDrafts.dialog}
         engine={selectedEngine}
         mode={submissionMode}
         locale={uiLocale}
@@ -507,6 +521,6 @@ export function WorkspaceAppReadyView({
         onImportKlingFile={handleImportKlingLibraryFile}
         onDeleteAsset={handleDeleteLibraryAsset}
       />
-    </>
+    </KlingDraftContext.Provider>
   );
 }

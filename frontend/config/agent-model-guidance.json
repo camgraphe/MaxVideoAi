@@ -24,6 +24,21 @@
     "reviewedAt": "2026-12-14"
   },
   {
+    "engineId": "kling-v4-5-preview",
+    "strengths": [
+      "Direct a scene lasting 3 to 45 whole seconds, with dialogue, music and movement described in one prompt.",
+      "Start from text or animate a first frame, optionally specifying the last frame. Native sound is included."
+    ],
+    "bestFor": ["cinematic_story", "multi_shot", "native_audio", "character_scene"],
+    "considerations": [
+      "Describe cuts and their timing in the prompt. Keep within 52,000 ASCII characters or 22,000 other characters, weighted for mixed text.",
+      "Use t2v to choose framing. For i2v supply an owned first_frame and optionally a last_frame. The first image determines framing.",
+      "The default is 10 seconds at 480p. For a direct full-resolution take choose 1080p. Finalize an eligible draft in Create before its displayed expiry with a separate quote."
+    ],
+    "evidenceUrls": ["https://maxvideoai.com/models/kling-v4-5-preview"],
+    "reviewedAt": "2026-12-22"
+  },
+  {
     "engineId": "kling-v4",
     "strengths": ["Subject-led video direction, reference-guided motion and source edits."],
     "bestFor": ["character_scene","multi_shot","reference_guided","source_edit"],

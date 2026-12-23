@@ -1,9 +1,10 @@
 import { validateExtraInputValues } from '@/app/api/generate/_lib/extra-input-values';
 import { resolveOwnedFluxDraftSource } from '@/server/flux-draft-cache-store';
-import { type QualifiedFluxDraftSource } from '@/server/flux-draft-cache';
+import { fluxDraftQuoteBinding, type QualifiedFluxDraftSource } from '@/server/flux-draft-cache';
 import { query } from '@/lib/db';
 import { buildResponseFromExistingVideoJob, type ExistingVideoJobRow } from '@/app/api/generate/_lib/initial-video-job';
-import { resolveOwnedLumaGenerationSource, type OwnedLumaGenerationSource } from '@/server/agent-api/generation-luma-lineage';
+import type { GenerateBillingPreflight } from '@/app/api/generate/_lib/billing-preflight';
+import { lumaLineageQuoteBinding, resolveOwnedLumaGenerationSource, type OwnedLumaGenerationSource } from '@/server/agent-api/generation-luma-lineage';
 import { buildLumaAgentsVideoPayload } from '@/server/video-providers/luma-agents/payload';
 import type { ExecuteVideoGenerationOptions } from './execute-video-generation';
 import type { VideoGenerationResponse } from './video-generation-contracts';
@@ -64,4 +65,28 @@ export async function prepareGenerationLineage(params: ExecuteVideoGenerationOpt
 
 
   return {fluxDraftSource,lumaGenerationSource,validatedExtraInputValues};
+}
+
+/** Verify the customer's final price and keep trusted source bindings consistent in every receipt. */
+export function bindGenerationLineageQuote(
+  billing: GenerateBillingPreflight,
+  lineage: Exclude<Awaited<ReturnType<typeof prepareGenerationLineage>>, { response: VideoGenerationResponse }>,
+  klingFinal: ExecuteVideoGenerationOptions['klingFinal'],
+): VideoGenerationResponse | undefined {
+  if (klingFinal && (billing.pricing.totalCents !== klingFinal.confirmedTotalCents
+    || billing.pricing.currency.toUpperCase() !== klingFinal.confirmedCurrency)) {
+    return { status: 409, body: { ok: false, error: 'PRICING_REFRESH_REQUIRED' } };
+  }
+  const { fluxDraftSource, lumaGenerationSource, validatedExtraInputValues } = lineage;
+  if (!fluxDraftSource && !lumaGenerationSource) return;
+  const binding = {
+    ...(fluxDraftSource && fluxDraftQuoteBinding(fluxDraftSource)),
+    ...(lumaGenerationSource && lumaLineageQuoteBinding(lumaGenerationSource, validatedExtraInputValues.extend_direction)),
+  };
+  billing.pricing = { ...billing.pricing, ...binding };
+  billing.receiptSnapshot = { ...billing.receiptSnapshot, ...binding };
+  billing.pricingSnapshotJson = JSON.stringify(billing.receiptSnapshot);
+  if (billing.pendingReceipt) {
+    billing.pendingReceipt = { ...billing.pendingReceipt, snapshot: billing.receiptSnapshot, auditPricingSnapshot: billing.pricing };
+  }
 }

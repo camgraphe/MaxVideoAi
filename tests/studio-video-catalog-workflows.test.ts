@@ -45,7 +45,8 @@ test('Studio video discovery retains every executable public transport-neutral t
   const studio=await createStudioVideoGenerationService(actor,{enabled:true,prepareDependencies:{listPublicEngines:async()=>canonical}}).catalog();
   assert.deepEqual(studio.map(e=>[e.engine.id,e.publicModes]),canonical.map(e=>[e.engine.id,e.publicModes]));
   const additions = ['seedance-2-6','seedance-2-6-flash'].filter(id => getRuntimeModelById(id)?.publication.app.published);
-  assert.equal(studio.reduce((count,entry)=>count+entry.publicModes.length,0),164+MAGI_2_MODES.length+5*additions.length);
+  assert.equal(studio.reduce((count,entry)=>count+entry.publicModes.length,0),164+MAGI_2_MODES.length+5*additions.length+2);
+  assert.deepEqual(studio.find(e=>e.engine.id==='kling-v4-5-preview')!.publicModes,['t2v','i2v']);
   for (const id of additions) {
     assert.deepEqual(studio.find(entry => entry.engine.id === id)?.publicModes,['t2v','i2v','ref2v','v2v','extend']);
     assert.equal(isWorkspaceModelCertifiedForBlock({modelId:id,presetId:'generate-video',workflowType:'text_to_video'}),false);

@@ -20,7 +20,7 @@ export function prepareModelCommercialData({ engine, locale, pricing, templateDa
     const [scenarios, publicOffer] = await Promise.all([
       templateData && templateConfig
         ? refreshModelDecisionPricingScenarios(engine, locale, templateData.pricing.scenarios, templateConfig.pricing.presets, quoteModel,
-          { showScenarioDetails: templateConfig.pricing.showScenarioDetails })
+          { showScenarioDetails: templateConfig.pricing.showScenarioDetails, takeComparison: templateData.pricing.takeComparison })
         : null,
       resolveCurrentModelPublicOffer(engine, pricingEngine, quoteModel),
     ]);

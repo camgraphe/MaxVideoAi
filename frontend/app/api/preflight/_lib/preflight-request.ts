@@ -1,3 +1,4 @@
+import { getKlingV45ControlViolation } from '@/lib/kling-v4-5-preview';
 import { VIDEO_OPERATIONS } from '@/lib/video-operation';
 import { GPT_IMAGE_26_PRESET_SIZES } from '@/lib/image/gptImage26Dimensions';
 import { isKlingImageV4EngineId, KLING_IMAGE_V4_RESOLUTIONS } from '@/lib/image/kling-image-v4';
@@ -103,6 +104,10 @@ const preflightRequestSchema = z.object({
   extraInputValues: extraInputValuesSchema.optional(),
   user: z.object({ memberTier: z.string().trim().min(1).max(32).optional() }).strict().optional(),
  }).strict().superRefine((request, context) => {
+  if (request.engine === 'kling-v4-5-preview') {
+    const message = getKlingV45ControlViolation(request.mode, request);
+    if (message) context.addIssue({ code: z.ZodIssueCode.custom, path: ['engine'], message });
+  }
   if (request.resolution === '8K' && (!isKlingImageV4EngineId(request.engine) || !['t2i', 'i2i'].includes(request.mode))) {
     context.addIssue({ code: z.ZodIssueCode.custom, path: ['resolution'], message: '8K is available for Kling Image generation and editing.' });
   }

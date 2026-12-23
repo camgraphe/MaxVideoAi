@@ -64,6 +64,7 @@ export function prepareLocalGenerationRender({
     id,
     engineId: selectedEngine.id,
     engineLabel: selectedEngine.label,
+    ...(form.resolution ? { requestedResolution: form.resolution } : {}),
     createdAt: new Date(startedAt).toISOString(),
     aspectRatio: form.aspectRatio,
     durationSec: effectiveDurationSec,

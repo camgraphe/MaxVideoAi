@@ -3,6 +3,8 @@ import { reserveWalletChargeInExecutor } from '@/lib/wallet';
 import type { Currency } from '@/lib/currency';
 import { lockInitialJobReservation, runInitialJobTransaction, type WalletReservation } from '@/server/generations/initial-job-reservation';
 import { validateInitialVideoFunding } from './initial-video-job-funding';
+import { reserveInitialKlingFinal } from './initial-kling-final';
+import { KlingDraftError, type KlingFinalReservation } from '@/server/kling-v45/source';
 import { reserveInitialSeedanceFinal, type SeedanceFinalReservation } from './initial-seedance-final';
 import { lockQuotedCustomerTariffRevision, CustomerTariffRevisionError } from '@/server/pricing/customer-tariff-revision';
 import { lockQuotedRecastPolicy } from '@/server/pricing/recast-reservation-policy';
@@ -126,6 +128,7 @@ type CreateVideoInitialJobBaseParams = {
   /** Trusted route selection, never read from request settings or snapshot metadata. */
   billingProduct?: 'character-recast';
   seedanceFinal?: SeedanceFinalReservation;
+  klingFinal?: KlingFinalReservation;
   auditPricingSnapshot?: unknown;
   jobId: string;
   userId: string;
@@ -344,6 +347,18 @@ export async function createInitialVideoJobInExecutor(
   }
 
   let walletChargeReserved = false;
+
+  if (params.klingFinal) {
+    try {
+      await reserveInitialKlingFinal(executor, params);
+    } catch (error) {
+      if (!(error instanceof KlingDraftError)) throw error;
+      throw new VideoInitialJobError('The selected Draft cannot be finalized.', {
+        status: error.status, body: { ok: false, error: error.code },
+        metricKind: 'rejected', metricCode: error.code,
+      });
+    }
+  }
 
   try {
     await reserveInitialSeedanceFinal(executor, params);

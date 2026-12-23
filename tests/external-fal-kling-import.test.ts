@@ -161,3 +161,48 @@ test('Flash import keeps its exact three-mode contract and 720p defaults without
   assert.equal(parseExternalFalImport(ref2v).references.length, 2);
   assert.throws(() => parseExternalFalImport({ ...ref2v, references: [...refs].reverse() }), /REFERENCE/);
 });
+
+test('Kling 4.5 imports the actual 480p receipt and both ordered images without exposing a convertible token', async () => {
+  const { createHash } = await import('node:crypto');
+  const { readExternalFalRecordedFiles } = await import('../frontend/server/external-fal-import/recorded-files');
+  const { importDigest } = await import('../frontend/server/external-fal-import/contract');
+  const refs = [reference('start_image_url'), reference('end_image_url', 'image', 2)];
+  const raw = { ...klingImportFixture(), engineId: 'kling-v4-5-preview', mode: 'i2v', endpoint: 'kling/v4.5-preview/image-to-video',
+    providerInput: { prompt: 'A fencing match becomes a tango.', duration: 9, resolution: '480p',
+      start_image_url: refs[0].providerUrl, end_image_url: refs[1].providerUrl }, references: refs };
+  const manifest = parseExternalFalImport(raw);
+  assert.equal(manifest.engineId, 'kling-v4-5-preview');
+  assert.equal(externalFalImportPlan(raw).financialWrites, 0);
+  for (const edit of [{ mode: 't2v' }, { endpoint: 'kling/v4.5-preview/draft-to-video' }, { references: [...refs].reverse() },
+    ...[{ resolution: '720p' }, { aspect_ratio: '16:9' }, { draft_id: 'external' }, { duration: 46 }].map(controls =>
+      ({ providerInput: { ...raw.providerInput, ...controls } }))]) assert.throws(() => parseExternalFalImport({ ...raw, ...edit }));
+  const restore = klingV4ImportSettings(manifest, refs.map((r, i) => ({
+    public_id: r.assetId, url: 'https://media.maxvideoai.com/' + i, size_bytes: 1234, mime_type: 'image/png',
+  })));
+  assert.deepEqual(restore.refs.inputs.map(a => a.slotId), ['image_url', 'end_image_url']);
+  assert.equal(restore.core.durationSec, 9);
+  assert.equal(restore.core.aspectRatio, null);
+  const { klingV45MeasuredAspect } = await import('../frontend/server/external-fal-import/kling-v4');
+  assert.equal(klingV45MeasuredAspect(848, 480), '16:9');
+  assert.equal(klingV45MeasuredAspect(480, 848), '9:16');
+  assert.equal(klingV45MeasuredAspect(720, 544), '4:3');
+  assert.equal(klingV45MeasuredAspect(864, 576), '864:576');
+  assert.equal(restore.core.audio, true);
+  assert.equal(restore.core.resolution, '480p');
+  const response = 'https://queue.fal.run/kling/v4.5-preview/requests/' + raw.providerRequestId;
+  const receipt = { request_id: raw.providerRequestId, status_url: response + '/status', response_url: response, cancel_url: response + '/cancel' };
+  const file = (value: unknown) => {
+    const utf8 = JSON.stringify(value);
+    return { utf8, sha256: createHash('sha256').update(utf8).digest('hex') };
+  };
+  const output = { video: { url: 'https://fal.media/video.mp4' }, draft_id: 'private', draft_expires_at: Date.parse('2026-12-22T13:02:00Z') };
+  const files = { started: file({ time: '2026-12-22T12:00:00Z', endpoint: raw.endpoint, inputs: raw.providerInput }),
+    ack: file({ ...receipt, status: 'IN_QUEUE' }), status: file({ ...receipt, status: 'COMPLETED' }), result: file(output) };
+  const check = (changed = {}) => readExternalFalRecordedFiles(manifest, JSON.stringify({
+    format: 'maxvideoai-kling45-recorded-files-v1', assembledAt: '2026-12-22T14:00:00Z', files: { ...files, ...changed } }));
+  assert.equal(check(), importDigest(output));
+  for (const changed of [{ status: file({ ...receipt, status: 'FAILED' }) }, { result: file({ video: output.video }) },
+    { ack: file({ ...receipt, status: 'IN_QUEUE', request_id: 'other' }) }, { started: { ...files.started, sha256: '0'.repeat(64) } }]) {
+    assert.throws(() => check(changed));
+  }
+});

@@ -315,3 +315,31 @@ test('a Starter default never overrides stored forms or explicit models and fall
   assert.equal(buildInitialWorkspaceFormState({ ...defaults, effectiveRequestedEngineId: 'seedance-2-5' }).form?.engineId, 'seedance-2-5');
   assert.equal(buildInitialWorkspaceFormState({ ...defaults, preferredDefaultEngineId: 'missing-engine' }).form?.engineId, 'seedance-2-5');
 });
+
+test('fresh Kling 4.5 links start at the advertised 10 s Draft price before and after the catalogue loads', () => {
+  const engineId = 'kling-v4-5-preview';
+  const engine = listFalEngines().find(entry => entry.engine.id === engineId)!.engine;
+  const defaults = coerceFormState(engine, 't2v', null);
+  assert.equal(defaults.durationSec, 10);
+  assert.equal(defaults.resolution, '480p');
+  for (const mode of ['t2v', 'i2v'] as const) {
+    const request = {
+      effectiveRequestedEngineId: engineId, effectiveRequestedEngineToken: engineId, effectiveRequestedMode: mode,
+    };
+    for (const engines of [[], [engine]]) {
+      const initial = buildInitialWorkspaceFormState({ ...request, engines, storedFormRaw: null });
+      assert.equal(initial.form?.mode, mode);
+      assert.equal(initial.form?.durationSec, defaults.durationSec);
+      assert.equal(Number(initial.form?.durationOption), defaults.durationSec);
+      assert.equal(initial.form?.resolution, defaults.resolution);
+      assert.equal(initial.form?.audio, true);
+      assert.deepEqual(initial.formToPersist, initial.form);
+    }
+    const restored = buildInitialWorkspaceFormState({
+      ...request, engines: [engine],
+      storedFormRaw: { ...defaults, mode, durationSec: 16, durationOption: '16', resolution: '1080p' },
+    });
+    assert.equal(restored.form?.durationSec, 16);
+    assert.equal(restored.form?.resolution, '1080p');
+  }
+});

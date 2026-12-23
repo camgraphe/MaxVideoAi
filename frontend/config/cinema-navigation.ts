@@ -20,8 +20,8 @@ function first(items: readonly MarketingNavItem[], keys: string[]) {
 const models = [...MARKETING_VIDEO_RELEASES.map(item => item.key), 'magi-2', 'seedance-2-5', 'happywan', 'wan-3', 'kling-v4', 'seedance-2-5-flash', 'kling-v4-flash'];
 const families = ['all-examples', ...CINEMA_EXAMPLE_FAMILIES];
 
-function comparisons(items: MarketingNavItem[], locale: AppLocale) {
-  const featured = cinemaComparisons(locale);
+function comparisons(items: MarketingNavItem[], locale: AppLocale, includeVersions = false) {
+  const featured = [...cinemaComparisons(locale), ...includeVersions ? [['wan-3-vs-wan-3-prime', 'Wan 3 vs Wan 3 Prime']] : []];
   const local = items.filter(item => isComparisonIndexable(locale, item.key));
   const published = createPublishedComparisonSlugLookup(listRuntimeModels());
   const additions: MarketingNavItem[] = [];
@@ -32,7 +32,10 @@ function comparisons(items: MarketingNavItem[], locale: AppLocale) {
       comparisonBrands: key.split('-vs-').map(id => ({ id, brandId: MARKETING_NAV_MODELS.find(item => item.key === id)?.brandId })),
     });
   }
-  return first([...local, ...additions], featured.map(([key]) => key));
+  return first([...local, ...additions], [
+    'kling-v4-5-preview-vs-seedance-2-6', 'kling-v4-vs-kling-v4-5-preview',
+    ...featured.map(([key]) => key),
+  ]);
 }
 
 export function cinemaHeader(locale: AppLocale = 'en') {
@@ -46,7 +49,7 @@ export function cinemaHeader(locale: AppLocale = 'en') {
     };
   }
   if (dropdowns.examples) dropdowns.examples = { ...dropdowns.examples, items: first(dropdowns.examples.items, families) };
-  if (dropdowns.compare) dropdowns.compare = { ...dropdowns.compare, items: comparisons(dropdowns.compare.items, locale) };
+  if (dropdowns.compare) dropdowns.compare = { ...dropdowns.compare, items: comparisons(dropdowns.compare.items, locale, true) };
   if (dropdowns.connect?.items.some(item => item.key === 'chatgpt')) {
     dropdowns.connect = assistantMenu(dropdowns.connect);
   }

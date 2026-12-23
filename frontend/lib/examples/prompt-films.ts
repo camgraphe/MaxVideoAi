@@ -1,4 +1,5 @@
 import type { AppLocale } from '@/i18n/locales';
+import { klingPreviewPromptLinks, type PromptCard } from './kling-v45-gallery-prompts';
 
 // Each example is an editorial choice with a verified public watch URL. Keep
 // prices and replay settings on the actual film, never in the link.
@@ -87,9 +88,10 @@ export function promptStudyLinks(locale: AppLocale) {
 }
 
 export function galleryPromptLinks(family: string | null | undefined, locale: AppLocale,
-  cards: readonly { href: string; sourcePromptExcerpt?: string | null }[]) {
+  cards: readonly PromptCard[]) {
   const available = new Set(cards.filter(card => card.sourcePromptExcerpt?.trim()).map(card => card.href));
-  return films.filter(film => film.family === family && available.has('/video/' + film.slug)).map(film => link(film, locale));
+  const existing = films.filter(film => film.family === family && available.has('/video/' + film.slug)).map(film => link(film, locale));
+  return family === 'kling' ? [...klingPreviewPromptLinks(locale, cards), ...existing] : existing;
 }
 
 export function comparisonPromptLinks(left: string, right: string, locale: AppLocale) {

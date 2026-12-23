@@ -36,7 +36,9 @@ test('pay-as-you-go current model choices retain the localized Seedance 2.5 prof
 
   for (const [locale, content, target] of matrix) {
     const data = buildPayAsYouGoPageData({ locale, content });
-    assert.equal(data.modelTesting.items[0]?.id, 'flux-3-max');
+    assert.equal(data.modelTesting.items[0]?.id, 'kling-v4-5-preview');
+    assert.equal(data.modelTesting.items[0]?.href, target.replace('seedance-2-5', 'kling-v4-5-preview'));
+    assert.ok(data.modelTesting.items.some((item) => item.id === 'flux-3-max'));
     assert.equal(data.modelTesting.items.find((item) => item.id === 'seedance-2-5')?.href, target);
     assert.ok(data.modelTesting.items.some((item) => item.id === 'seedance-2-0'));
   }

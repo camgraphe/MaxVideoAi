@@ -24,7 +24,7 @@ export function VersionChoices({ locale, entries, title, covers, controls }: {
     const pair = entries.find(entry => entry.slug === choice.slug);
     if (!pair || !pair.slug.split('-vs-').every(slug => isRuntimeModelPublicCurrent(getRuntimeModelByCanonicalSlug(slug)))) return [];
     const [left, right] = pair.slug.split('-vs-');
-    return [{ ...pair, question: choice[locale], src: featureStills[right] ?? featureStills[left] ?? covers[right] ?? covers[left] }];
+    return [{ ...pair, question: choice[locale], src: featureStills[right] ?? covers[right] ?? featureStills[left] ?? covers[left] }];
   });
   if (!pairs.length) return null;
   return (

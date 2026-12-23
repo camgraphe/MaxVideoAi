@@ -760,6 +760,25 @@
     }
   },
   {
+    "engineId": "kling-v4-5-preview",
+    "marketingName": "Kling 4.5 Preview",
+    "brandId": "kling",
+    "modelSlug": "kling-v4-5-preview",
+    "family": "kling",
+    "lifecycle": "current",
+    "successorId": null,
+    "successorSlug": null,
+    "versionLabel": "4.5 Preview",
+    "availability": "available",
+    "logoPolicy": "logoAllowed",
+    "surfaces": {
+      "modelPage": {
+        "indexable": true,
+        "includeInSitemap": true
+      }
+    }
+  },
+  {
     "engineId": "kling-image-v4",
     "marketingName": "Kling Image 4.0",
     "brandId": "kling",

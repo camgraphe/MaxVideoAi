@@ -6,7 +6,8 @@ import { quotePublicModelScenario, resolvePublicModelScenario } from '@/server/p
 import { formatCurrencyForLocale } from '../../../pricing/_lib/pricingPageContent';
 import { getPricingHubCopy } from '../../../pricing/_lib/pricingHubCopy';
 import type { ModelDecisionPricingScenario } from './model-page-decision-pricing';
-import { buildModelDecisionData } from './model-page-decision-data';
+import { buildModelDecisionData, type ModelDecisionData } from './model-page-decision-data';
+import { compareTakeBudgets, type PricedTake } from './model-page-take-budgets';
 import { getModelPageTemplateConfig } from './model-page-template-registry';
 import type { ModelPagePricingPreset } from './model-page-template-types';
 import { formatModelDecisionScenarioDetails, modelDecisionScenarioCopy, modelDecisionScenarioDetails } from './model-decision-scenario-details';
@@ -41,20 +42,27 @@ export async function refreshModelDecisionPricingScenarios(
   scenarios: ModelDecisionPricingScenario[],
   presets: ModelPagePricingPreset[],
   quote: (input: PublicModelQuoteInput) => Promise<PublicModelQuote> = quotePublicModelScenario,
-  { showScenarioDetails = false }: { showScenarioDetails?: boolean } = {},
+  { showScenarioDetails = false, takeComparison }: {
+    showScenarioDetails?: boolean;
+    takeComparison?: ModelDecisionData['pricing']['takeComparison'];
+  } = {},
 ): Promise<ModelDecisionPricingScenario[]> {
   const byId = new Map(presets.map((preset) => [preset.id, preset]));
-  return Promise.all(scenarios.map(async (scenario) => {
+  const takes: { draft?: PricedTake; full?: PricedTake } = {};
+  const refreshed = await Promise.all(scenarios.map(async (scenario) => {
     const preset = byId.get(scenario.id);
     if (!preset || typeof preset.fixedValueKey === 'string') return scenario;
     const input = scenarioInput(entry, preset);
     const current = input ? await quote(input) : { status: 'unavailable' as const };
     const resolved = showScenarioDetails && input ? resolvePublicModelScenario(input) : null;
     const details = resolved ? modelDecisionScenarioDetails(resolved.context) : null;
+    const role = takeComparison && 'takeRole' in preset ? preset.takeRole : undefined;
+    if (role && current.status === 'exact' && details) takes[role] = { quote: current, details };
     const note = /(?:\$\s*\d|\d[.,]\d{2}\s*\$)/.test(scenario.note) &&
       typeof preset.imageResolution === 'string'
       ? neutralImageNote(locale, preset.quantity ?? 1) : scenario.note;
     return { ...scenario,
+      ...(role && takeComparison ? { label: role === 'draft' ? takeComparison.draftLabel : takeComparison.fullLabel } : {}),
       note: showScenarioDetails ? details ? formatModelDecisionScenarioDetails(details, locale)
         : modelDecisionScenarioCopy(locale).unavailable : note,
       ...(details ? { details, priceUnitLabel: current.status === 'exact'
@@ -63,6 +71,9 @@ export async function refreshModelDecisionPricingScenarios(
       ? formatCurrencyForLocale(locale, current.currency, current.amountCents / 100)
       : getPricingHubCopy(locale).liveQuote };
   }));
+  return takeComparison
+    ? [...refreshed, ...compareTakeBudgets(locale, takeComparison, takes.draft, takes.full)]
+    : refreshed;
 }
 
 export async function buildCurrentModelDecisionData(
@@ -75,6 +86,6 @@ export async function buildCurrentModelDecisionData(
     ? { ...data, pricing: { ...data.pricing,
       scenarios: await refreshModelDecisionPricingScenarios(entry, locale,
         data.pricing.scenarios, config.pricing.presets, quote,
-        { showScenarioDetails: config.pricing.showScenarioDetails }) } }
+        { showScenarioDetails: config.pricing.showScenarioDetails, takeComparison: data.pricing.takeComparison }) } }
     : data };
 }

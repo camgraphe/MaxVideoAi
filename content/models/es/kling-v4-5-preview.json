@@ -1,0 +1,674 @@
+{
+  "marketingName": "Kling 4.5 Preview",
+  "versionLabel": "4.5 Preview",
+  "seo": {
+    "title": "Kling 4.5 Preview · Del borrador en 480p al video en 1080p",
+    "description": "Prueba Kling 4.5 Preview en 480p y finaliza solo la toma que elijas en 1080p. Compara los precios de videos de 3 a 45 segundos con audio nativo."
+  },
+  "overview": "Prueba Kling 4.5 Preview en 480p y finaliza solo la toma que elijas en 1080p. Compara los precios de videos de 3 a 45 segundos con audio nativo.",
+  "hero": {
+    "title": "Kling 4.5 Preview",
+    "intro": "Crea un corto de 3 a 45 segundos con sonido a partir de un solo prompt. Empieza con texto o elige las imágenes de inicio y final. Revisa los borradores y consulta el precio y el tiempo que te queda para finalizar tu toma favorita.",
+    "badge": "Modo Draft · De 480p a 1080p",
+    "ctaPrimary": {
+      "label": "Probar en 480p",
+      "href": "/app?engine=kling-v4-5-preview&resolution=480p"
+    },
+    "secondaryLinks": [
+      {
+        "label": "Ver cortos y prompts de Kling",
+        "href": "/es/galeria/kling"
+      },
+      {
+        "label": "Controles por plano en Kling 4.0",
+        "href": "/es/modelos/kling-v4"
+      }
+    ]
+  },
+  "decision": {
+    "modelSlug": "kling-v4-5-preview",
+    "hero": {
+      "eyebrow": "Modo Draft · De 480p a 1080p",
+      "title": "Kling 4.5 Preview",
+      "subtitle": "Prueba en 480p. Finaliza tu mejor toma en 1080p.",
+      "subtitleHighlights": [
+        "Prueba en 480p. Finaliza tu mejor toma en 1080p."
+      ],
+      "paragraph": "Crea un corto de 3 a 45 segundos con sonido a partir de un solo prompt. Empieza con texto o elige las imágenes de inicio y final. Revisa los borradores y consulta el precio y el tiempo que te queda para finalizar tu toma favorita.",
+      "primaryCta": {
+        "label": "Probar en 480p",
+        "href": "/app?engine=kling-v4-5-preview&resolution=480p"
+      },
+      "secondaryCta": {
+        "label": "Ver cortos y prompts de Kling",
+        "href": "/es/galeria/kling"
+      },
+      "quickLinks": [
+        {
+          "label": "Probar un prompt de varios planos",
+          "href": "#prompting"
+        },
+        {
+          "label": "Cómo empezar",
+          "href": "#capabilities"
+        },
+        {
+          "label": "Ajustes",
+          "href": "#specs"
+        },
+        {
+          "label": "Controles por plano en Kling 4.0",
+          "href": "/es/modelos/kling-v4"
+        },
+        {
+          "label": "Referencias en Seedance 2.6",
+          "href": "/es/modelos/seedance-2-6"
+        }
+      ]
+    },
+    "media": {
+      "caption": "Cortos y prompts de Kling",
+      "description": "Abre un video para leer el prompt y consultar la versión, la duración y el encuadre. Busca la indicación que da pie al primer corte.",
+      "renderLabel": "Ver cortos y prompts de Kling",
+      "badges": [
+        "3–45 s",
+        "480p / 1080p",
+        "Audio nativo"
+      ],
+      "altContext": "Cada ejemplo conserva su versión de Kling y sus ajustes originales."
+    },
+    "features": [
+      {
+        "title": "Prueba en 480p",
+        "body": "Revisa el ritmo de los cortes, las voces y los movimientos de cámara.",
+        "tone": "duration"
+      },
+      {
+        "title": "Conecta dos planos con un sonido",
+        "body": "Deja que el público escuche un ruido y muestra de dónde viene en el siguiente plano.",
+        "tone": "audio"
+      },
+      {
+        "title": "Define la apertura",
+        "body": "Sube una imagen inicial para establecer el personaje, la luz y el formato del video.",
+        "tone": "reference"
+      },
+      {
+        "title": "Prepara el cierre",
+        "body": "Agrega un último fotograma si buscas una composición precisa. Describe el movimiento que lleva hasta esa posición.",
+        "tone": "continuity"
+      }
+    ],
+    "decisionCards": [
+      {
+        "title": "Elige la toma que vas a finalizar",
+        "body": "Prueba distintos cortes, diálogos o movimientos de cámara en 480p. Finaliza la toma completa que prefieras o genera directamente en 1080p.",
+        "cta": {
+          "label": "Probar en 480p",
+          "href": "/app?engine=kling-v4-5-preview&resolution=480p"
+        }
+      },
+      {
+        "title": "Controles por plano",
+        "body": "Define un prompt y una duración para cada plano, edita un video existente o genera en 4K SDR.",
+        "cta": {
+          "label": "Controles por plano en Kling 4.0",
+          "href": "/es/modelos/kling-v4"
+        }
+      },
+      {
+        "title": "Referencias de video y audio",
+        "body": "Usa un clip para guiar el movimiento de cámara, agrega una referencia de audio o extiende una secuencia existente.",
+        "cta": {
+          "label": "Referencias en Seedance 2.6",
+          "href": "/es/modelos/seedance-2-6"
+        }
+      }
+    ],
+    "referenceWorkflows": [
+      {
+        "title": "Conserva la dirección",
+        "body": "Si alguien corre de izquierda a derecha, mantén esa dirección al cambiar de ángulo. Muestra el giro antes de invertir el movimiento."
+      },
+      {
+        "title": "Describe el corte",
+        "body": "Cambia “una revelación dramática” por “corta de su rostro a lo que ve a través del vidrio”."
+      },
+      {
+        "title": "Dale tiempo al final",
+        "body": "Termina la acción antes del último segundo. Dale tiempo al público para ver quién se dio cuenta."
+      }
+    ],
+    "pricingCopy": {
+      "title": "¿Cuánto cuesta una toma de 10 segundos?",
+      "subtitle": "Cada borrador se cobra por separado. Finalizar la toma que elijas cuesta lo mismo que generarla directamente en 1080p.",
+      "footnote": "El costo de las pruebas se suma al de la finalización. Revisa y confirma el precio de cada paso en Crear.",
+      "ctaLabel": "Ver precios de Kling 4.5 Preview",
+      "ctaHref": "/es/precios#kling-v4-5-preview-pricing",
+      "takeComparison": {
+        "draftLabel": "Un borrador en 480p",
+        "fullLabel": "1080p directo o una finalización en 1080p",
+        "single": {
+          "label": "Un borrador y su finalización",
+          "note": "Una toma de 10 s en 480p y la misma toma en 1080p"
+        },
+        "selected": {
+          "label": "Tres borradores, una finalización",
+          "note": "Tres pruebas de 10 s en 480p y solo una de ellas finalizada en 1080p"
+        },
+        "savingsNote": "Ahorra {savings} al finalizar una sola toma en 1080p en vez de generar las tres en 1080p.",
+        "direct": {
+          "label": "Tres tomas directas en 1080p",
+          "note": "Tres versiones de 10 s generadas en 1080p desde el inicio"
+        },
+        "directCta": {
+          "label": "Crear directamente en 1080p",
+          "href": "/app?engine=kling-v4-5-preview&resolution=1080p"
+        }
+      }
+    },
+    "meta": {
+      "title": "Kling 4.5 Preview · Del borrador en 480p al video en 1080p",
+      "description": "Prueba Kling 4.5 Preview en 480p y finaliza solo la toma que elijas en 1080p. Compara los precios de videos de 3 a 45 segundos con audio nativo."
+    }
+  },
+  "cinematic": {
+    "modelSlug": "kling-v4-5-preview",
+    "variant": "video",
+    "heroAssetId": null,
+    "titleLines": [
+      "Kling 4.5 Preview"
+    ],
+    "subtitle": "Prueba en 480p. Finaliza tu mejor toma en 1080p.",
+    "primaryLabel": "Probar en 480p",
+    "byline": "Modo Draft · De 480p a 1080p",
+    "overviewLabel": "Resumen",
+    "detailsLabel": "Ajustes",
+    "promptingLabel": "Taller de prompts",
+    "intro": "Crea un corto de 3 a 45 segundos con sonido a partir de un solo prompt. Empieza con texto o elige las imágenes de inicio y final. Revisa los borradores y consulta el precio y el tiempo que te queda para finalizar tu toma favorita.",
+    "caption": "Cortos y prompts de Kling",
+    "proofLabel": "Desglose de planos",
+    "examplesLabel": "Cómo empezar",
+    "pricingLabel": "Precios",
+    "watchWithSoundLabel": "Ver con audio",
+    "facts": [
+      {
+        "label": "Duración",
+        "value": "3 a 45 segundos"
+      },
+      {
+        "label": "Resolución",
+        "value": "480p o 1080p"
+      },
+      {
+        "label": "Sonido",
+        "value": "Audio nativo"
+      },
+      {
+        "label": "Imágenes",
+        "value": "Inicio y final"
+      }
+    ],
+    "capabilities": {
+      "title": "Tres maneras de empezar un cortometraje",
+      "intro": "Describe toda la secuencia, anima una imagen inicial o elige el primer y el último fotograma.",
+      "diagramLabel": "Cómo configurarlo",
+      "items": [
+        {
+          "id": "create",
+          "label": "Texto a video",
+          "title": "Decide cuándo mostrar el entorno",
+          "body": "Empieza con un plano lo bastante cerrado para ocultar el lugar. Muestra la acción desde otro ángulo. Pasa al plano general cuando el público ya quiera saber qué pasa alrededor.",
+          "stages": [
+            "Prompt",
+            "Orden de planos",
+            "Video con audio"
+          ],
+          "uses": [
+            "Comedia visual",
+            "Diálogo",
+            "Sorpresa final"
+          ],
+          "note": "Elige Auto o uno de los seis formatos disponibles. Un encuadre amplio permite ver cómo reaccionan dos personajes a la vez.",
+          "actions": [
+            {
+              "mode": "t2v",
+              "label": "Crear desde texto"
+            }
+          ],
+          "demonstration": {
+            "caption": "Escucha la pausa justo después de que se apaga la vela. El chorro de agua que sigue completa el chiste sin necesidad de texto.",
+            "resultLabel": "Toma generada a partir de texto",
+            "sourceLabels": []
+          }
+        },
+        {
+          "id": "image",
+          "label": "Primer fotograma",
+          "title": "Cambia de ángulo en plena acción",
+          "body": "Sube la imagen inicial con el formato que quieres para el corto. Describe el movimiento que ya empezó y pide otro ángulo de la misma acción.",
+          "stages": [
+            "Imagen inicial",
+            "Acción y cortes",
+            "Nuevos ángulos"
+          ],
+          "uses": [
+            "Video vertical",
+            "Acción",
+            "Movimiento de cámara"
+          ],
+          "note": "La primera imagen define el formato. Para un video vertical, prepara una imagen en 9:16 y deja espacio por encima o por debajo del personaje.",
+          "actions": [
+            {
+              "mode": "i2v",
+              "label": "Animar la imagen inicial"
+            }
+          ],
+          "demonstration": {
+            "caption": "Compara la imagen inicial con el movimiento que continúa después del corte.",
+            "resultLabel": "Toma animada",
+            "sourceLabels": [
+              "Primer fotograma"
+            ]
+          }
+        },
+        {
+          "id": "frames",
+          "label": "Inicio y final",
+          "title": "Conecta dos poses con un movimiento",
+          "body": "Agrega una imagen final después de la inicial. Indica qué gesto une las dos poses y qué detalle quieres ver de cerca antes de volver al encuadre final.",
+          "stages": [
+            "Imagen inicial",
+            "Movimiento",
+            "Imagen final"
+          ],
+          "uses": [
+            "Coreografía",
+            "Corte por movimiento",
+            "Giro final"
+          ],
+          "note": "Usa la misma relación de aspecto en las dos imágenes. Mantén los rostros, el vestuario y la luz para que se distinga bien el cambio de postura.",
+          "actions": [
+            {
+              "mode": "i2v",
+              "label": "Usar dos imágenes"
+            }
+          ],
+          "demonstration": {
+            "caption": "Compara las imágenes inicial y final con el resultado. El primer plano de los pasos y la reacción del músico preparan la elevación final.",
+            "resultLabel": "Toma a partir de dos imágenes",
+            "sourceLabels": [
+              "Primer fotograma",
+              "Último fotograma"
+            ]
+          }
+        }
+      ],
+      "controls": {
+        "title": "Una duración para todo el corto",
+        "body": "La duración inicial es de 10 segundos. Ajústala primero y luego reparte ese tiempo entre los planos del prompt. Las indicaciones de tiempo orientan el ritmo. Revisa en qué momento ocurre cada corte."
+      }
+    },
+    "providerCapabilities": {
+      "title": "¿Qué se conserva al finalizar en 1080p?",
+      "intro": "La finalización usa la toma elegida y mantiene el orden de los planos, la duración y el encuadre. Algunos detalles pueden variar. Si quieres cambiar un corte o una frase, genera una nueva toma.",
+      "items": [
+        {
+          "title": "Texto a video",
+          "body": "Elige Auto o selecciona 16:9, 9:16, 4:3, 3:4, 1:1 o 21:9. El formato 21:9 te permite mostrar una acción en un extremo del encuadre y una reacción en el otro."
+        },
+        {
+          "title": "Imagen a video",
+          "body": "Sube una imagen inicial. La imagen final es opcional. Para cambiar de ángulo, explica hacia dónde se mueve la cámara y qué detalles deben quedar a la vista."
+        },
+        {
+          "title": "Revisa enseguida cuánto tiempo te queda",
+          "body": "En tu toma favorita en 480p, selecciona “Finalizar en 1080p”. Revisa el costo adicional y confirma antes de la hora indicada. Conservas el borrador aunque venza el plazo."
+        },
+        {
+          "title": "Cuándo elegir 1080p desde el inicio",
+          "body": "Si ya tienes claros el encuadre y el ritmo, genera directamente en 1080p. Solo pagas por esa generación. Esta versión no ofrece 4K nativo."
+        },
+        {
+          "title": "Audio nativo",
+          "body": "Todos los videos incluyen audio. Escribe las frases entre comillas e indica quién habla. Si necesitas una versión sin sonido, silencia la pista al editar."
+        }
+      ],
+      "source": {
+        "label": "Especificaciones de Kling 4.5 Preview en fal",
+        "href": "https://fal.ai/kling-4.5"
+      }
+    },
+    "alternatives": {
+      "title": "¿Cuándo conviene elegir otro modelo?",
+      "models": [
+        {
+          "slug": "kling-v4",
+          "reason": "Define un prompt y una duración para cada plano, edita un video existente o genera en 4K SDR."
+        },
+        {
+          "slug": "seedance-2-6",
+          "reason": "Usa un clip para guiar el movimiento de cámara, agrega una referencia de audio o extiende una secuencia existente."
+        }
+      ]
+    },
+    "promptAssistant": {
+      "title": "Planea los cortes con Milo",
+      "body": "Dile a Milo cuánto dura el corto y cómo termina. Pídele dos versiones con los mismos diálogos y distintos ángulos de cámara.",
+      "action": "Abrir Milo"
+    },
+    "specsReviewedAt": "2026-12-22",
+    "highlights": [
+      {
+        "target": "capabilities",
+        "title": "Prueba en 480p",
+        "body": "Compara el ritmo de los cortes, los movimientos de cámara y los diálogos."
+      },
+      {
+        "target": "specs",
+        "title": "Finaliza la toma completa",
+        "body": "El prompt, el encuadre y la duración se mantienen. Algunos detalles pueden cambiar."
+      },
+      {
+        "target": "decision-pricing",
+        "title": "Compara precios",
+        "body": "Cada borrador y cada finalización se cobran por separado. También puedes empezar en 1080p."
+      }
+    ]
+  },
+  "prompting": {
+    "modelSlug": "kling-v4-5-preview",
+    "section": {
+      "title": "¿Cómo se escribe un prompt para Kling 4.5?",
+      "intro": "Dale una función a cada plano. Explica qué ve el público, qué escucha y por qué cambia el ángulo de cámara. Un sonido puede conectar varios cortes.",
+      "tip": "Para alargar la historia, agrega una decisión que cambie el rumbo de la acción. Si alargas todos los planos por igual, el corto puede perder ritmo.",
+      "guide": null,
+      "referencesTitle": "Planea la secuencia",
+      "showPromptLibrary": true
+    },
+    "tabs": [
+      {
+        "id": "whistle",
+        "label": "Texto a video",
+        "title": "El silbatazo",
+        "triggerLabel": "Ver el prompt de 10 s",
+        "description": "10 s · 16:9 · 480p. Usa el sonido para preparar el remate visual.",
+        "copy": "Comedia de diez segundos con actores reales en una playa donde sopla el viento. Un árbitro de pelo canoso, camiseta a rayas y pantalón corto rojo, con los zapatos llenos de arena, observa algo fuera de cuadro.\n\nDe 0 a 3 s. Primer plano de perfil. Respira hondo. Dos cortes rápidos a la mano levantada y al silbato de latón que se lleva a los labios. Crece el rugido de una ola.\n\nDe 3 a 7 s. Da un silbatazo. Corte a un plano general de lado. Una ola enorme se queda inmóvil en el aire justo cuando va a romper, con la espuma suspendida sobre su cabeza. Solo se oye el traqueteo de la bolita del silbato.\n\nDe 7 a 10 s. Vuelve a su rostro. Consulta el reloj y da la señal para que siga el juego. Corte a la playa vacía en el instante en que cae la ola. El silbato rueda hasta el primer plano. Sin música ni diálogo.",
+        "language": "es"
+      },
+      {
+        "id": "shadow",
+        "label": "Primer fotograma",
+        "title": "Otra reverencia",
+        "triggerLabel": "Ver el prompt de 18 s",
+        "description": "18 s · 9:16. Prepara una imagen de cuerpo entero de una bailarina y su sombra sobre una pared alta.",
+        "copy": "Corto de danza vertical de 18 segundos en un salón de ensayo. Usa la imagen adjunta como primer fotograma. Conserva el pelo corto y el traje violeta de la bailarina. La luz viene desde abajo, a su izquierda.\n\nDe 0 a 5 s. Hace una reverencia y camina hacia la cámara. Corte a sus zapatos, que se detienen cuando suena un último golpe de tacón.\n\nDe 5 a 12 s. Contraplano sobre su hombro. Su sombra sigue haciendo la reverencia. Acércate cuando la sombra se endereza y le ofrece la mano. No hay espejos en el salón.\n\nDe 12 a 18 s. Vuelve al ángulo inicial. Ella retrocede hasta coincidir con su sombra y las dos hacen una reverencia juntas. Mantén el encuadre en la pared mientras se apaga la luz. Se oyen dos golpes de tacón y luego uno solo. Sin diálogo.",
+        "language": "es"
+      },
+      {
+        "id": "night-shift",
+        "label": "Inicio y final",
+        "title": "El turno de noche",
+        "triggerLabel": "Ver el prompt de 45 s",
+        "description": "45 s · 21:9. Prepara dos planos generales del mismo inspector de boletos, primero solo y luego rodeado de pasajeros.",
+        "copy": "Cortometraje de fantasía de 45 segundos en una estación de tren vacía a medianoche. Usa la primera imagen para abrir y la segunda para el encuadre final. Conserva la gorra azul y el bigote blanco del inspector de boletos, el techo arqueado y la luz verde sobre el andén.\n\nDe 0 a 8 s. Plano general. El inspector cierra la reja. Corte a su oreja cuando escucha el clic de una perforadora de boletos a sus espaldas. Se voltea.\n\nDe 8 a 17 s. La cámara lo sigue de lado por el andén vacío. Primer plano de una mano con guante que surge de la nada y ofrece un boleto desteñido. Él se inclina y pregunta en voz baja “¿El último tren?”\n\nDe 17 a 29 s. Vemos lo que ve el inspector. Una mujer con abrigo de viaje sale de la niebla. Responde “El primero”. Él perfora el boleto. Con cada nuevo clic aparece otro pasajero. Alterna los rostros con la sonrisa cada vez más amplia del inspector.\n\nDe 29 a 39 s. Cambia a un ángulo alto. La fila ocupa todo el andén. Un estruendo hace que caiga polvo de las vigas. Nadie mira hacia las vías. Todos levantan la vista.\n\nDe 39 a 45 s. Llega al encuadre de la última imagen. El silbido de un tren pasa sobre sus cabezas. La luz cálida de las ventanas recorre los rostros. Mantén el plano hasta que el inspector se quite la gorra. Sin música, narración ni títulos.",
+        "language": "es"
+      },
+      {
+        "id": "route-nine",
+        "label": "Corto de 45 s",
+        "title": "Mantén el hilo entre varios planos",
+        "description": "45 s · 21:9 · Borrador en 480p. Un solo prompt para todo el corto. Escucha cómo el sonido del motor conecta los diálogos.",
+        "language": "en",
+        "copy": "A complete 45-second live-action short film with a beginning, a discovery and a goodbye. A working port in the north of England, minutes before dawn. The world is ordinary except for one thing which everyone here accepts. The old green municipal bus can still serve the part of town that sank beneath the bay. Make a fully edited film. Let looks motivate reverse angles, use hard cuts between the cab, the passenger and the world outside, and save the biggest wide shot until we need it. Keep the two faces, their clothes and the same battered green bus throughout.\n\nStart with a fist pounding against wet glass. Inside the empty bus, Mo, a broad, sleepy woman of fifty in a navy uniform, brakes and folds the doors open. Standing in the rain is a tiny elderly woman in a brilliant yellow raincoat carrying a battered red leather school satchel. “Still go to the school?” Mo looks beyond her. Cut to the road ending at a concrete slipway and the black sea. Back on Mo. She reaches across and shifts a heavy brass lever. “Just this once, Miss Bell.”\n\nStay at the kerb as the rear wheels roll into the water and the red tail lights sink out of sight. Cut inside. A paper ticket curls out of the machine. The cabin is dry. A shoal of silver fish slices across the windscreen. Miss Bell calmly wipes a little patch of condensation from her window. Through that circle, let us discover chimneys. Now cut far outside to reveal the bus turning down a steep underwater street of terraced houses, headlamps brushing curtains of kelp. Its wheels run along the old cobblestones. A whale passes silently above the rooftops. Give this view time.\n\nThe pull cord rings once. Cut to Mo's eyes in the rear-view mirror. Miss Bell has moved to the front, the little satchel on her knees. She reaches out and straightens the crooked collar of Mo's uniform, with the ease of someone who did it every morning for years. “You used to cry all the way here.” Mo laughs despite herself. “Only on Mondays.” Miss Bell looks at her a moment. “It's Monday.”\n\nCut to the bus cresting a hill through the surface into peach morning light. A little schoolhouse stands on the one dry island. The doors fold open. From behind Miss Bell, see the schoolyard fill with cheering grey-haired men and women wearing old school ties, waiting for their teacher. She stands very still. Cut back to Mo, blinking away a tear as she calls after her, “Morning, Miss.” The whole class answers in ragged unison, “Morning, Miss Bell!” End on her delighted, disbelieving face.\n\nBuild the soundtrack from a tired diesel idle, ticket punch, muffled underwater bass, a single stop bell and the return of gulls. Keep the voices close, warm and northern English. Only the quoted speech. No voice-over, no subtitles, no written exposition.",
+        "matchPublicExample": true
+      }
+    ],
+    "tabNotes": [
+      {
+        "tabId": "whistle",
+        "body": "Prueba el corte al plano general medio segundo antes. Mantén el silbatazo en el mismo momento."
+      },
+      {
+        "tabId": "shadow",
+        "body": "Incluye el piso y la sombra completa en la primera imagen."
+      },
+      {
+        "tabId": "night-shift",
+        "body": "Asigna cada frase a un personaje distinto. Si la escena se ve muy cargada, acorta la fila y prolonga la última mirada."
+      },
+      {
+        "tabId": "route-nine",
+        "body": "Revisa los números que importan en tu historia. El título en inglés alude a la ruta 9, pero el letrero del autobús marca 12."
+      }
+    ],
+    "globalPrinciples": [
+      "Indica quién dice cada frase. Deja que el otro personaje escuche antes de cortar a su respuesta.",
+      "Al comparar dos prompts, mantén el encuadre y la duración. Cambia una indicación de cámara o una señal de sonido."
+    ],
+    "engineWhy": [
+      "Deja que el público escuche un ruido y muestra de dónde viene en el siguiente plano."
+    ],
+    "demo": {
+      "title": "El silbatazo",
+      "promptLabel": "Ver el prompt de 10 s",
+      "prompt": "Comedia de diez segundos con actores reales en una playa donde sopla el viento. Un árbitro de pelo canoso, camiseta a rayas y pantalón corto rojo, con los zapatos llenos de arena, observa algo fuera de cuadro.\n\nDe 0 a 3 s. Primer plano de perfil. Respira hondo. Dos cortes rápidos a la mano levantada y al silbato de latón que se lleva a los labios. Crece el rugido de una ola.\n\nDe 3 a 7 s. Da un silbatazo. Corte a un plano general de lado. Una ola enorme se queda inmóvil en el aire justo cuando va a romper, con la espuma suspendida sobre su cabeza. Solo se oye el traqueteo de la bolita del silbato.\n\nDe 7 a 10 s. Vuelve a su rostro. Consulta el reloj y da la señal para que siga el juego. Corte a la playa vacía en el instante en que cae la ola. El silbato rueda hasta el primer plano. Sin música ni diálogo.",
+      "notes": [
+        "Prueba el corte al plano general medio segundo antes. Mantén el silbatazo en el mismo momento."
+      ],
+      "summary": {
+        "subject": "Un árbitro en una playa",
+        "action": "Un silbatazo detiene una ola",
+        "camera": "Primer plano, plano general y reacción",
+        "style": "Comedia con actores reales",
+        "output": "10 s · 480p · 16:9"
+      },
+      "presentationOverrides": {
+        "modeLabel": "Texto a video",
+        "outputLabel": "10 s · 480p · 16:9",
+        "duration": "10 s",
+        "aspectRatio": "16:9",
+        "audioChipMode": "on",
+        "audioChipLabel": null,
+        "altContext": "Un árbitro con camiseta a rayas le hace una señal a una ola en la playa."
+      }
+    },
+    "imageExamples": null,
+    "recipe": {
+      "label": "Un corte que se escucha",
+      "excerpt": "Un árbitro toca el silbato. Corte a un plano general de una ola inmóvil sobre su cabeza.",
+      "note": "Prueba el prompt de 10 segundos que aparece abajo. Cambia la pausa después del silbatazo para ajustar el ritmo del chiste.",
+      "factors": [
+        {
+          "icon": "framing",
+          "title": "Oculta la respuesta",
+          "body": "Empieza con un primer plano del árbitro. Deja fuera de cuadro lo que está mirando."
+        },
+        {
+          "icon": "sound",
+          "title": "Da la señal con el sonido",
+          "body": "Sube el volumen del oleaje y córtalo en seco con un solo silbatazo."
+        },
+        {
+          "icon": "motion",
+          "title": "Muestra la reacción",
+          "body": "Usa el plano general para mostrar la ola. Vuelve al rostro del árbitro antes de que dé la señal para seguir jugando."
+        }
+      ]
+    },
+    "reviewedFilm": {
+      "title": "Cambiar de escenario al sonar una campana",
+      "metadataLabel": "Kling 4.5 Preview · 12 s · Borrador en 480p · Audio nativo",
+      "prompt": "A twelve-second live-action short built around one misleading sound cut. Treat the first half as a brutal heavyweight boxing drama. The last half is tender and very funny. Give every change of perspective its own clean edit.\n\nExtreme close-up. A massive middle-aged man with a shaved head, an old broken nose and a red satin boxing robe is breathing hard. Fluorescent light, sweat at his temple. A woman's hands pull his hood down. Reverse angle on his tiny elderly coach in a green tracksuit. Behind a closed door a crowd is roaring. He whispers, “What if they hate me?” She looks him square in the eye. “Then sing louder.”\n\nA sharp bell. Cut on the bell to a wide view from the audience as the doors swing open. It's a sunny kindergarten classroom. The roar belongs to twenty ecstatic children sitting on a carpet. He steps into the light, a ridiculously small yellow ukulele in his enormous hands. Cut low from the carpet as he strikes one bright chord and belts out an original, gloriously high operatic “Meow!” The children roar back like lions. Reverse to his coach in the doorway, secretly conducting them with one finger. Finish on his face breaking into a huge grin. Natural English dialogue, real room acoustics, no backing track, no titles or subtitles.",
+      "recipe": {
+        "label": "Qué revisar en este borrador",
+        "excerpt": "Se oye al público antes de verlo. Una campana marca el paso del vestidor al salón de clases y cambia el sentido de los gritos.",
+        "note": "Revisa los rostros en cada corte antes de pagar por la versión en 1080p. Al finalizar se conserva el montaje y no puedes reemplazar a un personaje.",
+        "factors": [
+          {
+            "icon": "subject",
+            "title": "1.5 s · Presenta a la entrenadora",
+            "body": "Una entrenadora mayor con lentes mira al boxeador. Los gritos del otro lado de la puerta hacen pensar en una arena de boxeo."
+          },
+          {
+            "icon": "framing",
+            "title": "3.5 s · Revisa el contraplano",
+            "body": "Una mujer joven ocupa su lugar. La entrenadora con lentes vuelve a aparecer al final. El prompt describe a una sola entrenadora, así que hay un error de continuidad."
+          },
+          {
+            "icon": "sound",
+            "title": "5.5 s · Corta al sonar la campana",
+            "body": "Pide un plano general cuando suene la campana. Descubrimos que los gritos vienen de los niños sentados en la alfombra del salón."
+          },
+          {
+            "icon": "motion",
+            "title": "8.5 s · Deja tiempo para la respuesta",
+            "body": "El boxeador canta “Meow!”. El corte a los niños le da espacio a su rugido. Pide un plano aparte para esa respuesta."
+          }
+        ]
+      }
+    }
+  },
+  "examples": {
+    "modelSlug": "kling-v4-5-preview",
+    "showWhenEmpty": false,
+    "section": {
+      "title": "Cortos y prompts de Kling",
+      "intro": "Abre un video para leer el prompt y consultar la versión, la duración y el encuadre. Busca la indicación que da pie al primer corte.",
+      "defaultCtaLabel": "Ver cortos y prompts de Kling",
+      "recreateLabel": null
+    },
+    "filters": [
+      {
+        "id": "all",
+        "label": "Todos"
+      },
+      {
+        "id": "cinematic",
+        "label": "Cine"
+      }
+    ],
+    "proofItems": [
+      {
+        "id": "story",
+        "icon": "sparkles",
+        "title": "Historia",
+        "body": "Ubica el momento en que cambia el rumbo de la escena."
+      },
+      {
+        "id": "motion",
+        "icon": "zap",
+        "title": "Movimiento",
+        "body": "Sigue el mismo gesto desde dos ángulos."
+      },
+      {
+        "id": "continuity",
+        "icon": "users",
+        "title": "Continuidad",
+        "body": "Revisa los rostros y el vestuario después de cada corte."
+      },
+      {
+        "id": "sound",
+        "icon": "audio",
+        "title": "Sonido",
+        "body": "Escucha la señal que anticipa el siguiente plano."
+      },
+      {
+        "id": "delivery",
+        "icon": "maximize",
+        "title": "Encuadre",
+        "body": "Confirma el formato antes de reutilizar los ajustes."
+      }
+    ],
+    "fallbackItems": null,
+    "cinematic": {
+      "gallery": {
+        "navLabel": "Galería de Kling",
+        "title": "Cortos y prompts de Kling",
+        "intro": "Abre un video para leer el prompt y consultar la versión, la duración y el encuadre. Busca la indicación que da pie al primer corte.",
+        "linkLabel": "Ver cortos y prompts de Kling"
+      },
+      "provenance": "Cada ejemplo conserva su versión de Kling y sus ajustes originales.",
+      "panels": [],
+      "assetTitles": [
+        {
+          "id": "passenger",
+          "title": "Una motociclista con casco amarillo avanza junto a un tren en marcha, vista de frente."
+        }
+      ]
+    }
+  },
+  "faqs": [
+    {
+      "question": "¿Cómo paso de un borrador en 480p a un video en 1080p?",
+      "answer": "Abre el borrador terminado desde la misma cuenta y elige “Finalizar en 1080p” para ver el precio y el tiempo restante. Tuvimos cerca de una hora para finalizar cada uno de los diez borradores que probamos. Revisa la hora límite de tu toma. Cuando vence el plazo, conservas el video en 480p y ya no puedes finalizarlo en 1080p."
+    },
+    {
+      "question": "¿Puedo finalizar solo un plano o cambiar el prompt?",
+      "answer": "No. Cada generación produce una toma, aunque tenga varios planos. Finalizas la toma completa con la duración, el prompt y las imágenes originales. Si quieres cambiar algo, inicia otra generación."
+    },
+    {
+      "question": "¿Se descuenta el precio del borrador al finalizar?",
+      "answer": "No. El costo del borrador se suma al de la finalización. Para una sola toma, generar directamente en 1080p cuesta menos. El modo Draft sirve para comparar varias versiones y finalizar solo una."
+    },
+    {
+      "question": "¿Cuánto puede durar un video de Kling 4.5 Preview?",
+      "answer": "Puedes elegir entre 3 y 45 segundos en intervalos de un segundo. La duración predeterminada es de 10 segundos y abarca el video completo, incluidos los cambios de plano que describas en el prompt."
+    },
+    {
+      "question": "¿Puedo pedir varios planos en una sola generación?",
+      "answer": "Sí. Describe los planos y los cortes en un solo prompt. El momento exacto de cada corte puede variar. Si quieres definir por separado el prompt y la duración de cada plano, usa Kling 4.0."
+    },
+    {
+      "question": "¿Puedo usar mis propias imágenes para el inicio y el final?",
+      "answer": "Sí. Sube primero la imagen inicial y agrega un último fotograma si quieres un cierre específico. El video adopta la relación de aspecto de la primera imagen. Describe lo que sucede entre las dos."
+    },
+    {
+      "question": "¿Kling 4.5 Preview genera el audio automáticamente?",
+      "answer": "Sí, tanto en 480p como en 1080p. Describe las voces, los efectos y las pausas que buscas. Antes de editar, revisa si el modelo agregó música o diálogos."
+    },
+    {
+      "question": "¿Qué diferencia hay entre Kling 4.5 Preview y Kling 4.0?",
+      "answer": "Kling 4.5 Preview llega a 45 segundos a partir de texto o de una imagen inicial, con un último fotograma opcional. Kling 4.0 admite hasta 30 segundos y agrega controles por plano, referencias, edición de video y 4K SDR."
+    },
+    {
+      "question": "¿Puedo editar o extender un video existente?",
+      "answer": "Kling 4.5 Preview genera videos a partir de texto o imágenes. Al finalizar un borrador, se mantiene la duración original. Esta versión no permite editar ni extender videos existentes ni usar referencias Omni."
+    }
+  ],
+  "technicalOverviewTitle": "Cómo preparar un prompt de varios planos",
+  "technicalOverview": [
+    {
+      "label": "Duración",
+      "body": "Elige la duración total en Crear antes de escribir las indicaciones de tiempo."
+    },
+    {
+      "label": "Encuadre",
+      "body": "Elige el formato si partes de un texto o recorta la imagen inicial antes de subirla."
+    },
+    {
+      "label": "Sonido",
+      "body": "Identifica a quien habla y coloca la indicación de sonido junto al corte que debe acompañar."
+    },
+    {
+      "label": "Tamaño de las imágenes",
+      "body": "Usa imágenes de al menos 300 píxeles por lado, con un máximo de 30 MB por imagen y una relación de aspecto entre 2:5 y 5:2."
+    },
+    {
+      "label": "Extensión del prompt",
+      "body": "Hasta 52 000 caracteres en inglés o 22 000 de otros tipos. Si los combinas, el límite depende de la proporción de cada tipo de carácter."
+    }
+  ],
+  "custom": {
+    "faqTitle": "Preguntas sobre Kling 4.5 Preview",
+    "boundaries": [
+      "Confirma pronto. Volver a subir el MP4 más tarde no reactiva la opción de finalizar en 1080p.",
+      "Un solo prompt cubre todos los planos. Si necesitas cortes exactos, ajusta los tiempos al editar.",
+      "La imagen final guía el cierre. Revisa cómo llega el personaje a esa posición."
+    ],
+    "troubleshootingItems": [
+      "Si un personaje cambia después de un corte, repite un rasgo distintivo y elimina las descripciones contradictorias.",
+      "Si las voces se superponen, acorta las respuestas e indica una pausa antes del contraplano."
+    ]
+  }
+}

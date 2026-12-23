@@ -1,3 +1,5 @@
+import { prepareKlingFinal } from '@/server/kling-v45/workflow';
+import { draftErrorResponse } from '@/server/kling-v45/source';
 import { referenceRightsResponse } from '@/server/reference-rights';
 import { usesReferenceMedia } from '@/lib/reference-rights';
 import { requireCurrentWebPricingPolicy } from '@/server/pricing/web-pricing-policy';
@@ -25,6 +27,21 @@ export async function POST(req: NextRequest) {
 
   let seedanceWorkflow;
   let workflowUserGate;
+  let klingFinal;
+  if (body.klingDraft !== undefined) {
+    workflowUserGate = await resolveGenerateUserGate({ req, body });
+    if (workflowUserGate.kind === 'response') return NextResponse.json(
+      customerGenerationResponse(workflowUserGate.body, body.engineId, undefined, workflowUserGate.storedEngineId),
+      { status: workflowUserGate.status });
+    try {
+      const prepared = await prepareKlingFinal(workflowUserGate.userId, body);
+      klingFinal = prepared.reservation;
+      body = prepared.body;
+    } catch (error) {
+      const failure = draftErrorResponse(error);
+      return NextResponse.json(failure.body, { status: failure.status });
+    }
+  }
   if (body.seedanceWorkflow !== undefined) {
     workflowUserGate = await resolveGenerateUserGate({ req, body });
     if (workflowUserGate.kind === 'response') return NextResponse.json(customerGenerationResponse(workflowUserGate.body, body.engineId, undefined, workflowUserGate.storedEngineId), { status: workflowUserGate.status });
@@ -63,7 +80,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ ok: false, error: error.code, message: error.message }, { status: error.status });
   }
 
-  if (usesReferenceMedia(body)) {
+  if (klingFinal || usesReferenceMedia(body)) {
     const required = await referenceRightsResponse(req, userGate.userId);
     if (required) return required;
   }
@@ -98,6 +115,7 @@ export async function POST(req: NextRequest) {
     logMetric,
     walletReservation: 'reserve',
     adapters: videoGenerationAdapters,
+    klingFinal,
     seedanceWorkflow: seedanceWorkflow ?? undefined,
   });
   return NextResponse.json(customerGenerationResponse(result.body, engine.id, result.origin, result.storedEngineId), result.status === undefined ? undefined : { status: result.status });

@@ -65,7 +65,11 @@ for (const locale of ['en', 'fr', 'es'] as const) {
         assert.match(links[0].href, /ltx-2-5/);
         assert.ok(links.some(link => link.href.includes('ltx-2-3')), 'older examples retain an onward comparison');
       }
-      if (family === 'seedance') assert.match(links[0].href, /seedance-2-5/);
+      if (family === 'seedance') {
+        assert.match(links[0].href, /kling-v4-5-preview-vs-seedance-2-6$/);
+        assert.match(links[1].href, /seedance-2-5-vs-seedance-2-5-flash$/);
+      }
+      if (family === 'kling') assert.match(links[0].href, /kling-v4-vs-kling-v4-5-preview$/);
     }
   });
 }

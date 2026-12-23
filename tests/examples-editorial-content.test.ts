@@ -136,7 +136,7 @@ test('Kling and Grok show a full opening sentence and keep all the guidance avai
         }
         return more;
       });
-      assert.equal(parts.filter(Boolean).length, family === 'grok' ? 3 : family === 'kling' ? 2 : 0);
+      assert.equal(parts.filter(Boolean).length, family === 'grok' || family === 'kling' ? 3 : 0);
     }
   }
 });

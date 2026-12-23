@@ -10,6 +10,7 @@ export const USE_CASE_MAP: Record<string, string> = {
   'veo-3-1-lite': 'budget Veo drafts with start-image and first/last control',
   'seedance-1-5-pro': 'cinematic motion with camera lock',
   'kling-v4': 'multi-shot scenes, visual references, and source-video editing',
+  'kling-v4-5-preview': 'testing 480p Drafts and finishing the selected take in 1080p',
   'kling-2-6-pro': 'motion-realistic cinematic clips',
   'kling-3-standard': 'multi-shot cinematic sequences with voice control',
   'kling-3-pro': 'multi-shot cinematic sequences with voice control',
@@ -39,6 +40,8 @@ export const USE_CASE_MAP: Record<string, string> = {
 
 export const MODEL_CARD_DESCRIPTION_OVERRIDES: Partial<Record<AppLocale, Record<string, string>>> = {
   en: {
+    'kling-v4-5-preview':
+      'Try 3–45 second films with sound in 480p Draft. Finish your chosen take in 1080p within 14 days or generate in 1080p directly.',
     'seedance-2-6':
       'Create a multi-shot video from one prompt. Use image and video references to guide the subject and camera for 4–30 seconds in up to 4K.',
     'seedance-2-6-flash':
@@ -52,6 +55,8 @@ export const MODEL_CARD_DESCRIPTION_OVERRIDES: Partial<Record<AppLocale, Record<
       'Multi-shot scenes from text, images or references, plus source-video editing. Generate 3–30 seconds at 720p or 1080p with native audio.',
   },
   fr: {
+    'kling-v4-5-preview':
+      'Testez de 3 à 45 secondes de vidéo avec son en mode Draft 480p. Finalisez votre prise en 1080p sous 14 jours ou générez directement en 1080p.',
     'seedance-2-6':
       'Créez une vidéo en plusieurs plans à partir d’un seul prompt. Guidez le sujet et la caméra avec vos références, de 4 à 30 secondes, jusqu’en 4K.',
     'seedance-2-6-flash':
@@ -117,6 +122,8 @@ export const MODEL_CARD_DESCRIPTION_OVERRIDES: Partial<Record<AppLocale, Record<
       'Idéal pour créer des références propres avant Seedance, des packshots produit et des visuels publicitaires contrôlés.',
   },
   es: {
+    'kling-v4-5-preview':
+      'Prueba de 3 a 45 segundos de video con audio en modo Draft a 480p. Tienes hasta 14 días para finalizar la toma en 1080p. También puedes empezar en 1080p.',
     'seedance-2-6':
       'Crea un video de varios planos con un solo prompt. Usa tus referencias para guiar al sujeto y la cámara durante 4 a 30 segundos, hasta en 4K.',
     'seedance-2-6-flash':

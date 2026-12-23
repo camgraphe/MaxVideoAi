@@ -1,4 +1,5 @@
 import type { EngineCaps } from '@/types/engines';
+import { isKlingV45EngineId } from '@/lib/kling-v4-5-preview-controls';
 import type { PickerControl } from '@/components/ui/engine-select/model-picker-types';
 import { videoDurationPolicy, videoInheritsSourceFraming, videoSourceDurationLabel } from '@/lib/video-workflow-capabilities';
 import { resolveVideoOperationEngine } from '@/lib/video-operation';
@@ -54,6 +55,9 @@ export function preparePickerScenario({ current, engine, currentEngine, locale, 
     requestedDurationSec: typeof timing.durationOption === 'number' ? timing.durationOption : undefined });
   // A manual Create switch enables audio unless the user changed it for the chosen model here.
   if (overrides.audio !== undefined && prepared.supportsAudioToggle) prepared.setup.form.audio = overrides.audio;
+  const selectedResolution = isKlingV45EngineId(engine.id)
+    ? engine.resolutions.find(value => value === overrides.resolution) : undefined;
+  if (selectedResolution) prepared.setup.form.resolution = selectedResolution;
   return prepareWorkspaceModelCandidate({ current, engine, currentEngine, locale, returnToCreate: true, restoreSetup: prepared.setup });
 }
 

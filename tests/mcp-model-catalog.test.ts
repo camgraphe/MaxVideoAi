@@ -276,6 +276,34 @@ test('catalog applies the requested result limit after capability filtering', as
   assert.deepEqual(models.map((model) => model.id), ['video-1', 'video-2', 'video-3']);
 });
 
+test('Kling 4.5 Preview exposes text and owned frame pairs without a separate draft or subject mode', async () => {
+  const modelId = 'kling-v4-5-preview';
+  const ready = realRegistryDeps('test-fal-key');
+  const details = await getAgentModelDetails(modelId, ready);
+  assert.equal(details.generationEnabled, true);
+  assert.equal((await getAgentModelDetails(modelId, realRegistryDeps(''))).generationEnabled, false);
+  assert.deepEqual(details.modes.map(row => row.mode), ['t2v', 'i2v']);
+  const [text, frames] = details.modes;
+  for (const mode of details.modes) {
+    assert.deepEqual(mode.duration?.options, Array.from({length: 43}, (_, index) => index + 3));
+    assert.deepEqual(mode.resolutions, ['480p', '1080p']);
+    assert.equal(mode.audio, 'always_generated');
+    assert.equal(mode.subjects, undefined);
+    assert.equal(mode.operations, undefined);
+    assert.deepEqual(mode.settings.map(setting => setting.key).sort(),
+      mode.mode === 't2v' ? ['aspectRatio', 'durationSec', 'resolution'] : ['durationSec', 'resolution']);
+  }
+  assert.equal(text.references.length, 0);
+  assert.ok(text.aspectRatios.includes('9:16'));
+  assert.deepEqual(frames.aspectRatios, []);
+  assert.equal(frames.inheritsSourceFraming, true);
+  assert.deepEqual(frames.references.map(row => [row.roles, row.required, row.max]), [
+    [['source', 'first_frame'], true, 1], [['last_frame'], false, 1],
+  ]);
+  assert.ok(frames.references.every(row => row.assetRequired && row.minImageSidePx === 300 && row.maxSizeMB === 30));
+  assert.doesNotMatch(JSON.stringify(details), /providerMeta|vendorShare|marginPercent|draft_id|draftJobId|fal\.ai/i);
+});
+
 test('MAGI-2 discovery requires storage and advertises the same five modes to MCP clients', async () => {
   const entry = listFalEngines().find(candidate => candidate.id === MAGI_2_ID)!;
   const providerEnv = {

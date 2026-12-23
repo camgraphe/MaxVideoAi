@@ -1,0 +1,674 @@
+{
+  "marketingName": "Kling 4.5 Preview",
+  "versionLabel": "4.5 Preview",
+  "seo": {
+    "title": "Kling 4.5 Preview · 480p Draft to 1080p video",
+    "description": "Try Kling 4.5 Preview in 480p Draft, then finish the take you choose in 1080p. Compare prices for 3 to 45 seconds of video with native sound."
+  },
+  "overview": "Try Kling 4.5 Preview in 480p Draft, then finish the take you choose in 1080p. Compare prices for 3 to 45 seconds of video with native sound.",
+  "hero": {
+    "title": "Kling 4.5 Preview",
+    "intro": "Direct a 3–45 second film with sound in one prompt. Start with text or set the opening and closing frames. Watch each Draft, then check the price and time left to finish the take you want.",
+    "badge": "Draft mode · 480p to 1080p",
+    "ctaPrimary": {
+      "label": "Try in 480p",
+      "href": "/app?engine=kling-v4-5-preview&resolution=480p"
+    },
+    "secondaryLinks": [
+      {
+        "label": "Explore Kling films and prompts",
+        "href": "/examples/kling"
+      },
+      {
+        "label": "Shot controls in Kling 4.0",
+        "href": "/models/kling-v4"
+      }
+    ]
+  },
+  "decision": {
+    "modelSlug": "kling-v4-5-preview",
+    "hero": {
+      "eyebrow": "Draft mode · 480p to 1080p",
+      "title": "Kling 4.5 Preview",
+      "subtitle": "Draft in 480p. Finish your best take in 1080p.",
+      "subtitleHighlights": [
+        "Draft in 480p. Finish your best take in 1080p."
+      ],
+      "paragraph": "Direct a 3–45 second film with sound in one prompt. Start with text or set the opening and closing frames. Watch each Draft, then check the price and time left to finish the take you want.",
+      "primaryCta": {
+        "label": "Try in 480p",
+        "href": "/app?engine=kling-v4-5-preview&resolution=480p"
+      },
+      "secondaryCta": {
+        "label": "Explore Kling films and prompts",
+        "href": "/examples/kling"
+      },
+      "quickLinks": [
+        {
+          "label": "Try a multi-shot prompt",
+          "href": "#prompting"
+        },
+        {
+          "label": "Ways to start",
+          "href": "#capabilities"
+        },
+        {
+          "label": "Settings",
+          "href": "#specs"
+        },
+        {
+          "label": "Shot controls in Kling 4.0",
+          "href": "/models/kling-v4"
+        },
+        {
+          "label": "References in Seedance 2.6",
+          "href": "/models/seedance-2-6"
+        }
+      ]
+    },
+    "media": {
+      "caption": "Kling films and prompts",
+      "description": "Open a film to read the prompt and check the version, duration and framing. Look for the instruction that leads into the first cut.",
+      "renderLabel": "Explore Kling films and prompts",
+      "badges": [
+        "3–45 s",
+        "480p / 1080p",
+        "Native audio"
+      ],
+      "altContext": "Each example keeps its original Kling version and settings."
+    },
+    "features": [
+      {
+        "title": "Try a 480p Draft",
+        "body": "Check the cuts, voices and camera moves before choosing a take.",
+        "tone": "duration"
+      },
+      {
+        "title": "Carry a sound across a cut",
+        "body": "Let the audience hear a sound in one shot before revealing its source in the next.",
+        "tone": "audio"
+      },
+      {
+        "title": "Set the opening",
+        "body": "Upload a first frame to establish the character, light and aspect ratio.",
+        "tone": "reference"
+      },
+      {
+        "title": "Choose how to end",
+        "body": "Add a last frame if you need to finish on a specific composition. Explain how the action gets there.",
+        "tone": "continuity"
+      }
+    ],
+    "decisionCards": [
+      {
+        "title": "Choose a take before finishing",
+        "body": "Test different cuts, dialogue or camera moves at 480p. Finish the complete take you prefer, or generate directly in 1080p.",
+        "cta": {
+          "label": "Try in 480p",
+          "href": "/app?engine=kling-v4-5-preview&resolution=480p"
+        }
+      },
+      {
+        "title": "Individual shot controls",
+        "body": "Set a separate prompt and duration for each shot, edit existing footage or deliver in 4K SDR.",
+        "cta": {
+          "label": "Shot controls in Kling 4.0",
+          "href": "/models/kling-v4"
+        }
+      },
+      {
+        "title": "Video and audio references",
+        "body": "Use a clip to guide camera movement, add an audio reference or extend an existing sequence.",
+        "cta": {
+          "label": "References in Seedance 2.6",
+          "href": "/models/seedance-2-6"
+        }
+      }
+    ],
+    "referenceWorkflows": [
+      {
+        "title": "Keep the viewer oriented",
+        "body": "If someone runs left to right, carry that direction through the next angle. Show the turn before reversing it."
+      },
+      {
+        "title": "Write the cut",
+        "body": "Replace “a dramatic reveal” with “cut from her face to what she sees through the glass.”"
+      },
+      {
+        "title": "Give the ending room",
+        "body": "End the action before the final second. Leave a moment to see who noticed."
+      }
+    ],
+    "pricingCopy": {
+      "title": "What do 10 seconds cost?",
+      "subtitle": "Each Draft is a separate charge. Finishing a selected take costs the same as generating directly in 1080p.",
+      "footnote": "Draft and finishing costs add up. Review and confirm the current price of each step in Create.",
+      "ctaLabel": "See Kling 4.5 Preview pricing",
+      "ctaHref": "/pricing#kling-v4-5-preview-pricing",
+      "takeComparison": {
+        "draftLabel": "One 480p Draft",
+        "fullLabel": "Direct 1080p or one 1080p finish",
+        "single": {
+          "label": "One Draft plus one finish",
+          "note": "One 10-second take at 480p, then the same take at 1080p"
+        },
+        "selected": {
+          "label": "Three Drafts, one finish",
+          "note": "Try three 10-second takes at 480p and finish only your pick in 1080p"
+        },
+        "savingsNote": "Save {savings} by finishing one take in 1080p instead of rendering all three in 1080p.",
+        "direct": {
+          "label": "Three direct 1080p takes",
+          "note": "Generate all three 10-second versions at 1080p from the start"
+        },
+        "directCta": {
+          "label": "Start in 1080p",
+          "href": "/app?engine=kling-v4-5-preview&resolution=1080p"
+        }
+      }
+    },
+    "meta": {
+      "title": "Kling 4.5 Preview · 480p Draft to 1080p video",
+      "description": "Try Kling 4.5 Preview in 480p Draft, then finish the take you choose in 1080p. Compare prices for 3 to 45 seconds of video with native sound."
+    }
+  },
+  "cinematic": {
+    "modelSlug": "kling-v4-5-preview",
+    "variant": "video",
+    "heroAssetId": null,
+    "titleLines": [
+      "Kling 4.5 Preview"
+    ],
+    "subtitle": "Draft in 480p. Finish your best take in 1080p.",
+    "primaryLabel": "Try in 480p",
+    "byline": "Draft mode · 480p to 1080p",
+    "overviewLabel": "Overview",
+    "detailsLabel": "Settings",
+    "promptingLabel": "Prompt Lab",
+    "intro": "Direct a 3–45 second film with sound in one prompt. Start with text or set the opening and closing frames. Watch each Draft, then check the price and time left to finish the take you want.",
+    "caption": "Kling films and prompts",
+    "proofLabel": "Shot breakdown",
+    "examplesLabel": "Ways to start",
+    "pricingLabel": "Pricing",
+    "watchWithSoundLabel": "Watch with sound",
+    "facts": [
+      {
+        "label": "Duration",
+        "value": "3–45 seconds"
+      },
+      {
+        "label": "Resolution",
+        "value": "480p or 1080p"
+      },
+      {
+        "label": "Sound",
+        "value": "Native audio"
+      },
+      {
+        "label": "Images",
+        "value": "First and last frames"
+      }
+    ],
+    "capabilities": {
+      "title": "Three ways to start a short film",
+      "intro": "Write the entire sequence, animate an opening image or choose both the first and last frames.",
+      "diagramLabel": "How to set it up",
+      "items": [
+        {
+          "id": "create",
+          "label": "Text to video",
+          "title": "Decide when to reveal the scene",
+          "body": "Open close enough to hide the setting. Cut to the action from a second angle, then go wide when the viewer has a reason to look around.",
+          "stages": [
+            "Prompt",
+            "Shot order",
+            "Film with sound"
+          ],
+          "uses": [
+            "Visual comedy",
+            "Dialogue",
+            "Reveals"
+          ],
+          "note": "Choose Auto or one of six aspect ratios. A wide frame gives two characters room to react at once.",
+          "actions": [
+            {
+              "mode": "t2v",
+              "label": "Start from text"
+            }
+          ],
+          "demonstration": {
+            "caption": "Listen for the pause after the candle goes out. The sudden splash lands the joke without a caption.",
+            "resultLabel": "Text-to-video take",
+            "sourceLabels": []
+          }
+        },
+        {
+          "id": "image",
+          "label": "First frame",
+          "title": "Take the camera beyond the opening image",
+          "body": "Upload the first frame in the shape you want for the film. Describe the movement already under way, then ask for a different angle on the same action.",
+          "stages": [
+            "First frame",
+            "Movement and cuts",
+            "New viewpoints"
+          ],
+          "uses": [
+            "Portrait video",
+            "Action",
+            "Camera moves"
+          ],
+          "note": "The opening image sets the aspect ratio. For vertical video, prepare a 9:16 image with room above or below the subject.",
+          "actions": [
+            {
+              "mode": "i2v",
+              "label": "Animate a first frame"
+            }
+          ],
+          "demonstration": {
+            "caption": "Compare the opening image with the action after the first cut.",
+            "resultLabel": "Animated take",
+            "sourceLabels": [
+              "First frame"
+            ]
+          }
+        },
+        {
+          "id": "frames",
+          "label": "First and last frames",
+          "title": "Plan the transition between two poses",
+          "body": "Add a last image to the opening frame. Name the gesture that connects them and the detail to show in close-up before returning to the final composition.",
+          "stages": [
+            "Opening image",
+            "Connecting action",
+            "Closing image"
+          ],
+          "uses": [
+            "Choreography",
+            "Match cuts",
+            "Closing reveals"
+          ],
+          "note": "Use the same aspect ratio in both images. Keep faces, wardrobe and lighting consistent so the change in pose is easy to read.",
+          "actions": [
+            {
+              "mode": "i2v",
+              "label": "Use two frames"
+            }
+          ],
+          "demonstration": {
+            "caption": "Compare both supplied frames with the result. A close-up of footwork and a reaction shot lead into the final lift.",
+            "resultLabel": "Take with two frames",
+            "sourceLabels": [
+              "First frame",
+              "Last frame"
+            ]
+          }
+        }
+      ],
+      "controls": {
+        "title": "One duration for the whole film",
+        "body": "Create starts at 10 seconds. Change the total first, then divide that time among the shots in your prompt. Treat time cues as directions. Check where each cut actually lands."
+      }
+    },
+    "providerCapabilities": {
+      "title": "What carries over from a 480p Draft?",
+      "intro": "The 1080p finish uses the selected take, including its shot order, duration and framing. Fine details can change. If you want another cut or a different line of dialogue, generate a new take.",
+      "items": [
+        {
+          "title": "Text to video",
+          "body": "Choose Auto or set 16:9, 9:16, 4:3, 3:4, 1:1 or 21:9. Use 21:9 to keep an action and a reaction on opposite sides of the frame."
+        },
+        {
+          "title": "Image to video",
+          "body": "Start with an opening image. A last frame is optional. For a change of angle, say where the camera moves and which details stay in view."
+        },
+        {
+          "title": "Check the time left right away",
+          "body": "Select “Finish in 1080p” on the 480p take you prefer. Check the additional price and confirm before the time shown. You keep the Draft after the option expires."
+        },
+        {
+          "title": "When to choose 1080p directly",
+          "body": "If you already know the framing and timing, generate in 1080p from the start. Only that generation is billed. There is no native 4K option."
+        },
+        {
+          "title": "Native sound",
+          "body": "Every video includes audio. Write short lines in quotes and identify each speaker. To deliver a silent version, mute the track in your edit."
+        }
+      ],
+      "source": {
+        "label": "Kling 4.5 Preview specifications on fal",
+        "href": "https://fal.ai/kling-4.5"
+      }
+    },
+    "alternatives": {
+      "title": "When should you choose a different model?",
+      "models": [
+        {
+          "slug": "kling-v4",
+          "reason": "Set a separate prompt and duration for each shot, edit existing footage or deliver in 4K SDR."
+        },
+        {
+          "slug": "seedance-2-6",
+          "reason": "Use a clip to guide camera movement, add an audio reference or extend an existing sequence."
+        }
+      ]
+    },
+    "promptAssistant": {
+      "title": "Plan the cuts with Milo",
+      "body": "Give Milo a running time and an ending. Ask for two ways to get there with different camera positions and the same dialogue.",
+      "action": "Open Milo"
+    },
+    "specsReviewedAt": "2026-12-22",
+    "highlights": [
+      {
+        "target": "capabilities",
+        "title": "Try a 480p Draft",
+        "body": "Compare the timing of cuts, camera moves and dialogue."
+      },
+      {
+        "target": "specs",
+        "title": "Finish the whole take",
+        "body": "Keep the prompt, framing and duration. Fine details can change."
+      },
+      {
+        "target": "decision-pricing",
+        "title": "Compare prices",
+        "body": "Each Draft and each finish has its own price. You can also start in 1080p."
+      }
+    ]
+  },
+  "prompting": {
+    "modelSlug": "kling-v4-5-preview",
+    "section": {
+      "title": "How do you write a Kling 4.5 prompt?",
+      "intro": "Give each shot a job. Say what the viewer sees, what they hear and why the camera changes position. One clear cue can connect several cuts.",
+      "tip": "For a longer film, add a decision that changes the action. Stretching every shot equally can leave the middle feeling slow.",
+      "guide": null,
+      "referencesTitle": "Plan a sequence",
+      "showPromptLibrary": true
+    },
+    "tabs": [
+      {
+        "id": "whistle",
+        "label": "Text to video",
+        "title": "The whistle",
+        "triggerLabel": "Open the 10-second prompt",
+        "description": "10 s · 16:9 · 480p. Use sound to set up a visual punchline.",
+        "copy": "A ten-second live-action comedy on a windy beach. A silver-haired referee in a striped shirt, red shorts and sand-covered shoes is watching something off screen.\n\n0–3s. Tight profile. He takes a deep breath. Two quick cuts to his raised hand and the brass whistle at his lips. A wave grows louder.\n\n3–7s. He blows once. Cut to a wide side view. An enormous breaking wave stops in midair, white foam hanging over his head. All we hear is the tiny rattle of the whistle.\n\n7–10s. Cut back to his face. He checks his watch and waves play on. Hard cut to the empty beach as the wave crashes down. His whistle rolls into the foreground. No music or speech.",
+        "language": "en"
+      },
+      {
+        "id": "shadow",
+        "label": "First frame",
+        "title": "A second bow",
+        "triggerLabel": "Open the 18-second prompt",
+        "description": "18 s · 9:16. Start with a full-length image of a dancer and her shadow on a tall wall.",
+        "copy": "An 18-second vertical dance film in a rehearsal room. Use the supplied image as the first frame. Keep the dancer’s cropped hair, violet suit and the light low on her left.\n\n0–5s. She bows and walks toward the camera. Cut to her shoes stopping at the sound of one extra heel tap.\n\n5–12s. Reverse angle over her shoulder. Her shadow is still bowing. Cut closer as it straightens up and offers her a hand. Her reflection is nowhere in the room.\n\n12–18s. Return to the original angle. She takes a step back into the shadow and they bow together. Hold on the wall as the light goes out. Hear two heel taps, then one. No dialogue.",
+        "language": "en"
+      },
+      {
+        "id": "night-shift",
+        "label": "First and last frames",
+        "title": "The night shift",
+        "triggerLabel": "Open the 45-second prompt",
+        "description": "45 s · 21:9. Prepare two wide images of the same ticket collector, first alone and then surrounded by passengers.",
+        "copy": "Make a 45-second midnight fantasy in a deserted railway station. Use the first image for the opening and the second for the final composition. Keep the ticket collector’s blue cap and white mustache, the arched roof and the green light above the platform.\n\n0–8s. Start wide. He locks the gate. Cut to his ear as a ticket punch clicks behind him. He turns.\n\n8–17s. Track beside him along the empty platform. Cut to a close view of a gloved hand offering a faded ticket through thin air. He leans in and quietly asks, “Last train?”\n\n17–29s. Cut to his point of view. A woman in a traveling coat steps out of the mist. She answers, “First one.” He punches the ticket. Each new click brings another passenger into view. Cut between the faces and his widening smile.\n\n29–39s. Switch to a high angle as the queue fills the platform. A low rumble shakes dust off the beams. Nobody looks down the tracks. They all look up.\n\n39–45s. Settle into the supplied closing image. A train whistle passes overhead. Warm window light sweeps across their faces. Hold the image long enough to see the collector take off his cap. No score, narration or titles.",
+        "language": "en"
+      },
+      {
+        "id": "route-nine",
+        "label": "45-second film",
+        "title": "Sustain a scene across multiple cuts",
+        "description": "45 s · 21:9 · 480p Draft. One prompt covers the entire film. Notice how the engine sound carries through the dialogue.",
+        "language": "en",
+        "copy": "A complete 45-second live-action short film with a beginning, a discovery and a goodbye. A working port in the north of England, minutes before dawn. The world is ordinary except for one thing which everyone here accepts. The old green municipal bus can still serve the part of town that sank beneath the bay. Make a fully edited film. Let looks motivate reverse angles, use hard cuts between the cab, the passenger and the world outside, and save the biggest wide shot until we need it. Keep the two faces, their clothes and the same battered green bus throughout.\n\nStart with a fist pounding against wet glass. Inside the empty bus, Mo, a broad, sleepy woman of fifty in a navy uniform, brakes and folds the doors open. Standing in the rain is a tiny elderly woman in a brilliant yellow raincoat carrying a battered red leather school satchel. “Still go to the school?” Mo looks beyond her. Cut to the road ending at a concrete slipway and the black sea. Back on Mo. She reaches across and shifts a heavy brass lever. “Just this once, Miss Bell.”\n\nStay at the kerb as the rear wheels roll into the water and the red tail lights sink out of sight. Cut inside. A paper ticket curls out of the machine. The cabin is dry. A shoal of silver fish slices across the windscreen. Miss Bell calmly wipes a little patch of condensation from her window. Through that circle, let us discover chimneys. Now cut far outside to reveal the bus turning down a steep underwater street of terraced houses, headlamps brushing curtains of kelp. Its wheels run along the old cobblestones. A whale passes silently above the rooftops. Give this view time.\n\nThe pull cord rings once. Cut to Mo's eyes in the rear-view mirror. Miss Bell has moved to the front, the little satchel on her knees. She reaches out and straightens the crooked collar of Mo's uniform, with the ease of someone who did it every morning for years. “You used to cry all the way here.” Mo laughs despite herself. “Only on Mondays.” Miss Bell looks at her a moment. “It's Monday.”\n\nCut to the bus cresting a hill through the surface into peach morning light. A little schoolhouse stands on the one dry island. The doors fold open. From behind Miss Bell, see the schoolyard fill with cheering grey-haired men and women wearing old school ties, waiting for their teacher. She stands very still. Cut back to Mo, blinking away a tear as she calls after her, “Morning, Miss.” The whole class answers in ragged unison, “Morning, Miss Bell!” End on her delighted, disbelieving face.\n\nBuild the soundtrack from a tired diesel idle, ticket punch, muffled underwater bass, a single stop bell and the return of gulls. Keep the voices close, warm and northern English. Only the quoted speech. No voice-over, no subtitles, no written exposition.",
+        "matchPublicExample": true
+      }
+    ],
+    "tabNotes": [
+      {
+        "tabId": "whistle",
+        "body": "Try moving the cut to the wide shot half a second earlier. Keep the whistle in the same place."
+      },
+      {
+        "tabId": "shadow",
+        "body": "Keep the floor and the entire shadow visible in the opening frame."
+      },
+      {
+        "tabId": "night-shift",
+        "body": "Give the two quoted lines different speakers. If the scene feels crowded, shorten the queue and hold the final look."
+      },
+      {
+        "tabId": "route-nine",
+        "body": "Check any numbers that matter to your story. This film is called Route Nine, but the bus display reads 12."
+      }
+    ],
+    "globalPrinciples": [
+      "Give each line to one speaker. Let the other person listen before cutting to their answer.",
+      "When comparing two prompts, keep the same framing and duration. Change one camera instruction or sound cue."
+    ],
+    "engineWhy": [
+      "Let the audience hear a sound in one shot before revealing its source in the next."
+    ],
+    "demo": {
+      "title": "The whistle",
+      "promptLabel": "Open the 10-second prompt",
+      "prompt": "A ten-second live-action comedy on a windy beach. A silver-haired referee in a striped shirt, red shorts and sand-covered shoes is watching something off screen.\n\n0–3s. Tight profile. He takes a deep breath. Two quick cuts to his raised hand and the brass whistle at his lips. A wave grows louder.\n\n3–7s. He blows once. Cut to a wide side view. An enormous breaking wave stops in midair, white foam hanging over his head. All we hear is the tiny rattle of the whistle.\n\n7–10s. Cut back to his face. He checks his watch and waves play on. Hard cut to the empty beach as the wave crashes down. His whistle rolls into the foreground. No music or speech.",
+      "notes": [
+        "Try moving the cut to the wide shot half a second earlier. Keep the whistle in the same place."
+      ],
+      "summary": {
+        "subject": "A referee on a beach",
+        "action": "A whistle stops a wave",
+        "camera": "Close-up, wide reveal and reaction",
+        "style": "Live-action comedy",
+        "output": "10 s · 480p · 16:9"
+      },
+      "presentationOverrides": {
+        "modeLabel": "Text to video",
+        "outputLabel": "10 s · 480p · 16:9",
+        "duration": "10 s",
+        "aspectRatio": "16:9",
+        "audioChipMode": "on",
+        "audioChipLabel": null,
+        "altContext": "A referee in a striped shirt signals to a wave on a beach."
+      }
+    },
+    "imageExamples": null,
+    "recipe": {
+      "label": "A cut you can hear",
+      "excerpt": "A referee blows his whistle. Cut wide to reveal a breaking wave frozen above him.",
+      "note": "Try the 10-second text prompt below. Change the pause after the whistle to see how it affects the joke.",
+      "factors": [
+        {
+          "icon": "framing",
+          "title": "Hide the answer",
+          "body": "Start tight on the referee. Keep whatever he is watching out of view."
+        },
+        {
+          "icon": "sound",
+          "title": "Use a sound cue",
+          "body": "Build the roar of the surf, blow the whistle once and cut the roar short."
+        },
+        {
+          "icon": "motion",
+          "title": "Let the reaction finish",
+          "body": "Go wide for the wave. Return to his face before he waves play on."
+        }
+      ]
+    },
+    "reviewedFilm": {
+      "title": "Cut from one scene to another on a bell",
+      "metadataLabel": "Kling 4.5 Preview · 12 s · 480p Draft · Native sound",
+      "prompt": "A twelve-second live-action short built around one misleading sound cut. Treat the first half as a brutal heavyweight boxing drama. The last half is tender and very funny. Give every change of perspective its own clean edit.\n\nExtreme close-up. A massive middle-aged man with a shaved head, an old broken nose and a red satin boxing robe is breathing hard. Fluorescent light, sweat at his temple. A woman's hands pull his hood down. Reverse angle on his tiny elderly coach in a green tracksuit. Behind a closed door a crowd is roaring. He whispers, “What if they hate me?” She looks him square in the eye. “Then sing louder.”\n\nA sharp bell. Cut on the bell to a wide view from the audience as the doors swing open. It's a sunny kindergarten classroom. The roar belongs to twenty ecstatic children sitting on a carpet. He steps into the light, a ridiculously small yellow ukulele in his enormous hands. Cut low from the carpet as he strikes one bright chord and belts out an original, gloriously high operatic “Meow!” The children roar back like lions. Reverse to his coach in the doorway, secretly conducting them with one finger. Finish on his face breaking into a huge grin. Natural English dialogue, real room acoustics, no backing track, no titles or subtitles.",
+      "recipe": {
+        "label": "What to listen for in this Draft",
+        "excerpt": "The crowd roars before we see it. One bell cuts from the dressing room to a classroom and changes the meaning of that sound.",
+        "note": "Check faces at every cut before paying for 1080p. Finishing keeps the edit and gives you no way to replace one character.",
+        "factors": [
+          {
+            "icon": "subject",
+            "title": "1.5 s · Establish the coach",
+            "body": "The older coach wears glasses and looks up at the boxer. The sound of a crowd behind a closed door suggests an arena."
+          },
+          {
+            "icon": "framing",
+            "title": "3.5 s · Check the reverse angle",
+            "body": "A younger woman appears in the coach’s place. The older coach returns near the end. The prompt describes one coach, so this is a continuity error."
+          },
+          {
+            "icon": "sound",
+            "title": "5.5 s · Cut on the bell",
+            "body": "Time the switch to a wide shot with the bell. The cheering now comes from children on a classroom rug."
+          },
+          {
+            "icon": "motion",
+            "title": "8.5 s · Leave room for an answer",
+            "body": "The boxer sings “Meow!” A cut to the children gives their roar a beat of its own. Ask for the response as a separate shot."
+          }
+        ]
+      }
+    }
+  },
+  "examples": {
+    "modelSlug": "kling-v4-5-preview",
+    "showWhenEmpty": false,
+    "section": {
+      "title": "Kling films and prompts",
+      "intro": "Open a film to read the prompt and check the version, duration and framing. Look for the instruction that leads into the first cut.",
+      "defaultCtaLabel": "Explore Kling films and prompts",
+      "recreateLabel": null
+    },
+    "filters": [
+      {
+        "id": "all",
+        "label": "All"
+      },
+      {
+        "id": "cinematic",
+        "label": "Cinema"
+      }
+    ],
+    "proofItems": [
+      {
+        "id": "story",
+        "icon": "sparkles",
+        "title": "Story",
+        "body": "Find the moment when the scene changes direction."
+      },
+      {
+        "id": "motion",
+        "icon": "zap",
+        "title": "Motion",
+        "body": "Follow one gesture across two angles."
+      },
+      {
+        "id": "continuity",
+        "icon": "users",
+        "title": "Continuity",
+        "body": "Check that faces and clothing carry through the cut."
+      },
+      {
+        "id": "sound",
+        "icon": "audio",
+        "title": "Sound",
+        "body": "Listen for the cue that leads into the next shot."
+      },
+      {
+        "id": "delivery",
+        "icon": "maximize",
+        "title": "Framing",
+        "body": "Check the aspect ratio before reusing a setup."
+      }
+    ],
+    "fallbackItems": null,
+    "cinematic": {
+      "gallery": {
+        "navLabel": "Kling gallery",
+        "title": "Kling films and prompts",
+        "intro": "Open a film to read the prompt and check the version, duration and framing. Look for the instruction that leads into the first cut.",
+        "linkLabel": "Explore Kling films and prompts"
+      },
+      "provenance": "Each example keeps its original Kling version and settings.",
+      "panels": [],
+      "assetTitles": [
+        {
+          "id": "passenger",
+          "title": "A motorcyclist in a yellow helmet races alongside a moving train, seen from the front."
+        }
+      ]
+    }
+  },
+  "faqs": [
+    {
+      "question": "How do I turn a 480p Draft into a 1080p video?",
+      "answer": "Open the completed Draft in the same account and select “Finish in 1080p” to see the price and time left. The ten Drafts we tested each gave us about an hour. Check the deadline on your own take. After that, you keep the 480p video and can no longer finish it in 1080p."
+    },
+    {
+      "question": "Can I finish just one shot or change the prompt?",
+      "answer": "No. One generation is one take, even if it contains several shots. You finish the entire take with its original duration, prompt and images. To revise one of those choices, start a new generation."
+    },
+    {
+      "question": "Does a Draft reduce the price of the 1080p finish?",
+      "answer": "No. You pay for the Draft and then for finishing the selected take. A single direct 1080p generation costs less than doing both. Drafts are useful when you want to compare several versions and finish only one."
+    },
+    {
+      "question": "How long can a Kling 4.5 Preview video be?",
+      "answer": "Choose any whole number of seconds from 3 to 45. The default is 10 seconds. This setting covers the whole video, including any changes of shot described in the prompt."
+    },
+    {
+      "question": "Can I direct multiple shots in one generation?",
+      "answer": "Yes. Describe each shot and where to cut in one prompt. Timing can vary. For a separate duration and prompt field per shot, use Kling 4.0."
+    },
+    {
+      "question": "Can I start and end on my own images?",
+      "answer": "Yes. Upload the opening image first, then add a last frame if the ending matters. The video follows the opening image’s aspect ratio. Describe what happens between the frames."
+    },
+    {
+      "question": "Does Kling 4.5 Preview generate sound automatically?",
+      "answer": "Yes, in both 480p and 1080p. Describe the voices, effects and pauses you want. Check the result for extra music or dialogue before editing."
+    },
+    {
+      "question": "How does Kling 4.5 Preview differ from Kling 4.0?",
+      "answer": "Kling 4.5 Preview runs up to 45 seconds and takes text or a first frame with an optional last frame. Kling 4.0 goes up to 30 seconds and adds individual shot controls, reference inputs, video editing and 4K SDR."
+    },
+    {
+      "question": "Can I edit or extend an existing clip?",
+      "answer": "Kling 4.5 Preview starts from text or images. Finishing a Draft keeps its original duration. Editing existing footage, extending a video and Omni references are unavailable in this version."
+    }
+  ],
+  "technicalOverviewTitle": "Setting up a multi-shot prompt",
+  "technicalOverview": [
+    {
+      "label": "Length",
+      "body": "Set the total duration in Create before writing the timing cues."
+    },
+    {
+      "label": "Framing",
+      "body": "Choose the ratio for a text prompt or crop the opening image before uploading it."
+    },
+    {
+      "label": "Sound",
+      "body": "Name the speaker and place the sound cue next to the cut it should accompany."
+    },
+    {
+      "label": "Frame size",
+      "body": "Use images of at least 300 pixels per side, up to 30 MB each, with an aspect ratio between 2:5 and 5:2."
+    },
+    {
+      "label": "Prompt length",
+      "body": "Up to 52,000 English characters or 22,000 other characters. Mixed text counts toward both parts of the limit."
+    }
+  ],
+  "custom": {
+    "faqTitle": "Kling 4.5 Preview FAQ",
+    "boundaries": [
+      "Confirm quickly. Uploading the MP4 later won’t reopen the 1080p option.",
+      "One prompt covers every shot. For exact cut points, finish the timing in your edit.",
+      "The closing frame guides the ending. Check how the subject moves into that pose."
+    ],
+    "troubleshootingItems": [
+      "If a character changes after a cut, repeat one distinctive detail and remove conflicting descriptions.",
+      "If the dialogue overlaps, shorten the replies and write a pause before the camera changes sides."
+    ]
+  }
+}

@@ -58,6 +58,9 @@ function buildEffectiveDatabaseRule(
 }
 
 export function quotePublicPricing(input: QuotePublicPricingInput): CanonicalPricingQuote {
+  if (input.scenario.engineId === 'kling-v4-5-preview') {
+    throw new Error('An active reviewed Kling 4.5 Preview customer tariff is required.');
+  }
   if (isSeedance26EngineId(input.scenario.engineId)) {
     throw new Error('An active reviewed Seedance 2.6 customer tariff is required.');
   }

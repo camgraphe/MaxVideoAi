@@ -2,7 +2,7 @@ import type { AppLocale } from '@/i18n/locales';
 
 // Editorial starting points, not a ranking. The catalog still filters against
 // eligible cards and published pair pages before emitting any destinations.
-export const launchPicks = ['seedance-2-6', 'magi-2', 'seedance-2-5', 'happywan', 'seedance-2-6-flash'] as const;
+export const launchPicks = ['kling-v4-5-preview', 'seedance-2-6', 'magi-2', 'seedance-2-5', 'happywan', 'seedance-2-6-flash'] as const;
 export const featuredModels = [...launchPicks, 'wan-3', 'kling-v4'] as const;
 export const featuredMatches = [
   ['MAGI-2 vs Seedance 2.5', 'magi-2', 'seedance-2-5'],
@@ -101,9 +101,9 @@ export function catalogFaq(locale: AppLocale) {
     {
       question: t('How long can a generated video be?', 'Quelle durée peut atteindre une vidéo IA ?', '¿Cuánto puede durar un video generado con IA?'),
       answer: t(
-        'For a new clip, MAGI-2 supports up to 30 seconds and HappyWan up to 45 seconds. Check the duration for your input mode. Editing and extending a clip can have different limits.',
-        'Pour un nouveau clip, MAGI-2 va jusqu’à 30 secondes et HappyWan jusqu’à 45 secondes. Vérifiez la durée selon le mode choisi. Les limites peuvent changer pour modifier ou prolonger une vidéo.',
-        'Para un clip nuevo, MAGI-2 admite hasta 30 segundos y HappyWan hasta 45. Revisa la duración según el modo que elijas. Los límites pueden cambiar al editar o extender un video.'
+        'For a new clip, MAGI-2 supports up to 30 seconds. HappyWan and Kling 4.5 Preview go up to 45 seconds. Kling 4.5 Preview starts from text or an opening image and includes sound.',
+        'Pour une nouvelle vidéo, MAGI-2 va jusqu’à 30 secondes. HappyWan et Kling 4.5 Preview vont jusqu’à 45 secondes. Avec Kling 4.5 Preview, partez d’un texte ou d’une première image. Le son est inclus.',
+        'Para un video nuevo, MAGI-2 admite hasta 30 segundos. HappyWan y Kling 4.5 Preview llegan a 45 segundos. Con Kling 4.5 Preview puedes partir de un texto o de una imagen inicial. El audio viene incluido.'
       ),
     },
     {

@@ -6,6 +6,22 @@ of truth; this file explains the MCP projection and must not duplicate prices.
 
 ## Current coverage
 
+Kling 4.5 Preview (`kling-v4-5-preview`, 22 December 2026) exposes `t2v`
+and `i2v`. Both require one prompt and generate sound. The duration is a
+whole number from 3 to 45 seconds. The defaults are 10 seconds and 480p
+Draft. A direct 1080p render uses the same modes. Text defaults to 16:9.
+Image-to-video inherits the first image's framing and accepts one owned
+`source` or `first_frame`, optionally paired with a `last_frame`. Each image
+must meet the size, dimensions and aspect limits in `get_model_details`.
+
+The shared queue receipt and media checks cover the Preview. Keep
+`isKlingV4SubjectEngineId` for the older models' subject bindings, video
+inputs and timing rules. Describe shot changes in the Preview prompt.
+The owner can finalize an eligible 480p draft in Create after a separate
+quote. Use the expiry shown on that draft. The MCP and Milo request schemas
+have no Preview conversion field. A budget can include individual draft attempts and a
+full-resolution render. Each generation still needs its own approved quote.
+
 Fal-primary MCP video execution uses enqueue-only submission from the trusted
 paid continuation. Provider-ID tracking completes before acceptance; webhook
 and cron owners finish the job. Keep this separate from the site's synchronous

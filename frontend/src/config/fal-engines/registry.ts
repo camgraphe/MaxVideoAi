@@ -1,3 +1,4 @@
+import { KLING_V45_FAL_ENGINE_REGISTRY } from './kling-v4-5-preview';
 import { KLING_V4_FLASH_FAL_ENGINE_REGISTRY } from './kling-v4-flash';
 import { GPT_IMAGE_2_6_ENGINE_REGISTRY } from './gpt-image-2-6';
 import type { RawFalEngineEntry } from './types';
@@ -83,6 +84,7 @@ export const RAW_FAL_ENGINE_REGISTRY: RawFalEngineEntry[] = [
   ...KLING_O3_FAL_ENGINE_REGISTRY,
   ...KLING_3_TURBO_STANDARD_FAL_ENGINE_REGISTRY,
   ...KLING_3_TURBO_PRO_FAL_ENGINE_REGISTRY,
+  ...KLING_V45_FAL_ENGINE_REGISTRY,
   ...KLING_V4_FAL_ENGINE_REGISTRY,
   ...HAPPY_HORSE_FAL_ENGINE_REGISTRY,
   ...HAPPYWAN_FAL_ENGINE_REGISTRY,

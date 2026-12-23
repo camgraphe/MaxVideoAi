@@ -24,12 +24,14 @@ const EDITORIAL_COMPARISONS = [
 ] as const;
 
 const CURRENT_EDITORIAL_COMPARISONS = [
+  { slug: 'kling-v4-5-preview-vs-seedance-2-6', label: 'Kling 4.5 Preview vs Seedance 2.6' },
+  { slug: 'kling-v4-vs-kling-v4-5-preview', label: 'Kling 4.0 vs Kling 4.5 Preview' },
   { slug: 'happywan-vs-seedance-2-5', label: 'HappyWan vs Seedance 2.5' },
   { slug: 'happywan-vs-wan-3', label: 'HappyWan vs Wan 3' },
   { slug: 'seedance-2-5-vs-seedance-2-5-flash', label: 'Seedance 2.5 vs Flash' },
   { slug: 'kling-v4-vs-kling-v4-flash', label: 'Kling 4.0 vs Kling 4.0 Flash' },
   { slug: 'kling-v4-vs-seedance-2-5', label: 'Kling 4.0 vs Seedance 2.5' },
-  ...EDITORIAL_COMPARISONS,
+  ...EDITORIAL_COMPARISONS.filter(({ slug }) => slug !== 'seedance-2-5-vs-wan-3' && slug !== 'wan-3-vs-wan-3-prime'),
 ] as const;
 
 function model(
@@ -200,6 +202,7 @@ test('live runtime comparison menu retains every link, label, brand and badge fr
   assert.deepEqual(buildMarketingCompareMenu(models), CURRENT_EDITORIAL_COMPARISONS);
 
   const brandsBySlug: Record<string, string> = {
+    'kling-v4-5-preview': 'kling', 'seedance-2-6': 'bytedance',
     happywan: 'alibaba',
     'minimax-h3': 'minimax', 'minimax-h3-max': 'minimax', 'seedance-2-5': 'bytedance', 'seedance-2-5-flash': 'bytedance',
     'kling-3-pro': 'kling', 'kling-v4': 'kling', 'kling-v4-flash': 'kling', 'wan-3': 'wan', 'wan-3-prime': 'wan',

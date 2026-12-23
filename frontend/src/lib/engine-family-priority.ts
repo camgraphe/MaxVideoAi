@@ -27,6 +27,7 @@ export function getEngineSelectFamilyRank(entry: Pick<FalEngineEntry, 'family'> 
 }
 
 const ENGINE_SELECT_PROMOTIONS: readonly string[] = [
+  'kling-v4-5-preview',
   'seedance-2-6',
   'magi-2',
   'happywan',

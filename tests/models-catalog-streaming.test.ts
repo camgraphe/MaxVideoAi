@@ -151,7 +151,7 @@ test('catalogue streams the complete stable hero before prices and reveals exact
           }else assert.match(card.description,/quick|rapid|rápid/i);
         }
         const expectedNewModels=new Set(buildMarketingModelMenu(listRuntimeModels()).filter(item=>item.badge==='new').map(item=>item.slug));
-        for (const model of listRuntimeModels().filter(model => ['seedance-2-6', 'seedance-2-6-flash'].includes(model.slug))) {
+        for (const model of listRuntimeModels().filter(model => ['kling-v4-5-preview', 'seedance-2-6', 'seedance-2-6-flash'].includes(model.slug))) {
           const slug = model.slug;
           const visible = model.publication.model.published && model.publication.model.indexable;
           if (visible && model.publication.app.launchBadge === 'new') expectedNewModels.add(slug);
@@ -161,7 +161,8 @@ test('catalogue streams the complete stable hero before prices and reveals exact
           const article = [...final.window.document.querySelectorAll('#models-grid article')]
             .find(article => article.querySelector(`a[href="${catalogBase}/${slug}"]`));
           assert.ok(article, `${slug} in the first gallery group`);
-          assert.match(card.description, slug.endsWith('-flash') ? /9:16/ : /4K/);
+          if (slug === 'kling-v4-5-preview') assert.match(card.description, /480p.*1080p/);
+          else assert.match(card.description, slug.endsWith('-flash') ? /9:16/ : /4K/);
           if (!model.publication.compare.published) {
             assert.equal(card.compareHref, null);
             assert.equal(card.compareDisabled, true, 'An unlisted pair must not be selectable via the manual compare action');
@@ -220,7 +221,8 @@ test('catalogue streams the complete stable hero before prices and reveals exact
         }
         for(const card of cards)assert.ok(targets.has(`${catalogBase}/${card.id}`), `Missing SSR directory destination ${card.id}`);
         assert.ok(cards.every((card:any)=>card.filterMeta.priceFrom===7.31||card.filterMeta.priceFrom===null));
-        assert.ok(h.calls.every((call:any)=>call.options.requireCurrentPolicy===true&&call.options.durationSec===5&&call.options.memberTier==='member'));
+        assert.ok(h.calls.every((call:any)=>call.options.requireCurrentPolicy===true&&call.options.durationSec===undefined&&call.options.memberTier==='member'),
+          'Use the pricing helper’s reference duration for each video model');
         const metadata=await h.generateModelsMetadata({params:{locale},scope});
         const base={en:'/models',fr:'/fr/modeles',es:'/es/modelos'}[locale as 'en'|'fr'|'es'];
         assert.equal(metadata.alternates.canonical,`https://maxvideoai.com${base}${scope==='all'?'':`/${scope}`}`);

@@ -1,3 +1,22 @@
+## 22 December 2026 — Kling 4.5 Preview discovery
+
+The exact model ID `kling-v4-5-preview` shares the two
+[video modes](mcp-mode-coverage.md) with Studio. The model guidance explains
+how to direct cuts in one prompt and when to choose a draft. It adds no
+ranking or inherited review. Clients can ask for current prices at either
+resolution. Keep draft finalization in Create and the approval flow for
+fresh renders in MCP. The tool descriptors and plugin package are unchanged.
+
+The local contracts in `tests/kling-v4-5-preview-agent.test.ts`,
+`tests/mcp-model-catalog.test.ts` and `tests/mcp-project-budget.test.ts`
+cover prompt limits, owned frames, source framing, quotes and project
+estimates. These checks use the local catalogue and injected pricing
+state. The local metadata check covered 1,024 combinations of capability
+flags per profile. Maximum instructions measured 1,991 UTF-8 bytes for
+direct clients and 1,960 for the directory. With every gate enabled, the
+longest descriptions measured 1,962 and 1,974 bytes respectively. Production
+discovery, host selection and paid generation need separate evidence.
+
 ## 19 December 2026 — Seedance 2.6 discovery
 
 The server projects the exact public ID `seedance-2-6` into MCP and Studio.
