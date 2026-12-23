@@ -6,6 +6,7 @@ import { startStudioIntegrationRuntime } from './helpers/studio-integration-runt
 import { startStudioConnectedBrowserFixture } from './helpers/studio-connected-browser-fixture';
 import { STUDIO_FIXTURE_OWNERS } from './helpers/studio-auth-fixture';
 import { STUDIO_PRIVATE_MEDIA_HOST } from './helpers/studio-private-storage-fixture';
+import { insertAudioEnginePrice } from './helpers/audio-price-fixture';
 import { audioTestSignal } from './helpers/audio-test-signal';
 import type { DisposablePostgres } from './helpers/disposable-postgres';
 
@@ -237,8 +238,16 @@ test(
     await dialog.getByRole('button', { name: 'Select Alice' }).click();
     await button('Voice · Alice').waitFor();
     const line = 'The last train is still here. We can make it if we run. '.repeat(20).slice(0, 1000);
-    // A fresh database starts with a global margin. Exercise a pack-specific
-    // exception and a different inherited rate, in the same disposable database.
+    // A fresh install has its own Audio policy. Recreate an older installation
+    // in the same disposable database, keeping the exact speaker and script.
+    const installed = await checkQuote(() => prompt.fill(line), 'voice_only', 25, 15);
+    assert.equal(installed.body.elevenVoiceId, alice);
+    await prompt.clear();
+    await expect(generate).toBeDisabled();
+    const removed = await runtime.database.pool.query(
+      "DELETE FROM app_pricing_rules WHERE id='admin-audio-generation' AND engine_id='audio-generation'",
+    );
+    assert.equal(removed.rowCount, 1);
     const inherited = await checkQuote(() => prompt.fill(line), 'voice_only', 10, 5);
     assert.equal(inherited.body.elevenVoiceId, alice);
     await prompt.clear();
@@ -313,7 +322,22 @@ test(
     const forest = await checkQuote(() => button('Forest').click(), 'ambience_only', 5, 5);
     assert.equal(forest.body.durationSec, 60);
     assert.match(forest.body.prompt, /trees/i);
-    await tab('Voice over').click();
+
+    // Reopen the very same drafts after the scoped price change. The old
+    // equal-priced effect now has a cheaper choice, already selected.
+    await insertAudioEnginePrice(runtime.database);
+    await checkQuote(() => tab('Music').click(), 'song', 20, 5);
+    await expect(lyrics).toHaveValue('Turn around, turn around, the last train is here.');
+    await checkQuote(() => button('Instrumental').click(), 'music_only', 30, 15);
+    await expect(prompt).toHaveValue(style);
+    const cheaper = await checkQuote(() => tab('Sound effects').click(), 'sfx_only', 5, 15);
+    assert.equal(cheaper.body.soundModel, alternateImpact.body.soundModel);
+    assert.equal(cheaper.body.prompt, impact.body.prompt);
+    await expect(page.getByRole('button', { name: /^Economy/ })).toHaveAttribute('aria-pressed', 'true');
+    await checkQuote(() => page.getByRole('button', { name: /^Quality/ }).click(), 'sfx_only', 15, 5);
+    const repriced = await checkQuote(() => tab('Ambiences').click(), 'ambience_only', 15, 10);
+    assert.equal(repriced.body.prompt, forest.body.prompt);
+    await checkQuote(() => tab('Voice over').click(), 'voice_only', 15, 25);
     await button('Voice · Alice').waitFor();
     await expect(prompt).toHaveValue(line);
 

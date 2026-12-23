@@ -191,8 +191,11 @@ Use the PostgreSQL 17 test helper with tests/audio-current-routes.test.ts,
 tests/audio-private-input-access.test.ts, tests/mcp-audio-services-postgres.test.ts
 and tests/mcp-audio-public-tools.test.ts.
 `tests/connected-audio-browser-integration.test.ts` covers authenticated job
-links, original playback, voice recovery, active quote rules, long legacy
-scripts and account isolation in the committed app. Run the Audio browser tests and the
+links, original playback, voice recovery, long legacy scripts and account
+isolation in the committed app. It checks a fresh Audio price, recreates the
+old inherited and voice-specific rates in disposable PostgreSQL, then revisits
+the same drafts after the scoped change. A selected alternative must remain
+selected when it becomes cheaper. Run the Audio browser tests and the
 multitrack render fixture with synthetic sources. The connected Studio browser
 fixture archives a committed revision. Changes in a working directory alone
 are invisible to that fixture.
