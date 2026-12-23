@@ -222,6 +222,8 @@ test('Milo gets surface-specific app navigation and answers help without rewriti
   const params=promptResponseParams({model:'gpt-6.1-terra',input_json:input} as PromptRequestRow,context,[]);
   assert.equal((context as any).surface,'audio');
   assert.match(String(params.instructions),/Voice.*Language/);
+  assert.match(String(params.instructions),/Feminine, Masculine and Neutral filter portraits/);
+  assert.match(String(params.instructions),/missing.*reattach.*before quoting/);
   assert.doesNotMatch(String(params.instructions),/Video to modify/);
 });
 

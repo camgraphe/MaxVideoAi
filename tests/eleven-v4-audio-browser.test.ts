@@ -66,6 +66,7 @@ test('Audio auditions survive Strict Mode, load only on Play and stop when the v
     const output = async () => JSON.parse(await page.locator('#request').innerText());
     const types = page.getByRole('group', {name:'Voice type', exact:true});
     const chooseType = (name:string) => types.getByRole('button',{name,exact:true}).click();
+    assert.equal(await page.getByRole('group',{name:'Compare voices',exact:true}).count(),0,'avoid duplicate shortcuts when the cast is beside the console');
     assert.equal(await types.count(),1, 'direct voice filters are visible in the casting list');
     await chooseType('Feminine');
     assert.equal(await page.getByRole('button',{name:/^Select /}).count(),6);
@@ -130,8 +131,21 @@ test('Audio auditions survive Strict Mode, load only on Play and stop when the v
     await page.keyboard.press('Escape');
     assert.equal(await dialog.count(), 0);
     await page.setViewportSize({ width: 390, height: 844 });
-    assert.equal(await voiceDetails.innerText(), 'Feminine · Clear');
-    await voiceDetails.click();
+    assert.equal(await voiceDetails.textContent(), 'Feminine · Clear');
+    const shortcuts = page.getByRole('group', {name:'Compare voices',exact:true});
+    assert.equal(await shortcuts.isVisible(),true,'the first screen exposes speaker types alongside the speaker name');
+    const beforeFilter = await output();
+    for (const [label, count] of [['Feminine',6],['Neutral',1],['Masculine',11]] as const) {
+      const shortcut = shortcuts.getByRole('button',{name:label,exact:true});
+      const box = await shortcut.boundingBox();
+      assert.ok(box && box.y + box.height < (await dial.boundingBox())!.y);
+      assert.equal(await shortcut.getAttribute('aria-current'), label === 'Feminine' ? 'true' : null);
+      await shortcut.click();
+      assert.equal(await dialog.getByRole('listitem').count(),count);
+      assert.equal(await dialog.getByRole('button',{name:label,exact:true}).getAttribute('aria-pressed'),'true');
+      assert.deepEqual(await output(),beforeFilter,'filtering never applies another voice, resets the MP3 rate or changes the price');
+      if (label !== 'Masculine') await page.keyboard.press('Escape');
+    }
     assert.equal(await dialog.getByRole('group', {name:'Voice type', exact:true}).isVisible(), true);
     assert.equal(previews.length, 2, 'opening the catalog from the current speaker details does not stream audio');
     await dialog.getByRole('button',{name:'Select Roger',exact:true}).click();

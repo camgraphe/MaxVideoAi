@@ -36,6 +36,8 @@ retain their original identifiers and payloads.
 
 - Named voices have fixed IDs. Filtering the cast by vocal character or
   playing an official sample changes neither the chosen ID nor the quote.
+  On a small screen, the three types below the speaker name open the
+  corresponding catalogue filter. Only Select changes the speaker.
   Each portrait is a fictional illustration. It does not depict a performer.
 - Seed Audio 1.5 uses feminine, masculine or neutral direction when there
   is no recording. A supplied recording determines the speaker instead.

@@ -6,7 +6,7 @@ import { PromptAssistanceComposer, type PromptAssistanceGenerationState } from '
 import { audioAssistanceContext } from '@/lib/prompt-assistance/client-context';
 import { PROMPT_ASSISTANCE_PREVIEW } from '@/lib/prompt-assistance/preview-state';
 import {
-  acceptsVoiceSample, AUDIO_SFX_MAX_PROMPT_LENGTH, AUDIO_PROMPT_MAX_LENGTH, AUDIO_LYRICS_MAX_LENGTH,
+  acceptsVoiceSample, AUDIO_VOICE_GENDER_VALUES, AUDIO_SFX_MAX_PROMPT_LENGTH, AUDIO_PROMPT_MAX_LENGTH, AUDIO_LYRICS_MAX_LENGTH,
   AUDIO_SCRIPT_MAX_LENGTH, estimateVoiceScriptDurationSec,
 } from '@/lib/audio-generation';
 import { serializeAudioReference, type AudioCreationDraft, type AudioCreationIntent } from '@/lib/audio-creation';
@@ -138,11 +138,19 @@ export function AudioCreationEditor({ lyria4Enabled, onArrangement, navigation, 
                 <button className={styles.sample} type="button" aria-pressed={auditioning}
                   title={`${text.freeListen} · ${character.name}`} aria-label={`${auditioning ? copy.stop : text.freeListen} · ${character.name}`}
                   onClick={() => void audition.audition(character.id)}><PreviewIcon size={18} fill="currentColor" aria-hidden /></button>
-                <button type="button" className={styles.voiceIdentity} aria-haspopup="dialog" aria-label={`${copy.voice} · ${character.name}`}
-                  aria-describedby="audio-current-voice" title={copy.compare} onClick={() => openVoices()}>
-                  <span className={styles.speakerName}>{character.name}<ChevronDown size={18} aria-hidden /></span>
-                  <small id="audio-current-voice">{copy.genderLabels[character.gender]} · {voiceCue(character.name,locale,true)}</small>
-                </button>
+                <div className={styles.currentVoice}>
+                  <button type="button" className={styles.voiceIdentity} aria-haspopup="dialog" aria-label={`${copy.voice} · ${character.name}`}
+                    aria-describedby="audio-current-voice" title={copy.compare} onClick={() => openVoices()}>
+                    <span className={styles.speakerName}>{character.name}<ChevronDown size={18} aria-hidden /></span>
+                    <small id="audio-current-voice"><span>{copy.genderLabels[character.gender]} · </span>{voiceCue(character.name,locale,true)}</small>
+                  </button>
+                  <div className={styles.voiceShortcuts} role="group" aria-label={copy.compare}>
+                    {AUDIO_VOICE_GENDER_VALUES.map(gender => <button key={gender} type="button" aria-haspopup="dialog"
+                      aria-current={gender === character.gender || undefined} onClick={() => openVoices(gender)}>
+                      {copy.genderLabels[gender]}
+                    </button>)}
+                  </div>
+                </div>
               </> : usingSample ? <>
                 {!draft.reference && <button className={styles.backToVoices} type="button" aria-label={copy.backToVoices} title={copy.backToVoices}
                   onClick={() => onChange({ voiceModel: draft.catalogVoiceModel ?? 'eleven-v4', referenceRequired: false })}>
