@@ -5,6 +5,7 @@ import type { AppLocale } from '@/i18n/locales';
 import { localizePathFromEnglish } from '@/lib/i18n/paths';
 import { isCreatorToolPublic } from '@/lib/toolbox/creator-availability';
 import { buildMarketingServiceJsonLd } from '@/lib/seo/marketingServiceJsonLd';
+import { ToolCitation } from '../../../landing/ToolCitation';
 import { ToolGuideBar } from '../../../landing/ToolGuideBar';
 import { buildToolBreadcrumbJsonLd, buildToolHowToJsonLd, serializeJsonLd } from '../../../landing/tool-marketing-json-ld';
 import { recastMethodCopy } from '../../_lib/recast-method-copy';
@@ -55,6 +56,7 @@ export function RecastLandingPage({ locale }: { locale: AppLocale }) {
           </tr>)}
         </tbody>
       </table>
+      <ToolCitation locale={locale} id="recast" fragment="compare-methods"/>
     </section>
     <div className={styles.more}>
       <section>

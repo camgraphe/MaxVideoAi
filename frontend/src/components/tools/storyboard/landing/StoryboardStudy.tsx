@@ -6,6 +6,7 @@ import { StoryboardContinuationDemo } from './StoryboardContinuationDemo.client'
 import { storyboardGuide } from './storyboard-guide';
 import { drawExample } from './storyboard-draw';
 import { walkthrough } from './storyboard-walkthrough';
+import { ToolCitation } from '../../landing/ToolCitation';
 import { STORYBOARD_FILMS } from '@/lib/storyboard-examples';
 import styles from './storyboard-guide.module.css';
 
@@ -56,6 +57,7 @@ export function StoryboardStudy({ locale }: { locale: AppLocale }) {
       <h2 id="storyboard-video-title">{c.question}</h2>
       <p>{c.answer}</p>
       <p>{c.note}</p>
+      <ToolCitation locale={locale} id="storyboard" fragment="storyboard-to-video"/>
       <div id="examples" className={styles.examples}>
         {STORYBOARD_FILMS.map((film, i) => <article key={film.path}>
           <a href={film.path} hrefLang="en">

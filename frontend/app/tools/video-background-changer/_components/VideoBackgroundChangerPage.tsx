@@ -1,4 +1,6 @@
 import Link from 'next/link';
+import { ToolCitation } from '@/components/tools/landing/ToolCitation';
+import '@/components/tools/landing/tool-citation.css';
 import { serializeJsonLd } from '@/components/tools/landing/tool-marketing-json-ld';
 import { buildSceneChangeSchemas, sceneChangeIntro, sceneChangeName, sceneChangeSteps } from '../_lib/page-data';
 import type { VideoBackgroundMedia } from '../_lib/media';
@@ -31,6 +33,7 @@ export function VideoBackgroundChangerPage({ media }: { media: VideoBackgroundMe
         <p className={styles.eyebrow}>WORK WITH THE VIDEO YOU HAVE</p>
         <h2 id="workflow-title">{sceneChangeName}</h2>
         <p>{sceneChangeIntro}</p>
+        <ToolCitation locale="en" id="video-background-changer" fragment="how-it-works"/>
       </div>
       <ol className={styles.steps}>
         {sceneChangeSteps.map((step, index) => (

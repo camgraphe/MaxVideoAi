@@ -19,13 +19,28 @@ export function reviewStoryboardPrompt(edited: ReviewedVideoPrompt | undefined, 
       original.some((label, index) => label.text !== review[index].text || label.location !== current[index].location)) {
     return { prompt: edited.text, timingLinked: false };
   }
+  const updated = edited.text.split('\n');
+  // Refresh generated scene summaries only while their original wording is
+  // intact. A typed replacement or a deleted summary stays the author's.
+  for (const prefix of ['Subject summary: ', 'Action summary: ', 'Dialogue/audio summary: ']) {
+    const old = edited.base.split('\n').find(line => line.startsWith(prefix));
+    const replacement = suggested.split('\n').find(line => line.startsWith(prefix));
+    if (old === replacement) continue;
+    if (old) {
+      const row = updated.indexOf(old);
+      if (row !== -1) updated.splice(row, 1, ...(replacement ? [replacement] : []));
+    } else if (replacement && !updated.some(line => line.startsWith(prefix))) {
+      const row = updated.findIndex(line => line.startsWith(original[0].text));
+      if (row !== -1) updated.splice(row, 0, replacement);
+    }
+  }
   let index = 0;
   const rows = (value: string) => value.split('\n').filter(line => /^\[\d+(?:\.\d)?–/.test(line));
   const before = rows(edited.base);
   const next = rows(suggested);
   // Retiming and a new voice line can arrive together. Replace fields that
   // still match the old suggestion. Leave the author's directions untouched.
-  const prompt = edited.text.split('\n').map(line => {
+  const prompt = updated.map(line => {
     const i = index;
     if (i >= count || !line.startsWith(original[i].text)) return line;
     index++;

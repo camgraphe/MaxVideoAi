@@ -22,7 +22,6 @@
 .tool-decision dt { font-weight: 600; font-size: 16px; line-height: 1.45; letter-spacing: -.016em; }
 .tool-decision-links { display: flex; gap: 14px; align-items: center; margin-top: 14px; }
 .tool-decision-links a { display: inline-flex; min-height: 44px; align-items: center; font-weight: 550; gap: 7px; color: inherit; }
-.tool-decision-links a[href^="#"] { min-width: 44px; justify-content: center; color: var(--creator-muted, var(--text-secondary)); }
 .tool-decision-links a svg { flex: none; }
 .tool-decision-links a:hover { text-decoration: underline; text-underline-offset: .2em; }
 .tool-decision-links a:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }

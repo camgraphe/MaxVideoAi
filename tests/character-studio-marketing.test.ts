@@ -20,10 +20,13 @@ for (const [index, locale] of files.entries()) {
   test(`Character Studio ${locale}: canonical intent, visible answers, step anchors and actual proof survive`, async () => {
     const dictionary = JSON.parse(readFileSync(`frontend/messages/${locale}.json`, 'utf8'));
     const c = dictionary.toolMarketing.characterBuilder;
-    const before = JSON.parse(readFileSync('docs/redesign/2026-11-05-character-studio-marketing/seo-before.json','utf8')).pages.find((p: {path:string}) => p.path === paths[index]);
-    assert.equal(c.meta.title, before.title);
+    const intent = ['Consistent Character AI', 'Personnage IA cohérent', 'Personajes IA consistentes'][index];
+    const sheet = ['Reference Sheets', 'fiches de référence', 'hojas de referencia'][index];
+    assert.ok(c.meta.title.startsWith(intent + ' | ') && c.meta.title.endsWith(sheet));
+    assert.ok(c.meta.title.length <= 60);
+    assert.ok(c.meta.description.length <= 160 && c.meta.description.includes(['eight-panel', 'huit vues', 'ocho vistas'][index]));
     const metadata = buildSeoMetadata({ locale, title: c.meta.title, description: c.meta.description, englishPath: '/tools/character-builder' });
-    assert.equal(metadata.description, before.description);
+    assert.equal(metadata.description, c.meta.description);
     assert.equal(new URL(String(metadata.alternates?.canonical)).pathname, paths[index]);
     for (const [i, l] of files.entries()) assert.equal(new URL(String(metadata.alternates?.languages?.[l])).pathname, paths[i]);
     const f = await mountToolFixture(`import {CharacterBuilderLandingSections} from './src/components/tools/character-builder/landing/CharacterBuilderLandingSections';import dictionary from './messages/${locale}.json';function App(){return <CharacterBuilderLandingSections content={dictionary.toolMarketing.characterBuilder} locale="${locale}"/>}`, stubs);

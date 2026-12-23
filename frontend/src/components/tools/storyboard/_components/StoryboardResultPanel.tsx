@@ -116,8 +116,8 @@ function StoryboardDesk(props: StoryboardResultPanelProps) {
   const { index } = player;
   const { submission, output } = builder;
   const portrait = props.orientation === 'portrait';
-  const sample = !selectedImage && !props.previous && (props.usingExample ||
-    (!props.draftKey && !builder.prompt.subject && !builder.prompt.action && !brief.directions.some(Boolean)));
+  const sample = !selectedImage && !props.previous && (props.usingExample || !props.draftKey) && brief.canPreview &&
+    !Object.values(builder.references.assets).some(slots => slots.some(Boolean));
   const directions = selectedImage ? Array.from({ length: count }, (_, i) =>
     props.board.directions[i] || props.board.plannedFraming?.[i] || '') :
     sample && !props.usingExample ? props.example.directions : props.plan.shots.map(shot => shot.direction ?? '');
@@ -182,6 +182,7 @@ function StoryboardDesk(props: StoryboardResultPanelProps) {
 
   function switchTab(next: Tab, scroll = false) {
     player.pause();
+    if (next !== 'scene' && sample && !props.usingExample) props.onToggleExample();
     setTab(next);
     if (next === 'shots' && selectedImage && !selection.panels.length) select({ ...selection, panels: [index + 1] });
     if (scroll && window.matchMedia('(max-width: 880px)').matches) {
@@ -196,7 +197,6 @@ function StoryboardDesk(props: StoryboardResultPanelProps) {
   }
   function edit(i: number, withSound: boolean, add = false) {
     if (running) return;
-    if (sample && !props.usingExample) props.onToggleExample();
     switchTab('shots', true);
     if (selectedImage && add) toggle(i);
     else {
@@ -226,7 +226,11 @@ function StoryboardDesk(props: StoryboardResultPanelProps) {
     return () => window.removeEventListener('keydown', keyboard);
   }, [player, index]);
   const open = () => { player.pause(); showDrawer(true); };
-  const openExport = () => { player.pause(); showExport(true); };
+  const openExport = () => {
+    player.pause();
+    if (sample && !props.usingExample) props.onToggleExample();
+    showExport(true);
+  };
   const exampleSheet = sample ? storyboardSampleSheet(count, portrait).src : undefined;
   const download = () => {
     if (!exampleSheet) return props.onDownload();
@@ -240,7 +244,7 @@ function StoryboardDesk(props: StoryboardResultPanelProps) {
     else if (sample) props.onApplyExample(count, portrait, cut.prompt, cut.generateAudio, cut.resolution);
   };
   function newBoard() {
-    if (!selectedImage && !props.usingExample && !milo.inputs.length && (builder.prompt.subject || brief.directions.some(Boolean))
+    if (!selectedImage && !sample && !milo.inputs.length && (builder.prompt.subject || builder.prompt.action || brief.directions.some(Boolean))
       && !window.confirm(copy.newDraftConfirm)) return;
     props.onNewBoard();
   }
@@ -334,7 +338,7 @@ function StoryboardDesk(props: StoryboardResultPanelProps) {
     {exporting && <StoryboardExport destination={destination} title={script.name?.trim() || title} portrait={portrait}
       onClose={() => showExport(false)} onScene={() => { showExport(false); switchTab('scene', true); }}
       onPrompt={() => { showExport(false); switchTab('video', true); }}
-      pendingChanges={Boolean(selectedImage && (props.editInstruction.trim() || Object.values(selection.edits).some(edit => edit.trim())))}
+      pendingChanges={Boolean(selectedImage && (props.editInstruction.trim() || (!selection.whole && selection.panels.some(n => selection.edits[n]?.trim()))))}
       image={selectedImage?.url} sample={exampleSheet} onDownload={download} onSend={send}
       save={selectedImage && props.onContinue ? scriptSave : undefined}
       boardPrice={submission.priceUnavailable || submission.activePrice === '...' ? undefined : submission.activePrice}/>}

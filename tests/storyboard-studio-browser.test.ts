@@ -418,3 +418,45 @@ test('the pencil retouches just one shot at the displayed rate and preserves an 
     }
   } finally { await fixture.close(); }
 });
+
+test('High Tide is a usable example, but never the reference for a replacement story', { timeout: 45_000 }, async () => {
+  const fixture = await startStoryboardBrowser();
+  const browser = await chromium.launch();
+  try {
+    const page = await browser.newPage({ viewport: { width: 1440, height: 960 } });
+    page.setDefaultTimeout(7500);
+    const { submissions, errors } = await storyboardBrowserNetwork(page);
+    const scene = page.getByRole('tab', { name: 'Scene', exact: true });
+    const video = page.getByRole('tab', { name: 'Prompt', exact: true });
+    const script = page.getByRole('textbox', { name: 'Video prompt', exact: true });
+    const pictures = page.locator('[data-editor-shot] img');
+    await page.goto(fixture.url);
+    await expect(pictures).toHaveCount(6);
+    await video.click();
+    await expect(script).toHaveValue(/courier/);
+    const authored = await script.inputValue() + '\nFinish on a freeze frame.';
+    await script.fill(authored);
+    await button(page, 'Dialogue & sound').click();
+    await video.click();
+    await expect(script).toHaveValue(authored);
+    await button(page, 'Export to Create').click();
+    const modal = page.getByRole('dialog');
+    await expect(modal.getByRole('img', { name: 'Storyboard reference' })).toHaveAttribute('src', /high-tide/);
+    await page.keyboard.press('Escape');
+    await scene.click();
+    await page.locator('#storyboard-scene').fill('The chess player presses her clock.');
+    await expect(pictures).toHaveCount(0);
+    await video.click();
+    await expect(script).toHaveValue(/chess player/);
+    await expect(script).toHaveValue(/freeze frame/);
+    assert.doesNotMatch(await script.inputValue(), /courier|manta|satchel|raincoat/i);
+    await button(page, 'Export to Create').click();
+    await expect(modal).toBeVisible();
+    await expect(modal.getByRole('img', { name:'Storyboard reference' })).toHaveCount(0);
+    await expect(modal.getByRole('button', { name:'Open in Create' })).toHaveCount(0);
+    await modal.getByRole('button', { name:/Go to scene/ }).click();
+    await expect(scene).toHaveAttribute('aria-selected', 'true');
+    assert.equal(submissions.length, 0);
+    assert.deepEqual(errors, []);
+  } finally { await browser.close(); await fixture.close(); }
+});

@@ -1,0 +1,16 @@
+.tool-citation {
+  display: flex; gap: 0 15px; flex-wrap: wrap; align-items: center;
+  font-size: 13px; font-weight: 450; letter-spacing: 0; line-height: 1.4;
+  margin-top: 6px; color: inherit;
+}
+.tool-citation > span { opacity: .8; }
+.tool-citation .tool-answer-link {
+  display: inline-flex; gap: 7px; align-items: center; justify-content: center;
+  min-height: 44px; font: inherit; font-weight: 560; text-decoration: none; color: inherit;
+}
+.tool-citation .tool-answer-link:hover { text-decoration: underline; text-underline-offset: .22em; }
+.tool-citation .tool-answer-link:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+.tool-citation input {
+  flex: 1 1 100%; min-width: 0; padding: 8px; border: 1px solid currentColor; border-radius: 6px;
+  color: inherit; background: transparent; font-size: 16px;
+}

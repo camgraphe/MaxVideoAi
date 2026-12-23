@@ -11,6 +11,7 @@ import { buildStoryboardGeneratorHandoff, buildStoryboardGeneratorPrompt, extrac
 import { canApplyStoryboardEdit, selectedShotEdits, storyboardRevisionPrompt, storyboardSnapshot } from '../frontend/src/components/tools/storyboard/_lib/storyboard-revision';
 import { buildStoryboardShotPlan } from '../frontend/src/components/tools/storyboard/_lib/storyboard-shot-plan';
 import { STORYBOARD_DESTINATIONS, STORYBOARD_OPENING_DESTINATION } from '../frontend/lib/storyboard-destinations';
+import { storyboardImagePrompt } from '../frontend/lib/storyboard-image-prompt';
 import { storyboardExample } from '../frontend/lib/storyboard-example';
 import { validateGptImage26Dimensions } from '../frontend/lib/image/gptImage26Dimensions';
 
@@ -168,4 +169,25 @@ test('new actions replace only the chosen directions and persist into the next v
   const video = buildStoryboardGeneratorPrompt({ ...storyboardSnapshot(restored, false), targetModel:'wan-3' });
   assert.match(video, /2–3\.5 s · panel 2, row 1 col 2\] Shot 2\. Lean left/);
   assert.match(video, /8–10 s · panel 6, row 2 col 3\] Shot 6\. Climb in/);
+});
+
+test('clean revisions omit multiline speech and sound from every panel, including line breaks inside a cue', () => {
+  const board = storyboardSnapshot({ orientation:'landscape', frameCount:6, durationSec:10,
+    layout:'visual', dialogue:'1. a secret\n2. a reply', soundByShot:['one sound\nanother sound'] }, false);
+  const prompt = storyboardImagePrompt(storyboardRevisionPrompt(board, 'Wider framing', [2]));
+  assert.doesNotMatch(prompt, /a secret|a reply|one sound|another sound|sound:|Shot boundaries|10s AI/);
+  assert.match(prompt, /Wider framing/);
+});
+
+test('timed manual notes do not pin the example scene when the subject changes', () => {
+  const options = { targetModel: 'happywan' as const, orientation: 'landscape' as const, frameCount: 6,
+    subject: 'A courier.', layout:'visual' as const, durationSec: 10 };
+  const base = buildStoryboardGeneratorPrompt(options);
+  const next = buildStoryboardGeneratorPrompt({ ...options, subject:'A chess player.', action:'She moves a rook.' });
+  const result = reviewStoryboardPrompt({ base, text: base + '\nEnd with a match cut.' }, next, 6);
+  assert.equal(result.prompt, next + '\nEnd with a match cut.');
+  assert.ok(result.timingLinked);
+  const typed = reviewStoryboardPrompt({ base, text: base.replace('A courier', 'My actor.') }, next, 6);
+  assert.match(typed.prompt, /My actor\./);
+  assert.doesNotMatch(typed.prompt, /courier|chess player/);
 });

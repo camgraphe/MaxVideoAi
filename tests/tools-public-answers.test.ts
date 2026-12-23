@@ -14,6 +14,7 @@ import { englishPathFromLocale, localizePathFromEnglish } from '../frontend/lib/
 import { buildMarketingLocaleSwitchHref } from '../frontend/lib/i18n/marketing-locale-switch';
 import { resolveLangParamRedirect } from '../frontend/lib/middleware/routing-locale';
 import { CREATOR_TOOL_AVAILABILITY } from '../frontend/src/lib/toolbox/creator-availability';
+import { publicPageDate } from '../frontend/lib/seo/public-dates';
 import { ToolDecision } from '../frontend/src/components/tools/landing/ToolDecision';
 import { decisionLinks, type DecisionId } from '../frontend/src/components/tools/landing/tool-decisions';
 import { buildToolsCollection } from '../frontend/src/components/tools/landing/tools-collection';
@@ -89,7 +90,10 @@ test('each worked example has a stable fragment, visible text and a localized ne
       assert.ok(section.querySelector('p')!.textContent!.length > 65);
       assert.equal(section.querySelectorAll('dt').length, 3);
       assert.equal(section.querySelectorAll('dd').length, 3);
-      assert.ok(section.querySelector('a[href="#' + fragment + '"]'));
+      const own = '/tools/' + id;
+      const link = section.querySelector('a[href="#' + fragment + '"]');
+      assert.equal(link?.getAttribute('data-answer-url'), origin + localizePathFromEnglish(locale, own) + '#' + fragment);
+      assert.equal(section.querySelector('time')?.getAttribute('datetime'), publicPageDate(own, locale));
       const [path, anchor] = (locale !== 'en' && translatedPath || englishPath).split('#');
       const target = localizePathFromEnglish(locale, path) + (anchor ? '#' + anchor : '');
       assert.equal(section.querySelector('a')?.getAttribute('href'), target);
@@ -117,6 +121,8 @@ test('the public Recast comparison agrees with its localized schema, app link an
     assert.equal(meta.alternates?.canonical, origin + path);
     for (const lang of locales) assert.equal(meta.alternates?.languages?.[lang], origin + localizePathFromEnglish(lang, '/tools/recast'));
     const page = doc(renderToStaticMarkup(React.createElement(RecastLandingPage, { locale })));
+    assert.equal(page.querySelector('[data-answer-url]')?.getAttribute('data-answer-url'), origin + path + '#compare-methods');
+    assert.equal(page.querySelector('.tool-citation time')?.getAttribute('datetime'), publicPageDate('/tools/recast', locale));
     assert.equal(page.querySelectorAll('h1').length, 1);
     assert.equal(page.querySelector('input:checked')?.getAttribute('value'), 'match');
     assert.equal(page.querySelector('[data-analytics-tool-name="recast"]')?.getAttribute('href'), '/app/tools/character-builder?mode=recast&take=match&lang=' + locale);
@@ -171,6 +177,9 @@ test('the public storyboard has six clean frames, an independent timeline and tw
       assert.match(boardPrompt, /4\.5–6 s · panel 4, row 2 col 2/);
       if (i) assert.match(boardPrompt, /Hold still|Ne bougez plus|No te muevas/);
     });
+    assert.equal(page.querySelector('#storyboard-to-video [data-answer-url]')?.getAttribute('data-answer-url'),
+      origin + localizePathFromEnglish(locale, '/tools/storyboard') + '#storyboard-to-video');
+    assert.equal(page.querySelector('.tool-citation time')?.getAttribute('datetime'), publicPageDate('/tools/storyboard', locale));
     assert.equal(page.querySelectorAll('#examples article a[href^="/video/"] img[loading="lazy"]').length, 3);
     assert.ok(page.querySelector('#video-prompt a[href="/app/tools/storyboard?example=high-tide&lang=' + locale + '"]'));
     assert.match(page.body.textContent!, /Milo/);
@@ -209,6 +218,7 @@ test('the scene replacement tutorial exposes the steps and anchors a reader sees
     const steps = scripts.find(schema => schema['@type'] === 'HowTo').step;
     const crumbs = scripts.find(schema => schema['@type'] === 'BreadcrumbList').itemListElement;
     assert.equal(crumbs[2].item, origin + '/tools/video-background-changer');
+    assert.equal(page.querySelector('[data-answer-url]')?.getAttribute('data-answer-url'), crumbs[2].item + '#how-it-works');
     assert.equal(steps.length, 3);
     for (const [index, item] of steps.entries()) {
       const id = 'step-' + (index + 1);

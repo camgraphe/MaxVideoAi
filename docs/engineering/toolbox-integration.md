@@ -60,6 +60,18 @@ Guest surfaces never request private job history. Explicit login can carry small
 
 `normalizeQuickToolResult` is an additive bridge for canonical returned asset IDs. Missing job/asset IDs return null instead of a guessed output identity. Long legacy `url:<owner>:<kind>:<URL>` IDs must be resolved to canonical public IDs by the media owner before using the v1 schema; they must not be truncated. Studio's existing adapters and project persistence remain separate; this branch does not claim to wire every new surface into Studio.
 
+### Public answers and dated links
+
+`ToolDecision` renders an answer, three cases and a complementary workflow
+in the first HTML response. Storyboard Maker, Recast and the English background
+change guide instead show their own worked examples. `ToolCitation` reads
+the evidenced editorial day with `publicPageDate` and builds a localized
+canonical URL with a stable fragment. The native anchor works without
+JavaScript. `ToolAnswerLink` copies the canonical URL without campaign
+parameters or private state, with a manual selection fallback. Keep public
+navigation and `toolGuideDiscovery` aligned with publication flags. See
+[public dates](../seo/public-dates.md) when changing a published guide.
+
 ## Standalone account and selection lifetimes
 
 Angle mounts its editable workspace only after an account or guest is resolved,
