@@ -10,6 +10,10 @@ import type { ChangeEvent } from 'react';
 import { AssetLibraryBrowser } from '@/components/library/AssetLibraryBrowser';
 import { Button } from '@/components/ui/Button';
 import { authFetch } from '@/lib/authFetch';
+import { ownedAuthFetch } from '@/lib/owned-auth-fetch';
+import { mediaReadAccessFields } from '@/lib/library-media-access';
+import { canonicalMediaAssetFields, readMediaFacts } from '@/lib/media-identity';
+import { imageDisplayFields } from '@/lib/image-display';
 import { prepareImageFileForUpload } from '@/lib/client-image-upload';
 import { uploadVideoFile } from '@/lib/client-video-upload';
 import { translateError } from '@/lib/error-messages';
@@ -296,14 +300,21 @@ export function AssetLibraryModal({
                   : copyAssetLibrary.empty;
   const [importError, setImportError] = useState<string | null>(null);
   const importInputRef = useRef<HTMLInputElement | null>(null);
-  const mounted = useRef(true);
-  useEffect(() => { mounted.current = true; return () => { mounted.current = false; }; }, []);
+  const importScope = useRef<AbortController | null>(null);
+  useEffect(() => {
+    const controller = new AbortController();
+    importScope.current = controller;
+    setIsImporting(false);
+    setImportError(null);
+    return () => controller.abort();
+  }, [ownerId, assetType, target?.scope]);
 
   const handleImportChange = useCallback(
     async (event: ChangeEvent<HTMLInputElement>) => {
       const file = event.currentTarget.files?.[0] ?? null;
       event.currentTarget.value = '';
-      if (!file) return;
+      const signal = importScope.current?.signal;
+      if (!file || !signal || signal.aborted) return;
 
       const eligibility = getEligibility?.({ id: 'import', url: file.name, kind: assetType, mime: file.type, size: file.size }, 'file');
       if (eligibility?.status === 'blocked') {
@@ -316,73 +327,56 @@ export function AssetLibraryModal({
       try {
         if (onImportFile) {
           const message = await onImportFile(file);
-          if (mounted.current && typeof message === 'string') setImportError(message);
+          if (!signal.aborted && typeof message === 'string') setImportError(message);
           return;
         }
         if (assetType === 'audio') throw new Error('Audio import is unavailable in this picker.');
+        const send = (input: RequestInfo | URL, init?: RequestInit) =>
+          ownerId ? ownedAuthFetch(input, ownerId, init) : authFetch(input, init);
+        const request = (input: RequestInfo | URL, init?: RequestInit) => send(input, { ...init, signal });
+        let uploadedAsset: Omit<UserAsset, 'kind'>;
         if (assetType === 'video') {
-          const uploadedAsset = await uploadVideoFile(file);
-          if (!mounted.current) return;
-          const selectionError = await onSelect({
-            id: uploadedAsset.id,
-            url: uploadedAsset.url,
-            thumbUrl: uploadedAsset.thumbUrl ?? null,
-            previewUrl: null,
-            kind: 'video',
-            width: uploadedAsset.width ?? null,
-            height: uploadedAsset.height ?? null,
-            size: uploadedAsset.size ?? null,
-            durationSec: uploadedAsset.durationSec ?? null,
-            mime: uploadedAsset.mime ?? null,
-            canDelete: true,
-          });
-          if (typeof selectionError === 'string') setImportError(selectionError);
-          return;
+          uploadedAsset = await uploadVideoFile(file, { request, abortRequest: send });
+        } else {
+          const prepared = await prepareImageFileForUpload(file, { maxBytes: 25 * 1024 * 1024 });
+          if (signal.aborted) return;
+          const formData = new FormData();
+          formData.append('file', prepared, prepared.name);
+          const response = await request(importEndpoint, { method: 'POST', body: formData });
+          const payload = await response.json().catch(() => null);
+          if (!response.ok || !payload?.ok || !payload?.asset?.url) {
+            throw createUploadFailure(assetType, response.status, payload, importFailedLabel);
+          }
+          uploadedAsset = payload.asset;
         }
-
-        const preparedFile =
-          await prepareImageFileForUpload(file, { maxBytes: 25 * 1024 * 1024 });
-        const formData = new FormData();
-        formData.append('file', preparedFile, preparedFile.name);
-        const response = await authFetch(importEndpoint, {
-          method: 'POST',
-          body: formData,
-        });
-        const payload = await response.json().catch(() => null);
-        if (!response.ok || !payload?.ok || !payload?.asset?.url) {
-          throw createUploadFailure(assetType, response.status, payload, importFailedLabel);
+        if (signal.aborted) return;
+        if (ownerId && uploadedAsset.readAccessOwnerId && uploadedAsset.readAccessOwnerId !== ownerId) {
+          throw new Error('UNAUTHORIZED');
         }
-
-        const uploadedAsset = payload.asset as {
-          id?: string;
-          url: string;
-          width?: number | null;
-          height?: number | null;
-          size?: number | null;
-          mime?: string | null;
-        };
-
-        if (!mounted.current) return;
         const selectionError = await onSelect({
+          ...canonicalMediaAssetFields(uploadedAsset.assetId, assetType),
+          ...mediaReadAccessFields(uploadedAsset),
+          ...(assetType === 'image' ? imageDisplayFields(uploadedAsset.imageDisplay, uploadedAsset.url, uploadedAsset.previewUrl) : {}),
           id: uploadedAsset.id ?? `library_${Date.now().toString(36)}`,
           url: uploadedAsset.url,
-          thumbUrl: null,
-          previewUrl: null,
+          thumbUrl: uploadedAsset.thumbUrl ?? null,
           kind: assetType,
           width: uploadedAsset.width ?? null,
           height: uploadedAsset.height ?? null,
           size: uploadedAsset.size ?? null,
+          durationSec: uploadedAsset.durationSec ?? null,
+          mediaFacts: readMediaFacts(uploadedAsset.mediaFacts),
           mime: uploadedAsset.mime ?? null,
           canDelete: true,
         });
-        if (typeof selectionError === 'string') setImportError(selectionError);
+        if (!signal.aborted && typeof selectionError === 'string') setImportError(selectionError);
       } catch (error) {
-        setImportError(getUploadFailureMessage(assetType, error, importFailedLabel));
+        if (!signal.aborted) setImportError(getUploadFailureMessage(assetType, error, importFailedLabel));
       } finally {
-        setIsImporting(false);
+        if (!signal.aborted) setIsImporting(false);
       }
     },
-    [assetType, getEligibility, importEndpoint, importFailedLabel, onImportFile, onSelect, uiLocale]
+    [assetType, getEligibility, importEndpoint, importFailedLabel, onImportFile, onSelect, ownerId, uiLocale]
   );
 
   const sourceOptions = assetType !== 'image'

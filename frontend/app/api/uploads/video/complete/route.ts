@@ -5,6 +5,7 @@ import { canonicalMediaAssetFields } from '@/lib/media-identity';
 import { getRouteAuthContext } from '@/lib/supabase-ssr';
 import { ensureReusableAsset } from '@/server/media-library';
 import { readVideoUploadMetadata } from '../_lib/video-upload-metadata';
+import { prepareVideoUploadPoster } from '../_lib/video-upload-poster';
 import {
   buildPublicStorageUrl,
   getStorageObjectMetadata,
@@ -90,6 +91,7 @@ export async function POST(req: NextRequest) {
     if (bytes.length !== size) return NextResponse.json({ ok: false, error: 'SIZE_MISMATCH' }, { status: 400 });
     const measured = await readVideoUploadMetadata(bytes, fileName, mime);
     if (!measured) return NextResponse.json({ ok: false, error: 'METADATA_UNVERIFIED' }, { status: 422 });
+    const thumbUrl = await prepareVideoUploadPoster(bytes, userId);
     const assetId = await recordUserAsset({
       userId,
       url,
@@ -98,11 +100,13 @@ export async function POST(req: NextRequest) {
       height: measured.height,
       size,
       source: 'upload',
-      metadata: { originalName: fileName, kind: 'video', directUpload: true,
+      metadata: { originalName: fileName, kind: 'video', directUpload: true, ...(thumbUrl ? { thumbUrl } : {}),
         durationSec: measured.durationSec, mediaFacts: measured.mediaFacts },
     });
 
     const canonicalAsset = await ensureReusableAsset({
+      thumbUrl,
+      allowRemoteThumbnailFallback: false,
       userId,
       url,
       kind: 'video',
@@ -129,7 +133,7 @@ export async function POST(req: NextRequest) {
         size,
         mime,
         name: fileName,
-        thumbUrl: null,
+        thumbUrl: canonicalAsset ? canonicalAsset.thumbUrl ?? null : thumbUrl,
       },
     }, { headers: { 'Cache-Control': 'private, no-store' } });
   } catch (error) {

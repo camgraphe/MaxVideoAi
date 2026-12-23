@@ -1428,6 +1428,16 @@ Unreadable media returns `METADATA_UNVERIFIED` rather than a successful import
 whose Modify quote cannot resolve. `tests/video-upload-completion-metadata.test.ts`
 exercises both routes with real media, including portrait MOV and large payloads.
 
+The completion routes also pass those same measured bytes to
+`video-upload-poster.ts` before recording the library entries. They keep a
+single private poster on the legacy upload and the canonical asset and return
+the selected durable thumbnail with separate read grants. An encoder failure
+keeps the validated video usable. Avoid a second download of a large upload
+just to produce a frame. The immediate picker needs the original, canonical
+ID, thumbnail, measured facts and response-only access fields together.
+`library-picker-upload-dom` covers both image and video selections and retires
+delayed results when the initiating account changes.
+
 Both video inputs use `uploadVideoFile`, including Kling element videos. Files
 above 4 MiB use its existing multipart protocol instead of one oversized function
 request. Each part and finalization recheck the initiating owner. Server limits,
