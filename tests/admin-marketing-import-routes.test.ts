@@ -81,7 +81,8 @@ async function fixture(t: import('node:test').TestContext, includeImport: boolea
         const state=globalThis.__marketingAdminRoutes;
         if(state.rejectCache)throw Error('Cache unavailable');
         state.events.push(path);
-      };`,
+      };
+      export const revalidateTag=tag=>revalidatePath('tag:'+tag);`,
     '@/server/playlists/curation-store': `export class CurationError extends Error {status=409;}`,
     '@/server/playlists': `import {CurationError} from '@/server/playlists/curation-store';
       const f=()=>globalThis.__marketingAdminRoutes;
@@ -232,7 +233,10 @@ test('visibility and direct playlist edits refresh exact Character routes only a
     state.events.length = 0;
     assert.equal((await routes.visibility(request(visibility), videoProps(dixie))).status, 200);
     assert.equal(state.events[0], 'visibility');
-    assert.deepEqual(state.events.slice(1).filter(path => !/^(\/video\/|\/sitemap-video|\/api\/sitemap-video)/.test(path)).sort(), expected);
+    assert.deepEqual(state.events.slice(1).filter(path => !path.startsWith('/video/')).sort(), [
+      ...expected, '/sitemap.xml', '/sitemap-video.xml', '/sitemap-video-pages.xml',
+      '/api/sitemap-video', '/api/sitemap-video-pages', 'tag:robots-watch-canonicals-v1',
+    ].sort());
     assert.ok(state.events.includes('/video/' + dixie));
   }
   state.events.length = 0;

@@ -1,5 +1,6 @@
 import { unstable_cache } from 'next/cache';
 import { isDatabaseConfigured } from '@/lib/db';
+import { ROBOTS_WATCH_CACHE_TAG } from '../video-seo-revalidation';
 import { getVideoWatchSitemapEntries } from './video-watch-entries';
 
 // Reuse editorial approval, public visibility, canonicalization and indexability
@@ -8,7 +9,7 @@ const readWatchCanonicals = unstable_cache(async () => {
   const { listEligibleSeoWatchVideos } = await import('@/server/video-seo');
   const pages = getVideoWatchSitemapEntries(await listEligibleSeoWatchVideos());
   return pages.map(({ loc }) => loc);
-}, ['robots-watch-canonicals-v1'], { revalidate: 300 });
+}, [ROBOTS_WATCH_CACHE_TAG], { revalidate: 300, tags: [ROBOTS_WATCH_CACHE_TAG] });
 
 export async function getRobotsWatchCanonicals(): Promise<string[]> {
   if (!isDatabaseConfigured()) return [];

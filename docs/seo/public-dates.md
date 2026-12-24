@@ -13,7 +13,7 @@ A revision is the day of a significant change to content, evidence, an important
 | Benchmarks | Page revision in `sitemap-timestamps.ts`, methodology date in its own source | A substantial score release may change the page while leaving the methodology unchanged. Live latency samples never refresh it. |
 | Watch pages | `listEligibleSeoWatchVideos` and `resolveVideoSitemapDates` | Keep the original published or creation instant in `uploadDate` and `video:publication_date`. A later valid editorial revision supplies the HTML and both sitemap days. |
 
-`frontend/lib/seo/public-dates.ts` selects the latest applicable day. `iso-date.ts` accepts ISO calendar days or timezone-qualified instants, rejects future or rolled-over dates and compares in UTC. The video adapter also handles the database timestamp format and rejects the legacy epoch placeholder. Watch editorial timestamps currently come from the row's `updated_at`, which can include administrative saves. Check revision history when assessing a specific change.
+`frontend/lib/seo/public-dates.ts` selects the latest applicable day. `iso-date.ts` accepts ISO calendar days or timezone-qualified instants, rejects future or rolled-over dates and compares in UTC. The video adapter also handles the database timestamp format and rejects the legacy epoch placeholder. Watch pages use the public revision described below. An older `updated_at` value can include an administrative save. Check the original revision history when assessing a specific historical change.
 
 The localized model inputs include the historical comparison links on
 `deep_legacy` model pages. These are native disclosure sections on archive
@@ -25,6 +25,25 @@ the destinations' dates.
 The published index has six child files. Its entries must be at least as recent as their latest dated child. Both video files cover the same canonical URLs. Count each URL once. The Next route handlers own the public XML. The auxiliary build artifact from `next-sitemap` has automatic build dates disabled. No route needs Git history or source mtimes at runtime.
 
 Comparisons display a revision separately from price and score snapshots. Only authored recommendations qualify for the extra `Article` entity. Leave an unknown first publication date unset. Commercial and legal pages can expose a genuine `lastmod` without an artificial byline. The crawler audit checks visible dates and JSON-LD on the editorial collections and pages that declare a revision.
+
+## Watch page revisions
+
+Migration [114](../../neon/migrations/114_video_seo_public_revision.sql) adds a nullable
+`video_seo_pages.public_updated_at`. Keep `updated_at` for optimistic admin edits.
+A private note or an unchanged save retains the public timestamp, including when a
+legacy canonical slug is implicit or the original is a code-only watch entry.
+Changes to the public fields, editorial approval or canonical path advance the public clock.
+Both XML feeds, the index, the visible date, the WebPage schema and the audit use it.
+Original upload timestamps are independent. Existing dates are retained because a
+historical save alone does not identify which fields changed.
+
+Apply only the reviewed migration in one transaction on a direct connection,
+after testing it on a branch. It performs no backfill. The reader and editor work
+with an older schema during rollout. The editorial trigger must be installed for
+the separate clocks to take effect. Check the two sitemaps and their index before
+and after deployment. To roll back the reader, leave the additive column in place.
+Successful admin edits refresh both feeds, the sitemap index, watch page routes
+and the robots inventory. A validation error or a stale writer leaves them intact.
 
 ## Publishing checklist
 
@@ -38,6 +57,7 @@ Comparisons display a revision separately from price and score snapshots. Only a
 pnpm seo:discovery
 pnpm exec tsx --tsconfig frontend/tsconfig.json --test tests/{public-discovery-dates,sitemap-index-dates,ai-training-robots,public-seo-audit,video-sitemap-lastmod}.test.ts
 pnpm seo:machine:check
+node scripts/run-postgres-tests.mjs pnpm exec tsx --tsconfig frontend/tsconfig.json --test tests/{video-seo-revision-postgres,admin-seo-optimistic-postgres,admin-video-seo-revalidation}.test.ts
 pnpm lint:exposure
 ```
 

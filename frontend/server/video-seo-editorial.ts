@@ -7,6 +7,7 @@ import {
   type VideoSeoIntent,
   type VideoSeoStatus,
 } from '@/config/video-seo-editorial';
+import { VIDEO_SEO_WATCHLIST } from '@/config/video-seo-watchlist';
 import { isDatabaseConfigured, query } from '@/lib/db';
 import { normalizeEngineId } from '@/lib/engine-alias';
 import { resolveExampleCanonicalSlug } from '@/lib/examples-links';
@@ -26,6 +27,8 @@ export type PersistedVideoSeoEditorialEntry = VideoSeoEditorialEntry & {
   source: 'code' | 'database';
   rolloutExcluded: boolean;
   notes: string | null;
+  // Only updatedAt is used for optimistic concurrency.
+  publicUpdatedAt?: string | null;
   updatedAt: string | null;
   updatedBy: string | null;
 };
@@ -47,6 +50,7 @@ type VideoSeoPageRow = {
   show_source_images: boolean | null;
   rollout_excluded: boolean | null;
   notes: string | null;
+  public_updated_at: string | null;
   updated_at: string | null;
   updated_by: string | null;
 };
@@ -158,6 +162,7 @@ function mapVideoSeoPageRow(row: VideoSeoPageRow): PersistedVideoSeoEditorialEnt
     source: 'database' as const,
     rolloutExcluded: Boolean(row.rollout_excluded),
     notes: row.notes ?? null,
+    publicUpdatedAt: row.public_updated_at ?? row.updated_at ?? null,
     updatedAt: row.updated_at ?? null,
     updatedBy: row.updated_by ?? null,
   };
@@ -187,6 +192,7 @@ SELECT video_id, seo_status, seo_title, meta_description, h1, video_object_name,
                to_jsonb(video_seo_pages)->>'canonical_slug' AS canonical_slug,
                COALESCE((to_jsonb(video_seo_pages)->>'show_source_images')::boolean, false) AS show_source_images,
                COALESCE((to_jsonb(video_seo_pages)->>'rollout_excluded')::boolean, false) AS rollout_excluded,
+               to_jsonb(video_seo_pages)->>'public_updated_at' AS public_updated_at,
                notes, updated_at::text AS updated_at, updated_by::text AS updated_by
         FROM video_seo_pages
 `;
@@ -420,11 +426,37 @@ class VideoSeoConflictError extends Error {
   constructor() { super('Une fiche existe déjà ou a été modifiée. Rouvre-la avant de continuer.'); }
 }
 
+// Compare the values presented by the editor. Older rows can have an implicit
+// canonical slug that a save would otherwise materialize as a false revision.
+function unchangedPublicCopy(entry: VideoSeoEditorialEntry & { rolloutExcluded?: boolean }, previous: PersistedVideoSeoEditorialEntry) {
+  if (previous.id !== entry.id || previous.rolloutExcluded !== Boolean(entry.rolloutExcluded)) return false;
+  const before = normalizeVideoSeoEditorialInput(previous.id, previous);
+  const after = normalizeVideoSeoEditorialInput(entry.id, entry);
+  return (Object.keys(before) as (keyof VideoSeoEditorialEntry)[]).every(key => before[key] === after[key]);
+}
+
+async function initialCodeRevision(entry: VideoSeoEditorialEntry): Promise<string | null> {
+  const prior = resolveCodeVideoSeoEditorialEntry(entry.id);
+  if (!prior || !unchangedPublicCopy(entry, prior)) return null;
+  const watch = VIDEO_SEO_WATCHLIST.find(video => video.id === entry.id);
+  if (!watch) return null;
+  // Only a first save of unchanged code-backed copy needs to seed the clock.
+  // Leave older database branches writable while migration 114 rolls out.
+  const columns = await query<{ available: boolean }>(`
+    SELECT EXISTS (SELECT 1 FROM pg_attribute WHERE attrelid = 'video_seo_pages'::regclass
+      AND attname = 'public_updated_at' AND NOT attisdropped) AS available`);
+  return columns[0]?.available ? watch.modifiedAt ?? watch.publishedAt : null;
+}
+
 export async function upsertVideoSeoEditorialEntry(
   entry: VideoSeoEditorialEntry & { rolloutExcluded?: boolean },
   updatedBy?: string | null,
   notes?: string | null,
-  options: { mode?: 'edit'|'create'|'remove'; expectedUpdatedAt?:string|null } = {}
+  options: {
+    mode?: 'edit' | 'create' | 'remove';
+    expectedUpdatedAt?: string | null;
+    previous?: PersistedVideoSeoEditorialEntry | null;
+  } = {}
 ): Promise<PersistedVideoSeoEditorialEntry> {
   if (!isDatabaseConfigured()) {
     throw new Error('Database unavailable');
@@ -436,7 +468,13 @@ export async function upsertVideoSeoEditorialEntry(
     const current = await getResolvedVideoSeoEditorialEntry(entry.id);
     if (!current?.rolloutExcluded) throw new VideoSeoConflictError();
   }
-  const assignment = mode === 'edit' ? `
+  const { previous, expectedUpdatedAt } = options;
+  const noteOnly = mode === 'edit' && previous?.source === 'database'
+    && expectedUpdatedAt != null && previous.updatedAt === expectedUpdatedAt && unchangedPublicCopy(entry, previous);
+  const initialRevision = mode === 'edit' && expectedUpdatedAt == null ? await initialCodeRevision(entry) : null;
+  const assignment = noteOnly
+    ? 'notes = EXCLUDED.notes, updated_by = EXCLUDED.updated_by, updated_at = NOW()'
+    : mode === 'edit' ? `
         seo_status = EXCLUDED.seo_status,
         seo_title = EXCLUDED.seo_title,
         meta_description = EXCLUDED.meta_description,
@@ -466,13 +504,16 @@ export async function upsertVideoSeoEditorialEntry(
         video_id, seo_status, seo_title, meta_description, h1, video_object_name,
         short_description, editorial_prompt_breakdown, target_keyword, intent, model_slug,
         examples_slug, canonical_slug, show_source_images, rollout_excluded, notes, updated_by
+        ${initialRevision ? ', public_updated_at' : ''}
       )
-      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17::uuid)
+      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17::uuid
+              ${initialRevision ? (checkRevision ? ', $19::timestamptz' : ', $18::timestamptz') : ''})
       ON CONFLICT (video_id) DO UPDATE SET ${assignment}
       ${guard}
       RETURNING video_id, seo_status, seo_title, meta_description, h1, video_object_name,
                 short_description, editorial_prompt_breakdown, target_keyword, intent, model_slug,
                 examples_slug, canonical_slug, show_source_images, rollout_excluded, notes,
+                to_jsonb(video_seo_pages)->>'public_updated_at' AS public_updated_at,
                 updated_at::text AS updated_at, updated_by::text AS updated_by
     `,
     [
@@ -494,6 +535,7 @@ export async function upsertVideoSeoEditorialEntry(
       notes ?? null,
       updatedBy ?? null,
       ...(checkRevision ? [options.expectedUpdatedAt] : []),
+      ...(initialRevision ? [initialRevision] : []),
     ]
   );
 

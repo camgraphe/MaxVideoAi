@@ -90,8 +90,11 @@ export async function PUT(req: NextRequest, props: RouteParams) {
       validation.entry,
       adminUserId,
       typeof payload.notes === 'string' ? payload.notes : null,
-      { expectedUpdatedAt: typeof payload.updatedAt === 'string' || payload.updatedAt === null
-        ? payload.updatedAt : fallback?.updatedAt ?? null }
+      {
+        previous: fallback,
+        expectedUpdatedAt: typeof payload.updatedAt === 'string' || payload.updatedAt === null
+          ? payload.updatedAt : fallback?.updatedAt ?? null,
+      }
     );
 
     revalidateVideoSeoPages(editorial, fallback);
