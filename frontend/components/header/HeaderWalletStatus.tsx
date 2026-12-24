@@ -38,7 +38,16 @@ export function HeaderWalletStatus({
   const billingHref = localQa ? 'https://maxvideoai.com/billing' : '/billing';
 
   return (
-    <div className="relative shrink-0" onMouseEnter={onOpenPrompt} onMouseLeave={onSchedulePromptClose}>
+    <div
+      className="relative shrink-0"
+      // Dismissing a dialog can fire mouseenter under a stationary cursor.
+      // Movement opens the prompt. Re-entry only cancels a pending close.
+      onPointerMove={walletPromptOpen ? undefined : (event) => {
+        if (event.pointerType !== 'touch') onOpenPrompt();
+      }}
+      onMouseEnter={walletPromptOpen ? onOpenPrompt : undefined}
+      onMouseLeave={onSchedulePromptClose}
+    >
       <Link
         href={billingHref}
         target={localQa ? '_blank' : undefined}

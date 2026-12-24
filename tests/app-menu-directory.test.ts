@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { join } from 'node:path';
 import { build } from 'esbuild';
-import { chromium, expect } from '@playwright/test';
+import { chromium, expect, type Page } from '@playwright/test';
 import { getAppMenuItems } from '../frontend/components/app/app-navigation';
 import { groupAppMenu } from '../frontend/components/app/app-menu-directory';
 
@@ -19,6 +19,7 @@ test('workspace groups contain exactly the eligible destinations, once per view'
 
 // Only the menu props vary. No session tokens, account service or real data.
 const source = `
+import { useState } from 'react';
 import { createRoot, hydrateRoot } from 'react-dom/client';
 import { renderToString } from 'react-dom/server.browser';
 import { PathnameContext } from 'next/dist/shared/lib/hooks-client-context.shared-runtime';
@@ -30,14 +31,19 @@ const config = new URLSearchParams(location.search);
 const role = config.get('role');
 const noop = () => {};
 const root = document.getElementById('root');
+function Wallet() {
+  const [open, setOpen] = useState(false);
+  return <HeaderWalletStatus promptId="wallet" t={(_,f)=>f} walletLoading={false} walletPromptOpen={open}
+    wallet={role === 'visitor' ? null : {balance:12.34}}
+    onOpenPrompt={() => setOpen(true)} onSchedulePromptClose={() => setOpen(false)}/>;
+}
 const tree = (
   <I18nProvider locale={config.get('lang')} dictionary={{}} fallback={{}}>
     <PathnameContext.Provider value="/app/image">
       <AppRouterContext.Provider value={{ prefetch:noop, push:noop, refresh:noop }}>
         <AppSiteMenu email={role === 'visitor' ? null : 'member@example.invalid'} isAdmin={role==='admin'}
           authResolved signinHref="/login" signupHref="/signup" onSignOut={noop}>
-          <HeaderWalletStatus promptId="wallet" t={(_,f)=>f} walletLoading={false} walletPromptOpen={false}
-            wallet={role === 'visitor' ? null : {balance:12.34}} onOpenPrompt={noop} onSchedulePromptClose={noop}/>
+          <Wallet/>
         </AppSiteMenu>
       </AppRouterContext.Provider>
     </PathnameContext.Provider>
@@ -49,6 +55,33 @@ if (role === 'visitor') {
 } else {
   createRoot(root).render(tree);
 }`;
+
+async function checkWalletAfterDialog(page: Page) {
+  const wallet = page.locator('.app-wallet-trigger');
+  const prompt = page.locator('#wallet');
+  // Closing a full-height viewer can expose the wallet beneath a stationary mouse.
+  const point = await wallet.evaluate(el => {
+    const r = el.getBoundingClientRect();
+    const dialog = document.createElement('dialog');
+    dialog.style.cssText = 'margin:0;max-width:none;max-height:none;width:100vw;height:100vh';
+    dialog.onclick = () => { dialog.close(); dialog.remove(); };
+    document.body.append(dialog);
+    dialog.showModal();
+    return { x: r.x + r.width / 2, y: r.y + r.height / 2 };
+  });
+  await page.mouse.click(point.x, point.y);
+  await expect(page.locator('.app-wallet-trigger:hover')).toBeVisible();
+  await expect(prompt, 'closing the viewer should leave its play button accessible').toHaveCount(0, { timeout: 800 });
+  await page.mouse.move(point.x + 2, point.y);
+  await expect(prompt).toBeVisible();
+  await page.mouse.move(900, 600);
+  await expect(prompt).toHaveCount(0);
+  await wallet.focus();
+  await expect(prompt).toBeVisible();
+  await expect(wallet).toHaveAttribute('aria-describedby', 'wallet');
+  await wallet.blur();
+  await expect(prompt).toHaveCount(0);
+}
 
 test('account opens directly, retains role and wallet, and returns focus to the right trigger', {timeout: 60_000}, async () => {
   const frontend = join(process.cwd(), 'frontend');
@@ -87,6 +120,7 @@ test('account opens directly, retains role and wallet, and returns focus to the 
         await expect(modal.locator('.app-site-auth a')).toHaveCount(2);
       } else {
         await expect(page.locator('.app-wallet-trigger')).toContainText('$12.34');
+        if (role === 'member') await checkWalletAfterDialog(page);
         await account.click();
         await expect(groups.nth(1)).toHaveAttribute('aria-pressed','true');
         await expect(modal.locator('.app-site-auth button')).toBeVisible();
