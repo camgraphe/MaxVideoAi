@@ -1,0 +1,170 @@
+'use client';
+import { useLayoutEffect, useState, type ReactNode } from 'react';
+import { ChevronRight, CircleHelp, Clapperboard, X } from 'lucide-react';
+import { WorkspaceReferenceSection } from '@/components/composer/WorkspaceReferenceSection.client';
+import { PromptAssistancePanel } from '@/components/composer/PromptAssistancePanel.client';
+import type { InlineMiloConversation } from '@/components/composer/PromptAssistanceComposer.client';
+import { PROMPT_ASSISTANCE_LIVE } from '@/lib/prompt-assistance/contract';
+import type { StoryboardContext } from '@/lib/prompt-assistance/storyboard';
+import type { StoryboardCopy } from '../_lib/storyboard-workspace-copy';
+import { formatShotList, planningContext, type StoryboardMiloOptions } from '../_lib/storyboard-milo';
+import { readStoryboardSuggestion } from '../_lib/storyboard-conversation';
+import type { StoryboardCues } from '@/lib/storyboard-script';
+import type { StoryboardBuilderPanelProps } from './StoryboardBuilderPanel';
+import type { DestinationProps } from './StoryboardDestination.client';
+import { changeVideoPrompt } from './StoryboardVideoPrompt.client';
+import { StoryboardMiloWriter } from './StoryboardMiloWriter.client';
+import v from './storyboard-scene.module.css';
+import styles from '@/components/composer/prompt-assistance.module.css';
+
+type Props = {
+  copy: StoryboardCopy;
+  scene: StoryboardContext;
+  milo: StoryboardMiloOptions;
+  references: StoryboardBuilderPanelProps['references'];
+  message: string;
+  onMessage: (message: string) => void;
+  onUse: (scene: string) => void;
+  disabled: boolean;
+  directions: string[];
+  destination: DestinationProps;
+  onCues: (cues: StoryboardCues) => void;
+  onChanges: (panels: number[], directions: string[]) => void;
+  result?: ReactNode;
+  onExample?: () => void;
+  onNew: () => void;
+  selection?: ReactNode;
+  revision?: string;
+};
+
+/** The guest and the signed-in conversation use the very same Create input.
+ * A guest message stays local until sign-in and an explicit send. */
+export function StoryboardSceneMilo({ copy, scene, milo, references, message, onMessage, onUse, onCues, onChanges,
+  result, directions, disabled, destination, onExample, onNew, selection, revision }: Props) {
+  const [help, setHelp] = useState(false);
+  const [warning, setWarning] = useState('');
+  const [applied, setApplied] = useState(0);
+  const [waiting, setWaiting] = useState(false);
+  const { cut } = destination;
+  const { editor } = scene;
+  const saved = editor?.state === 'saved';
+  const example = editor?.state === 'example';
+  const draft = directions.some(text => text.trim()) ? formatShotList(scene.count, directions) : '';
+  const owner = PROMPT_ASSISTANCE_LIVE ? milo.owner : undefined;
+  const updateGate = milo.onPlanBlocked;
+  useLayoutEffect(() => {
+    updateGate(waiting);
+    return () => updateGate(false);
+  }, [updateGate, waiting]);
+  const caption = (text: string) => text.replace('{count}', String(scene.count)).replace('{seconds}', String(scene.cuts.at(-1)));
+  const welcome = example ? copy.miloWelcomeDemo : saved ? copy.miloWelcomeBoard : scene.preceding ? copy.miloWelcomeNext :
+    result ? copy.miloPromptReady : copy.miloWelcome;
+  const add = <WorkspaceReferenceSection compact engine={references.engine}
+    assetFields={[{ field: references.field, role: 'reference', required: false, disabled: disabled || waiting }]}
+    assets={references.assets} onAssetAdd={references.onFile} onAssetRemove={references.onRemove}
+    onNotice={references.onError} onOpenLibrary={references.onOpenLibrary} referenceWarning={copy.referenceGuidance} />;
+
+  function read(text: string) {
+    return readStoryboardSuggestion(text, { count: scene.count, selected: editor?.selected ?? [],
+      directions, cues: cut.savedScript.cues, prompt: editor?.videoPrompt });
+  }
+
+  function describe(text: string) {
+    const proposal = read(text);
+    if (!proposal) return { action: copy.miloReviewPlan, error: copy.miloNeedsList };
+    if (proposal.type === 'prompt') return { action: copy.miloApplyVideo };
+    const action = !proposal.changed.length && proposal.voices.length ? copy.applyLine
+      : saved ? copy.miloUseEdit : copy.miloReviewPlan;
+    const entries = Array.from({ length: scene.count }, (_, i) => {
+      const cue = proposal.voices.includes(i + 1) && proposal.cues[i];
+      const direction = proposal.changed.includes(i + 1) ? proposal.directions[i] : '';
+      const line = cue && (cue.silent ? copy.silence :
+        [cue.speaker, cue.line && '“' + cue.line + '”', cue.sound].filter(Boolean).join(' · ') || copy.clearShotSound);
+      return { shot: i + 1, text: [direction, line].filter(Boolean).join(' ') };
+    }).filter(row => row.text);
+    return { action, preview: entries.map(entry => entry.shot + '. ' + entry.text).join(' '),
+      review: entries.length ? <div className={v.review} tabIndex={0}>{entries.map(entry =>
+        <p key={entry.shot}><strong>{copy.shotLabel} {entry.shot}</strong> {entry.text}</p>)}</div> : undefined };
+  }
+  function apply(text: string) {
+    const proposal = read(text);
+    if (!proposal) { setWarning(copy.miloNeedsList); return; }
+    setWarning('');
+    if (proposal.type === 'prompt') changeVideoPrompt(destination, proposal.prompt);
+    else {
+      if (proposal.changed.length) {
+        if (saved) onChanges(proposal.changed, proposal.directions);
+        else {
+          milo.onDirections(proposal.directions);
+        }
+      }
+      if (proposal.voices.length) onCues(proposal.cues);
+    }
+    setHelp(false);
+    setApplied(n => n + 1);
+  }
+  function shortcuts(_prepare: (value: string) => void, value: string, clear: () => void) {
+    const description = value.trim();
+    const available = !saved && !example && !scene.scene && description.length > 0;
+    return <>
+      {available && <button className={v.shortcut} type="button" disabled={disabled || waiting || description.length > 2200}
+        onClick={() => { onUse(description); clear(); setHelp(false); setWarning(''); }}>
+        {copy.miloUseScene}<ChevronRight size={14} aria-hidden />
+      </button>}
+    </>;
+  }
+  const thread = {
+    describe,
+    welcome: <p>{welcome}</p>,
+    result: <>
+      {result}
+      {selection}
+      {warning && <p className={v.warning} role="alert">{warning}</p>}
+    </>,
+    revision: [applied, revision, example, saved, Boolean(result), Boolean(selection)].join('/'),
+    footer: <div className={v.support}>
+      {help && <div className={v.guide} role="status">
+        <p>{caption(copy.howSteps)}</p><p>{copy.howChanges}</p><p>{copy.howFinish}</p>
+      </div>}
+      {!result && onExample && <button type="button" className={v.shortcut} onClick={onExample} disabled={disabled || waiting}>
+        <Clapperboard size={14} aria-hidden/>{copy.miloExample}
+      </button>}
+      {example && <button type="button" className={v.shortcut} onClick={onNew} disabled={disabled || waiting}>
+        {copy.miloTryOwn}<ChevronRight size={14} aria-hidden />
+      </button>}
+      {!result && <button type="button" className={v.shortcut} aria-expanded={help} onClick={() => setHelp(!help)}>
+        {help ? <X size={14} aria-hidden/> : <CircleHelp size={14} aria-hidden/>}{copy.howHere}
+      </button>}
+    </div>,
+  };
+  const placeholder = result ? copy.miloAskNext : copy.miloAskExample;
+  const conversation: InlineMiloConversation = {
+    question: copy.miloInput, placeholder, applyLabel: copy.miloReviewPlan,
+    initialMessage: message, shortcuts, thread, newDocument: milo.newDocument,
+    onMessageSent() {
+      if (message) onMessage('');
+      setHelp(false);
+      setWarning('');
+    },
+  };
+  return <section className={v.milo} aria-label="Milo" data-scene-milo>
+    {owner ? <StoryboardMiloWriter copy={copy} locale={milo.locale}
+      conversation={conversation} references={add} expectedImages={milo.inputs.length}
+      onBlock={setWaiting} disabled={disabled} draft={draft} onChange={apply}
+      context={planningContext(owner, scene, milo.config, milo.inputs)}>
+      {null}
+    </StoryboardMiloWriter> :
+      <div className={styles.root} data-inline-conversation data-prompt-assistance-preview data-storyboard-guest>
+        <PromptAssistancePanel locale={milo.locale} modelLabel={copy.title} messages={[]} proposal={null}
+          message={message} pending={false} sendBlocked={!PROMPT_ASSISTANCE_LIVE && (saved || example)}
+          inputReadOnly={disabled || (!PROMPT_ASSISTANCE_LIVE && (saved || example))} blocked={disabled} references={add}
+          entryWelcome={conversation} thread={thread} onMessageChange={value => onMessage(value.slice(0, 2200))}
+          shortcuts={shortcuts(onMessage, message, () => onMessage(''))}
+          onProposalTextChange={() => {}} onApply={() => {}} onCopy={() => {}}
+          onSend={() => {
+            if (!PROMPT_ASSISTANCE_LIVE && !saved && !example) { onUse(message.trim()); onMessage(''); }
+            else if (!milo.owner) milo.onSignIn();
+          }} />
+      </div>}
+  </section>;
+}

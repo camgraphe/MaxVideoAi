@@ -1,8 +1,7 @@
 'use client';
-import Image from 'next/image';
-import Link from 'next/link';
+import { useThemePreference } from '@/hooks/useThemePreference';
 import { useEffect, useRef, type ReactNode } from 'react';
-import { ArrowUpRight, Check, ChevronLeft, History, Loader2, Plus, Redo2, Save, Undo2, X } from 'lucide-react';
+import { Moon, Sun, ArrowUpRight, Check, History, Loader2, Plus, Redo2, Save, Undo2, X } from 'lucide-react';
 import type { StoryboardHistory } from '../_hooks/useStoryboardUndo';
 import type { StoryboardCopy } from '../_lib/storyboard-workspace-copy';
 import type { useStoryboardScriptSave } from '../_hooks/useStoryboardScriptSave';
@@ -10,14 +9,17 @@ import type { StoryboardScript } from '@/lib/storyboard-script';
 import s from './storyboard-desk.module.css';
 
 type Props = {
-  copy: StoryboardCopy; locale: string; history: StoryboardHistory;
-  guest: boolean; blocked: boolean; onSignIn: () => void; open: () => void; create: () => void;
+  copy: StoryboardCopy; history: StoryboardHistory;
+  blocked: boolean; open: () => void; create: () => void;
   next?: () => void;
   onExport: () => void;
   script: StoryboardScript; save?: ReturnType<typeof useStoryboardScriptSave>;
 };
 
-export function StoryboardDeskBar({ copy, locale, history, guest, blocked, onSignIn, open, create, next, onExport, script, save }: Props) {
+export function StoryboardDeskBar({ copy, history, blocked, open, create, next, onExport, script, save }: Props) {
+  const { resolvedTheme, setPreference } = useThemePreference();
+  const dark = resolvedTheme === 'dark';
+  const themeName = dark ? copy.lightTheme : copy.darkTheme;
   const saved = save?.matches(script);
   const saving = save?.entry?.state === 'busy';
   const unavailable = blocked || saving || saved || save?.entry?.state === 'conflict';
@@ -38,13 +40,11 @@ export function StoryboardDeskBar({ copy, locale, history, guest, blocked, onSig
     return () => window.removeEventListener('keydown', shortcuts);
   }, [history, save, script, unavailable]);
   return <header className={s.bar}>
-    <Link href="/" prefetch={false} aria-label="MaxVideoAI" className={s.brand}>
-      <Image src="/assets/branding/logo-mark.svg" width={30} height={30} alt="" />
-    </Link>
-    <Link href={`/app/tools?lang=${locale}`} prefetch={false} className={s.back} aria-label={copy.backToTools}>
-      <ChevronLeft size={17}/><span>{copy.backToTools}</span>
-    </Link>
     <h1>{copy.title}</h1>
+    <button className={s.theme} type="button" aria-label={themeName} title={themeName}
+      onClick={() => setPreference(dark ? 'light' : 'dark')}>
+      {dark ? <Sun size={18}/> : <Moon size={18}/>}
+    </button>
     <button className={s.undo} type="button" disabled={!history.canUndo} onClick={history.undo} title={copy.undo} aria-label={copy.undo}>
       <Undo2 size={18}/><span>{copy.undo}</span>
     </button>
@@ -63,7 +63,6 @@ export function StoryboardDeskBar({ copy, locale, history, guest, blocked, onSig
     <button type="button" className={s.new} disabled={blocked} onClick={next ?? create} title={next ? copy.nextBoard : copy.newBoard} aria-label={next ? copy.nextBoardShort : copy.newBoard}>
       <Plus size={18}/><span>{next ? copy.nextBoardShort : copy.newBoard}</span>
     </button>
-    {guest && <button type="button" className={s.login} onClick={onSignIn}>{copy.authSecondary}</button>}
     <button className={s.exportBtn} type="button" disabled={blocked || saving} aria-haspopup="dialog"
       title={copy.toCreate} aria-label={copy.toCreate} onClick={onExport}>
       <span>{copy.toCreate}</span><b>Create</b> <ArrowUpRight size={17}/>

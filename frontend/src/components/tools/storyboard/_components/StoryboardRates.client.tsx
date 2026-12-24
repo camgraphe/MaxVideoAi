@@ -13,8 +13,8 @@ type Props = {
   count: number;
   editRate: ReturnType<typeof useStoryboardPricing>['editRate'];
   showRates: () => void;
-  bundle: boolean;
   scriptView: boolean;
+  separatePrice?: string | null;
   onRetry: () => void;
   unavailable: boolean;
 };
@@ -22,7 +22,7 @@ type Props = {
 /** A selection of several panels is a single provider operation. The exact
  * price above the form and the submission both come from the same quote. */
 export function StoryboardRates({ copy, boardPrice, editPrice, quantity, count, editRate, showRates,
-  bundle, scriptView, onRetry, unavailable }: Props) {
+  scriptView, separatePrice, onRetry, unavailable }: Props) {
   const panelId = useId();
   const [expanded, setExpanded] = useState(false);
   const label = (n: number) => !n ? copy.wholeRate : n === 1 ? copy.revisionRate :
@@ -37,8 +37,12 @@ export function StoryboardRates({ copy, boardPrice, editPrice, quantity, count, 
       {boardPrice ? <><span>{copy.boardRate} <strong>{boardPrice}</strong></span>
         <span>{copy.editRateOne} <strong>{editPrice}</strong></span>
         <span>{copy.editRateTwo} <strong>{price(2)}</strong></span></> :
-        <><span aria-live="polite">{copy.editTotal} · {label(quantity)} <strong>{editPrice}</strong></span>
-          {scriptView && <span>{copy.freePrompt}</span>}</>}
+        <><span className={scriptView || unavailable ? undefined : 'sr-only'} aria-live="polite">
+            {copy.editTotal} · {label(quantity)} <strong>{editPrice}</strong></span>
+          {scriptView ? <span>{copy.freePrompt}</span> : !unavailable && <span>
+            {separatePrice ? copy.separatePrice.replace('{count}', String(quantity)).replace('{total}', separatePrice)
+              : !quantity ? copy.originalKept : quantity === 1 ? copy.freeChanges : copy.onePrice}
+          </span>}</>}
       {expanded ? <X size={15}/> : <Info size={15}/>}
       <span className="sr-only">{copy.priceDetails}</span>
     </button>
@@ -50,7 +54,6 @@ export function StoryboardRates({ copy, boardPrice, editPrice, quantity, count, 
           <dd>{price(n)}</dd>
         </div>)}
       </dl>}
-      {bundle && boardPrice && <p>{copy.firstFrameRate}</p>}
       <p>{copy.freeChanges}</p>
     </div>
     {failed && <p className={s.rateError} role="status">{copy.priceUnavailable}

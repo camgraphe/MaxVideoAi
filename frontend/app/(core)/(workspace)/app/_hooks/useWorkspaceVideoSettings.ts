@@ -229,7 +229,7 @@ export function useWorkspaceVideoSettings({
   }, [valid, draftRevision, failedRecall, clearPublicRecallIntent]);
   const hydratedJobRef = useRef<string | null>(null);
   const restoredPreviewJobRef = useRef<string | null>(null);
-  const appliedStoryboardHandoffRef = useRef<string | null>(null);
+  const consumedStoryboardScope = useRef<string | null>(null);
   const appliedSharedVideoIdRef = useRef<string | null>(null);
   const exampleRecreationRef = useRef<{ videoId: string; searchString: string } | null>(null);
   const sharedVideoImportRef = useRef<SharedVideoImport | null>(null);
@@ -571,7 +571,11 @@ export function useWorkspaceVideoSettings({
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
-    if (!searchString.includes('storyboard=1')) return;
+    const params = new URLSearchParams(searchString);
+    if (params.get('storyboard') !== '1') {
+      consumedStoryboardScope.current = null;
+      return;
+    }
     if (!activeDraftReady || !valid()) return;
     if (!authChecked) return;
     if (!engines.length) return;
@@ -579,24 +583,24 @@ export function useWorkspaceVideoSettings({
 
     const storyboardHandoffKey = `${STORYBOARD_GENERATOR_HANDOFF_STORAGE_KEY}:${storageScope}`;
     const rawHandoff = window.sessionStorage.getItem(storyboardHandoffKey);
+    // router.replace is asynchronous. A mode update or Strict Mode replay
+    // can still see the old query after the one-use draft has been consumed.
+    if (rawHandoff === null && consumedStoryboardScope.current === storageScope) return;
     const handoff = parseStoryboardGeneratorHandoff(rawHandoff);
-    const params = new URLSearchParams(searchString);
-    const stripStoryboardParam = () => {
+    const consumeStoryboard = () => {
+      consumedStoryboardScope.current = storageScope;
+      window.sessionStorage.removeItem(storyboardHandoffKey);
       params.delete('storyboard');
       const next = params.toString();
       replaceRoute(next ? `/app?${next}` : '/app');
     };
 
     if (!handoff || (storageScope === 'anon' && !sampleFromHandoff(handoff, window.location.origin))) {
-      window.sessionStorage.removeItem(storyboardHandoffKey);
-      stripStoryboardParam();
+      consumeStoryboard();
       setNotice('Storyboard handoff expired. Generate or select a storyboard again.');
       return;
     }
 
-    const handoffKey = `${handoff.createdAt}:${handoff.engineId}:${handoff.mode}:${handoff.imageUrl ?? 'prompt-only'}`;
-    if (appliedStoryboardHandoffRef.current === handoffKey) return;
-    appliedStoryboardHandoffRef.current = handoffKey;
 
     try {
       const applied = buildWorkspaceStoryboardHandoffState(handoff, engines, null);
@@ -629,14 +633,12 @@ export function useWorkspaceVideoSettings({
       setSharedPrompt(null);
       setSharedVideoSettings(null);
       setNotice(storageScope === 'anon' ? publicReferenceImportCopy(locale, true) : null);
-      window.sessionStorage.removeItem(storyboardHandoffKey);
-      stripStoryboardParam();
+      consumeStoryboard();
       queueMicrotask(() => {
         focusComposer();
       });
     } catch (error) {
-      window.sessionStorage.removeItem(storyboardHandoffKey);
-      stripStoryboardParam();
+      consumeStoryboard();
       setNotice(error instanceof Error ? error.message : 'Failed to apply storyboard settings.');
     }
   }, [

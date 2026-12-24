@@ -36,10 +36,10 @@ test('a late A history response cannot populate B or clear the newer B loading s
   }finally{await f.close();}
 });
 
-test('late A board completion cannot populate B or start the included Kling request', async()=>{
+test('a late board cannot populate B or start another image request when Kling is selected', async()=>{
   const f=await mountStoryboard();
   try{
-    await f.edit('A scene');await f.w.fx.act(async()=>f.w.builder.target.onTargetChange('kling'));
+    await f.edit('A scene');await f.w.fx.act(async()=>f.w.resultPanel.onDestinationChange('kling-v4'));
     await f.w.fx.act(async()=>f.w.builder.submission.onGenerate());
     const a=f.w.requests.find((x:any)=>x.url==='/api/images/generate');assert.ok(a);
     await f.auth('account-B');await f.respond(a,generated);
@@ -84,6 +84,7 @@ test('apply to generator writes a handoff only in the confirmed account namespac
   const f=await mountStoryboard();
   try{
     await f.w.fx.act(async()=>f.w.resultPanel.onSelectRecentOutput(f.w.resultPanel.recentOutputs[0]));
+    await f.w.fx.act(async()=>f.w.resultPanel.onDestinationChange('seedance-2-6'));
     await f.w.fx.act(async()=>f.w.resultPanel.onApplyToGenerator());
     const base='maxvideoai.storyboard.generatorHandoff.v1';
     assert.equal(f.w.sessionStorage.getItem(base),null);
@@ -94,50 +95,51 @@ test('apply to generator writes a handoff only in the confirmed account namespac
 });
 
 
-test('a late included Kling frame cannot persist under B or dispatch a hide request',async()=>{
+test('a Kling preset is a prompt choice and cannot start, hide or debit another image',async()=>{
   const f=await mountStoryboard();
   try{
-    await f.edit('Kling scene');await f.w.fx.act(async()=>f.w.builder.target.onTargetChange('kling'));
+    await f.edit('Kling scene');
+    const before = f.w.requests.filter((x:any)=>x.url==='/api/images/estimate').length;
+    await f.w.fx.act(async()=>f.w.resultPanel.onDestinationChange('kling-v4'));
+    assert.equal(f.w.requests.filter((x:any)=>x.url==='/api/images/estimate').length,before);
     await f.w.fx.act(async()=>f.w.builder.submission.onGenerate());
-    const board=f.w.requests.find((x:any)=>x.url==='/api/images/generate');await f.respond(board,generated);
-    const first=f.w.requests.filter((x:any)=>x.url==='/api/images/generate').at(-1);assert.notEqual(board,first);
-    await f.auth('account-B');await f.respond(first,{...generated,jobId:'A-first',images:[{url:'https://example.invalid/A-first.png'}]});
-    assert.equal(f.w.resultPanel.selectedImage,null);
+    const board=f.w.requests.find((x:any)=>x.url==='/api/images/generate');
+    const input=JSON.parse(board.init.body);
+    assert.deepEqual(input.metadata.storyboard,{role:'board'});
+    assert.equal(input.numImages,1);
+    assert.equal(input.engineId,'gpt-image-2-6-sunburst');
+    await f.respond(board,generated);
+    assert.equal(f.w.resultPanel.klingFirstFrame,null);
     assert.equal(f.w.localStorage.length,0);
     assert.equal(f.w.requests.filter((x:any)=>x.init.method==='PATCH').length,0);
+    assert.equal(f.w.builder.submission.running,false);
+    await f.w.fx.act(async()=>f.w.resultPanel.onApplyToGenerator(false,false));
+    const handoff=JSON.parse(f.w.sessionStorage.getItem('maxvideoai.storyboard.generatorHandoff.v1:account-A'));
+    assert.equal(handoff.engineId,'kling-v4');
+    assert.equal(handoff.mode,'ref2v');
+    assert.equal(handoff.imageUrl,generated.images[0].url);
+    assert.equal(handoff.startFrameImageUrl,null);
+    assert.equal(f.w.requests.filter((x:any)=>x.url==='/api/images/generate').length,1);
   }finally{await f.close();}
 });
 
-test('the normal Kling bundle generates, persists and hides only its own included first frame',async()=>{
+test('a universal board can be written and saved but cannot dispatch a default engine',async()=>{
   const f=await mountStoryboard();
-  try{
-    await f.edit('Kling scene');await f.w.fx.act(async()=>f.w.builder.target.onTargetChange('kling'));
+  try {
+    await f.edit('A boat on a canal');
+    await f.w.fx.act(async()=>f.w.resultPanel.brief.setDuration(12));
+    await f.w.fx.act(async()=>f.w.builder.output.onLengthPresetSelect('long'));
+    assert.equal(f.w.resultPanel.durationSec,12);
+    assert.equal(f.w.resultPanel.script.cuts.at(-1),12);
+    assert.equal(f.w.resultPanel.script.cuts.length,9);
     await f.w.fx.act(async()=>f.w.builder.submission.onGenerate());
     const board=f.w.requests.find((x:any)=>x.url==='/api/images/generate');
-    assert.equal(JSON.parse(board.init.body).engineId,'gpt-image-2-6-sunburst');
     await f.respond(board,generated);
-    const first=f.w.requests.filter((x:any)=>x.url==='/api/images/generate').at(-1);
-    const framePayload=JSON.parse(first.init.body);
-    assert.equal(framePayload.metadata.storyboard.parentJobId,'A-board');
-    assert.equal(framePayload.jobId,'storyboard_kling_first_frame_A-board');
-    assert.equal(framePayload.engineId,'gpt-image-2-6-sunburst');
-    assert.equal(framePayload.imageUrls[0],generated.images[0].url);
-    assert.equal(framePayload.resolution,'2048x1152');
-    await f.respond(first,{...generated,jobId:'A-first',images:[{url:'https://example.invalid/A-first.png'}]});
-    const hidden=f.w.requests.find((x:any)=>x.url==='/api/jobs/A-first');assert.ok(hidden);
-    assert.equal(new Headers(hidden.init.headers).get('Authorization'),'Bearer token-account-A');
-    await f.respond(hidden,{ok:true});
-    assert.equal(f.w.resultPanel.klingFirstFrame.url,'https://example.invalid/A-first.png');
-    assert.ok(f.w.localStorage.getItem('maxvideoai.storyboard.klingFirstFrames.v1:account-A'));
-    assert.equal(f.w.resultPanel.canSendOpening,true);
-    await f.w.fx.act(async()=>f.w.resultPanel.onApplyToGenerator(true,true));
-    const handoff=JSON.parse(f.w.sessionStorage.getItem('maxvideoai.storyboard.generatorHandoff.v1:account-A'));
-    assert.equal(handoff.imageUrl,'https://example.invalid/A-first.png');
-    assert.equal(handoff.engineId,'kling-v4-5-preview');
-    assert.equal(handoff.mode,'i2v');
-    assert.equal(handoff.jobId,'A-first');
-    assert.equal(f.w.requests.filter((x:any)=>x.url==='/api/images/generate').length,2);
-    assert.equal(f.w.builder.submission.running,false);
+    assert.equal(f.w.resultPanel.destination,'universal');
+    assert.equal(f.w.resultPanel.durationSec,12);
+    await f.w.fx.act(async()=>{assert.equal(await f.w.resultPanel.onApplyToGenerator(),false);});
+    assert.equal(f.w.sessionStorage.getItem('maxvideoai.storyboard.generatorHandoff.v1:account-A'),null);
+    assert.equal(f.w.requests.filter((x:any)=>x.url==='/api/images/generate').length,1);
   }finally{await f.close();}
 });
 
@@ -162,11 +164,11 @@ test('an edit on a historical board sends its original to Sunburst with the disp
   }
 });
 
-test('a recovered Kling board starts its included frame without resubmitting the paid board', async () => {
+test('a recovered board stays a single paid image even with a Kling destination', async () => {
   const f = await mountStoryboard();
   try {
     await f.edit('Kling scene');
-    await f.w.fx.act(async () => f.w.builder.target.onTargetChange('kling'));
+    await f.w.fx.act(async () => f.w.resultPanel.onDestinationChange('kling-v4'));
     await f.w.fx.act(async () => f.w.builder.submission.onGenerate());
     const submissions = () => f.w.requests.filter((r: { url: string }) => r.url === '/api/images/generate');
     const jobId = JSON.parse(submissions()[0].init.body).jobId;
@@ -178,8 +180,8 @@ test('a recovered Kling board starts its included frame without resubmitting the
     assert.equal(new Headers(lookup.init.headers).get('Authorization'), 'Bearer token-account-A');
     assert.equal(submissions().length, 1);
     await f.respond(lookup, { ok: true, jobId, status: 'completed', imageRenders: generated.images, pricing: generated.pricing });
-    assert.equal(submissions().length, 2);
-    assert.equal(JSON.parse(submissions()[1].init.body).jobId, `storyboard_kling_first_frame_${jobId}`);
+    assert.equal(submissions().length, 1);
+    assert.equal(f.w.builder.submission.running, false);
     assert.equal(f.w.resultPanel.selectedImage.url, generated.images[0].url);
   } finally {
     await f.close();
@@ -198,18 +200,18 @@ test('a save started under A keeps its token and ignores a late failure under B'
   }finally{await f.close();}
 });
 
-test('token renewal during the board and included-frame requests reaches subsequent same-account actions',async()=>{
+test('token renewal during board generation reaches the next same-account save',async()=>{
   const f=await mountStoryboard();try{
-    await f.edit('Kling scene');await f.w.fx.act(async()=>f.w.builder.target.onTargetChange('kling'));
+    await f.edit('Kling scene');await f.w.fx.act(async()=>f.w.resultPanel.onDestinationChange('kling-v4'));
     await f.w.fx.act(async()=>f.w.builder.submission.onGenerate());
     const board=f.w.requests.find((x:any)=>x.url==='/api/images/generate');
     await f.auth('account-A',false,'renewed-board-A');await f.respond(board,generated);
-    const frame=f.w.requests.filter((x:any)=>x.url==='/api/images/generate').at(-1);
-    assert.equal(new Headers(frame.init.headers).get('Authorization'),'Bearer renewed-board-A');
-    await f.auth('account-A',false,'renewed-frame-A');await f.respond(frame,{...generated,jobId:'A-first'});
-    const hide=f.w.requests.find((x:any)=>x.url==='/api/jobs/A-first');
-    assert.equal(new Headers(hide.init.headers).get('Authorization'),'Bearer renewed-frame-A');
-    await f.respond(hide,{ok:true});assert.equal(f.w.builder.submission.running,false);
+    assert.equal(f.w.requests.filter((x:any)=>x.url==='/api/images/generate').length,1);
+    await f.w.fx.act(async()=>f.w.resultPanel.onSave());
+    const save=f.w.requests.find((x:any)=>x.init.method==='POST' && !x.url.includes('/api/images'));
+    assert.ok(save);
+    assert.equal(new Headers(save.init.headers).get('Authorization'),'Bearer renewed-board-A');
+    await f.respond(save,{ok:true});assert.equal(f.w.builder.submission.running,false);
   }finally{await f.close();}
 });
 
@@ -281,7 +283,7 @@ test('a completed board keeps its own shot directions and dialogue across video 
     await f.w.fx.act(async () => f.w.builder.submission.onGenerate());
     const renders = () => f.w.requests.filter((entry: { url: string }) => entry.url === '/api/images/generate');
     const body = JSON.parse(renders()[0].init.body);
-    assert.deepEqual(body.metadata.storyboard, { role: 'board', targetModel: 'seedance' });
+    assert.deepEqual(body.metadata.storyboard, { role: 'board' });
     assert.match(body.prompt, /Shot 4 direction: Pan left past the clock/);
     assert.equal(body.imageUrls.length, 1, 'only a blank layout is sent without user references');
     await f.respond(renders()[0], generated);
@@ -299,6 +301,7 @@ test('a completed board keeps its own shot directions and dialogue across video 
     }
     assert.equal(renders().length, 1);
     await f.w.fx.act(async () => f.w.resultPanel.onSelectRecentOutput(f.w.resultPanel.recentOutputs[0]));
+    await f.w.fx.act(async () => f.w.resultPanel.onDestinationChange('happywan'));
     await f.w.fx.act(async () => f.w.resultPanel.onApplyToGenerator());
     const saved = JSON.parse(f.w.sessionStorage.getItem('maxvideoai.storyboard.generatorHandoff.v1:account-A'));
     assert.doesNotMatch(saved.prompt, /Private new words|unrelated brief|Wait for me|clock/);
@@ -319,7 +322,8 @@ test('one-use guest storyboard continuation restores text and settings without f
     assert.equal(f.w.builder.prompt.subject, scene.subject);
     assert.equal(f.w.builder.output.storyboardOrientation, 'portrait');
     assert.equal(f.w.builder.output.storyboardTier, 'hd');
-    assert.equal(f.w.builder.target.targetModel, 'kling');
+    assert.equal(f.w.builder.target, undefined);
+    assert.equal(f.w.resultPanel.brief.layout, 'visual');
     assert.equal(f.w.resultPanel.destination, 'kling-v4');
     assert.equal(f.w.resultPanel.review.current.prompts['kling-v4'].text, prompt.text);
     assert.equal(f.w.resultPanel.plan.shots[0].direction, 'A');
@@ -375,6 +379,9 @@ test('selective edits and three linked sheets keep exact originals and independe
     assert.equal(f.w.builder.prompt.subject, 'Courier at the station');
     await act(async () => f.w.resultPanel.onContinue());
     await act(async () => f.w.builder.output.onLengthPresetSelect('long'));
+    assert.equal(f.w.resultPanel.durationSec, 10, 'the grid no longer owns duration');
+    await act(async () => f.w.resultPanel.brief.setDuration(15));
+    await act(async () => f.w.resultPanel.onDestinationChange('happywan'));
     await f.edit('A storm moves over the train');
     assert.equal(renders().length, 2);
     await act(async () => f.w.builder.submission.onGenerate());
@@ -451,5 +458,32 @@ test('Storyboard never substitutes another board for a missing deep link or star
     assert.match(f.w.builder.submission.error, /unavailable in this account/);
     assert.ok(!f.w.location.search.includes('job='));
     assert.equal(f.w.requests.filter((row: any) => row.url.includes('jobId=foreign-board')).length, 1);
+  } finally { await f.close(); }
+});
+
+test('changing grid sizes keeps the most recent shots and dialogue even when skipping intermediate sizes', async () => {
+  const f = await mountStoryboard({ userId:null });
+  try {
+    const resize = (size:string) => f.w.fx.act(async () => f.w.builder.output.onLengthPresetSelect(size));
+    const direct = (shot:number, text:string) => f.w.fx.act(async () => f.w.resultPanel.onDirectionChange(shot - 1, text));
+    const cue = { speaker:'Lou', line:'Let’s go.', sound:'', silent:false };
+    await resize('long');
+    await direct(5, 'High angle');
+    await direct(8, 'Cut to black');
+    await f.w.fx.act(async () => f.w.resultPanel.brief.onCues([null,null,null,null,cue,null,null,cue]));
+    await resize('short');
+    await direct(2, 'Reverse shot');
+    await resize('medium');
+    assert.equal(f.w.resultPanel.plan.shots[4].direction, 'High angle');
+    assert.equal(f.w.resultPanel.brief.cues[4].line, cue.line);
+    await direct(5, 'Low angle');
+    await f.w.fx.act(async () => f.w.resultPanel.brief.onCues(Array(6).fill(null)));
+    await resize('short');
+    await resize('long');
+    assert.equal(f.w.resultPanel.plan.shots[1].direction, 'Reverse shot');
+    assert.equal(f.w.resultPanel.plan.shots[4].direction, 'Low angle');
+    assert.equal(f.w.resultPanel.plan.shots[7].direction, 'Cut to black');
+    assert.equal(f.w.resultPanel.brief.cues[4], null);
+    assert.equal(f.w.resultPanel.brief.cues[7].line, cue.line);
   } finally { await f.close(); }
 });

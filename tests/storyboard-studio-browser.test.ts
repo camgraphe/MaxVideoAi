@@ -14,9 +14,16 @@ async function capture(page: Page, stage: string) {
 }
 
 async function proposal(page: Page, action: string) {
-  await button(page, action).click();
+  await page.locator('[data-assistance-message]').fill(action);
   await button(page, 'Send message to Milo').click();
   await page.locator('[data-assistance-apply]').click();
+}
+
+const picture = (page: Page, index: number) => page.locator(`[data-editor-shot="${index}"] button`).first();
+const videoText = (page: Page) => page.getByRole('textbox', { name: 'Video prompt', exact: true });
+async function openText(page: Page) {
+  if (!await videoText(page).isVisible()) await button(page, 'Edit prompt').click();
+  return videoText(page);
 }
 
 test('Storyboard Maker keeps shot timing, selected edits and prompt text together through Milo, video and continuation', { timeout: 100_000 }, async () => {
@@ -30,52 +37,49 @@ test('Storyboard Maker keeps shot timing, selected edits and prompt text togethe
         const { submissions, turns, errors } = await storyboardBrowserNetwork(page);
         try {
           await page.goto(fixture.url + '/?example=high-tide');
-          await button(page, 'Plan shots with Milo').click();
+          await expect(page.getByRole('tab')).toHaveCount(0);
+          await expect(page.locator('[data-assistance-message]')).toHaveCount(1);
           await proposal(page, 'Write the shots');
-          await page.getByLabel('Use shot 2', { exact: true }).uncheck();
+          await expect(page.locator('[data-timed-prompt]')).toContainText('She turns.');
           await capture(page, 'suggestions');
-          await button(page, 'Apply shots').click();
-          const tab = (name: string) => page.getByRole('tab', { name, exact: true }).click();
           const grip = page.getByRole('slider', { name: 'Cut after shot 1', exact: true });
           await grip.press('ArrowRight');
-          await tab('Prompt');
+          await openText(page);
           const sample = page.getByRole('textbox', { name: 'Video prompt', exact: true });
           await expect(sample).toHaveValue(/0–2\.1 s/);
           const preview = await sample.inputValue();
           await capture(page, 'timing');
-          await tab('Scene');
-          await button(page, /Create storyboard/).click();
-          await expect(page.getByRole('textbox', { name:'Video prompt', exact:true })).toHaveValue(preview);
-          await tab('Shots');
-          await button(page, 'Clear').click();
+          await button(page, /Create board \+ prompt/).click();
+          await expect(button(page, 'Script saved')).toBeDisabled();
+          await expect(await openText(page)).toHaveValue(preview);
           assert.doesNotMatch(submissions[0].prompt, /Shot boundaries|10s AI video|2\.1 s/);
           assert.equal(submissions[0].storyboardScript?.cuts[1], 2.1);
           assert.match(submissions[0].prompt, /She turns\./);
-          assert.doesNotMatch(submissions[0].prompt, /She runs\./);
-          const choices = page.getByRole('group', {name:'Choose shots'});
-          await choices.getByRole('button', { name:/^Shot 2$/ }).click();
-          await choices.getByRole('button', { name:/^Shot 5$/ }).click();
-          await button(page, 'Revise selected shots with Milo').click();
+          assert.match(submissions[0].prompt, /She runs\./);
+          await picture(page, 2).click();
+          await picture(page, 5).click();
           await proposal(page, 'Suggest new actions');
-          assert.deepEqual(turns[1].draft.storyboard?.editShots, [2, 5]);
+          assert.deepEqual(turns[1].draft.storyboard?.editor?.selected, [2, 5]);
           assert.equal(turns[1].draft.references[0].label, 'Current board');
           const boardSource = turns[1].draft.references[0]?.ref;
           assert.ok(boardSource?.type === 'job-output');
           assert.equal(boardSource.jobId, submissions[0].jobId);
           await expect(page.getByLabel('Use shot 1', { exact: true })).toHaveCount(0);
-          await page.getByLabel('Use shot 5', { exact: true }).uncheck();
-          await expect(button(page, /Retouch 2 shots/)).toBeDisabled();
           await capture(page, 'milo-edit');
-          await button(page, 'Use checked directions').click();
           await expect(page.getByLabel('New direction for shot 2', { exact: true })).toHaveValue('She opens the door.');
-          await expect(page.getByLabel('New direction for shot 5', { exact: true })).toHaveValue('');
+          await expect(page.getByLabel('New direction for shot 5', { exact: true })).toHaveValue('Change the time of day.');
           assert.equal(submissions.length, 1);
+          await page.getByLabel('New direction for shot 5', { exact: true }).clear();
           await expect(button(page, /Retouch 2 shots/)).toBeDisabled();
           await page.getByLabel('New direction for shot 5', { exact: true }).fill('Show the wheels.');
-          await choices.getByRole('button', { name:/^Shot 1$/ }).click();
+          await picture(page, 1).click();
           await page.getByLabel('New direction for shot 1', { exact: true }).fill('Cut to the moon.');
-          await choices.getByRole('button', { name:/^Shot 1$/ }).click();
+          await picture(page, 1).click();
           await expect(button(page, /Retouch 2 shots/)).toBeEnabled();
+          const retouch = page.locator('[data-sticky-quote] [data-retouch-action]');
+          await expect(retouch).toContainText('$0.10');
+          await expect(retouch).toBeInViewport({ ratio: 0.96 });
+          await expect(page.locator('[data-assistance-message]')).toBeInViewport({ ratio: 0.95 });
           await expect(button(page, /Retouch 2 shots/)).toContainText('$0.10');
           await expect(page.getByText('One edit for 2 shots.', { exact: false })).toContainText('$0.20');
           await capture(page, 'edit');
@@ -87,27 +91,31 @@ test('Storyboard Maker keeps shot timing, selected edits and prompt text togethe
           assert.doesNotMatch(submissions[1].prompt, /Cut to the moon|Remove the train|Replace the setting|Show the sky|Change the time of day|She drops her bag/);
           assert.match(submissions[1].prompt, /Shot 2 direction: She opens the door/);
           assert.match(submissions[1].prompt, /Shot 5 direction: Show the wheels/);
+          await expect(button(page, 'Script saved')).toBeDisabled();
           await page.getByRole('combobox', { name:'Video model' }).selectOption('happywan');
           const model = page.getByRole('combobox', { name:'Video model' });
           const audio = page.getByRole('checkbox', { name:'Generate sound with the video' });
           await model.selectOption('kling-v4');
           await expect(audio).toHaveCount(0);
           await model.selectOption('happywan');
+          await picture(page, 2).click();
+          await button(page, 'Dialogue & sound').click();
           await audio.check();
-          await button(page, 'Ask Milo').click();
+          await button(page, 'Clear').click();
           await proposal(page, 'Refine the video prompt');
           assert.equal(turns.length, 3);
           assert.equal(turns[2].draft.workflow, 'storyboard');
-          assert.equal(turns[2].draft.settings.audio, true);
-          assert.equal(turns[2].draft.settings.resolution, '720p');
-          assert.notEqual(turns[0].sessionId, turns[2].sessionId);
+          assert.equal(turns[2].draft.storyboard?.editor?.sound, true);
+          assert.equal(turns[2].draft.storyboard?.editor?.resolution, '720p');
+          assert.equal(turns[0].sessionId, turns[2].sessionId);
+          assert.equal(turns[2].draft.storyboard?.editor?.videoTarget, 'happywan');
           const ref = turns[2].draft.references[0]?.ref;
           assert.ok(ref?.type === 'job-output');
           assert.equal(ref.jobId, submissions[1].jobId);
-          assert.match(turns[2].draft.text, /0–2\.1 s/);
-          assert.match(turns[2].draft.text, /\[2\.1–3\.5 s · panel 2, row 1 col 2\] Shot 2\. She opens the door/);
-          assert.match(turns[2].draft.text, /\[6\.5–8 s · panel 5, row 2 col 2\] Shot 5\. Show the wheels/);
-          const editor = page.getByRole('textbox', { name:'Video prompt', exact:true });
+          assert.match(turns[2].draft.storyboard?.editor?.videoPrompt!, /0–2\.1 s/);
+          assert.match(turns[2].draft.storyboard?.editor?.videoPrompt!, /\[2\.1–3\.5 s · panel 2, row 1 col 2\] Shot 2\. She opens the door/);
+          assert.match(turns[2].draft.storyboard?.editor?.videoPrompt!, /\[6\.5–8 s · panel 5, row 2 col 2\] Shot 5\. Show the wheels/);
+          const editor = await openText(page);
           await expect(editor).toHaveValue(/Keep motion fluid\./);
           const edited = await editor.inputValue() + '\nEnd on her face.';
           await editor.fill(edited);
@@ -121,7 +129,7 @@ test('Storyboard Maker keeps shot timing, selected edits and prompt text togethe
           await editor.fill(edited);
           await expect(cut).toBeEnabled();
           await capture(page, 'video');
-          await button(page, 'Export').click();
+          await button(page, 'Export to Create').click();
           const review = page.getByRole('dialog', { name: 'Ready for Create' });
           await expect(review).toBeVisible();
           await expect(review.locator('li')).toHaveCount(6);
@@ -145,22 +153,22 @@ test('Storyboard Maker keeps shot timing, selected edits and prompt text togethe
           assert.equal(transfer.engineId, 'happywan');
           assert.equal(transfer.resolution, '1080p');
           assert.match(await page.evaluate(() => (window as any).destination), /engine=happywan/);
-          await tab('Scene');
-          await button(page, 'Continue on a new board').click();
-          const subject = page.locator('#storyboard-scene');
+          await button(page, 'Next board').click();
+          const subject = page.locator('[data-assistance-message]');
           await expect(subject).toHaveValue('');
           await subject.fill('Inside the train, she opens the package.');
-          await button(page, /8 shots/).click();
+          await button(page, 'Use my text').click();
+          await page.getByLabel('Number of shots', { exact:true }).selectOption('8');
+          await page.getByLabel('Board duration', { exact:true }).selectOption('15');
           await capture(page, 'continue');
-          await button(page, /Create storyboard/).click();
+          await button(page, /Create board \+ prompt/).click();
           await expect.poll(() => submissions.length).toBe(3);
           assert.deepEqual(submissions[2].storyboardOperation, { kind:'continue', parentJobId:submissions[1].jobId });
           assert.equal(submissions[2].imageUrls?.[1], original(1));
           await expect(page.getByText(/Board 2 · 10–25 s/).first()).toBeVisible();
-          await expect(editor).toHaveValue(/0–2 s/);
+          await expect(await openText(page)).toHaveValue(/0–2 s/);
           await expect(editor).not.toHaveValue(/End on her face/);
           assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth <= window.innerWidth + 1),true);
-          await tab('Scene');
           const family = page.getByRole('navigation', { name: 'Boards in this scene' });
           await family.getByRole('button', {name:'Play boards · 25 s'}).click();
           const scene = page.getByRole('dialog', { name:'Boards in this scene' });
@@ -183,11 +191,13 @@ test('Storyboard Maker keeps shot timing, selected edits and prompt text togethe
           await capture(page, 'sequence');
           await family.getByRole('button', { name: 'Board 1', exact:true }).click();
           await expect(page.getByRole('combobox', { name:'Video model' })).toHaveValue('happywan');
+          await button(page,'Export to Create').click();
           await expect(page.getByRole('combobox', { name: 'Resolution' })).toHaveValue('1080p');
+          await page.keyboard.press('Escape');
+          await openText(page);
           await expect(editor).toHaveValue(edited);
-          await tab('Scene');
           await button(page, 'Before this edit').click();
-          await expect(editor).toHaveValue(preview);
+          await expect(await openText(page)).toHaveValue(preview);
           assert.equal(submissions.length, 3);
           assert.deepEqual(errors, []);
         } catch (error) {
@@ -238,7 +248,6 @@ test('a mouse or touch trim is one edit and only approved shot dialogue goes to 
       const page = await browser.newPage({ viewport: { width, height: touch ? 844 : 960 }, isMobile: touch, hasTouch: touch });
       page.setDefaultTimeout(7500);
       const { submissions, turns, errors, saved } = await storyboardBrowserNetwork(page);
-      const tab = (name: string) => page.getByRole('tab', { name, exact: true }).click();
       const prompt = page.getByRole('textbox', { name: 'Video prompt', exact: true });
       const line = page.getByRole('textbox', { name: 'Dialogue', exact: true });
       const sound = page.getByRole('textbox', { name: 'Sound', exact: true });
@@ -249,20 +258,22 @@ test('a mouse or touch trim is one edit and only approved shot dialogue goes to 
         await name.fill('The Last Departure');
         await name.press('Enter');
         await moveFirstCut(page, touch);
-        await tab('Shots');
-        await page.getByRole('group', { name: 'Shots', exact: true }).getByRole('button', { name: 'Shot 2' }).click();
+        await picture(page, 2).click();
         await button(page, 'Dialogue & sound').click();
+        await expect(line).toBeInViewport({ ratio: 0.9 });
+        await expect(page.locator('[data-scene-milo] .app-reference-add-compact')).toBeInViewport({ ratio: 0.95 });
         await page.getByRole('textbox', { name: 'Speaker' }).fill('June');
         await sound.fill('A distant whistle.');
-        await button(page, 'Write with Milo').click();
-        await proposal(page, 'Write a line');
+        await page.locator('[data-assistance-message]').fill('Write a line');
+        await button(page, 'Send message to Milo').click();
+        await expect(page.locator('[data-assistance-apply]')).toBeEnabled();
         assert.equal(turns.length, 1);
-        assert.equal(turns[0].draft.storyboard?.voice?.shot, 2);
-        assert.equal(turns[0].draft.storyboard?.voice?.speaker, 'June');
+        assert.deepEqual(turns[0].draft.storyboard?.editor?.selected, [2]);
+        assert.equal(turns[0].draft.storyboard?.editor?.cues?.[1]?.speaker, 'June');
         assert.equal(turns[0].draft.storyboard?.cuts[1], 2.4);
         assert.deepEqual(turns[0].draft.references, []);
         await expect(line).toHaveValue('');
-        await button(page, 'Use this line').click();
+        await page.locator('[data-assistance-apply]').click();
         await expect(line).toHaveValue('Hold that train!');
         await button(page, 'Extend this shot by 0.1 s').click();
         await expect(page.getByRole('slider', { name: 'Cut after shot 2' })).toHaveAttribute('aria-valuenow', '3.6');
@@ -273,30 +284,28 @@ test('a mouse or touch trim is one edit and only approved shot dialogue goes to 
         await page.getByRole('slider', { name: 'Cut after shot 1' }).press('ArrowLeft');
         await expect(line).toHaveValue('Hold that train!');
         await capture(page, 'dialogue');
-        await tab('Prompt');
+        await openText(page);
         await expect(prompt).toHaveValue(/\[2\.4–3\.5 s · panel 2, row 1 col 2\] Shot 2\.[^\n]+June: “Hold that train!” Sound: A distant whistle\./);
         const draft = await prompt.inputValue();
         assert.doesNotMatch(draft, /The Last Departure/);
         assert.equal(draft.match(/Hold that train!/g)?.length, 1);
         await expect(page.getByRole('checkbox', { name: 'Generate sound with the video' })).toBeChecked();
-        await tab('Scene');
-        await button(page, /Create storyboard/).click();
-        await expect(prompt).toHaveValue(draft);
+        await button(page, /Create board \+ prompt/).click();
+        await expect(button(page, 'Script saved')).toBeDisabled();
+        await expect(await openText(page)).toHaveValue(draft);
         assert.equal(submissions.length, 1);
         assert.doesNotMatch(submissions[0].prompt, /2\.4|The Last Departure|Hold that train|distant whistle|June|Shot boundaries|Shot 2 sound|Dialogue\/audio/);
         assert.equal(submissions[0].storyboardScript?.cues?.[1]?.line, 'Hold that train!');
-        await page.locator('[data-cut-editor] button[aria-pressed]').nth(1).click();
-        await button(page, 'Dialogue & sound').click();
+        await picture(page, 2).click();
         await expect(line).toHaveValue('Hold that train!');
         await line.fill('Wait!');
         await page.getByRole('checkbox', {name:'Silence for this shot'}).check();
-        await tab('Prompt');
+        await openText(page);
         await expect(prompt).toHaveValue(/\[2\.4–3\.5 s · panel 2, row 1 col 2\][^\n]+Silence\./);
         await expect(prompt).not.toHaveValue(/June|Hold that train|Wait!|distant whistle/);
-        await page.locator('[data-editor-shot="2"] button').first().click();
         await page.getByRole('checkbox', {name:'Silence for this shot'}).uncheck();
         await expect(line).toHaveValue('Wait!');
-        await tab('Prompt');
+        await openText(page);
         const revised = draft.replace('Hold that train!', 'Wait!');
         await expect(prompt).toHaveValue(revised);
         await prompt.fill(revised + '\nEnd on a close-up.');
@@ -314,7 +323,7 @@ test('a mouse or touch trim is one edit and only approved shot dialogue goes to 
         await archive.locator('img').first().evaluate((element: HTMLImageElement) => element.decode());
         await capture(page, 'archive');
         await archive.getByRole('button', { name: /The Last Departure/ }).click();
-        await expect(prompt).toHaveValue(revised + '\nEnd on a close-up.');
+        await expect(await openText(page)).toHaveValue(revised + '\nEnd on a close-up.');
         await expect(button(page, 'Script saved')).toBeDisabled();
         await page.getByRole('slider', { name: 'Cut after shot 1' }).press('ArrowLeft');
         await expect(prompt).toHaveValue(/\[2\.3–3\.5 s · panel 2, row 1 col 2\][^\n]+June: “Wait!”/);
@@ -323,7 +332,7 @@ test('a mouse or touch trim is one edit and only approved shot dialogue goes to 
         assert.equal(saved[1]?.version, 1);
         assert.equal(saved[1]?.script.cuts[1], 2.3);
         await button(page, 'Next board').click();
-        await expect(page.locator('#storyboard-scene')).toHaveValue('');
+        await expect(page.locator('[data-assistance-message]')).toHaveValue('');
         await expect(page.getByRole('button', { name: /The Last Departure/ })).toBeVisible();
         assert.equal(submissions.length, 1);
         assert.deepEqual(errors, []);
@@ -356,11 +365,12 @@ test('the pencil retouches just one shot at the displayed rate and preserves an 
         };
         try {
           await page.goto(fixture.url + '/?example=high-tide');
-          const create = button(page, /Create storyboard/);
+          const create = button(page, /Create board \+ prompt/);
           await expect(create).toContainText('$0.33');
           await expect(rates).toContainText('Edit 1 shot $0.10');
           await expect(rates).toContainText('Edit 2 shots $0.10');
-          await expect(page.getByText('One image · 3 × 2 grid', { exact: false })).toBeVisible();
+          await expect(page.locator('[data-editor-shot]')).toHaveCount(6);
+          await page.locator('[data-storyboard-model]').selectOption('happywan');
           await rates.getByRole('button').first().click();
           await expect(rates.locator('dl')).toContainText('$0.12');
           await expect(rates.locator('dl')).toContainText('$0.22');
@@ -369,6 +379,8 @@ test('the pencil retouches just one shot at the displayed rate and preserves an 
           await onScreen();
           await create.click();
           const prompt = page.getByRole('textbox', { name: 'Video prompt', exact: true });
+          await expect(button(page, 'Script saved')).toBeDisabled();
+          await openText(page);
           await expect(prompt).toBeVisible();
           const initial = await prompt.inputValue();
           await expect(button(page, 'Script saved')).toBeDisabled();
@@ -404,14 +416,14 @@ test('the pencil retouches just one shot at the displayed rate and preserves an 
           await capture(page, 'one-shot');
           assert.equal(requests.length, estimates, 'typing and changing the selection reuse the estimate');
           await editOne.click();
-          await expect(prompt).toHaveValue(/The conductor sees her/);
+          await expect(page.locator('[data-timed-prompt]')).toContainText('The conductor sees her');
+          await expect(await openText(page)).toHaveValue(/The conductor sees her/);
           assert.equal(submissions.length, 2);
           assert.deepEqual(submissions[1].storyboardOperation, { kind: 'edit', parentJobId: submissions[0].jobId, panels: [3], render: 'selection' });
           assert.doesNotMatch(submissions[1].prompt, /Do not submit|Shot boundaries/);
           assert.deepEqual(submissions[1].storyboardScript?.cuts, submissions[0].storyboardScript?.cuts);
-          await page.getByRole('tab', { name: 'Scene', exact: true }).click();
           await button(page, 'Before this edit').click();
-          await expect(prompt).toHaveValue(initial);
+          await expect(await openText(page)).toHaveValue(initial);
           await button(page, 'Export to Create').click();
           const modal = page.getByRole('dialog', { name: 'Ready for Create' });
           await expect(modal.getByRole('img', { name: 'Storyboard reference' })).toHaveAttribute('src',
@@ -420,7 +432,7 @@ test('the pencil retouches just one shot at the displayed rate and preserves an 
           await expect(modal).toHaveCount(0);
           assert.equal(new URL(page.url()).searchParams.get('job'), submissions[0].jobId);
           await page.reload();
-          await expect(prompt).toHaveValue(initial);
+          await expect(await openText(page)).toHaveValue(initial);
           await expect(button(page, 'Script saved')).toBeDisabled();
           assert.equal(new URL(page.url()).searchParams.has('job'), false);
           assert.equal(saved.length, 0, 'opening a saved version must not write an unchanged script');
@@ -443,36 +455,37 @@ test('High Tide is a usable example, but never the reference for a replacement s
     const page = await browser.newPage({ viewport: { width: 1440, height: 960 } });
     page.setDefaultTimeout(7500);
     const { submissions, errors } = await storyboardBrowserNetwork(page);
-    const scene = page.getByRole('tab', { name: 'Scene', exact: true });
-    const video = page.getByRole('tab', { name: 'Prompt', exact: true });
-    const script = page.getByRole('textbox', { name: 'Video prompt', exact: true });
+    const script = videoText(page);
     const pictures = page.locator('[data-editor-shot] img');
     await page.goto(fixture.url);
+    await expect(page.locator('[data-assistance-message]')).toBeVisible();
+    await expect(pictures).toHaveCount(0);
+    await expect(page.locator('body')).not.toContainText('courier');
+    await expect(page.locator('[data-timed-prompt]')).toHaveCount(0);
+    await button(page, 'Explore an example').click();
     await expect(pictures).toHaveCount(6);
-    await video.click();
-    await expect(script).toHaveValue(/courier/);
+    await expect(await openText(page)).toHaveValue(/courier/);
     const authored = await script.inputValue() + '\nFinish on a freeze frame.';
     await script.fill(authored);
+    await picture(page, 1).click();
     await button(page, 'Dialogue & sound').click();
-    await video.click();
     await expect(script).toHaveValue(authored);
     await button(page, 'Export to Create').click();
     const modal = page.getByRole('dialog');
     await expect(modal.getByRole('img', { name: 'Storyboard reference' })).toHaveAttribute('src', /high-tide/);
     await page.keyboard.press('Escape');
-    await scene.click();
-    await page.locator('#storyboard-scene').fill('The chess player presses her clock.');
+    await button(page, 'Start my own board').click();
+    await page.locator('[data-assistance-message]').fill('The chess player presses her clock.');
+    await button(page, 'Use my text').click();
     await expect(pictures).toHaveCount(0);
-    await video.click();
-    await expect(script).toHaveValue(/chess player/);
-    await expect(script).toHaveValue(/freeze frame/);
-    assert.doesNotMatch(await script.inputValue(), /courier|manta|satchel|raincoat/i);
+    await expect(await openText(page)).toHaveValue(/chess player/);
+    assert.doesNotMatch(await script.inputValue(), /courier|manta|satchel|raincoat|freeze frame/i);
     await button(page, 'Export to Create').click();
     await expect(modal).toBeVisible();
     await expect(modal.getByRole('img', { name:'Storyboard reference' })).toHaveCount(0);
     await expect(modal.getByRole('button', { name:'Open in Create' })).toHaveCount(0);
-    await modal.getByRole('button', { name:/Go to scene/ }).click();
-    await expect(scene).toHaveAttribute('aria-selected', 'true');
+    await modal.getByRole('button', { name:/Back to Milo/ }).click();
+    await expect(page.locator('[data-assistance-message]')).toBeVisible();
     assert.equal(submissions.length, 0);
     assert.deepEqual(errors, []);
   } finally { await browser.close(); await fixture.close(); }
@@ -495,27 +508,19 @@ test('Kling 4.5 opens a saved crop only on explicit export, keeps its timed text
           return requests.length === 1 ? route.fulfill({ status: 503 }) : route.fulfill({ json: { ok: true, frame } });
         });
         await page.goto(fixture.url + '/?example=high-tide');
-        const create = button(page, /Create storyboard/);
-        const advanced = page.locator('summary').filter({ hasText: 'Advanced' });
-        await advanced.click();
-        const extra = page.getByRole('checkbox', { name: /separate HD start/ });
-        await expect(extra).not.toBeChecked();
-        await expect(page.getByText('+$0.12', { exact: true })).toBeVisible();
+        const create = button(page, /Create board \+ prompt/);
+        await expect(page.getByRole('checkbox', { name: /separate HD start/ })).toHaveCount(0);
+        await expect(page.getByText('+$0.12', { exact: true })).toHaveCount(0);
         await expect(create).toContainText('$0.33');
-        await extra.check();
-        await expect(create).toContainText('$0.45');
-        await extra.uncheck();
-        await expect(create).toContainText('$0.33');
-        await advanced.click();
         await create.click();
         const model = page.getByRole('combobox', { name: 'Video model' });
         await model.selectOption('kling-v4-5-preview');
-        const text = page.getByRole('textbox', { name: 'Video prompt', exact: true });
+        const text = await openText(page);
         await expect(text).toHaveValue(/Start from the attached first frame/);
         const prompt = await text.inputValue();
         assert.match(prompt, /\[0–2 s\] Shot 1/);
         assert.doesNotMatch(prompt, /grid|row 1|col 1|@Image1/);
-        await button(page, 'Export').click();
+        await button(page, 'Export to Create').click();
         const modal = page.getByRole('dialog', { name: 'Ready for Create' });
         await expect(modal.locator('[data-opening-crop]')).toBeVisible();
         await expect(modal).toContainText('1248×702');
@@ -545,10 +550,184 @@ test('Kling 4.5 opens a saved crop only on explicit export, keeps its timed text
         assert.equal(saved[0].script.destination?.target, 'kling-v4-5-preview');
         await page.reload();
         await expect(model).toHaveValue('kling-v4-5-preview');
-        await expect(text).toHaveValue(prompt);
+        await expect(await openText(page)).toHaveValue(prompt);
         assert.equal(requests.length, 2);
         assert.deepEqual(errors, []);
       } finally { await browser.close(); }
     }
   } finally { await fixture.close(); }
+});
+
+test('a 45 s project keeps three approved boards, three clocks and one complete export after reopening', { timeout: 75_000 }, async () => {
+  const fixture = await startStoryboardBrowser();
+  const browser = await chromium.launch();
+  const page = await browser.newPage({ viewport: { width:1440, height:960 } });
+  page.setDefaultTimeout(7500);
+  const { submissions, turns, saved, errors, history } = await storyboardBrowserNetwork(page);
+  try {
+    await page.goto(fixture.url);
+    await page.getByLabel('Number of boards', {exact:true}).selectOption('45');
+    await expect(page.locator('[data-storyboard-schedule]')).toContainText('30–45 s');
+    await expect(page.locator('[data-storyboard-maker]')).toContainText('$0.99');
+    await button(page, '9:16').click();
+    await expect(page.locator('[data-storyboard-model]')).toHaveValue('happywan');
+    assert.equal(submissions.length,0);
+    for (let i=0; i<3; i++) {
+      if (i) await button(page, 'Next board').click();
+      await proposal(page, 'Write board ' + (i + 1));
+      const draft = turns.at(-1)!.draft;
+      const scene = draft.storyboard!;
+      assert.equal(scene.editor?.seconds, 15);
+      assert.equal(scene.editor?.boards, 3);
+      assert.equal(scene.editor?.firstSecond, i * 15);
+      assert.equal(scene.editor?.aspectRatio, '9:16');
+      assert.equal(scene.editor?.state, 'draft');
+      assert.equal(scene.editor?.videoTarget, 'happywan');
+      assert.equal(scene.board, i + 1);
+      assert.equal(turns.at(-1)!.sessionId, turns[0].sessionId);
+      assert.equal(draft.references.length, i);
+      assert.deepEqual(scene.editor?.linkedBoards?.map(row => [row.number,row.firstSecond]) ?? [],
+        Array.from({length:i},(_, j) => [j + 1, j * 15]));
+      if (i===2) {
+        const earlier = draft.references[1];
+        assert.equal(earlier.label,'Board 1');
+        assert.equal(earlier.ref?.type,'job-output');
+        assert.equal(earlier.ref.jobId,submissions[0].jobId);
+        assert.equal(scene.editor!.linkedBoards![0].slot,1);
+        assert.equal(scene.editor!.linkedBoards![1].slot,0);
+        assert.match(scene.editor!.linkedBoards![1].sound?.[1] ?? '', /Hold that train/);
+      }
+      if (i) {
+        const previous = draft.references[0];
+        assert.equal(previous.label, 'Previous board');
+        assert.equal(previous.ref?.type, 'job-output');
+        assert.equal(previous.ref.jobId, submissions[i-1].jobId);
+      }
+      assert.equal(submissions.length,i);
+      if (i===1) await proposal(page, 'Write a line');
+      if (i===2) await capture(page,'third-draft');
+      await button(page, /Create board \+ prompt/).click();
+      await expect(button(page,'Next board')).toBeVisible();
+      assert.equal(submissions.length,i + 1);
+      const body = submissions[i];
+      assert.equal(body.numImages,1);
+      assert.equal(body.imageUrls.length, i ? 2 : 1, 'earlier boards are for Milo, only the immediate parent guides generation');
+      assert.equal(body.storyboardScript?.plannedBoards,3);
+      assert.equal(body.storyboardScript?.cuts.at(-1),15);
+      assert.doesNotMatch(body.prompt, /Hold that train!|Write board|AUDIO 2/);
+      if (i) assert.deepEqual(body.storyboardOperation, { kind:'continue', parentJobId:submissions[i-1].jobId });
+      if (!i) {
+        const current = await openText(page);
+        await current.fill(await current.inputValue() + '\nEnd the first part in darkness.');
+      }
+    }
+    assert.equal(saved[0]?.jobId, submissions[0].jobId);
+    await expect(button(page,'Play boards · 45 s')).toBeVisible();
+    // Simulate reopening a film whose three sheets are all older than the
+    // initial library page. The only other route is an exact owned job lookup.
+    const lookups: string[] = [];
+    await page.route('**/api/media-library/recent-outputs*', async route => {
+      const id = new URL(route.request().url()).searchParams.get('jobId');
+      if (id) lookups.push(id);
+      await route.fulfill({ json:{ ok:true, outputs:history.filter(row => row.jobId === id), nextCursor:'recent' } });
+    });
+    await page.goto(fixture.url + '/?job=' + submissions[2].jobId);
+    await expect(button(page,'Play boards · 45 s')).toBeVisible();
+    assert.deepEqual(lookups, submissions.map(row => row.jobId).reverse());
+    const prompt = await page.locator('[data-film-prompt] textarea').inputValue();
+    assert.match(prompt, /End the first part in darkness/);
+    assert.match(prompt, /Hold that train!/);
+    assert.equal(prompt.match(/^\[/gm)?.length,18);
+    await capture(page, 'three-boards');
+    await button(page, 'Export to Create').click();
+    const modal = page.getByRole('dialog',{ name: 'Ready for Create' });
+    await expect(modal.locator('[data-film-sheets] img')).toHaveCount(3);
+    await modal.locator('[data-film-scope] button').first().click();
+    await expect(modal.locator('li')).toHaveCount(6);
+    await modal.locator('[data-film-scope] button').last().click();
+    await expect(modal.locator('li')).toHaveCount(18);
+    await modal.getByLabel('Video model for the full sequence').selectOption('happywan-prime');
+    await capture(page, 'three-export');
+    await modal.getByRole('button',{name:'Open in Create'}).click();
+    await expect(modal).toHaveCount(0);
+    const handoff = await page.evaluate(key => JSON.parse(sessionStorage.getItem(key + ':owner')!), STORYBOARD_GENERATOR_HANDOFF_STORAGE_KEY);
+    assert.equal(handoff.prompt, prompt);
+    assert.equal(handoff.durationSec,45);
+    assert.equal(handoff.engineId,'happywan-prime');
+    assert.equal(handoff.aspectRatio,'9:16');
+    assert.deepEqual([handoff.jobId, ...handoff.film.following.map((item:{jobId:string}) => item.jobId)],submissions.map(row=>row.jobId));
+    assert.equal(submissions.length,3);
+    assert.deepEqual(errors,[]);
+  } catch (error) {
+    await capture(page,'film-error');
+    console.error(errors,(await page.locator('body').innerText()).slice(0,1000));
+    throw error;
+  } finally { await browser.close(); await fixture.close(); }
+});
+
+test('the Create reference picker sends Milo the selected images and format. A fresh board starts a separate chat', { timeout: 55_000 }, async () => {
+  const fixture = await startStoryboardBrowser();
+  const browser = await chromium.launch();
+  const page = await browser.newPage({ viewport: { width:1280, height:880 } });
+  page.setDefaultTimeout(7500);
+  const { submissions, turns, errors } = await storyboardBrowserNetwork(page);
+  try {
+    let count = 0;
+    const asset = (i: number) => ({ kind:'image', type:'asset', assetId:'ma_' + String(i).repeat(32) });
+    await page.route('**/api/uploads/image', async route => {
+      count++;
+      return route.fulfill({ json:{ ok:true, asset:{ ref:asset(count), width:900, height:900,
+        url:fixture.url + '/uploads/' + count + '.webp', name:'Reference ' + count } } });
+    });
+    await page.goto(fixture.url);
+    await expect(page.locator('[data-assistance-message]')).toBeVisible();
+    await expect(page.locator('[data-timed-prompt]')).toHaveCount(0);
+    await expect(page.locator('[data-scene-milo]')).not.toContainText('courier');
+    const plus = page.locator('[data-scene-milo] .app-reference-add-compact');
+    for (let i=0; i<2; i++) {
+      if (await plus.getAttribute('aria-expanded') !== 'true') await plus.click();
+      const slots = page.locator('.app-reference-popup input[type=file]');
+      const received = page.waitForResponse('**/api/uploads/image');
+      await slots.first().setInputFiles(join('frontend/public/assets/tools/atelier-v1', 'tide-0' + (i+1) + '.webp'));
+      await received;
+      await expect(page.locator('[data-scene-milo] .app-reference-selected-manage')).toHaveCount(i+1);
+    }
+    await page.keyboard.press('Escape');
+    await button(page,'9:16').click();
+    await page.getByLabel('Board duration',{exact:true}).selectOption('12');
+    await page.getByRole('slider',{ name:'Cut after shot 1',exact:true }).press('ArrowRight');
+    await proposal(page,'A woman at sea.');
+    const first = turns[0];
+    assert.equal(first.draft.text, '', 'an empty grid is not an existing creative brief');
+    assert.deepEqual(first.draft.references.map(r => r.ref),[asset(1),asset(2)]);
+    assert.equal(first.draft.storyboard?.editor?.aspectRatio,'9:16');
+    assert.equal(first.draft.storyboard?.editor?.seconds,12);
+    assert.equal(first.draft.storyboard?.cuts[1],2.5);
+    assert.doesNotMatch(JSON.stringify(first),/high-tide|courier|\/uploads\//i);
+    await button(page,'16:9').click();
+    await proposal(page,'Write a line');
+    const second = turns[1];
+    assert.equal(second.sessionId, first.sessionId);
+    assert.deepEqual(second.draft.references.map(r => r.ref),[asset(1),asset(2)]);
+    assert.equal(second.draft.storyboard?.editor?.aspectRatio,'16:9');
+    await expect(page.locator('[data-timed-prompt]')).toContainText('Hold that train!');
+    await expect(page.locator('[data-assistance-transcript]')).toContainText('A woman at sea.');
+    await capture(page,'reference-chat');
+    await page.locator('[data-assistance-message]').fill('Unsent details about the sea');
+    page.once('dialog', dialog => dialog.accept());
+    await button(page,'New board').click();
+    await expect(page.locator('[data-assistance-message]')).toHaveValue('');
+    await expect(page.locator('[data-assistance-transcript]')).not.toContainText('A woman at sea.');
+    await expect(page.locator('[data-scene-milo] .app-reference-selected-manage')).toHaveCount(0);
+    await proposal(page,'Two people in a desert.');
+    assert.notEqual(turns[2].sessionId, first.sessionId);
+    assert.deepEqual(turns[2].draft.references,[]);
+    assert.doesNotMatch(JSON.stringify(turns[2]), /train|sea\b|courier|high-tide/i);
+    assert.equal(submissions.length,0);
+    assert.deepEqual(errors,[]);
+  } catch (error) {
+    await capture(page,'refs-error');
+    console.error(errors,(await page.locator('body').innerText()).slice(0,1000));
+    throw error;
+  } finally { await browser.close(); await fixture.close(); }
 });

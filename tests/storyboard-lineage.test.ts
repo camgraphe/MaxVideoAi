@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { storyboardLineage, storyboardPlayback } from '../frontend/src/components/tools/storyboard/_lib/storyboard-lineage';
+import { missingFilmParent, storyboardLineage, storyboardPlayback } from '../frontend/src/components/tools/storyboard/_lib/storyboard-lineage';
 import { storyboardSnapshot } from '../frontend/src/components/tools/storyboard/_lib/storyboard-revision';
 import type { StoryboardRecentOutput } from '../frontend/src/components/tools/storyboard/_hooks/useStoryboardRecentOutputs';
 import type { StoryboardSequence } from '../frontend/lib/storyboard-sequence';
@@ -40,4 +40,32 @@ test('missing ancestors, annotated boards and inconsistent timing never silently
   const old = { ...revision, storyboard: { ...revision.storyboard, layout: undefined } };
   assert.equal(storyboardPlayback(lineage(final, [second, old])), undefined);
   assert.equal(storyboardPlayback(lineage(first, [revision, second, other])), undefined);
+});
+
+test('reopening a third board recomputes offsets after a saved retime and a local trim on another board', () => {
+  const saved = { ...revision, storyboard:{ ...revision.storyboard,
+    script:{ cuts:[0,2,4,6,8,10,12] }, durationSec:12 } };
+  const cuts = { c:[0,1.3,3,5,7,9,11,13,14], e:[0,3.8,7.5,11,15] };
+  const boards = storyboardLineage('e', storyboardSnapshot(final.storyboard, false), final, [first, saved, other, second],
+    id => cuts[id as keyof typeof cuts]);
+  assert.deepEqual(boards.map(b => [b.jobId, b.start, b.end]), [['b',0,12],['c',12,26],['e',26,41]]);
+  const playback = storyboardPlayback(boards)!;
+  assert.equal(playback.durationSec, 41);
+  assert.equal(playback.cuts[7], 13.3);
+  assert.equal(playback.cuts[15], 29.8);
+});
+
+test('film restoration requests exact missing parents and stops at another branch, loop or invalid history', () => {
+  const head = final.storyboard!.sequence!;
+  assert.equal(missingFilmParent('e', head, [other, first]), 'c');
+  assert.equal(missingFilmParent('e', head, [other, second, first]), 'b');
+  assert.equal(missingFilmParent('e', head, [revision, second]), undefined);
+  for (const parent of [output('c', 6), output('c', 6, { ...head, number:2, previousJobId:'e' }),
+    output('c', 6, { ...head, number:2, rootJobId:'other', previousJobId:'b' })]) {
+    assert.equal(missingFilmParent('e', head, [parent]), undefined);
+  }
+  for (const previousJobId of ['e', '/private/file', undefined]) {
+    assert.equal(missingFilmParent('e', { ...head, previousJobId }, []), undefined);
+  }
+  assert.equal(missingFilmParent('e', { ...head, number:4 }, []), undefined);
 });

@@ -2,7 +2,7 @@
 'use client';
 
 import { useState, type CSSProperties, type ReactNode } from 'react';
-import { CheckCircle2, ChevronsLeftRight, Download, Expand, FileImage, ImagePlus, LayoutGrid, Maximize2, MessageSquare, Pencil, RectangleHorizontal } from 'lucide-react';
+import { CheckCircle2, ChevronsLeftRight, Download, Expand, FileImage, LayoutGrid, Maximize2, MessageSquare, Pencil, RectangleHorizontal } from 'lucide-react';
 import { storyboardSampleSheet } from '@/lib/storyboard-sample-sheet';
 import type { StoryboardExample } from '@/lib/storyboard-example';
 import { storyboardGrid, visualBoardSize, type GridCount } from '@/lib/storyboard-grid';
@@ -27,11 +27,11 @@ type Props = {
   inspect: (i: number, multiple: boolean) => void;
   onDownload: () => void;
   focused: boolean; setFocused: (value: boolean) => void;
-  notice?: ReactNode; onVideo: () => void;
+  notice?: ReactNode; onVideo: () => void; settings?: ReactNode; rail?: ReactNode; empty?: ReactNode;
 };
 
 export function StoryboardStage({ copy, title, count, portrait, player, script, onCuts, disabled, timingLinked, onDrag,
-  output, example, annotated, directions, labels, editing, edit, inspect, onDownload, focused, setFocused, notice, onVideo }: Props) {
+  output, example, annotated, directions, labels, editing, edit, inspect, onDownload, focused, setFocused, notice, onVideo, settings, rail, empty }: Props) {
   const { cuts } = script;
   const [dialog, show] = useState(false);
   const [fullSheet, setSheet] = useState(annotated && Boolean(output));
@@ -40,7 +40,7 @@ export function StoryboardStage({ copy, title, count, portrait, player, script, 
   const grid = storyboardGrid(count, portrait);
   const size = visualBoardSize(count, portrait, 1536);
   const original = output?.width && output.height ? output.width / output.height : size.width / size.height;
-  const sheet = output?.url ?? (example ? storyboardSampleSheet(count, portrait, example.rescue).src : null);
+  const sheet = output?.url ?? (example ? storyboardSampleSheet(count, portrait, example.rescue, example.part).src : null);
   const aspect = sheet ? original * grid.rows / grid.columns : portrait ? 9 / 16 : 16 / 9;
   const selected = player.index;
   const viewer = { copy, start: selected, durationSec: player.end, cuts, play: false, onClose: () => show(false) };
@@ -55,7 +55,7 @@ export function StoryboardStage({ copy, title, count, portrait, player, script, 
         aria-label={`${copy.shotLabel} ${i + 1} · ${label}`} disabled={disabled}
         onClick={event => inspect(i, event.shiftKey || event.metaKey || event.ctrlKey)}>
         {sheet ? <StoryboardFrame src={sheet} count={count} portrait={portrait} index={i} label={asset?.beat || label}/> :
-            <span className={s.empty}>{directions[i] || <><ImagePlus size={27}/>{copy.addDirection}</>}</span>}
+            <span className={s.empty}>{directions[i] || <span className={s.emptyNumber}>{shotNumber(i + 1)}</span>}</span>}
       </button>
       <button type="button" data-edit={i + 1} className={s.label} onClick={() => edit(i, false)} disabled={disabled}
         title={directions[i] || copy.editShot} aria-label={`${copy.editShot} ${i + 1}`}>
@@ -84,10 +84,11 @@ export function StoryboardStage({ copy, title, count, portrait, player, script, 
         </button>}
       </div>
     </div>
+    {rail}
     {notice}
-    <div className={s.mat} data-count={count} data-portrait={portrait}
+    <div className={s.mat} data-sheet={Boolean(sheet)} data-count={count} data-portrait={portrait}
       style={{ '--columns': columns, '--ratio': aspect, '--span': columns * aspect / 2 } as CSSProperties}>
-      {fullSheet && sheet ? <div className={s.sheet}>
+      {empty || (fullSheet && sheet ? <div className={s.sheet}>
         <img src={sheet} alt={copy.showBoard} width={output?.width ?? size.width} height={output?.height ?? size.height}/>
       </div> : focused ? <div className={s.focus}>
         {shot(selected)}
@@ -95,9 +96,10 @@ export function StoryboardStage({ copy, title, count, portrait, player, script, 
           <span>{directions[selected]}</span>
           {cues[selected] && <button type="button" onClick={() => edit(selected, true)}><MessageSquare size={15}/> {cues[selected]}</button>}
         </div>
-      </div> : <div className={s.grid}>{grid.cells.map((_, i) => shot(i))}</div>}
+      </div> : <div className={s.grid}>{grid.cells.map((_, i) => shot(i))}</div>)}
     </div>
     <div className={s.bottom}>
+      {settings}
       <StoryboardTransport {...controls} format={portrait ? '9:16' : '16:9'}/>
       <StoryboardTiming {...controls}/>
       {!timingLinked && <button className={s.warning} type="button" onClick={onVideo}><ChevronsLeftRight size={14}/> {copy.manualWarning}</button>}

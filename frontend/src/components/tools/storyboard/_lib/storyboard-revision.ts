@@ -1,4 +1,4 @@
-import { shotTimingLine } from '@/lib/storyboard-timing';
+import { isStoryboardDuration, shotTimingLine } from '@/lib/storyboard-timing';
 import { isGridCount, storyboardGrid, VISUAL_BOARD_MARKER, visualBoardOrder } from '@/lib/storyboard-grid';
 import type { StoryboardGeneratorHandoffDraft } from '@/lib/storyboard-generator-handoff';
 
@@ -6,7 +6,7 @@ import type { StoryboardGeneratorHandoffDraft } from '@/lib/storyboard-generator
 // belong to the next board, including when a historical board has no metadata.
 export function storyboardSnapshot(draft: StoryboardGeneratorHandoffDraft | null | undefined, portrait: boolean) {
   return {
-    structured: Boolean(draft?.frameCount && isGridCount(draft.frameCount) && draft.durationSec && [6, 10, 15].includes(draft.durationSec)),
+    structured: Boolean(draft?.frameCount && isGridCount(draft.frameCount) && isStoryboardDuration(draft.durationSec)),
     sequence: draft?.sequence,
     script: draft?.script,
     scriptVersion: draft?.scriptVersion ?? 0,

@@ -1,22 +1,23 @@
 import { useState } from 'react';
-import type { StoryboardDestinationId, StoryboardVideoResolution } from '@/lib/storyboard-destinations';
-import type { StoryboardCues } from '@/lib/storyboard-script';
+import type { StoryboardPreset, StoryboardVideoResolution } from '@/lib/storyboard-destinations';
+import type { PlannedBoards, StoryboardCues } from '@/lib/storyboard-script';
 import type { ReviewedVideoPrompt } from '../_lib/storyboard-review';
 
 export type Review = {
+  plannedBoards?: PlannedBoards;
   name?: string;
   cues?: StoryboardCues;
-  destination?: StoryboardDestinationId;
+  destination?: StoryboardPreset;
   resolution?: StoryboardVideoResolution;
   openingOnly?: boolean;
-  useOpening?: boolean;
   generateAudio?: boolean;
   cuts?: number[];
+  latestPrompt?: string;
   prompts?: Record<string, ReviewedVideoPrompt>;
 };
 
-export function storyboardDraftKey(key: number, count: number, orientation: string, example: boolean) {
-  return ['draft', key, count, orientation, example].join('/');
+export function storyboardDraftKey(key: number, count: number, orientation: string, example: boolean, number = 1) {
+  return ['draft', key, count, orientation, example, number].join('/');
 }
 
 /** Per version and per owner (the parent is keyed by account). No private text or URLs in local storage. */
@@ -35,7 +36,7 @@ export function useStoryboardReview(version: string | null) {
     });
   }
   return {
-    version, current, change, replace: (value: Review, key = version) => change(value, true, key),
+    version, current, change, forBoard: (id: string) => reviews.get(id), replace: (value: Review, key = version) => change(value, true, key),
     nameFor: (id: string) => reviews.get(id)?.name,
     reviewedCuts: (id: string) => reviews.get(id)?.cuts,
     destinationFor: (id?: string | null) => id ? reviews.get(id)?.destination : undefined,

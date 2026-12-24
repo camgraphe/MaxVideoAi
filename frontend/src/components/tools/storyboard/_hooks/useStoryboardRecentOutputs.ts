@@ -1,6 +1,8 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { missingFilmParent } from '../_lib/storyboard-lineage';
+import type { StoryboardSequence } from '@/lib/storyboard-sequence';
 import { replaceStoryboardJob } from '../_lib/storyboard-target';
 import { authFetch } from '@/lib/authFetch';
 import type { CaptureStoryboardAccountRequest } from './useStoryboardAccountScope';
@@ -43,6 +45,8 @@ type StoryboardRecentOutputsResponse = {
 const STORYBOARD_RECENT_OUTPUTS_URL = '/api/media-library/recent-outputs?limit=18&kind=image&surface=storyboard';
 
 type InitialSelection = {
+  activeJobId?: string | null;
+  activeSequence?: StoryboardSequence;
   jobId?: string;
   onOpen: (output: StoryboardRecentOutput) => void;
   onMissing: () => void;
@@ -85,7 +89,7 @@ export function useStoryboardRecentOutputs(captureAccountRequest: CaptureStorybo
       if (page && 'jobId' in page) {
         const match = nextOutputs.find(output => output.jobId === page.jobId);
         if (!match) throw new Error('board_unavailable');
-        setOutputs(previous => previous.some(row => row.id === match.id) ? previous : [...previous, match]);
+        setOutputs(previous => [...previous.filter(row => row.id !== match.id), match]);
         return [match];
       }
       setCursor(payload.nextCursor ?? null);
@@ -120,6 +124,14 @@ export function useStoryboardRecentOutputs(captureAccountRequest: CaptureStorybo
     void initialize();
     return () => { active = false; sequence.current += 1; };
   }, [refresh, read, requested, captureAccountRequest]);
+
+  // The most recent page can omit the first two boards of an older film.
+  // Read each by its exact, owner-verified id. Stop on a gap or error. Do
+  // not move the selection, consume the pagination cursor or retry in a loop.
+  const parent = missingFilmParent(initial?.activeJobId ?? null, initial?.activeSequence, outputs);
+  useEffect(() => {
+    if (parent && !opening && !loading && !error) void read({ jobId: parent });
+  }, [parent, opening, loading, error, read]);
 
   return {
     outputs,

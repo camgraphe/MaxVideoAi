@@ -1,9 +1,9 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import type { StoryboardCues } from '@/lib/storyboard-script';
+import type { PlannedBoards, StoryboardCues } from '@/lib/storyboard-script';
 import type { StoryboardLayout } from '@/lib/storyboard-grid';
-import { storyboardCuts } from '@/lib/storyboard-timing';
+import { retimeStoryboardCuts, storyboardCuts } from '@/lib/storyboard-timing';
 import { storyboardExample } from '@/lib/storyboard-example';
 import type { StoryboardStyle } from '../_lib/storyboard-prompt';
 import type { StoryboardFrameCount } from '../_lib/storyboard-templates';
@@ -13,8 +13,26 @@ import type { StoryboardBrief as Brief } from './useStoryboardGuestDraft';
 
 const blank: Brief = { subject: '', action: '', dialogue: '', visualNotes: '', style: 'cinema', byLength: {} };
 
-function exampleBrief(locale: string, rescue = false): Brief {
-  const example = storyboardExample(locale, 6, rescue);
+// Keep a single list of authored shot data across grid sizes. A 6 → 4
+// detour must not throw away the latest two lines, even on a later jump
+// directly to 8. Null cues deliberately clear old sound rather than inherit it.
+function resizeShots<T>(values: Partial<Record<StoryboardFrameCount, T[] | undefined>>,
+  count: StoryboardFrameCount, next: StoryboardFrameCount, empty: T) {
+  const existing = values[count];
+  const longest = values[8] ?? values[6] ?? values[4];
+  if (!longest) return values;
+  const merged = { ...values };
+  for (const n of [4,6,8] as const) {
+    if (n !== next && !values[n]) continue;
+    const fallback = values[n] ?? longest;
+    merged[n] = Array.from({ length:n }, (_, i) =>
+      existing && i < existing.length ? existing[i] : i < fallback.length ? fallback[i] : empty);
+  }
+  return merged;
+}
+
+function exampleBrief(locale: string, rescue = false, number = 1): Brief {
+  const example = storyboardExample(locale, 6, rescue, number);
   return {
     ...blank,
     subject: example.subject,
@@ -27,19 +45,26 @@ function exampleBrief(locale: string, rescue = false): Brief {
   };
 }
 
-export function useStoryboardBrief(locale: string, count: StoryboardFrameCount, startWithExample: boolean, initialCuts?: number[], rescue = false) {
+export function useStoryboardBrief(locale: string, count: StoryboardFrameCount, startWithExample: boolean, initialCuts?: number[], rescue = false, feature = false) {
   const alternate = useMemo(() => storyboardExample(locale, 6, true), [locale]);
-  const [layout, setLayout] = useState<StoryboardLayout>('visual');
+  const layout: StoryboardLayout = 'visual';
+  const [sampleNumber, setSampleNumber] = useState<PlannedBoards>(1);
+  const [pages, setPages] = useState<Brief[]>(() => feature
+    ? [1, 2, 3].map(n => ({ ...exampleBrief(locale, n === 1 && rescue, n), duration: 15, plannedBoards: 3 })) : []);
   const [brief, setBrief] = useState<Brief>(() => startWithExample
-    ? { ...exampleBrief(locale, rescue), ...(initialCuts && { timing: { 6: initialCuts } }) } : blank);
+    ? { ...exampleBrief(locale, rescue), ...(feature && { duration: 15, plannedBoards: 3 as const }), ...(initialCuts && { timing: { 6: initialCuts } }) } : blank);
   const [previous, setPrevious] = useState<Brief | null>(startWithExample ? blank : null);
   const [activeOptionalField, setField] = useState<StoryboardOptionalField | null>(null);
   const directions = brief.byLength[count] ?? [];
   const previewRescue = count === 6 && directions.length === 6 &&
     directions.every((text, i) => text.trim() === alternate.directions[i]);
-  const example = useMemo(() => previewRescue ? alternate : storyboardExample(locale, count),
-    [locale, count, previewRescue, alternate]);
-  const cuts = storyboardCuts(count, undefined, brief.timing?.[count]);
+  const example = useMemo(() => previewRescue ? alternate : storyboardExample(locale, count, false, sampleNumber),
+    [locale, count, previewRescue, alternate, sampleNumber]);
+  // Store the last manually positioned cuts per grid. Scaling from that map
+  // avoids cumulative drift when stepping the total up and back down.
+  const basis = brief.timing?.[count] ?? storyboardCuts(count);
+  const duration = brief.duration ?? brief.timing?.[count]?.at(-1) ?? 10;
+  const cuts = retimeStoryboardCuts(basis, duration);
 
   function update(fields: Partial<Brief>) {
     setBrief((current) => ({ ...current, ...fields }));
@@ -47,7 +72,7 @@ export function useStoryboardBrief(locale: string, count: StoryboardFrameCount, 
 
   // A sample stays exportable after retiming and voice edits, while changing
   // any visual direction, reference or layout requires the author's own board.
-  const canPreview = layout === 'visual' && brief.style === 'cinema' && !brief.action.trim() && (previous
+  const canPreview = brief.style === 'cinema' && !brief.action.trim() && (previous
     ? brief.subject.trim() === example.subject && brief.visualNotes.trim() === example.notes &&
       directions.length === count && directions.every((text, i) => text.trim() === example.directions[i])
     : !brief.subject.trim() && !brief.visualNotes.trim() && !directions.some(text => text.trim()));
@@ -77,11 +102,43 @@ export function useStoryboardBrief(locale: string, count: StoryboardFrameCount, 
     });
   }
 
+  // The range of an existing cut belongs to its sheet. Browsing the
+  // public example never creates history entries in the owner's library.
+  const samplePages = pages.map((page, i) => i + 1 === sampleNumber ? brief : page);
+  function openSample(number: PlannedBoards) {
+    const next = samplePages[number - 1];
+    if (!previous || !next || !canPreview) return;
+    setPages(samplePages);
+    setSampleNumber(number);
+    setBrief(next);
+  }
+  function setPlan(total: PlannedBoards, seconds?: number) {
+    const updatePlan = (item: Brief): Brief => ({ ...item, plannedBoards: total, ...(seconds && { duration: seconds }) });
+    if (previous && canPreview && count === 6) {
+      const current = Math.min(total, sampleNumber) as PlannedBoards;
+      const next = Array.from({ length: Math.max(total, pages.length) }, (_, i) =>
+        updatePlan(i + 1 === sampleNumber ? brief : samplePages[i] ??
+          { ...exampleBrief(locale, false, i + 1), duration }));
+      setPages(next);
+      setBrief(next[current - 1]);
+      setSampleNumber(current);
+    } else setBrief(updatePlan);
+  }
+  function changeCount(next: StoryboardFrameCount) {
+    if (next === count || previous) return;
+    setBrief(current => ({
+      ...current, duration,
+      byLength: resizeShots(current.byLength, count, next, ''),
+      ...(current.cues && { cues: resizeShots(current.cues, count, next, null) }),
+    }));
+  }
+  function clearPages() { setPages([]); setSampleNumber(1); }
   function toggleExample() {
+    clearPages();
     setPrevious(previous ? null : brief);
     const empty = !brief.subject && !brief.action && !directions.some(Boolean);
     setBrief(previous ?? { ...exampleBrief(locale), ...(empty && {
-      name: brief.name, timing: brief.timing, cues: brief.cues, audio: brief.audio, dialogue: brief.dialogue,
+      name: brief.name, duration: brief.duration, timing: brief.timing, cues: brief.cues, audio: brief.audio, dialogue: brief.dialogue,
     }) });
     setField(null);
     const input = document.getElementById('storyboard-scene');
@@ -90,28 +147,33 @@ export function useStoryboardBrief(locale: string, count: StoryboardFrameCount, 
   }
 
   return {
+    sampleRescueLabel: alternate.shots[2].label, plannedBoards: brief.plannedBoards, setPlan, openSample, sampleNumber, samplePages, changeCount,
+    miloMessage: brief.miloMessage ?? '', setMiloMessage: (miloMessage: string) => update({ miloMessage }),
     name: brief.name, setName: (name: string) => update({ name }),
     cues: brief.cues?.[count],
     onCues: (value: StoryboardCues) => update({ cues: { ...brief.cues, [count]: value } }),
     generateAudio: brief.audio, setGenerateAudio: (audio: boolean) => update({ audio }),
-    cuts, setCuts: (value: number[]) => update({ timing: { ...brief.timing, [count]: value } }),
+    duration, setDuration: (duration: number) => update({ duration }),
+    cuts, setCuts: (value: number[]) => update({ duration, timing: { ...brief.timing, [count]: value } }),
     setDirections: (value: string[]) => update({ byLength: { ...brief.byLength, [count]: value } }),
     toggleRescue: () => {
       if (!previous || !canPreview || count !== 6) return;
       update({ byLength: { ...brief.byLength, 6: storyboardExample(locale, 6, !example.rescue).directions } });
     },
     example, canPreview, directions, setDirection, toggleExample, usingExample: Boolean(previous),
-    layout, setLayout,
-    clear: () => { setBrief(blank); setPrevious(null); setField(null); setLayout('visual'); },
-    startNext: (nextLayout: StoryboardLayout, name?: string) => {
+    layout,
+    clear: () => { clearPages(); setBrief(blank); setPrevious(null); setField(null); },
+    startNext: (name?: string, seconds?: number, plannedBoards?: PlannedBoards) => {
+      clearPages();
       setPrevious(null);
-      setBrief({ ...blank, style: brief.style, name });
+      setBrief({ ...blank, style: brief.style, name, duration: seconds, plannedBoards });
       setField(null);
-      setLayout(nextLayout);
     },
-    draft: { brief, previous, layout },
-    restore: (value: { brief: Brief; previous: Brief | null; layout?: StoryboardLayout }) => {
-      setLayout(value.layout ?? 'annotated');
+    draft: { brief, previous, layout, ...(pages.length && { sampleNumber, samplePages }) },
+    restore: (value: { brief: Brief; previous: Brief | null; layout?: StoryboardLayout;
+      sampleNumber?: PlannedBoards; samplePages?: Brief[] }) => {
+      setSampleNumber(value.previous ? value.sampleNumber ?? 1 : 1);
+      setPages(value.previous ? value.samplePages ?? [] : []);
       setBrief(value.brief);
       setPrevious(value.previous);
       setField(null);

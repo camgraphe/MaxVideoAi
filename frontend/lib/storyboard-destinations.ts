@@ -33,6 +33,13 @@ export const STORYBOARD_DESTINATIONS = [
 
 export type StoryboardDestination = (typeof STORYBOARD_DESTINATIONS)[number];
 export type StoryboardDestinationId = StoryboardDestination['id'];
+// A writing choice, deliberately outside the set of routable engines.
+export type StoryboardPreset = StoryboardDestinationId | 'universal';
+export type StoryboardPromptTarget = StoryboardVideoTarget['id'] | 'universal';
+
+export function storyboardPreset(value: unknown): StoryboardPreset | undefined {
+  return value === 'universal' ? value : getStoryboardDestination(value)?.id;
+}
 export const DEFAULT_STORYBOARD_DESTINATION = STORYBOARD_DESTINATIONS[0];
 
 export function getStoryboardDestination(key: unknown): StoryboardDestination | undefined {
@@ -66,4 +73,38 @@ export function storyboardVideoResolution(key: StoryboardVideoTarget['id'], pref
   const values: readonly StoryboardVideoResolution[] = getStoryboardVideoTarget(key)!.resolutions;
   return preferred && values.includes(preferred) ? preferred
     : values.includes('720p') ? '720p' : values.includes('1080p') ? '1080p' : values[0];
+}
+
+/** Mirror Create's explicit reference-mode durations, not its automatic mode
+ * or durations inherited from source videos. Covered against live engine caps. */
+export function storyboardDurationRange(target: StoryboardPromptTarget) {
+  switch (target) {
+    case 'seedance-2-0':
+    case 'seedance-2-0-fast':
+    case 'seedance-2-0-mini':
+      return { min: 4, max: 15 };
+    case 'seedance-2-5':
+    case 'seedance-2-5-flash':
+    case 'seedance-2-6':
+      return { min: 4, max: 30 };
+    case 'wan-3':
+    case 'wan-3-prime':
+      return { min: 2, max: 30 };
+    case 'kling-v4-5-preview': return { min: 3, max: 45 };
+    case 'kling-v4': return { min: 3, max: 30 };
+    case 'kling-v4-flash': return { min: 3, max: 20 };
+    case 'kling-o3-pro':
+    case 'kling-o3-standard':
+    case 'kling-o3-4k':
+      return { min: 3, max: 15 };
+    case 'happywan':
+    case 'happywan-prime':
+    case 'universal':
+      return { min: 2, max: 45 };
+  }
+}
+
+export function supportsStoryboardDuration(target: StoryboardPromptTarget, seconds: number) {
+  const { min, max } = storyboardDurationRange(target);
+  return Number.isInteger(seconds) && seconds >= min && seconds <= max;
 }

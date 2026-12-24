@@ -1,105 +1,98 @@
 'use client';
 
-import { useRef, useState } from 'react';
-import { ArrowRight, Check, Copy, MessageSquare, RotateCcw, TextCursorInput } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { Check, ChevronDown, ChevronUp, Copy, Pencil, RotateCcw } from 'lucide-react';
 import { STORYBOARD_SCRIPT_TEXT_LIMIT } from '@/lib/storyboard-script';
 import { STORYBOARD_GENERATOR_PROMPT_MAX_CHARS as limit } from '@/lib/storyboard-generator-handoff';
-import { StoryboardDestination, type DestinationProps } from './StoryboardDestination.client';
+import type { DestinationProps } from './StoryboardDestination.client';
 import { shotTime } from '@/lib/storyboard-timing';
-import { StoryboardMiloWriter, MiloButton, useVideoMilo } from './StoryboardMiloWriter.client';
-import { videoContext, type StoryboardMiloOptions } from '../_lib/storyboard-milo';
-import type { storyboardSnapshot } from '../_lib/storyboard-revision';
 import s from './storyboard-desk.module.css';
+import v from './storyboard-scene.module.css';
 
-type Props = {
-  destination: DestinationProps;
-  milo: StoryboardMiloOptions;
-  board: ReturnType<typeof storyboardSnapshot>;
-  index: number;
-  disabled: boolean;
-  hasBoard: boolean;
-  hasSample: boolean;
-  onExport: () => void;
-  onScene: () => void;
-  onDialogue?: () => void;
-};
+export function changeVideoPrompt({ cut, review }: Pick<DestinationProps, 'cut' | 'review'>, text: string) {
+  review.change({ latestPrompt: cut.variant,
+    prompts: { ...review.current?.prompts, [cut.variant]: { base: cut.suggested, text } } });
+}
 
-export function StoryboardVideoPrompt({ destination, milo, board, index, disabled, hasBoard, hasSample,
-  onExport, onScene, onDialogue }: Props) {
-  const { copy, cut, review } = destination;
-  const assistant = useVideoMilo();
+/** Always show the current document inside the conversation. The collapsed
+ * rows, copy action, manual editor and Create use the same string. */
+export function StoryboardVideoPrompt({ destination, index, disabled, requestEdit, onShot }: {
+  destination: DestinationProps; index: number; disabled: boolean; requestEdit: number;
+  onShot: (i: number) => void;
+}) {
+  const { copy, cut } = destination;
+  const { prompt, suggested, timingLinked, modified } = cut;
+  const { cuts } = cut.savedScript;
+  const [editing, setEditing] = useState(false);
+  const [expanded, setExpanded] = useState(false);
   const input = useRef<HTMLTextAreaElement>(null);
   const [last, setLast] = useState<{ prompt: string; success: boolean } | null>(null);
-  const { prompt, suggested, timingLinked, modified, variant, generateAudio, attached, target, firstOnly } = cut;
-  const { cuts } = cut.savedScript;
   const status = last?.prompt === prompt ? last.success : undefined;
-  const waiting = assistant.open && assistant.blocked;
-  const blocked = waiting || !prompt.trim() || prompt.length > limit;
-  const context = milo.owner ? videoContext(milo.owner, board, cuts, target, attached, milo, generateAudio, cut.resolution) : undefined;
-  function change(text: string) {
-    review.change({ prompts: { ...review.current?.prompts, [variant]: { base: suggested, text } } });
-  }
+  const rows = prompt.split('\n').filter(line => /^\[\d+(?:\.\d)?–/.test(line));
+  const formatted = timingLinked && rows.length === cuts.length - 1;
+  useEffect(() => { if (requestEdit) setEditing(true); }, [requestEdit]);
+  useEffect(() => {
+    if (!editing) return;
+    const field = input.current;
+    if (!field) return;
+    field.focus({ preventScroll: true });
+    field.scrollIntoView?.({ block: 'nearest' });
+    if (status === false) field.select();
+    else {
+      const start = field.value.indexOf('[' + shotTime(cuts, index));
+      if (start < 0) return;
+      field.setSelectionRange(start, start);
+      field.scrollTop = Math.max(0, field.scrollHeight * start / field.value.length - field.clientHeight / 3);
+    }
+    // Move the cursor only when opening. Typing and playback retain selection.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [editing, requestEdit, status === false]);
   async function copyPrompt() {
     try {
       await navigator.clipboard.writeText(prompt);
       setLast({ prompt, success: true });
     } catch {
-      input.current?.select();
+      setEditing(true);
       setLast({ prompt, success: false });
+      input.current?.select();
     }
   }
-  function focusShot() {
-    const field = input.current;
-    const start = prompt.indexOf('[' + shotTime(cuts, index));
-    if (!field || start < 0) return;
-    const end = prompt.indexOf('\n', start);
-    field.focus();
-    field.setSelectionRange(start, end === -1 ? prompt.length : end);
-    field.scrollTop = Math.max(0, field.scrollHeight * start / prompt.length - field.clientHeight / 3);
-  }
-  const editor = <textarea data-assistance-draft ref={input} aria-label={copy.videoPrompt} rows={11} value={prompt}
-    maxLength={STORYBOARD_SCRIPT_TEXT_LIMIT} onChange={event => change(event.currentTarget.value)} spellCheck={false} />;
-  return <fieldset disabled={disabled} className={s.form}>
-    <div className={s.scroller}>
-      <StoryboardDestination {...destination} waiting={waiting}/>
-      <div className={s.group}>
-        <div className={s.heading}>
-          <strong>{copy.videoPrompt}</strong>
-          <button type="button" className={s.inline} disabled={waiting || !prompt.trim()} onClick={copyPrompt}>
-            {status ? <Check size={15}/> : <Copy size={15}/>}<span aria-live="polite">{status ? copy.copied : copy.copyPrompt}</span>
-          </button>
-        </div>
-        {timingLinked ? <div className={s.heading}><button className={s.currentLine} type="button" onClick={focusShot}>
-          <TextCursorInput size={16}/> {copy.shotLabel} {index + 1} · {shotTime(cuts, index)}
+  return <section className={v.prompt} data-timed-prompt aria-label={copy.videoPrompt}>
+    <div className={s.heading}>
+      <strong>{copy.videoPrompt} · {cuts.at(-1)} s</strong>
+      <div className={s.actions}>
+        <button type="button" className={s.inline} onClick={() => setEditing(!editing)}
+          title={editing ? copy.close : copy.editPrompt} aria-label={editing ? copy.close : copy.editPrompt}>
+          {editing ? <Check size={16}/> : <Pencil size={14}/>}
         </button>
-        {onDialogue && <button type="button" className={s.inline} onClick={onDialogue} title={copy.jumpDialogue} disabled={waiting}>
-          <MessageSquare size={15}/>{copy.dialogueSound}
-        </button>}</div> : <p className={s.warning}>{copy.manualWarning}</p>}
-        {context && assistant.open
-          ? <StoryboardMiloWriter copy={copy} context={context} expectedImages={!hasBoard ? 0 : attached && !firstOnly ? 2 : 1}
-              disabled={false} locale={milo.locale} draft={prompt} onBlock={assistant.setBlocked} onChange={change}>{editor}</StoryboardMiloWriter>
-          : editor}
-        {status === false && <p role="status" className={s.help}>{copy.copyManually}</p>}
-        <div className={s.heading}>
-          <small>{prompt.length} / {limit}</small>
-          {modified && <button className={s.inline} type="button" onClick={() => change(suggested)}>
-            <RotateCcw size={14}/>{copy.resetVideoPrompt}
-          </button>}
-        </div>
-        {prompt.length > limit && <p role="alert" className={s.warning}>{copy.promptTooLong}</p>}
-        {!modified && suggested.includes('…') && <p className={s.help}>{copy.shortenedPrompt}</p>}
-        {!assistant.open && <MiloButton label={copy.askMilo} onClick={() => context ? assistant.setOpen(true) : milo.onSignIn()}/>}
-        <p className={s.help}>{modified && timingLinked ? copy.timingLinked : copy.promptHelp}</p>
-        {Boolean(board.sequence?.startSec) && <p className={s.help}>{copy.localShots}</p>}
+        <button type="button" className={s.inline} disabled={!prompt.trim()} onClick={copyPrompt}
+          title={copy.copyPrompt} aria-label={copy.copyPrompt}>
+          {status ? <Check size={15}/> : <Copy size={15}/>}<span aria-live="polite">{status ? copy.copied : copy.copyPrompt}</span>
+        </button>
       </div>
     </div>
-    <div className={s.footer}>
-      <p className={s.help}>{hasBoard ? firstOnly ? copy.openingOnly : copy.sendHelp :
-        hasSample ? copy.exportPublicHelp : copy.exportDraftHelp}</p>
-      <button className={s.primary} type="button" disabled={Boolean((hasBoard || hasSample) && blocked)}
-        onClick={hasBoard || hasSample ? onExport : onScene}>
-        {hasBoard || hasSample ? copy.exportBoard : copy.nextStep}<ArrowRight size={17}/>
-      </button>
+    {editing ? <textarea data-assistance-draft ref={input} aria-label={copy.videoPrompt} rows={10} value={prompt}
+      disabled={disabled} maxLength={STORYBOARD_SCRIPT_TEXT_LIMIT} onChange={event => changeVideoPrompt(destination, event.currentTarget.value)}
+      spellCheck={false} /> : !formatted || expanded ? <p className={v.full}>{prompt}</p> :
+      <ol className={v.lines}>{rows.map((line, i) => <li key={i}>
+        <button type="button" aria-current={i === index ? 'step' : undefined}
+          title={line} onClick={() => onShot(i)}>
+          <time>{shotTime(cuts, i)}</time>
+          <span>{line.replace(/^\[[^\]]+\]\s*(?:Shot \d+\.\s*)?/, '')}</span>
+        </button>
+      </li>)}</ol>}
+    {status === false && <p role="status" className={s.help}>{copy.copyManually}</p>}
+    <div className={s.heading}>
+      {editing || !formatted ? <small>{prompt.length} / {limit}</small> :
+        <button className={s.inline} type="button" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
+          {expanded ? <ChevronUp size={14}/> : <ChevronDown size={14}/>}{expanded ? copy.hideDetails : copy.miloDetails}
+        </button>}
+      {modified && <button className={s.inline} type="button" disabled={disabled} onClick={() => changeVideoPrompt(destination, suggested)}>
+        <RotateCcw size={14}/>{copy.resetVideoPrompt}
+      </button>}
     </div>
-  </fieldset>;
+    {!timingLinked && <p className={s.warning}>{copy.manualWarning}</p>}
+    {prompt.length > limit && <p role="alert" className={s.warning}>{copy.promptTooLong}</p>}
+    {!modified && suggested.includes('…') && <p className={s.help}>{copy.shortenedPrompt}</p>}
+  </section>;
 }

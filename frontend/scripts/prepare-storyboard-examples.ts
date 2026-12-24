@@ -32,7 +32,45 @@ async function prepareOtherGrids() {
   }
 }
 
+// pnpm --prefix frontend exec tsx scripts/prepare-storyboard-examples.ts --continue <key.png> <gate.png>
+// Both original drawings are a 3×2 sheet. Crop inside each gutter, then
+// compose from individual panels so portrait order remains left to right.
+async function prepareContinuation(part: 'key' | 'gate', path: string) {
+  if (!path) throw new Error('Two original High Tide sheets are required.');
+  const { width: fullWidth, height: fullHeight } = await sharp(path).metadata();
+  if (!fullWidth || !fullHeight || Math.abs(fullWidth / fullHeight - 2.4) > 0.02) throw new Error('Expected a 3×2 sheet.');
+  // The anchors preserve eyelines, handoffs and the moving train after the vertical crop.
+  const horizontal = part === 'key' ? [.83, .55, .38, .51, .53, .73] : [.92, .50, .56, .51, .38, .32];
+  const inset = Math.ceil(fullWidth / 190);
+  for (const portrait of [false, true]) {
+    const { width, height, src } = storyboardSampleSheet(6, portrait, false, part);
+    const { columns, rows, cells } = storyboardGrid(6, portrait);
+    const w = width / columns;
+    const h = height / rows;
+    const tiles = await Promise.all(cells.map(async (cell, i) => {
+      const area = {
+        left: Math.round(i % 3 * fullWidth / 3) + inset,
+        top: Math.round(Math.floor(i / 3) * fullHeight / 2) + inset,
+        width: Math.floor(fullWidth / 3) - 2 * inset,
+        height: Math.floor(fullHeight / 2) - 2 * inset,
+      };
+      const cropWidth = Math.min(area.width, Math.round(area.height * w / h));
+      const left = area.left + Math.round((area.width - cropWidth) * horizontal[i]);
+      const input = await sharp(path).extract({ ...area, left, width: cropWidth })
+        .resize(w, h, { fit: 'cover' }).png().toBuffer();
+      return { input, left: cell.x * w, top: cell.y * h };
+    }));
+    await sharp({ create: { width, height, channels: 3, background: '#000' } })
+      .composite(tiles).webp({ quality: 89 }).toFile(join('public', src));
+  }
+}
+
 async function prepare() {
+  const offset = process.argv.indexOf('--continue');
+  if (offset >= 0) {
+    await prepareContinuation('key', process.argv[offset + 1]);
+    return prepareContinuation('gate', process.argv[offset + 2]);
+  }
   if (!process.argv.includes('--retouch-only')) await prepareOtherGrids();
   // Like the landscape comparison, replace only the two authored cells.
   // Lossless encoding keeps every pixel of the other four frames untouched.

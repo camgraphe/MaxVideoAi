@@ -33,8 +33,14 @@ the explicit reference and the Storyboard job hint separately.
 Storyboard Maker exports to Create on user confirmation. Its one-use
 account handoff supplies the original, timed text, destination, duration,
 orientation, resolution and applicable audio switch. It clears prior parked
-references and native multi-shot state. Unsupported presets fail before
-modifying the current form. The video still needs a quote and explicit launch.
+references and native multi-shot state. A complete HappyWan film can
+carry two or three ordered boards. Validate the whole sequence and clock
+before modifying the form. Consume the transfer once for the current
+storage scope. While Next replaces the URL, another effect seeing the
+same flag and no remaining payload must preserve the imported draft and
+notice. Clear this guard once the flag disappears so a later visit with
+an expired link still gets a warning. A separate video quote and explicit
+launch are required.
 The private return link uses the existing Activity job selector.
 When Kling 4.5 Preview receives shot 1 cropped from a saved board, the
 image slot uses the derived library asset's canonical ID. It has no job

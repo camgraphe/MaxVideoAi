@@ -1,7 +1,7 @@
 import { z } from 'zod';
-import { getStoryboardVideoTarget, STORYBOARD_VIDEO_RESOLUTIONS, supportsStoryboardResolution } from './storyboard-destinations';
+import { getStoryboardVideoTarget, STORYBOARD_VIDEO_RESOLUTIONS, supportsStoryboardDuration, supportsStoryboardResolution } from './storyboard-destinations';
 import { isGridCount } from './storyboard-grid';
-import { validStoryboardCuts } from './storyboard-timing';
+import { validStoryboardTiming } from './storyboard-timing';
 
 const line = (max: number) => z.string().max(max).refine(value => !/[\n\r\u0000]/.test(value));
 export const storyboardNameSchema = line(80);
@@ -21,9 +21,12 @@ export const STORYBOARD_SCRIPT_TEXT_LIMIT = 12_000;
 export const storyboardPromptEditSchema = z.object({
   base: z.string().max(STORYBOARD_SCRIPT_TEXT_LIMIT), text: z.string().max(STORYBOARD_SCRIPT_TEXT_LIMIT),
 }).strict();
-const target = z.string().max(80).refine(key => Boolean(getStoryboardVideoTarget(key)));
+const target = z.string().max(80).refine(key => key === 'universal' || Boolean(getStoryboardVideoTarget(key)));
 
+export const plannedBoardsSchema = z.union([z.literal(1), z.literal(2), z.literal(3)]);
+export type PlannedBoards = z.infer<typeof plannedBoardsSchema>;
 export const storyboardScriptSchema = z.object({
+  plannedBoards: plannedBoardsSchema.optional(),
   name: storyboardNameSchema.optional(),
   cuts: z.array(z.number().finite()).min(5).max(9),
   // Legacy/global dialogue stays distinct from per-shot changes. Null inherits a line,
@@ -33,19 +36,22 @@ export const storyboardScriptSchema = z.object({
   cues: z.array(storyboardCueSchema.nullable()).min(4).max(8).optional(),
   generateAudio: z.boolean().optional(),
   destination: z.object({ target, opening: z.boolean(), resolution: z.enum(STORYBOARD_VIDEO_RESOLUTIONS).optional() }).strict()
-    .refine(({ target, resolution }) => !resolution || supportsStoryboardResolution(target, resolution)).optional(),
+    .refine(({ target, resolution, opening }) => target === 'universal'
+      ? !opening && !resolution : !resolution || supportsStoryboardResolution(target, resolution)).optional(),
   prompt: storyboardPromptEditSchema.extend({ target, opening: z.boolean() }).optional(),
 }).strict().refine(value => {
   const count = value.cuts.length - 1;
-  return isGridCount(count) && validStoryboardCuts(count, { 4: 6, 6: 10, 8: 15 }[count], value.cuts)
+  const destination = getStoryboardVideoTarget(value.destination?.target ?? value.prompt?.target);
+  return isGridCount(count) && validStoryboardTiming(count, value.cuts)
+    && (!destination || supportsStoryboardDuration(destination.id, value.cuts[count]))
     && (!value.cues || value.cues.length === count)
     && (!value.inherited || (value.inherited.length === count && value.inherited.join('').length <= 4200));
 }, 'Sound and cuts must belong to this board.');
 export type StoryboardScript = z.infer<typeof storyboardScriptSchema>;
 
-export function readStoryboardScript(value: unknown, count?: number | null, seconds?: number | null) {
+export function readStoryboardScript(value: unknown, count?: number | null) {
   const result = storyboardScriptSchema.safeParse(value);
-  if (!result.success || !count || !seconds || !validStoryboardCuts(count, seconds, result.data.cuts)) return;
+  if (!result.success || !count || result.data.cuts.length !== count + 1) return;
   return result.data;
 }
 
@@ -73,7 +79,7 @@ export function scriptWithCues(script: StoryboardScript, index: number, cue: Sto
 export function scriptFields(script: StoryboardScript) {
   const soundByShot = scriptAudio(script);
   return {
-    script, cuts: script.cuts, soundByShot,
+    script, cuts: script.cuts, durationSec: script.cuts[script.cuts.length - 1], soundByShot,
     dialogue: script.cues?.some(Boolean) ? '' : script.dialogue ?? '',
     audioEnabled: script.generateAudio ?? soundByShot.some(text => !!text && text !== 'Silence.'),
   };

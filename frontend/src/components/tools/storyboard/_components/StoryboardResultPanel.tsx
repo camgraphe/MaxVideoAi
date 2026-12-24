@@ -1,10 +1,10 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import { ArrowRight, Clapperboard, Film, List, Pencil, Plus, Replace, Save } from 'lucide-react';
-import type { StoryboardDestinationId, StoryboardVideoResolution } from '@/lib/storyboard-destinations';
+import { Plus, Replace, Save } from 'lucide-react';
+import { supportsStoryboardDuration, type StoryboardPreset, type StoryboardVideoResolution } from '@/lib/storyboard-destinations';
 import { isGridCount, type GridCount } from '@/lib/storyboard-grid';
 import { storyboardOpeningCrop } from '@/lib/storyboard-opening';
-import { scriptFields, scriptWithCues, type StoryboardScript } from '@/lib/storyboard-script';
+import { scriptFields, scriptWithCues, type StoryboardScript, type PlannedBoards } from '@/lib/storyboard-script';
 import type { StoryboardContext } from '@/lib/prompt-assistance/storyboard';
 import { useStoryboardGuestLogin } from '../_hooks/useStoryboardGuestDraft';
 import type { useStoryboardBrief } from '../_hooks/useStoryboardBrief';
@@ -14,9 +14,13 @@ import { useStoryboardPlayback } from '../_hooks/useStoryboardPlayback';
 import { useStoryboardUndo } from '../_hooks/useStoryboardUndo';
 import { storyboardVideoCut } from '../_lib/storyboard-cut';
 import type { StoryboardGeneratedImage } from '../_lib/storyboard-kling-first-frame-storage';
+import { storyboardContinuity } from '../_lib/storyboard-continuity';
 import type { StoryboardMiloOptions } from '../_lib/storyboard-milo';
-import type { StoryboardTargetModel } from '../_lib/storyboard-prompt';
-import type { ShotEdits, storyboardSnapshot } from '../_lib/storyboard-revision';
+import { retimeStoryboardCuts } from '@/lib/storyboard-timing';
+import { StoryboardBoardCount, StoryboardFilmPrompt, StoryboardSchedule } from './StoryboardFilmControls.client';
+import { StoryboardSceneSettings } from './StoryboardSceneSettings.client';
+import { storyboardSnapshot, type ShotEdits } from '../_lib/storyboard-revision';
+import { buildStoryboardFilmPreview, sampleLineage } from '../_lib/storyboard-film-preview';
 import { storyboardLineage } from '../_lib/storyboard-lineage';
 import type { StoryboardOrientation, StoryboardTier, StoryboardLengthPresetId } from '../_lib/storyboard-templates';
 import type { StoryboardCopy } from '../_lib/storyboard-workspace-copy';
@@ -27,8 +31,8 @@ import { StoryboardRates } from './StoryboardRates.client';
 import { StoryboardTitle } from './StoryboardTitle.client';
 import { StoryboardBuilderPanel, type StoryboardBuilderPanelProps } from './StoryboardBuilderPanel';
 import type { DialogueProps } from './StoryboardDialogue.client';
-import { StoryboardPanelEditor, type ShotSelection } from './StoryboardPanelEditor.client';
-import { StoryboardPlanAssistant } from './StoryboardPlanAssistant.client';
+import { StoryboardPanelEditor, StoryboardRetouchAction, type ShotSelection } from './StoryboardPanelEditor.client';
+import { StoryboardSceneMilo } from './StoryboardSceneMilo.client';
 import { StoryboardRecentRail } from './StoryboardRecentRail';
 import { StoryboardShotMap } from './StoryboardShotMap';
 import { StoryboardStage } from './StoryboardStage.client';
@@ -38,8 +42,7 @@ import { BoardDrawer, StoryboardDeskBar } from './StoryboardDeskBar.client';
 import s from './storyboard-desk.module.css';
 
 type Settings = { length: StoryboardLengthPresetId; orientation: StoryboardOrientation; tier: StoryboardTier;
-  bundle: StoryboardTargetModel; destination: StoryboardDestinationId };
-type Tab = 'scene' | 'shots' | 'video';
+  destination: StoryboardPreset };
 type StoryboardResultPanelProps = {
   draftKey: number;
   builder: StoryboardBuilderPanelProps;
@@ -52,7 +55,7 @@ type StoryboardResultPanelProps = {
   review: ReturnType<typeof useStoryboardReview>;
   activeJobId: string | null;
   previous?: StoryboardRecentOutput;
-  onContinue?: () => void;
+  onContinue?: (script: StoryboardScript, startSec: number) => void;
   onCancelContinue: () => void;
   onLocate: (jobId: string) => void;
   onOlder?: () => void;
@@ -65,6 +68,7 @@ type StoryboardResultPanelProps = {
   editInstruction: string;
   editRate: ReturnType<typeof import('../_hooks/useStoryboardPricing').useStoryboardPricing>['editRate'];
   showRates: () => void;
+  estimateBoards: (count: number) => string | null;
   separateEditsPrice: (count: number) => string | null;
   retryPrice: () => void;
   frameCount: number;
@@ -72,7 +76,8 @@ type StoryboardResultPanelProps = {
   canSendOpening: boolean;
   orientation: StoryboardOrientation;
   onApplyEdit: (panels?: number[], cuts?: number[], edits?: ShotEdits, saved?: StoryboardScript) => void;
-  onApplyExample: (count: GridCount, portrait: boolean, prompt: string, audio?: boolean, resolution?: StoryboardVideoResolution, rescue?: boolean) => boolean;
+  onApplyFilm: ReturnType<typeof import('../_hooks/useStoryboardVideoTransfer').useStoryboardVideoTransfer>['applyFilmToGenerator'];
+  onApplyExample: (count: GridCount, portrait: boolean, prompt: string, audio?: boolean, resolution?: StoryboardVideoResolution, rescue?: boolean, seconds?: number, part?: 'key' | 'gate') => boolean;
   onApplyToGenerator: (opening: boolean, openingOnly: boolean, videoPrompt: string, generateAudio?: boolean, resolution?: StoryboardVideoResolution) => Promise<boolean>;
   onDownload: () => void;
   onEditInstructionChange: (value: string) => void;
@@ -84,8 +89,8 @@ type StoryboardResultPanelProps = {
   saveLabel: string;
   saving: boolean;
   selectedImage: StoryboardGeneratedImage | null;
-  destination: StoryboardDestinationId;
-  onDestinationChange: (value: StoryboardDestinationId) => void;
+  destination: StoryboardPreset;
+  onDestinationChange: (value: StoryboardPreset) => void;
   example: ReturnType<typeof useStoryboardBrief>['example'];
   usingExample: boolean;
   onToggleExample: () => void;
@@ -104,7 +109,7 @@ export function StoryboardResultPanel(props: StoryboardResultPanelProps) {
 
 function StoryboardDesk(props: StoryboardResultPanelProps) {
   const { copy, selectedImage, builder, brief, activeJobId, running, review, script, milo, scriptSave, recentOutputs } = props;
-  const [tab, setTab] = useState<Tab>(selectedImage ? 'video' : 'scene');
+  const [promptEditor, openPrompt] = useState(0);
   const [drawer, showDrawer] = useState(false);
   const [exporting, showExport] = useState(false);
   const [focus, setFocus] = useState(false);
@@ -116,11 +121,11 @@ function StoryboardDesk(props: StoryboardResultPanelProps) {
   const { index } = player;
   const { submission, output } = builder;
   const portrait = props.orientation === 'portrait';
-  const sample = !selectedImage && !props.previous && (props.usingExample || !props.draftKey) && brief.canPreview &&
+  const sample = !selectedImage && !props.previous && props.usingExample && brief.canPreview &&
     !Object.values(builder.references.assets).some(slots => slots.some(Boolean));
   const directions = selectedImage ? Array.from({ length: count }, (_, i) =>
     props.board.directions[i] || props.board.plannedFraming?.[i] || '') :
-    sample && !props.usingExample ? props.example.directions : props.plan.shots.map(shot => shot.direction ?? '');
+    props.plan.shots.map(shot => shot.direction ?? '');
   const labels = directions.map((text, i) => {
     const label = text.split(' — ')[0].trim();
     if (sample && !text) return props.example.shots[i]?.label;
@@ -130,12 +135,21 @@ function StoryboardDesk(props: StoryboardResultPanelProps) {
   const fields = scriptFields(script);
   const board = selectedImage ? { ...props.board, ...fields } : {
     ...props.board, ...fields, frameCount: count, layout: props.layout, orientation: props.orientation,
-    subject: sample && !props.usingExample ? props.example.subject : builder.prompt.subject, action: builder.prompt.action,
-    durationSec: props.durationSec, directions, revision: undefined, sequence: undefined,
+    subject: builder.prompt.subject.trim() || directions.find(value => value.trim()) || '', action: builder.prompt.action,
+    directions, revision: undefined, sequence: undefined,
     plannedFraming: props.plan.shots.map(shot => shot.framing + '. ' + shot.actionBeat),
   };
+  const demo = sample && brief.samplePages.length > 1 && (script.plannedBoards ?? 1) > 1 && count === 6;
+  const lineage = demo ? sampleLineage(brief, portrait) : selectedImage ? storyboardLineage(activeJobId, board, selectedImage, recentOutputs, review.reviewedCuts) : [];
+  const previous = props.previous;
+  const ancestors = previous?.jobId && previous.storyboard
+    ? storyboardLineage(previous.jobId, storyboardSnapshot(previous.storyboard, portrait), previous, recentOutputs, review.reviewedCuts)
+    : lineage.slice(0, -1);
+  const firstSecond = (previous ? ancestors.at(-1)?.end : undefined) ?? (demo ? lineage[brief.sampleNumber - 1] : lineage.at(-1))?.start ?? board.sequence?.startSec ??
+    ((props.previous?.storyboard?.sequence?.startSec ?? 0) + (props.previous?.storyboard?.durationSec ?? 0));
   const scene: StoryboardContext = {
     ...(selectedImage ? { board: board.sequence?.number ?? 1 } : milo.scene),
+    ...(demo && { board: brief.sampleNumber }),
     scene: board.subject.slice(0, 2200), action: board.action.slice(0, 2600),
     dialogue: (fields.soundByShot.some(Boolean) ? fields.soundByShot.map((value, i) => value && (i + 1) + '. ' + value)
       .filter(Boolean).join('\n') : fields.dialogue).slice(0, 3000),
@@ -146,9 +160,13 @@ function StoryboardDesk(props: StoryboardResultPanelProps) {
   const canUseOpeningOnly = Boolean(crop || props.canSendOpening && props.klingFirstFrame?.url && props.klingFirstFrame.url !== selectedImage?.url);
   const cut = storyboardVideoCut({ board, review: review.current, destination: props.destination, script,
     openingUrl: props.klingFirstFrame?.url, allowOpeningOnly: canUseOpeningOnly });
+  const current = scene.board ?? 1;
+  const total = Math.max(Math.min(current, 3), script.plannedBoards ?? 1) as PlannedBoards;
+  const film = buildStoryboardFilmPreview({ boards:lineage, cut, outputs:recentOutputs, review,
+    demo:demo ? brief : undefined, key:props.draftKey });
   useStoryboardGuestLogin(milo.owner, {
     ...brief.draft, length: output.lengthPresetId, orientation: output.storyboardOrientation, tier: output.storyboardTier,
-    bundle: builder.target.targetModel, destination: props.destination, resolution: cut.resolution,
+    destination: props.destination, resolution: cut.resolution,
     prompt: cut.modified ? { base: cut.suggested, text: cut.prompt } : undefined,
   });
   const onAudio = (value: boolean) => selectedImage ? review.change({ generateAudio: value }) : brief.setGenerateAudio(value);
@@ -156,13 +174,26 @@ function StoryboardDesk(props: StoryboardResultPanelProps) {
     player.pause();
     if (selectedImage) review.change({ cuts }); else props.onCutsChange(cuts);
   }
-  const destination = { copy, review, cut, canUseOpeningOnly, crop, opening: props.klingFirstFrame, onAudio, onDestination: props.onDestinationChange };
+  // Keep the last manual rhythm as the basis for repeated +/- on saved
+  // sheets too. No server request or image edit is involved in retiming.
+  const baseline = useRef<{ cuts: number[]; scaled: string }>();
+  function onDuration(seconds: number) {
+    if (running || !supportsStoryboardDuration(cut.target, seconds)) return;
+    player.pause();
+    if (!selectedImage) { brief.setDuration(seconds); return; }
+    const original = baseline.current?.scaled === script.cuts.join(',') ? baseline.current.cuts : script.cuts;
+    const cuts = retimeStoryboardCuts(original, seconds);
+    baseline.current = { cuts: original, scaled: cuts.join(',') };
+    review.change({ cuts });
+  }
+  const destination = { copy, review, onDuration, cut, canUseOpeningOnly, crop, opening: props.klingFirstFrame, onAudio, onDestination: props.onDestinationChange };
+  const chosen = selection.panels.filter(n => n <= count);
+  const editIndex = chosen.includes(index + 1) ? index : (chosen[0] ?? index + 1) - 1;
   const audio: DialogueProps = {
     onCuts, savedBoard: Boolean(props.onContinue),
-    copy, scene, script, index, cut, direction: directions[index], onAudio,
-    milo: selectedImage ? { ...milo, inputs: [{ ref: milo.boardRef, board: true }] } : milo,
+    copy, script, index: editIndex, cut, onAudio,
     open: dialogue, onOpen: setDialogue, onCue(cue) {
-      const { cues } = scriptWithCues(script, index, cue);
+      const { cues } = scriptWithCues(script, editIndex, cue);
       if (selectedImage) review.change({ cues }); else brief.onCues(cues);
     },
   };
@@ -171,7 +202,7 @@ function StoryboardDesk(props: StoryboardResultPanelProps) {
     draft: brief.draft, version: review.version, review: review.current ?? {}, instruction: props.editInstruction,
     edits: selection.edits, settings: {
       length: output.lengthPresetId, orientation: output.storyboardOrientation, tier: output.storyboardTier,
-      bundle: builder.target.targetModel, destination: props.destination, resolution: cut.resolution,
+      destination: props.destination, resolution: cut.resolution,
     },
   }, restore => {
     if (!selectedImage) brief.restore(restore.draft);
@@ -182,37 +213,43 @@ function StoryboardDesk(props: StoryboardResultPanelProps) {
     player.pause();
   }, running);
 
-  function switchTab(next: Tab, scroll = false) {
+  async function continueBoard() {
     player.pause();
-    if (next !== 'scene' && sample && !props.usingExample) props.onToggleExample();
-    setTab(next);
-    if (next === 'shots' && selectedImage && !selection.panels.length) select({ ...selection, panels: [index + 1] });
-    if (scroll && window.matchMedia('(max-width: 880px)').matches) {
-      requestAnimationFrame(() => panels.current?.querySelector('[role=tablist]')?.scrollIntoView({ block: 'start' }));
-    }
+    if (!props.onContinue || running || !activeJobId) return;
+    if (!scriptSave.matches(cut.savedScript) && !await scriptSave.save(cut.savedScript)) return;
+    showDrawer(false);
+    props.onContinue(cut.savedScript, firstSecond);
   }
-  function toggle(i: number) {
-    const n = i + 1;
-    select(prior => ({ ...prior, whole: false, panels: prior.panels.includes(n)
-      ? prior.panels.filter(item => item !== n) : [...prior.panels, n].sort((a, b) => a - b) }));
-    player.select(i);
+  const scrollToChat = () => {
+    if (window.matchMedia('(max-width: 880px)').matches) {
+      requestAnimationFrame(() => panels.current?.scrollIntoView?.({ block: 'start' }));
+    }
+  };
+  function closeSelection() {
+    setDialogue(false);
+    select(prior => ({ ...prior, panels: [], whole: false }));
+  }
+  function showPrompt() {
+    player.pause();
+    closeSelection();
+    openPrompt(n => n + 1);
+    scrollToChat();
   }
   function edit(i: number, withSound: boolean, add = false) {
     if (running) return;
-    switchTab('shots', true);
-    if (selectedImage && add) toggle(i);
-    else {
-      player.select(i);
-      if (selectedImage) select(prior => ({ ...prior, panels: [i + 1], whole: false }));
-    }
-    setDialogue(withSound || Boolean(fields.soundByShot[i]));
-    if (withSound) requestAnimationFrame(() => panels.current?.querySelector('[data-shot-dialogue]')?.scrollIntoView?.({ block: 'nearest' }));
+    player.select(i);
+    const n = i + 1;
+    select(prior => ({ ...prior, whole: false, panels: add && selectedImage && props.onContinue
+      ? prior.panels.includes(n) ? prior.panels.filter(item => item !== n) : [...prior.panels, n].sort((a, b) => a - b)
+      : [n] }));
+    const next = add && chosen.includes(n) ? chosen.find(shot => shot !== n) : n;
+    setDialogue(withSound || Boolean(next && fields.soundByShot[next - 1]));
+    scrollToChat();
   }
-  const plan = <StoryboardPlanAssistant key={'plan-' + count} copy={copy} disabled={running} milo={milo} scene={scene} directions={directions}/>;
   const saveError = scriptSave.entry?.state === 'conflict' ? copy.saveConflict :
     scriptSave.entry?.state === 'error' ? copy.saveError : null;
   const notice = submission.error ?? saveError ?? submission.message;
-  const title = selectedImage ? boardHeading(copy.boardLabel, board.durationSec, board.sequence) : sample
+  const title = selectedImage ? boardHeading(copy.boardLabel, board.durationSec, { number:current, startSec:firstSecond }) : sample
     ? props.example.title : props.previous ? copy.boardLabel + ' ' + scene.board : copy.storyTitle;
 
   useEffect(() => {
@@ -230,10 +267,9 @@ function StoryboardDesk(props: StoryboardResultPanelProps) {
   const open = () => { player.pause(); showDrawer(true); };
   const openExport = () => {
     player.pause();
-    if (sample && !props.usingExample) props.onToggleExample();
     showExport(true);
   };
-  const exampleSheet = sample ? storyboardSampleSheet(count, portrait, props.example.rescue).src : undefined;
+  const exampleSheet = sample ? storyboardSampleSheet(count, portrait, props.example.rescue, props.example.part).src : undefined;
   const download = () => {
     if (!exampleSheet) return props.onDownload();
     const link = document.createElement('a');
@@ -243,125 +279,160 @@ function StoryboardDesk(props: StoryboardResultPanelProps) {
   };
   const send = () => {
     if (selectedImage) return props.onApplyToGenerator(cut.attached, cut.firstOnly, cut.prompt, cut.generateAudio, cut.resolution);
-    return sample && props.onApplyExample(count, portrait, cut.prompt, cut.generateAudio, cut.resolution, props.example.rescue);
+    return sample && props.onApplyExample(count, portrait, cut.prompt, cut.generateAudio, cut.resolution, props.example.rescue, board.durationSec, props.example.part);
   };
+  function setPlan(n: PlannedBoards, preset: boolean) {
+    player.pause();
+    closeSelection();
+    if (preset) {
+      props.onDestinationChange('happywan');
+      review.change({ openingOnly: false });
+    }
+    if (selectedImage) {
+      review.change({ plannedBoards:n });
+      if (preset) onDuration(15);
+    } else brief.setPlan(n, preset ? 15 : undefined);
+  }
   function newBoard() {
     if (!selectedImage && !sample && !milo.inputs.length && (builder.prompt.subject || builder.prompt.action || brief.directions.some(Boolean))
       && !window.confirm(copy.newDraftConfirm)) return;
     props.onNewBoard();
   }
-  const tabs = { scene: [Clapperboard, copy.subjectStepTitle], shots: [List, copy.shotsTab], video: [Film, copy.videoTab] } as const;
-  const quantity = selectedImage && (!props.onContinue || selection.whole) ? 0 : selection.panels.length || 1;
+  const editing = Boolean(chosen.length || selection.whole);
+  const quantity = selectedImage && (!props.onContinue || selection.whole) ? 0 : chosen.length || 1;
   const { priceLabel: editPriceLabel, unavailable: editUnavailable, pricing } = props.editRate(quantity);
-  const shotPanel = selectedImage ?
-    <StoryboardPanelEditor onVideo={() => switchTab('video', true)} image={selectedImage} board={board} audio={audio} selection={selection} onSelect={select} onToggle={toggle}
-      allowSelection={Boolean(props.onContinue)} running={running} instruction={props.editInstruction} price={editPriceLabel}
-      pricingReady={Boolean(pricing)} separatePrice={props.separateEditsPrice(selection.panels.length)}
-      onInstruction={props.onEditInstructionChange} onApply={(panels, cuts, edits) => props.onApplyEdit(panels, cuts, edits, cut.savedScript)}/> :
-    <StoryboardShotMap audio={audio} plan={props.plan} onSelect={player.select} onChange={props.onDirectionChange}
-      onVideo={() => switchTab('video', true)} planner={plan} disabled={running}/>;
+  const shotPanel = editing && (selectedImage ?
+    <StoryboardPanelEditor onClose={closeSelection} image={selectedImage} board={board} audio={audio}
+      selection={selection} onSelect={select} allowSelection={Boolean(props.onContinue)} running={running}
+      instruction={props.editInstruction} onInstruction={props.onEditInstructionChange}/> :
+    <StoryboardShotMap audio={audio} plan={props.plan} onChange={props.onDirectionChange}
+      onClose={closeSelection} disabled={running}/>);
+  const planned = Boolean(selectedImage || sample || board.subject.trim() || directions.some(Boolean) || fields.soundByShot.some(Boolean));
+  const result = planned && <StoryboardVideoPrompt destination={destination} index={index} disabled={running}
+    requestEdit={promptEditor} onShot={i => { player.select(i); if (editing) edit(i, false); }}/>;
+  const rates = (!builder.overCapacity || selectedImage) && <StoryboardRates
+    separatePrice={selectedImage && editing && quantity > 1 ? props.separateEditsPrice(quantity) : null}
+    copy={copy} scriptView={!editing}
+    boardPrice={selectedImage ? undefined : submission.priceUnavailable ? '—' : submission.activePrice}
+    quantity={quantity} count={count} editRate={props.editRate} showRates={props.showRates}
+    editPrice={!selectedImage && submission.priceUnavailable ? '—' : editPriceLabel}
+    unavailable={editUnavailable || (!selectedImage && submission.priceUnavailable)} onRetry={props.retryPrice}/>;
+  const { inputs, linkedBoards } = storyboardContinuity({
+    scene, boards:previous ? ancestors : lineage, outputs:recentOutputs, review, milo,
+    saved:Boolean(selectedImage), demo:demo ? brief : undefined, previous,
+  });
+  const context: StoryboardContext = { ...scene, editor: {
+    linkedBoards,
+    aspectRatio: portrait ? '9:16' : '16:9', seconds: script.cuts.at(-1)!,
+    selected: selection.whole ? [] : chosen, videoTarget: cut.target,
+    videoPrompt: planned ? cut.prompt : undefined, sound: cut.generateAudio, resolution: cut.resolution, cues: script.cues,
+    state: selectedImage ? 'saved' : sample ? 'example' : 'draft',
+    illustration: sample ? props.example.part ?? (props.example.rescue ? 'rescue' : 'original') : undefined,
+    firstSecond, boards: script.plannedBoards,
+  } };
+  const chat = <StoryboardSceneMilo copy={copy} disabled={running || builder.references.uploading}
+    scene={context} milo={{ ...milo, inputs }}
+    references={builder.references} message={brief.miloMessage} onMessage={brief.setMiloMessage}
+    onUse={brief.prompt.onSubjectChange} onCues={cues => {
+      if (selectedImage) review.change({ cues, generateAudio: true });
+      else { brief.onCues(cues); brief.setGenerateAudio(true); }
+    }}
+    directions={directions.map((t, i) => (selection.edits[i + 1] || t).slice(0, 150))}
+    onChanges={(panels, next) => {
+      player.select(panels[0] - 1);
+      const edits = { ...selection.edits };
+      panels.forEach(n => { edits[n] = next[n - 1]; });
+      select({ whole: false, panels, edits });
+    }} destination={destination} result={result && <>
+      {result}{film?.prompt && <StoryboardFilmPrompt copy={copy} film={film}/>}
+    </>} selection={shotPanel}
+    revision={[chosen.join(','), promptEditor, current].join('/')} onNew={newBoard}
+    onExample={!planned && !props.previous && !milo.inputs.length ? props.onToggleExample : undefined}/>;
+  const empty = !planned && !editing && <div className={s.emptyStage}>
+    <div className={s.emptyFrames} data-vertical={portrait} style={{ gridTemplateColumns: `repeat(${count / 2}, 1fr)` }}>
+      {Array.from({ length:count }, (_, i) =>
+        <button type="button" key={i} disabled={running} aria-label={copy.editShot + ' ' + (i + 1)}
+          aria-pressed={i === index} onClick={() => edit(i, false)}>
+          <span>{String(i + 1).padStart(2, '0')}</span><Plus size={18} aria-hidden/>
+        </button>)}
+    </div>
+    <p>{copy.emptyGuide}</p>
+  </div>;
 
   return <main className={s.app} data-storyboard-maker>
-    <StoryboardDeskBar onExport={openExport} next={props.onContinue} history={history} copy={copy} locale={milo.locale} blocked={running}
+    <StoryboardDeskBar onExport={openExport} next={props.onContinue && continueBoard} history={history} copy={copy} blocked={running}
       script={cut.savedScript} save={selectedImage && props.onContinue ? scriptSave : undefined}
-      guest={!milo.owner} onSignIn={milo.onSignIn} open={open} create={newBoard}/>
+      open={open} create={newBoard}/>
     <div className={s.surface}>
       <StoryboardStage key={count + props.orientation} copy={copy} count={count} portrait={portrait} player={player} script={script}
         disabled={running} timingLinked={cut.timingLinked} onDrag={history.onDrag}
         onCuts={onCuts}
         output={selectedImage} example={sample ? props.example : undefined} annotated={board.layout === 'annotated'}
-        directions={directions} labels={labels} editing={selectedImage && tab === 'shots' && !selection.whole ? selection.panels : undefined}
-        inspect={(i, add) => edit(i, false, add || Boolean(selectedImage && tab === 'shots'))}
+        rail={<>
+          {!demo && total > 1 && current <= total && (!selectedImage || current < total) &&
+            <StoryboardSchedule current={current} total={total} duration={board.durationSec} copy={copy}
+              estimate={props.estimateBoards(total)} starts={ancestors.map(item => item.end - item.start)}
+              onContinue={props.onContinue && !running ? continueBoard : undefined}/>}
+          {props.previous ? <StoryboardContinuationPreview copy={copy} previous={props.previous} duration={props.durationSec}
+            running={running} onBack={props.onCancelContinue}/> : (selectedImage || demo) && <StoryboardSequenceNav copy={copy}
+            sequence={board.sequence} currentJobId={demo ? lineage[brief.sampleNumber - 1]?.jobId ?? null : activeJobId}
+            disabled={running} boards={lineage} outputs={demo ? [] : recentOutputs}
+            onLocate={demo ? id => {
+              const next = lineage.find(item => item.jobId === id);
+              if (!next) return;
+              player.pause(); player.select(0); closeSelection(); brief.openSample(next.number as PlannedBoards);
+            } : props.onLocate}/>}
+        </>}
+        directions={directions} labels={labels} editing={editing && !selection.whole ? chosen : undefined}
+        inspect={(i, add) => edit(i, false, add || Boolean(selectedImage && editing))}
         edit={edit} onDownload={download} focused={focus} setFocused={setFocus}
-        onVideo={() => switchTab('video', true)}
+        onVideo={showPrompt} empty={empty}
+        settings={<fieldset className={s.tools} disabled={running}>
+          <StoryboardSceneSettings destination={destination} fixedCount={demo} output={selectedImage ? undefined : {
+            ...output, onLengthPresetSelect: value => { closeSelection(); output.onLengthPresetSelect(value); },
+          }}/>
+          {(!selectedImage || props.onContinue) && <StoryboardBoardCount copy={copy} amount={total} current={current}
+            canSplit={current === 1 && (!sample || count === 6)} onPlan={setPlan} example={sample}/>}
+          {sample && count === 6 && !props.example.part && <button type="button" className={s.exampleSwitch} aria-pressed={props.example.rescue}
+            onClick={() => { player.pause(); player.select(2); brief.toggleRescue(); }}>
+            <Replace size={15}/>{props.example.rescue ? copy.seeOriginal : copy.tryRetouch}
+          </button>}
+        </fieldset>}
         title={<StoryboardTitle copy={copy} title={title} sample={sample} name={script.name} open={open}
-          onName={running || (selectedImage && !props.onContinue) || (sample && !props.usingExample) ? undefined
+          onName={running || (selectedImage && !props.onContinue) ? undefined
             : name => selectedImage ? review.change({ name }) : brief.setName(name)} />}
         notice={notice && <p className={s.notice} role={submission.error || saveError ? 'alert' : 'status'}>{notice}</p>}/>
       <aside className={s.inspector} ref={panels} aria-label={copy.title}>
-        <div className={s.tabs} role="tablist" aria-label={copy.title}>
-          {(Object.keys(tabs) as Tab[]).map(id => {
-            const [Icon, label] = tabs[id];
-            return <button key={id} type="button" role="tab" id={'tool-' + id} aria-selected={tab === id}
-              tabIndex={tab === id ? 0 : -1} aria-controls="storyboard-inspector" onClick={() => switchTab(id, true)}
-              onKeyDown={event => {
-                const keys = Object.keys(tabs) as Tab[];
-                const i = keys.indexOf(id);
-                const next = event.key === 'Home' ? keys[0] : event.key === 'End' ? keys.at(-1) :
-                  event.key === 'ArrowLeft' ? keys[(i + keys.length - 1) % keys.length] :
-                  event.key === 'ArrowRight' ? keys[(i + 1) % keys.length] : null;
-                if (!next) return;
-                event.preventDefault();
-                switchTab(next, true);
-                document.getElementById('tool-' + next)?.focus({ preventScroll: true });
-              }}>
-              <Icon size={18}/>{label}
-            </button>;
-          })}
-        </div>
-        {!builder.overCapacity && <StoryboardRates copy={copy} scriptView={tab === 'video'} bundle={builder.target.targetModel === 'kling'}
-          boardPrice={selectedImage ? undefined : submission.priceUnavailable ? '—' : submission.activePrice}
-          quantity={quantity} count={count} editRate={props.editRate} showRates={props.showRates}
-          editPrice={!selectedImage && submission.priceUnavailable ? '—' : editPriceLabel}
-          unavailable={editUnavailable || (!selectedImage && submission.priceUnavailable)} onRetry={props.retryPrice}/>}
-        <section id="storyboard-inspector" className={s.content} role="tabpanel" aria-labelledby={'tool-' + tab}>
-          {tab === 'scene' && (selectedImage ? <div className={s.form}>
-            <div className={s.scroller}>
-              <h2>{title}</h2>
-              {board.subject && <p>{board.subject}</p>}
-              <button type="button" className={s.outline} disabled={running} onClick={() => edit(index, false)}>
-                <Pencil size={16} />{copy.editShots}
-              </button>
-              {props.onContinue && <button className={s.outline} type="button" disabled={running} onClick={props.onContinue}>
-                <Plus size={16}/>{copy.nextBoard}
-              </button>}
-              <StoryboardSequenceNav copy={copy} sequence={board.sequence} currentJobId={activeJobId} disabled={running}
-                boards={storyboardLineage(activeJobId, board, selectedImage, recentOutputs, review.reviewedCuts)}
-                outputs={recentOutputs} onLocate={props.onLocate}/>
-              <div className={s.actions}>
-                <button className={s.inline} type="button" disabled={props.saving} onClick={props.onSave}>
-                  <Save size={16}/> {props.saving ? copy.saving : props.saveLabel}
-                </button>
-                <button className={s.inline} type="button" onClick={props.onShowExample} disabled={running}>{copy.sceneDraft}</button>
-              </div>
-            </div>
-            <div className={s.footer}><button type="button" className={s.primary} onClick={() => switchTab('video')}>
-              {copy.openPrompt}<ArrowRight size={17}/>
-            </button></div>
-          </div> : <StoryboardBuilderPanel {...builder} planner={plan} script={cut.savedScript}
-            preface={props.previous ? <StoryboardContinuationPreview copy={copy} previous={props.previous} duration={props.durationSec}
-              running={running} onBack={props.onCancelContinue}/> : sample && !props.usingExample ?
-              <button type="button" className={s.inline} onClick={props.onToggleExample}>{copy.useBrief}<ArrowRight size={16}/></button> :
-              sample && count === 6 ? <button type="button" className={s.exampleSwitch} aria-pressed={props.example.rescue}
-                onClick={() => { player.pause(); player.select(2); brief.toggleRescue(); }}>
-                <Replace size={16}/>{props.example.rescue ? copy.restoreExample : copy.tryRetouch}
-              </button> : null}/>)}
-          {tab === 'shots' && shotPanel}
-          {tab === 'video' && <StoryboardVideoPrompt destination={destination} milo={milo} board={board}
-            index={index} disabled={running} hasBoard={Boolean(selectedImage)} hasSample={sample} onExport={openExport}
-            onDialogue={!selectedImage || props.onContinue ? () => edit(index, true) : undefined}
-            onScene={() => switchTab('scene', true)}/>}
-        </section>
+        <StoryboardBuilderPanel {...builder} destination={destination} planner={chat} script={cut.savedScript} rates={rates}
+          saved={selectedImage && (editing ? <StoryboardRetouchAction audio={audio} selection={selection} running={running}
+            allowSelection={Boolean(props.onContinue)} instruction={props.editInstruction}
+            price={editPriceLabel} pricingReady={Boolean(pricing)} onClose={closeSelection}
+            onApply={(panels, cuts, edits) => props.onApplyEdit(panels, cuts, edits, cut.savedScript)}/> : <div className={s.actions}>
+            <button type="button" className={s.inline} disabled={props.saving} onClick={props.onSave}>
+              <Save size={15}/> {props.saving ? copy.saving : props.saveLabel}
+            </button>
+            <button type="button" className={s.inline} onClick={props.onShowExample} disabled={running}>{copy.sceneDraft}</button>
+          </div>)}
+        />
       </aside>
     </div>
-    {exporting && <StoryboardExport destination={destination} title={script.name?.trim() || title} portrait={portrait}
-      onClose={() => showExport(false)} onScene={() => { showExport(false); switchTab('scene', true); }}
-      onPrompt={() => { showExport(false); switchTab('video', true); }}
+    {exporting && <StoryboardExport destination={destination} film={film} onFilm={props.onApplyFilm} title={script.name?.trim() || title} portrait={portrait}
+      onClose={() => showExport(false)} onScene={() => { showExport(false); scrollToChat(); }}
+      onPrompt={() => { showExport(false); showPrompt(); }}
       pendingChanges={Boolean(selectedImage && (props.editInstruction.trim() || (!selection.whole && selection.panels.some(n => selection.edits[n]?.trim()))))}
       image={selectedImage?.url} sample={exampleSheet} onDownload={download} onSend={send}
-      save={selectedImage && props.onContinue ? scriptSave : undefined}
-      boardPrice={submission.priceUnavailable || submission.activePrice === '...' ? undefined : submission.activePrice}/>}
+      save={selectedImage && props.onContinue ? scriptSave : undefined}/>}
     {drawer && <BoardDrawer copy={copy} onClose={() => showDrawer(false)}>
       <div className={s.actions}>
         {!props.previous && <button type="button" className={s.outline} onClick={() => {
           showDrawer(false);
           if (selectedImage) props.onShowExample();
           if (!selectedImage || !props.usingExample) props.onToggleExample();
-          switchTab('scene');
+          closeSelection();
         }}>{!selectedImage && props.usingExample ? copy.undoBrief : copy.viewDemo}</button>}
         {selectedImage && <button type="button" className={s.outline} onClick={newBoard}>{copy.newBoard}</button>}
         {selectedImage && <button type="button" onClick={props.onShowExample} className={s.inline}>{copy.sceneDraft}</button>}
-        {props.onContinue && <button type="button" className={s.smallPrimary} onClick={props.onContinue}>{copy.nextBoard}</button>}
+        {props.onContinue && <button type="button" className={s.smallPrimary} onClick={continueBoard}>{copy.nextBoard}</button>}
       </div>
       {milo.owner ? <StoryboardRecentRail locale={milo.locale} nameFor={review.nameFor} activeOutputId={props.activeRecentOutputId} copy={copy} loading={props.recentOutputsLoading}
         outputs={recentOutputs} onSelect={output => { showDrawer(false); if (!running) props.onSelectRecentOutput(output); }} /> :

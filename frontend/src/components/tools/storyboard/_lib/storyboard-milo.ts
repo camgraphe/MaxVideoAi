@@ -11,6 +11,7 @@ import type { storyboardSnapshot } from './storyboard-revision';
 import type { StoryboardOutputConfig } from './storyboard-templates';
 
 export type StoryboardMiloOptions = {
+  newDocument?: { current: (() => boolean) | null };
   owner?: string;
   locale: string;
   onSignIn: () => void;
@@ -46,7 +47,12 @@ export function planningContext(owner: string, scene: StoryboardContext, config:
     surface: 'image', workflow: 'storyboard', engineId: STORYBOARD_IMAGE_ENGINE_ID, mode: 'i2i',
     settings: { resolution: config.resolution, quality: config.quality, numImages: 1, outputFormat: 'png',
       ...(config.customImageSize ? { customImageHeight: config.customImageSize.height, customImageWidth: config.customImageSize.width } : {}) },
-    references: inputs.flatMap((input, slot) => image('image_urls', slot, input.ref, (scene.editShots || input.board) && !slot ? 'Current board' : scene.preceding && !slot ? 'Previous board' : `Reference ${slot + 1}`)),
+    references: inputs.flatMap((input, slot) => {
+      const linked = scene.editor?.linkedBoards?.find(row => row.slot === slot);
+      const label = (scene.editShots || input.board) && !slot ? 'Current board'
+        : scene.preceding && !slot ? 'Previous board' : linked ? `Board ${linked.number}` : `Reference ${slot + 1}`;
+      return image('image_urls', slot, input.ref, label);
+    }),
     storyboard: scene,
   });
 }

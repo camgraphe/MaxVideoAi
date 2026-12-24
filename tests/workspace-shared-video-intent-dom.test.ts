@@ -119,6 +119,34 @@ test('storyboard import ignores ownerless and foreign handoffs but applies its o
   }
 });
 
+test('a pending route change cannot expire a storyboard Create just accepted', async () => {
+  const { buildStoryboardGeneratorHandoff, STORYBOARD_GENERATOR_HANDOFF_STORAGE_KEY } = await import('../frontend/lib/storyboard-generator-handoff');
+  const key = STORYBOARD_GENERATOR_HANDOFF_STORAGE_KEY + ':intent-tests';
+  const handoff = buildStoryboardGeneratorHandoff({
+    targetModel: 'happywan', imageUrl: 'https://example.invalid/board.png', subject: 'At the train station', durationSec: 10, frameCount: 6,
+  });
+  const f = await mount('engine=happywan&storyboard=1', { [key]: JSON.stringify(handoff) });
+  try {
+    assert.equal(f.current.prompt, handoff.prompt);
+    assert.equal(f.storage.getItem(key), null);
+    // Create updates the mode while Next is still resolving router.replace.
+    await act(async () => f.change('engine=happywan&mode=ref2v&storyboard=1'));
+    assert.equal(f.notices.some(text => String(text).includes('expired')), false);
+    assert.equal(f.replacements.length, 1);
+    await act(async () => f.change('engine=happywan&mode=ref2v'));
+    await act(async () => f.change('storyboard=1'));
+    assert.match(String(f.notices.at(-1)), /expired/);
+    assert.equal(f.replacements.length, 2);
+    f.storage.setItem(key, JSON.stringify(handoff));
+    await act(async () => f.change('note=storyboard=1'));
+    assert.notEqual(f.storage.getItem(key), null);
+    await act(async () => f.change('storyboard=1'));
+    assert.equal(f.storage.getItem(key), null);
+    assert.equal(f.replacements.length, 3);
+    assert.equal(f.notices.at(-1), null);
+  } finally { await f.dispose(); }
+});
+
 test('a Storyboard handoff replaces the previous draft including references that were waiting for another model', async () => {
   const { buildStoryboardGeneratorHandoff, STORYBOARD_GENERATOR_HANDOFF_STORAGE_KEY } = await import('../frontend/lib/storyboard-generator-handoff');
   const view = await mount('');

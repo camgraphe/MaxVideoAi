@@ -1,4 +1,4 @@
-import { getStoryboardVideoTarget } from '@/lib/storyboard-destinations';
+import { getStoryboardVideoTarget, storyboardDurationRange } from '@/lib/storyboard-destinations';
 import { STORYBOARD_IMAGE_ENGINE_ID } from '@/lib/storyboard-pricing';
 import {promptAssistanceRequestSchema,type PromptAssistanceRequest} from '@/lib/prompt-assistance/contract';
 import {listPublicAgentCatalogEngines,type AgentModelCatalogDeps} from '@/server/agent-api/model-catalog';
@@ -24,6 +24,17 @@ export async function buildPromptAssistanceContext(userId:string,raw:PromptAssis
     if (draft.surface === 'image' ? draft.engineId !== STORYBOARD_IMAGE_ENGINE_ID || draft.mode !== 'i2i'
       : !target || target.id !== draft.engineId || draft.mode !== target.mode) throw new Error('MODEL_UNAVAILABLE');
   }
+  const editor = draft.storyboard?.editor;
+  if (editor?.linkedBoards?.some(row => row.slot !== undefined &&
+      !draft.references.some(ref => ref.fieldId === 'image_urls' && ref.slot === row.slot && ref.ref?.kind === 'image'))) {
+    throw new Error('REFERENCE_INVALID');
+  }
+  const exportTarget = getStoryboardVideoTarget(editor?.videoTarget);
+  const storyboardExport = editor && {
+    target:exportTarget?.label ?? 'undecided',
+    input:!exportTarget ? 'undecided' : exportTarget.mode === 'i2v' ? 'first shot' : 'whole storyboard',
+    seconds:storyboardDurationRange(exportTarget?.id ?? 'universal'),
+  };
   let model:{id:string;label:string},capabilities:unknown,maxChars:number,mode=draft.mode;
   let engine:EngineCaps|undefined,fields:EngineInputField[]=[],operation:string|undefined,selectedMode:Mode|undefined,videoCapabilities:AgentModelModeDetails|undefined;
   if(draft.surface==='audio') {
@@ -67,7 +78,7 @@ export async function buildPromptAssistanceContext(userId:string,raw:PromptAssis
     }
   }
   if(new Set(draft.references.map(item=>`${item.fieldId}:${item.slot}`)).size!==draft.references.length)throw new Error('REFERENCE_INVALID');
-  if (draft.workflow === 'storyboard') maxChars = Math.min(maxChars, draft.storyboard?.voice ? 240 : draft.surface === 'image' ? 1600 : 2400);
+  if (draft.workflow === 'storyboard') maxChars = Math.min(maxChars, draft.storyboard?.voice ? 240 : draft.surface === 'image' && !draft.storyboard?.editor ? 1600 : 2400);
   if(maxChars===0)throw new Error('TARGET_UNSUPPORTED');
   if(draft.text.length>maxChars)throw new Error('DRAFT_TOO_LONG');
   const resolved=await Promise.all(draft.references.map(async reference=>{
@@ -83,8 +94,14 @@ export async function buildPromptAssistanceContext(userId:string,raw:PromptAssis
     const field=fields.find(item=>item.id===reference.fieldId);
     const role=engine&&field?assistanceReferenceRole(engine,field,selectedMode):'reference';
     const label=role==='start'?'Start image':role==='end'?'End image':role==='mask'?'Mask':engine&&field?selectedReferenceLabel(engine,field,media.kind,sequence,'en',role==='source'):'Audio 1';
-    return {field:reference.fieldId,slot:reference.slot,label,role,token:mention?.token??null,kind:media.kind,width:media.width??null,height:media.height??null,durationSec:media.durationSec??null};
+    // The native provider token still belongs to the engine. Explain the
+    // director's role separately, without trusting arbitrary attachment labels.
+    const linked = editor?.linkedBoards?.find(row => row.slot === reference.slot);
+    const purpose = !editor ? undefined : reference.slot === 0 && editor.state === 'saved' ? 'current board'
+      : reference.slot === 0 && draft.storyboard?.preceding ? 'previous board'
+      : linked ? `board ${linked.number} for continuity` : 'visual reference';
+    return {field:reference.fieldId,slot:reference.slot,label,role,...(purpose && {purpose}),token:mention?.token??null,kind:media.kind,width:media.width??null,height:media.height??null,durationSec:media.durationSec??null};
   });
   const settings=selectedPromptSettings(draft.settings,engine,selectedMode??mode as Mode,videoCapabilities,references);
-  return {version:'2026-10-30-v4',surface:draft.surface,workflow:draft.workflow??null,model,mode,operation:operation??null,target:draft.target,maxChars,settings,capabilities,guide:getPromptAssistanceProfile(model.id,mode),references,referencePerception:'metadata_only' as const};
+  return {version:'2026-10-30-v4',...(storyboardExport && { storyboardExport }),surface:draft.surface,workflow:draft.workflow??null,model,mode,operation:operation??null,target:draft.target,maxChars,settings,capabilities,guide:getPromptAssistanceProfile(model.id,mode),references,referencePerception:'metadata_only' as const};
 }

@@ -1,6 +1,8 @@
 import React from 'react';
 import { ArrowUpRight } from 'lucide-react';
 import Image from 'next/image';
+import Link from 'next/link';
+import { storyboardExample } from '@/lib/storyboard-example';
 import type { AppLocale } from '@/i18n/locales';
 import { StoryboardContinuationDemo } from './StoryboardContinuationDemo.client';
 import { storyboardGuide } from './storyboard-guide';
@@ -12,6 +14,9 @@ import styles from './storyboard-guide.module.css';
 
 const copy = {
   en: {
+    filmTitle: 'How do I plan a 45-second AI video?',
+    filmBody: 'Split the story into three 15-second boards. In High Tide, the courier jumps aboard, takes the key and opens the gates. The 18 shots share one video prompt. Each cut names its reference image and panel.',
+    filmAction: 'Open the 45-second storyboard',
     question: 'How do I turn a storyboard into a video?',
     answer: 'Use the full storyboard as an image reference. Give each panel a time range, a camera angle and one visible action. In the original High Tide edit, panel 4 runs from 5 to 6.5 seconds. The camera drops to the courier’s boots as she hits the water. In panel 5, she reaches the door.',
     note: 'Open each film to compare the original storyboard with the video. These are three separate productions.',
@@ -23,6 +28,9 @@ const copy = {
     ],
   },
   fr: {
+    filmTitle: 'Comment préparer une vidéo IA de 45 secondes ?',
+    filmBody: 'Découpez le récit en trois planches de 15 secondes. Dans Marée haute, la coursière monte dans le train, reçoit la clé et ouvre les portes du barrage. Un seul prompt vidéo relie chacun des 18 plans à son image et à sa case.',
+    filmAction: 'Ouvrir les 45 secondes',
     question: 'Comment passer du storyboard à la vidéo ?',
     answer: 'Utilisez la planche entière comme référence. Attribuez un intervalle, un cadrage et une action visible à chaque case. Dans le montage initial de Marée haute, la case 4 va de 5 à 6,5 secondes. La caméra descend sur les bottes de la coursière qui frappe l’eau. La case 5 la montre à la porte du train.',
     note: 'Ouvrez chaque film pour comparer la planche d’origine et la vidéo. Les trois exemples sont indépendants. Les fiches sont en anglais.',
@@ -34,6 +42,9 @@ const copy = {
     ],
   },
   es: {
+    filmTitle: '¿Cómo preparo un video de 45 segundos con IA?',
+    filmBody: 'Divide la historia en tres tableros de 15 segundos. En Marea alta, la mensajera sube al tren, recibe la llave y abre las compuertas. Un solo prompt de video vincula cada uno de los 18 planos con su imagen y su viñeta.',
+    filmAction: 'Abrir los 45 segundos',
     question: '¿Cómo convierto un storyboard en video?',
     answer: 'Usa el storyboard completo como referencia. Asigna un intervalo, un encuadre y una acción visible a cada viñeta. En el montaje original de Marea alta, la viñeta 4 va del segundo 5 al 6,5. La cámara baja hasta las botas de la mensajera cuando pisa el agua. En la viñeta 5 llega a la puerta del tren.',
     note: 'Abre cada video y compáralo con su storyboard original. Son tres producciones independientes. Las fichas están en inglés.',
@@ -46,11 +57,40 @@ const copy = {
   },
 };
 
+function StoryboardFilmStudy({ locale }: { locale: AppLocale }) {
+  const c = copy[locale];
+  return <section className={styles.film} id="storyboard-45-seconds" aria-labelledby="storyboard-film-title">
+    <div>
+      <h2 id="storyboard-film-title">{c.filmTitle}</h2>
+      <p>{c.filmBody}</p>
+      <Link href={`/app/tools/storyboard?example=high-tide&revision=rescue&film=45&lang=${locale}`} prefetch={false}>
+        {c.filmAction} <ArrowUpRight size={17} aria-hidden />
+      </Link>
+    </div>
+    <ol>
+      {[4, 1, 2].map((panel, i) => {
+        const board = storyboardExample(locale, 6, i === 0, i + 1);
+        const still = board.shots[panel];
+        return <li key={i}>
+          <div className={styles.thumb}>
+            {i === 0 ? <Image src={still.src} alt={still.beat} fill sizes="(max-width: 760px) 30vw, 18vw" loading="lazy"
+              style={{ width:'100%', objectFit:'cover', objectPosition:still.position }}/> :
+              <Image src={still.src} alt={still.beat} width={1920} height={800} sizes="(max-width: 760px) 92vw, 54vw"
+                loading="lazy" style={{ left:`-${panel * 100}%`, top:'50%', transform:'translateY(-25%)' }}/>}
+          </div>
+          <strong>{i * 15}–{(i + 1) * 15} s</strong> <span>{board.title}</span>
+        </li>;
+      })}
+    </ol>
+  </section>;
+}
+
 export function StoryboardStudy({ locale }: { locale: AppLocale }) {
   const c = copy[locale];
   const guide = storyboardGuide(locale);
   const story = drawExample(locale);
   return <>
+    <StoryboardFilmStudy locale={locale} />
     <StoryboardContinuationDemo story={story} copy={{ ...guide.player, ...walkthrough(locale), exampleLabel: guide.art,
       outputTitle: story.title, frameNotice: story.timing }} />
     <section className={styles.study} id="storyboard-to-video" aria-labelledby="storyboard-video-title">

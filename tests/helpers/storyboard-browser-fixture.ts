@@ -68,6 +68,7 @@ export async function storyboardBrowserNetwork(page: Page) {
   const history: Output[] = [];
   const saved: { jobId: string; version: number; script: StoryboardScript }[] = [];
   const secondBoardFiles = new Set<string>();
+  const plannedSheets = new Map<string, string>();
   const submissions: ImageGenerationRequest[] = [];
   const turns: PromptAssistanceRequest[] = [];
   const sessions = new Map<string, unknown>();
@@ -79,9 +80,9 @@ export async function storyboardBrowserNetwork(page: Page) {
   }));
   await page.route('**/*.webp*', route => {
     const file = new URL(route.request().url()).pathname.split('/').pop()!;
-    const asset = secondBoardFiles.has(file)
+    const asset = plannedSheets.get(file) ?? (secondBoardFiles.has(file)
       ? join('tests/fixtures/storyboard/high-tide-passenger.webp')
-      : join('frontend/public/assets/tools/atelier-v1', /^(high-tide-board|tide-0[1-8])\.webp$/.test(file) ? file : 'high-tide-board.webp');
+      : join('frontend/public/assets/tools/atelier-v1', /^(high-tide-board|tide-0[1-8])\.webp$/.test(file) ? file : 'high-tide-board.webp'));
     return route.fulfill({ contentType: 'image/webp', path: asset });
   });
   await page.route('**/api/**', async route => {
@@ -100,7 +101,10 @@ export async function storyboardBrowserNetwork(page: Page) {
       const sequence = operation && parent?.durationSec ? linkedStoryboardSequence(operation, parent.durationSec, parent.sequence) : undefined;
       const storyboard = { ...extractStoryboardGeneratorDraftFromPrompt(body.prompt), ...(body.storyboardScript && scriptFields(body.storyboardScript)), sequence };
       const file = jobId + '.webp';
-      if (sequence?.number === 2) secondBoardFiles.add(file);
+      if (body.storyboardScript?.plannedBoards === 3 && storyboard.frameCount === 6) {
+        const part = sequence?.number === 2 ? 'key' : sequence?.number === 3 ? 'gate' : 'rescue';
+        plannedSheets.set(file, join('frontend/public/assets/tools/atelier-v1', `high-tide-6-${storyboard.orientation}-${part}.webp`));
+      } else if (sequence?.number === 2) secondBoardFiles.add(file);
       const size = secondBoardFiles.has(file) ? { width: 1672, height: 941 } : body.customImageSize ?? { width: 3840, height: 1600 };
       const image = { url: url.origin + '/renders/' + file, ...size, thumbUrl: url.origin + '/thumb/' + file };
       const id = 'output-' + jobId;
@@ -120,18 +124,24 @@ export async function storyboardBrowserNetwork(page: Page) {
       return route.fulfill({ json: { ok: true, version } });
     }
     if (url.pathname === '/api/prompt-assistance') {
+      if (route.request().method() === 'GET' && url.searchParams.has('sessionId') && !sessions.has(url.searchParams.get('sessionId')!))
+        return route.fulfill({ status:404, json:{ ok:false, error:'SESSION_NOT_FOUND' } });
       if (route.request().method() === 'GET') return route.fulfill({ json: {
         ok: true, result: url.searchParams.has('sessionId') ? sessions.get(url.searchParams.get('sessionId')!) : initialStatus,
       } });
       const { request } = route.request().postDataJSON() as { request: PromptAssistanceRequest };
       turns.push(request);
-      const reply = { reply: 'Synthetic response', text: request.draft.storyboard?.voice ? 'Hold that train!' : request.draft.surface === 'image'
-        ? (request.draft.storyboard?.editShots
+      const editor = request.draft.storyboard?.editor;
+      const reply = { reply: 'Synthetic response', text: request.message === 'Write a line'
+        ? 'AUDIO 2 | June | Hold that train! | A distant whistle.'
+        : request.message === 'Refine the video prompt'
+        ? editor?.videoPrompt + '\nKeep motion fluid.'
+        : (editor?.selected.length
           ? ['Remove the train.', 'She opens the door.', 'Replace the setting.', 'Show the sky.', 'Change the time of day.', 'She drops her bag.']
-          : ['She turns.', 'She runs.', 'Track the train.', 'Water splashes.', 'She boards.', 'Look outside.']).map((line, i) => `${i + 1}. ${line}`).join('\n')
-        : request.draft.text + '\nKeep motion fluid.' };
+          : ['She turns.', 'She runs.', 'Track the train.', 'Water splashes.', 'She boards.', 'Look outside.']).map((line, i) => `${i + 1}. ${line}`).join('\n') };
+      const prior = sessions.get(request.sessionId) as { turns: unknown[] } | undefined;
       sessions.set(request.sessionId, { sessionId: request.sessionId, scope: promptSessionScope(request.draft),
-        status: 'active', turns: [{ requestId: request.requestId, message: request.message, reply: reply.reply }], pending: null,
+        status: 'active', turns: [...(prior?.turns ?? []), { requestId: request.requestId, message: request.message, reply: reply.reply }], pending: null,
         proposal: { text: reply.text, draftFingerprint: createHash('sha256').update(canonicalPromptDraft(request.draft)).digest('hex') },
       });
       return route.fulfill({ json: { ok: true, result: { sessionId: request.sessionId, requestId: request.requestId,
@@ -140,5 +150,5 @@ export async function storyboardBrowserNetwork(page: Page) {
     errors.push('Unexpected request ' + url.pathname);
     return route.fulfill({ status: 404 });
   });
-  return { submissions, turns, errors, saved };
+  return { submissions, turns, errors, saved, history };
 }

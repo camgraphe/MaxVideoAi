@@ -66,7 +66,8 @@ export function StoryboardTiming({ copy, player, cuts, disabled, onChange, onDra
   const drag = useRef<{ id: number; index: number; offset: number; start: number[] } | null>(null);
   const [moving, setMoving] = useState<number>();
   const { time, end, index: current } = player;
-  const division = end <= 6 ? 1 : end <= 10 ? 2 : 3;
+  const divisions = end <= 6 ? end : end % 5 === 0 ? 5 : end % 4 === 0 ? 4 : 5;
+  const division = end / divisions;
   const count = cuts.length - 1;
 
   function move(i: number, time: number) {
@@ -110,8 +111,8 @@ export function StoryboardTiming({ copy, player, cuts, disabled, onChange, onDra
   return <div className={styles.timeline} role="group" aria-label={copy.shotTiming} data-cut-editor>
     <p className="sr-only">{copy.dragCuts}</p>
     <div className={styles.ruler} style={{ backgroundSize: hundred(division / 4 / end) + ' 8px' }}>
-      {Array.from({ length: Math.floor(end / division) + 1 }, (_, i) =>
-        <span key={i} style={{ left: hundred(i * division / end) }}>{i * division}s</span>)}
+      {Array.from({ length: divisions + 1 }, (_, i) =>
+        <span key={i} style={{ left: hundred(i / divisions) }}>{Math.round(i * division * 10) / 10}s</span>)}
       <input type="range" min={0} step={0.1} max={end} value={time} aria-label={copy.movePlayhead}
         aria-valuetext={timecode(time)} onChange={event => player.seek(event.currentTarget.valueAsNumber)} />
     </div>

@@ -8,6 +8,34 @@ const DEFAULT_CUTS = {
 
 export const SHOT_TIMING_KEY = 'Shot boundaries in seconds';
 export const MIN_SHOT_TENTHS = 2;
+export const STORYBOARD_DURATION = { min: 2, max: 45 } as const;
+
+export function isStoryboardDuration(value: unknown): value is number {
+  return typeof value === 'number' && Number.isInteger(value) &&
+    value >= STORYBOARD_DURATION.min && value <= STORYBOARD_DURATION.max;
+}
+
+/** The script, never the number of cells or the image prompt, owns the running time. */
+export function validStoryboardTiming(count: number, cuts?: readonly number[]): cuts is number[] {
+  const end = cuts?.at(-1);
+  return isStoryboardDuration(end) && validStoryboardCuts(count, end, cuts);
+}
+
+/** Preserve the relative positions of authored cuts. Rounding independent lengths
+ * accumulates errors. Clamp absolute boundaries to leave 0.2 s for every remaining shot. */
+export function retimeStoryboardCuts(cuts: readonly number[], seconds: number): number[] {
+  const count = cuts.length - 1;
+  if (!isStoryboardDuration(seconds) || !validStoryboardTiming(count, cuts) ||
+      seconds * 10 < count * MIN_SHOT_TENTHS || seconds === cuts[count]) return [...cuts];
+  const result = [0];
+  let previous = 0;
+  for (let i = 1; i < count; i++) {
+    const scaled = Math.round(cuts[i] * 10 * seconds / cuts[count]);
+    previous = Math.min(seconds * 10 - (count - i) * MIN_SHOT_TENTHS, Math.max(previous + MIN_SHOT_TENTHS, scaled));
+    result.push(previous / 10);
+  }
+  return [...result, seconds];
+}
 
 export function validStoryboardCuts(count: number, duration: number, cuts?: readonly number[]): cuts is number[] {
   return Boolean(cuts && cuts.length === count + 1 && cuts[0] === 0 && cuts[count] === duration &&
@@ -65,4 +93,13 @@ export function readStoryboardCuts(line: string | null | undefined, count: numbe
   if (!line || !/^\d+(?:\.\d)?(?: *\| *\d+(?:\.\d)?){4,8}$/.test(line)) return;
   const cuts = line.split('|').map(Number);
   return validStoryboardCuts(count, duration, cuts) ? cuts : undefined;
+}
+
+/** A manually written prompt may be free-form. When it retains a complete
+ * storyboard clock, it must agree with the duration sent to Create. */
+export function consistentStoryboardClock(prompt: string, count: number, seconds: number) {
+  const ranges = Array.from(prompt.matchAll(/^\[(\d+(?:\.\d)?)–(\d+(?:\.\d)?) s(?: · panel \d+, row \d+ col \d+)?\]/gm));
+  if (ranges.length !== count) return true;
+  return ranges.every((match, i) => Number(match[1]) === (i === 0 ? 0 : Number(ranges[i - 1][2]))) &&
+    validStoryboardCuts(count, seconds, [0, ...ranges.map(match => Number(match[2]))]);
 }

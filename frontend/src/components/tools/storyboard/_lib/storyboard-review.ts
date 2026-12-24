@@ -8,7 +8,21 @@ function headers(value: string) {
   return Array.from(value.matchAll(RANGE), match => ({ text: match[0], location: match[1] }));
 }
 
-export function reviewStoryboardPrompt(edited: ReviewedVideoPrompt | undefined, suggested: string, count: number) {
+/** Chat replacements must preserve each clock and its exact corresponding cell.
+ * A partially detached draft can still be edited manually. It cannot grant Milo
+ * permission to overwrite the rest of the film. */
+export function matchesStoryboardClock(base: string, proposal: string, count: number, selected: number[]) {
+  const opening = headers(base);
+  const review = headers(proposal);
+  const rows = (value: string) => value.split(/\r?\n/).filter(line => /^\s*\[\d/.test(line));
+  const before = rows(base);
+  const after = rows(proposal);
+  return opening.length === count && review.length === count && before.length === count && after.length === count &&
+    opening.every((header, i) => header.text === review[i].text && after[i].slice(header.text.length).trim() &&
+      (!selected.length || selected.includes(i + 1) || before[i] === after[i]));
+}
+
+export function reviewStoryboardPrompt(edited: ReviewedVideoPrompt | undefined, suggested: string, count: number, changingModel = false) {
   if (!edited || edited.base === edited.text || edited.text === suggested) {
     return { prompt: suggested, timingLinked: true };
   }
@@ -16,10 +30,22 @@ export function reviewStoryboardPrompt(edited: ReviewedVideoPrompt | undefined, 
   const review = headers(edited.text);
   const current = headers(suggested);
   if (original.length !== count || review.length !== count || current.length !== count ||
-      original.some((label, index) => label.text !== review[index].text || label.location !== current[index].location)) {
+      original.some((label, index) => label.text !== review[index].text || (!changingModel && label.location !== current[index].location))) {
     return { prompt: edited.text, timingLinked: false };
   }
   const updated = edited.text.split('\n');
+  // Replace only the generated instructions. Model-specific attachment names,
+  // full-screen directions and the first-frame duration belong to the preset.
+  // An author who rewrote that block keeps their custom text.
+  function instructions(source: string) {
+    return source.split('\n').filter((_, index, lines) => index < lines.findIndex(row =>
+      row.startsWith('[') || /^(Subject summary|Action summary|Dialogue\/audio summary): /.test(row)));
+  }
+  const oldIntro = instructions(edited.base);
+  const newIntro = instructions(suggested);
+  if (oldIntro.length && oldIntro.every((line, i) => line === updated[i])) {
+    updated.splice(0, oldIntro.length, ...newIntro);
+  }
   // Refresh generated scene summaries only while their original wording is
   // intact. A typed replacement or a deleted summary stays the author's.
   for (const prefix of ['Subject summary: ', 'Action summary: ', 'Dialogue/audio summary: ']) {

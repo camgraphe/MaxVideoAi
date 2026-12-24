@@ -120,7 +120,8 @@ export function buildStoryboardPrompt(input: StoryboardPromptInput): string {
         ? 'Use the uploaded reference image for character identity, design, materials and color across every shot.'
         : `Use the ${input.referenceImageCount} uploaded reference images as visual anchors for characters, products, material details, colors, silhouettes, and settings. Preserve recognizable design cues while building the storyboard panels.`
       : null,
-    `Style: ${STYLE_PROMPTS[input.style]}.`,
+    visual ? 'Style: Follow the art direction specified in the scene, shot list or visual references. Maintain the same visual medium, palette and rendering technique across every panel.'
+      : `Style: ${STYLE_PROMPTS[input.style]}.`,
     targetGuidance,
     'For unspecified background roles, use generic non-famous people. Maintain facial identity, age, silhouette and distinctive details of the authorized character references throughout. Keep camera directions outside the artwork.',
     ...(input.shotPlan?.shots.flatMap((shot) =>

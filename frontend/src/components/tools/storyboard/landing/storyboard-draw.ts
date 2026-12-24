@@ -1,13 +1,12 @@
 import type { AppLocale } from '@/i18n/locales';
-import { DEFAULT_STORYBOARD_DESTINATION } from '@/lib/storyboard-destinations';
 import { storyboardCuts } from '@/lib/storyboard-timing';
 import { previewStoryboardVideoPrompt } from '../_lib/storyboard-prompt-preview';
 
 const copy = {
   en: {
     title: 'Quick Draw', heading: 'How do I continue a storyboard?',
-    answer: 'End the first board mid-action. Choose “Continue on a new board” to use it as a reference, then finish the gesture in a new shot. Here a shot and reverse shot set up a duel. The click of a latch sets up the surprise.',
-    timing: 'Two 6-second boards make a 12-second scene. Generate each clip with its own prompt starting at zero, then join them on the cut.',
+    answer: 'End the first board mid-action. Choose “Next board” to use it as a reference, then finish the gesture in a new shot. Here a shot and reverse shot set up a duel. The click of a latch sets up the surprise.',
+    timing: 'The two boards play for 12 seconds together. For separate clips, each six-second prompt starts at zero. Cut from the hand on the latch to the camera coming out of the case.',
     playback: 'Play both boards', board: 'Board', sample: 'Video prompt', download: 'Download board',
     names: ['The standoff', 'The reveal'],
     subjects: [
@@ -23,8 +22,8 @@ const copy = {
   },
   fr: {
     title: 'Duel au soleil', heading: 'Comment enchaîner deux planches de storyboard ?',
-    answer: 'Interrompez un geste sur la première planche. Choisissez « Créer la planche suivante » pour la reprendre en référence, puis terminez le geste avec un autre cadrage. Ici, le champ-contrechamp annonce un duel. Le déclic du fermoir prépare la surprise.',
-    timing: 'Deux planches de 6 secondes forment une scène de 12 secondes. Générez les deux clips avec leurs prompts respectifs en repartant de zéro, puis raccordez-les au montage.',
+    answer: 'Interrompez un geste sur la première planche. Choisissez « Planche suivante » pour la reprendre en référence, puis terminez le geste avec un autre cadrage. Ici, le champ-contrechamp annonce un duel. Le déclic du fermoir prépare la surprise.',
+    timing: 'Les deux planches durent 12 secondes au total. Pour deux clips distincts, chaque prompt de six secondes repart de zéro. Coupez entre la main sur le fermoir et l’appareil qui sort de son étui.',
     playback: 'Lire les deux planches', board: 'Planche', sample: 'Prompt vidéo', download: 'Télécharger la planche',
     names: ['Le face-à-face', 'La surprise'],
     subjects: [
@@ -40,8 +39,8 @@ const copy = {
   },
   es: {
     title: 'Duelo al sol', heading: '¿Cómo continúo un storyboard?',
-    answer: 'Deja un gesto a medias en la primera hoja. Elige «Continuar en otro tablero» para usarla como referencia y completa el gesto con otro encuadre. Aquí el plano y el contraplano anuncian un duelo. El clic del cierre prepara la sorpresa.',
-    timing: 'Dos hojas de 6 segundos forman una escena de 12 segundos. Genera cada clip con su propio prompt a partir de cero y únelos en el montaje.',
+    answer: 'Deja un gesto a medias en la primera hoja. Elige «Siguiente tablero» para usarla como referencia y completa el gesto con otro encuadre. Aquí el plano y el contraplano anuncian un duelo. El clic del cierre prepara la sorpresa.',
+    timing: 'Los dos tableros duran 12 segundos en total. Para crear dos clips, cada prompt de seis segundos empieza desde cero. Corta entre la mano en el cierre y la cámara que sale del estuche.',
     playback: 'Reproducir ambos', board: 'Hoja', sample: 'Prompt de video', download: 'Descargar hoja',
     names: ['El duelo', 'La sorpresa'],
     subjects: [
@@ -64,7 +63,7 @@ export function drawExample(locale: AppLocale) {
     prompt: previewStoryboardVideoPrompt({
       subject: subjects[i], action: '', directions: shots[i], style: 'cinema', layout: 'visual',
       orientation: 'landscape', frameCount: 4, durationSec: 6, cuts: storyboardCuts(4),
-      dialogue: sound[i], destination: DEFAULT_STORYBOARD_DESTINATION.id,
+      dialogue: sound[i], destination: 'universal',
     }),
   }));
   return { ...labels, boards };

@@ -34,38 +34,58 @@ Deployed legacy clients used broad surface scopes. On first encounter, only thei
 
 ## Storyboard Maker
 
-`image:storyboard` plans the shot list. `image:storyboard-voice` writes one
-line for the active shot, with its speaker, action, sound and cut points.
-A voice proposal is bounded to 240 characters. It has its own conversation
-even when the planning writer is mounted beside it. `video:storyboard`
-refines the timed prompt for the selected destination with the current
-resolution and sound preference. All use the existing signed-in composer,
-status checks, approval rules, provider transport and recovery. The web
-workspace loads the writer on demand under `NEXT_PUBLIC_PROMPT_ASSISTANCE_LIVE`.
-The usual server enablement and reference-analysis settings remain in force.
+A single `image:storyboard` session handles story, visual direction,
+selection, dialogue, sound and the timed prompt in Storyboard Maker.
+`StoryboardSceneMilo.client.tsx` uses the existing Create composer,
+reference picker and transcript with its optional inline conversation
+enabled. Only the current reviewed cut appears in the thread. Apply
+changes text or prepares an edit for review. It never submits media.
+For a new project, retire the active draft and create a fresh session.
+Continue, model changes, attachments, retiming and 16:9 / 9:16 switches
+stay in the conversation. The historical `image:storyboard-voice` and
+`video:storyboard` scopes remain readable. Other workspaces retain their
+composer and recovery behavior.
 
-A revision reuses the image workflow and supplies the selected board as its
-only reference. The optional `editShots` array must contain unique, increasing
-positions in that board. It cannot coexist with a continuation or a video
-draft. Milo writes the full shot list for context. The editor can copy only
-the explicitly checked subset of the selection. Image generation remains a
-separate, quoted action.
+`storyboard.editor` describes the current state, format, duration, selection,
+cues, video preset (including `universal`), sound, resolution, prompt if
+available, planned boards and offset. Validate it against the grid, active
+cut boundaries and orientation. Single-board times start at zero. The film
+clock is computed during export, outside the assistant. The guide in
+`frontend/src/server/prompt-assistance/app-guide.ts` handles questions,
+vertical staging, dialogue coverage, an action and its consequence,
+continuity and the handoff to Create. The assistant must disclose missing
+visual evidence whenever it matters.
 
-A strict `storyboard` context supplies the brief, layout, orientation, cut
-boundaries and optional board number. The shot-list editor accepts 1,600
-characters with one numbered line per shot and a 150-character limit on each
-direction. A partial reply stays in review. After applying a proposal to the
-list, the user confirms which changed shots should replace the existing
-directions. Applying a suggestion never generates media. The separate video
-editor caps text at 2,400 characters and preserves the exact reviewed text in
-the account-bound handoff.
+Only typed library assets and job outputs enter `draft.references`. The
+server resolves ownership when assembling the context and again before
+loading vision images. Slot zero is the generated board during review or
+the preceding board during continuation. Other images identify the cast,
+setting, objects or look. The blank mask never enters chat. For an explicit
+public example the editor sends a bounded illustration key. The server
+maps its count and orientation to a known local WebP. No client-supplied
+path is fetched. The usual `NEXT_PUBLIC_PROMPT_ASSISTANCE_LIVE` and
+`PROMPT_ASSISTANCE_PERCEPTION_ENABLED` switches, size limits and approval
+rules still apply. A metadata-only turn supplies no image pixels.
 
-`storyboard/_lib/storyboard-milo.ts` supplies only supported reference fields
-and actual asset or output identities. It excludes the template and never
-sends an arbitrary URL. When images cannot be verified, the writer indicates
-which part of the task can proceed from text. The assistant must distinguish
-a storyboard grid from a separate opening frame. Only the opening is available
-for the Kling 4.5 Preview handoff. See [Storyboard](storyboard-workspace.md).
+`storyboard.editor.linkedBoards` supplies the two closest available sheets
+in the active sequence, in order, with their local cuts, offsets, aspect
+ratios, actions and cues. A linked sheet references a verified input slot
+or a known example. A previous board in slot zero stays there. The other
+sheets are conversation context only. Only the immediately preceding
+board carries into the next image request alongside the creator's chosen
+references. When opening a saved project outside the recent list, resolve
+up to two missing ancestors by their stored owner-scoped job IDs. Never
+infer a reference from a URL or join across a missing board.
+
+`storyboard-conversation.ts` checks a replacement before the Apply action.
+Numbered visual rows must cover the current count in order, at most 150
+characters each. Selection limits the accepted changes. Audio uses one
+`AUDIO 3 | speaker | spoken words | sound` or `SILENCE 3` line per affected
+shot. Blank audio fields clear a cue. A replacement video prompt must keep
+the exact bracketed times and cells and all unselected shot lines. Invalid
+or stale suggestions remain reviewable. The one-board transfer limit is
+2,400 characters. See [Storyboard](storyboard-workspace.md) for combined
+prompts, price ownership and saving.
 
 ## Language
 

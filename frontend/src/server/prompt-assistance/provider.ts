@@ -33,7 +33,7 @@ export function promptResponseParams(row:PromptRequestRow,context:PerceivedConte
   const launch=row.runtime_policy?.version===MILO_LAUNCH_VERSION?row.runtime_policy:null;
   const draft = row.input_json.draft;
   const guide = draft.workflow === 'storyboard' && draft.surface !== 'audio'
-    ? storyboardAssistanceGuide(draft.surface, Boolean(draft.storyboard?.voice))
+    ? storyboardAssistanceGuide(draft.surface, Boolean(draft.storyboard?.voice), Boolean(draft.storyboard?.editor))
     : promptAssistanceAppGuide(context.surface, mobile ? 'mobile' : 'web');
   const currentInput=JSON.stringify({
     storyboard: draft.storyboard,

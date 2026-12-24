@@ -312,3 +312,21 @@
   .try { gap: 5px 15px; }
   .try span { flex-basis: 100%; }
 }
+
+.page .film {
+  display: grid; width: var(--frame); margin: 0 auto; align-items: center;
+  grid-template-columns: minmax(0, .87fr) minmax(0, 1fr); gap: clamp(28px, 4vw, 76px);
+  padding-block: clamp(32px, 3.65vw, 60px); border-bottom: 1px solid var(--rule);
+}
+.page .film h2 { font-size: clamp(29px, 2.45vw, 42px); font-weight: 660; line-height: 1.08; letter-spacing: -.05em; }
+.page .film p { font-size: clamp(15px, 1.12vw, 18px); line-height: 1.5; color: #393b3e; margin-block: 15px 10px; }
+.film a {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 40px; font-size: 15px;
+  font-weight: 600; text-decoration: underline; text-underline-offset: 4px;
+}
+.film ol { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: clamp(7px, 1vw, 16px); list-style: none; }
+.film li { font-size: clamp(13px, 1.05vw, 16px); line-height: 1.27; }
+.film strong { display: inline-block; margin: 10px 6px 0 0; font-variant-numeric: tabular-nums; }
+.film span { color: #494a4d; }
+@media (max-width: 1200px) { .film span { display: block; margin-top: 3px; } }
+@media (max-width: 850px) { .page .film { grid-template-columns: 1fr; gap: 15px; } }

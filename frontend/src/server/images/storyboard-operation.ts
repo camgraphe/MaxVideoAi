@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { query } from '@/lib/db';
 import type { ImageGenerationRequest } from '@/types/image-generation';
+import { isStoryboardDuration } from '@/lib/storyboard-timing';
 import { readStoryboardScript, type StoryboardScript } from '@/lib/storyboard-script';
 import { extractStoryboardGeneratorDraftFromPrompt } from '@/lib/storyboard-generator-handoff';
 import { storyboardRetouchLayout, type StoryboardRetouchLayout } from '@/lib/storyboard-retouch';
@@ -52,7 +53,7 @@ export async function prepareStoryboardOperation({
   let script: StoryboardScript | undefined;
   if (body.storyboardScript !== undefined) {
     const draft = extractStoryboardGeneratorDraftFromPrompt(prompt);
-    script = readStoryboardScript(body.storyboardScript, draft.frameCount, draft.durationSec);
+    script = readStoryboardScript(body.storyboardScript, draft.frameCount);
     if (!script || jobSurface !== 'storyboard' || engineId !== STORYBOARD_IMAGE_ENGINE_ID ||
       !(body.source === STORYBOARD_EDIT_SOURCE || (body.source === STORYBOARD_SOURCE && body.metadata?.storyboard?.role === 'board'))) reject();
   }
@@ -68,8 +69,9 @@ export async function prepareStoryboardOperation({
   if (!info?.width || !info.height || body.jobId === operation.parentJobId) reject();
   const matches = await findCommittedStoryboardOriginals(userId, [url], execute, operation.parentJobId);
   if (matches.length !== 1 || matches[0].url !== url) reject();
-  const [parent] = await execute<{ prompt: string; sequence: unknown }>(
-    `SELECT prompt, settings_snapshot->'storyboardSequence' AS sequence
+  const [parent] = await execute<{ prompt: string; sequence: unknown; script?: unknown }>(
+    `SELECT prompt, settings_snapshot->'storyboardSequence' AS sequence,
+            COALESCE(settings_snapshot->'storyboardReview'->'script', settings_snapshot->'storyboardScript') AS script
        FROM app_jobs
       WHERE job_id = $1 AND user_id = $2 AND surface = 'storyboard'
         AND status = 'completed' AND hidden IS NOT TRUE
@@ -79,10 +81,11 @@ export async function prepareStoryboardOperation({
   const prior = extractStoryboardGeneratorDraftFromPrompt(parent.prompt);
   const next = extractStoryboardGeneratorDraftFromPrompt(prompt);
   const count = prior.frameCount;
-  if (!count || !isGridCount(count) || !prior.durationSec || ![6, 10, 15].includes(prior.durationSec)) reject();
-  if (edit && (next.frameCount !== count || next.durationSec !== prior.durationSec || next.layout !== prior.layout ||
+  if (!count || !isGridCount(count) || !isStoryboardDuration(prior.durationSec)) reject();
+  if (edit && (next.frameCount !== count || (!script && next.durationSec !== prior.durationSec) || next.layout !== prior.layout ||
     (prior.orientation && next.orientation !== prior.orientation))) reject();
-  const sequence = linkedStoryboardSequence(operation, prior.durationSec, readStoryboardSequence(parent.sequence));
+  const reviewedDuration = readStoryboardScript(parent.script, count)?.cuts[count];
+  const sequence = linkedStoryboardSequence(operation, reviewedDuration ?? prior.durationSec, readStoryboardSequence(parent.sequence));
   if (edit && operation.render && !operation.panels) reject();
   if (!edit || !operation.panels) return { sequence, script };
   if (!validStoryboardPanels(operation.panels, count) || outputFormat !== 'png' || !info.storyboardDigest ||

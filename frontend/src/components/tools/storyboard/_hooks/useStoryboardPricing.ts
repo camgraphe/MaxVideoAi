@@ -8,7 +8,6 @@ import type { PricingSnapshot } from '@/types/engines';
 import { STORYBOARD_EDIT_SOURCE, STORYBOARD_IMAGE_ENGINE_ID, STORYBOARD_SOURCE } from '@/lib/storyboard-pricing';
 import { storyboardRetouchLayout } from '@/lib/storyboard-retouch';
 import { isGridCount, type GridCount, type StoryboardLayout } from '@/lib/storyboard-grid';
-import type { StoryboardTargetModel } from '../_lib/storyboard-prompt';
 import {
   getStoryboardTemplateSize,
   STORYBOARD_TIER_OPTIONS,
@@ -29,7 +28,6 @@ export type UseStoryboardPricingParams = {
   enabled?: boolean;
   storyboardOrientation: StoryboardOrientation;
   storyboardTier: StoryboardTier;
-  targetModel: StoryboardTargetModel;
   referenceImageCount: number;
   editBoard?: { frameCount: number; layout: StoryboardLayout };
   selectedImage: {
@@ -56,26 +54,24 @@ async function readPrice(response: Response): Promise<StoryboardPriceValue> {
 
 export function useStoryboardPricing({
   locale,
-  layout = 'annotated',
+  layout = 'visual',
   frameCount = 6,
   enabled = true,
   storyboardOrientation,
   storyboardTier,
-  targetModel,
   referenceImageCount,
   selectedImage, editBoard,
 }: UseStoryboardPricingParams): {
   tierConfig: StoryboardOutputConfig;
   editOutputConfig: StoryboardOutputConfig;
   activePrice: string;
-  openingPrice: string | null;
-  showAdvanced: (open: boolean) => void;
   priceUnavailable: boolean;
   editPriceUnavailable: boolean;
   retryPrice: () => void;
   editPriceLabel: string;
   editRate: (quantity: number) => { selection: boolean; priceLabel: string; unavailable: boolean; pricing: PricingSnapshot | null };
   showRates: () => void;
+  estimateBoards: (count: number) => string | null;
   separateEditsPrice: (count: number) => string | null;
   tierPriceLabels: Record<StoryboardTier, string>;
   generationPricingSnapshot: PricingSnapshot | null;
@@ -99,7 +95,7 @@ export function useStoryboardPricing({
   const selectedHeight = selectedUrl ? selectedImage?.height ?? null : tierConfig.customImageSize?.height ?? tierHeight;
   const editOutputConfig = useMemo(() => getStoryboardEditOutputConfig({ width: selectedWidth, height: selectedHeight }),
     [selectedWidth, selectedHeight]);
-  const tierKey = `${layout}:${frameCount}:${storyboardOrientation}:${targetModel}:${referenceImageCount}:${priceRefresh}`;
+  const tierKey = `${layout}:${frameCount}:${storyboardOrientation}:${referenceImageCount}:${priceRefresh}`;
   const selectionCount = selectedUrl ? editBoard?.frameCount : frameCount;
   const visual = (selectedUrl ? editBoard?.layout : layout) === 'visual';
   // Prices depend on the raster and tariff, never a private URL or prompt.
@@ -127,16 +123,14 @@ export function useStoryboardPricing({
     };
   }
 
-  // The optional HD opening is only quoted after the user opens Advanced.
-  // Reuse that same bundle quote if the user checks the option.
-  const boardEstimates = useMemo(() => {
-    const cache = new Map<string, Promise<StoryboardPriceValue>>();
-    function estimate(tier: StoryboardTier, targetModel: StoryboardTargetModel) {
-      const key = [priceRefresh, tier, targetModel].join('/');
-      const known = cache.get(key);
-      if (known) return known;
+  // Every new storyboard has exactly one image. Video choices only affect
+  // the timed script, never this estimate or the paid request.
+  useEffect(() => {
+    if (!enabled || selectedUrl) return;
+    let active = true;
+    const entries = STORYBOARD_TIER_OPTIONS.map(async tier => {
       const config = getStoryboardOutputConfig(tier, storyboardOrientation, layout, frameCount);
-      const pending = authFetch('/api/images/estimate', {
+      const price = await authFetch('/api/images/estimate', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -149,41 +143,16 @@ export function useStoryboardPricing({
           customImageSize: config.customImageSize,
           quality: config.quality,
           source: STORYBOARD_SOURCE,
-          metadata: { storyboard: { role: 'board', targetModel } },
+          metadata: { storyboard: { role: 'board' } },
         }),
       }).then(readPrice).catch(() => null);
-      cache.set(key, pending);
-      return pending;
-    }
-    return estimate;
-  }, [layout, frameCount, storyboardOrientation, referenceImageCount, priceRefresh]);
-
-  useEffect(() => {
-    if (!enabled) return;
-    let active = true;
-    const entries = STORYBOARD_TIER_OPTIONS.map(async tier => [tier, await boardEstimates(tier, targetModel)] as const);
+      return [tier, price] as const;
+    });
     void Promise.all(entries).then(values => {
       if (active) setTierQuotes({ key: tierKey, prices: Object.fromEntries(values) as StoryboardPriceState });
     });
     return () => { active = false; };
-  }, [enabled, targetModel, tierKey, boardEstimates]);
-
-  const [advanced, showAdvanced] = useState(false);
-  const [optionalFrame, setOptionalFrame] = useState<{ key: string; value: StoryboardPriceValue }>();
-  const extraKey = tierKey + ':' + storyboardTier;
-  useEffect(() => {
-    if (!enabled || !advanced || selectedUrl || targetModel === 'kling') return;
-    let active = true;
-    void boardEstimates(storyboardTier, 'kling').then(value => {
-      if (active) setOptionalFrame({ key: extraKey, value });
-    });
-    return () => { active = false; };
-  }, [enabled, advanced, selectedUrl, storyboardTier, extraKey, targetModel, boardEstimates]);
-  const bundle = targetModel === 'kling' ? tierPrices?.[storyboardTier]
-    : optionalFrame?.key === extraKey ? optionalFrame.value : undefined;
-  const openingCents = bundle?.pricing?.meta?.storyboard_kling_first_frame_total_cents;
-  const openingPrice = bundle && typeof openingCents === 'number' && Number.isSafeInteger(openingCents) && openingCents >= 0
-    ? formatStoryboardPrice({ cents: openingCents, currency: bundle.currency }, locale) : bundle === undefined ? '...' : null;
+  }, [enabled, selectedUrl, tierKey, layout, frameCount, storyboardOrientation, referenceImageCount]);
 
   const showEditPrice = enabled && (!!selectedUrl || !!tierPrices?.[storyboardTier]?.pricing);
   // Show single and pair prices on entry. Only load the full table for an existing
@@ -235,12 +204,16 @@ export function useStoryboardPricing({
   return {
     tierConfig,
     editOutputConfig,
-    activePrice, openingPrice, showAdvanced,
+    activePrice,
     priceUnavailable: tierQuotes?.key === tierKey && !tierPrices?.[storyboardTier]?.pricing,
     editPriceUnavailable: editRate(1).unavailable,
     editRate, showRates: () => setExpanded(true),
     retryPrice: () => setPriceRefresh((value) => value + 1),
     editPriceLabel,
+    estimateBoards: count => {
+      const price = tierPrices?.[storyboardTier];
+      return price ? formatStoryboardPrice({ cents: price.cents * count, currency: price.currency }, locale) : null;
+    },
     separateEditsPrice: count => editPrice && count > 1
       ? formatStoryboardPrice({ cents: editPrice.cents * count, currency: editPrice.currency }, locale) : null,
     tierPriceLabels,

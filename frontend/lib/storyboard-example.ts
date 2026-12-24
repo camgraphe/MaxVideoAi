@@ -60,10 +60,76 @@ const RESCUE = {
     ['Detalle', 'Ella lo sujeta por la muñeca. Él la ayuda a subir.']],
 } as const;
 
-export function storyboardExample(locale: string, count = 6, retouched = false) {
+const SEQUEL = {
+  en: {
+    key: { title: 'The key', subject: 'On the last train, a conductor gives the courier a key shaped like the manta ray.', beats: [
+      ['Two-shot', 'The soaked courier stops in the aisle. The conductor leans in.'],
+      ['Over her shoulder', 'He holds up a brass key in the shape of the ray.'],
+      ['Reverse angle', 'A flicker of recognition crosses her face. She nods.'],
+      ['Insert', 'The conductor releases the key into her fingers.'],
+      ['Tracking', 'She races down the aisle, leaving him behind.'],
+      ['Close-up', 'She slides the brass key into the lock beside the controls.'],
+    ] },
+    gate: { title: 'Open water', subject: 'The courier throws the switch. The train and the manta ray escape through the floodgates.', beats: [
+      ['Close-up', 'She grips the brass lever and pulls it back.'],
+      ['Overhead', 'The points slide across the wet rails. The train changes course.'],
+      ['Wide shot', 'The train crosses the viaduct. The ray soars beside it.'],
+      ['Point of view', 'The gates swing apart to reveal the open sea.'],
+      ['Reaction', 'Warm light washes over her face as she smiles at the ray.'],
+      ['Aerial', 'The ray banks out over the ocean. The train follows the curve of the bridge.'],
+    ] },
+  },
+  fr: {
+    key: { title: 'La clé', subject: 'Dans le dernier train, le contrôleur remet à la coursière une clé en forme de raie manta.', beats: [
+      ['Plan à deux', 'La coursière trempée s’arrête dans l’allée. Le contrôleur se penche vers elle.'],
+      ['Par-dessus l’épaule', 'Il lève une clé de laiton qui a la forme de la raie.'],
+      ['Contrechamp', 'Elle reconnaît la silhouette et acquiesce.'],
+      ['Insert', 'Le contrôleur lâche la clé entre ses doigts.'],
+      ['Travelling', 'Elle file le long du couloir en le laissant derrière elle.'],
+      ['Gros plan', 'Elle introduit la clé dans la serrure du poste de conduite.'],
+    ] },
+    gate: { title: 'Le large', subject: 'La coursière actionne le levier. Le train et la raie manta s’échappent par les portes du barrage.', beats: [
+      ['Gros plan', 'Elle saisit le levier de laiton et le tire vers elle.'],
+      ['Vue du dessus', 'L’aiguille glisse sur les rails mouillés. Le train change de voie.'],
+      ['Plan large', 'Le train traverse le viaduc. La raie le survole.'],
+      ['Plan subjectif', 'Les deux battants s’ouvrent sur le large.'],
+      ['Réaction', 'La lumière dore son visage. Elle sourit à la raie.'],
+      ['Vue aérienne', 'La raie vire vers le large. Le train suit la courbe du pont.'],
+    ] },
+  },
+  es: {
+    key: { title: 'La llave', subject: 'En el último tren, el revisor le da a la mensajera una llave en forma de mantarraya.', beats: [
+      ['Plano de dos', 'La mensajera se detiene empapada en el pasillo. El revisor se acerca.'],
+      ['Sobre el hombro', 'Él levanta una llave de latón con la silueta de la mantarraya.'],
+      ['Contraplano', 'Ella reconoce la silueta y asiente.'],
+      ['Detalle', 'El revisor deja la llave entre sus dedos.'],
+      ['Travelling', 'Ella corre por el pasillo y lo deja atrás.'],
+      ['Primer plano', 'Mete la llave en la cerradura de la cabina.'],
+    ] },
+    gate: { title: 'Mar abierto', subject: 'La mensajera tira de la palanca. El tren y la mantarraya escapan por las compuertas.', beats: [
+      ['Primer plano', 'Agarra la palanca de latón y tira hacia ella.'],
+      ['Plano cenital', 'La aguja se desliza sobre los rieles mojados. El tren cambia de vía.'],
+      ['Plano general', 'El tren cruza el viaducto. La mantarraya vuela a su lado.'],
+      ['Plano subjetivo', 'Las compuertas se abren al mar.'],
+      ['Reacción', 'Una luz cálida ilumina su rostro. Le sonríe a la mantarraya.'],
+      ['Plano aéreo', 'La mantarraya gira hacia el océano. El tren sigue la curva del puente.'],
+    ] },
+  },
+} as const;
+
+export function storyboardExample(locale: string, count = 6, retouched = false, number = 1) {
   const language = locale.split('-')[0];
   const key = language === 'fr' || language === 'es' ? language : 'en';
   const scene = SCENE[key];
+  const part = number === 2 ? 'key' as const : number === 3 ? 'gate' as const : undefined;
+  if (part && count === 6) {
+    const continuation = SEQUEL[key][part];
+    const shots = continuation.beats.map(([label, beat]) => ({
+      label, beat, src: `/assets/tools/atelier-v1/high-tide-6-landscape-${part}.webp`, position: '50% 50%',
+    }));
+    return { ...scene, title: continuation.title, subject: continuation.subject, rescue: false, part,
+      shots, directions: shots.map(shot => `${shot.label} — ${shot.beat}`) };
+  }
   const rescue = retouched && count === 6;
   const order = count === 4 ? [2, 4, 7, 8] : count === 8 ? [1, 2, 3, 4, 5, 6, 7, 8] : [1, 2, 3, 5, 7, 8];
   const shots = order.map((n, i) => {
@@ -78,7 +144,7 @@ export function storyboardExample(locale: string, count = 6, retouched = false) 
       beat: scene.shots[n - 1][1],
     };
   });
-  return { ...scene, rescue, shots, directions: shots.map((shot) => `${shot.label} — ${shot.beat}`) };
+  return { ...scene, rescue, part: undefined, shots, directions: shots.map((shot) => `${shot.label} — ${shot.beat}`) };
 }
 
 export type StoryboardExample = ReturnType<typeof storyboardExample>;

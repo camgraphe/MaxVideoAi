@@ -161,6 +161,14 @@ test('the public storyboard has six clean frames, an independent timeline and tw
       assert.ok(button.getAttribute('aria-label')?.includes(times[i]));
       assert.ok(prompt.includes(`[${times[i]} · panel ${i + 1}, row ${i < 3 ? 1 : 2} col ${1 + i % 3}] Shot ${i + 1}.`));
     });
+    const film = page.getElementById('storyboard-45-seconds')!;
+    assert.match(film.textContent!, /18/);
+    const beats = [...film.querySelectorAll('li')];
+    assert.deepEqual(beats.map(row => row.querySelector('strong')?.textContent), ['0–15 s','15–30 s','30–45 s']);
+    assert.ok(beats.every(row => row.querySelector('img')?.getAttribute('loading') === 'lazy'));
+    assert.equal(film.querySelector('a')?.getAttribute('href'),
+      '/app/tools/storyboard?example=high-tide&revision=rescue&film=45&lang=' + locale);
+    assert.doesNotMatch(page.body.textContent!, /In Shots,|Dans Plans,|En Planos,|separately generated HD|4 shots for 6 seconds/);
     const second = page.getElementById('continue-storyboard')!;
     assert.equal(page.querySelector('a[href="#continue-storyboard"]')?.getAttribute('href'), '#continue-storyboard');
     const sheets = [...second.querySelectorAll('figure')];

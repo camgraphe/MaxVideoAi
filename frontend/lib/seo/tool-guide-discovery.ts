@@ -5,7 +5,7 @@ import { CANONICAL_PRODUCTION_ORIGIN } from '@/lib/siteOrigin';
 type Guide = keyof typeof toolPathnames | '/tools/video-background-changer';
 
 const publicGuides = {
-  '/tools/storyboard': 'Create a 4, 6 or 8-shot storyboard, retouch individual frames and export a video prompt with timed dialogue',
+  '/tools/storyboard': 'Create a storyboard and a timed video prompt, retouch single shots and plan 45 seconds across three boards',
   '/tools/character-builder': 'Character Studio for portraits, character sheets and reusable looks',
   '/tools/recast': 'Recast a video with a new character or direct a new take from a portrait',
   '/tools/angle': 'Change the camera angle of a still image and check the new viewpoint',

@@ -60,7 +60,7 @@ export const SITEMAP_MANUAL_TIMESTAMPS: SitemapTimestampConfig = {
     '/tools/product-photo-editor': '2026-12-23',
     '/tools/product-video-editor': '2026-12-23',
     '/tools/recast': '2026-12-23',
-    '/tools/storyboard': '2026-12-23',
+    '/tools/storyboard': '2026-12-24',
     '/tools/subtitles': '2026-12-23',
     '/tools/upscale': '2026-12-23',
     '/tools/video-background-changer': '2026-12-23',

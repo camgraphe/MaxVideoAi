@@ -1,6 +1,8 @@
-import { readStoryboardCuts, SHOT_TIMING_KEY, shotTime, storyboardCuts } from './storyboard-timing';
+import { HAPPYWAN_PROMPT_MAX_CHARS } from './happywan';
+import { storyboardFilmSheets, type StoryboardFilm } from './storyboard-film';
+import { consistentStoryboardClock, readStoryboardCuts, SHOT_TIMING_KEY, shotTime, storyboardCuts } from './storyboard-timing';
 import { isGridCount, storyboardGrid, VISUAL_BOARD_MARKER, visualBoardOrder, type StoryboardLayout } from './storyboard-grid';
-import { getStoryboardVideoTarget, supportsStoryboardResolution, type StoryboardVideoResolution, type StoryboardVideoTarget } from './storyboard-destinations';
+import { getStoryboardVideoTarget, supportsStoryboardDuration, supportsStoryboardResolution, type StoryboardVideoResolution, type StoryboardVideoTarget } from './storyboard-destinations';
 import type { ToolAssetRef } from '@/lib/toolbox/contract';
 import { storyboardImageRef } from '@/lib/storyboard-reference-identity';
 
@@ -11,6 +13,7 @@ export type StoryboardGeneratorOrientation = 'landscape' | 'portrait';
 
 export type StoryboardGeneratorHandoff = {
   version: 1 | 2;
+  film?: StoryboardFilm;
   engineId: StoryboardVideoTarget['id'];
   mode: StoryboardVideoTarget['mode'];
   referenceFieldId: StoryboardVideoTarget['field'];
@@ -38,6 +41,7 @@ export type StoryboardGeneratorHandoff = {
 };
 
 export type BuildStoryboardGeneratorHandoffOptions = {
+  film?: StoryboardFilm;
   targetModel: StoryboardGeneratorTargetModel;
   resolution?: StoryboardVideoResolution;
   videoPrompt?: string;
@@ -177,7 +181,7 @@ function hasExplicitStoryboardSilence(value: string | null | undefined): boolean
 }
 
 export function resolveStoryboardGeneratorAudioEnabled(
-  targetModel: StoryboardGeneratorTargetModel,
+  targetModel: StoryboardGeneratorTargetModel | 'universal',
   dialogueOrPrompt: string | null | undefined
 ): boolean {
   if (hasExplicitStoryboardSilence(dialogueOrPrompt)) return false;
@@ -243,22 +247,25 @@ export function extractStoryboardGeneratorDraftFromPrompt(
   };
 }
 
-export function buildStoryboardGeneratorPrompt(options: BuildStoryboardGeneratorHandoffOptions): string {
+export function buildStoryboardGeneratorPrompt(options: Omit<BuildStoryboardGeneratorHandoffOptions, 'targetModel'> & {
+  targetModel: StoryboardGeneratorTargetModel | 'universal';
+}): string {
   const destination = getStoryboardVideoTarget(options.targetModel);
-  if (!destination) throw new Error('Unsupported storyboard destination.');
+  const general = options.targetModel === 'universal';
+  if (!destination && !general) throw new Error('Unsupported storyboard destination.');
   const subject = truncatePromptPart(stripFinalSentencePunctuation(normalizeOptionalText(options.subject)), STORYBOARD_GENERATOR_SUBJECT_MAX_CHARS);
   const action = truncatePromptPart(stripFinalSentencePunctuation(normalizeOptionalText(options.action)), STORYBOARD_GENERATOR_ACTION_MAX_CHARS);
   const dialogue = truncatePromptPart(normalizeOptionalText(options.dialogue), STORYBOARD_GENERATOR_DIALOGUE_MAX_CHARS);
-  const isKling = destination.family === 'Kling';
+  const isKling = destination?.family === 'Kling';
   const hasStartFrame = Boolean(normalizeOptionalText(options.startFrameImageUrl));
-  const firstOnly = destination.mode === 'i2v';
+  const firstOnly = destination?.mode === 'i2v';
   const lines = firstOnly ? [
     `Start from the attached first frame, full screen. Make a ${options.durationSec}s sequence of ${options.frameCount} shots.`,
     'Follow the written cuts in order. Keep the same characters, clothing and setting. Only show one scene at a time.',
   ] : [
-    isKling
+    general ? 'Use the attached storyboard as a shot-by-shot visual reference for the video.' : isKling
       ? 'Use @Image1 as the storyboard reference and shot plan only.'
-      : `Follow the uploaded storyboard reference image (${destination.cue}) as the structural guide for the video.`,
+      : `Follow the uploaded storyboard reference image (${destination?.cue}) as the structural guide for the video.`,
     ...(isKling ? ['Use the storyboard shot plan as text direction.'] : []),
     ...(options.layout === 'visual' && isGridCount(options.frameCount) ? [visualBoardOrder(options.frameCount, options.orientation === 'portrait')] : []),
     `Follow the ${options.frameCount} panels in shot order. Match framing, camera moves, action and dialogue timing. Keep the subject and setting consistent.`,
@@ -306,6 +313,7 @@ export function buildStoryboardGeneratorHandoff(
 ): StoryboardGeneratorHandoff {
   const destination = getStoryboardVideoTarget(options.targetModel);
   if (!destination) throw new Error('Unsupported storyboard destination.');
+  if (!supportsStoryboardDuration(destination.id, options.durationSec)) throw new Error('Unsupported storyboard video duration.');
   if (options.resolution !== undefined && !supportsStoryboardResolution(destination.id, options.resolution)) {
     throw new Error('Unsupported storyboard video resolution.');
   }
@@ -327,12 +335,13 @@ export function buildStoryboardGeneratorHandoff(
     }
   }
   const prompt = options.videoPrompt ?? buildStoryboardGeneratorPrompt(options);
-  if (!prompt.trim() || prompt.length > STORYBOARD_GENERATOR_PROMPT_MAX_CHARS) {
+  if (!prompt.trim() || (!options.film && !consistentStoryboardClock(prompt, options.frameCount, options.durationSec)) || prompt.length > (options.film ? HAPPYWAN_PROMPT_MAX_CHARS : STORYBOARD_GENERATOR_PROMPT_MAX_CHARS)) {
     throw new Error('Review the video prompt before sending it.');
   }
   const startFrameImageUrl = destination.opening ? normalizeOptionalText(options.startFrameImageUrl) || null : null;
-  return {
+  const payload: StoryboardGeneratorHandoff = {
     version: firstOnly ? 2 : 1,
+    ...(options.film && { film: options.film }),
     engineId: destination.id,
     mode: destination.mode,
     referenceFieldId: destination.field,
@@ -364,6 +373,10 @@ export function buildStoryboardGeneratorHandoff(
     height: typeof height === 'number' && Number.isFinite(height) ? Math.round(height) : null,
     createdAt: Date.now(),
   };
+  if (options.film && (!options.videoPrompt || (options.imageRef && !imageRef) || !storyboardFilmSheets(payload))) {
+    throw new Error('Review the storyboard sequence before sending it.');
+  }
+  return payload;
 }
 
 export function buildStoryboardGeneratorHandoffUrl(handoff: StoryboardGeneratorHandoff): string {
@@ -401,11 +414,14 @@ export function parseStoryboardGeneratorHandoff(value: string | null | undefined
       typeof raw.audioEnabled === 'boolean'
         ? raw.audioEnabled
         : resolveStoryboardGeneratorAudioEnabled(raw.targetModel, raw.prompt);
-    if (typeof raw.durationSec !== 'number' || !Number.isFinite(raw.durationSec)) return null;
+    if (typeof raw.durationSec !== 'number' || !supportsStoryboardDuration(destination.id, raw.durationSec)) return null;
     if (typeof raw.frameCount !== 'number' || !Number.isFinite(raw.frameCount)) return null;
     if (raw.aspectRatio !== '16:9' && raw.aspectRatio !== '9:16') return null;
-    return {
+    if (!raw.film && !consistentStoryboardClock(raw.prompt, raw.frameCount, raw.durationSec)) return null;
+    if (raw.prompt.length > (raw.film ? HAPPYWAN_PROMPT_MAX_CHARS : STORYBOARD_GENERATOR_PROMPT_MAX_CHARS)) return null;
+    const payload: StoryboardGeneratorHandoff = {
       version: raw.version,
+      ...(raw.film && { film: raw.film }),
       engineId: raw.engineId,
       mode: raw.mode,
       referenceFieldId: destination.field,
@@ -441,6 +457,8 @@ export function parseStoryboardGeneratorHandoff(value: string | null | undefined
       height: typeof raw.height === 'number' && Number.isFinite(raw.height) ? Math.round(raw.height) : null,
       createdAt: typeof raw.createdAt === 'number' && Number.isFinite(raw.createdAt) ? raw.createdAt : Date.now(),
     };
+    if (raw.film !== undefined && ((raw.imageRef && !imageRef) || !storyboardFilmSheets(payload))) return null;
+    return payload;
   } catch {
     return null;
   }

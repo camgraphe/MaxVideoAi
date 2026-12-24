@@ -1,3 +1,4 @@
+import { storyboardFilmSheets } from '@/lib/storyboard-film';
 import { sampleFromHandoff } from '@/lib/storyboard-sample-sheet';
 import type { StoryboardGeneratorHandoff } from '@/lib/storyboard-generator-handoff';
 import type { EngineCaps } from '@/types/engines';
@@ -103,12 +104,28 @@ export function buildWorkspaceStoryboardHandoffState(
     ...(handoff.resolution && { resolution: handoff.resolution }),
   };
   const form = coerceFormState(engine, mode, previousForm);
+  if (form.durationSec !== handoff.durationSec) {
+    throw new Error('This duration is unavailable. Reopen the storyboard and choose another preset.');
+  }
   if (handoff.resolution && form.resolution !== handoff.resolution) {
     throw new Error('This video resolution is unavailable. Reopen the storyboard and choose another preset.');
   }
 
   const inputAssets: Record<string, (ReferenceAsset | null)[]> = {};
-  if (handoff.imageUrl && handoff.referenceFieldId) {
+  if (handoff.film) {
+    const sheets = storyboardFilmSheets(handoff);
+    if (!sheets || (typeof window !== 'undefined' && !handoff.jobId && !sampleFromHandoff(handoff, window.location.origin))) {
+      throw new Error('Reopen the storyboard and check each reference.');
+    }
+    const field = fields.find(entry => entry.id === handoff.referenceFieldId);
+    if (!field || field.type !== 'image' || (field.maxCount != null && sheets.length > field.maxCount)) {
+      throw new Error('This preset cannot accept all boards together.');
+    }
+    inputAssets[handoff.referenceFieldId] = sheets.map((sheet, i) => {
+      const asset = buildStoryboardReferenceAsset({ ...handoff, ...sheet, film: undefined });
+      return { ...asset, name: 'Image ' + (i + 1) + ' · ' + asset.name };
+    });
+  } else if (handoff.imageUrl && handoff.referenceFieldId) {
     inputAssets[handoff.referenceFieldId] = [buildStoryboardReferenceAsset(handoff)];
   }
   if (handoff.startFrameImageUrl && handoff.startFrameFieldId) {

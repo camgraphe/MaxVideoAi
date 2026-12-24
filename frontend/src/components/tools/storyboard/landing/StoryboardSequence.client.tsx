@@ -7,7 +7,6 @@ import Link from 'next/link';
 import { storyboardSampleSheet } from '@/lib/storyboard-sample-sheet';
 import { storyboardExample, type StoryboardExample } from '@/lib/storyboard-example';
 import { buildStoryboardGeneratorPrompt } from '@/lib/storyboard-generator-handoff';
-import { DEFAULT_STORYBOARD_DESTINATION } from '@/lib/storyboard-destinations';
 import { shotTime, storyboardCuts } from '@/lib/storyboard-timing';
 import { StoryboardExampleViewer, type ViewerCopy } from '../_components/StoryboardViewer.client';
 import { StoryboardTiming, shotNumber, timecode } from '../_components/StoryboardTiming.client';
@@ -42,7 +41,7 @@ export function StoryboardSequence({ locale, scene: initial, labels: c, navigati
   const edit = `/app/tools/storyboard?example=high-tide&lang=${locale}` + (rescue ? '&revision=rescue' : '') + (changed ? '&cuts=' + cuts.join(',') : '');
   const prompt = useMemo(() => buildStoryboardGeneratorPrompt({
     subject: scene.subject, directions: scene.directions, layout: 'visual',
-    orientation: 'landscape', frameCount: 6, durationSec: 10, cuts, targetModel: DEFAULT_STORYBOARD_DESTINATION.id,
+    orientation: 'landscape', frameCount: 6, durationSec: 10, cuts, targetModel: 'universal',
   }), [cuts, scene]);
 
   return <>

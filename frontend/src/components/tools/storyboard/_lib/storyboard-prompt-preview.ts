@@ -1,11 +1,11 @@
-import type { StoryboardDestinationId } from '@/lib/storyboard-destinations';
+import type { StoryboardPreset } from '@/lib/storyboard-destinations';
 import { buildStoryboardGeneratorPrompt, extractStoryboardGeneratorDraftFromPrompt } from '@/lib/storyboard-generator-handoff';
 import { buildStoryboardPrompt, type StoryboardPromptInput } from './storyboard-prompt';
 import { storyboardSnapshot } from './storyboard-revision';
 import { buildStoryboardShotPlan } from './storyboard-shot-plan';
 
 type PreviewInput = Omit<StoryboardPromptInput, 'targetModel'> & {
-  destination: StoryboardDestinationId;
+  destination: StoryboardPreset;
   directions?: string[];
 };
 
@@ -14,5 +14,5 @@ export function previewStoryboardVideoPrompt({ destination, ...options }: Previe
   const input = { ...options, targetModel: 'seedance' as const };
   const rendered = buildStoryboardPrompt({ ...input, shotPlan: input.shotPlan ?? buildStoryboardShotPlan(input) });
   const board = storyboardSnapshot(extractStoryboardGeneratorDraftFromPrompt(rendered), input.orientation === 'portrait');
-  return buildStoryboardGeneratorPrompt({ ...board, targetModel: destination });
+  return buildStoryboardGeneratorPrompt({ ...board, durationSec: options.durationSec, cuts: options.cuts, targetModel: destination });
 }

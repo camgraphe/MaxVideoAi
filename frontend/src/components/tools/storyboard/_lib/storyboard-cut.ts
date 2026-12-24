@@ -1,7 +1,7 @@
 import type { useStoryboardBrief } from '../_hooks/useStoryboardBrief';
 import type { Review } from '../_hooks/useStoryboardReview';
 import { buildStoryboardGeneratorPrompt, resolveStoryboardGeneratorAudioEnabled } from '@/lib/storyboard-generator-handoff';
-import { getStoryboardDestination, storyboardHasNativeSound, storyboardVideoResolution, STORYBOARD_OPENING_DESTINATION, type StoryboardDestinationId } from '@/lib/storyboard-destinations';
+import { storyboardHasNativeSound, storyboardVideoResolution, STORYBOARD_OPENING_DESTINATION, type StoryboardPreset } from '@/lib/storyboard-destinations';
 import { isGridCount } from '@/lib/storyboard-grid';
 import { scriptFields, type StoryboardScript } from '@/lib/storyboard-script';
 import { storyboardCuts } from '@/lib/storyboard-timing';
@@ -15,6 +15,7 @@ type Brief = ReturnType<typeof useStoryboardBrief>;
 export function draftScript(brief: Brief, plan: StoryboardShotPlan): StoryboardScript {
   const inherited = plan.shots.map(shot => shot.dialogueBeat ?? '');
   return {
+    ...(brief.plannedBoards && { plannedBoards: brief.plannedBoards }),
     name: brief.name, cuts: brief.cuts, cues: brief.cues, generateAudio: brief.generateAudio,
     ...(brief.prompt.dialogue && { dialogue: brief.prompt.dialogue, inherited }),
   };
@@ -26,8 +27,9 @@ export function scriptForBoard(board: Snapshot, review?: Review): StoryboardScri
     ...(board.script ?? {
       dialogue: board.dialogue, inherited: board.soundByShot?.slice(0, count),
     }),
+    ...(review?.plannedBoards && { plannedBoards: review.plannedBoards }),
     name: review?.name ?? board.script?.name,
-    cuts: storyboardCuts(count, board.durationSec, review?.cuts ?? board.cuts),
+    cuts: storyboardCuts(count, review?.cuts?.at(-1) ?? board.durationSec, review?.cuts ?? board.cuts),
     cues: review?.cues ?? board.script?.cues,
     generateAudio: review?.generateAudio ?? board.script?.generateAudio,
   };
@@ -36,7 +38,7 @@ export function scriptForBoard(board: Snapshot, review?: Review): StoryboardScri
 type Input = {
   board: Snapshot;
   review?: Review;
-  destination: StoryboardDestinationId;
+  destination: StoryboardPreset;
   script: StoryboardScript;
   openingUrl?: string;
   allowOpeningOnly: boolean;
@@ -47,12 +49,12 @@ export function storyboardVideoCut({ board, review, destination, script, opening
   const firstOnly = Boolean(allowOpeningOnly &&
     (review?.openingOnly ?? choice?.target === STORYBOARD_OPENING_DESTINATION.id));
   const target = firstOnly ? STORYBOARD_OPENING_DESTINATION.id : destination;
-  const opening = firstOnly || Boolean(openingUrl && getStoryboardDestination(destination)?.opening);
+  const opening = firstOnly;
   const stored = script.prompt?.target === target ? script.prompt : undefined;
-  const attached = firstOnly || (opening && (review?.useOpening ?? (choice?.target === target ? choice.opening : true)));
+  const attached = firstOnly;
   const fields = scriptFields(script);
   const nativeSound = storyboardHasNativeSound(target);
-  const resolution = storyboardVideoResolution(target, review?.resolution ?? script.destination?.resolution);
+  const resolution = target === 'universal' ? undefined : storyboardVideoResolution(target, review?.resolution ?? script.destination?.resolution);
   const generateAudio = nativeSound ? undefined : script.generateAudio ?? (fields.soundByShot.some(Boolean)
     ? fields.audioEnabled : resolveStoryboardGeneratorAudioEnabled(target, fields.dialogue));
   const variant = target + (attached ? '/opening' : '');
@@ -60,8 +62,11 @@ export function storyboardVideoCut({ board, review, destination, script, opening
     ...board, ...fields, targetModel: target, startFrameImageUrl: attached ? openingUrl : undefined,
     exactAudio: Boolean(script.cues?.some(Boolean) || script.inherited?.some(Boolean)),
   });
-  const edits = review?.prompts?.[variant] ?? (stored?.opening === attached ? stored : undefined);
-  const { prompt, timingLinked } = reviewStoryboardPrompt(edits, suggested, board.frameCount);
+  // The author's edits to the universal prompt travel with the board. A version
+  // written specifically for one model still wins when returning to that model.
+  const explicit = review?.prompts?.[variant] ?? (stored?.opening === attached ? stored : undefined);
+  const edits = explicit ?? review?.prompts?.[review.latestPrompt ?? 'universal'] ?? script.prompt;
+  const { prompt, timingLinked } = reviewStoryboardPrompt(edits, suggested, board.frameCount, !explicit);
   const modified = suggested !== prompt;
   const savedScript: StoryboardScript = {
     ...script, destination: { target, opening: attached, resolution },

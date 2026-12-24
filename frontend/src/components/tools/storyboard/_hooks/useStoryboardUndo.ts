@@ -35,7 +35,7 @@ export function useStoryboardUndo<T>(key: string, value: T, restore: (state: T) 
     history.present = value;
     history.serialized = serialized;
     publish(n => n + 1);
-  });
+  }, [history, key, serialized, value]);
 
   function move(direction: 'past' | 'future') {
     if (blocked || stack.current.key !== key) return;

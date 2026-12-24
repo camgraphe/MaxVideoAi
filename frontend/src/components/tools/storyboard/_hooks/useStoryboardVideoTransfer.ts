@@ -2,9 +2,11 @@
 import { useRouter } from 'next/navigation';
 import { authFetch } from '@/lib/authFetch';
 import { storyboardOpeningCrop } from '@/lib/storyboard-opening';
-import { getStoryboardDestination, STORYBOARD_OPENING_DESTINATION, type StoryboardDestinationId, type StoryboardVideoResolution } from '@/lib/storyboard-destinations';
+import { getStoryboardDestination, STORYBOARD_OPENING_DESTINATION, type StoryboardPreset, type StoryboardVideoResolution } from '@/lib/storyboard-destinations';
 import { STORYBOARD_GENERATOR_HANDOFF_STORAGE_KEY, buildStoryboardGeneratorHandoff, buildStoryboardGeneratorHandoffUrl } from '@/lib/storyboard-generator-handoff';
-import { storyboardSampleSheet } from '@/lib/storyboard-sample-sheet';
+import { storyboardSampleSheet, sampleFromHandoff } from '@/lib/storyboard-sample-sheet';
+import type { HappyWanEngineId } from '@/lib/happywan';
+import type { StoryboardFilmPreview } from '../_lib/storyboard-film-preview';
 import { isGridCount, type GridCount } from '@/lib/storyboard-grid';
 import { storyboardImageRef } from '@/lib/storyboard-reference-identity';
 import type { KlingFirstFrameState, StoryboardGeneratedImage } from '../_lib/storyboard-kling-first-frame-storage';
@@ -23,7 +25,7 @@ type Props = {
   selectedRecentOutput: StoryboardRecentOutput | null;
   recentOutputs: StoryboardRecentOutput[];
   selectedKlingFirstFrame: KlingFirstFrameState | null;
-  destination: StoryboardDestinationId;
+  destination: StoryboardPreset;
   onFailure: () => void;
 };
 
@@ -39,9 +41,9 @@ export function useStoryboardVideoTransfer({
     (persisted && selectedKlingFirstFrame.jobId && persisted.jobId === selectedKlingFirstFrame.jobId ? persisted.ref : undefined),
   selectedKlingFirstFrame.jobId) : undefined;
 
-  async function applySelectedImageToGenerator(useOpening = true, openingOnly = false, videoPrompt?: string, generateAudio?: boolean, resolution?: StoryboardVideoResolution) {
+  async function applySelectedImageToGenerator(useOpening = false, openingOnly = false, videoPrompt?: string, generateAudio?: boolean, resolution?: StoryboardVideoResolution) {
     const request = captureAccountRequest();
-    if (!selectedImage?.url || !owner || !request) return false;
+    if (!selectedImage?.url || !owner || !request || (destination === 'universal' && !openingOnly)) return false;
     const opening = useOpening && (openingOnly || getStoryboardDestination(destination)?.opening) ? selectedKlingFirstFrame : null;
     try {
       let start = opening?.image;
@@ -64,7 +66,7 @@ export function useStoryboardVideoTransfer({
       }
       const handoff = buildStoryboardGeneratorHandoff({
         ...selectedBoard, videoPrompt, generateAudio, resolution,
-        targetModel: openingOnly ? STORYBOARD_OPENING_DESTINATION.id : destination,
+        targetModel: openingOnly || destination === 'universal' ? STORYBOARD_OPENING_DESTINATION.id : destination,
         imageUrl: selectedImage.url,
         thumbUrl: selectedImage.thumbUrl ?? null,
         jobId: selectedImageJobId,
@@ -88,12 +90,12 @@ export function useStoryboardVideoTransfer({
     }
   }
 
-  function applyExampleToGenerator(count: GridCount, portrait: boolean, videoPrompt: string, generateAudio?: boolean, resolution?: StoryboardVideoResolution, rescue = false) {
-    if (selectedImage || (owner && !captureAccountRequest())) return false;
+  function applyExampleToGenerator(count: GridCount, portrait: boolean, videoPrompt: string, generateAudio?: boolean, resolution?: StoryboardVideoResolution, rescue = false, durationSec = 10, part?: 'key' | 'gate') {
+    if (selectedImage || destination === 'universal' || (owner && !captureAccountRequest())) return false;
     try {
-      const sample = storyboardSampleSheet(count, portrait, rescue);
+      const sample = storyboardSampleSheet(count, portrait, rescue, part);
       const handoff = buildStoryboardGeneratorHandoff({
-        frameCount: count, durationSec: ({ 4: 6, 6: 10, 8: 15 })[count],
+        frameCount: count, durationSec,
         orientation: portrait ? 'portrait' : 'landscape', videoPrompt, generateAudio, resolution, targetModel: destination,
         imageUrl: window.location.origin + sample.src, width: sample.width, height: sample.height,
       });
@@ -103,5 +105,26 @@ export function useStoryboardVideoTransfer({
     } catch { onFailure(); return false; }
   }
 
-  return { applySelectedImageToGenerator, applyExampleToGenerator, boardRef, openingRef };
+  function applyFilmToGenerator(film: StoryboardFilmPreview, targetModel: HappyWanEngineId,
+    resolution: StoryboardVideoResolution, generateAudio: boolean) {
+    const request = owner && captureAccountRequest();
+    if (!film.prompt || film.issue || (owner && !request) ||
+      (!film.example && (!owner || !selectedImageJobId || film.sheets.at(-1)?.jobId !== selectedImageJobId))) return false;
+    try {
+      const [first, ...following] = film.sheets.map(sheet => film.example
+        ? { ...sheet, imageUrl: window.location.origin + sheet.imageUrl } : sheet);
+      const handoff = buildStoryboardGeneratorHandoff({
+        ...first, targetModel, resolution, generateAudio, videoPrompt: film.prompt,
+        durationSec: film.cuts.at(-1)!, orientation: first.aspectRatio === '9:16' ? 'portrait' : 'landscape',
+        film: { firstDurationSec: first.durationSec, following },
+      });
+      if ((request && !request.isCurrent()) || (film.example && !sampleFromHandoff(handoff, window.location.origin))) return false;
+      window.sessionStorage.setItem(`${STORYBOARD_GENERATOR_HANDOFF_STORAGE_KEY}:${owner ?? 'anon'}`, JSON.stringify(handoff));
+      if (selectedImageJobId) replaceStoryboardJob(selectedImageJobId);
+      router.push(buildStoryboardGeneratorHandoffUrl(handoff));
+      return true;
+    } catch { onFailure(); return false; }
+  }
+
+  return { applySelectedImageToGenerator, applyExampleToGenerator, applyFilmToGenerator, boardRef, openingRef };
 }

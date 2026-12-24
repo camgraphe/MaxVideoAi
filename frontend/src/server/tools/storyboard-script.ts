@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { query } from '@/lib/db';
 import { storyboardScriptSchema } from '@/lib/storyboard-script';
 import { validBoardJobId } from '@/lib/storyboard-sequence';
-import { validStoryboardCuts } from '@/lib/storyboard-timing';
+import { validStoryboardTiming } from '@/lib/storyboard-timing';
 import { readStoryboardSource } from './storyboard-source';
 
 const updateSchema = z.object({
@@ -18,7 +18,7 @@ export async function saveStoryboardScript(userId: string, value: unknown, execu
   const board = await readStoryboardSource(userId, jobId, execute);
   if (!board) return { status: 404 };
   const { durationSec, frameCount } = board.draft;
-  if (!durationSec || !frameCount || !validStoryboardCuts(frameCount, durationSec, script.cuts)) return { status: 422 };
+  if (!durationSec || !frameCount || !validStoryboardTiming(frameCount, script.cuts)) return { status: 422 };
   const rows = await execute(
     `UPDATE app_jobs j
         SET settings_snapshot = jsonb_set(COALESCE(settings_snapshot, '{}'::jsonb), '{storyboardReview}', $4::jsonb)

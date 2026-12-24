@@ -79,6 +79,8 @@ test('fresh Storyboard handoff resolves its exact owned output before Milo can s
     await producer.edit('A synthetic scene');
     await producer.w.fx.act(async () => producer.w.builder.submission.onGenerate());
     await producer.respond(producer.w.requests.find((request: any) => request.url === '/api/images/generate'), { ok: true, mode: 'i2i', jobId, images: [{ url: 'https://original.invalid/board.png', thumbUrl: 'https://preview.invalid/board.webp' }] });
+    assert.equal(producer.w.resultPanel.destination, 'universal');
+    await producer.w.fx.act(async () => producer.w.resultPanel.onDestinationChange('seedance-2-0'));
     await producer.w.fx.act(async () => producer.w.resultPanel.onApplyToGenerator());
     handoff = JSON.parse(producer.w.sessionStorage.getItem('maxvideoai.storyboard.generatorHandoff.v1:account-A'));
     assert.equal(handoff.jobId, jobId);
@@ -110,7 +112,11 @@ test('recent Storyboard and Kling first-frame refs survive the handoff without a
   try {
     await producer.respond(producer.w.requests.find((request: any) => request.url.includes('recent-outputs')), { ok: true, outputs: [{ ...output(), isSaved: false, storyboard: { targetModel: 'kling' }, klingFirstFrame: { ...output(firstFrameRef), id: firstFrameRef.outputId } }] });
     await producer.w.fx.act(async () => producer.w.resultPanel.onSelectRecentOutput(producer.w.resultPanel.recentOutputs[0]));
+    // Historical first frames remain available when explicitly requested.
     await producer.w.fx.act(async () => producer.w.resultPanel.onApplyToGenerator());
+    const ordinary = JSON.parse(producer.w.sessionStorage.getItem('maxvideoai.storyboard.generatorHandoff.v1:account-A'));
+    assert.equal(ordinary.startFrameImageUrl, null);
+    await producer.w.fx.act(async () => producer.w.resultPanel.onApplyToGenerator(true));
     handoff = JSON.parse(producer.w.sessionStorage.getItem('maxvideoai.storyboard.generatorHandoff.v1:account-A'));
     assert.deepEqual(handoff.imageRef, ref);
     assert.deepEqual(handoff.startFrameRef, firstFrameRef);

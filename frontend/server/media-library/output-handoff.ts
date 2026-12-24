@@ -14,7 +14,7 @@ export function buildRecentOutputStoryboardHandoff(output: JobOutputRecord) {
     });
     const sequence = readStoryboardSequence(output.storyboardSequence);
     const stored = output.storyboardScript as { script?: unknown; version?: number } | null;
-    const script = readStoryboardScript(stored?.script, draft.frameCount, draft.durationSec);
+    const script = readStoryboardScript(stored?.script, draft.frameCount);
     const scriptVersion = Number.isSafeInteger(stored?.version) ? stored?.version : 0;
     return { ...draft, ...(sequence && { sequence }), ...(script && { ...scriptFields(script), scriptVersion }) };
 }

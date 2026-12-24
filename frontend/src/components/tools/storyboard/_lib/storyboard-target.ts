@@ -1,19 +1,17 @@
 import {
-  DEFAULT_STORYBOARD_DESTINATION,
   getStoryboardDestination,
-  type StoryboardDestinationId,
+  type StoryboardPreset,
 } from '@/lib/storyboard-destinations';
-import type { StoryboardTargetModel } from './storyboard-prompt';
 
 import { validBoardJobId } from '@/lib/storyboard-sequence';
 import { validStoryboardCuts } from '@/lib/storyboard-timing';
 
-// This legacy metadata key is still part of the signed image estimate. Only
-// explicitly buying the opening-frame bundle should ever change it to "kling".
+// A deep link may preselect a video preset. It cannot change the image
+// order or add a second billable operation, including legacy ?target=kling.
 export function storyboardLaunchOptions(search: string): {
-  bundle: StoryboardTargetModel;
-  destination: StoryboardDestinationId;
+  destination: StoryboardPreset;
   example: boolean;
+  feature?: true;
   rescue?: true;
   portrait?: true;
   cuts?: number[];
@@ -23,10 +21,11 @@ export function storyboardLaunchOptions(search: string): {
   const target = params.get('target');
   const jobId = params.get('job');
   const example = !jobId && params.get('example') === 'high-tide';
+  const feature = example && params.get('film') === '45';
   const cuts = params.get('cuts')?.slice(0, 60).split(',').map(Number);
   return {
-    bundle: target === 'kling' ? 'kling' : 'seedance',
-    destination: (getStoryboardDestination(target) ?? DEFAULT_STORYBOARD_DESTINATION).id,
+    destination: getStoryboardDestination(target)?.id ?? (feature ? 'happywan' : 'universal'),
+    ...(feature && { feature: true as const }),
     ...(validBoardJobId(jobId) && { jobId }),
     example,
     ...(example && params.get('orientation') === 'portrait' && { portrait: true as const }),
@@ -39,11 +38,14 @@ export function storyboardLaunchOptions(search: string): {
  * Create receives the script and original separately through its scoped, single-use intent. */
 export function replaceStoryboardJob(jobId: string | null) {
   const url = new URL(window.location.href);
-  if (validBoardJobId(jobId)) {
+  if (validBoardJobId(jobId) || !jobId) {
+    url.searchParams.delete('film');
     url.searchParams.delete('cuts');
     url.searchParams.delete('example');
     url.searchParams.delete('revision');
     url.searchParams.delete('orientation');
+  }
+  if (validBoardJobId(jobId)) {
     url.searchParams.set('job', jobId);
   } else {
     url.searchParams.delete('job');
