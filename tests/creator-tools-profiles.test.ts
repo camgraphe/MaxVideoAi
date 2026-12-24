@@ -5,7 +5,8 @@ import { prepareCreatorProfile } from '../frontend/src/server/tools/creator-prof
 import { getFalEngineById } from '../frontend/src/config/falEngines';
 import { normalizeGenerationRequest } from '../frontend/src/server/agent-api/generation-normalization';
 import { validateCanonicalGenerationCapabilities } from '../frontend/src/server/agent-api/generation-capability-validation';
-import { priceCanonicalGeneration } from '../frontend/src/server/agent-api/generation-pricing';
+import { computeCanonicalCreatorBillingSnapshot } from '../frontend/server/pricing/quote-creator';
+import { priceCanonicalGeneration, priceCanonicalGenerationWithBilling } from '../frontend/src/server/agent-api/generation-pricing';
 
 const asset = (id: string, kind: 'image' | 'video' | 'audio') => ({ type: 'asset' as const, assetId: id, kind });
 const image = { role: 'source', source: asset('product', 'image') };
@@ -79,10 +80,13 @@ test('every enabled profile normalizes, validates against real registry and uses
   const motion={role:'motion',source:asset('performance','video')};
   for(const [input,sources] of [
     [{toolId:'product-photo-editor',version:1,inputs:[image],settings:{action:'studio'}},[measured(image)]],
+    [{toolId:'product-photo-editor',version:1,inputs:[image],settings:{action:'studio',model:'gpt-image-2-5-sunburst'}},[measured(image)]],
     [{toolId:'product-photo-editor',version:1,inputs:[image],settings:{action:'studio',model:'nano-banana-2'}},[measured(image)]],
     [{toolId:'lip-sync',version:1,inputs:[image,audio],settings:{mode:'photo'}},[measured(image),measured(audio,7.4)]],
     [{toolId:'lip-sync',version:1,inputs:[video,audio],settings:{mode:'video'}},[measured(video,7.4),measured(audio,7.4)]],
     [{toolId:'product-video-editor',version:1,inputs:[video],settings:{}},[measured(video,10)]],
+    [{toolId:'product-video-editor',version:1,inputs:[video],profileId:'product-video-happywan-v1',settings:{}},[measured(video,7.5)]],
+    [{toolId:'motion-transfer',version:1,inputs:[image,motion],profileId:'motion-happywan-reference-v1',settings:{}},[measured(image),measured(motion,44.5)]],
     [{toolId:'motion-transfer',version:1,inputs:[image,motion],settings:{}},[measured(image),measured(motion,10)]],
   ] as const){
     const prepared=prepareCreatorProfile(creatorOperationInputSchema.parse(input),[...sources]);
@@ -91,11 +95,24 @@ test('every enabled profile normalizes, validates against real registry and uses
     const resolvedReferences=request.references.map(reference=>{
       assert.equal(reference.kind,'asset');
       const source=sources.find(source=>source.asset.assetId===(reference as {assetId:string}).assetId)!;
-      return {assetId:source.asset.assetId,role:reference.role,...(reference.slot===undefined?{}:{slot:reference.slot}),mediaKind:source.facts.kind,storageUrl:source.url,width:source.facts.width,height:source.facts.height,durationSec:source.facts.durationSec,mimeType:source.facts.mimeType,sizeBytes:source.facts.sizeBytes};
+      return {assetId:source.asset.assetId,role:reference.role,...(reference.slot===undefined?{}:{slot:reference.slot}),mediaKind:source.facts.kind,storageUrl:source.url,fps:source.facts.fps,width:source.facts.width,height:source.facts.height,durationSec:source.facts.durationSec,mimeType:source.facts.mimeType,sizeBytes:source.facts.sizeBytes};
     });
     const candidate={engine:entry.engine,surface:request.surface,publicModes:[request.mode],modeCaps:Object.fromEntries(entry.modes.map(mode=>[mode.mode,mode.ui]))};
     assert.doesNotThrow(()=>validateCanonicalGenerationCapabilities(request,candidate,{resolvedReferences}),request.engineId);
-    const price=await priceCanonicalGeneration(request,'member',undefined,{resolvedReferences});
+    const price = await priceCanonicalGenerationWithBilling(request, 'member', { resolvedReferences, resolvedEngine: entry.engine },
+      context => computeCanonicalCreatorBillingSnapshot(prepared.input.toolId, context, {
+        pricingPolicy: { loadOverrides: async () => ({ status: 'loaded', rules: [], routingRules: [] }) },
+      }));
+    // Legacy profiles also have a non-database retail path. The current HappyWan model retail
+    // tariff requires database cells, while these two products use their own commercial policy.
+    if (request.engineId !== 'happywan') {
+      const retail = await priceCanonicalGeneration(request, 'member', undefined, { resolvedReferences });
+      assert.ok(retail.priceCents > 0, request.engineId);
+    }
+    if (request.engineId === 'gpt-image-2-5-sunburst') {
+      assert.equal(request.settings.quality, 'high');
+      assert.equal(prepared.profile.id, 'product-photo-sunburst-v1');
+    }
     assert.ok(price.priceCents>0,request.engineId);
   }
 });
@@ -129,4 +146,81 @@ test('Wan video accepts frame-quantized media only for explicitly matched passag
   assert.throws(()=>prepareCreatorProfile(input,[measured(passageVideo,2.5),measured(passageAudio,2.53)]),/same duration/);
   assert.throws(()=>prepareCreatorProfile(input,[measured(passageVideo,2.6),measured(passageAudio,2.53)]),/same duration/);
   assert.throws(()=>prepareCreatorProfile(input,[measured({...passageVideo,segment:undefined},2.533333),measured(passageAudio,2.53)]),/same duration/);
+});
+
+test('performance methods reject contradictory timing, unsupported frame rates and crossed profiles', async () => {
+  const { validateCreatorOutputPolicy } = await import('../frontend/src/server/tools/creator-finalize');
+  for (const motion of [true, false]) {
+    const clip = { role: motion ? 'motion' : 'source', source: asset('performance', 'video') };
+    const request = creatorOperationInputSchema.parse({ version: 1,
+      toolId: motion ? 'motion-transfer' : 'product-video-editor', settings: {},
+      profileId: motion ? 'motion-happywan-reference-v1' : 'product-video-happywan-v1', inputs: motion ? [image, clip] : [clip] });
+    const sources = (duration: number, fps = 24) => {
+      const video = measured(clip, duration);
+      video.facts.fps = fps;
+      return motion ? [measured(image), video] : [video];
+    };
+    for (const duration of [2, 7.5, 23.416, 44.5, 45]) {
+      const prepared = prepareCreatorProfile(request, sources(duration, 60));
+      assert.equal(prepared.request.engineId, 'happywan');
+      assert.equal(prepared.request.mode, motion ? 'ref2v' : 'v2v');
+      assert.equal(prepared.expectedDurationSec, duration);
+      assert.equal(prepared.audioSourceRole, clip.role);
+      assert.equal(prepared.request.settings.audio, false);
+      assert.equal(validateCreatorOutputPolicy(prepared), motion ? Math.ceil(duration) : null);
+      if (motion) {
+        assert.match(prepared.request.prompt, /Image 1.*Video 1/);
+        assert.throws(() => validateCreatorOutputPolicy({ ...prepared, outputTiming: undefined }), /timing/);
+      } else {
+        assert.equal(prepared.request.settings.durationSec, undefined);
+        assert.equal(prepared.request.settings.aspectRatio, undefined);
+      }
+      assert.throws(() => validateCreatorOutputPolicy({ ...prepared, outputTiming: { kind: 'trim-generated-tail', generatedDurationSec: Math.ceil(duration) + 1 } }), /timing/);
+    }
+    for (const [seconds, fps] of [[1.99, 24], [45.01, 24], [5, 23.976], [5, 61], [5, NaN]]) {
+      assert.throws(() => prepareCreatorProfile(request, sources(seconds, fps)), /24–60/);
+    }
+    const crossed = motion ? 'product-video-happywan-v1' : 'motion-happywan-reference-v1';
+    assert.throws(() => prepareCreatorProfile({ ...request, profileId: crossed }, sources(5)), /does not match/);
+    const mute = creatorOperationInputSchema.parse({ ...request, settings: { audioPolicy: 'mute' } });
+    const muted = prepareCreatorProfile(mute, sources(3.75));
+    assert.equal(muted.audioSourceRole, null);
+    assert.equal(validateCreatorOutputPolicy(muted), motion ? 4 : null);
+  }
+});
+
+test('long dialogue accepts matching shots through 45 seconds and preserves the exact voice in both modes', async () => {
+  const { validateCreatorOutputPolicy } = await import('../frontend/src/server/tools/creator-finalize');
+  for (const mode of ['photo', 'video'] as const) {
+    const portrait = mode === 'photo';
+    const visual = portrait ? image : { role: 'source', source: video.source };
+    const prepare = (seconds: number, clip = seconds, fps = 30) => {
+      const original = measured(visual, portrait ? null : clip);
+      if (!portrait) original.facts.fps = fps;
+      return prepareCreatorProfile(creatorOperationInputSchema.parse({
+        version: 1, toolId: 'lip-sync', profileId: `lip-${mode}-happywan-v1`,
+        settings: { mode, resolution: '1080p' }, inputs: [visual, audio],
+      }), [original, measured(audio, seconds)] as any);
+    };
+    for (const seconds of [2, 15.01, 30, 44.5, 45]) {
+      const profile = prepare(seconds);
+      assert.equal(profile.request.engineId, 'happywan');
+      assert.equal(profile.request.mode, portrait ? 'ref2v' : 'v2v');
+      assert.equal(profile.request.settings.durationSec, portrait ? Math.ceil(seconds) : undefined);
+      assert.match(profile.request.prompt, /Audio 1/);
+      assert.equal(profile.audioSourceRole, 'audio');
+      assert.equal(profile.expectedDurationSec, seconds);
+      assert.equal(validateCreatorOutputPolicy(profile), portrait ? Math.ceil(seconds) : seconds);
+      assert.throws(() => validateCreatorOutputPolicy({ ...profile, audioPolicy: 'mute' }));
+      assert.throws(() => validateCreatorOutputPolicy({ ...profile, expectedDurationSec: seconds - 0.1 }));
+      assert.throws(() => validateCreatorOutputPolicy({ ...profile, outputTiming: undefined }));
+    }
+    assert.throws(() => prepare(45.01));
+    assert.throws(() => prepare(1.995));
+    if (!portrait) {
+      assert.throws(() => prepare(24, 23));
+      assert.throws(() => prepare(24, 24, 20));
+      assert.throws(() => prepare(24, 24, 61));
+    }
+  }
 });

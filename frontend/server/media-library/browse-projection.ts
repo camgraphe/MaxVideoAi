@@ -20,6 +20,8 @@ export type BrowseRow = DbMediaAssetRow & {
     position: number | null;
     saved_asset_id: string | null;
     job_prompt: string | null;
+    storyboard_sequence?: unknown;
+    storyboard_script?: unknown;
     job_duration_sec: number | null;
     job_aspect_ratio: string | null;
     external_fal_job_id: string | null;

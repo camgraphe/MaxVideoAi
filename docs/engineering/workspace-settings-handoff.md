@@ -30,6 +30,31 @@ input marker stays compatible with preflight's existing shape; the composer proj
 never promotes that marker to a Milo asset reference. Private setup persistence retains
 the explicit reference and the Storyboard job hint separately.
 
+Storyboard Maker exports to Create on user confirmation. Its one-use
+account handoff supplies the original, timed text, destination, duration,
+orientation, resolution and applicable audio switch. It clears prior parked
+references and native multi-shot state. A complete HappyWan film can
+carry two or three ordered boards. Validate the whole sequence and clock
+before modifying the form. Consume the transfer once for the current
+storage scope. While Next replaces the URL, another effect seeing the
+same flag and no remaining payload must preserve the imported draft and
+notice. Clear this guard once the flag disappears so a later visit with
+an expired link still gets a warning. A separate video quote and explicit
+launch are required.
+The private return link uses the existing Activity job selector.
+When Kling 4.5 Preview receives shot 1 cropped from a saved board, the
+image slot uses the derived library asset's canonical ID. It has no job
+marker. The sheet stays in Storyboard Maker and only the shot directions
+remain in the video prompt.
+
+The published High Tide example is the only allowed guest import from
+Storyboard Maker. It carries no owned IDs. The source must exactly match a
+registered same-origin illustration and geometry. The guest can review the
+form. The active sample blocks preflight until a signed-in import goes through
+the standard file validation and media upload. The slot identity, abort signal
+and account lifetime fence the request. See [Storyboard Maker](storyboard-workspace.md)
+for the script, pricing and upload contracts.
+
 ## Restoration rules
 
 - A model link selects its engine once after account/draft hydration. It must not

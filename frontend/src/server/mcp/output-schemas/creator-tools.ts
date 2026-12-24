@@ -16,7 +16,7 @@ const profile = object({
     duration: object({ min: z.number(), max: z.number(), wholeSeconds: z.boolean(),
       maxSegmentSeconds: z.number().optional(), matchingAudioVideo: z.boolean().optional(), maxByOrientation: object({ image: z.number(), video: z.number() }).optional(),
     }).optional(),
-    minVideoFps: z.number().optional(), maxSourceBytes: z.number().optional(),
+    minVideoFps: z.number().optional(), maxVideoFps: z.number().optional(), maxSourceBytes: z.number().optional(),
     pixelPreservation: z.boolean().optional(), acceptsInstruction: z.boolean().optional(),
   }),
 });

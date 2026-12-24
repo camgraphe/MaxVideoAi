@@ -1,4 +1,6 @@
-import { CREATOR_FOCUS_DURATION, CREATOR_PHOTO_FOCUS_PROFILE, type CreatorOperationInput, type CreatorSourceInput, type CreatorProfileDescriptor } from '@/lib/toolbox/creator-tools';
+import { isPerformanceProfile, isExtendedLipProfile } from '@/lib/toolbox/creator-clip-methods';
+import { PERFORMANCE_PROFILES, preparePerformanceClip, prepareLongDialogue } from './creator-profiles-happywan';
+import { creatorPhotoProfile, CREATOR_FOCUS_DURATION, CREATOR_PHOTO_FOCUS_PROFILE, type CreatorOperationInput, type CreatorSourceInput, type CreatorProfileDescriptor } from '@/lib/toolbox/creator-tools';
 import type { ToolAssetRef } from '@/lib/toolbox/contract';
 import type { CanonicalGenerationRequest, CanonicalGenerationReference } from '@/server/agent-api/generation-types';
 import { normalizeGenerationRequest } from '@/server/agent-api/generation-normalization';
@@ -20,12 +22,16 @@ export const CREATOR_PROFILES: readonly CreatorProfile[] = [
   { toolId: 'video-focus-fix', id: CREATOR_FOCUS_FIX_ID, revision: 1, qualification: 'tool-specific', disclosure: 'Topaz Proteus Focus Fix targets slightly missed focus. Results depend on the source. Original sound is preserved when present and may be encoded as AAC.', constraints: { sourceKinds: ['video'], duration: { ...CREATOR_FOCUS_DURATION, wholeSeconds: false }, audioPolicies: ['preserve', 'mute'], resolution: 'provider', maxSourceBytes: CREATOR_FOCUS_MAX_BYTES, acceptsInstruction: false } },
   { toolId: 'video-focus-fix', id: CREATOR_PHOTO_FOCUS_PROFILE, revision: 1, qualification: 'tool-specific', disclosure: 'Topaz Lens Blur V2 targets missed focus on photos at the original resolution.', constraints: { sourceKinds: ['image'], audioPolicies: ['mute'], resolution: 'provider', maxSourceBytes: CREATOR_PHOTO_FOCUS_MAX_BYTES, acceptsInstruction: false } },
   { toolId:'product-photo-editor',constraints:{sourceKinds:['image'],audioPolicies:[],resolution:'selectable',pixelPreservation:false},id: 'product-photo-gpt-v1', revision: 1, qualification: 'canonical', disclosure: 'Generative image editing. Appearance preservation is instructed; unchanged pixels are not guaranteed.' },
+  { toolId: 'product-photo-editor', id: 'product-photo-sunburst-v1', revision: 1, qualification: 'canonical',
+    constraints: { sourceKinds: ['image'], audioPolicies: [], resolution: 'selectable', pixelPreservation: false },
+    disclosure: 'Fine detail. Use model gpt-image-2-5-sunburst for high-quality edits. Check logos and lettering in the result.' },
   { toolId:'product-photo-editor',constraints:{sourceKinds:['image'],audioPolicies:[],resolution:'selectable',pixelPreservation:false},id: 'product-photo-nano-v1', revision: 1, qualification: 'canonical', disclosure: 'Generative image editing. Appearance preservation is instructed; unchanged pixels are not guaranteed.' },
   { toolId:'lip-sync',constraints:{sourceKinds:['image','audio'],duration:{min:2,max:15,wholeSeconds:false},audioPolicies:['preserve'],resolution:'selectable',maxSourceBytes:104857600},id: 'lip-photo-wan-v1', revision: 1, qualification: 'canonical', disclosure: 'Wan 3 uses your portrait and selected voice recording. Generation rounds up to a whole second; only the extra generated video tail is removed. The selected audio is preserved and may be encoded as AAC. Review mouth fidelity.' },
   { toolId:'lip-sync',constraints:{sourceKinds:['video','audio'],duration:{min:2,max:15,wholeSeconds:false,matchingAudioVideo:true},audioPolicies:['preserve'],resolution:'selectable',acceptsInstruction:false,minVideoFps:16,maxSourceBytes:104857600},id: 'lip-video-wan-v1', revision: 1, qualification: 'canonical', disclosure: 'Wan 3 edits matching video and voice passages. Generation rounds up to a whole second; only the extra generated video tail is removed. The selected audio is preserved and may be encoded as AAC. Review mouth fidelity.' },
   { toolId:'lip-sync',constraints:{sourceKinds:['video','audio'],duration:{min:2,max:20,wholeSeconds:false,matchingAudioVideo:true},audioPolicies:['preserve'],resolution:'provider',acceptsInstruction:false,maxSourceBytes:104857600},id: 'lip-video-latentsync-v1', revision: 1, qualification: 'tool-specific', disclosure: 'LatentSync video lip synchronization uses matching explicit segments. Release requires qualification; mouth fidelity and account billing have not been benchmarked. Selected sound may be encoded as AAC.' },
   { toolId:'product-video-editor',constraints:{sourceKinds:['video'],duration:{min:2,max:15,wholeSeconds:true},audioPolicies:['preserve','mute'],resolution:'selectable',minVideoFps:16,maxSourceBytes:104857600},id: 'product-video-wan-v1', revision: 1, qualification: 'canonical', disclosure: 'Wan video editing uses a continuous source segment. Visual fidelity has not been benchmarked. Preserved audio may be encoded as AAC.' },
   { toolId:'motion-transfer',constraints:{sourceKinds:['image','video'],duration:{min:2,max:15,wholeSeconds:true},audioPolicies:['preserve','mute'],resolution:'selectable',minVideoFps:16,maxSourceBytes:104857600},id: 'motion-wan-reference-v1', revision: 1, qualification: 'canonical', disclosure: 'Wan uses image and video reference guidance. This is not specialized motion control and exact movement transfer is not guaranteed. Preserved audio may be encoded as AAC.' },
+  ...PERFORMANCE_PROFILES,
   { toolId:'motion-transfer',constraints:{sourceKinds:['image','video'],duration:{min:2,max:30,wholeSeconds:false,maxByOrientation:{image:10,video:30}},audioPolicies:['preserve','mute'],resolution:'provider',maxSourceBytes:104857600},id: 'motion-kling-v3-v1', revision: 1, qualification: 'tool-specific', disclosure: 'Kling V3 Standard Motion Control uses the chosen character orientation and explicit performance segment. Release requires qualification; transfer quality and account billing have not been benchmarked. Preserved sound may be encoded as AAC.' },
 ];
 export function listCreatorToolProfiles(options:{enabled?:boolean;userId?:string|null}={}) {
@@ -55,17 +61,19 @@ export function prepareCreatorProfile(input: CreatorOperationInput, sources: Cre
   if (input.toolId === 'product-photo-editor') {
     if (input.settings.preservation === 'pixels') throw new AgentApiError('ENGINE_UNAVAILABLE','Pixel preservation requires a qualified deterministic mask compositor; this profile is unavailable.');
     if (sources.some(entry => entry.input.role === 'mask')) throw new AgentApiError('ENGINE_UNAVAILABLE','Masked editing requires qualification; use appearance preservation without a mask.');
-    profileId = input.settings.model === 'nano-banana-2' ? 'product-photo-nano-v1' : 'product-photo-gpt-v1';
+    profileId = creatorPhotoProfile(input.settings.model);
     const resolution = ({ auto: 'auto', '1:1': 'square_hd', '4:3': 'landscape_4_3', '3:4': 'portrait_4_3', '16:9': 'landscape_16_9', '9:16': 'portrait_16_9' } as const)[input.settings.aspectRatio];
-    request = { ...request, surface: 'image', engineId: input.settings.model, mode: 'i2i', prompt: `Create a product ${input.settings.action} photograph. Preserve the product's shape, branding, text, materials and colors. ${input.settings.instruction}`, settings: input.settings.model === 'nano-banana-2' ? { aspectRatio: input.settings.aspectRatio, resolution: '1k' } : { aspectRatio: input.settings.aspectRatio, quality: 'medium', resolution, outputFormat: 'png' }, references: [ref('source', 'source'), ...(sources.some(entry => entry.input.role === 'style') ? [ref('style', 'reference')] : [])] };
+    request = { ...request, surface: 'image', engineId: input.settings.model, mode: 'i2i', prompt: `Create a product ${input.settings.action} photograph. Preserve the product's shape, branding, text, materials and colors. ${input.settings.instruction}`, settings: input.settings.model === 'nano-banana-2' ? { aspectRatio: input.settings.aspectRatio, resolution: '1k' } : { aspectRatio: input.settings.aspectRatio, quality: input.settings.model === 'gpt-image-2-5-sunburst' ? 'high' : 'medium', resolution, outputFormat: 'png' }, references: [ref('source', 'source'), ...(sources.some(entry => entry.input.role === 'style') ? [ref('style', 'reference')] : [])] };
   } else if (input.toolId === 'lip-sync') {
     const audio = source('audio');
     const specialist = input.profileId === 'lip-video-latentsync-v1';
-    expectedDurationSec = duration(audio, 2, specialist ? 20 : 15);
+    const extended = isExtendedLipProfile(input.profileId);
+    const maxSeconds = extended ? 45 : specialist ? 20 : 15;
+    expectedDurationSec = duration(audio, 2, maxSeconds);
     if (!audio.facts.hasAudio) throw new CreatorProfileError('The selected audio has no audio stream.');
     if (input.settings.mode === 'video') {
       if(input.settings.instruction)throw new CreatorProfileError('Video Lip Sync does not accept a text instruction. The selected audio controls speech.');
-      const visual=source('source'), videoDuration=duration(visual,2,specialist ? 20 : 15);
+      const visual=source('source'), videoDuration=duration(visual,2,maxSeconds);
       // A requested fractional passage can end between video frames. Only that explicit passage may
       // retain one frame beyond the audio; unselected full-source mismatches remain invalid.
       const selectedVideo=visual.input.segment ? visual.input.segment.endSec-visual.input.segment.startSec : null;
@@ -75,13 +83,19 @@ export function prepareCreatorProfile(input: CreatorOperationInput, sources: Cre
         && videoDuration>=expectedDurationSec && videoDuration-expectedDurationSec<=1/visual.facts.fps;
       if (!explicitFrameEnd && (Math.abs(videoDuration - expectedDurationSec) > 0.001 || expectedDurationSec>videoDuration)) throw new CreatorProfileError('Video and audio must have the same duration. Select explicit matching segments.');
     }
-    if (specialist) {
+    if (!specialist && (audio.facts.sizeBytes > 15 * 1024 * 1024 ||
+      !['audio/mpeg', 'audio/mp3', 'audio/wav', 'audio/x-wav', 'audio/wave', 'audio/vnd.wave'].includes(audio.facts.mimeType))) {
+      throw new CreatorProfileError('Lip Sync requires MP3 or WAV audio up to 15 MB.');
+    }
+    if (extended) {
+      profileId = input.profileId!;
+      ({ request, expectedDurationSec, outputTiming } = prepareLongDialogue(input, source('source'), audio));
+    } else if (specialist) {
       if(input.settings.mode!=='video')throw new CreatorProfileError('The selected profile does not match these tool settings.');
       if(!isCreatorLipVideoEnabled())throw new AgentApiError('ENGINE_UNAVAILABLE',CREATOR_PROFILES.find(entry => entry.id === 'lip-video-latentsync-v1')!.disclosure);
       profileId='lip-video-latentsync-v1';
       request={...request,engineId:'toolbox-lip-sync',mode:'v2v',prompt:'Synchronize the selected video to the selected audio without changing its timing.',settings:{durationSec:Math.ceil(expectedDurationSec)},references:[ref('source','source'),ref('audio','reference')]};
     } else {
-      if(audio.facts.sizeBytes>15*1024*1024||!['audio/mpeg','audio/mp3','audio/wav','audio/x-wav','audio/wave','audio/vnd.wave'].includes(audio.facts.mimeType)) throw new CreatorProfileError('Wan Lip Sync requires MP3 or WAV audio up to 15 MB.');
       const video = input.settings.mode === 'video';
       const visual = source('source');
       const generatedDurationSec = Math.ceil(expectedDurationSec);
@@ -113,6 +127,13 @@ export function prepareCreatorProfile(input: CreatorOperationInput, sources: Cre
     audioPolicy = video.facts.hasAudio ? 'preserve' : 'mute';
     audioSourceRole = video.facts.hasAudio ? 'source' : null;
     request = { ...request, engineId: CREATOR_FOCUS_ENGINE, prompt: `Correct missed focus with ${input.settings.strength} strength.`, settings: { durationSec: Math.ceil(expectedDurationSec), audio: video.facts.hasAudio }, references: [ref('source', 'source')] };
+  } else if (isPerformanceProfile(input.toolId, input.profileId)) {
+    const videoRole = input.toolId === 'motion-transfer' ? 'motion' : 'source';
+    const video = source(videoRole);
+    profileId = input.profileId!;
+    ({ request, expectedDurationSec, outputTiming } = preparePerformanceClip(input, video, source('source')));
+    audioPolicy = video.facts.hasAudio ? input.settings.audioPolicy : 'mute';
+    audioSourceRole = audioPolicy === 'preserve' ? videoRole : null;
   } else {
     const motion = input.toolId === 'motion-transfer';
     const videoRole = motion ? 'motion' : 'source';

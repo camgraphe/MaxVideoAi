@@ -61,7 +61,7 @@ function withPublicPages(version: string, run: () => void) {
 }
 
 test('Tool guides are linked on first render, honor the local route and defer all menu thumbnails', () => {
-  const tools = ['character-builder', 'angle', 'upscale', 'background-removal', ...getReleasedCreatorToolIds()];
+  const tools = ['storyboard', 'character-builder', 'recast', 'angle', 'video-restoration', 'upscale', 'background-removal', ...getReleasedCreatorToolIds()];
   for (const id of tools) assertPublicCover(getToolArtwork(id));
   for (const locale of languages) {
     const destination = (id: string) => localizePathFromEnglish(locale, `/tools/${id}`);

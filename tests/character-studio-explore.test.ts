@@ -38,7 +38,7 @@ for (const locale of ['en', 'fr', 'es']) {
       assert.match(doc.body.textContent, /Dixie/);
       assert.match(doc.body.textContent, /Vesper/);
       assert.doesNotMatch(doc.body.textContent, /Kling|Seedance|\$|1080p|recreat|recréer|recrear/i);
-      assert.equal(doc.querySelector('a')?.getAttribute('href'), '/app/tools/character-builder?mode=recast');
+      assert.equal(doc.querySelector('a')?.getAttribute('href'), '/app/tools/character-builder?mode=recast&lang=' + locale);
       assert.equal(doc.querySelector('[fetchpriority="high"],link[rel="preload"]'), null);
       assert.deepEqual(f.w.plays, []);
       assert.deepEqual(f.w.requests, []);

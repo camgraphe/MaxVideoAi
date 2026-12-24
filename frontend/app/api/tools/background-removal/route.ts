@@ -7,8 +7,6 @@ import { NextRequest, NextResponse } from 'next/server';
 import { FEATURES } from '@/content/feature-flags';
 import { getRouteAuthContext } from '@/lib/supabase-ssr';
 import {
-  resolveOutputCodec,
-  resolveStudioBackgroundColor,
   validateBackgroundRemovalDuration,
 } from '@/lib/tools-background-removal';
 import { RESTRICTED_ACCOUNT_MESSAGE, getActiveAccountRestriction } from '@/server/fraud-cleanup';
@@ -132,8 +130,8 @@ export async function POST(req: NextRequest) {
       acceptedQuote: body?.acceptedQuote,
       videoUrl,
       engineId,
-      backgroundColor: resolveStudioBackgroundColor(body?.backgroundColor),
-      outputContainerAndCodec: resolveOutputCodec(body?.outputContainerAndCodec),
+      backgroundColor: body?.backgroundColor,
+      outputContainerAndCodec: body?.outputContainerAndCodec,
       preserveAudio: body?.preserveAudio !== false,
       sourceJobId: typeof body?.sourceJobId === 'string' ? body.sourceJobId : null,
       sourceAssetId: typeof body?.sourceAssetId === 'string' ? body.sourceAssetId : null,

@@ -60,7 +60,9 @@ export async function prepareImageGenerationReferences({
   let openAIStoryboard: OpenAIStoryboardReferenceScope | undefined;
   if (engine.id === STORYBOARD_IMAGE_ENGINE_ID && isStoryboardBillingSource(body.source)) {
     const metadata = normalizeImageGenerationMetadata(body.metadata);
-    if (body.source === STORYBOARD_EDIT_SOURCE) openAIStoryboard = { role: 'edit' };
+    if (body.source === STORYBOARD_EDIT_SOURCE) openAIStoryboard = {
+      role: 'edit', fingerprint: body.storyboardOperation?.kind === 'edit' && Boolean(body.storyboardOperation.panels),
+    };
     else if (metadata?.storyboard?.role === 'kling_first_frame') {
       openAIStoryboard = { role: 'kling_first_frame', parentJobId: getKlingStoryboardFirstFrameParentJobId(metadata) };
     } else openAIStoryboard = { role: 'board' };

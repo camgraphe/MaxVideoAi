@@ -1108,6 +1108,32 @@ Seedream cinematic proofs extend `seedream-editorial-images.json` to exact i2i r
 
 `src/components/tools/landing/tool-workspace-assets.ts` owns versioned WebP captures of the current local tool UI. Capture the actual interface, preserve visible settings, state the locale and visitor/authenticated context, and do not fabricate outputs. Replace captures with new versioned files after UI changes. `ToolWorkspacePreview` preserves intrinsic geometry and lazy loading with a full-size link. Angle keeps its route-local frame; its interactive orbit assets and responsive preparation policy remain separate. New direct WebP captures are bounded below 150 KB; validate loading and production-build performance before rollout, without inferring CWV improvements from byte size alone.
 
+The version 3 captures (23 December 2026) show the actual signed-out English
+workspaces in dark mode on a local production build at 1316 × 820. Reproduce
+from the main element at a 1488 × 888 viewport, after fonts and above-fold
+images finish loading. Preserve controls, guest sign-in actions and example
+labels. The four images are approximately 90 to 104 KB each.
+
+The input thumbnail and orbit texture in Angle share a display URL from
+Next Image for the single bundled guest source. Keep the full source for
+selection. Library and upload paths keep their existing display leases.
+Upscale's public illustration and lens share responsive assets sized for
+twofold magnification. Moving the lens or changing scale requires no new
+image transfer. The linked full-size interface capture remains the exact
+original even when its lazy inline preview is smaller.
+
+### Storyboard and tool illustrations
+
+`public/assets/tools/atelier-v1` holds original illustrations and isolated
+editorial assets for the tool picker, empty states and public guides. They
+are distinct from submitted media, provider examples and job results. The
+public storyboard uses one responsive poster for all six cells. Viewer
+interaction loads the original sheet for the enlarged frames. Its playback
+follows the same cut boundaries as the prompt without mounting a video player.
+The editor shares shot coordinates with the image templates and the selective
+PNG patcher. Verify both the panel boundaries and unchanged pixels using the
+[Storyboard checks](storyboard-workspace.md#verification).
+
 ### Private image references and library previews
 
 `images/image-generation-references.ts` checks storage ownership for every engine and character reference before normalization or provider access. External public URLs retain their existing behavior; the marketing namespace requires the exact manifest permission in `marketing-media/access.ts`. Nano Banana 2.1 retains its additional library-membership requirement. `image-reference-normalization.ts` obtains its transient read through `createOwnedMediaReadUrl`; an unowned source must never be copied into the caller's namespace.

@@ -1,6 +1,6 @@
 import { ValidationError } from '@fal-ai/client';
 import { normalizeMediaUrl } from '@/lib/media';
-import { getTargetResolutionHeight } from '@/lib/tools-upscale';
+import { projectUpscaleSize } from '@/lib/tools-upscale';
 import type { PricingSnapshot } from '@/types/engines';
 import type {
   UpscaleMediaType,
@@ -168,11 +168,10 @@ export function extractUpscaleActualCostUsd(payload: unknown): number | null {
   return Number(candidates[0].toFixed(6));
 }
 
-function resolveTopazTargetFactor(metadata: VideoMetadata | null, target: UpscaleTargetResolution): number {
-  if (!metadata) return 2;
-  const sourceShortEdge = Math.max(1, Math.min(metadata.width, metadata.height));
-  const factor = getTargetResolutionHeight(target) / sourceShortEdge;
-  return Math.max(1, Math.min(4, Number(factor.toFixed(2))));
+function resolveTopazTargetFactor(engine: UpscaleToolEngineDefinition, metadata: VideoMetadata | null, targetResolution: UpscaleTargetResolution): number {
+  const size = projectUpscaleSize({ engine, width: metadata?.width, height: metadata?.height, mode: 'target', targetResolution });
+  if (!size?.scale) throw new Error('Unsupported upscale video dimensions.');
+  return size.scale;
 }
 
 export function buildUpscaleFalInput(args: {
@@ -249,7 +248,7 @@ export function buildUpscaleFalInput(args: {
   return {
     video_url: mediaUrl,
     model: 'Proteus',
-    upscale_factor: resolveTopazTargetFactor(metadata, targetResolution),
+    upscale_factor: resolveTopazTargetFactor(engine, metadata, targetResolution),
     H264_output: true,
   };
 }

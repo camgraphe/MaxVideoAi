@@ -53,3 +53,29 @@ test('dialogue suggests whole seconds and a manual duration survives later scrip
   assert.equal(exported.sourceVideo, null);
   assert.doesNotMatch(exported.prompt, /supplied video/);
 });
+
+test('long passages require the matched web method and fit the actual source and voice slots', async () => {
+  const { getFalEngineById } = await import('../frontend/src/config/falEngines');
+  const { getMediaExcerptLimits } = await import('../frontend/lib/video-excerpt');
+  const { recastSettings, recastSettingsObject } = await import('../frontend/server/character-studio/recast-request');
+  const model = getFalEngineById('happywan')!;
+  for (const field of ['video_url', 'reference_audio_urls']) {
+    const limits = getMediaExcerptLimits(model.engine, 'v2v', field);
+    assert.equal(limits?.minDurationSec, 2);
+    assert.equal(limits?.maxDurationSec, 45);
+    assert.equal(limits?.maxSizeMB, field === 'video_url' ? 100 : 15);
+  }
+  const assetId = 'ma_' + 'a'.repeat(32);
+  const track = (endSec: number) => ({ assetId, range: { startSec: 0, endSec } });
+  const scene = { portrait: { assetId }, video: track(45), audio: track(45), direction: '', dialogue: '',
+    seconds: 45, resolution: '720p', aspectRatio: 'auto' };
+  const matched = { ...scene, method: 'match' };
+  assert.equal(recastSettings.safeParse(matched).success, true);
+  assert.equal(recastSettings.safeParse({ ...matched, audio: track(45.001) }).success, false);
+  assert.equal(recastSettings.safeParse({ ...matched, video: track(45.001), seconds: 45.001 }).success, false);
+  for (const schema of [recastSettingsObject, recastSettings]) {
+    assert.equal(schema.safeParse({ ...scene, seconds: 10, video: track(10) }).success, false);
+    assert.equal(schema.safeParse({ ...scene, seconds: 10, audio: undefined, video: track(16) }).success, false);
+    assert.equal(schema.safeParse({ ...scene, seconds: 10, video: track(15), audio: track(15) }).success, true);
+  }
+});

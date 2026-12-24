@@ -8,7 +8,7 @@ import type {PromptRequestRow} from './repository';
 import type {PerceivedContext} from './perception';
 import type {ResponseInputContent} from 'openai/resources/responses/responses';
 import {MILO_SCOPE_INSTRUCTIONS} from '../studio/milo-scope';
-import {promptAssistanceAppGuide} from './app-guide';
+import {promptAssistanceAppGuide,storyboardAssistanceGuide} from './app-guide';
 import {promptReplyTextFormat} from './reply-format';
 import {PROMPT_ASSISTANCE_TEXT_MAX_CHARS} from '@/lib/prompt-assistance/limits';
 
@@ -31,7 +31,12 @@ For your conversational reply, honor the most recent applicable explicit instruc
 export function promptResponseParams(row:PromptRequestRow,context:PerceivedContext,history:Array<{role:'user'|'assistant';content:string}>,media:ResponseInputContent[]=[]):ResponseCreateParamsNonStreaming {
   const mobile = (row.context_json as {clientSurface?:string} | null)?.clientSurface === 'mobile';
   const launch=row.runtime_policy?.version===MILO_LAUNCH_VERSION?row.runtime_policy:null;
+  const draft = row.input_json.draft;
+  const guide = draft.workflow === 'storyboard' && draft.surface !== 'audio'
+    ? storyboardAssistanceGuide(draft.surface, Boolean(draft.storyboard?.voice), Boolean(draft.storyboard?.editor))
+    : promptAssistanceAppGuide(context.surface, mobile ? 'mobile' : 'web');
   const currentInput=JSON.stringify({
+    storyboard: draft.storyboard,
     referencePicker: row.input_json.referencePicker,
     modelContext:launch?{...context,settings:undefined}:context,
     currentDraft:{target:row.input_json.draft.target,text:row.input_json.draft.text,settings:context.settings,readOnlyText:row.input_json.draft.readOnlyText},
@@ -39,7 +44,7 @@ export function promptResponseParams(row:PromptRequestRow,context:PerceivedConte
     message:row.input_json.message,locale:row.input_json.locale,
   });
   return {model:launch?.provider??row.model,service_tier:'default',store:false,max_output_tokens:row.runtime_policy?.maxOutputTokens??2200,reasoning:studioReasoning(row.runtime_policy?.reasoning??(row.model==='gpt-6-luna'?'high':'medium')),truncation:'disabled',
-    instructions: `${instructions}\n\nUse the currentDraft settings as the authoritative configuration. Lead with the result. Change only what was asked. Map each reference label to its role, separate locked features from motion and never describe unseen footage.\n\n${promptAssistanceAppGuide(context.surface, mobile ? 'mobile' : 'web')}`,
+    instructions: `${instructions}\n\nUse the currentDraft settings as the authoritative configuration. Lead with the result. Change only what was asked. Map each reference label to its role, separate locked features from motion and never describe unseen footage.\n\n${guide}`,
     input:[...history,{role:'user',content:media.length?[{type:'input_text',text:currentInput},...media]:currentInput}],
     text:{format:promptReplyTextFormat},
   };

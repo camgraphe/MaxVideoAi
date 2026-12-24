@@ -4,7 +4,7 @@ import { getRecastReadinessCopy } from '../_lib/recast-readiness-copy';
 
 export function CharacterStudioRecastReadiness({
   id, locale, missingCharacter, missingDirection, pending, invalidDuration,
-  onCharacter, onDirection, onPassage, onDuration,
+  onCharacter, onDirection, onPassage, onDuration, durationHint,
 }: {
   id: string;
   locale: string;
@@ -12,6 +12,7 @@ export function CharacterStudioRecastReadiness({
   missingDirection: boolean;
   pending: 'reading' | 'passage' | null;
   invalidDuration: boolean;
+  durationHint?: string;
   onCharacter: () => void;
   onDirection: () => void;
   onPassage: () => void;
@@ -31,7 +32,7 @@ export function CharacterStudioRecastReadiness({
           <p>{copy.passage}</p>
           <button type="button" data-recast-action="passage" className={action} onClick={onPassage}>{copy.choosePassage}</button>
         </li>}
-        {invalidDuration && <li><button type="button" data-recast-action="duration" className={action} onClick={onDuration}>{copy.duration}</button></li>}
+        {invalidDuration && <li><button type="button" data-recast-action="duration" className={action} onClick={onDuration}>{durationHint ?? copy.duration}</button></li>}
       </ul>
     </div>
   );

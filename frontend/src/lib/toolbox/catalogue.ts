@@ -33,7 +33,7 @@ export const TOOLBOX: readonly ToolDefinition[] = [
   { id: 'background-removal', version: 1, group: 'quick', inputKinds: ['video'], outputKinds: ['video'], minInputs: 1, maxInputs: 1, href: '/app/tools/background-removal', studio: 'standalone', mcpExecution: false },
   ...(['restore-video', 'denoise', 'fix-blur', 'smooth-motion'] as const).map(id => ({ id, version: 1 as const, group: 'quick' as const, inputKinds: ['video'] as const, outputKinds: ['video'] as const, minInputs: 1, maxInputs: 1, href: `/app/tools/${id}`, studio: 'standalone' as const, mcpExecution: false as const })),
   { id: 'character-builder', version: 1, group: 'workshop', inputKinds: ['image'], outputKinds: ['image'], minInputs: 0, maxInputs: 2, href: '/app/tools/character-builder', studio: 'existing-adapter', mcpExecution: false },
-  { id: 'storyboard', version: 1, group: 'workshop', inputKinds: ['image'], outputKinds: ['image'], minInputs: 0, maxInputs: 1, href: '/app/tools/storyboard', studio: 'standalone', mcpExecution: false },
+  { id: 'storyboard', version: 1, group: 'workshop', inputKinds: ['image'], outputKinds: ['image'], minInputs: 0, maxInputs: 4, href: '/app/tools/storyboard', studio: 'standalone', mcpExecution: false },
   { id: 'angle', version: 1, group: 'workshop', inputKinds: ['image'], outputKinds: ['image'], minInputs: 1, maxInputs: 1, href: '/app/tools/angle', studio: 'existing-adapter', mcpExecution: false },
 ];
 

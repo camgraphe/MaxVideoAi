@@ -3,7 +3,7 @@ import { useInfiniteJobs } from '@/lib/api';
 import type { CharacterBuilderResult } from '@/types/character-builder';
 import type { HistoricalCharacterGalleryItem } from '../_lib/character-builder-types';
 
-export function useCharacterBuilderHistoricalResults(flattenedResults: CharacterBuilderResult[]) {
+export function useCharacterBuilderHistoricalResults(flattenedResults: CharacterBuilderResult[], enabled: boolean) {
   const {
     data: historicalJobPages,
     stableJobs: historicalJobs,
@@ -12,7 +12,7 @@ export function useCharacterBuilderHistoricalResults(flattenedResults: Character
     isLoading: historicalJobsLoading,
     isValidating: historicalJobsValidating,
     error: historicalJobsError,
-  } = useInfiniteJobs(18, { surface: 'character' });
+  } = useInfiniteJobs(18, { surface: 'character', enabled });
 
   const localResultUrls = useMemo(
     () => new Set(flattenedResults.map((result) => result.url).filter((value): value is string => Boolean(value))),

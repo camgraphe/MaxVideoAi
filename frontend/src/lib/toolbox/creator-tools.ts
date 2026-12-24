@@ -8,16 +8,30 @@ export const CREATOR_VIDEO_FOCUS_PROFILE = 'focus-topaz-proteus-v1';
 export const CREATOR_PHOTO_FOCUS_PROFILE = 'focus-topaz-lens-blur-v2';
 export const creatorSegmentSchema = z.object({ startSec: z.number().finite().min(0), endSec: z.number().finite().positive() }).strict().refine(value => value.endSec > value.startSec, 'Segment end must follow its start.');
 const input = z.object({ role: z.enum(['source', 'audio', 'style', 'motion', 'mask']), source: toolAssetRefSchema, segment: creatorSegmentSchema.optional() }).strict();
+export const CREATOR_PHOTO_MODELS = ['gpt-image-2-5-flare', 'gpt-image-2-5-sunburst', 'nano-banana-2'] as const;
+export function creatorPhotoProfile(model: string) {
+  if (model === 'gpt-image-2-5-sunburst') return 'product-photo-sunburst-v1';
+  return model === 'nano-banana-2' ? 'product-photo-nano-v1' : 'product-photo-gpt-v1';
+}
+
 const instruction = z.string().trim().max(2000).default('');
 const audioPolicy = z.enum(['preserve', 'mute']).default('preserve');
 const aspectRatio = z.enum(['auto', '1:1', '4:3', '3:4', '16:9', '9:16']).default('auto');
 const base = { version: z.literal(1), inputs: z.array(input).min(1).max(3), profileId: z.string().max(80).optional() };
+export const creatorSettingsSchemas = {
+  'product-photo-editor': z.object({ action: z.enum(['studio', 'lifestyle', 'lighting']).default('studio'), instruction, model: z.enum(CREATOR_PHOTO_MODELS).default('gpt-image-2-5-flare'), aspectRatio, preservation: z.enum(['appearance', 'pixels']).default('appearance') }).strict(),
+  'product-video-editor': z.object({ action: z.enum(['background', 'lighting', 'style']).default('background'), instruction, audioPolicy, resolution: z.enum(['480p', '720p', '1080p']).default('720p') }).strict(),
+  'lip-sync': z.object({ mode: z.enum(['photo', 'video']), instruction, resolution: z.enum(['480p', '720p', '1080p']).default('480p') }).strict(),
+  'video-focus-fix': z.object({ strength: z.enum(['normal', 'strong']).default('normal') }).strict(),
+  'motion-transfer': z.object({ orientation: z.enum(['image', 'video']).default('video'), instruction, audioPolicy, resolution: z.enum(['480p', '720p', '1080p']).default('720p') }).strict(),
+} as const;
+
 export const creatorOperationInputSchema = z.discriminatedUnion('toolId', [
-  z.object({ ...base, toolId: z.literal('product-photo-editor'), settings: z.object({ action: z.enum(['studio', 'lifestyle', 'lighting']).default('studio'), instruction, model: z.enum(['gpt-image-2-5-flare', 'nano-banana-2']).default('gpt-image-2-5-flare'), aspectRatio, preservation: z.enum(['appearance', 'pixels']).default('appearance') }).strict() }).strict(),
-  z.object({ ...base, toolId: z.literal('product-video-editor'), settings: z.object({ action: z.enum(['background', 'lighting', 'style']).default('background'), instruction, audioPolicy, resolution: z.enum(['480p', '720p', '1080p']).default('720p') }).strict() }).strict(),
-  z.object({ ...base, toolId: z.literal('lip-sync'), settings: z.object({ mode: z.enum(['photo', 'video']), instruction, resolution: z.enum(['480p', '720p', '1080p']).default('480p') }).strict() }).strict(),
-  z.object({ ...base, toolId: z.literal('video-focus-fix'), inputs: z.array(input).length(1), settings: z.object({ strength: z.enum(['normal', 'strong']).default('normal') }).strict() }).strict(),
-  z.object({ ...base, toolId: z.literal('motion-transfer'), settings: z.object({ orientation: z.enum(['image', 'video']).default('video'), instruction, audioPolicy, resolution: z.enum(['480p', '720p', '1080p']).default('720p') }).strict() }).strict(),
+  z.object({ ...base, toolId: z.literal('product-photo-editor'), settings: creatorSettingsSchemas['product-photo-editor'] }).strict(),
+  z.object({ ...base, toolId: z.literal('product-video-editor'), settings: creatorSettingsSchemas['product-video-editor'] }).strict(),
+  z.object({ ...base, toolId: z.literal('lip-sync'), settings: creatorSettingsSchemas['lip-sync'] }).strict(),
+  z.object({ ...base, toolId: z.literal('video-focus-fix'), inputs: z.array(input).length(1), settings: creatorSettingsSchemas['video-focus-fix'] }).strict(),
+  z.object({ ...base, toolId: z.literal('motion-transfer'), settings: creatorSettingsSchemas['motion-transfer'] }).strict(),
 ]).superRefine((block, ctx) => {
   const roles = block.inputs.map(entry => entry.role);
   const issue = (message: string) => ctx.addIssue({ code: z.ZodIssueCode.custom, message });
@@ -65,7 +79,7 @@ export type CreatorProfileDescriptor = {
     sourceKinds:Array<'image'|'video'|'audio'>;
     duration?:{min:number;max:number;wholeSeconds:boolean;maxSegmentSeconds?:number;matchingAudioVideo?:boolean;maxByOrientation?:{image:number;video:number}};
     audioPolicies:Array<'preserve'|'mute'>;resolution:'provider'|'selectable';
-    minVideoFps?:number;maxSourceBytes?:number;pixelPreservation?:boolean;acceptsInstruction?:boolean;
+    minVideoFps?:number;maxVideoFps?:number;maxSourceBytes?:number;pixelPreservation?:boolean;acceptsInstruction?:boolean;
   };
 };
 export type CreatorAvailableProfile=CreatorProfileDescriptor & {deploymentGateOpen:boolean};

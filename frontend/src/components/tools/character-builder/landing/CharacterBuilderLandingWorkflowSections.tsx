@@ -11,7 +11,7 @@ export function CharacterBuilderOutputsWorkflowSection({ content, films = [], lo
   const c = content.studio;
   return <>
     <section className={styles.looksSection} id="looks"><div className={`${styles.container} ${styles.split}`}>
-      <div className={styles.sectionHeading}><p className={styles.eyebrow}>02 / {c.nav[1]}</p><h2>{c.looksTitle}</h2><p>{c.looksBody}</p><Link className={styles.textLink} prefetch={false} href="/app/tools/character-builder">{content.hero.primaryCta}<ArrowUpRight size={17} aria-hidden="true" /></Link></div>
+      <div className={styles.sectionHeading}><p className={styles.eyebrow}>02 / {c.nav[1]}</p><h2>{c.looksTitle}</h2><p>{c.looksBody}</p><Link className={styles.textLink} prefetch={false} href={`/app/tools/character-builder?lang=${locale}`}>{content.hero.primaryCta}<ArrowUpRight size={17} aria-hidden="true" /></Link></div>
       <figure><div className={styles.looksPair}>
         <div><div className={styles.lookImage}><Image src={art.dixie} alt={`Dixie Trouble — ${c.identity}`} fill sizes="(max-width: 700px) 44vw, 26vw" className={styles.cover} loading="lazy" /></div><p>{c.identity}</p></div>
         <ArrowRight className={styles.lookArrow} size={22} aria-hidden="true" />
@@ -40,7 +40,7 @@ export function CharacterBuilderOutputsWorkflowSection({ content, films = [], lo
         </figure>; })}</div>
         <div className={styles.recastGuide}>
           <ol>{c.recastSteps.map((step, i) => <li key={step}><span>0{i + 1}</span>{step}</li>)}</ol>
-          <Link className={styles.primary} href="/app/tools/character-builder?mode=recast" prefetch={false} data-analytics-event="tool_cta_click" data-analytics-cta-location="tool_character_builder_recast" data-analytics-tool-name="character_builder" data-analytics-tool-surface="public">{c.recastCta}<ArrowUpRight size={18} aria-hidden="true" /></Link>
+          <Link className={styles.primary} href={`/app/tools/character-builder?mode=recast&lang=${locale}`} prefetch={false} data-analytics-event="tool_cta_click" data-analytics-cta-location="tool_character_builder_recast" data-analytics-tool-name="character_builder" data-analytics-tool-surface="public">{c.recastCta}<ArrowUpRight size={18} aria-hidden="true" /></Link>
           <p className={styles.note}>{c.recastNote}</p>
         </div>
       </div>

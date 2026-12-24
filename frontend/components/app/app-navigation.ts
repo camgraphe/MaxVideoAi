@@ -45,7 +45,8 @@ const PRIMARY_ITEMS: readonly (AppNavItem & { id: AppPrimary })[] = [
   { id: 'account', label: 'Account', href: '/settings', glyph: 'settings' },
 ];
 const TOOL_ITEMS: readonly AppNavItem[] = [
-  { id: 'character-builder', label: 'Character Builder', href: '/app/tools/character-builder', glyph: 'reference' },
+  { id: 'character-builder', label: 'Character Studio', href: '/app/tools/character-builder', glyph: 'reference' },
+  { id: 'recast', label: 'Recast', href: '/app/tools/character-builder?mode=recast', glyph: 'video' },
   { id: 'storyboard', label: 'Storyboard', href: '/app/tools/storyboard', glyph: 'image' },
   { id: 'angle', label: 'Angle / Perspective', href: '/app/tools/angle', glyph: 'image' },
   { id: 'upscale', label: 'Upscale', href: '/app/tools/upscale', glyph: 'image' },
@@ -116,7 +117,7 @@ const LOCAL_LABELS: Record<string, [string, string]> = {
   create: ['Créer', 'Crear'], media: ['Médias', 'Medios'], tools: ['Outils', 'Herramientas'], activity: ['Activité', 'Actividad'], account: ['Compte', 'Cuenta'],
   studio: ['Studio', 'Studio'],
   video: ['Vidéo', 'Video'], image: ['Image', 'Imagen'], audio: ['Audio', 'Audio'], library: ['Médias', 'Medios'], jobs: ['Activité', 'Actividad'], billing: ['Facturation', 'Facturación'], settings: ['Paramètres', 'Ajustes'], connections: ['Connexions', 'Conexiones'],
-  'character-builder': ['Créateur de personnages', 'Creador de personajes'], storyboard: ['Storyboard', 'Guion gráfico'], angle: ['Angle / Perspective', 'Ángulo / Perspectiva'], upscale: ['Améliorer la résolution', 'Mejorar resolución'], 'background-removal': ['Supprimer le fond', 'Eliminar fondo'],
+  'character-builder': ['Character Studio', 'Character Studio'], storyboard: ['Storyboard', 'Storyboard'], angle: ['Angle / Perspective', 'Ángulo / Perspectiva'], upscale: ['Améliorer la résolution', 'Mejorar resolución'], 'background-removal': ['Supprimer le fond', 'Eliminar fondo'],
   'restore-video': ['Restaurer une vidéo', 'Restaurar video'], denoise: ['Débruiter une vidéo', 'Reducir ruido'], 'fix-blur': ['Corriger le flou de mouvement', 'Corregir el desenfoque de movimiento'], 'smooth-motion': ['Fluidifier une vidéo', 'Suavizar el movimiento'],
 };
 export function appNavLabel(item: Pick<AppNavItem, 'id' | 'label'>, locale: string): string {

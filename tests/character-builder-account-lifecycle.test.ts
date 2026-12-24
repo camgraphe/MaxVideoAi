@@ -4,6 +4,8 @@ import test from 'node:test';
 import { build } from 'esbuild';
 import { JSDOM } from 'jsdom';
 import { sanitizeRequest } from '../frontend/src/server/tools/character-builder/sanitize';
+import { stageGuestCreation } from '../frontend/lib/guest-creation-continuation';
+import { guestCharacterChoices } from '../frontend/src/components/tools/character-builder/_lib/character-guest-settings';
 import { buildPrompt } from '../frontend/src/server/tools/character-builder/prompt';
 
 const frontend = path.join(process.cwd(), 'frontend');
@@ -795,5 +797,24 @@ test('choosing an inspiration explains the applied preset without submitting a g
     assert.match(f.w.document.querySelector('[role=status]')?.textContent ?? '', /applied/i);
     assert.ok(f.draft().traits.hairstyle.value);
     assert.equal(f.w.requests.filter((request: any) => request.url === '/api/tools/character-builder').length, 0);
+  } finally { await f.close(); }
+});
+
+test('Character consumes a deliberate one-use sign-in and keeps the previous account intact', async () => {
+  const f = await mountWorkspace({ userId: null });
+  try {
+    await f.edit('Warm window light');
+    const choices = guestCharacterChoices(f.draft());
+    assert.ok(choices);
+    assert.equal(stageGuestCreation(f.w.sessionStorage, '/app/tools/character-builder', JSON.stringify(choices), 'entry'), true);
+    f.w.fixtureQuery = 'mode=character&continueDraft=entry';
+    await f.auth('account-A');
+    assert.equal(f.draft().advancedNotes, 'Warm window light');
+    assert.deepEqual(f.draft().referenceImages, []);
+    assert.equal(f.w.sessionStorage.getItem('maxvideoai:guest-creation:v1'), null);
+    assert.doesNotMatch(f.w.location.href, /continueDraft/);
+    await f.auth('account-B');
+    assert.equal(f.draft().advancedNotes, '');
+    assert.equal(f.w.requests.some((request: any) => request.url.includes('generate')), false);
   } finally { await f.close(); }
 });

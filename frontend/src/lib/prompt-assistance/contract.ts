@@ -1,3 +1,4 @@
+import {storyboardContextSchema} from './storyboard';
 import {z} from 'zod';
 import {promptWorkflowSchema,promptWorkflows} from './session';
 import {toolAssetRefSchema} from '@/lib/toolbox/contract';
@@ -12,11 +13,16 @@ export type PromptReferenceLocation = z.infer<typeof promptReferenceLocationSche
 export const promptAssistanceDraftSchema = z.object({
   surface:z.enum(['video','image','audio']), engineId:z.string().min(1).max(100), mode:z.string().min(1).max(60),
   workflow:promptWorkflowSchema.optional(),
+  storyboard:storyboardContextSchema.optional(),
   target:z.enum(['prompt','script','lyrics']), text:z.string().max(PROMPT_ASSISTANCE_TEXT_MAX_CHARS),
   settings:z.record(z.string().regex(/^[a-zA-Z][a-zA-Z0-9_]*$/).max(80),setting).refine(value=>Object.keys(value).length<=60),
   readOnlyText:z.object({negativePrompt:z.string().max(5000).optional(),lyrics:z.string().max(3500).optional(),musicalDirection:z.string().max(2000).optional()}).strict().optional(),
   references:z.array(promptReferenceLocationSchema.extend({label:z.string().max(40),ref:toolAssetRefSchema.nullable()})).max(MAX_GENERATION_REFERENCES),
 }).strict().refine(value=>!value.workflow||(promptWorkflows[value.surface] as readonly string[]).includes(value.workflow),'Workflow does not belong to this generator.')
+  .refine(draft => draft.workflow === 'storyboard'
+    ? Boolean(draft.storyboard && draft.target === 'prompt' && !draft.readOnlyText
+      && (!(draft.storyboard.editShots || draft.storyboard.voice || draft.storyboard.editor) || draft.surface === 'image'))
+    : !draft.storyboard, 'Storyboard context only belongs to the storyboard editor.')
   .refine(draft => {
     if (draft.workflow === 'soundtrack' || draft.workflow === 'soundtrack-voice') {
       const voice = draft.workflow === 'soundtrack-voice';

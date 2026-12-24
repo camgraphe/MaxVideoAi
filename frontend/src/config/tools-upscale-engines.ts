@@ -68,6 +68,8 @@ export const UPSCALE_TOOL_ENGINES: readonly UpscaleToolEngineDefinition[] = [
   },
   {
     id: 'flashvsr-video',
+    // fal marks this endpoint unsupported. Keep the historical slug and tariff for reconciliation.
+    retired: true,
     label: 'FlashVSR Video Upscale',
     description: 'Fast video upscaling for lower-cost post-processing passes.',
     mediaType: 'video',
@@ -114,9 +116,10 @@ export const DEFAULT_UPSCALE_IMAGE_ENGINE_ID: UpscaleToolEngineId = 'seedvr-imag
 export const DEFAULT_UPSCALE_VIDEO_ENGINE_ID: UpscaleToolEngineId = 'seedvr-video';
 
 export function listUpscaleToolEngines(mediaType?: UpscaleMediaType): readonly UpscaleToolEngineDefinition[] {
-  return mediaType ? UPSCALE_TOOL_ENGINES.filter((engine) => engine.mediaType === mediaType) : UPSCALE_TOOL_ENGINES;
+  return UPSCALE_TOOL_ENGINES.filter(engine => !engine.retired && (!mediaType || engine.mediaType === mediaType));
 }
 
+/** Includes historical definitions. Check retirement before using a definition to start new work. */
 export function getUpscaleToolEngine(
   engineId?: string | null,
   mediaType: UpscaleMediaType = 'image'

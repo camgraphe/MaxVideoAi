@@ -10,8 +10,11 @@ import { parseSubtitleDocument, type SubtitleDocument, type SubtitleStyle } from
 import { SubtitleStylePicker } from './SubtitleStylePicker.client';
 import { ToolMediaHandoff } from '@/components/library/ToolMediaHandoff.client';
 import { MediaDestinationActions } from '@/components/library/MediaDestinationActions.client';
+import { useToolGuestSettings } from '../useToolGuestSettings';
+import { subtitleGuestSchema } from './creator-guest-draft';
 import { ToolAuthNotice } from '../ToolWorkbench';
-import { CreatorWorkbench, CreatorInspiration } from './CreatorWorkbench.client';
+import { SubtitleExample } from './SubtitleExample.client';
+import { CreatorWorkbench } from './CreatorWorkbench.client';
 import { creatorExperienceCopy } from './creator-experience-copy';
 import { CreatorSourcePicker } from './CreatorSourcePicker.client';
 import { selectCreatorSource, type CreatorSource } from './creator-source-selection';
@@ -28,9 +31,9 @@ type TranscriptResult = { documentId: string; revision: number };
 type RenderResult = TranscriptResult & { assetId: string; originalUrl: string; thumbnailUrl?: string | null; readUrl?: string | null; thumbnailReadUrl?: string | null };
 export default function SubtitleWorkspace({initialDocument,executionEnabled = true,initialOperationId,studioSource}: {initialDocument?: {id:string;revision?:number};executionEnabled?:boolean;initialOperationId?:string;studioSource?:StudioSubtitleSource}) {
   const auth = useRequireAuth({redirectIfLoggedOut:false}), {locale} = useI18n();
-  return <SubtitleSession key={`${auth.user?.id ?? 'guest'}:${initialDocument?.id ?? ''}:${initialDocument?.revision ?? ''}:${initialOperationId ?? ''}:${studioSource?.projectId ?? ''}:${studioSource?.sequenceId ?? ''}:${studioSource?.expectedRevision ?? ''}`} userId={auth.user?.id} locale={locale} initialDocument={initialDocument} executionEnabled={executionEnabled} initialOperationId={initialOperationId} studioSource={studioSource} />;
+  return <SubtitleSession authLoading={auth.loading} key={`${auth.user?.id ?? 'guest'}:${initialDocument?.id ?? ''}:${initialDocument?.revision ?? ''}:${initialOperationId ?? ''}:${studioSource?.projectId ?? ''}:${studioSource?.sequenceId ?? ''}:${studioSource?.expectedRevision ?? ''}`} userId={auth.user?.id} locale={locale} initialDocument={initialDocument} executionEnabled={executionEnabled} initialOperationId={initialOperationId} studioSource={studioSource} />;
 }
-export function SubtitleSession({userId,locale,initialDocument,executionEnabled = true,initialOperationId,studioSource}: {userId?: string; locale: string;initialDocument?: {id:string;revision?:number};executionEnabled?:boolean;initialOperationId?:string;studioSource?:StudioSubtitleSource}) {
+export function SubtitleSession({userId,authLoading,locale,initialDocument,executionEnabled = true,initialOperationId,studioSource}: {userId?: string; authLoading?: boolean; locale: string;initialDocument?: {id:string;revision?:number};executionEnabled?:boolean;initialOperationId?:string;studioSource?:StudioSubtitleSource}) {
   const copy = creatorWorkspaceCopy(locale), experience = creatorExperienceCopy(locale);
   const recoveryScope = initialDocument ? JSON.stringify(['document',initialDocument.id,initialDocument.revision??null]) : studioSource ? JSON.stringify(['sequence',studioSource.projectId,studioSource.sequenceId,studioSource.expectedRevision]) : undefined;
   const transcription = useCreatorOperation<TranscriptResult | RenderResult>({userId,toolId:'subtitles',family:'subtitles',executionEnabled,initialOperationId,recoveryScope});
@@ -42,6 +45,12 @@ export function SubtitleSession({userId,locale,initialDocument,executionEnabled 
   const [requestedDocument,setRequestedDocument] = useState(initialDocument);
   const [source,setSource] = useState<CreatorSource | null>(null), [kind,setKind] = useState<'audio'|'video'>('video');
   const [language,setLanguage] = useState(''), [keyterms,setKeyterms] = useState(''), [uploadBusy,setUploadBusy] = useState(false);
+  useToolGuestSettings({
+    surface: '/app/tools/subtitles', owner: userId, skip: authLoading || Boolean(initialOperationId || initialDocument || studioSource),
+    build: () => kind === 'audio' || keyterms || language ? { kind, language, keyterms } : null,
+    parse: input => subtitleGuestSchema.safeParse(input).data ?? null,
+    restore: value => { setKind(value.kind); setLanguage(value.language); setKeyterms(value.keyterms); },
+  });
   const [saved,setSaved] = useState<SubtitleDocument | null>(null), [draft,setDraft] = useState<SubtitleDocument | null>(null);
   const [saving,setSaving] = useState(false), [loading,setLoading] = useState(false), [error,setError] = useState<string | null>(null);
   const [loadRevision,setLoadRevision] = useState(0), [previewRevision,setPreviewRevision] = useState(0), [downloadBusy,setDownloadBusy] = useState(false);
@@ -140,12 +149,12 @@ export function SubtitleSession({userId,locale,initialDocument,executionEnabled 
   const captionStyle = (patch:Partial<SubtitleStyle>) => { if (draft) changeDocument({...draft,style:{...draft.style,...patch}}); };
   return <CreatorWorkbench locale={locale} toolId="subtitles" title={copy.titles.subtitles} activeStep={renderResult || render.running ? 2 : draft ? 1 : 0}
     source={<div className={styles.sourceGroup}>{selectedStudioSource ? <section className={styles.sourceCard}><h2>{copy.studioSequence}</h2><p>{transcription.sourceSummary?.name ?? copy.studioSequence}</p><p>{copy.sequenceRevision} {selectedStudioSource.expectedRevision}</p><p className={styles.notice}>{copy.mixHint}</p></section> : <><div className={styles.segmented}>{(['video','audio'] as const).map(value => <button type="button" key={value} aria-pressed={kind === value} disabled={disabled} onClick={() => {changeSource(null);setKind(value);}}>{copy[value]}</button>)}</div>
-      <CreatorSourcePicker intent={`subtitles:source:${kind}`} userId={userId} locale={locale} label={kind === 'video' ? experience.subtitleVideo : experience.subtitleAudio} hint={experience.transcriptHint} kind={kind} source={source} onChange={changeSource} disabled={disabled} onBusyChange={busy => {setUploadBusy(busy);if(busy){transcription.invalidate();render.invalidate();}}} /><p className={styles.notice}>{copy.preserved}</p></>}
+      <CreatorSourcePicker intent={`subtitles:source:${kind}`} userId={userId} locale={locale} label={kind === 'video' ? experience.subtitleVideo : experience.subtitleAudio} hint={experience.transcriptHint} kind={kind} source={source} onChange={changeSource} disabled={disabled} onBusyChange={busy => {setUploadBusy(busy);if(busy){transcription.invalidate();render.invalidate();}}} />{!userId ? <ToolAuthNotice locale={locale} path="/app/tools/subtitles" /> : null}{userId && <p className={styles.notice}>{copy.preserved}</p>}</>}
     </div>}
     settings={<div className={styles.settings}>{!draft ? <>
       <label>{copy.language}<select aria-label={copy.language} value={language} disabled={disabled} onChange={event => {transcription.invalidate();setLanguage(event.target.value);}}><option value="">{copy.auto}</option><option value="en">English</option><option value="fr">Français</option><option value="es">Español</option></select></label>
       <details className={styles.advanced}><summary><SlidersHorizontal size={17} aria-hidden="true" />{experience.advanced}</summary><div className={styles.settings}><label>{copy.keyterms}<textarea maxLength={5100} value={keyterms} disabled={disabled} onChange={event => {transcription.invalidate();setKeyterms(event.target.value);}} /><small>{copy.keytermsHint}</small></label></div></details>
-      <CreatorOperationPanel locale={locale} operation={transcription} disabledReason={!userId ? copy.signIn : !executionEnabled ? copy.executionClosed : !source && !selectedStudioSource ? experience.chooseSource : undefined} disabled={!executionEnabled || !userId || (!source && !selectedStudioSource) || uploadBusy || loading} onPrepare={() => {const terms=keyterms.split(',').map(value => value.trim()).filter(Boolean),settings={...language?{language}:{},keyterms:terms};if(selectedStudioSource)void transcription.prepare({...selectedStudioSource,...settings},'/prepare-studio');else if(source)void transcription.prepare({source:source.ref,...settings});}} />
+      {userId && <CreatorOperationPanel locale={locale} operation={transcription} disabledReason={!userId ? copy.signIn : !executionEnabled ? copy.executionClosed : !source && !selectedStudioSource ? experience.chooseSource : undefined} disabled={!executionEnabled || !userId || (!source && !selectedStudioSource) || uploadBusy || loading} onPrepare={() => {const terms=keyterms.split(',').map(value => value.trim()).filter(Boolean),settings={...language?{language}:{},keyterms:terms};if(selectedStudioSource)void transcription.prepare({...selectedStudioSource,...settings},'/prepare-studio');else if(source)void transcription.prepare({source:source.ref,...settings});}} />}
     </> : <>
       <SubtitleStylePicker locale={locale} value={draft.style.preset} disabled={disabled} onChange={preset => captionStyle({preset})} />
       <label>{copy.position}<select aria-label={copy.position} disabled={disabled} value={draft.style.position} onChange={event => captionStyle({position:event.target.value as SubtitleStyle['position']})}>{(['bottom','center','top'] as const).map(value => <option key={value} value={value}>{copy[value]}</option>)}</select></label>
@@ -158,7 +167,7 @@ export function SubtitleSession({userId,locale,initialDocument,executionEnabled 
     recent={<SubtitleRecentDocuments key={userId} userId={userId} locale={locale} disabled={disabled || dirty} onOpen={id => {transcription.invalidate();render.invalidate();setSource(null);setSaved(null);setDraft(null);setRequestedDocument({id});}} />}
     preview={<div className={styles.stage}>
       {working ? <div className={styles.stageStatus} role="status"><Loader2 size={18} className={styles.spinner} aria-hidden="true" />{copy.working}</div> : null}
-      {!source && !draft && !selectedStudioSource ? <CreatorInspiration locale={locale} toolId="subtitles" /> : <><div className={styles.stageHeading}><h2>{copy.transcript}</h2>{loading ? <span role="status">{copy.loading}</span> : null}</div>
+      {!source && !draft && !selectedStudioSource ? <SubtitleExample locale={locale} /> : <><div className={styles.stageHeading}><h2>{copy.transcript}</h2>{loading ? <span role="status">{copy.loading}</span> : null}</div>
         {selectedStudioSource && !source ? <div className={styles.media}><p className={styles.empty}>{copy.mixPending}</p></div> : <SubtitlePreview key={previewRevision} document={draft} source={source} locale={locale} onRefresh={saved ? () => void refreshPreview() : undefined} />}
       </>}
       {draft ? <><div className={styles.editorToolbar}><div><h2>{experience.editTitle}</h2><p role="status">{dirty ? copy.unsaved : `${copy.savedRevision} ${saved?.revision}`}</p></div>
@@ -170,5 +179,5 @@ export function SubtitleSession({userId,locale,initialDocument,executionEnabled 
       {renderResult ? <><p className={styles.stageStatus}><CheckCircle2 size={18} aria-hidden="true" />{copy.result} · {copy.savedRevision} {renderResult.revision}</p><CreatorMediaPreview key={`${render.readRevision}:${transcription.readRevision}`} locale={locale} url={renderReadUrl ?? undefined} kind="video" poster={renderPoster} unavailable={!renderReadUrl} onRetry={retryRender} />
         <div className={styles.resultSection}><h2>{experience.resultActions}</h2><p>{experience.savedMedia} <Link href="/app/library?view=saved&kind=video" prefetch={false}>{experience.openMedia}</Link></p><div className={`${styles.actions} ${styles.resultActions}`}><button type="button" disabled={!renderReadUrl} onClick={() => {if(renderReadUrl)triggerAppDownload(renderReadUrl,`subtitles-r${renderResult!.revision}.mp4`);}}><Download size={17} aria-hidden="true" />{copy.download}</button><MediaDestinationActions presentation="creator" locale={locale} userId={userId} asset={{id:renderResult.assetId,url:renderResult.originalUrl,kind:'video',thumbUrl:renderResult.thumbnailUrl}} /></div></div></> : null}
     </div>}
-  ><p className={styles.notice}><Link href="/app/library/subtitles" prefetch={false}>{locale.startsWith('fr') ? 'Mes sous-titres enregistrés' : locale.startsWith('es') ? 'Mis subtítulos guardados' : 'My saved subtitles'}</Link></p>{!executionEnabled ? <p className={styles.notice} role="status">{copy.executionClosed}</p> : null}{!userId ? <ToolAuthNotice locale={locale} path="/app/tools/subtitles" /> : null}{!selectedStudioSource ? <ToolMediaHandoff userId={userId} destination="subtitles" locale={locale} disabled={disabled} onSelect={asset => {if(asset.kind !== 'audio' && asset.kind !== 'video')throw new Error('Incompatible source');changeSource(selectCreatorSource(asset,asset.kind));setKind(asset.kind);}} /> : null}</CreatorWorkbench>;
+  >{userId && <p className={styles.notice}><Link href="/app/library/subtitles" prefetch={false}>{locale.startsWith('fr') ? 'Mes sous-titres enregistrés' : locale.startsWith('es') ? 'Mis subtítulos guardados' : 'My saved subtitles'}</Link></p>}{!executionEnabled ? <p className={styles.notice} role="status">{copy.executionClosed}</p> : null}{!selectedStudioSource ? <ToolMediaHandoff userId={userId} destination="subtitles" locale={locale} disabled={disabled} onSelect={asset => {if(asset.kind !== 'audio' && asset.kind !== 'video')throw new Error('Incompatible source');changeSource(selectCreatorSource(asset,asset.kind));setKind(asset.kind);}} /> : null}</CreatorWorkbench>;
 }

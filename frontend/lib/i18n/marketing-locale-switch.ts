@@ -1,3 +1,4 @@
+import { englishToolPath, localizedToolPath } from '../../i18n/tool-pathnames';
 import localizedSlugConfig from '../../config/localized-slugs.json';
 import { resolveBlogCanonicalSlug, resolveLocalizedBlogSlug } from '../../config/blog-slugs';
 import type { LocalizedLinkHref } from '../../i18n/navigation';
@@ -56,6 +57,8 @@ function resolveEnglishPath(pathname: string): string {
   if (!segments.length) return '/';
 
   const [first, ...rest] = segments;
+  const tool = englishToolPath(normalizePath(segments));
+  if (tool) return tool;
   const englishFirst = LOCALIZED_SEGMENT_TO_ENGLISH.get(first) ?? first;
   if (englishFirst !== 'blog' || !rest.length) {
     return normalizePath([englishFirst, ...rest]);
@@ -76,6 +79,8 @@ function localizeEnglishPath(englishPath: string, targetLocale: Locale): string 
   }
 
   const [first, ...rest] = segments;
+  const tool = localizedToolPath(targetLocale, englishPath);
+  if (tool) return tool;
   const localizedFirst = ENGLISH_SEGMENT_TO_LOCALIZED.get(first)?.[targetLocale] ?? first;
   const localizedRest = [...rest];
   if (first === 'blog' && localizedRest.length) {

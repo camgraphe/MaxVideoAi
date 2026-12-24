@@ -29,6 +29,7 @@ type ImageEstimateBody = {
   aspectRatio?: string;
   metadata?: ImageGenerationRequest['metadata'];
   source?: ImageGenerationRequest['source'];
+  storyboardSelection?: import('@/lib/storyboard-retouch').StoryboardSelection;
 };
 
 function countReferenceUrls(imageUrls: ImageEstimateBody['imageUrls']): number {
@@ -77,6 +78,7 @@ export async function POST(req: NextRequest) {
       aspectRatio: body?.aspectRatio,
       metadata: body?.metadata,
       source: body?.source,
+      storyboardSelection: body?.storyboardSelection,
     });
     return NextResponse.json({ ok: true, pricing });
   } catch (error) {

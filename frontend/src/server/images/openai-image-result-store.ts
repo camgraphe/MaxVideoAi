@@ -8,6 +8,7 @@ import { OpenAIImageError } from './openai-image-error';
 export type OpenAIImagePaymentStatus = 'paid_wallet' | 'included';
 export type OpenAIImageCompletionContext = Omit<Parameters<typeof persistCompletedImageGeneration>[0], 'images' | 'openAIRecoveryLease' | 'paymentStatus'> & {
   paymentStatus?: OpenAIImagePaymentStatus;
+  storyboardPatch?: import('./storyboard-operation').StoryboardPanelPatch;
 };
 export type OpenAIImageResultRow = {
   job_id: string; user_id: string; provider_request_id: string | null;
@@ -43,6 +44,7 @@ export function openAIImageCompletionContext(p: OpenAIImageExecutionParams): Ope
     resolvedAspectRatio: p.resolvedAspectRatio, resolution: p.resolution,
     thinkingLevel: p.thinkingLevel, userId: p.userId, vendorAccountId: p.vendorAccountId,
     visibility: p.visibility,
+    ...(p.storyboardPatch ? { storyboardPatch: p.storyboardPatch } : {}),
   };
 }
 

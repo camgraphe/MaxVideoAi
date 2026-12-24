@@ -3,6 +3,7 @@ import { AsyncLocalStorage } from 'node:async_hooks';
 import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
 import test from 'node:test';
+import { STORYBOARD_FILMS } from '../frontend/lib/storyboard-examples';
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { JSDOM } from 'jsdom';
@@ -136,4 +137,23 @@ test('a later watch revision does not relabel the creation or upload instant', a
       assert.equal(videoSchema.uploadDate, publishedAt);
     } finally { dom.window.close(); }
   }
+});
+
+test('only eligible published storyboard studies link back to the localized guide', async t => {
+  globals.__watchLocaleRequests = requests;
+  t.after(() => { delete globals.__watchLocaleRequests; });
+  const Watch = await loadWatch();
+  const href = async (path: string, isEligible: boolean) => requests.run({ cookies: { NEXT_LOCALE: 'es' }, detail }, async () => {
+    const current = { ...page, isEligible, signals: { ...page.signals, canonicalUrl: 'https://maxvideoai.com' + path } };
+    const dom = new JSDOM(renderToStaticMarkup(await Watch({ page: current })));
+    try {
+      return dom.window.document.querySelector('[data-storyboard-guide] a')?.getAttribute('href');
+    } finally { dom.window.close(); }
+  });
+  assert.equal(STORYBOARD_FILMS.length, 3);
+  for (const film of STORYBOARD_FILMS) {
+    assert.equal(await href(film.path, true), '/es/herramientas/storyboard#storyboard-to-video');
+    assert.equal(await href(film.path, false), undefined);
+  }
+  assert.equal(await href('/video/other-storyboard-example', true), undefined);
 });

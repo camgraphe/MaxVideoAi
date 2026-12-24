@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import pLimit from 'p-limit';
 import sharp from 'sharp';
 import { query } from '@/lib/db';
@@ -13,7 +14,8 @@ const maxReferenceBytes = 25 * 1024 * 1024;
 const readLimit = pLimit(2);
 
 export type OpenAIStoryboardReferenceScope =
-  | { role: 'board' | 'edit' }
+  | { role: 'board' }
+  | { role: 'edit'; fingerprint?: boolean }
   | { role: 'kling_first_frame'; parentJobId: string | null };
 
 type ReferenceInput = { userId: string; urls: string[]; storyboard?: OpenAIStoryboardReferenceScope };
@@ -96,7 +98,11 @@ export async function prepareOpenAIImageReferenceContext(params: ReferenceInput,
   return { preparedReferenceUrls: templateUrl ? [templateUrl, ...signed] : signed, storedAssetInfoByUrl };
 }
 
-async function findCommittedStoryboardOriginals(userId: string, urls: string[], execute: typeof query, jobId: string | null = null) {
+export function storyboardDigest(bytes: Buffer) {
+  return createHash('sha256').update(bytes).digest('hex');
+}
+
+export async function findCommittedStoryboardOriginals(userId: string, urls: string[] | null, execute: typeof query, jobId: string | null = null) {
   return execute<{ url: string }>(
     `SELECT DISTINCT original.url FROM app_jobs j
      LEFT JOIN job_outputs o ON o.job_id = j.job_id AND o.kind = 'image' AND o.position = 0
@@ -114,7 +120,8 @@ async function findCommittedStoryboardOriginals(userId: string, urls: string[], 
      ) AS original
      WHERE j.user_id = $1 AND j.surface = 'storyboard' AND ($3::text IS NULL OR j.job_id = $3)
        AND j.status = 'completed' AND j.hidden IS NOT TRUE
-       AND original.url = ANY($2::text[])`, [userId, urls, jobId]);
+       AND original.url IS NOT NULL
+       AND (original.url = ANY($2::text[]) OR ($2::text[] IS NULL AND $3::text IS NOT NULL))`, [userId, urls, jobId]);
 }
 
 async function verifyStoryboardOriginals(
@@ -150,7 +157,9 @@ async function verifyStoryboardOriginals(
       if (mime) {
         const { width, height } = await sharp(bytes).metadata();
         if (!gptImage26ReferenceFailure({ mimeType: mime, sizeBytes: bytes.length, width, height })) {
-          return [url, { mime, width, height }] as const;
+          return [url, { mime, width, height,
+            ...(storyboard.role === 'edit' && storyboard.fingerprint ? { storyboardDigest: storyboardDigest(bytes) } : {}),
+          }] as const;
         }
       }
     } catch {

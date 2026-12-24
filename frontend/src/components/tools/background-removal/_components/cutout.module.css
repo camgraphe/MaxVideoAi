@@ -1,0 +1,19 @@
+.frame { aspect-ratio: 16 / 9; }
+.legend { position: absolute; left: 12px; bottom: 12px; padding: 3px 7px; color: #fff; background: #101413c9; font-size: 11px; border-radius: 4px; pointer-events: none; }
+.demo { min-width: 0; }
+.demo .frame { border-radius: 10px; }
+.palette { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 20px; margin-top: 12px; }
+.palette [role=group], .palette button, .palette a { display: flex; align-items: center; }
+.palette button, .palette a { min-height: 44px; cursor: pointer; color: inherit; }
+.palette button { width: 44px; justify-content: center; border-radius: 50%; }
+.palette button span { border: 1px solid #16161736; border-radius: 50%; width: 26px; height: 26px; }
+.palette button[aria-pressed=true] span { outline: 2px solid currentColor; outline-offset: 3px; }
+.palette button:focus-visible, .palette a:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+.palette a { gap: 8px; font-size: 15px; font-weight: 570; text-decoration: underline; text-underline-offset: .25em; }
+@media(max-width: 600px) {
+  .palette { margin-top: 8px; gap: 4px 8px; }
+  .palette button { width: 38px; }
+  .palette button span { width: 21px; height: 21px; }
+  .palette a { font-size: 14px; }
+  .divider span { width: 34px; height: 34px; }
+}

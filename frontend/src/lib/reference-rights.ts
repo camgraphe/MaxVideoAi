@@ -14,7 +14,7 @@ export function usesReferenceMedia(input: unknown): boolean {
     || Boolean(body.seedanceWorkflow && typeof body.seedanceWorkflow === 'object' && 'draftJobId' in body.seedanceWorkflow);
 }
 
-const referenceUploads = new Set(['/api/tools/character-studio/recast/prepare', '/api/uploads/image', '/api/uploads/video', '/api/uploads/audio',
+const referenceUploads = new Set(['/api/tools/storyboard/frame', '/api/tools/character-studio/recast/prepare', '/api/uploads/image', '/api/uploads/video', '/api/uploads/audio',
   '/api/uploads/video/direct', '/api/uploads/video/multipart/start']);
 const generationPaths = new Set(['/api/generate', '/api/images/generate', '/api/audio/generate', '/api/tools/character-builder',
   '/api/tools/background-removal', '/api/tools/angle', '/api/tools/upscale', '/api/tools/upscale/image', '/api/tools/upscale/video']);

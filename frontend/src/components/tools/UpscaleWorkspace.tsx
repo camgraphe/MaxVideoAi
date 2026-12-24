@@ -5,7 +5,7 @@ import { isToolFailureCode, toolFailureMessage } from '@/lib/toolbox/errors';
 
 import { ToolMediaHandoff } from '@/components/library/ToolMediaHandoff.client';
 import { useSearchParams } from 'next/navigation';
-import { useMemo, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { AppSidebar } from '@/components/AppSidebar';
 import { HeaderBar } from '@/components/HeaderBar';
 import { Card } from '@/components/ui/Card';
@@ -13,17 +13,11 @@ import { runUpscaleTool, saveAssetToLibrary } from '@/lib/api';
 import { suggestDownloadFilename, triggerAppDownload } from '@/lib/download';
 import { useI18n } from '@/lib/i18n/I18nProvider';
 import { FEATURES } from '@/content/feature-flags';
+import { useUpscaleRecipe } from './upscale/_hooks/useUpscaleRecipe';
 import { useRequireAuth } from '@/hooks/useRequireAuth';
-import {
-  DEFAULT_UPSCALE_IMAGE_ENGINE_ID,
-  DEFAULT_UPSCALE_VIDEO_ENGINE_ID,
-  listUpscaleToolEngines,
-} from '@/config/tools-upscale-engines';
+import { getUpscaleToolEngine } from '@/config/tools-upscale-engines';
 import type {
   UpscaleMediaType,
-  UpscaleMode,
-  UpscaleOutputFormat,
-  UpscaleTargetResolution,
   UpscaleToolEngineId,
   UpscaleToolResponse,
 } from '@/types/tools-upscale';
@@ -34,6 +28,8 @@ import { UpscaleLibraryModal } from './upscale/_components/UpscaleLibraryModal';
 import { UpscalePreviewCard } from './upscale/_components/UpscalePreviewCard';
 import { UpscaleRecentRail } from './upscale/_components/UpscaleRecentRail';
 import { DEFAULT_UPSCALE_COPY } from './upscale/_lib/upscale-workspace-copy';
+import { sampleUpscaleSize, upscaleEntryFactor } from './upscale/_lib/upscale-inspector';
+import { UpscaleLoupe } from './upscale/_components/UpscaleLoupe.client';
 import { upscaleWorkspaceLabels } from './upscale/_lib/upscale-workspace-labels';
 import { useUpscaleRecentActions } from './upscale/_hooks/useUpscaleRecentActions';
 import { useUpscaleLibraryAssets } from './upscale/_hooks/useUpscaleLibraryAssets';
@@ -51,10 +47,11 @@ import type {
 export default function UpscaleWorkspace() {
   const auth = useRequireAuth({ redirectIfLoggedOut: false });
   const params = useSearchParams();
+  const initialFactor = upscaleEntryFactor(params?.get('factor'));
   const initialKind = params?.get('kind') === 'video' ? 'video' : 'image';
-  return <UpscaleSession key={`${auth.user?.id ?? 'guest'}:${initialKind}`} auth={auth} initialKind={initialKind} />;
+  return <UpscaleSession key={`${auth.user?.id ?? 'guest'}:${initialKind}:${initialFactor ?? ''}`} initialFactor={initialFactor} auth={auth} initialKind={initialKind} />;
 }
-export function UpscaleSession({ auth, initialKind }: { auth: ReturnType<typeof useRequireAuth>; initialKind: UpscaleMediaType }) {
+export function UpscaleSession({ auth, initialKind, initialFactor }: { initialFactor?: 2 | 4; auth: ReturnType<typeof useRequireAuth>; initialKind: UpscaleMediaType }) {
   const { loading: authLoading, user } = auth;
   const { locale, t } = useI18n();
   const copy = {
@@ -62,14 +59,13 @@ export function UpscaleSession({ auth, initialKind }: { auth: ReturnType<typeof 
     ...((t('workspace.upscale') ?? {}) as Partial<typeof DEFAULT_UPSCALE_COPY>),
     ...upscaleWorkspaceLabels(locale),
   };
-  const [mediaType, setMediaType] = useState<UpscaleMediaType>(initialKind);
-  const [engineId, setEngineId] = useState<UpscaleToolEngineId>(initialKind === 'video' ? DEFAULT_UPSCALE_VIDEO_ENGINE_ID : DEFAULT_UPSCALE_IMAGE_ENGINE_ID);
+  const {
+    mediaType, setMediaType, engineId, setEngineId, mode, setMode, upscaleFactor, setUpscaleFactor,
+    targetResolution, setTargetResolution, outputFormat, setOutputFormat, engines, engine, continued, selectRecipe,
+  } = useUpscaleRecipe(initialKind, user?.id, authLoading, initialFactor);
+  const sample = sampleUpscaleSize(mode, upscaleFactor, targetResolution);
   const [source, setSource] = useState<UploadedAsset | null>(null);
   const [mediaUrl, setMediaUrl] = useState('');
-  const [mode, setMode] = useState<UpscaleMode>(initialKind === 'video' ? 'target' : 'factor');
-  const [upscaleFactor, setUpscaleFactor] = useState(2);
-  const [targetResolution, setTargetResolution] = useState<UpscaleTargetResolution>('1080p');
-  const [outputFormat, setOutputFormat] = useState<UpscaleOutputFormat>(initialKind === 'video' ? 'mp4' : 'jpg');
   const [uploading, setUploading] = useState(false);
   const runningRef = useRef(false);
   const [running, setRunning] = useState(false);
@@ -99,9 +95,8 @@ export function UpscaleSession({ auth, initialKind }: { auth: ReturnType<typeof 
   });
   const [activeRecentGroupId, setActiveRecentGroupId] = useState<string | null>(null);
 
-  const engines = useMemo(() => listUpscaleToolEngines(mediaType), [mediaType]);
-  const engine = useMemo(() => engines.find((entry) => entry.id === engineId) ?? engines[0], [engineId, engines]);
   const {
+    size: projectedSize,
     priceHint,
     priceLabel,
     pricePreview,
@@ -169,6 +164,7 @@ export function UpscaleSession({ auth, initialKind }: { auth: ReturnType<typeof 
     sourcePreviewUrl,
   });
   const { mutate, recentGroups } = useUpscaleRecentJobs({
+    continued,
     hasResult,
     mediaType,
     mediaUrl,
@@ -224,14 +220,7 @@ export function UpscaleSession({ auth, initialKind }: { auth: ReturnType<typeof 
 
   function changeMediaType(next: UpscaleMediaType) {
     cancelRecentSelection();
-    setMediaType(next);
-    const nextEngine = next === 'video' ? DEFAULT_UPSCALE_VIDEO_ENGINE_ID : DEFAULT_UPSCALE_IMAGE_ENGINE_ID;
-    const resolved = listUpscaleToolEngines(next).find((entry) => entry.id === nextEngine) ?? listUpscaleToolEngines(next)[0];
-    setEngineId(resolved.id);
-    setMode(resolved.defaultMode);
-    setUpscaleFactor(resolved.defaultUpscaleFactor);
-    setTargetResolution(resolved.defaultTargetResolution ?? '1080p');
-    setOutputFormat(resolved.defaultOutputFormat);
+    selectRecipe(getUpscaleToolEngine(undefined, next));
     setSource(null);
     setMediaUrl('');
     setResult(null);
@@ -245,11 +234,7 @@ export function UpscaleSession({ auth, initialKind }: { auth: ReturnType<typeof 
     const nextEngine = engines.find((entry) => entry.id === nextId);
     if (!nextEngine) return;
     cancelRecentSelection();
-    setEngineId(nextEngine.id);
-    setMode(nextEngine.defaultMode);
-    setUpscaleFactor(nextEngine.defaultUpscaleFactor);
-    setTargetResolution(nextEngine.defaultTargetResolution ?? '1080p');
-    setOutputFormat(nextEngine.defaultOutputFormat);
+    selectRecipe(nextEngine);
   }
 
   function changeMediaUrl(nextUrl: string) {
@@ -352,7 +337,8 @@ export function UpscaleSession({ auth, initialKind }: { auth: ReturnType<typeof 
 
   return <>
     <ToolWorkbench locale={locale} visual={mediaType === 'image' ? 'upscale-image' : 'upscale-video'}
-      source={<UpscaleSourcePanel
+      source={!user ? <ToolAuthNotice locale={locale} path={`/app/tools/upscale?kind=${mediaType}`}
+            kind={mediaType} onKindChange={changeMediaType} /> : <UpscaleSourcePanel
                   copy={copy}
                   isAuthenticated={Boolean(user)}
                   mediaType={mediaType}
@@ -366,6 +352,9 @@ export function UpscaleSession({ auth, initialKind }: { auth: ReturnType<typeof 
                   uploading={uploading}
                 />}
       settings={<UpscaleRecipePanel
+                  projectedSize={mediaUrl.trim() ? projectedSize : sample}
+                  sample={!mediaUrl.trim()}
+                  isAuthenticated={Boolean(user)}
                   canRun={canRun}
                   copy={copy}
                   engine={engine}
@@ -426,7 +415,9 @@ export function UpscaleSession({ auth, initialKind }: { auth: ReturnType<typeof 
                   sourceSizeLabel={sourceSizeLabel}
                   zoomCanvasHeight={zoomCanvasHeight}
                   zoomCanvasWidth={zoomCanvasWidth}
-                /> : <ToolEmptyPreview locale={locale} visual={mediaType === 'image' ? 'upscale-image' : 'upscale-video'} />}
+                /> : <ToolEmptyPreview locale={locale} visual={mediaType === 'image' ? 'upscale-image' : 'upscale-video'}>
+                  <UpscaleLoupe key={mediaType} embedded locale={locale} kind={mediaType} scale={sample.height / sample.sourceHeight} />
+                </ToolEmptyPreview>}
         {output?.url && output.assetId ? <MediaDestinationActions locale={locale} userId={user?.id} asset={{ id: output.assetId, url: output.url, kind: result?.mediaType ?? mediaType, jobId: result?.jobId, thumbUrl: output.thumbUrl, width: output.width, height: output.height }} /> : null}
       </>}
       recent={recentGroups.length ? <UpscaleRecentRail
@@ -437,7 +428,7 @@ export function UpscaleSession({ auth, initialKind }: { auth: ReturnType<typeof 
                   onOpen={group => { if (!running && !uploading) selectRecentUpscale(group); }}
                   savingGroupId={savingRecentGroupId}
                 /> : null}
-    >{!user ? <ToolAuthNotice locale={locale} path={`/app/tools/upscale?kind=${mediaType}`} /> : null}</ToolWorkbench>
+    />
     <ToolMediaHandoff userId={user?.id} destination="upscale" locale={locale} onSelect={selectLibraryAsset} disabled={running || uploading} />
     <UpscaleLibraryModal
         userId={user?.id}

@@ -146,6 +146,7 @@ export function usePromptAssistancePreview({ accountKey, scopeKey, reviewKey, co
     setAppliedPrompt(null);
     sampleDraft.current = draftText;
     dispatch({ type: 'send', id, message: state.message.trim() });
+    return true;
   };
   const apply = () => {
     if (blocked || transport.loading || transport.recovery || !canApplyProposal(state) || !state.proposal || (maxLength && state.proposal.text.length > maxLength)) return;
@@ -175,6 +176,6 @@ export function usePromptAssistancePreview({ accountKey, scopeKey, reviewKey, co
       input.current?.focus(); input.current?.setSelectionRange(start + insertion.length, start + insertion.length);
     });
   };
-  const newChat=()=>{const message=transport.messageForNewChat(state.message);if(!PROMPT_ASSISTANCE_LIVE||transport.newChat(message)){setAppliedPrompt(null);dispatch({type:'newChat',message});return true;}return false;};
+  const newChat=(freshDocument=false)=>{const message=freshDocument?'':transport.messageForNewChat(state.message);if(!PROMPT_ASSISTANCE_LIVE||transport.newChat(message)){setAppliedPrompt(null);dispatch({type:'newChat',message});return true;}return false;};
   return { state, dispatch, input, send, apply, applyReviewed, appliedPromptCurrent,beginReview:()=>{if(!transport.cacheError)dispatch({type:'review'});},canReview:!transport.cacheError&&canReviewProposal(state),canApplyReviewed:!transport.cacheError&&canApplyReviewedProposal(state),settingChanges:proposalReviewContext(state)&&state.applicationContext?applicationSettingChanges(proposalReviewContext(state)!,state.applicationContext):[], undo, insertMention, newChat, canUndo: canUndoProposal(state), target,transport };
 }

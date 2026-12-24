@@ -1,5 +1,7 @@
 'use client';
 
+import { storyboardImageRef } from '@/lib/storyboard-reference-identity';
+import type { ToolAssetRef } from '@/lib/toolbox/contract';
 import { authFetch } from '@/lib/authFetch';
 import { prepareImageFileForUpload } from '@/lib/client-image-upload';
 import type { StoryboardCopy } from './storyboard-workspace-copy';
@@ -8,6 +10,7 @@ import type { CaptureStoryboardAccountRequest } from '../_hooks/useStoryboardAcc
 export type StoryboardReferenceImage = {
   url: string;
   previewUrl: string;
+  ref?: ToolAssetRef;
   width?: number | null;
   height?: number | null;
   name?: string | null;
@@ -55,6 +58,7 @@ export async function uploadStoryboardReferenceImage(file: File, copy: Storyboar
         error?: string;
         maxMB?: number;
         asset?: {
+          ref?: unknown;
           url: string;
           width?: number | null;
           height?: number | null;
@@ -72,6 +76,7 @@ export async function uploadStoryboardReferenceImage(file: File, copy: Storyboar
 
   return {
     url: payload.asset.url,
+    ...(payload.asset.ref ? { ref: storyboardImageRef(payload.asset.ref) } : {}),
     width: payload.asset.width,
     height: payload.asset.height,
     name: payload.asset.name,

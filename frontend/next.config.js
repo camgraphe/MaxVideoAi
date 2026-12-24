@@ -169,6 +169,8 @@ const nextConfig = {
   },
   outputFileTracingRoot: repoRoot,
   outputFileTracingIncludes: {
+    '/api/prompt-assistance': ['./public/assets/tools/atelier-v1/high-tide-*.webp'],
+    '/api/cron/prompt-assistance': ['./public/assets/tools/atelier-v1/high-tide-*.webp'],
     '*': [...CONTENT_GLOBS, ...SITEMAP_RUNTIME_GLOBS],
   },
   async redirects() {

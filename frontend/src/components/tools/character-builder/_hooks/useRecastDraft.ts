@@ -33,9 +33,11 @@ export function useRecastDraft(accountId: string | null, leaveMessage: string) {
   }, [accountId]);
   const change = useCallback((value: RecastDraft | null) => {
     latest.current = value;
-    setHasContent(Boolean(value));
+    // Signed-out users can experiment locally. Only files cannot follow a
+    // deliberate sign-in, so keep the leave warning for those attachments.
+    setHasContent(accountId ? Boolean(value) : Boolean(value?.portrait || value?.product || value?.video || value?.audio));
     clearTimeout(timer.current);
-    if (!accountId) { if (value) setStatus('error'); return; }
+    if (!accountId) return;
     setStatus('saving');
     timer.current = setTimeout(() => { void persist(value); }, 250);
   }, [accountId, persist]);
@@ -58,7 +60,7 @@ export function useRecastDraft(accountId: string | null, leaveMessage: string) {
     } catch { setStatus('error'); }
     finally { setClearing(false); }
   }, [clearing, locked, persist]);
-  const unsafe = locked || (hasContent && status !== 'saved');
+  const unsafe = locked || (hasContent && (!accountId || status !== 'saved'));
   useEffect(() => {
     if (!unsafe) return;
     const unload = (event: BeforeUnloadEvent) => { event.preventDefault(); event.returnValue = ''; };

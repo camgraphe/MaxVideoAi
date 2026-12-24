@@ -2,6 +2,7 @@ import { mediaReadAccessFields } from '@/lib/library-media-access';
 import type { MediaReadAccess } from '@/lib/media-read-access';
 import { useWorkspaceReferenceBatch } from './useWorkspaceReferenceBatch';
 import { useWorkspaceAssetLifetime } from './useWorkspaceAssetLifetime';
+import { useWorkspaceStoryboardSample } from './useWorkspaceStoryboardSample';
 import { useWorkspaceStoryboardReferences } from './useWorkspaceStoryboardReferences';
 import { useCallback, useEffect, useRef } from 'react';
 import type { Dispatch, SetStateAction } from 'react';
@@ -363,6 +364,8 @@ export function useWorkspaceReferenceAssets({
       showNotice,
     ],
   );
+
+  useWorkspaceStoryboardSample({ accountScope, inputAssets, setInputAssets, inputSchema, valid, handleAssetAdd, locale });
 
   const handleImportLibraryFile = useCallback(async (field: EngineInputField, file: File, slotIndex?: number) => {
     const scope = importScope.current;

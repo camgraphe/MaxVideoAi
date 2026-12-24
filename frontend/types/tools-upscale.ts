@@ -81,6 +81,8 @@ export interface UpscaleToolResponse {
 }
 
 export interface UpscaleToolEngineDefinition {
+  /** Kept for stored jobs and accounting. Never eligible for a new quote or submission. */
+  retired?: true;
   id: UpscaleToolEngineId;
   label: string;
   description: string;

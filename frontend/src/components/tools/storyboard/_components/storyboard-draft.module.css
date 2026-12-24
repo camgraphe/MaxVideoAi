@@ -1,0 +1,86 @@
+/* The text stays separate from the sheet, even when the cells are small. */
+.layout {
+  display: flex; align-items: center; justify-content: center;
+  gap: clamp(18px, 5cqw, 70px); width: 100%; height: 100%; min-width: 0; min-height: 0;
+  color: var(--sb-text);
+}
+.script {
+  flex: 1 1 0; display: flex; flex-direction: column; min-width: 0;
+  max-width: min(41cqw, 510px); max-height: calc(100% - 14px); gap: clamp(10px, 3.2cqh, 22px);
+}
+.layout[data-focused=true] .script { max-width: min(85%, 670px); }
+.meta {
+  display: flex; align-items: center; gap: 12px; color: var(--sb-soft);
+  font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.meta strong { color: var(--sb-ink); font-weight: 630; }
+.meta span { border-left: 1px solid var(--line); padding-left: 12px; }
+.read { min-height: 0; overflow-y: auto; overflow-wrap: anywhere; white-space: pre-line; }
+.read:focus-visible { outline: 2px solid var(--sb-ink); outline-offset: 3px; }
+.read strong { display: block; font-size: clamp(22px, 3.2cqw, 35px); letter-spacing: -.04em; font-weight: 630; line-height: 1.14; }
+.read strong + p { margin-top: .55em; }
+.read p { font-size: clamp(17px, 2.45cqw, 25px); line-height: 1.38; letter-spacing: -.024em; }
+.cue, .edit {
+  color: var(--sb-ink); display: inline-flex; gap: 8px; align-items: center; align-self: flex-start;
+  min-height: 33px; text-align: left; font-weight: 550; font-size: 14px;
+}
+.cue { margin-top: 10px; align-items: flex-start; font-size: 15px; color: var(--sb-soft); }
+.cue svg { margin-top: 3px; }
+.edit:hover, .cue:hover { text-decoration: underline; text-underline-offset: 3px; }
+.grid {
+  --pad: clamp(5px, 1.2cqw, 14px);
+  display: grid; flex: none; grid-template-columns: repeat(var(--columns), minmax(0, 1fr)); gap: var(--pad);
+  width: min(51%, calc((100cqh - 12px - var(--pad) * (var(--rows) - 1)) * var(--span) + (var(--columns) - 1) * var(--pad)));
+}
+.grid article { container-type: inline-size; min-width: 0; }
+.grid button {
+  position: relative; display: flex; width: 100%; aspect-ratio: var(--ratio);
+  flex-direction: column; justify-content: center; align-items: center; gap: 5px;
+  padding-inline: 5px; background: color-mix(in srgb, var(--sb-field) 60%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--sb-soft) 26%, transparent);
+  border-radius: 6px; color: var(--sb-soft); text-align: center;
+}
+.grid button b {
+  font-variant-numeric: tabular-nums; line-height: 1;
+  font-size: clamp(14px, 17cqw, 32px); font-weight: 570; letter-spacing: -.035em;
+}
+.grid button span {
+  width: 100%; font-size: clamp(12px, 8.6cqw, 15px); line-height: 1.2;
+  overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+}
+.grid button svg { position: absolute; top: 6px; right: 6px; color: var(--sb-ink); }
+@media (hover: hover) { .grid button:hover { box-shadow: inset 0 0 0 1px var(--sb-ink); } }
+.grid button[aria-pressed=true] {
+  background: var(--sb-tint); color: var(--sb-ink); box-shadow: inset 0 0 0 2px var(--sb-ink);
+}
+@container (width < 108px) {
+  .grid button span { display: none; }
+}
+@container (min-width: 66px) {
+  .grid[data-portrait=true] button span {
+    display: -webkit-box; line-height: 1.25; -webkit-line-clamp: 3; -webkit-box-orient: vertical;
+    white-space: normal; font-size: clamp(11px, 11.6cqw, 14px); text-wrap: balance; overflow-wrap: anywhere;
+  }
+}
+@container (width < 59px) {
+  .grid button svg { width: 9px; top: 0; right: 2px; }
+}
+@media (max-width: 880px) {
+  .layout { flex-direction: column; gap: 12px; height: auto; }
+  .script, .layout[data-focused=true] .script {
+    flex: none; width: min(100%, 550px); max-height: none; max-width: none; gap: 9px; padding: 8px 0;
+  }
+  .meta { font-size: 12px; }
+  .read { max-height: 30dvh; }
+  .read strong { font-size: 21px; }
+  .read p { font-size: 16px; }
+  .grid { width: min(100%, calc((43dvh - var(--pad) * (var(--rows) - 1)) * var(--span) + (var(--columns) - 1) * var(--pad))); }
+}
+@media (min-width: 881px) {
+  @container (max-height: 300px) {
+    .script { gap: 6px; }
+    .read strong { font-size: 20px; }
+    .read p { font-size: 16px; }
+    .grid { --pad: 6px; }
+  }
+}

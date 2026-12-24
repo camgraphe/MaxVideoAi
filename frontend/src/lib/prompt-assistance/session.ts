@@ -4,12 +4,16 @@ import {PROMPT_ASSISTANCE_TEXT_MAX_CHARS} from './limits';
 import {promptAnalysisRequestSchema} from './analysis-request';
 
 export const promptWorkflows = {
-  video: ['create', 'modify', 'extend', 'reframe', 'retake', 'keyframes', 'references'],
-  image: ['create', 'edit'],
+  video: ['create', 'modify', 'extend', 'reframe', 'retake', 'keyframes', 'references', 'storyboard'],
+  image: ['create', 'edit', 'storyboard'],
   audio: ['voice', 'music', 'song', 'song-lyrics', 'sfx', 'ambience', 'soundtrack', 'soundtrack-voice'],
 } as const;
-export const promptWorkflowSchema = z.enum(['create','modify','extend','reframe','retake','keyframes','references','edit','voice','music','song','song-lyrics','sfx','ambience','soundtrack','soundtrack-voice']);
-export const promptSessionScopeSchema = z.string().refine(value => Object.entries(promptWorkflows).some(([surface, workflows]) => workflows.some(workflow => value === `${surface}:${workflow}`)));
+export const promptWorkflowSchema = z.enum(['create','modify','extend','reframe','retake','keyframes','references','storyboard','edit','voice','music','song','song-lyrics','sfx','ambience','soundtrack','soundtrack-voice']);
+// A spoken line and the numbered shot list use different editors, length
+// limits and recovery pointers. Both are still the storyboard image workflow.
+const storyboardVoice = 'image:storyboard-voice';
+export const promptSessionScopeSchema = z.string().refine(value => value === storyboardVoice ||
+  Object.entries(promptWorkflows).some(([surface, workflows]) => workflows.some(workflow => value === `${surface}:${workflow}`)));
 export function videoPromptWorkflow(mode: string | null, engineId = '') {
   if (mode === 'v2v') return 'modify';
   if (mode === 'ref2v') return engineId.startsWith('flux-3') ? 'keyframes' : 'references';
@@ -17,7 +21,8 @@ export function videoPromptWorkflow(mode: string | null, engineId = '') {
   return 'create';
 }
 /** Missing workflow is the deployed legacy contract; new clients always send it. */
-export function promptSessionScope(draft: {surface:string; mode:string; workflow?:string}) {
+export function promptSessionScope(draft: {surface:string; mode:string; workflow?:string; storyboard?: { voice?: unknown }}) {
+  if (draft.surface === 'image' && draft.workflow === 'storyboard' && draft.storyboard?.voice) return storyboardVoice;
   return draft.workflow ? `${draft.surface}:${draft.workflow}` : draft.surface === 'audio' ? `audio:${draft.mode}` : draft.surface;
 }
 /** Same deterministic input on the server and browser; never exposes the draft in a restore response. */

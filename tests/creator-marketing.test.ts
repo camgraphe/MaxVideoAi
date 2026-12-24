@@ -49,6 +49,9 @@ test('released creator routes appear in the actual discovered sitemap', async ()
     const { getCanonicalPathEntries } = await import('../frontend/lib/sitemap/route-discovery');
     const entries = await getCanonicalPathEntries();
     assert.ok(entries.some(entry => entry.englishPath === '/tools/upscale'));
+    for (const id of ['storyboard', 'recast', 'video-restoration']) {
+      assert.ok(entries.some(entry => entry.englishPath === `/tools/${id}`));
+    }
     for (const id of CREATOR_TOOL_IDS) assert.ok(entries.some(entry => entry.englishPath === `/tools/${id}`));
   } finally {
     if (old === undefined) delete process.env.NODE_ENV; else process.env.NODE_ENV = old;
@@ -75,8 +78,15 @@ test('unreleased route rendering and metadata stop at the same not-found gate', 
 });
 
 test('released creators appear in the public hub and marketing navigation', async () => {
-  const { CreatorToolsCollection } = await import('../frontend/src/components/tools/creator-marketing/CreatorToolsCollection');
+  const require = createRequire(import.meta.url);
+  const css = require.extensions['.css'];
+  require.extensions['.css'] = module => { module.exports = {}; };
+  try {
+    const { CreatorToolsCollection } = await import('../frontend/src/components/tools/creator-marketing/CreatorToolsCollection');
+    assert.ok(CreatorToolsCollection({ locale: 'en' }));
+  } finally {
+    if (css) require.extensions['.css'] = css; else delete require.extensions['.css'];
+  }
   const { MARKETING_NAV_TOOLS } = await import('../frontend/config/navigation');
-  assert.ok(CreatorToolsCollection({ locale: 'en' }));
   for (const id of CREATOR_TOOL_IDS) assert.ok(MARKETING_NAV_TOOLS.some(item => item.key === id));
 });

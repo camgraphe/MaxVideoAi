@@ -1,3 +1,5 @@
+import { isHappyWanSourceDuration } from '@/lib/happywan';
+import { MOTION_PERFORMANCE, PRODUCT_RETOUCH, isExtendedLipProfile, lipProfile } from '@/lib/toolbox/creator-clip-methods';
 import type { CreatorOperationResult } from '@/lib/toolbox/creator-tools';
 import { listJobOutputsByJobIds } from '@/server/media-library';
 import { createConversationMediaReadAccess } from '@/server/studio/conversation-media-read-access';
@@ -7,11 +9,53 @@ import { persistCreatorMedia } from './creator-sources';
 import type { CreatorMediaFacts, PreparedCreatorProfile } from './creator-profiles';
 
 export class CreatorFinalizationError extends Error {}
-/** Only the two new Wan snapshots may remove a generated tail. Legacy operations keep exact timing. */
+/** Only the generated video may lose an excess tail. Keep the entire chosen audio. */
 export function validateCreatorOutputPolicy(prepared: PreparedCreatorProfile): number | null {
   const wan = ['lip-photo-wan-v1','lip-video-wan-v1'].includes(prepared.profile.id);
-  if (!wan && !prepared.outputTiming) return null;
   const expected = prepared.expectedDurationSec;
+  if (prepared.profile.id === MOTION_PERFORMANCE) {
+    const clip = prepared.sources.find(source => source.input.role === 'motion');
+    if (prepared.input.toolId !== 'motion-transfer' || prepared.input.profileId !== MOTION_PERFORMANCE
+      || prepared.request.surface !== 'video' || prepared.request.engineId !== 'happywan' || prepared.request.mode !== 'ref2v'
+      || !isHappyWanSourceDuration(expected) || clip?.facts.durationSec !== expected
+      || (prepared.audioPolicy === 'preserve' ? !clip.facts.hasAudio || prepared.audioSourceRole !== 'motion' : prepared.audioSourceRole !== null)
+      || prepared.outputTiming?.kind !== 'trim-generated-tail' || prepared.outputTiming.generatedDurationSec !== Math.ceil(expected)
+      || prepared.request.settings.durationSec !== prepared.outputTiming.generatedDurationSec) {
+      throw new CreatorFinalizationError('The saved performance timing policy is invalid.');
+    }
+    return prepared.outputTiming.generatedDurationSec;
+  }
+  if (prepared.profile.id === PRODUCT_RETOUCH) {
+    const source = prepared.sources.find(item => item.input.role === 'source');
+    if (prepared.input.toolId !== 'product-video-editor' || prepared.input.profileId !== PRODUCT_RETOUCH
+      || prepared.request.surface !== 'video' || prepared.request.engineId !== 'happywan' || prepared.request.mode !== 'v2v'
+      || prepared.outputTiming || prepared.request.settings.durationSec !== undefined || prepared.request.settings.aspectRatio !== undefined
+      || !isHappyWanSourceDuration(expected) || source?.facts.durationSec !== expected
+      || (prepared.audioPolicy === 'preserve' ? !source.facts.hasAudio || prepared.audioSourceRole !== 'source' : prepared.audioSourceRole !== null)) {
+      throw new CreatorFinalizationError('The saved product edit timing policy is invalid.');
+    }
+    return null;
+  }
+  if (isExtendedLipProfile(prepared.profile.id)) {
+    const { input, request, profile, outputTiming } = prepared;
+    const source = prepared.sources.find(item => item.input.role === 'source');
+    const sound = prepared.sources.find(item => item.input.role === 'audio');
+    const edit = request.mode === 'v2v';
+    const generated = outputTiming?.generatedDurationSec;
+    if (input.toolId !== 'lip-sync' || input.profileId !== profile.id || profile.id !== lipProfile(input.settings.mode, true)
+      || request.surface !== 'video' || request.engineId !== 'happywan' || request.settings.audio !== true
+      || request.mode !== (input.settings.mode === 'photo' ? 'ref2v' : 'v2v')
+      || !isHappyWanSourceDuration(expected) || !isHappyWanSourceDuration(generated)
+      || outputTiming?.kind !== 'trim-generated-tail' || !sound?.facts.hasAudio || sound.facts.durationSec !== expected
+      || prepared.audioPolicy !== 'preserve' || prepared.audioSourceRole !== 'audio' || generated < expected
+      || (edit ? request.settings.durationSec !== undefined || request.settings.aspectRatio !== undefined
+          || source?.facts.durationSec !== generated || generated - expected > 1 / (source.facts.fps || 24) + 1e-8
+        : source?.facts.kind !== 'image' || generated !== Math.ceil(expected) || request.settings.durationSec !== generated)) {
+      throw new CreatorFinalizationError('The saved dialogue timing policy is invalid.');
+    }
+    return generated;
+  }
+  if (!wan && !prepared.outputTiming) return null;
   const audio = prepared.sources.find(source => source.input.role === 'audio');
   if (!wan || prepared.input.toolId !== 'lip-sync' || prepared.request.surface !== 'video' || prepared.request.engineId !== 'wan-3'
     || prepared.profile.id !== (prepared.input.settings.mode === 'photo' ? 'lip-photo-wan-v1' : 'lip-video-wan-v1')

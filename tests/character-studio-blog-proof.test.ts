@@ -29,7 +29,7 @@ for (const locale of ['en', 'fr', 'es']) test(`blog proof ${locale} preserves tw
     assert.ok([...doc.querySelectorAll('img')].every((image: any) => image.getAttribute('src').startsWith('/assets/')));
     const geometry = [...doc.querySelectorAll('figure > div')].map((node: any) => node.className);
     const link = doc.querySelector('a');
-    assert.equal(link?.getAttribute('href'), '/app/tools/character-builder?mode=recast');
+    assert.equal(link?.getAttribute('href'), '/app/tools/character-builder?mode=recast&lang=' + locale);
     assert.equal(link?.getAttribute('data-analytics-cta-location'), 'blog_character_studio');
     fixture.w.films = [{ key: 'dixie', video: 'https://media.maxvideoai.com/marketing-media/dixie/video.mp4', poster: '/dixie.webp' }];
     await fixture.render();

@@ -7,6 +7,8 @@ import { HeaderBar } from '@/components/HeaderBar';
 import { Card } from '@/components/ui/Card';
 import { BACKGROUND_REMOVAL_MAX_STUDIO_DURATION_SECONDS } from '@/config/tools-background-removal-engines';
 import { FEATURES } from '@/content/feature-flags';
+import { parseBackgroundSettings } from '@/lib/toolbox/quick-settings';
+import { useToolGuestSettings } from './useToolGuestSettings';
 import { useRequireAuth } from '@/hooks/useRequireAuth';
 import { saveAssetToLibrary } from '@/lib/api';
 import { suggestDownloadFilename, triggerAppDownload } from '@/lib/download';
@@ -27,27 +29,41 @@ import { useBackgroundRemovalRecentActions } from './background-removal/_hooks/u
 import { useBackgroundRemovalRecentJobs } from './background-removal/_hooks/useBackgroundRemovalRecentJobs';
 import { useBackgroundRemovalSourceMedia } from './background-removal/_hooks/useBackgroundRemovalSourceMedia';
 import { DEFAULT_BACKGROUND_REMOVAL_COPY } from './background-removal/_lib/background-removal-workspace-copy';
-import { BACKGROUND_REMOVAL_HERO_BEFORE_AFTER } from './background-removal/landing/background-removal-landing-assets';
+import { CutoutIllustration } from './background-removal/_components/CutoutIllustration.client';
 import {
   backgroundRemovalRecentToResult,
   getBackgroundRemovalOutputDownloadExtension,
   readBackgroundRemovalControlsFromJob,
 } from './background-removal/_lib/background-removal-workspace-helpers';
 
-export default function BackgroundRemovalWorkspace() {
+type InitialBackdrop = { background?: BackgroundRemovalStudioBackgroundColor };
+
+export default function BackgroundRemovalWorkspace({ background }: InitialBackdrop) {
   const auth = useRequireAuth({ redirectIfLoggedOut: false });
-  return <BackgroundRemovalSession key={auth.user?.id ?? 'guest'} auth={auth} />;
+  return <BackgroundRemovalSession key={`${auth.user?.id ?? 'guest'}:${background ?? ''}`} auth={auth} background={background} />;
 }
-export function BackgroundRemovalSession({ auth }: { auth: ReturnType<typeof useRequireAuth> }) {
+export function BackgroundRemovalSession({ auth, background }: InitialBackdrop & { auth: ReturnType<typeof useRequireAuth> }) {
   const { loading: authLoading, user } = auth;
   const { locale, t } = useI18n();
   const copy = {
     ...DEFAULT_BACKGROUND_REMOVAL_COPY,
     ...((t('workspace.backgroundRemoval') ?? {}) as Partial<typeof DEFAULT_BACKGROUND_REMOVAL_COPY>),
   };
-  const [backgroundColor, setBackgroundColor] = useState<BackgroundRemovalStudioBackgroundColor>('Transparent');
-  const [outputCodec, setOutputCodec] = useState<BackgroundRemovalOutputCodec>('webm_vp9');
+  const [backgroundColor, setBackgroundColor] = useState<BackgroundRemovalStudioBackgroundColor>(background ?? 'Transparent');
+  const [outputCodec, setOutputCodec] = useState<BackgroundRemovalOutputCodec>(background && background !== 'Transparent' ? 'mp4_h264' : 'webm_vp9');
   const [preserveAudio, setPreserveAudio] = useState(true);
+  const continued = useRef(Boolean(background));
+  useToolGuestSettings({
+    surface: '/app/tools/background-removal', owner: user?.id, skip: authLoading,
+    build: () => ({ outputCodec, backgroundColor, preserveAudio }),
+    parse: parseBackgroundSettings,
+    restore: value => {
+      continued.current = true;
+      setBackgroundColor(value.backgroundColor);
+      setOutputCodec(value.outputCodec);
+      setPreserveAudio(value.preserveAudio);
+    },
+  });
   const [viewMode, setViewMode] = useState<'source' | 'result'>('source');
   const autoSelectedResultJobIdRef = useRef<string | null>(null);
 
@@ -116,7 +132,7 @@ export function BackgroundRemovalSession({ auth }: { auth: ReturnType<typeof use
   );
 
   useEffect(() => {
-    if (runnerResult || runnerRunning || sourceMedia.videoUrl || sourceMedia.uploading) return;
+    if (continued.current || runnerResult || runnerRunning || sourceMedia.videoUrl || sourceMedia.uploading) return;
     const latestCompleted = recentResults.find((item) => {
       const status = typeof item.job.status === 'string' ? item.job.status.toLowerCase() : '';
       return status === 'completed';
@@ -124,9 +140,12 @@ export function BackgroundRemovalSession({ auth }: { auth: ReturnType<typeof use
     if (!latestCompleted || autoSelectedResultJobIdRef.current === latestCompleted.job.jobId) return;
 
     const controls = readBackgroundRemovalControlsFromJob(latestCompleted.job);
-    if (controls.outputCodec) setOutputCodec(controls.outputCodec);
-    if (controls.backgroundColor) setBackgroundColor(controls.backgroundColor);
-    if (typeof controls.preserveAudio === 'boolean') setPreserveAudio(controls.preserveAudio);
+    const settings = parseBackgroundSettings(controls);
+    if (settings) {
+      setOutputCodec(settings.outputCodec);
+      setBackgroundColor(settings.backgroundColor);
+      setPreserveAudio(settings.preserveAudio);
+    }
 
     setRunnerResult(backgroundRemovalRecentToResult(latestCompleted));
     setViewMode('result');
@@ -206,7 +225,7 @@ export function BackgroundRemovalSession({ auth }: { auth: ReturnType<typeof use
 
   const output = runner.result?.output;
   return <ToolWorkbench locale={locale} visual="background-removal"
-    source={<BackgroundRemovalSourcePanel
+    source={!user ? <ToolAuthNotice locale={locale} path="/app/tools/background-removal" /> : <BackgroundRemovalSourcePanel
                   running={runner.running}
                   copy={copy}
                   isAuthenticated={Boolean(user)}
@@ -230,6 +249,7 @@ export function BackgroundRemovalSession({ auth }: { auth: ReturnType<typeof use
                   videoUrl={sourceMedia.videoUrl}
                 />} settings={<BackgroundRemovalSettingsPanel
                   backgroundColor={backgroundColor}
+                  isAuthenticated={Boolean(user)}
                   canRun={canRun}
                   copy={copy}
                   error={runner.error}
@@ -271,13 +291,12 @@ export function BackgroundRemovalSession({ auth }: { auth: ReturnType<typeof use
         onSourceError={sourceMedia.uploading ? undefined : () => { void sourceMedia.refreshSourceAccess(); }}
         onSave={handleSaveOutput}
         onDownload={sourceMedia.uploading ? undefined : handleDownload}
-        emptyPosterUrl={BACKGROUND_REMOVAL_HERO_BEFORE_AFTER}
+        emptyPreview={<CutoutIllustration locale={locale} color={backgroundColor} />}
         showFirstFrame
       />
       {!sourceMedia.uploading && output?.url && output.assetId ? <MediaDestinationActions locale={locale} userId={user?.id} asset={{ id: output.assetId, url: output.url, kind: 'video', jobId: runner.result?.jobId, thumbUrl: output.thumbUrl }} /> : null}
     </>}
   >
-    {!user ? <ToolAuthNotice locale={locale} path="/app/tools/background-removal" /> : null}
     <ToolMediaHandoff userId={user?.id} destination="background-removal" locale={locale} onSelect={asset => sourceMedia.selectLibraryAsset({ ...asset, id: asset.savedAssetId ?? (asset.sourceOutputId || asset.source === 'recent' ? null : asset.id) })} disabled={runner.running || sourceMedia.uploading} />
   </ToolWorkbench>;
 }

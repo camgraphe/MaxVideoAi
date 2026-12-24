@@ -1,5 +1,5 @@
 'use client';
-import { currencyLocale } from '@/i18n/currency-locale';
+import { CharacterGenerationAction } from './CharacterGenerationAction.client';
 import { useState, type Dispatch, type SetStateAction, type ReactNode } from 'react';
 import {
   ChevronDown,
@@ -10,12 +10,10 @@ import {
   Shirt,
   MapPin,
   Sparkles,
-  Loader2,
 } from 'lucide-react';
 import { CharacterStudioOutputSettings } from './CharacterStudioOutputSettings.client';
 import { CharacterStudioEntry } from './CharacterStudioExplore.client';
 import { CharacterStudioAdvancedSettings } from './CharacterStudioAdvancedSettings.client';
-import { getCharacterFormatResolution } from '@/lib/character-builder';
 import {
   STUDIO_EYES,
   STUDIO_CHARACTER_TYPES,
@@ -56,6 +54,7 @@ export function CharacterStudioComposer({
   identitySlot,
   styleSlot,
   price,
+  guest = false,
   priceStatus = price === null ? 'error' : 'ready',
   onRetryPrice,
   busy,
@@ -74,6 +73,7 @@ export function CharacterStudioComposer({
   identitySlot: ReactNode;
   styleSlot: ReactNode;
   price: number | null;
+  guest?: boolean;
   priceStatus?: CharacterPriceStatus;
   onRetryPrice?: () => void;
   busy: boolean;
@@ -127,7 +127,7 @@ export function CharacterStudioComposer({
       return null;
     return (
       <section className="mx-3 mb-2 overflow-hidden rounded-xl border border-border bg-bg">
-        <h3>
+        <h2>
           <button
             type="button"
             aria-expanded={section === id}
@@ -147,7 +147,7 @@ export function CharacterStudioComposer({
               className={section === id ? 'rotate-180 text-text-secondary' : 'text-text-secondary'}
             />
           </button>
-        </h3>
+        </h2>
         {section === id ? (
           <div id={`studio-section-${id}`} className="space-y-4 px-2.5 pb-3 pt-1">
             {content}
@@ -461,37 +461,8 @@ export function CharacterStudioComposer({
         className="z-10 shrink-0 space-y-2 border-t border-border bg-surface p-3 shadow-[0_-8px_18px_-12px_rgb(0_0_0_/_0.4)]"
       >
         <CharacterStudioOutputSettings state={state} setState={setState} copy={copy} labels={labels} />
-        {priceStatus === 'error' && (
-          <div id="character-price-help" role="alert" className="rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-xs leading-relaxed">
-            <p>{labels.priceIssue}</p>
-            {onRetryPrice && <button type="button" onClick={onRetryPrice} className="mt-1 min-h-8 font-semibold underline underline-offset-4">{labels.retryPrice}</button>}
-          </div>
-        )}
-        <button
-          type="button"
-          disabled={busy || !canGenerate}
-          aria-busy={busy || undefined}
-          aria-describedby={priceStatus === 'error' ? 'character-price-help' : undefined}
-          onClick={() => onGenerate(1)}
-          className="app-generation-action flex min-h-14 w-full items-center justify-between gap-3 rounded-xl bg-brand px-3 py-3 text-left text-sm font-semibold text-on-brand transition hover:brightness-95 disabled:opacity-60"
-        >
-          <span className="flex min-w-0 items-center gap-2">
-            {busy ? <Loader2 aria-hidden="true" size={17} className="shrink-0 animate-spin" /> : <Sparkles aria-hidden="true" size={17} className="shrink-0" />}
-            <span>{busy
-              ? labels.generating
-              : state.outputMode === 'character-sheet'
-                ? labels.generateSheet
-                : state.characterId
-                  ? labels.generateLook
-                  : labels.generate}</span>
-          </span>
-          <span role="status" aria-live="polite" aria-atomic="true" className="app-generation-price shrink-0 border-l border-current/30 pl-3 text-base font-semibold tabular-nums">
-            <span className="sr-only">{labels.imagePrice} · {getCharacterFormatResolution(state.formatMode, state.qualityMode).toUpperCase()} : </span>
-            {price == null ? (
-              <span className="block max-w-24 whitespace-normal text-xs font-medium">{priceStatus === 'loading' ? labels.priceLoading : labels.priceUnavailable}</span>
-            ) : new Intl.NumberFormat(currencyLocale(locale), { style: 'currency', currency: 'USD' }).format(price)}
-          </span>
-        </button>
+        <CharacterGenerationAction state={state} labels={labels} locale={locale} guest={guest} busy={busy}
+          price={price} priceStatus={priceStatus} onRetryPrice={onRetryPrice} canGenerate={canGenerate} onGenerate={onGenerate} />
       </div>
     </aside>
   );

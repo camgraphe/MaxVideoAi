@@ -1,6 +1,8 @@
+import { storyboardFilmSheets } from '@/lib/storyboard-film';
+import { sampleFromHandoff } from '@/lib/storyboard-sample-sheet';
 import type { StoryboardGeneratorHandoff } from '@/lib/storyboard-generator-handoff';
 import type { EngineCaps } from '@/types/engines';
-import { coerceFormState, getPreferredEngineMode } from './workspace-engine-helpers';
+import { coerceFormState } from './workspace-engine-helpers';
 import type { ReferenceAsset } from './workspace-assets';
 import type { FormState } from './workspace-form-state';
 
@@ -15,18 +17,20 @@ function buildStoryboardReferenceAsset(handoff: StoryboardGeneratorHandoff): Ref
     throw new Error('Storyboard reference image is unavailable.');
   }
 
+  const sample = typeof window !== 'undefined' && sampleFromHandoff(handoff, window.location.origin);
+  const sourceId = handoff.jobId ?? (handoff.imageRef?.type === 'asset' ? handoff.imageRef.assetId : undefined);
   return {
-    id: handoff.jobId ?? `storyboard_${handoff.createdAt}`,
+    id: sample ? sample.id : sourceId ?? `storyboard_${handoff.createdAt}`,
     fieldId: handoff.referenceFieldId,
     previewUrl: handoff.thumbUrl ?? handoff.imageUrl,
     kind: 'image',
-    name: 'Storyboard reference',
+    name: sample ? 'High Tide · Storyboard' : handoff.mode === 'i2v' ? 'Storyboard first frame' : 'Storyboard reference',
     size: 0,
-    type: 'image/png',
+    type: sample ? 'image/webp' : 'image/png',
     url: handoff.imageUrl,
     width: handoff.width ?? null,
     height: handoff.height ?? null,
-    assetId: handoff.jobId ?? undefined,
+    assetId: sourceId,
     storyboardJobId: handoff.jobId ?? undefined,
     ref: handoff.imageRef,
     status: 'ready',
@@ -66,7 +70,13 @@ export function buildWorkspaceStoryboardHandoffState(
     throw new Error('Storyboard target model is unavailable.');
   }
 
-  const mode = engine.modes.includes(handoff.mode) ? handoff.mode : getPreferredEngineMode(engine, handoff.mode);
+  const mode = handoff.mode;
+  const fields = [...(engine.inputSchema?.required ?? []), ...(engine.inputSchema?.optional ?? [])];
+  if (!engine.modes.includes(mode) || (fields.length && !fields.some((field) =>
+    field.type === 'image' && field.id === handoff.referenceFieldId && (!field.modes || field.modes.includes(mode))
+  ))) {
+    throw new Error('This video model cannot take a storyboard reference.');
+  }
   const previousForm: FormState = {
     ...(currentForm ?? {
       engineId: engine.id,
@@ -91,11 +101,31 @@ export function buildWorkspaceStoryboardHandoffState(
     numFrames: null,
     aspectRatio: handoff.aspectRatio,
     audio: handoff.audioEnabled,
+    ...(handoff.resolution && { resolution: handoff.resolution }),
   };
   const form = coerceFormState(engine, mode, previousForm);
+  if (form.durationSec !== handoff.durationSec) {
+    throw new Error('This duration is unavailable. Reopen the storyboard and choose another preset.');
+  }
+  if (handoff.resolution && form.resolution !== handoff.resolution) {
+    throw new Error('This video resolution is unavailable. Reopen the storyboard and choose another preset.');
+  }
 
   const inputAssets: Record<string, (ReferenceAsset | null)[]> = {};
-  if (handoff.imageUrl && handoff.referenceFieldId) {
+  if (handoff.film) {
+    const sheets = storyboardFilmSheets(handoff);
+    if (!sheets || (typeof window !== 'undefined' && !handoff.jobId && !sampleFromHandoff(handoff, window.location.origin))) {
+      throw new Error('Reopen the storyboard and check each reference.');
+    }
+    const field = fields.find(entry => entry.id === handoff.referenceFieldId);
+    if (!field || field.type !== 'image' || (field.maxCount != null && sheets.length > field.maxCount)) {
+      throw new Error('This preset cannot accept all boards together.');
+    }
+    inputAssets[handoff.referenceFieldId] = sheets.map((sheet, i) => {
+      const asset = buildStoryboardReferenceAsset({ ...handoff, ...sheet, film: undefined });
+      return { ...asset, name: 'Image ' + (i + 1) + ' · ' + asset.name };
+    });
+  } else if (handoff.imageUrl && handoff.referenceFieldId) {
     inputAssets[handoff.referenceFieldId] = [buildStoryboardReferenceAsset(handoff)];
   }
   if (handoff.startFrameImageUrl && handoff.startFrameFieldId) {

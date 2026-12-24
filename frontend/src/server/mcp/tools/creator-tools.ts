@@ -1,3 +1,4 @@
+import { CREATOR_PHOTO_MODELS } from '@/lib/toolbox/creator-tools';
 import { withToolErrorOutput } from '@/server/mcp/output-schemas/tool-errors';
 import type {McpDistributionProfile,McpToolResultPolicy} from '@/server/mcp/distribution-profile';
 import { listCreatorToolsOutputSchema, prepareCreatorToolOutputSchema, creatorOperationOutputSchema, subtitleDocumentOutputSchema, exportSubtitleTextOutputSchema } from '@/server/mcp/output-schemas/creator-tools';
@@ -24,7 +25,7 @@ export const prepareCreatorToolInputSchema = z.object({ request: z.discriminated
     language: z.string().min(2).max(24).optional(), keyterms: z.array(z.string().min(1).max(50)).max(100).optional() }).strict(),
   z.object({ ...base, toolId: z.literal('product-photo-editor'), settings: z.object({
     action: z.enum(['studio', 'lifestyle', 'lighting']).optional(), instruction,
-    model: z.enum(['gpt-image-2-5-flare', 'nano-banana-2']).optional(),
+    model: z.enum(CREATOR_PHOTO_MODELS).optional(),
     aspectRatio: z.enum(['auto', '1:1', '4:3', '3:4', '16:9', '9:16']).optional(),
     preservation: z.enum(['appearance', 'pixels']).optional(),
   }).strict() }).strict(),

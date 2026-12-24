@@ -108,7 +108,7 @@ test('Fal webhook mapping module exposes the expected helper contract', () => {
   assert.match(mappingTypesSource, /export type FalWebhookPayload =/, 'FalWebhookPayload should live with mapping helper types');
   assert.match(mappingTypesSource, /export type WebhookIdentifiers =/, 'WebhookIdentifiers should live with mapping helper types');
   assert.match(mappingEngineSource, /const PROVIDER_ENGINE_MAP/, 'provider alias map should live with engine inference');
-  assert.match(mappingEngineSource, /listUpscaleToolEngines/, 'tool engine media lookup should live with engine inference');
+  assert.match(mappingEngineSource, /UPSCALE_TOOL_ENGINES\.map/, 'webhook inference must still recognize historical tool jobs');
   assert.match(mappingEngineSource, /export async function inferEngineFromPayload/);
   assert.match(mappingEngineSource, /export function getUpscaleToolMediaType/);
   assert.match(mappingErrorsSource, /const ERROR_MESSAGE_KEYS/, 'error message key map should live with error extraction');

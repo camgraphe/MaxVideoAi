@@ -12,10 +12,12 @@ import { toolAssetRefSchema, type ToolAssetRef, type ToolResult } from '@/lib/to
 import { defaultFinishingSettings, finishingSettingsSchemas, FINISHING_QUALITY_CHOICES, type FinishingToolId, type ToolQuality } from '@/lib/toolbox/finishing';
 import { MediaDestinationActions } from '@/components/library/MediaDestinationActions.client';
 import type { AssetBrowserAsset } from '@/components/library/AssetLibraryBrowser';
+import { useToolGuestSettings } from './useToolGuestSettings';
 import { useToolQuote } from './useToolQuote';
 import { ToolWorkbench, ToolSourceInput, ToolProcessing, ToolAuthNotice } from './ToolWorkbench';
 import { ToolboxVideoPreview } from './ToolboxVideoPreview';
 import { toolboxCopy } from './toolbox-copy';
+import { finishingTip, finishingGuidance } from './finishing-guidance';
 import { finishingCopy } from './finishing-copy';
 import { toolFailureMessage } from '@/lib/toolbox/errors';
 import { useUpscaleLibraryAssets } from './upscale/_hooks/useUpscaleLibraryAssets';
@@ -36,6 +38,12 @@ export function FinishingSession({ auth, toolId, releasedQualities = [] }: { aut
   const copy = toolboxCopy(locale), labels = finishingCopy(locale);
   const libraryCopy = { ...DEFAULT_UPSCALE_COPY, ...upscaleWorkspaceLabels(locale) };
   const [settings, setSettings] = useState(() => defaultFinishingSettings(toolId));
+  useToolGuestSettings({
+    surface: `/app/tools/${toolId}`, owner: userId, skip: auth.loading,
+    build: () => JSON.stringify(settings) !== JSON.stringify(defaultFinishingSettings(toolId)) ? settings : null,
+    parse: input => finishingSettingsSchemas[toolId].safeParse(input).data ?? null,
+    restore: value => setSettings(value),
+  });
   const [source, setSource] = useState<{ source: ToolAssetRef; url: string; name: string; thumbnailUrl?: string | null } | null>(null);
   const [pendingJobId, setPendingJobId] = useState<string | null>(null);
   const [result, setResult] = useState<ToolResult | null>(null);
@@ -140,7 +148,7 @@ export function FinishingSession({ auth, toolId, releasedQualities = [] }: { aut
   }
   const controlClass = 'min-h-11 w-full rounded-lg border border-border bg-surface px-3 text-sm';
   return <ToolWorkbench locale={locale} visual={toolId}
-    source={<ToolSourceInput locale={locale} kind="video" allowUrl={false} url={source?.url ?? ''} name={source?.name} disabled={!auth.user || running} uploading={busy} onUpload={upload} onLibrary={library.openLibraryModal} onUrlChange={() => {}} />}
+    source={!auth.user ? <ToolAuthNotice locale={locale} path={`/app/tools/${toolId}`} /> : <ToolSourceInput locale={locale} kind="video" allowUrl={false} url={source?.url ?? ''} name={source?.name} disabled={!auth.user || running} uploading={busy} onUpload={upload} onLibrary={library.openLibraryModal} onUrlChange={() => {}} />}
     settings={<section className={styles.finishingSettings}>
       <fieldset disabled={running || busy} className="space-y-4">
         {FINISHING_QUALITY_CHOICES[toolId].length > 1 ? <div><label className="mb-2 block text-xs" id={`${toolId}-quality`}>{labels.quality}</label><div className={styles.segments} role="group" aria-labelledby={`${toolId}-quality`}>{FINISHING_QUALITY_CHOICES[toolId].map(quality => <button className="flex-1" type="button" key={quality} aria-pressed={settings.quality === quality} onClick={() => changeSettings({ quality })}>{labels[quality]}</button>)}</div></div> : null}
@@ -148,14 +156,15 @@ export function FinishingSession({ auth, toolId, releasedQualities = [] }: { aut
         {'strength' in settings ? <label className="block text-xs">{labels.strength}<select className={`${controlClass} mt-2`} value={settings.strength} onChange={e => changeSettings({ strength: e.target.value })}>{(['auto', 'light', 'strong'] as const).map(value => <option value={value} key={value}>{labels[value]}</option>)}</select></label> : null}
         {'fps' in settings ? <label className="block text-xs">{labels.fps}<select className={`${controlClass} mt-2`} value={settings.fps} onChange={e => changeSettings({ fps: Number(e.target.value) })}><option value={60}>60 fps</option><option value={120}>120 fps</option></select></label> : null}
       </fieldset>
+      <p className={styles.tip} aria-live="polite">{finishingTip(locale, settings)}</p>
+      {!source && <p className={styles.limits}>{finishingGuidance(locale).limits}</p>}
       {(toolId === 'restore-video' && settings.quality === 'pro') || pricing.quote?.generative ? <p className="mt-3 text-xs text-text-secondary">{labels.reconstruction}</p> : null}
-      <button type="button" className="mt-5 min-h-11 w-full rounded-lg bg-brand px-4 py-3 text-sm font-semibold text-on-brand" disabled={!released || !auth.user || running || busy || !pricing.ready} onClick={() => void run()}>{running ? copy.processing : pricing.loading ? copy.priceLoading : !releasedQualities.includes(settings.quality) ? labels.unavailable : labels.run}{pricing.quote && !running ? ` · ${new Intl.NumberFormat(currencyLocale(locale), { style: 'currency', currency: pricing.quote.currency }).format(pricing.quote.totalCents / 100)}` : ''}</button>
+      {auth.user && <button type="button" className="mt-5 min-h-11 w-full rounded-lg bg-brand px-4 py-3 text-sm font-semibold text-on-brand" disabled={!released || !auth.user || running || busy || !pricing.ready} onClick={() => void run()}>{running ? copy.processing : pricing.loading ? copy.priceLoading : !releasedQualities.includes(settings.quality) ? labels.unavailable : copy.tools[toolId].title}{pricing.quote && !running ? ` · ${new Intl.NumberFormat(currencyLocale(locale), { style: 'currency', currency: pricing.quote.currency }).format(pricing.quote.totalCents / 100)}` : ''}</button>}
       {!releasedQualities.includes(settings.quality) ? <p className="mt-2 text-xs text-text-secondary">{labels.unavailableHint}</p> : null}
       {pricing.error ? <button type="button" className="mt-2 text-xs underline" onClick={pricing.refresh}>{copy.retryPrice}</button> : null}
     </section>}
     preview={<>{running ? <ToolProcessing locale={locale} /> : null}<ToolboxVideoPreview locale={locale} visual={toolId} sourceUrl={source?.url ?? ''} sourceThumbnailUrl={source?.thumbnailUrl} result={output ? { output: { url: output.originalUrl, thumbnailUrl: output.thumbnailUrl } } : null} viewMode={viewMode} onViewModeChange={setViewMode} onSave={() => void save()} onDownload={() => { const url = viewMode === 'result' ? output?.originalUrl : source?.url; if (url) void triggerAppDownload(url, suggestDownloadFilename(url, toolId)); }} />{output && result ? <MediaDestinationActions locale={locale} userId={auth.user?.id} asset={{ id: output.asset.type === 'job-output' ? output.asset.outputId : output.asset.assetId, jobId: result.jobId, sourceOutputId: output.asset.type === 'job-output' ? output.asset.outputId : null, url: output.originalUrl, kind: 'video', source: 'recent', thumbUrl: output.thumbnailUrl }} /> : null}</>}
   >
-    {!auth.loading && !auth.user ? <ToolAuthNotice locale={locale} path={`/app/tools/${toolId}`} /> : null}
     {error ? <p role="alert" className="mb-4 text-sm text-error">{error}</p> : null}{message ? <p role="status" className="mb-4 text-sm">{message}</p> : null}
     <UpscaleLibraryModal userId={auth.user?.id} intent="finishing:video-source" open={library.libraryModalOpen && !running} assets={library.visibleLibraryAssets} copy={libraryCopy} error={library.libraryError} hasMore={library.libraryHasMore} isLoading={library.libraryLoading} isLoadingMore={library.libraryLoadingMore} mediaType="video" onClose={() => library.setLibraryModalOpen(false)} onLoadMore={library.loadMoreLibraryAssets} onRefresh={library.fetchLibraryAssets} onSelectAsset={selectAsset} onSourceChange={next => void library.fetchLibraryAssets({ kind: 'video', source: next })} source={library.librarySource} sourceOptions={library.librarySourceOptions} />
     <ToolMediaHandoff userId={userId} destination={toolId} locale={locale} onSelect={selectAsset} disabled={running || busy} />

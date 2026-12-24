@@ -363,7 +363,7 @@ test('Lip Sync blocks an overlong recording until an explicit passage is chosen 
     await edit(f,'End (seconds) — Voice recording','10.34449','input');
     await click(f,'See price');
     assert.equal(JSON.parse(f.w.requests.at(-1).init.body).inputs.find((item:any)=>item.role==='audio').segment.endSec,10.34449);
-    assert.match(f.w.document.body.textContent,/Wan 3 generation: 11 seconds/);assert.match(f.w.document.body.textContent,/Target final duration: 10.34449 seconds/);
+    assert.match(f.w.document.body.textContent,/Generated duration: 11 seconds/);assert.match(f.w.document.body.textContent,/Target final duration: 10.34449 seconds/);
   }finally{await f.close();}
 });
 
@@ -492,5 +492,168 @@ test('Focus Fix switches to a photo, quotes one Lens Blur correction and opens i
     await click(f, 'Video');
     assert.equal(f.w.pickers.video.source, null);
     assert.equal(buttons(f.w, 'Before / after').length, 0);
+  } finally { await f.close(); }
+});
+
+test('fresh performance methods keep fractional passages, selected sources and invalidate quotes when switching', async () => {
+  for (const [tool, method, alternate] of [
+    ['motion-transfer', 'motion-happywan-reference-v1', 'motion-wan-reference-v1'],
+    ['product-video-editor', 'product-video-happywan-v1', 'product-video-wan-v1'],
+  ] as const) {
+    const f = await mountToolFixture(`import Workspace from './src/components/tools/creator/CreatorWorkspace.client';
+      function App(){return <Workspace toolId="${tool}" profiles={[{toolId:"${tool}",id:"${method}",deploymentGateOpen:true,constraints:{}}]} />}`,
+      stubs, w => { w.auth = { user: { id: 'A' }, loading: false }; w.pickers = {}; });
+    try {
+      await f.act(async () => {
+        if (tool === 'motion-transfer') f.w.pickers.image.onChange(source('image'));
+        f.w.pickers.video.onChange({ ...source('video'), durationSec: 7.5 });
+      });
+      const node = Array.from(f.w.document.querySelectorAll('select')).find((select: any) => select.value === method) as any;
+      assert.ok(node && !node.closest('details'));
+      assert.match(f.w.document.body.textContent, /Final clip 7.5 s/);
+      if (tool === 'motion-transfer') assert.match(f.w.document.body.textContent, /Generated 8 s/);
+      assert.doesNotMatch(f.w.document.body.textContent, /HappyWan|Wan 3/);
+      await click(f, 'See price');
+      const request = f.w.requests.at(-1);
+      assert.equal(JSON.parse(request.init.body).profileId, method);
+      await f.respond(request, { ok: true, operationId: opId, quote: price });
+      assert.equal(buttons(f.w, 'Confirm price and create').length, 1);
+      await f.act(async () => { node.value = alternate; node.dispatchEvent(new f.w.Event('change', { bubbles: true })); });
+      assert.equal(buttons(f.w, 'Confirm price and create').length, 0);
+      assert.equal(f.w.pickers.video.source.durationSec, 7.5);
+      assert.match(f.w.document.body.textContent, /whole number/);
+      assert.equal(buttons(f.w, 'See price')[0].disabled, true);
+      await f.act(async () => { node.value = method; node.dispatchEvent(new f.w.Event('change', { bubbles: true })); });
+      assert.equal(buttons(f.w, 'See price')[0].disabled, false);
+      assert.equal(buttons(f.w, 'Confirm price and create').length, 0);
+    } finally { await f.close(); }
+  }
+});
+
+test('photo rendering choices submit an explicit profile and replace any prepared price', async () => {
+  const f = await mount('product-photo-editor');
+  try {
+    // The optional style picker is also an image. Target the primary role via library handoff.
+    await f.act(async () => f.w.handoff.onSelect({ ...source('image'), id: source('image').ref.assetId, kind: 'image' }));
+    const method = f.w.document.querySelector('select[aria-label="Rendering"]');
+    assert.ok(method && !method.closest('details'));
+    assert.equal(method.selectedOptions[0].textContent, 'Balanced');
+    await click(f, 'See price');
+    await f.respond(f.w.requests.at(-1), { ok: true, operationId: opId, quote: price });
+    await f.act(async () => { method.value = 'gpt-image-2-5-sunburst'; method.dispatchEvent(new f.w.Event('change',{ bubbles: true })); });
+    assert.equal(buttons(f.w, 'Confirm price and create').length, 0);
+    await click(f, 'See price');
+    const payload = JSON.parse(f.w.requests.at(-1).init.body);
+    assert.equal(payload.profileId, 'product-photo-sunburst-v1');
+    assert.equal(payload.settings.model, 'gpt-image-2-5-sunburst');
+  } finally { await f.close(); }
+});
+
+test('Long take preserves the selected recording across length changes and prices the correct dialogue method', async () => {
+  for (const mode of ['photo', 'video'] as const) {
+    const f = await mountToolFixture(`import Workspace from './src/components/tools/creator/CreatorWorkspace.client';
+      function App(){return <Workspace toolId="lip-sync" profiles={["photo","video"].map(kind=>({toolId:"lip-sync",id:"lip-"+kind+"-happywan-v1",deploymentGateOpen:true,constraints:{}}))} />}`,
+      stubs, w => { w.auth = { user: { id: 'A' }, loading: false }; w.pickers = {}; });
+    try {
+      const kind = mode === 'photo' ? 'image' : 'video';
+      if (mode === 'video') await click(f, 'Video');
+      await f.act(async () => {
+        f.w.pickers[kind].onChange({ ...source(kind), ...(mode === 'video' ? { durationSec: 29.5 } : {}) });
+        f.w.pickers.audio.onChange({ ...source('audio'), durationSec: 29.5 });
+      });
+      const length = f.w.document.querySelector('select[aria-label="Performance length"]');
+      const choose = (value: string) => f.act(async () => {
+        length.value = value;
+        length.dispatchEvent(new f.w.Event('change', { bubbles: true }));
+      });
+      assert.equal(length.value, 'short');
+      assert.equal(buttons(f.w, 'See price')[0].disabled, true);
+      await choose('long');
+      assert.equal(buttons(f.w, 'See price')[0].disabled, false);
+      assert.doesNotMatch(f.w.document.body.textContent, /Wan 3|HappyWan|2–15 seconds of audio/);
+      assert.match(f.w.document.body.textContent, mode === 'photo' ? /Generated duration: 30 seconds/ : /Generated duration: 29.5 seconds/);
+      await click(f, 'See price');
+      const request = f.w.requests.at(-1), body = JSON.parse(request.init.body);
+      assert.equal(body.profileId, `lip-${mode}-happywan-v1`);
+      assert.equal(body.inputs.length, 2);
+      await f.respond(request, { ok: true, operationId: opId, quote: price });
+      assert.equal(buttons(f.w, 'Confirm price and create').length, 1);
+      await choose('short');
+      assert.equal(buttons(f.w, 'Confirm price and create').length, 0);
+      assert.equal(buttons(f.w, 'See price')[0].disabled, true);
+      assert.match(f.w.document.body.textContent, /29.5 seconds/);
+    } finally { await f.close(); }
+  }
+});
+
+test('example directions match the chosen action, remain editable and never replace personal text', async () => {
+  for (const [tool, marker] of [
+    ['motion-transfer', 'weight shifts'], ['product-photo-editor', 'black glass'],
+    ['product-video-editor', 'amber glass'], ['lip-sync', 'last word'],
+  ]) {
+    const f = await mount(tool);
+    try {
+      const field = () => f.w.document.querySelector('textarea');
+      const example = () => [...f.w.document.querySelectorAll('button')].find((button: any) => button.textContent.includes('Use example'));
+      assert.ok(example());
+      await f.act(async () => example().click());
+      assert.ok(field().value.includes(marker));
+      if (tool === 'lip-sync') {
+        const saved = field().value;
+        await click(f, 'Video');
+        assert.equal(field(), null);
+        assert.equal(example(), undefined);
+        await click(f, 'Photo');
+        assert.equal(field().value, saved);
+      }
+      await click(f, 'Remove example');
+      assert.equal(field().value, '');
+      if (tool === 'product-photo-editor') {
+        await click(f, 'Product in context');
+        await f.act(async () => example().click());
+        assert.match(field().value, /red canyon/);
+      }
+      await f.act(async () => {
+        Object.getOwnPropertyDescriptor(f.w.HTMLTextAreaElement.prototype, 'value')!.set!.call(field(), 'Hold the final frame.');
+        field().dispatchEvent(new f.w.Event('input', { bubbles: true }));
+      });
+      assert.equal(example(), undefined);
+      assert.equal(buttons(f.w,'Remove example').length, 0);
+      assert.equal(field().value, 'Hold the final frame.');
+      assert.equal(f.w.requests.length, 0);
+    } finally { await f.close(); }
+  }
+});
+
+test('one-use sign-in restores editor settings without importing, quoting or exposing a draft to the next account', async () => {
+  const { stageGuestCreation } = await import('../frontend/lib/guest-creation-continuation');
+  const draft = { settings: { instruction: 'Keep my red jacket.', action: 'lighting', model: 'gpt-image-2-5-sunburst' }, longTake: false };
+  const path = '/app/tools/product-photo-editor';
+  const f = await mountToolFixture("import Workspace from './src/components/tools/creator/CreatorWorkspace.client';function App(){return <Workspace toolId=\"product-photo-editor\"/>}", stubs, w => {
+    w.auth = { user: null, loading: false };
+    w.pickers = {};
+    assert.equal(stageGuestCreation(w.sessionStorage, path, JSON.stringify(draft), 'once'), true);
+    w.history.replaceState({}, '', path + '?continueDraft=once');
+  });
+  const signIn = async (id: string) => {
+    f.w.auth = { user: { id }, loading: false };
+    await f.render();
+  };
+  try {
+    assert.equal(f.w.document.querySelector('textarea').value, '');
+    await signIn('A');
+    assert.equal(f.w.document.querySelector('textarea').value, 'Keep my red jacket.');
+    assert.equal(f.w.document.querySelector('select').value, 'gpt-image-2-5-sunburst');
+    assert.equal(f.w.pickers.image.source, null);
+    assert.equal(f.w.location.search, '');
+    f.w.history.replaceState({}, '', path + '?continueDraft=once');
+    await signIn('B');
+    assert.equal(f.w.document.querySelector('textarea').value, '');
+    const untrusted = { ...draft, inputs: [source('image')], operationId: opId, quote: price };
+    assert.equal(stageGuestCreation(f.w.sessionStorage, path, JSON.stringify(untrusted), 'tampered'), true);
+    f.w.history.replaceState({}, '', path + '?continueDraft=tampered');
+    await signIn('C');
+    assert.equal(f.w.document.querySelector('textarea').value, '');
+    assert.equal(f.w.requests.length, 0);
   } finally { await f.close(); }
 });

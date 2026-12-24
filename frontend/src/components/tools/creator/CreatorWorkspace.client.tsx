@@ -1,14 +1,18 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { CheckCircle2, Download, Loader2, Plus, RotateCcw } from 'lucide-react';
 import { useRequireAuth } from '@/hooks/useRequireAuth';
 import { useI18n } from '@/lib/i18n/I18nProvider';
 import { suggestDownloadFilename, triggerAppDownload } from '@/lib/download';
-import { CREATOR_DEFAULT_SETTINGS, CREATOR_FOCUS_DURATION, CREATOR_PHOTO_FOCUS_PROFILE, CREATOR_VIDEO_FOCUS_PROFILE, creatorSegmentSchema, creatorOperationInputSchema, type CreatorAvailableProfile, type CreatorOperationResult, type CreatorSourceInput, type CreatorToolId } from '@/lib/toolbox/creator-tools';
+import { creatorClipMethods, isExtendedLipProfile, lipProfile, MOTION_CONTROL, MOTION_GUIDANCE, PRODUCT_RESTYLE } from '@/lib/toolbox/creator-clip-methods';
+import { creatorClipSummary, creatorClipTiming } from './creator-clip-timing';
+import { creatorPhotoProfile, CREATOR_DEFAULT_SETTINGS, CREATOR_FOCUS_DURATION, CREATOR_PHOTO_FOCUS_PROFILE, CREATOR_VIDEO_FOCUS_PROFILE, creatorSegmentSchema, creatorOperationInputSchema, type CreatorAvailableProfile, type CreatorOperationResult, type CreatorSourceInput, type CreatorToolId } from '@/lib/toolbox/creator-tools';
 import { ToolMediaHandoff } from '@/components/library/ToolMediaHandoff.client';
 import { MediaDestinationActions } from '@/components/library/MediaDestinationActions.client';
-import { ToolAuthNotice, ToolWorkbench } from '../ToolWorkbench';
+import { creatorGuestDraft } from './creator-guest-draft';
+import { useToolGuestSettings } from '../useToolGuestSettings';
+import { ToolAuthNotice, ToolPreviewGuide, ToolWorkbench } from '../ToolWorkbench';
 import { CreatorArtwork } from '../creator-marketing/CreatorArtwork';
 import { CreatorWorkbench, CreatorInspiration } from './CreatorWorkbench.client';
 import { creatorExperienceCopy } from './creator-experience-copy';
@@ -32,13 +36,29 @@ type FocusKind = 'image' | 'video';
 type CreatorWorkspaceProps = { toolId: CreatorToolId; lipVideoEnabled?: boolean; executionEnabled?: boolean; initialOperationId?: string; initialFocusKind?: FocusKind; motionControlEnabled?: boolean; profiles?: CreatorAvailableProfile[] };
 export default function CreatorWorkspace({ toolId, lipVideoEnabled = true, executionEnabled = true, initialOperationId, initialFocusKind, motionControlEnabled = false, profiles }: CreatorWorkspaceProps) {
   const auth = useRequireAuth({ redirectIfLoggedOut:false }), { locale } = useI18n();
-  return <CreatorSession key={`${auth.user?.id ?? 'guest'}:${toolId}:${initialOperationId ?? ''}:${initialFocusKind ?? ''}`} userId={auth.user?.id} locale={locale} toolId={toolId} lipVideoEnabled={lipVideoEnabled} executionEnabled={executionEnabled} initialOperationId={initialOperationId} initialFocusKind={initialFocusKind} motionControlEnabled={motionControlEnabled} profiles={profiles} />;
+  return <CreatorSession authLoading={auth.loading} key={`${auth.user?.id ?? 'guest'}:${toolId}:${initialOperationId ?? ''}:${initialFocusKind ?? ''}`} userId={auth.user?.id} locale={locale} toolId={toolId} lipVideoEnabled={lipVideoEnabled} executionEnabled={executionEnabled} initialOperationId={initialOperationId} initialFocusKind={initialFocusKind} motionControlEnabled={motionControlEnabled} profiles={profiles} />;
 }
-export function CreatorSession({ toolId, userId, locale, lipVideoEnabled = true, executionEnabled = true, initialOperationId, initialFocusKind = 'video', motionControlEnabled = false, profiles }: CreatorWorkspaceProps & { userId?: string; locale: string }) {
+export function CreatorSession({ toolId, userId, authLoading, locale, lipVideoEnabled = true, executionEnabled = true, initialOperationId, initialFocusKind = 'video', motionControlEnabled = false, profiles }: CreatorWorkspaceProps & { userId?: string; locale: string; authLoading?: boolean }) {
   const copy = creatorWorkspaceCopy(locale), experience = creatorExperienceCopy(locale), operation = useCreatorOperation<CreatorReadableResult>({ userId,toolId,family:'creator',executionEnabled,initialOperationId });
-  const [motionProfileId,setMotionProfileId] = useState(motionControlEnabled ? 'motion-kling-v3-v1' : 'motion-wan-reference-v1');
+  const clipMethods = creatorClipMethods(toolId, profiles, motionControlEnabled);
+  const [longTake, setLongTake] = useState(false);
+  const [clipProfile, setClipProfile] = useState(clipMethods[0]);
   const [focusKind, setFocusKind] = useState<FocusKind>(initialFocusKind);
   const [settings,setSettings] = useState<Record<string,string>>(() => ({ ...CREATOR_DEFAULT_SETTINGS[toolId] }));
+  const portraitDirection = useRef('');
+  useToolGuestSettings<{ settings: Record<string, string>; clipProfile?: string; longTake: boolean }>({
+    surface: `/app/tools/${toolId}`, owner: userId, skip: authLoading || Boolean(initialOperationId),
+    build: () => longTake || clipProfile !== clipMethods[0] || JSON.stringify(settings) !== JSON.stringify(CREATOR_DEFAULT_SETTINGS[toolId])
+      ? { settings, clipProfile, longTake } : null,
+    parse: value => creatorGuestDraft(toolId, value),
+    restore: draft => {
+      if (draft.clipProfile && !clipMethods.includes(draft.clipProfile)) return;
+      if (draft.longTake && !profiles?.some(p => p.id === lipProfile(draft.settings.mode, true) && p.deploymentGateOpen)) return;
+      setSettings(draft.settings);
+      setLongTake(draft.longTake);
+      if (draft.clipProfile) setClipProfile(draft.clipProfile);
+    },
+  });
   const [sources,setSources] = useState<Partial<Record<Role,CreatorSource>>>({}), [segments,setSegments] = useState<Partial<Record<Role,SegmentDraft>>>({});
   const [uploadBusy,setUploadBusy] = useState(false), [view,setView] = useState<'source'|'result'|'compare'>(toolId === 'product-video-editor' || toolId === 'video-focus-fix' ? 'compare' : 'result');
   const [validation,setValidation] = useState(false), [unavailableSources,setUnavailableSources] = useState<Role[]>([]);
@@ -51,8 +71,11 @@ export function CreatorSession({ toolId, userId, locale, lipVideoEnabled = true,
       else missing.push(item.role);
       if (item.segment) ranges[item.role] = {enabled:true,start:String(item.segment.startSec),end:String(item.segment.endSec)};
     }
+    portraitDirection.current = '';
     setSources(restored); setSegments(ranges); setUnavailableSources(missing); setSettings({...input.data.settings});
-    if (input.data.toolId === 'motion-transfer' && input.data.profileId) setMotionProfileId(input.data.profileId);
+    if (input.data.toolId === 'lip-sync') setLongTake(isExtendedLipProfile(input.data.profileId));
+    if (input.data.toolId === 'motion-transfer') setClipProfile(input.data.profileId ?? MOTION_GUIDANCE);
+    if (input.data.toolId === 'product-video-editor') setClipProfile(input.data.profileId ?? PRODUCT_RESTYLE);
     if (input.data.toolId === 'video-focus-fix') setFocusKind(input.data.inputs[0]?.source.kind === 'image' ? 'image' : 'video');
   }, [operation.readContext,toolId,copy.source]);
   const disabled = operation.busy || operation.running || uploadBusy;
@@ -61,17 +84,26 @@ export function CreatorSession({ toolId, userId, locale, lipVideoEnabled = true,
   const focusCopy = videoFocusWorkspaceCopy(locale);
   const supportsComparison = focus || toolId === 'product-video-editor';
   const focusPhoto = focus && focusKind === 'image';
-  const profileId = focus ? focusPhoto ? CREATOR_PHOTO_FOCUS_PROFILE : CREATOR_VIDEO_FOCUS_PROFILE : motion ? motionProfileId : lip ? settings.mode === 'video' ? 'lip-video-wan-v1' : 'lip-photo-wan-v1' : photo ? settings.model === 'nano-banana-2' ? 'product-photo-nano-v1' : 'product-photo-gpt-v1' : 'product-video-wan-v1';
+  const profileId = focus ? focusPhoto ? CREATOR_PHOTO_FOCUS_PROFILE : CREATOR_VIDEO_FOCUS_PROFILE
+    : lip ? lipProfile(settings.mode, longTake)
+    : photo ? creatorPhotoProfile(settings.model) : clipProfile;
   const profile = profiles?.find(value => value.id === profileId);
+  const allowLongTake = lip && profiles?.some(value => value.toolId === 'lip-sync'
+    && value.id === lipProfile(settings.mode, true) && value.deploymentGateOpen);
+
   const sourceKind = focus ? focusKind : supportsComparison || (lip && settings.mode === 'video') ? 'video' : 'image';
   const output = operation.result?.outputs[0], source = sources.source;
   const outputReadUrl = output?.readUrl === undefined ? output?.originalUrl : output.readUrl;
   const outputPoster = output?.thumbnailReadUrl === undefined ? output?.thumbnailUrl : output.thumbnailReadUrl;
   useEffect(() => { if (operation.result) setView(supportsComparison ? 'compare' : 'result'); }, [operation.result,supportsComparison]);
-  const videoClosed = lip && settings.mode === 'video' && !lipVideoEnabled;
+  const videoClosed = lip && ((settings.mode === 'video' && !lipVideoEnabled) || (longTake && !allowLongTake));
   function changed() { operation.invalidate(); setValidation(false); }
   function changeSettings(patch: Record<string,string>) {
-    if (disabled) return; changed(); setSettings(value => ({ ...value,...patch,...patch.mode === 'video' ? {instruction:''} : {} }));
+    if (disabled || patch.mode === settings.mode && patch.mode !== undefined) return;
+    if (patch.mode && !profiles?.some(p => p.id === lipProfile(patch.mode, true) && p.deploymentGateOpen)) setLongTake(false);
+    if (patch.mode === 'video') portraitDirection.current = settings.instruction;
+    const direction: Record<string, string> = patch.mode === 'video' ? { instruction: '' } : patch.mode === 'photo' ? { instruction: portraitDirection.current } : {};
+    changed(); setSettings(value => ({ ...value, ...patch, ...direction }));
     if (patch.mode) { setSources(value => ({ ...value,source:undefined })); setSegments(value => ({ ...value,source:undefined })); }
   }
   function changeSource(role: Role, next: CreatorSource | null) {
@@ -89,8 +121,12 @@ export function CreatorSession({ toolId, userId, locale, lipVideoEnabled = true,
     return [{ role,source:selected.ref,...range?.enabled ? { segment:{startSec:range.start === '' ? NaN : Number(range.start),endSec:range.end === '' ? NaN : Number(range.end)} } : {} }];
   });
   const block = creatorOperationInputSchema.safeParse({ version:1,toolId,profileId,inputs,settings });
-  const lipTiming = lip ? getCreatorLipTiming(settings.mode, sources, segments) : undefined;
-  const timingError = lipTiming ? creatorLipTimingMessage(locale, lipTiming) : undefined;
+  const lipTiming = lip ? getCreatorLipTiming(settings.mode, sources, segments, longTake) : undefined;
+  const clipRole = motion ? 'motion' : 'source';
+  const clip = clipMethods.length ? creatorClipSummary(locale, creatorClipTiming(
+    profileId, sources[clipRole], segments[clipRole], settings.orientation,
+  )) : undefined;
+  const timingError = lipTiming ? creatorLipTimingMessage(locale, lipTiming) : clip?.error;
   const sourceLabel = focus ? focusPhoto ? focusCopy.photoSource : focusCopy.source : photo ? experience.photoSource : lip ? sourceKind === 'video' ? experience.lipVideoSource : experience.portraitSource : motion ? experience.characterSource : experience.videoSource;
   const sourceHint = focus ? undefined : photo ? experience.photoHint : lip ? sourceKind === 'video' ? experience.videoHint : experience.faceHint : motion ? experience.characterHint : experience.videoHint;
   const selectedRange = segments.source?.enabled ? segments.source : undefined;
@@ -122,14 +158,36 @@ export function CreatorSession({ toolId, userId, locale, lipVideoEnabled = true,
   const sourcePanel = <div className={styles.sourceGroup} data-paired={focus || lip || motion}>
       {focus ? <div className={styles.segmented}>{(['image', 'video'] as const).map(kind => <button type="button" key={kind} aria-pressed={focusKind === kind} disabled={disabled} onClick={() => changeFocusKind(kind)}>{kind === 'image' ? copy.photo : copy.video}</button>)}</div> : null}
       {lip ? <div className={styles.segmented}>{(['photo','video'] as const).map(mode => <button type="button" key={mode} aria-pressed={settings.mode === mode} disabled={disabled} onClick={() => changeSettings({mode})}>{copy[mode]}</button>)}</div> : null}
+      {lip && (allowLongTake || longTake) ? (
+        <label className={styles.take}>{copy.takeLength}
+          <select aria-label={copy.takeLength} value={longTake ? 'long' : 'short'} disabled={disabled}
+            onChange={event => {
+              const next = event.target.value === 'long';
+              if ((!allowLongTake && next) || next === longTake || disabled) return;
+              changed();
+              setLongTake(next);
+            }}>
+            <option value="short">{copy.takeShort}</option>
+            <option value="long" disabled={!allowLongTake}>{copy.takeLong}</option>
+          </select>
+          {longTake && <span className={styles.notice}>{settings.mode === 'video' ? copy.longVideo : copy.longAudio}</span>}
+        </label>
+      ) : null}
       {sourcePicker('source',sourceKind)}{lip ? sourcePicker('audio','audio') : motion ? sourcePicker('motion','video') : photo ? <details className={styles.optionalSource}><summary><Plus size={16} aria-hidden="true" />{experience.addStyle}</summary>{sourcePicker('style','image')}</details> : null}
+      {clip?.error || clip?.text ? <p role="status" className={clip.error ? styles.error : styles.notice}>{clip.error ?? clip.text}</p> : null}
       {lipTiming ? <CreatorLipDurationSummary locale={locale} timing={lipTiming} video={settings.mode === 'video'} disabled={disabled} onAdapt={ranges => { if (disabled) return; changed(); setSegments(value => ({...value,...ranges})); }} /> : null}
-      {!focus ? <p className={styles.notice}>{copy.preserved}</p> : null}
+      {!userId ? <ToolAuthNotice locale={locale} path={`/app/tools/${toolId}${focusPhoto ? '?kind=image' : ''}`} /> : null}
+      {!focus && userId ? <p className={styles.notice}>{copy.preserved}</p> : null}
     </div>;
-  const settingsPanel = <div className={styles.settings}>{!focusPhoto ? <CreatorSettings locale={locale} toolId={toolId} settings={settings} onChange={changeSettings} disabled={disabled} profile={profile} motionProfileId={motionProfileId} motionControlEnabled={motionControlEnabled} onMotionProfileChange={id => {changed();setMotionProfileId(id);if(id === 'motion-kling-v3-v1')setSettings(value => ({...value,resolution:'720p'}));}} /> : null}
-      {videoClosed ? null : lip || motion || toolId === 'product-video-editor' ? <p className={styles.notice}>{lip ? settings.mode === 'video' ? copy.lipVideoRange : copy.lipRange : motion && motionProfileId === 'motion-kling-v3-v1' ? `${copy.motionRange} 2–${profile?.constraints.duration?.maxByOrientation?.[settings.orientation as 'image'|'video'] ?? (settings.orientation === 'image' ? 10 : 30)} ${copy.seconds}.` : copy.segmentRequired}</p> : null}
+  const settingsPanel = <div className={styles.settings}>{!focusPhoto ? <CreatorSettings locale={locale} toolId={toolId} settings={settings} onChange={changeSettings} disabled={disabled} profile={profile} clipProfile={profileId} clipMethods={clipMethods} onClipProfileChange={id => {
+        if (disabled || !clipMethods.includes(id)) return;
+        changed();
+        setClipProfile(id);
+        if (id === MOTION_CONTROL) setSettings(value => ({ ...value, resolution: '720p' }));
+      }} /> : null}
+      {!videoClosed && lip && !longTake ? <p className={styles.notice}>{settings.mode === 'video' ? copy.lipVideoRange : copy.lipRange}</p> : null}
       {validation ? <p className={styles.error} role="alert">{copy.validation}</p> : null}
-      <CreatorOperationPanel locale={locale} operation={operation} disabledReason={disabledReason} showPriceHint={!focus} disabled={!executionEnabled || !userId || uploadBusy || videoClosed || profile?.deploymentGateOpen === false || !block.success || Boolean(timingError || focusDurationIssue)} onPrepare={() => { if (!block.success || timingError || focusDurationIssue) {setValidation(true);return;} void operation.prepare(block.data); }} />
+      {userId && <CreatorOperationPanel locale={locale} operation={operation} disabledReason={disabledReason} showPriceHint={!focus} disabled={!executionEnabled || !userId || uploadBusy || videoClosed || profile?.deploymentGateOpen === false || !block.success || Boolean(timingError || focusDurationIssue)} onPrepare={() => { if (!block.success || timingError || focusDurationIssue) {setValidation(true);return;} void operation.prepare(block.data); }} />}
     </div>;
   const preview = <div className={styles.stage}>{operation.running && !focus ? <div className={styles.stageStatus} role="status"><Loader2 size={18} className={styles.spinner} aria-hidden="true" />{operation.needsAttention ? copy.verifying : copy.working}</div> : output ? <div className={styles.stageStatus} role="status"><CheckCircle2 size={18} aria-hidden="true" />{experience.resultReady}</div> : null}{source || output ? <>{(!focus || output) ? <div className={styles.stageHeading}><div className={styles.segmented}>
       {(['source','result'] as const).map(mode => <button type="button" key={mode} aria-pressed={activeView === mode} disabled={mode === 'result' ? !output : !source} onClick={() => setView(mode)}>{mode === 'source' ? sourceLabelForPreview : resultLabelForPreview}</button>)}
@@ -138,13 +196,14 @@ export function CreatorSession({ toolId, userId, locale, lipVideoEnabled = true,
       ? <CreatorFocusPhotoComparison key={operation.readRevision} locale={locale} source={source} resultUrl={outputReadUrl} onRetry={operation.retry} />
       : <CreatorVideoComparison key={operation.readRevision} locale={locale} sourceLabel={sourceLabelForPreview} resultLabel={resultLabelForPreview} sourceMedia={source} sourceUrl={source.url} resultUrl={outputReadUrl} sourcePoster={source.thumbnailUrl} resultPoster={outputPoster} sourceStartSec={selectedRange ? Number(selectedRange.start) : 0} sourceEndSec={selectedRange ? Number(selectedRange.end) : undefined} onRetry={operation.running ? undefined : operation.retry} />)
       : <CreatorMediaPreview key={operation.readRevision} locale={locale} source={displayedResult ? undefined : source} url={displayedResult ? outputReadUrl ?? undefined : source?.url} kind={displayedResult ? output.kind : sourceKind} poster={displayedResult ? outputPoster : source?.thumbnailUrl} name={source?.name} segment={focus && !displayedResult ? focusRange : undefined} unavailable={Boolean(displayedResult && !outputReadUrl)} onRetry={displayedResult || (focus && output) ? operation.retry : undefined} />}</> : focus ? <CreatorArtwork id={toolId} alt={experience.presentation} priority className={styles.focusPoster} sizes="(max-width: 760px) calc(100vw - 32px), 65vw" /> : <CreatorInspiration locale={locale} toolId={toolId} />}
+      {focus && !source && !output && <ToolPreviewGuide locale={locale} visual="video-focus-fix" photo={focusPhoto} />}
       {sources.audio && !displayedResult ? <div className={styles.actions}><CreatorMediaPreview locale={locale} source={sources.audio} url={sources.audio.url} kind="audio" name={copy.audio} /></div> : null}
       {sources.motion && !displayedResult ? <><p className={styles.stageHeading}>{copy.sourceLabels.motion}</p><CreatorMediaPreview locale={locale} source={sources.motion} url={sources.motion.url} kind="video" poster={sources.motion.thumbnailUrl} /></> : null}
       {output ? <div className={styles.resultSection}>{!focus ? <><h2>{experience.resultActions}</h2><p>{experience.savedMedia} <Link href={`/app/library?view=saved&kind=${output.kind}`} prefetch={false}>{experience.openMedia}</Link></p></> : null}<div className={`${styles.actions} ${styles.resultActions}`}><button type="button" disabled={!outputReadUrl} onClick={() => {if(outputReadUrl)triggerAppDownload(outputReadUrl,suggestDownloadFilename(output.originalUrl,toolId));}}><Download size={17} aria-hidden="true" />{copy.download}</button>
         <MediaDestinationActions presentation="creator" locale={locale} userId={userId} asset={{id:output.asset.type === 'asset' ? output.asset.assetId : output.asset.outputId,url:output.originalUrl,kind:output.kind,thumbUrl:output.thumbnailUrl,jobId:operation.result!.jobId,sourceOutputId:output.asset.type === 'job-output' ? output.asset.outputId : null}} />
       </div><button type="button" className={styles.startAnother} disabled={disabled} onClick={operation.reset}><RotateCcw size={16} aria-hidden="true" />{copy.newResult}</button></div> : null}
     </div>;
-  const notices = <>{(!executionEnabled || (focus && profile?.deploymentGateOpen === false)) ? <p className={styles.notice} role="status">{focus ? focusCopy.unavailable : copy.executionClosed}</p> : null}{!userId ? <ToolAuthNotice locale={locale} path={`/app/tools/${toolId}${focusPhoto ? '?kind=image' : ''}`} /> : null}
+  const notices = <>{(!executionEnabled || (focus && profile?.deploymentGateOpen === false)) ? <p className={styles.notice} role="status">{focus ? focusCopy.unavailable : copy.executionClosed}</p> : null}
     <ToolMediaHandoff userId={userId} destination={toolId} locale={locale} disabled={disabled} onSelect={asset => {
       const role: Role = lip && asset.kind === 'audio' ? 'audio' : motion && asset.kind === 'video' ? 'motion' : 'source';
       if (focus) {
@@ -157,7 +216,7 @@ export function CreatorSession({ toolId, userId, locale, lipVideoEnabled = true,
       changeSource(role,selectCreatorSource(asset,asset.kind));
     }} />
   </>;
-  return focus ? <ToolWorkbench locale={locale} title={copy.titles[toolId]}
+  return focus ? <ToolWorkbench locale={locale} visual="video-focus-fix" title={copy.titles[toolId]}
     source={<div className={styles.focusControls}>{sourcePanel}{settingsPanel}</div>} preview={preview}>{notices}</ToolWorkbench>
     : <CreatorWorkbench locale={locale} toolId={toolId} title={copy.titles[toolId]} activeStep={output || operation.running ? 2 : source ? 1 : 0}
       source={sourcePanel} settings={settingsPanel} preview={preview}>{notices}</CreatorWorkbench>;

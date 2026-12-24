@@ -1,19 +1,24 @@
 'use client';
 /* eslint-disable @next/next/no-img-element */
 import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
-import { Clapperboard, Plus, Download, Upload, X } from 'lucide-react';
+import { Plus, Download, X } from 'lucide-react';
 import type { StudioCopy } from '../_lib/character-studio-copy';
 import type { StudioRecastSelection } from '@/types/character-studio';
 import { buildRecastBrief, isRecastAudioFile } from '@/lib/character-studio-recast';
 import { CharacterStudioRecastDirection } from './CharacterStudioRecastDirection.client';
-import { getRecastTiming } from '@/lib/character-studio-recast-timing';
+import { RecastOutputFormat } from './RecastOutputFormat.client';
+import { RecastVideoInput } from './RecastMethod.client';
+import { RecastPreview, RecastIllustration } from './RecastPreview.client';
+import { recastMethodCopy } from '../_lib/recast-method-copy';
+import { HAPPYWAN_MAX_DURATION_SEC } from '@/lib/happywan';
+import { RECAST_MAX_SOURCE_SECONDS, getRecastTiming } from '@/lib/character-studio-recast-timing';
 import { CharacterStudioRecastTiming } from './CharacterStudioRecastTiming.client';
 import {
-  CharacterStudioRecastPassage,
   RecastPassageDialog,
-  RecastPassagePlayer,
 } from './CharacterStudioRecastPassage.client';
 import { passageSeconds, useRecastTrack } from './useRecastTrack';
+import { guestRecastChoices, parseGuestRecast } from '../_lib/character-guest-settings';
+import { useToolGuestSettings } from '../../useToolGuestSettings';
 import { useRecastDraft } from '../_hooks/useRecastDraft';
 import { draftImage, draftTrack, hasRecastDraft, restoreDraftImage, type RecastDraft } from '../_lib/recast-draft-store';
 import { getRecastSessionCopy } from '../_lib/recast-session-copy';
@@ -25,13 +30,13 @@ import { CharacterStudioRecastReadiness } from './CharacterStudioRecastReadiness
 import type { RecastCharacterLibraryAccess } from './CharacterStudioRecastCharacterPicker.client';
 import type { RecastImage as LocalMedia, UploadCache } from '../_lib/recast-submit';
 import {
-  RECAST_RESOLUTIONS,
-  RECAST_FRAMINGS,
+  type RecastMethod as Method,
   type RecastFraming,
   type RecastResolution,
 } from '@/lib/character-studio-recast-format';
 
 type RecastProps = {
+  initialMethod?: Method;
   copy: StudioCopy;
   navigation: ReactNode;
   active: boolean;
@@ -59,6 +64,7 @@ function RecastSession(props: RecastProps) {
   }
   if (draft.initial === undefined) return <div>{props.navigation}<p role="status">{copy.loading}</p></div>;
   return <><RecastScene {...props} key={draft.epoch}
+    initialMethod={draft.epoch === 0 && !draft.initial ? props.initialMethod : undefined}
     selection={props.selection === ignoredSelection.current ? null : props.selection}
     initialDraft={draft.initial} onDraft={draft.change} locked={draft.locked} onLock={draft.setLocked}
     clearing={draft.clearing} storageError={draft.status === 'error'}
@@ -73,7 +79,7 @@ function RecastSession(props: RecastProps) {
   </>;
 }
 
-function RecastScene({ copy, navigation, active, selection, characterLibrary,
+function RecastScene({ copy, initialMethod, navigation, active, selection, characterLibrary,
   initialDraft, onDraft, onNew, locked, onLock, clearing, storageError,
 }: RecastProps & {
   initialDraft: RecastDraft | null;
@@ -138,14 +144,38 @@ function RecastScene({ copy, navigation, active, selection, characterLibrary,
   const [manualSeconds, setManualSeconds] = useState<number | null>(initialDraft?.manualSeconds ?? null);
   const [resolution, setResolution] = useState<RecastResolution>(initialDraft?.resolution ?? '720p');
   const [aspectRatio, setAspectRatio] = useState<RecastFraming>(initialDraft?.aspectRatio ?? 'auto');
-  const snapshot = useMemo<RecastDraft>(() => ({ version: 1,
+  // A restored scene keeps its previous timing contract. New video takes inherit
+  // timing unless the user already chose manual framing or a manual length.
+  const [preference, setPreference] = useState<Method | null>(initialDraft?.method ?? (initialDraft?.video ? 'direct' : initialMethod ?? null));
+  const videoMethod = preference ?? (manualSeconds === null && aspectRatio === 'auto' ? 'match' : 'direct');
+  const method: Method = video ? videoMethod : preference ?? 'direct';
+  const matched = method === 'match';
+  const framing = matched ? 'auto' : aspectRatio;
+  const labels = recastMethodCopy(copy.recastLocale);
+  const passageHint = labels.passage.replace('{max}', String(matched ? HAPPYWAN_MAX_DURATION_SEC : RECAST_MAX_SOURCE_SECONDS));
+  const snapshot = useMemo<RecastDraft>(() => ({ version: 1, method: video ? method : preference ?? undefined,
     portrait: draftImage(portrait), product: draftImage(product), video: draftTrack(video), audio: draftTrack(audio),
     prompt, dialogue, manualSeconds, resolution, aspectRatio,
-  }), [portrait, product, video, audio, prompt, dialogue, manualSeconds, resolution, aspectRatio]);
+  }), [portrait, product, video, audio, prompt, dialogue, manualSeconds, resolution, aspectRatio, method, preference]);
   const dirty = hasRecastDraft(snapshot);
+  const guest = characterLibrary && !characterLibrary.userId ? characterLibrary : null;
+  useToolGuestSettings({
+    surface: '/app/tools/character-builder', owner: characterLibrary?.userId ?? undefined, skip: !active || !characterLibrary,
+    build: () => dirty || preference ? guestRecastChoices(snapshot) : null, parse: parseGuestRecast,
+    restore: (choices) => {
+      if (initialDraft || dirty || locked) return;
+      setPrompt(choices.prompt);
+      setDialogue(choices.dialogue);
+      setManualSeconds(choices.manualSeconds);
+      setResolution(choices.resolution);
+      setAspectRatio(choices.aspectRatio);
+      setPreference(choices.method ?? null);
+    },
+  });
   useEffect(() => onDraft(dirty ? snapshot : null), [snapshot, dirty, onDraft]);
   const uploads = useRef<UploadCache>(new WeakMap());
   const timing = getRecastTiming({
+    method,
     sourceSeconds: passageSeconds(video),
     audioSeconds: passageSeconds(audio),
     dialogue,
@@ -154,7 +184,7 @@ function RecastScene({ copy, navigation, active, selection, characterLibrary,
   const mode = video ? 'v2v' : audio || product ? 'ref2v' : 'i2v';
   const hasDirection = Boolean(video || prompt.trim() || dialogue.trim() || audio);
   const unresolved = [video, audio].find((track) => track && !track.range);
-  const canEstimate = !unresolved && !editing;
+  const canEstimate = !unresolved && !editing && (!matched || Boolean(video));
   const canExport = Boolean(portrait && hasDirection && canEstimate && timing.valid);
   const videoInput = useRef<HTMLInputElement>(null);
   const imageInput = useRef<HTMLInputElement>(null);
@@ -205,7 +235,8 @@ function RecastScene({ copy, navigation, active, selection, characterLibrary,
     if (!canExport || !portrait) return;
     const brief = buildRecastBrief({
       resolution,
-      aspectRatio,
+      aspectRatio: framing,
+      method,
       source: video?.name,
       durationSec: timing.seconds,
       sourceDurationSec: passageSeconds(video) ?? undefined,
@@ -224,17 +255,22 @@ function RecastScene({ copy, navigation, active, selection, characterLibrary,
     link.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
+  const exampleProps = { copy, disabled: locked || !active, prompt, onDirection: (text: string) => {
+    if (locked || prompt.trim()) return;
+    setPrompt(text);
+    focusRequired(directionSection.current?.querySelector('textarea'));
+  } };
   return (
-    <div ref={readerRoot} className="grid h-full min-h-0 gap-3 lg:grid-cols-[340px_minmax(0,1fr)]">
-      <aside className="flex min-h-0 min-w-0 flex-col overflow-hidden rounded-2xl border border-border bg-surface">
+    <div ref={readerRoot} className="grid h-full min-h-0 grid-rows-[minmax(0,1fr)] gap-3 lg:grid-cols-[minmax(340px,31%)_minmax(0,1fr)]">
+      <aside aria-label="MaxVideoAI Recast" className="flex min-h-0 min-w-0 flex-col overflow-y-auto rounded-2xl border border-border bg-surface lg:overflow-hidden">
         {navigation}
         <fieldset
           disabled={locked}
-          className="min-h-0 min-w-0 flex-1 space-y-5 overflow-y-auto overscroll-contain px-4 pb-4"
+          className="min-h-0 min-w-0 flex-none space-y-4 px-4 pb-4 lg:flex-1 lg:overflow-y-auto lg:overscroll-contain"
         >
           <div className="pt-1">
             <div className="flex items-center justify-between gap-2">
-              <h2 className="text-sm font-semibold">MaxVideoAI Recast</h2>
+              <h2 className="text-lg font-bold tracking-tight">MaxVideoAI Recast</h2>
               <button type="button" data-recast-new disabled={locked || clearing} onClick={() => onNew(dirty)}
                 className="flex min-h-9 shrink-0 items-center gap-1 rounded-lg border border-border px-2 text-xs disabled:opacity-50">
                 <Plus size={13} aria-hidden="true" />{sessionCopy.newScene}
@@ -245,28 +281,9 @@ function RecastScene({ copy, navigation, active, selection, characterLibrary,
             {locked && blockedSelection && <p data-recast-locked-selection role="alert" className="mt-2 text-xs text-text-secondary">{sessionCopy.lockedSelection}</p>}
             <p className="mt-2 text-xs leading-relaxed text-text-secondary">{copy.recastDraft}</p>
           </div>
-          <section>
-            <h3 className="mb-2 text-xs font-medium text-text-secondary">
-              01 · {copy.sourceVideo} · {copy.optional}
-            </h3>
-            {video ? (
-              <CharacterStudioRecastPassage
-                kind="video"
-                control={videoControl}
-                copy={copy}
-                label={copy.sourceVideo}
-              />
-            ) : (
-              <button
-                type="button"
-                onClick={() => videoInput.current?.click()}
-                className="flex min-h-32 w-full flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-border bg-bg text-sm hover:border-brand"
-              >
-                <Upload size={24} />
-                {copy.addVideo}
-              </button>
-            )}
-          </section>
+          {active && !video && !portrait && !product && <RecastIllustration compact {...exampleProps} />}
+          <RecastVideoInput copy={copy} control={videoControl} method={videoMethod} explicit={Boolean(preference)}
+            onSelect={() => videoInput.current?.click()} onChange={setPreference} />
           <div ref={portraitSection}>
             <CharacterStudioRecastPortrait
               portrait={portrait} copy={copy} active={active} access={characterLibrary}
@@ -360,47 +377,24 @@ function RecastScene({ copy, navigation, active, selection, characterLibrary,
           <button type="button" aria-expanded={outputOpen} aria-controls="recast-output-settings" disabled={locked}
             onClick={() => setOutputOpen(value => !value)}
             className="flex min-h-9 w-full items-center justify-between gap-2 text-xs lg:hidden">
-            <span>{sessionCopy.settings}</span><span>{resolution} · {aspectRatio} · {timing.seconds} s {outputOpen ? '−' : '+'}</span>
+            <span>{sessionCopy.settings}</span><span>{resolution} · {matched ? labels.sourceFrame : framing} · {timing.seconds} s {outputOpen ? '−' : '+'}</span>
           </button>
           <fieldset disabled={locked} className="space-y-2">
-            <div id="recast-output-settings" className={`grid-cols-2 gap-2 lg:grid ${outputOpen ? 'grid' : 'hidden'}`}>
-              <label className="text-xs">
-                {copy.outputResolution}
-                <select
-                  className="block w-full rounded-md border border-border bg-surface p-1"
-                  value={resolution}
-                  onChange={(e) => setResolution(e.target.value as RecastResolution)}
-                >
-                  {RECAST_RESOLUTIONS.map((r) => (
-                    <option key={r}>{r}</option>
-                  ))}
-                </select>
-              </label>
-              <label className="text-xs">
-                {copy.outputFraming}
-                <select
-                  className="block w-full rounded-md border border-border bg-surface p-1"
-                  value={aspectRatio}
-                  onChange={(e) => setAspectRatio(e.target.value as RecastFraming)}
-                >
-                  {RECAST_FRAMINGS.map((r) => (
-                    <option key={r} value={r}>
-                      {r === 'auto' ? 'Auto' : r}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            </div>
+            <RecastOutputFormat copy={copy} outputOpen={outputOpen} resolution={resolution} aspectRatio={aspectRatio}
+              setResolution={setResolution} setAspectRatio={setAspectRatio} matched={matched} />
             <CharacterStudioRecastTiming
+              method={method}
+              hasProduct={Boolean(product)}
               settingsVisible={outputOpen || !timing.valid}
               showPrice={!reviewed}
+              guest={Boolean(guest)}
               resolution={resolution}
-              aspectRatio={aspectRatio}
+              aspectRatio={framing}
               copy={copy}
               timing={timing}
               hasVideo={Boolean(video)}
               pendingHint={
-                unresolved ? (unresolved.originalSeconds ? copy.passageNeeded : copy.readDuration) : editing ? copy.passageNeeded : null
+                unresolved ? (unresolved.originalSeconds ? passageHint : copy.readDuration) : editing ? passageHint : matched && !video ? copy.addVideo : null
               }
               sourceSeconds={passageSeconds(video)}
               hasAudio={Boolean(audio || dialogue.trim())}
@@ -410,32 +404,29 @@ function RecastScene({ copy, navigation, active, selection, characterLibrary,
               ready={active && canEstimate}
             />
           </fieldset>
+          {guest ? <div className="space-y-2">
+            {portrait || video || audio || product ? <p className="text-xs text-text-secondary">{copy.reselectFiles}</p> : null}
+            <button type="button" onClick={guest.onSignIn} data-recast-sign-in
+              className="min-h-12 w-full rounded-xl bg-brand px-3 text-sm font-semibold text-on-brand">{copy.signInForQuote}</button>
+          </div> : <>
           <CharacterStudioRecastReadiness
             id={readinessId}
             locale={copy.recastLocale}
             missingCharacter={!portrait}
-            missingDirection={!hasDirection}
+            missingDirection={!hasDirection && !matched}
             pending={unresolved && !unresolved.originalSeconds ? 'reading' : unresolved || editing ? 'passage' : null}
-            invalidDuration={!timing.valid}
+            invalidDuration={!timing.valid && !(matched && (unresolved || editing))}
+            durationHint={matched ? video ? labels.matchInvalid : copy.addVideo : timing.longTrack ? labels.directLimit : undefined}
             onCharacter={() => focusRequired(portraitSection.current?.querySelector('button'))}
             onDirection={() => focusRequired(directionSection.current?.querySelector('textarea'))}
             onPassage={() => (videoControl.editing || video && !video.range ? videoControl : audioControl).setEditing(true)}
-            onDuration={() => focusRequired(readerRoot.current?.querySelector('#recast-duration'))}
+            onDuration={() => timing.longTrack ? (timing.longTrack === 'video' ? videoControl : audioControl).setEditing(true)
+              : focusRequired(readerRoot.current?.querySelector(matched ? video ? '[data-recast-method] button' : '[data-recast-import-video]' : '#recast-duration'))}
           />
           <CharacterStudioRecastSubmit
             key={JSON.stringify([
-              portrait?.url,
-              portrait?.jobId,
-              product?.url,
-              video?.url,
-              video?.range,
-              audio?.url,
-              audio?.range,
-              prompt,
-              dialogue,
-              timing.seconds,
-              resolution,
-              aspectRatio,
+              portrait?.url, portrait?.jobId, product?.url, video?.url, video?.range, audio?.url, audio?.range,
+              prompt, dialogue, timing.seconds, resolution, framing, method,
             ])}
             copy={copy}
             blockedReasonId={active && !canExport ? readinessId : undefined}
@@ -445,19 +436,13 @@ function RecastScene({ copy, navigation, active, selection, characterLibrary,
             setup={
               active && canExport && portrait
                 ? {
-                    portrait,
-                    product,
-                    video,
-                    audio,
-                    direction: prompt,
-                    dialogue,
-                    seconds: timing.seconds,
-                    resolution,
-                    aspectRatio,
+                    portrait, product, video, audio, direction: prompt, dialogue,
+                    seconds: timing.seconds, resolution, aspectRatio: framing, method,
                   }
                 : null
             }
           />
+          </>}
         </div>
         <input
           ref={videoInput}
@@ -480,32 +465,10 @@ function RecastScene({ copy, navigation, active, selection, characterLibrary,
           }}
         />
       </aside>
-      <section className="hidden min-h-0 flex-col rounded-2xl border border-border bg-surface lg:flex">
-        <h2 className="border-b border-border p-4 text-sm font-medium">{copy.recastPreview}</h2>
-        <div className="flex min-h-0 flex-1 items-center justify-center p-6">
-          {video?.range ? (
-            <RecastPassagePlayer
-              kind="video"
-              track={video}
-              label={copy.recastPreview}
-              className="max-h-full max-w-full rounded-xl bg-black"
-            />
-          ) : (
-            <div className="max-w-xs text-center">
-              <Clapperboard size={36} className="mx-auto mb-4 text-text-secondary" />
-              <p className="text-sm leading-relaxed text-text-secondary">
-                {video
-                  ? video.originalSeconds
-                    ? copy.passageNeeded
-                    : copy.readDuration
-                  : copy.recastPreviewHint}
-              </p>
-            </div>
-          )}
-        </div>
-      </section>
+      {active && <RecastPreview {...exampleProps} video={video} portrait={portrait} product={product} />}
       {active && editing && (
         <RecastPassageDialog
+          matched={matched}
           kind={videoControl.editing ? 'video' : 'audio'}
           control={videoControl.editing ? videoControl : audioControl}
           copy={copy}

@@ -1,5 +1,6 @@
 import { createImageThumbnailBatch, prepareImageRenditions } from '@/server/image-thumbnails';
 import type { UpscaleToolRequest, UpscaleToolResponse } from '@/types/tools-upscale';
+import { inspectUpscaleImage } from './upscale-image-source';
 import { runUpscaleToolBase, UpscaleToolError } from './upscale';
 
 type RunUpscaleImageToolInput = UpscaleToolRequest & {
@@ -14,7 +15,8 @@ export async function runImageUpscaleTool(input: RunUpscaleImageToolInput): Prom
     });
   }
 
-  return runUpscaleToolBase(input, {
+  const measured = await inspectUpscaleImage(input, input.userId);
+  return runUpscaleToolBase({ ...input, ...measured }, {
     createImageThumbnailBatch,
     prepareImageRenditions,
   });

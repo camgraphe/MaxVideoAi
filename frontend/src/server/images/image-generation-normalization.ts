@@ -39,6 +39,11 @@ export function resolveImageEnumSetting(allowed: string[], input: unknown): {
   };
 }
 
+export function resolveImageSeed(engine: EngineCaps, mode: ImageGenerationMode, value: unknown): number | null {
+  if (!getImageInputField(engine, 'seed', mode) || typeof value !== 'number' || !Number.isFinite(value)) return null;
+  return Math.round(value);
+}
+
 /** Normalize output controls before pricing or wallet reservation; callers retain default ownership. */
 export function resolveImageGenerationOutputSettings({ engine, mode, body, extras }: {
   engine: EngineCaps;

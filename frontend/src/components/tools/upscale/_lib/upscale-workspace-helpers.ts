@@ -110,7 +110,7 @@ export function resolveRecentUpscaleMedia(job: Job | null | undefined, preferred
     };
   }
 
-  const imageUrl = firstUsableUrl(job.heroRenderId, renderIds[preferredImageIndex], renderIds[0], job.thumbUrl, job.previewFrame);
+  const imageUrl = firstUsableUrl(renderIds[preferredImageIndex], job.heroRenderId, renderIds[0]);
   if (!imageUrl) return null;
   return {
     url: imageUrl,
@@ -141,7 +141,7 @@ export function resolveRecentUpscaleJobFromGroup(group: GroupSummary): Job | nul
 export function resolveGeneratedImageSource(job: Job | null | undefined): UploadedAsset | null {
   if (!job) return null;
   const renderIds = Array.isArray(job.renderIds) ? job.renderIds.filter((value): value is string => typeof value === 'string') : [];
-  const imageUrl = firstUsableUrl(job.heroRenderId, renderIds[0], job.thumbUrl, job.previewFrame);
+  const imageUrl = firstUsableUrl(job.heroRenderId, renderIds[0]);
   if (!imageUrl) return null;
   return {
     id: null,

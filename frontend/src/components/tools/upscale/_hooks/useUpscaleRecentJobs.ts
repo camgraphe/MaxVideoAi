@@ -14,6 +14,7 @@ import type {
 } from '../_lib/upscale-workspace-types';
 
 interface UseUpscaleRecentJobsParams {
+  continued?: { readonly current: boolean };
   hasResult: boolean;
   mediaType: UpscaleMediaType;
   mediaUrl: string;
@@ -27,6 +28,7 @@ interface UseUpscaleRecentJobsParams {
 }
 
 export function useUpscaleRecentJobs({
+  continued,
   hasResult,
   mediaType,
   mediaUrl,
@@ -39,8 +41,8 @@ export function useUpscaleRecentJobs({
   user,
 }: UseUpscaleRecentJobsParams) {
   const defaultGeneratedImageAppliedRef = useRef(false);
-  const { stableJobs: recentJobs, mutate } = useInfiniteJobs(12, { surface: 'upscale' });
-  const { stableJobs: recentGeneratedImageJobs } = useInfiniteJobs(8, { surface: 'image' });
+  const { stableJobs: recentJobs, mutate } = useInfiniteJobs(12, { surface: 'upscale', enabled: Boolean(user) });
+  const { stableJobs: recentGeneratedImageJobs } = useInfiniteJobs(8, { surface: 'image', enabled: Boolean(user) });
   useEffect(() => {
     const refresh = () => { void mutate(); };
     window.addEventListener('upscale:accepted', refresh);
@@ -101,7 +103,7 @@ export function useUpscaleRecentJobs({
   }, [mutate, pendingRecentJobKey]);
 
   useEffect(() => {
-    if (defaultGeneratedImageAppliedRef.current) return;
+    if (defaultGeneratedImageAppliedRef.current || continued?.current) return;
     if (!user || mediaType !== 'image' || source || hasResult || mediaUrl.trim() || !defaultGeneratedImageSource) return;
     defaultGeneratedImageAppliedRef.current = true;
     setSource(defaultGeneratedImageSource);
@@ -110,6 +112,7 @@ export function useUpscaleRecentJobs({
     setPreviewZoom('fit');
     setMessage(defaultGeneratedImageSource.name ?? null);
   }, [
+    continued,
     defaultGeneratedImageSource,
     hasResult,
     mediaType,

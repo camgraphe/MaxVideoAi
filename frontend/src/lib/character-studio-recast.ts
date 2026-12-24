@@ -1,3 +1,4 @@
+import type { RecastMethod } from './character-studio-recast-format';
 import type { VideoExcerptRange } from '@/lib/video-excerpt';
 
 type BriefPassage = VideoExcerptRange & { originalDurationSec: number };
@@ -5,6 +6,7 @@ type BriefPassage = VideoExcerptRange & { originalDurationSec: number };
 /** Portable brief: no browser object URLs, signed media or account identifiers. */
 export function buildRecastBrief(input: {
   resolution?: string; aspectRatio?: string;
+  method?: RecastMethod;
   source?: string;
   durationSec?: number;
   sourceDurationSec?: number;
@@ -21,6 +23,7 @@ export function buildRecastBrief(input: {
   return {
     version: 1,
     service: 'MaxVideoAI Recast',
+    ...(input.method ? { method: input.method } : {}),
     sourceVideo: input.source || null,
     ...(input.resolution && input.aspectRatio ? {resolution:input.resolution,aspectRatio:input.aspectRatio} : {}),
     ...(input.durationSec !== undefined
@@ -37,7 +40,9 @@ export function buildRecastBrief(input: {
     generateAudio: Boolean(dialogue || input.audio),
     prompt: [
       'Image 1 is the character portrait and defines the performer’s identity and wardrobe.',
-      input.source
+      input.method === 'match'
+        ? 'Video 1 is the source take. Replace its main performer with the performer from Image 1. Match the precise timing, body motion, gaze, camera path and framing of Video 1. Keep the environment and all other people intact.'
+        : input.source
         ? 'Use the supplied video as the source of motion, staging and camera. Replace the main performer with the person in the character portrait; preserve their identity and wardrobe.'
         : 'Animate the character in the supplied portrait according to the scene direction, preserving their identity and wardrobe.',
       input.product &&
@@ -47,7 +52,9 @@ export function buildRecastBrief(input: {
         'The performer speaks the following line on camera exactly once, in its written language, with natural lip sync: ' +
           JSON.stringify(dialogue) +
           '.',
-      input.audio && 'Use the supplied audio clip as a reference for timing, phrasing and delivery.',
+      input.audio && (input.method === 'match'
+        ? 'Use Audio 1 as the reference for timing, phrasing and delivery.'
+        : 'Use the supplied audio clip as a reference for timing, phrasing and delivery.'),
       'No captions, titles or added graphics.',
     ]
       .filter(Boolean)

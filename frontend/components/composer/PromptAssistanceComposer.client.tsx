@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useId, useLayoutEffect, useRef, useState, type MouseEvent, type ReactNode, type MutableRefObject } from 'react';
 import { DictationButton } from '@/components/composer/DictationButton.client';
-import { PromptAssistancePanel } from './PromptAssistancePanel.client';
+import { PromptAssistancePanel, type PromptAssistancePanelProps } from './PromptAssistancePanel.client';
 import { usePromptAssistancePreview, type PromptAssistanceContext } from './usePromptAssistancePreview';
 import { promptAssistanceCopy } from './prompt-assistance-copy';
 import styles from './prompt-assistance.module.css';
@@ -27,7 +27,21 @@ export type PromptReferenceManagement = {fields:readonly string[];manage:(refere
 
 export type PromptAssistanceGenerationState = { blocked:boolean; hint:string|null };
 
-export function PromptAssistanceComposer({ context, locale, modelLabel, draftText, onApplyText, children, writingActions, renderReferences, manageableReferenceFields, referenceManagement, modeControl, target = 'prompt', maxLength, blocked, disabledReason, onGenerationStateChange }: {
+export type InlineMiloConversation = {
+  question: string;
+  placeholder: string;
+  applyLabel: string;
+  /** A message staged before sign-in. Never send or replace an existing draft. */
+  initialMessage?: string;
+  /** A host starts a genuinely empty conversation only on an explicit new document. */
+  newDocument?: MutableRefObject<(() => boolean) | null>;
+  thread?: PromptAssistancePanelProps['thread'];
+  onMessageSent?: (message: string) => void;
+  shortcuts?: (prepare: (message: string) => void, message: string, clear: () => void) => ReactNode;
+};
+
+export function PromptAssistanceComposer({ context, conversation, locale, modelLabel, draftText, onApplyText, children, writingActions, renderReferences, manageableReferenceFields, referenceManagement, modeControl, target = 'prompt', maxLength, blocked, disabledReason, onGenerationStateChange }: {
+  conversation?: InlineMiloConversation;
   context: PromptAssistanceContext; locale: string; modelLabel: string; draftText: string;
   onApplyText: (text: string) => void; children: ReactNode;
   /** Optional shortcuts. They only prepare an editable message, never send or apply it. */
@@ -94,7 +108,7 @@ export function PromptAssistanceComposer({ context, locale, modelLabel, draftTex
       const current = latest.current;
       if (accepted && fresh?.selectedModel === 'gpt-6-luna' && fresh.canContinue && canUseMiloLite(fresh)
         && current.scope === context.scopeKey && current.controller.transport.chatKey === controller.transport.chatKey) {
-        current.controller.send(fresh);
+        if (current.controller.send(fresh)) conversation?.onMessageSent?.(current.controller.state.message.trim());
       }
     } finally {
       liteSending.current = false;
@@ -103,10 +117,37 @@ export function PromptAssistanceComposer({ context, locale, modelLabel, draftTex
   const copy = promptAssistanceCopy(locale);
   const id = useId();
   const [copied, setCopied] = useState(false);
+  // An accepted suggestion in a host editor becomes the live document in
+  // the thread. Keep recovery data intact, without a second stale Apply box.
+  const [accepted, setAccepted] = useState<string>();
+  const suggestion = conversation && state.proposal ? JSON.stringify(
+    [controller.transport.chatKey, state.proposal.requestId, state.proposal.id, state.proposal.text]) : undefined;
+  const showSuggestion = !suggestion || accepted !== suggestion;
+  useLayoutEffect(() => {
+    const action = conversation?.newDocument;
+    if (!action) return;
+    action.current = () => {
+      if (state.pending || controller.transport.waiting || controller.transport.analysisPending) return false;
+      if (!controller.newChat(true)) return false;
+      setAccepted(undefined);
+      return true;
+    };
+    return () => { action.current = null; };
+  });
   const [expandedConversation, setExpandedConversation] = useState(false);
   const controls = useComposerWorkspaceControls();
-  const milo = state.mode === 'milo' && !disabledReason;
-  const generationBlocked = milo && (!controller.appliedPromptCurrent || liveBusy || Boolean(state.pending));
+  const milo = (Boolean(conversation) || state.mode === 'milo') && !disabledReason;
+  // A standalone conversation advises a separate editor. Reading an answer
+  // or leaving an optional suggestion unapplied must not lock that editor.
+  const generationBlocked = milo && (conversation
+    ? controller.transport.waiting || Boolean(state.pending)
+    : !controller.appliedPromptCurrent || liveBusy || Boolean(state.pending));
+  const resumed = useRef(false);
+  useEffect(() => {
+    if (!conversation?.initialMessage || resumed.current || controller.transport.loading || controller.transport.loadError) return;
+    resumed.current = true;
+    if (!hasDraft) dispatch({ type: 'message', text: conversation.initialMessage });
+  }, [conversation?.initialMessage, controller.transport.loading, controller.transport.loadError, hasDraft, dispatch]);
   const generationHint = generationBlocked ? state.proposal && !state.pending ? copy.generateUsePrompt : copy.generateContinue : null;
   useLayoutEffect(() => {
     onGenerationStateChange?.({blocked:generationBlocked,hint:generationHint});
@@ -134,6 +175,11 @@ export function PromptAssistanceComposer({ context, locale, modelLabel, draftTex
   const prepareMessage = (message?: string) => {
     if (disabledReason || blocked || liveBusy || state.pending || liteSwitching) return;
     entryDismissed.current = true;
+    if (conversation) {
+      if (message && !hasDraft) dispatch({ type: 'message', text: message });
+      controller.input.current?.focus();
+      return;
+    }
     focusSuggestion.current = true;
     dispatch({ type: 'mode', mode: 'milo' });
     if (message && !hasDraft) dispatch({ type: 'message', text: message });
@@ -152,8 +198,8 @@ export function PromptAssistanceComposer({ context, locale, modelLabel, draftTex
   const loadingStatus=PROMPT_ASSISTANCE_LIVE&&!controller.transport.recovery&&!controller.transport.waiting?promptAssistanceLoadingMessage(feedbackError):null;
   const undoControl = state.undo ? <div className={styles.undo}><span>{copy.applied}</span><button type="button" disabled={!controller.canUndo || blocked} onClick={controller.undo}>{copy.undo}</button></div> : null;
   const undoInHeader = Boolean(writingActions && !milo && controller.canUndo);
-  return <div ref={frame} className={`${styles.root}${expandedConversation && milo ? ` ${styles.expandedConversation}` : ''}`} data-prompt-assistance-preview data-audio-console={writingActions ? milo ? 'assistant' : 'manual' : undefined}>
-    <div className={styles.header}>
+  return <div ref={frame} className={`${styles.root}${expandedConversation && milo ? ` ${styles.expandedConversation}` : ''}`} data-prompt-assistance-preview data-inline-conversation={conversation ? true : undefined} data-audio-console={writingActions ? milo ? 'assistant' : 'manual' : undefined}>
+    {!conversation && <div className={styles.header}>
     <div className={styles.tabs} role="tablist" aria-label="Writing mode" onKeyDown={event => {
       if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
       event.preventDefault();
@@ -165,9 +211,9 @@ export function PromptAssistanceComposer({ context, locale, modelLabel, draftTex
       <button type="button" id={`${id}-milo-tab`} role="tab" aria-label={writingActions ? copy.assistant : undefined} title={writingActions ? copy.assistant : undefined} aria-selected={milo} aria-controls={`${id}-milo`} tabIndex={milo ? 0 : -1} disabled={Boolean(disabledReason)} onClick={() => dispatch({ type: 'mode', mode: 'milo' })}>{writingActions ? <><Sparkles size={16} aria-hidden />Milo</> : copy.assistant}</button>
     </div>
     {undoInHeader ? undoControl : modeControl}
-    </div>
+    </div>}
     {disabledReason ? <p className={styles.warning}>{disabledReason}</p> : null}
-    <div id={`${id}-manual`} role="tabpanel" aria-labelledby={`${id}-prompt-tab`} hidden={milo}>
+    {!conversation && <div id={`${id}-manual`} role="tabpanel" aria-labelledby={`${id}-prompt-tab`} hidden={milo}>
       <div className={styles.manualSurface} data-assistance-manual-input>
         <div ref={manualWriting}>{children}</div>
         <div className={styles.manualReferences}><div className={styles.sendRow}>
@@ -183,12 +229,17 @@ export function PromptAssistanceComposer({ context, locale, modelLabel, draftTex
             getTextField={() => manualWriting.current?.querySelector<HTMLTextAreaElement>('textarea[data-assistance-draft]') ?? manualWriting.current?.querySelector('textarea')} locale={locale} value={draftText} onChange={onApplyText} maxLength={maxLength} disabled={blocked} />}</span>
         </div></div>
       </div>
-    </div>
-    <div id={`${id}-milo`} role="tabpanel" aria-labelledby={`${id}-milo-tab`} hidden={!milo}>
-      {milo ? <PromptAssistancePanel dictationKey={JSON.stringify([context.accountKey, controller.transport.chatKey, modelLabel])} key={context.scopeKey} modelControl={controls?.modelControl} locale={locale} modelLabel={modelLabel} inputReadOnly={controller.transport.loading || controller.transport.loadError || liteSwitching} sendBlocked={!!controller.transport.exhausted} showConversationControl={!!controller.transport.exhausted || controller.transport.recovery || !!controller.transport.error || controller.transport.previousAvailable || controller.transport.loading} messages={state.messages} proposal={state.proposal ? { text: state.proposal.text, target, stale: state.proposal.revision !== state.revision } : null}
+    </div>}
+    <div id={`${id}-milo`} role={conversation ? 'group' : 'tabpanel'} aria-label={conversation ? 'Milo' : undefined}
+      aria-labelledby={conversation ? undefined : `${id}-milo-tab`} hidden={!milo}>
+      {milo ? <PromptAssistancePanel dictationKey={JSON.stringify([context.accountKey, controller.transport.chatKey, modelLabel])} key={context.scopeKey} modelControl={controls?.modelControl} locale={locale} modelLabel={modelLabel} inputReadOnly={controller.transport.loading || controller.transport.loadError || liteSwitching} sendBlocked={!!controller.transport.exhausted} showConversationControl={!!controller.transport.exhausted || controller.transport.recovery || !!controller.transport.error || controller.transport.previousAvailable || controller.transport.loading} messages={state.messages} proposal={state.proposal && showSuggestion ? { text: state.proposal.text, target, stale: state.proposal.revision !== state.revision } : null}
         reasoningControl={<button type="button" ref={creditsTrigger} className={styles.miloTrigger} aria-label="Milo settings and credits" aria-haspopup="dialog" aria-expanded={creditsOpen} onClick={openCredits}><Sparkles size={15} aria-hidden/><strong>Milo</strong><span className={styles.miloLevel} data-assistance-level data-verified={levelVerified} aria-busy={Boolean(loadingStatus)} title={levelVerified?undefined:loadingStatus??'Milo availability is unverified.'}><span>{levelLabel??'…'}</span></span><ChevronDown size={12} aria-hidden/></button>}
         identityStatus={loadingStatus}
-        entryWelcome={refineEntry && draftText.trim() && state.messages.length === 0 && !state.proposal ? miloRefineWelcome(locale) : undefined}
+        entryWelcome={conversation ?? (state.messages.length === 0 && !state.proposal ?
+          (refineEntry && draftText.trim() ? miloRefineWelcome(locale) : undefined) : undefined)}
+        applyLabel={conversation?.applyLabel}
+        thread={conversation?.thread}
+        shortcuts={conversation?.shortcuts?.(prepareMessage, state.message, () => dispatch({ type: 'message', text: '' }))}
         helpControl={<a className={styles.helpLink} href={helpHref} target="_blank" rel="noopener noreferrer" aria-label={helpLabel} title={helpLabel}><CircleHelp size={15} aria-hidden/></a>}
         conversationControl={<><button type="button" className={styles.expandConversation} aria-label={copy.newChat} title={copy.newChat} disabled={analysisBusy || controller.transport.analysisPending || blocked} onClick={() => { if(controller.newChat()){setExpandedConversation(false);setPerceptionRevision(0);} }}><SquarePen size={14} aria-hidden/><span>{copy.newChat}</span></button><button className={styles.expandConversation} type="button" aria-label={expandedConversation ? copy.collapse : copy.expand} title={expandedConversation ? copy.collapse : copy.expand} aria-expanded={expandedConversation} onClick={() => setExpandedConversation(value => !value)}>{expandedConversation ? <Minimize2 size={14} aria-hidden /> : <Maximize2 size={14} aria-hidden />}<span>{expandedConversation ? copy.collapse : copy.expand}</span></button></>}
         message={state.message} pending={PROMPT_ASSISTANCE_LIVE ? controller.transport.waiting : Boolean(state.pending)} blocked={blocked || liveBlocked} maxLength={maxLength} messageRef={controller.input}
@@ -200,10 +251,10 @@ export function PromptAssistanceComposer({ context, locale, modelLabel, draftTex
         feedback={PROMPT_ASSISTANCE_LIVE ? <>{controller.transport.persistenceError?<p role="alert" data-assistance-persistence-warning className={styles.warning}>This browser could not save reply recovery. Keep this tab open to check the original reply. Navigation remains available.</p>:null}{controller.transport.previousAvailable?<div className={styles.liveFeedback}><span>{controller.transport.accountPending?copy.previousReplyUnverified:copy.previousReplyAvailable}</span><button type="button" onClick={()=>void controller.transport.checkPreviousReply()}>{copy.checkPreviousReply}</button></div>:null}{controller.transport.previousOpen?<PromptPreviousReply result={controller.transport.previousResult} error={controller.transport.previousError} waiting={controller.transport.previousWaiting} onCheck={controller.transport.recheckPreviousReply} onStop={controller.transport.stopPreviousReply} onClose={controller.transport.closePreviousReply}/>:null}{controller.transport.cacheError?<p role="alert" data-assistance-cache-warning className={styles.warning}>{copy.cacheUnavailable}</p>:null}{!authRequired && !fundingNotice && !loadingStatus ? <PromptAssistanceFeedback locale={locale} localReference={controller.transport.referencePreflight} onManageReference={controller.transport.referencePreflight&&(referenceManagement?.fields.includes(controller.transport.referencePreflight.fieldId)||manageableReferenceFields?.includes(controller.transport.referencePreflight.fieldId))?()=>{const reference=controller.transport.referencePreflight!;if(referenceManagement?.fields.includes(reference.fieldId))referenceManagement.manage(reference);else referenceManager.current?.(reference);}:undefined} phase={controller.transport.phase} error={feedbackError} unavailableReferenceLabel={controller.transport.unavailableReferenceLabel} recovery={controller.transport.recovery} waiting={controller.transport.waiting} onRecover={controller.transport.recover} onStop={controller.transport.stop} onReload={controller.transport.reload} onCredits={openCredits} /> : null}
           {PROMPT_REFERENCE_PERCEPTION && context.live && credits.status && !controller.transport.loading && !controller.transport.loadError && (context.live.references.some(item=>item.ref&&item.ref.kind!=='image') || analysisBusy || controller.transport.analysisPending) ? <button ref={analysisTrigger} type="button" className={analysisStyles.trigger} aria-expanded={analysisOpen} onClick={()=>setAnalysisOpen(value=>!value)}><ScanSearch size={14} aria-hidden/>{analysisBusy||controller.transport.analysisPending?'Reference analysis…':'Analyze references'}</button> : null}
         </> : null}
-        onMessageChange={text => dispatch({ type: 'message', text })} onSend={() => { if (!liveBlocked) controller.send(credits.status??undefined); }} onProposalTextChange={text => dispatch({ type: 'edit', text })} onApply={controller.apply} settingsReview={controller.canReview?{changes:controller.settingChanges,valid:controller.canApplyReviewed}:undefined} onReview={()=>{if(!blocked&&!liveBlocked)controller.beginReview();}} onApplyReviewed={()=>{if(!blocked&&!liveBlocked)controller.applyReviewed();}}
+        onMessageChange={text => dispatch({ type: 'message', text })} onSend={() => { if (!liveBlocked && controller.send(credits.status??undefined)) conversation?.onMessageSent?.(state.message.trim()); }} onProposalTextChange={text => dispatch({ type: 'edit', text })} onApply={() => { controller.apply(); if (suggestion) setAccepted(suggestion); }} settingsReview={controller.canReview?{changes:controller.settingChanges,valid:controller.canApplyReviewed}:undefined} onReview={()=>{if(!blocked&&!liveBlocked)controller.beginReview();}} onApplyReviewed={()=>{if(!blocked&&!liveBlocked)controller.applyReviewed();}}
         onCopy={() => { if (state.proposal) void navigator.clipboard?.writeText(state.proposal.text).then(() => setCopied(true)).catch(() => setCopied(false)); }} references={renderReferences?.(controller.insertMention,referenceManager)} /> : null}
     </div>
-    {!undoInHeader && undoControl}
+    {!conversation && !undoInHeader && undoControl}
     {copied ? <span role="status" className="sr-only">{copy.copied}</span> : null}
     {creditsOpen ? <StudioAssistanceCreditsDialog key={context.scopeKey} context="composer" {...credits} locale={locale.startsWith('fr') ? 'fr' : locale.startsWith('es') ? 'es' : 'en'} conversationBusy={liveBusy} onChoice={() => {}} trigger={creditsOpener} fallbackTrigger={creditsTrigger} onClose={() => setCreditsOpen(false)} /> : null}
   </div>;

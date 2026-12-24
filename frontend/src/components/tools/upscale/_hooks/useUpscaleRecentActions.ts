@@ -2,7 +2,7 @@
 
 import { useCallback, useLayoutEffect, useRef, useState } from 'react';
 import type { GroupedJobAction } from '@/components/GroupedJobCard';
-import { listUpscaleToolEngines } from '@/config/tools-upscale-engines';
+import { getUpscaleToolEngine, listUpscaleToolEngines } from '@/config/tools-upscale-engines';
 import { saveAssetToLibrary } from '@/lib/api';
 import { authFetch } from '@/lib/authFetch';
 import { suggestDownloadFilename, triggerAppDownload } from '@/lib/download';
@@ -51,7 +51,7 @@ type UseUpscaleRecentActionsOptions = {
 };
 
 function buildRecentUpscaleResult(selection: RecentUpscaleMedia): UpscaleToolResponse {
-  const resolvedEngineId = resolveUpscaleEngineId(selection.engineId, selection.mediaType);
+  const resolvedEngineId = getUpscaleToolEngine(selection.engineId, selection.mediaType).id;
   const totalCents = selection.totalCents ?? 0;
   return {
     ok: true,

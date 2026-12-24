@@ -1,10 +1,12 @@
+import { isRecastRoute } from './recast-method';
 import { quotePublicModelScenario, resolvePublicModelScenario } from '@/server/pricing/quote-public-model-scenario';
 import type { PublicModelQuoteInput, PublicModelQuote } from '@/lib/pricing-public-model-contract';
 import { buildRecastPricingFacts, computeCanonicalRecastBillingSnapshot } from '@/server/pricing/quote-recast';
 import type { ResolveServerPricingPolicyDependencies } from '@/server/pricing/resolve-pricing-policy';
 
 export function resolveRecastPricingContext(input: PublicModelQuoteInput) {
-  if (input.modelId !== 'wan-3-prime' || !['i2v', 'ref2v', 'v2v'].includes(input.mode)) return null;
+  if (!isRecastRoute(input.modelId, input.mode)) return null;
+  if (input.modelId === 'happywan' && (input.inputVideoDurationSec !== input.durationSec || input.hasVideoInput !== true)) return null;
   return resolvePublicModelScenario(input)?.context ?? null;
 }
 

@@ -233,6 +233,7 @@
       "tools": {
         "items": {
           "ai-video-assistant": "Asistente de video para Claude, ChatGPT y Codex",
+          "storyboard": "Storyboard",
           "character-builder": "Character Studio",
           "angle": "Cambiar ángulo de cámara",
           "upscale": "Ampliar una imagen o video",
@@ -4526,104 +4527,286 @@
       "disabledTitle": "Las herramientas están desactivadas",
       "disabledBody": "Activa `FEATURES.workflows.toolsSection` para acceder a esta sección.",
       "backToTools": "Herramientas",
-      "title": "Storyboarder",
-      "subtitle": "Crea un storyboard de referencia para Seedance o Kling.",
-      "subjectStepTitle": "Describe tu idea",
-      "referenceStepTitle": "Referencias",
-      "styleStepTitle": "Estilo de video",
+      "title": "Storyboard Maker",
+      "subtitle": "Planifica tu escena en 4, 6 u 8 planos y llévala a video.",
       "modelStepTitle": "Modelo de video",
-      "lengthStepTitle": "Longitud del storyboard",
-      "optionalAutoLabel": "Opcional · auto si está vacío",
-      "subjectLabel": "Sujeto",
-      "subjectPlaceholder": "Lanzamiento de producto, escena de cocina, beat animado...",
       "actionLabel": "Acción",
-      "actionPlaceholder": "Reveal, vertido, entrada de cámara, rotación de producto...",
-      "dialogueLabel": "Diálogos",
-      "dialoguePlaceholder": "Voz en off: listo en treinta segundos.\nTalento: esta textura se mantiene rica.",
-      "visualNotesLabel": "Notas de escena",
-      "visualNotesPlaceholder": "Lugar, mood, restricciones de cámara, objetos a evitar...",
-      "referenceImageLabel": "Imágenes de referencia",
-      "referenceImageTitle": "Referencias de personaje, producto o escena",
-      "referenceImageBody": "Sube hasta 4 imágenes para conservar la misma persona, producto, accesorio, packaging, estilo o lugar en todo el storyboard.",
-      "referenceImageUpload": "Elegir imagen",
+      "dialogueLabel": "Diálogo",
+      "referenceImageLabel": "Referencias",
+      "referenceImageBody": "Hasta cuatro imágenes. Usa rostros y material que tengas permiso para reproducir.",
       "referenceUploading": "Subiendo...",
-      "removeReferenceImage": "Quitar",
       "referenceSlotNameFallback": "Imagen de referencia",
-      "targetLabel": "Destino de video",
-      "targetSeedance": "Seedance",
-      "targetKling": "Kling",
-      "targetRecommendedLabel": "Recomendado",
-      "recognizablePeopleLabel": "Personas reconocibles",
-      "recognizablePeopleMeta": "Para personas reales o identificables, usa Kling con una referencia visual separada.",
-      "styleLabel": "Estilo",
       "durationLabel": "Duración",
-      "frameCountLabel": "Frames",
-      "formatLabel": "Formato",
-      "landscapeLabel": "Horizontal",
-      "landscapeMeta": "Storyboard video 16:9",
-      "portraitLabel": "Vertical",
-      "portraitMeta": "Storyboard para celular 9:16",
-      "shortPreset": "Corto",
-      "mediumPreset": "Medio",
-      "longPreset": "Largo",
-      "shortPresetMeta": "6s · 4 planos",
-      "mediumPresetMeta": "10s · 6 planos",
-      "longPresetMeta": "15s · 8 planos",
-      "framesLabel": "frames",
-      "tierLabel": "Precio",
-      "hdTier": "HD",
-      "fourKTier": "4K",
-      "ultraTier": "4K Ultra",
-      "hdTierMeta": "Calidad medium",
-      "fourKTierMeta": "Calidad medium",
-      "ultraTierMeta": "Calidad high",
-      "generate": "Generar storyboard",
-      "generating": "Generando...",
-      "generationFootnote": "Esto solo crea el storyboard visual, no el video final.",
+      "formatLabel": "Formato de video",
+      "framesLabel": "planos",
+      "tierLabel": "Calidad",
+      "hdTier": "Estándar",
+      "fourKTier": "Detalle",
+      "ultraTier": "Ultra",
+      "generate": "Crear storyboard",
+      "generating": "Creando…",
       "editLabel": "Edición",
       "editPlaceholder": "Cambiar encuadre, color de producto, luz...",
       "editAction": "Aplicar edición",
-      "shotMapTitle": "Shot map",
-      "shotMapEmptyTitle": "Beats de storyboard planificados",
-      "shotMapEmptyBody": "Ajusta el brief, los diálogos, el estilo, la duración o el número de frames para estructurar el storyboard.",
-      "emptyTitle": "Vista previa storyboard",
-      "emptyBody": "Completa el brief corto y genera una referencia.",
+      "cutAt": "Corte después del plano",
+      "resetCuts": "Restablecer tiempos",
+      "resetVideoPrompt": "Restaurar el prompt sugerido",
+      "shotTiming": "Duración de los planos",
+      "miloTextOnly": "Milo no tiene acceso a algunas imágenes. Solo las referencias verificadas acompañarán tu texto.",
+      "miloNeedsList": "Revisa la selección y los tiempos o pídele otra propuesta a Milo.",
+      "boardLabel": "Tablero",
+      "nextBoard": "Continuar en otro tablero",
+      "continueHelp": "Describe la siguiente acción. Se adjunta el tablero anterior como referencia para continuar desde el último plano. Cada tablero tiene su propio prompt de video.",
+      "continuationRef": "El tablero anterior ocupa una de las cuatro referencias. Conserva hasta tres imágenes más.",
+      "returnBoard": "Volver al tablero anterior",
+      "lastShot": "Continuar desde el plano",
+      "editShots": "Editar planos",
+      "editBoard": "Editar todo el tablero",
+      "selectedShots": "Planos seleccionados",
+      "editPanelExample": "Haz que llueva más en todos los planos seleccionados.",
+      "clearSelection": "Borrar",
+      "revisionLabel": "Revisión",
+      "showOriginal": "Antes de esta edición",
+      "series": "Tableros de esta escena",
+      "loadOlder": "Ver tableros anteriores",
+      "previousMissing": "Esta versión ya no está disponible.",
+      "shortenedPrompt": "Algunas indicaciones se han acortado. Revisa el texto antes de enviarlo.",
+      "playBoards": "Ver la secuencia",
+      "generateAudio": "Generar sonido con el video",
+      "nativeAudio": "Este modelo genera sonido automáticamente. Describe los sonidos en el prompt.",
+      "audioMuted": "El sonido está desactivado. El diálogo se mantiene en el prompt.",
+      "timingLinked": "Al mover un corte, se actualizan ambos intervalos y se conserva tu texto.",
+      "promptTooLong": "Acorta el prompt a 2400 caracteres antes de enviarlo.",
+      "newDirection": "Nueva indicación para el plano",
+      "missingEdit": "Agrega una instrucción común o completa cada plano seleccionado.",
+      "undo": "Deshacer",
+      "redo": "Rehacer",
+      "boards": "Tableros",
+      "newBoard": "Nuevo tablero",
+      "sample": "Ejemplo",
+      "draft": "Borrador",
+      "gridMode": "Vista de cuadrícula",
+      "focusMode": "Un solo plano",
+      "expand": "Pantalla completa",
+      "shotsTab": "Planos",
+      "format": "Formato",
+      "previousShot": "Plano anterior",
+      "nextShot": "Plano siguiente",
+      "movePlayhead": "Cabezal de reproducción",
+      "dragCuts": "Arrastra un corte, tócalo para ajustarlo 0,1 s o usa las flechas.",
+      "editShot": "Editar plano",
+      "openPrompt": "Ver el prompt de video",
+      "storyTitle": "Escena sin título",
+      "clearReferences": "¿Empezar de cero y quitar las referencias del borrador? Los archivos se mantendrán en la biblioteca.",
+      "newDraftConfirm": "¿Empezar un nuevo tablero y borrar el borrador actual?",
+      "dialogueSound": "Diálogo y sonido",
+      "speaker": "Personaje",
+      "speakerHint": "¿Quién habla?",
+      "sound": "Sonido",
+      "speechHint": "Frase exacta del plano",
+      "soundHint": "Pasos, viento, música…",
+      "silence": "Silencio en este plano",
+      "fromScene": "Texto de la escena",
+      "restoreLine": "Restaurar frase de la escena",
+      "applyLine": "Usar esta frase",
+      "lineLong": "Lee la frase en voz alta. El plano puede necesitar más tiempo.",
+      "saveScript": "Guardar guion",
+      "scriptSaved": "Guion guardado",
+      "saving": "Guardando…",
+      "saveError": "No se pudo guardar el guion. Inténtalo de nuevo.",
+      "saveConflict": "Otra pestaña guardó una versión más reciente. Copia el prompt antes de volver a cargar.",
+      "changeAll": "Instrucción común",
+      "sceneDraft": "Volver al borrador",
+      "showBoard": "Tablero completo",
+      "viewDemo": "Probar Marea alta",
+      "nativeWave": "Este modelo lee el sonido indicado en el prompt.",
+      "manualWarning": "Este prompt personalizado tiene tiempos propios. Restablécelo para volver a vincular los cortes.",
+      "saveInAccount": "Guarda el nombre, los tiempos, los diálogos y el prompt de video con el tablero.",
+      "nextBoardShort": "Siguiente tablero",
+      "lessTime": "Acortar el plano 0,1 s",
+      "moreTime": "Alargar el plano 0,1 s",
+      "shotDuration": "Duración del plano",
+      "voiceHelp": "Guarda el guion para conservar los tiempos y el sonido sin volver a dibujar los planos.",
+      "nameScene": "Poner nombre a la escena",
+      "searchBoards": "Buscar entre los tableros cargados",
+      "noBoardsFound": "No hay coincidencias en esta lista.",
+      "boardRate": "Tablero",
+      "revisionRate": "1 viñeta",
+      "editTotal": "Retoque",
+      "freeChanges": "Ajusta los cortes, escribe el diálogo y guarda el guion gratis.",
+      "onePrice": "Se conserva el original. Solo cambian las viñetas elegidas.",
+      "afterRender": "Todos los planos se crean en una imagen. Cada retoque usa esa referencia para mantener la continuidad. Precios totales por selección.",
+      "editOne": "Retocar el plano",
+      "editCount": "Retocar {count} planos",
+      "editSheet": "Retocar toda la plancha",
+      "priceDetails": "Detalle de los precios",
+      "pace": "Ritmo",
+      "evenPace": "Uniforme",
+      "fastPace": "Acelerar",
+      "revealPace": "Final largo",
+      "customPace": "Personalizado",
+      "suggestedPace": "Sugerido",
+      "toCreate": "Exportar a Create",
+      "reviewExport": "Enviar a Create",
+      "exportReference": "Plancha de referencia",
+      "includeReference": "Una imagen en Referencias",
+      "exportOpening": "Solo imagen inicial",
+      "includeOpeningInExport": "Referencia e imagen inicial",
+      "exportDraftHelp": "Crea la plancha para adjuntar la imagen. Ya puedes copiar el prompt.",
+      "exportPublicHelp": "En Create, inicia sesión para importar este ejemplo y ver el precio del video.",
+      "exportSave": "Guardar los cambios en mi plancha",
+      "editPrompt": "Editar el prompt",
+      "cleanDownload": "Descargar la plancha",
+      "exportPromptNote": "El prompt sigue tus cortes, diálogos e indicaciones de sonido.",
+      "exportManualNote": "Se enviará tu prompt personalizado tal y como lo escribiste.",
+      "scheduleSummary": "Lista de planos",
+      "fullPrompt": "Ver texto",
+      "pendingRetouch": "Se usa la plancha actual. Los retoques pendientes aún no se han aplicado.",
+      "videoResolution": "Resolución",
+      "savedEditReceipt": "Retoque guardado",
+      "separatePrice": "Un solo retoque para {count} viñetas. Por separado costarían {total}.",
+      "freePrompt": "Guion gratis",
+      "changeExample": "Plano general. Activa la alarma cuando llega el tren.",
+      "missingBoard": "Este guion no está disponible en esta cuenta. Abre tus guiones para elegir otra versión.",
+      "pairRate": "2 viñetas",
+      "rateGroup": "{count} viñetas",
+      "wholeRate": "Tablero completo",
+      "otherShotsKept": "Se conservan {count} viñetas sin cambios y el tablero original.",
+      "oneShotKept": "Se conserva una viñeta sin cambios y el tablero original.",
+      "originalKept": "Crea una nueva versión. El original se conserva.",
+      "tryRetouch": "Retocar 3 y 5",
+      "openingCropHelp": "Create usará un recorte del plano 1 y tu prompt con tiempos. Al abrir Create, guardas el recorte en tu biblioteca sin costo adicional.",
+      "openingCrop": "Recorte del plano 1",
+      "openingBigger": "Recorte ampliado para cumplir el mínimo de 300 px.",
+      "openingError": "No se pudo guardar la imagen inicial. Vuelve a intentarlo o elige un modelo compatible con el storyboard completo.",
+      "editRateOne": "Editar 1 viñeta",
+      "editRateTwo": "Editar 2 viñetas",
+      "createPair": "Crear tablero + prompt",
+      "creatingPair": "Creando tablero y prompt…",
+      "chooseLater": "Elegir más tarde",
+      "chooseToSend": "Elige un modelo de video para abrir Create.",
+      "modelPromptOnly": "Copia el prompt o elige un modelo para enviarlo a Create.",
+      "modelRange": "Algunos modelos requieren otra duración.",
+      "minusSecond": "Quitar un segundo",
+      "plusSecond": "Añadir un segundo",
+      "plusShots": "Añadir dos planos",
+      "minusShots": "Quitar dos planos",
+      "totalTiming": "Duración del tablero",
+      "framesSelector": "Número de planos",
+      "howHere": "¿Cómo funciona?",
+      "doneEditingShot": "Listo",
+      "sheetSummary": "1 imagen · {count} planos",
+      "sheetHelp": "Una generación llena el tablero. Los tiempos y los diálogos quedan en el prompt de video.",
+      "livePreview": "Vista previa",
+      "sheetDimensions": "{sheet} px por tablero · {shot} px por plano",
+      "emptyExport": "Describe la escena para preparar un prompt con tiempos para Create.",
+      "widen": "Abrir el encuadre",
+      "widenDirection": "Aleja la cámara. Mismo ángulo, con los personajes, la acción y el entorno.",
+      "wideShot": "Plano general",
+      "draftOpen": "Plano general",
+      "draftSetup": "Otro ángulo",
+      "draftAction": "Acción",
+      "draftDetail": "Detalle",
+      "draftSide": "En el eje",
+      "draftReaction": "Reacción",
+      "draftOutcome": "Resultado",
+      "draftFinal": "Plano final",
+      "copySeconds": "Copiar {seconds} s",
+      "boardPrompt": "Prompt del tablero {number}",
+      "showBoardPrompt": "Ver el prompt del tablero",
+      "miloWelcome": "¿Qué ocurre en tu escena? Cuéntame la historia y el estilo que imaginas. Prepararé los planos y el prompt de video con los tiempos.",
+      "miloInput": "Escribir a Milo",
+      "miloAskExample": "Describe tu escena o pregunta a Milo…",
+      "miloReviewPlan": "Usar planos",
+      "howSteps": "Describe la escena y el estilo. Puedo proponerte {count} planos en {seconds} segundos. Añade imágenes con +.",
+      "howChanges": "Arrastra un corte o pulsa un plano para añadir diálogo. El prompt de este chat se ajustará a la línea de tiempo.",
+      "howFinish": "Cada tablero es una sola imagen. Comprueba el precio antes de crearlo. Luego envíalo a Create con su prompt.",
+      "seeOriginal": "Ver original",
+      "referenceGuidance": "Las imágenes guían el tablero. Solo el tablero y el prompt pasan a Create.",
+      "savedPair": "Tablero y prompt guardados",
+      "lightTheme": "Activar modo claro",
+      "darkTheme": "Activar modo oscuro",
+      "miloWelcomeBoard": "Aquí tienes tu prompt de video. Arrastra un corte para cambiar los tiempos o dime qué quieres modificar.",
+      "miloWelcomeDemo": "Estás viendo un ejemplo. Mueve un corte para ver cómo cambia el prompt o crea un tablero con tu idea.",
+      "miloWelcomeNext": "¿Qué ocurre después? Continuaré desde el último plano del tablero anterior.",
+      "miloAskNext": "Pide un cambio a Milo…",
+      "miloUseScene": "Usar mi texto",
+      "miloApplyVideo": "Usar este prompt",
+      "miloUseEdit": "Revisar cambios",
+      "miloShotBack": "Volver a Milo",
+      "miloPromptReady": "Tu prompt está listo. Cada plano sigue la línea de tiempo.",
+      "miloDetails": "Ver el prompt completo",
+      "hideDetails": "Ver menos",
+      "emptyGuide": "Cuéntale la escena a Milo o selecciona un plano para dar indicaciones.",
+      "miloControls": "Ajustes del tablero",
+      "miloExample": "Ver un ejemplo",
+      "miloTryOwn": "Crear mi tablero",
+      "chooseModelLater": "Modelo · Después",
+      "planLabel": "Número de tableros",
+      "oneBoard": "1 tablero",
+      "moreBoards": "{count} tableros",
+      "featureChoice": "45 s · 3 × 15 s · HappyWan",
+      "boardNow": "Tablero {i} de {count}",
+      "estimateAll": "Unos {price} por {count} tableros. Aprueba uno a la vez.",
+      "planHint": "Crea este tablero y continúa desde su último plano.",
+      "filmPrompt": "Prompt del video",
+      "thisBoard": "Este tablero",
+      "allBoards": "Los {count} tableros",
+      "filmReady": "Un prompt con los cortes, diálogos y referencias en orden.",
+      "filmLong": "Para un solo video, limita el total a 45 s. También puedes enviar cada tablero por separado.",
+      "filmSize": "Reduce los prompts a 20 000 caracteres en total para enviar la secuencia.",
+      "filmDetached": "Restaura el prompt con tiempos en cada tablero para combinarlos.",
+      "filmFormat": "Todos los tableros necesitan el mismo formato para un solo video.",
+      "filmImage": "Imagen {n}",
+      "filmPreset": "Modelo de video para la secuencia completa",
+      "filmExample": "Probar 45 s",
+      "clearShotSound": "Borrar los diálogos y el sonido",
+      "promptWrongDuration": "Los tiempos del prompt ya no coinciden con la línea de tiempo. Revisa los cortes o recupera el prompt sugerido.",
+      "frameNotice": "Si una línea de separación cruza un plano, revisa el tablero completo.",
+      "markerHint": "Elige una marca para pausar en ese plano.",
       "previewTitle": "Vista previa storyboard",
-      "generatedPreviewLabel": "Render Storyboarder",
-      "templateReferenceNote": "La plantilla vacía se envía como referencia estructural oculta; tus imágenes de referencia se mantienen separadas.",
       "recentTitle": "Storyboards anteriores",
-      "recentHint": "Haz clic para previsualizar",
+      "recentHint": "Selecciona un tablero para abrirlo.",
       "recentEmpty": "Aún no hay renders de storyboard.",
       "recentItemFallback": "Storyboard",
-      "outputTitle": "Storyboard generado",
-      "klingFirstFrameTitle": "Primer fotograma Kling",
-      "klingFirstFrameMeta": "Se envía al generador como imagen inicial. El storyboard se envía aparte como referencia.",
-      "applyToGenerator": "Aplicar al generador",
+      "outputTitle": "Tu storyboard",
+      "klingFirstFrameTitle": "Fotograma inicial",
+      "applyToGenerator": "Abrir en Create",
       "download": "Descargar",
-      "editImage": "Editar imagen",
-      "saveToLibrary": "Guardar en biblioteca Storyboard",
+      "saveToLibrary": "Guardar en biblioteca",
       "savedToLibrary": "Guardado en la biblioteca Storyboard.",
-      "missingSubject": "Añade primero un sujeto.",
-      "klingFirstFrameMissing": "Falta el primer fotograma para Kling. Regenera el storyboard para preparar esa imagen inicial.",
+      "missingSubject": "Describe primero la escena.",
       "uploadFailed": "No se pudo subir la imagen de referencia seleccionada. Inténtalo de nuevo.",
       "uploadTooLarge": "La imagen seleccionada es demasiado grande. Usa una imagen de menos de {maxMB} MB.",
       "generationFailed": "Falló la generación del storyboard.",
-      "authTitle": "Inicia sesión para generar",
-      "authBody": "La generación de storyboards y el guardado en la biblioteca usan tu billetera de MaxVideoAI.",
+      "authTitle": "Inicia sesión para continuar",
+      "authBody": "Inicia sesión para añadir referencias privadas, consultar el precio y crear tu storyboard.",
       "authPrimary": "Crear cuenta",
       "authSecondary": "Iniciar sesión",
       "close": "Cerrar",
-      "targetNotes": {
-        "seedance": "Seedance está recomendado para storyboards: producto, cocina, props de film, animación, sujetos estilizados o no humanos. Se excluyen personas reales.",
-        "kling": "Kling admite escenas humanas realistas: el precio del storyboard incluye un primer fotograma HD limpio; luego Apply envía ese fotograma y el storyboard como referencia.",
-        "klingFallback": "Apply envía el primer fotograma limpio como imagen inicial y el storyboard como referencia del shot plan."
-      },
       "styles": {
         "realistic": "Realista",
         "anime": "Anime",
         "ugc": "UGC",
         "cinema": "Cinema"
-      }
+      },
+      "shotPlaceholder": "Cámara, acción, expresión…",
+      "shotLabel": "Plano",
+      "exampleLabel": "Ejemplo ilustrado",
+      "undoBrief": "Recuperar mi escena",
+      "openingOnly": "Solo imagen inicial",
+      "openingOnlyHelp": "Kling 4.5 Preview recibe la imagen inicial y el prompt con tiempos. Los demás planos se describen en el prompt.",
+      "sendHelp": "Revisa el precio del video e inicia la generación en Create.",
+      "retryPrice": "Actualizar precio",
+      "priceUnavailable": "Precio no disponible",
+      "handoffFailed": "No se pudo abrir el editor de video. Selecciona la imagen otra vez y comprueba que el almacenamiento de sesión esté activado.",
+      "enlarge": "Ampliar",
+      "play": "Reproducir",
+      "pause": "Pausa",
+      "videoPrompt": "Prompt de video",
+      "copyPrompt": "Copiar prompt",
+      "copied": "Copiado",
+      "copyManually": "Selecciona el prompt y cópialo manualmente."
     },
     "audio": {
       "auth": {
@@ -4909,8 +5092,8 @@
       "disabledTitle": "Las herramientas están desactivadas",
       "disabledBody": "Activa `FEATURES.workflows.toolsSection` para acceder a esta sección.",
       "back": "Volver a herramientas",
-      "engine": "Motor",
-      "engineSelect": "Selección de motor",
+      "engine": "Encuadre",
+      "engineSelect": "Rango de la cámara",
       "sourceImage": "Imagen fuente",
       "sourceReady": "Imagen fuente lista",
       "sourceFromLibrary": "Desde Medios",
@@ -4930,11 +5113,11 @@
       "tiltRange": "Tilt (-30 a +30)",
       "zoomRange": "Zoom (0 a 10)",
       "degreeUnit": "deg",
-      "estimatedCost": "Costo estimado por run",
+      "estimatedCost": "Precio estimado",
       "generate": "Generar",
       "generating": "Generando...",
       "output": "Salida",
-      "outputTitle": "Vista previa de la primera imagen",
+      "outputTitle": "Tu nuevo ángulo",
       "generatingOverlayTitle": "Generando nuevos ángulos...",
       "generatingOverlayBody": "Tu última salida sigue visible hasta que el nuevo run esté listo.",
       "latency": "Latencia",
@@ -4957,20 +5140,20 @@
         "upload": "Subidas",
         "generated": "Generadas"
       },
-      "engineHelpFlux": "FLUX solo admite tomas a la altura de los ojos hasta ángulos altos. Un tilt negativo cambia automáticamente a Qwen para ángulos bajos.",
-      "engineHelpQwen": "Se detectó un ángulo bajo. Qwen Multiple Angles está activo ahora.",
-      "orbitTitle": "Selector 3D de ángulo",
+      "engineHelpFlux": "El contrapicado activa el rango completo.",
+      "engineHelpQwen": "Rango completo activado para el contrapicado.",
+      "orbitTitle": "Cámara 3D",
       "orbitHint": "Mantén presionado y arrastra para cambiar el ángulo de cámara",
       "rotationShort": "Rotación",
-      "tiltShort": "Tilt",
+      "tiltShort": "Inclinación",
       "zoomShort": "Zoom",
-      "bestAngles": "Generar desde los 4 mejores ángulos",
+      "bestAngles": "Generar cuatro vistas",
       "addToLibrary": "Agregar a Medios",
       "alreadyInLibrary": "Ya está en Medios",
       "download": "Descargar",
       "angleLabel": "Ángulo {index}",
       "angleSelected": "seleccionado",
-      "priceError": "No se pudo cargar el pricing de la herramienta",
+      "priceError": "Precio no disponible",
       "uploadFailed": "La subida falló",
       "uploadTooLarge": "La imagen supera los {maxMB} MB. Comprímela o elige un archivo más liviano.",
       "invalidUrl": "Pega o suelta una URL de imagen válida.",
@@ -4982,18 +5165,52 @@
       "librarySaveFailed": "No se pudo guardar en Medios",
       "engines": {
         "flux-multiple-angles": {
-          "label": "FLUX Multiple Angles",
-          "description": "Motor FLUX LoRA multiángulo con controles horizontal / vertical / zoom."
+          "label": "A la altura de los ojos y en picado",
+          "description": "A nivel del sujeto o por encima."
         },
         "qwen-multiple-angles": {
-          "label": "Qwen Multiple Angles",
-          "description": "Motor Qwen de edición de imagen multiángulo ajustado para la consistencia del ángulo."
+          "label": "Inclinación completa",
+          "description": "Incluye el contrapicado."
         }
       },
       "sourcePreviewUnavailable": "Vista previa de la fuente no disponible.",
-      "retrySourcePreview": "Reintentar"
+      "retrySourcePreview": "Reintentar",
+      "title": "Ángulos de cámara",
+      "intro": "Elige un plano y ajusta la cámara.",
+      "explorer": "Explorar planos",
+      "illustration": "Ejemplo ilustrado",
+      "applyView": "Elige una vista para aplicar sus ajustes. El resultado depende de la imagen original.",
+      "custom": "Ángulo personalizado",
+      "front": "Plano general",
+      "threeQuarter": "Plano",
+      "profile": "Contraplano",
+      "elevated": "Picado",
+      "left": "Girar a la izquierda",
+      "right": "Girar a la derecha",
+      "up": "Inclinar la cámara hacia arriba",
+      "down": "Inclinar la cámara hacia abajo",
+      "compactMedia": "Medios",
+      "nearest": "El ejemplo muestra la vista más cercana.",
+      "retry": "Reintentar",
+      "multiTilt": "Cada vista tiene su propia inclinación. Ajusta la rotación y el zoom.",
+      "own": "Importa tu imagen para crear otro ángulo.",
+      "generateLocked": "Iniciar sesión para generar",
+      "authGate": {
+        "title": "Inicia sesión para crear un ángulo",
+        "body": "Puedes probar los controles aquí. Inicia sesión para importar tu imagen, abrir tus medios o generar otro ángulo.",
+        "primary": "Crear una cuenta",
+        "secondary": "Iniciar sesión",
+        "close": "Cerrar"
+      }
     },
     "characterBuilder": {
+      "authGate": {
+        "title": "Inicia sesión para continuar",
+        "body": "Prepara tu personaje o tu escena de Recast. Inicia sesión para usar tus archivos, revisar el precio y generar.",
+        "primary": "Crear cuenta",
+        "secondary": "Iniciar sesión",
+        "close": "Cerrar"
+      },
       "auto": "Auto",
       "custom": "Personalizado",
       "notSet": "Sin definir",
@@ -7304,8 +7521,8 @@
       },
       "hero": {
         "badge": "Herramientas MaxVideoAI",
-        "title": "Herramientas de IA para video e imágenes.",
-        "body": "Empieza con una foto o un video. Cambia el ángulo de cámara, elimina el fondo o usa el mismo personaje en otra escena.",
+        "title": "Herramientas de IA para tu próxima toma",
+        "body": "Planifica la escena, cambia el reparto o termina un clip. Empieza con una idea, una foto o el video que ya tienes.",
         "primaryCta": "Personajes IA consistentes",
         "secondaryCta": "Cambiar ángulo de cámara"
       },
@@ -7333,8 +7550,8 @@
         },
         "upscale": {
           "eyebrow": "Upscale IA",
-          "title": "Mejora la resolución antes del siguiente paso",
-          "body": "Mejora la resolución de imágenes o videos cortos con SeedVR2, Topaz, FlashVSR y Recraft, y reutiliza el archivo más nítido en Image, Video o Biblioteca.",
+          "title": "Ampliar una imagen o un video",
+          "body": "Duplica o cuadruplica las dimensiones o elige una resolución de salida. Revisa las caras, los textos y los bordes antes de exportar.",
           "cta": "Explorar herramienta",
           "imageAlt": "Interfaz de upscale IA con vista antes y después."
         },
@@ -7387,126 +7604,112 @@
     },
     "upscale": {
       "meta": {
-        "title": "Upscale IA de imagen y video | SeedVR2, Topaz, FlashVSR, Recraft",
-        "description": "Upscalea imágenes y videos cortos con modelos actuales de mejora IA como SeedVR2, Topaz, FlashVSR y Recraft antes de reutilizarlos en MaxVideoAI.",
+        "title": "Ampliar imágenes y videos con IA en 2×, 4× o 4K",
+        "description": "Amplía una imagen o un video en 2× o 4×, o elige una resolución de hasta 2160p. Selecciona el formato, revisa el precio y compara el resultado con el original.",
         "keywords": [
-          "upscale IA",
-          "upscaler imagen IA",
-          "upscaler video IA",
-          "seedvr upscale",
-          "topaz upscale video",
-          "flashvsr upscale",
-          "recraft crisp upscale"
+          "ampliar imágenes con IA",
+          "escalar video con IA",
+          "aumentar resolución de video a 4K",
+          "ampliar foto 2×",
+          "ampliar imagen 4×"
         ],
         "imageAlt": "Interfaz actual de Upscale en MaxVideoAI, en inglés y en modo visitante."
       },
       "hero": {
         "badge": "Upscale imagen + video",
         "title": "Amplía imágenes y videos con IA.",
-        "body": "Aumenta la resolución y mejora los detalles. Elige el modelo y el tamaño de salida, revisa el precio y guarda el resultado en tus medios.",
+        "body": "Pasa de 540p a 1080p o 4K. Examina el original con la lupa y elige el tamaño de tu archivo.",
         "primaryCta": "Abrir Upscale",
         "secondaryCta": "Ver herramientas",
         "beforeLabel": "Fuente",
         "afterLabel": "Upscale",
         "studioLabel": "Estudio Upscale",
-        "stackLabel": "SeedVR2 · Topaz",
+        "stackLabel": "Imagen y video",
         "readyBadge": "4x listo",
         "deliveryLabel": "Asset de entrega",
         "stats": [
           {
-            "value": "Imagen + video",
-            "label": "Medios compatibles"
-          },
-          {
             "value": "2× / 4×",
-            "label": "Según el modelo"
+            "label": "Ampliación"
           },
           {
-            "value": "Tú eliges",
-            "label": "Modelo y tamaño de salida"
+            "value": "720p–2160p",
+            "label": "Resolución de salida"
+          },
+          {
+            "value": "Antes de empezar",
+            "label": "Presupuesto"
           }
         ],
         "metrics": [
           {
-            "label": "Entrada",
-            "value": "Imagen / video"
+            "label": "Origen",
+            "value": "Imagen o video"
+          },
+          {
+            "label": "Tamaño",
+            "value": "Factor o resolución"
           },
           {
             "label": "Precio",
-            "value": "Video dinámico"
-          },
-          {
-            "label": "Salida",
-            "value": "Lista para la biblioteca"
+            "value": "Antes de confirmar"
           }
         ]
       },
       "models": {
-        "eyebrow": "Elige tu modelo",
-        "title": "La ampliación adecuada para tu archivo.",
-        "body": "Compara modelos de imagen y video según lo que necesitas: una imagen más grande, referencias más nítidas o un video listo para entregar.",
+        "eyebrow": "Tamaño de salida",
+        "title": "¿Qué tamaño necesitas?",
+        "body": "Parte del formato de entrega. Una imagen más grande puede contener detalles inventados.",
         "cards": [
           {
-            "title": "SeedVR2 Imagen + Video",
-            "body": "Ruta por defecto para upscale controlado por factor o resolución objetivo.",
-            "badge": "Default"
+            "title": "Duplicar las dimensiones",
+            "body": "Un plano de 960 × 540 pasa a 1920 × 1080 con 2×. Para recortar más, prueba 4× y revisa el resultado a tamaño real.",
+            "badge": "2× / 4×"
           },
           {
-            "title": "Topaz Imagen + Video",
-            "body": "Ruta premium para recursos de entrega y fuentes más difíciles.",
-            "badge": "Premium"
+            "title": "Fijar la resolución",
+            "body": "Elige 720p, 1080p, 1440p o 2160p. Para video, elige una resolución superior a la original.",
+            "badge": "Hasta 4K"
           },
           {
-            "title": "FlashVSR Video",
-            "body": "Opción rápida de video para pasadas de postproducción más económicas.",
-            "badge": "Rápido"
-          },
-          {
-            "title": "Recraft Crisp",
-            "body": "Upscale de imagen centrado en detalles y rostros para referencias nítidas.",
-            "badge": "Detalle"
+            "title": "Revisar un primer plano",
+            "body": "Para una foto, prueba el modo Retrato. Compara los ojos, la textura de la piel y la línea del cabello con el original.",
+            "badge": "Retrato"
           }
         ]
       },
       "modelGuide": {
-        "eyebrow": "Guía de calidad y precio",
-        "title": "Compara calidad, ajustes y precio.",
-        "body": "En MaxVideoAI, elige el modelo y el tamaño de salida, y revisa la cotización. En video, el precio también depende de la duración y resolución del archivo original.",
+        "eyebrow": "Ajustes avanzados",
+        "title": "Compara los métodos disponibles",
+        "body": "Elige el método en los ajustes avanzados. MaxVideoAI muestra el precio según el archivo y los ajustes antes de confirmar.",
         "columns": {
-          "model": "Modelo",
-          "bestFor": "Ideal para",
-          "quality": "Perfil de calidad",
-          "price": "Precio MaxVideoAI",
-          "useWhen": "Úsalo cuando"
+          "model": "Método",
+          "bestFor": "Uso",
+          "quality": "Ajustes",
+          "price": "Precio",
+          "useWhen": "Qué revisar"
         },
         "rows": [
           {
-            "model": "SeedVR2 Imagen + Video",
-            "bestFor": "Upscales generales cuando necesitas controlar factor o resolución objetivo.",
-            "quality": "Nitidez equilibrada con cobertura amplia para imagen y video.",
-            "price": "Normalmente la ruta base; el precio de video se estima desde metadatos antes de lanzar.",
-            "useWhen": "Empieza aquí para la mayoría de recursos, sobre todo si necesitas controles previsibles."
+            "model": "Equilibrado · SeedVR2",
+            "bestFor": "Imágenes y videos con varios tamaños de salida.",
+            "quality": "Factor 2×, 4× o resolución de salida.",
+            "price": "Por imagen. En video, según el número de fotogramas y el tamaño de salida.",
+            "useWhen": "Revisa los bordes en movimiento y las letras pequeñas a tamaño real."
           },
           {
-            "model": "Topaz Imagen + Video",
-            "bestFor": "Mejora premium para recursos finales, fuentes difíciles y pasadas tipo restauración.",
-            "quality": "Recuperación de detalle más avanzada con sesgo de acabado profesional.",
-            "price": "Ruta premium; video usa precio por resolución y puede costar más en 1440p o 4K.",
-            "useWhen": "Úsalo para selects finales o medios fuente que merecen una pasada de mayor calidad."
+            "model": "Retrato / Detalle · Topaz",
+            "bestFor": "Retrato en foto o video con tamaño de entrega fijo.",
+            "quality": "Retrato con mejora facial a 2× o 4×. Para video, elige una resolución en MP4 de hasta 4× las dimensiones originales.",
+            "price": "Por imagen. En video, según la duración y la resolución.",
+            "useWhen": "Compara las facciones con el original, especialmente los ojos."
           },
           {
-            "model": "FlashVSR Video",
-            "bestFor": "Upscales de video rápidos para revisión o postproducción social con menor costo.",
-            "quality": "Mejora de video priorizando velocidad con coherencia temporal práctica.",
-            "price": "Ruta de video más económica; MaxVideoAI estima por duración, frames y píxeles de salida.",
-            "useWhen": "Úsalo cuando rapidez y costo importan más que restauración premium."
-          },
-          {
-            "model": "Recraft Crisp",
-            "bestFor": "Referencias de imagen donde detalles pequeños, bordes y rostros necesitan más claridad.",
-            "quality": "Detalle ráster crisp para mejora solo de imagen.",
-            "price": "Precio fijo bajo por imagen, mostrado antes de generar.",
-            "useWhen": "Úsalo para referencias de personaje, producto y recursos de prompt antes de reutilizar."
+            "model": "Bordes nítidos · Recraft",
+            "bestFor": "Imagen fija con contornos bien definidos.",
+            "quality": "Se requiere un original PNG. Resultado en PNG a 2×.",
+            "price": "Por imagen.",
+            "useWhen": "Amplía los logotipos y las líneas finas antes de exportar."
           }
         ]
       },
@@ -7519,31 +7722,31 @@
         },
         "steps": [
           {
-            "title": "Sube o pega una URL",
-            "body": "Empieza con una imagen o video corto desde Library, almacenamiento o una URL externa."
+            "title": "Elige el archivo",
+            "body": "Sube un archivo, elige un original de la biblioteca o pega un enlace directo."
           },
           {
-            "title": "Elige modo de calidad",
-            "body": "Selecciona SeedVR2, Topaz, FlashVSR o Recraft según costo, velocidad y calidad."
+            "title": "Ajusta el tamaño",
+            "body": "Elige el factor o la resolución. Selecciona el método y el formato en los ajustes avanzados y revisa el precio."
           },
           {
-            "title": "Reutiliza la salida",
-            "body": "Descarga el resultado o guárdalo en tu biblioteca de medios para tu próximo proyecto."
+            "title": "Compara antes de exportar",
+            "body": "Revisa el mismo detalle en las dos versiones. Descarga el archivo o guárdalo en la biblioteca."
           }
         ]
       },
       "faq": [
         {
           "q": "¿Puedo ampliar imágenes y videos?",
-          "a": "Sí. Elige Imagen o Video y después un modelo compatible. Las resoluciones y los límites de duración disponibles dependen de ese modelo."
+          "a": "Sí. Elige primero Imagen o Video. Los formatos y tamaños disponibles dependen de esa elección."
         },
         {
           "q": "¿Cómo elijo el tamaño de salida?",
-          "a": "Selecciona una resolución de salida o un factor de ampliación entre las opciones del modelo. Verás el precio estimado antes de comenzar."
+          "a": "Un factor multiplica las dos dimensiones. Para entregar un video en un tamaño concreto, elige una resolución superior a la de origen."
         },
         {
           "q": "¿Cuánto cuesta ampliar un archivo?",
-          "a": "El precio depende del modelo, el archivo original y los ajustes de salida. En video, también influye la duración. Revisa la cotización en la app antes de confirmar."
+          "a": "El precio depende del archivo y los ajustes. En el caso del video, también cuenta la duración. Revisa el presupuesto antes de confirmar."
         },
         {
           "q": "¿Puede recuperar todos los detalles que faltan?",
@@ -8022,8 +8225,8 @@
     },
     "characterBuilder": {
       "meta": {
-        "title": "Personajes IA consistentes | Referencias reutilizables para imagen y video",
-        "description": "Crea un ancla de retrato o una hoja de personaje IA de 8 paneles a partir de un retrato, una referencia opcional de vestuario o desde cero. Reutiliza el mismo personaje en escenas, ediciones y flujos de video basados en imagen fija.",
+        "title": "Personajes IA consistentes | Retratos y hojas de referencia",
+        "description": "Crea un personaje con IA a partir de una foto o descripción. Guarda su retrato y una ficha de ocho vistas para usarlo en tus videos.",
         "keywords": [
           "personaje IA consistente",
           "consistencia de personaje IA",
@@ -8324,8 +8527,8 @@
             "answer": "Sí. Puedes construir un ancla de retrato o una hoja de personaje a partir de un concepto creado desde cero cuando no tienes una imagen fuente."
           },
           {
-            "question": "¿Puedo reutilizar esto en flujos image-to-video?",
-            "answer": "Sí. Puedes reutilizarlo en prompts, en la preparación del primer fotograma con Nano Banana y en motores de video que aceptan imágenes fijas de referencia."
+            "question": "¿Puedo usar una hoja de personaje para crear un video?",
+            "answer": "Sí. Añade la hoja a las referencias de un modo de video que acepte imágenes. Para fijar el encuadre inicial, compón una sola toma del personaje en el editor de imágenes y úsala como fotograma inicial."
           },
           {
             "question": "¿Puedo guardar un personaje y crear otro look?",
@@ -8333,7 +8536,7 @@
           },
           {
             "question": "¿Cómo funciona MaxVideoAI Recast?",
-            "answer": "Elige una imagen de personaje o un look guardado, añade un video de referencia y selecciona el fragmento. También puedes aportar una imagen de producto, un diálogo o un fragmento de audio. Revisa la duración, la resolución y el presupuesto exacto antes de generar el video."
+            "answer": "En Seguir la toma, elige un retrato y un video de 2 a 45 segundos a 24–60 fps. El resultado conserva el encuadre y la duración del plano. En Nueva toma, tú eliges ambos y puedes empezar con un retrato y una indicación. También puedes añadir un producto, un diálogo o un fragmento de audio. Revisa el precio y el resultado."
           },
           {
             "question": "¿Todas las imágenes y los videos serán idénticos?",
@@ -8417,13 +8620,13 @@
         "sheetBody": "Una imagen con ocho vistas: cuatro ángulos de cuerpo entero y cuatro primeros planos correspondientes. Revisa cada vista antes de reutilizarla.",
         "sheetAlt": "Ficha de referencia de un personaje IA con vistas frontal, lateral, de tres cuartos y trasera, y primeros planos.",
         "recastEyebrow": "MaxVideoAI Recast",
-        "recastTitle": "Tu personaje. El movimiento que tú eliges.",
-        "recastBody": "Elige un personaje guardado o sube una imagen. Añade un video y selecciona el fragmento que servirá de referencia de movimiento. Las imágenes de producto, el diálogo y las referencias de audio pueden guiar la escena.",
+        "recastTitle": "Conserva la toma o dirige otra.",
+        "recastBody": "Parte de un retrato o un look guardado. Seguir la toma usa el movimiento del plano original. Para cambiar el encuadre o el ritmo, elige Nueva toma y describe la actuación del personaje.",
         "recastSteps": [
-          "Elegir un personaje o look guardado",
-          "Seleccionar los fragmentos de video y audio",
-          "Ajustar duración, formato y 720p o 1080p",
-          "Revisar el precio exacto y generar"
+          "Elige un retrato o un look guardado",
+          "Sigue un clip de 2 a 45 s a 24–60 fps o dirige una nueva toma",
+          "Añade audio si quieres y elige 480p, 720p o 1080p",
+          "Revisa el precio exacto antes de generar"
         ],
         "recastNote": "Recast genera un video nuevo. El movimiento, la identidad y los detalles del producto pueden variar: revisa el resultado antes de utilizarlo en una campaña.",
         "filmLabels": [
@@ -8436,7 +8639,7 @@
         ],
         "frameLabel": "Fotograma de un Recast real",
         "videoLabel": "Ver un video generado",
-        "recastCta": "Abrir Character Studio",
+        "recastCta": "Abrir Recast",
         "priceTitle": "Elige el resultado. Consulta el precio. Luego genera.",
         "priceBody": "Retratos, nuevos looks y fichas de personaje son generaciones de imagen. Recast es una generación de video independiente: la duración y la resolución elegidas influyen en su presupuesto. Consulta siempre el precio actual en la aplicación.",
         "priceLink": "Cómo funciona el pago por uso",
@@ -8468,7 +8671,7 @@
         ],
         "imageAlt": "Vista antes y después de eliminación de fondo de video con un presentador aislado sobre fondo transparente.",
         "schemaName": "Video Background Remover",
-        "schemaDescription": "Herramienta MaxVideoAI para eliminar fondos de videos cortos, crear recortes estilo rotoscopia IA y exportar assets de video transparentes.",
+        "schemaDescription": "Quita el fondo de un video de hasta 60 segundos. Exporta un WebM transparente o un video con fondo liso para editar.",
         "howToTitle": "Cómo eliminar fondos de video o crear un recorte con IA",
         "howToDescription": "Sube o selecciona un video, elige salida transparente, pantalla verde o color sólido, ejecuta el recorte de video con IA y guarda o descarga el resultado."
       },
@@ -8480,21 +8683,21 @@
       "hero": {
         "badge": "Pantalla verde, alpha y rotoscopia IA",
         "title": "Elimina el fondo de tus videos.",
-        "body": "Sube un clip de hasta 60 segundos. Recorta al sujeto en movimiento y exporta un WebM transparente o un video con fondo verde o de un solo color. Revisa el precio antes de procesarlo.",
-        "primaryCta": "Abrir herramienta de video",
+        "body": "Aísla al sujeto en movimiento en un clip de hasta 60 segundos. Prueba los colores con el ejemplo y elige un fondo transparente o de un solo color para tu video.",
+        "primaryCta": "Abrir el editor",
         "secondaryCta": "Ver herramientas",
         "assurances": [
           {
-            "label": "Precio antes de generar",
-            "body": "Verás el costo estimado antes de empezar."
+            "label": "Revisa el precio",
+            "body": "Consulta el costo de tu clip antes de procesarlo."
           },
           {
-            "label": "Sin sorpresas",
-            "body": "Si el procesamiento falla, recuperas los créditos en tu billetera."
+            "label": "Conserva la transparencia",
+            "body": "Exporta un WebM con canal alfa para colocar al sujeto en otra escena."
           },
           {
-            "label": "Exports para edición",
-            "body": "Alpha, pantalla verde o color sólido."
+            "label": "Elige un color de fondo",
+            "body": "Para MP4, elige verde u otro color. Los GIF se exportan sin sonido."
           }
         ],
         "stats": [
@@ -8514,55 +8717,55 @@
       },
       "useCases": {
         "eyebrow": "Casos de uso",
-        "title": "Un sujeto limpio para muchos flujos de producción",
-        "body": "Usa la eliminación de fondo como rotoscopia IA, reemplazo de pantalla verde, recorte de producto, mate alfa y preparación de compositing antes de la siguiente edición.",
+        "title": "¿Cómo puedes usar el recorte de un video?",
+        "body": "Usa una misma toma en varios montajes. Una vez que aísles al sujeto, elige un fondo para cada versión en tu editor.",
         "cards": [
           {
             "title": "Talking heads",
-            "body": "Rotoscopia presentadores desde una sala cargada y colócalos sobre escenas, slides o layouts transparentes de marca."
+            "body": "Sitúa a la persona junto a una grabación de pantalla. Deja espacio para las manos cuando señale un control."
           },
           {
             "title": "Recortes de producto",
-            "body": "Separa videos de producto grabados a mano en recursos de primer plano para anuncios, ecommerce y explicativos."
+            "body": "Superpón la demostración a una nueva oferta. Revisa las asas finas, el cristal y los reflejos sobre un fondo que contraste."
           },
           {
             "title": "Compositing de anuncios",
-            "body": "Crea placas de primer plano tipo pantalla verde que editores puedan combinar con nuevos hooks, escenas y fondos de campaña."
+            "body": "Mantén al artista en la misma posición y alterna dos fondos de la campaña al ritmo de la música."
           },
           {
             "title": "Reemplazo de pantalla verde",
-            "body": "Mantén visible al instructor o speaker mientras reemplazas oficina, aula o fondo de marca sin grabar sobre pantalla verde."
+            "body": "Añade a quien imparte el curso a una presentación. Si usas croma, elige un color que no aparezca en la ropa ni los accesorios."
           },
           {
             "title": "Overlays sociales",
-            "body": "Exporta clips transparentes y overlays alpha reutilizables para posts verticales, stories, reels y demos."
+            "body": "Incorpora a un bailarín a una edición vertical. Revisa el paso más amplio antes de recortar los lados del video."
           }
         ]
       },
       "modelGuide": {
-        "eyebrow": "Guía de export",
-        "title": "Recorte de video con IA para pantalla verde y exports transparentes",
-        "body": "La herramienta se centra en exports finales: WebM transparente para web o archivos con pantalla verde/color sólido cuando alpha no está soportado.",
+        "eyebrow": "Precio por duración",
+        "title": "¿Cuánto video conviene subir?",
+        "body": "El precio cubre todo el archivo que elijas. Recorta las partes que no uses antes de subirlo para calcular el precio de la toma que necesitas.",
         "columns": {
-          "model": "Salida",
-          "bestFor": "Mejor para",
-          "price": "Estimación",
-          "useWhen": "Úsalo cuando"
+          "model": "Ejemplo",
+          "bestFor": "Sujeto",
+          "price": "Cálculo",
+          "useWhen": "Qué revisar"
         },
         "rows": [
           {
-            "model": "Recorte de video con IA",
-            "bestFor": "Videos cortos subidos o de biblioteca que necesitan eliminación de fondo, aislamiento de sujeto, mate alfa o reemplazo de pantalla verde.",
-            "price": "Antes de empezar, verás el costo estimado. Las generaciones completadas se cobran según la cotización final de la aplicación.",
-            "useWhen": "Para recursos finales que quieres previsualizar, descargar y guardar."
+            "model": "Clip de 7,5 s",
+            "bestFor": "Una patinadora gira y cruza el encuadre.",
+            "price": "8 segundos. MaxVideoAI mide el video y redondea la duración al segundo superior para calcular el precio.",
+            "useWhen": "Revisa las ruedas, el espacio entre los brazos y el primer giro a velocidad normal."
           }
         ]
       },
       "workflow": {
         "eyebrow": "Workflow",
-        "title": "Del clip fuente al asset alpha, pantalla verde o compositing",
-        "body": "Elige una fuente, configura la salida alpha o el nuevo fondo, ejecuta, revisa y guarda o descarga.",
-        "priceNote": "Antes de generar, MaxVideoAI muestra el precio estimado según el clip y los ajustes de salida seleccionados.",
+        "title": "Cómo quitar el fondo de un video",
+        "body": "Elige una toma en la que puedas distinguir al sujeto del fondo. Incluye un momento de movimiento para revisar los bordes.",
+        "priceNote": "Consulta el precio del clip antes de empezar.",
         "steps": [
           {
             "title": "Sube o selecciona un video",
@@ -8580,21 +8783,21 @@
       },
       "production": {
         "eyebrow": "Calidad de export",
-        "title": "Descarga archivos que tus herramientas de edición puedan abrir",
-        "body": "El video transparente y los exports cercanos a rotoscopia IA dependen mucho del formato: WebM VP9 es el export transparente, mientras que las salidas MP4/MOV deben usar pantalla verde o color sólido.",
-        "panelCaption": "Usa WebM VP9 para navegadores y editores compatibles, y MP4/MOV en pantalla verde o color sólido cuando el destino no conserve alpha.",
+        "title": "Cómo comprobar los bordes antes de exportar el montaje",
+        "body": "Coloca el recorte en una pista encima del fondo nuevo. Reproduce el video y pausa en un fotograma con detalles finos.",
+        "panelCaption": "El verde funciona en muchas tomas. Si el sujeto viste de verde, prueba con azul o con WebM con canal alfa.",
         "items": [
           {
-            "title": "Overlay WebM transparente",
-            "body": "WebM VP9 sigue disponible para reproducción en navegador, overlays de landing page y reproductores web compatibles con WebM transparente."
+            "title": "Pelo y tela",
+            "body": "Alterna un fondo claro y otro oscuro. Busca halos en los rizos y la ropa suelta."
           },
           {
-            "title": "Placas para edición",
-            "body": "Elige salida MP4/MOV con pantalla verde o color sólido cuando tu flujo de edición no conserve alpha WebM."
+            "title": "Movimiento rápido",
+            "body": "Avanza fotograma a fotograma. Revisa los dedos y los bordes que parpadean."
           },
           {
-            "title": "Placa pantalla verde",
-            "body": "Elige un fondo verde o color sólido cuando la plataforma final elimina canales alpha."
+            "title": "Croma",
+            "body": "Elimina el color de fondo. Si desaparece una manga, elige otro color que contraste más con la tela."
           }
         ]
       },
@@ -8605,8 +8808,8 @@
       },
       "faq": [
         {
-          "q": "¿Puedo exportar video transparente o un mate alfa?",
-          "a": "Sí. Usa WebM VP9 cuando el destino acepte WebM transparente. Para editores que no conserven alpha WebM, usa una placa MP4/MOV con pantalla verde o color sólido."
+          "q": "¿Puedo exportar un MP4 transparente?",
+          "a": "No. Esta herramienta exporta MP4 y MOV con fondo liso. Elige WebM VP9 para conservar la transparencia. Los editores compatibles pueden leer el canal alfa del video."
         },
         {
           "q": "¿Cómo quito el fondo de un video sin pantalla verde?",
@@ -8614,11 +8817,11 @@
         },
         {
           "q": "¿Puede conservar el audio?",
-          "a": "Sí. Studio incluye un ajuste para conservar el audio fuente cuando el formato lo permite."
+          "a": "Sí. Deja activada la opción de conservar el sonido original para exportar video. Las animaciones GIF son silenciosas."
         },
         {
           "q": "¿Cómo se estima el precio?",
-          "a": "MaxVideoAI calcula el precio según la duración del clip y te lo muestra antes de empezar. Si el procesamiento falla, recuperas los créditos en tu billetera."
+          "a": "El precio depende de la duración medida en el archivo original, redondeada al segundo superior. Puedes verlo antes de confirmar."
         },
         {
           "q": "¿Cuánto puede durar el video?",
@@ -8636,7 +8839,7 @@
       "finalCta": {
         "eyebrow": "¿Listo para limpiar el clip?",
         "title": "Elimina un fondo y guarda el resultado en tu biblioteca MaxVideoAI",
-        "body": "Abre el workspace, estima el run y convierte videos cortos en sujetos recortados, mates alfa, placas de pantalla verde o recursos con fondo sólido reutilizables.",
+        "body": "Empieza por la toma con más movimiento. Compara el recorte con el original y descarga el resultado para el montaje.",
         "primaryCta": "Abrir herramienta de video",
         "secondaryCta": "Ver herramientas"
       },
@@ -8651,7 +8854,8 @@
         "transparent": "Web transparente",
         "green": "Fondo verde",
         "solid": "Fondo sólido"
-      }
+      },
+      "workspace": "Elige el color del fondo, el formato de exportación y si quieres conservar el sonido original. Tras el recorte, compara el resultado con el video original."
     },
     "journey": {
       "all": "Todas las herramientas",
@@ -8674,8 +8878,8 @@
       "startBody": "¿Todavía no tienes una imagen? Créala en MaxVideoAI. En el espacio Audio también puedes generar voces, música y sonidos.",
       "image": "Crear una imagen",
       "audio": "Crear audio",
-      "browse": "Elige tu herramienta",
-      "studio": "Abrir las herramientas",
+      "browse": "Ver herramientas",
+      "studio": "Abrir el espacio de trabajo",
       "next": "Continúa tu proyecto",
       "faq": "Antes de empezar",
       "details": "Comparar los modelos y sus límites",

@@ -1,6 +1,6 @@
 'use client';
 
-import type { ChangeEvent } from 'react';
+import { CINEMA_SAFE_TILT_LIMIT, CINEMA_SAFE_ZOOM_MAX } from '@/lib/tools-angle';
 import type { AngleToolNumericParams } from '@/types/tools-angle';
 import type { AngleCopy } from '../_lib/angle-workspace-copy';
 import { sanitizeParams } from '../_lib/angle-workspace-helpers';
@@ -9,80 +9,38 @@ interface AngleCameraControlsProps {
   copy: AngleCopy;
   onParamsChange: (next: AngleToolNumericParams) => void;
   params: AngleToolNumericParams;
+  safeMode: boolean;
+  multiple: boolean;
 }
 
-export function AngleCameraControls({ copy, onParamsChange, params }: AngleCameraControlsProps) {
-  const negativeTiltActive = params.tilt < 0;
-  const tiltFillPercent = ((params.tilt + 30) / 60) * 100;
-  const tiltTrackStyle = {
-    background: `linear-gradient(to right, ${
-      negativeTiltActive ? '#d97706' : '#0ea5e9'
-    } 0%, ${negativeTiltActive ? '#d97706' : '#0ea5e9'} ${tiltFillPercent}%, #d9e0ea ${tiltFillPercent}%, #d9e0ea 100%)`,
-  };
-
-  const handleParamChange = (key: keyof AngleToolNumericParams) => (event: ChangeEvent<HTMLInputElement>) => {
-    const value = Number(event.target.value);
-    onParamsChange(sanitizeParams({ ...params, [key]: value }));
-  };
-
+export function AngleCameraControls({ copy, onParamsChange, params, safeMode, multiple }: AngleCameraControlsProps) {
+  const maxTilt = safeMode ? CINEMA_SAFE_TILT_LIMIT : 30;
+  const maxZoom = safeMode ? CINEMA_SAFE_ZOOM_MAX : 10;
+  const settings = [
+    { field: 'rotation', name: copy.rotationShort, min: 0, max: 359, step: 1 },
+    { field: 'tilt', name: copy.tiltShort, min: -maxTilt, max: maxTilt, step: 1 },
+    { field: 'zoom', name: copy.zoomShort, min: 0, max: maxZoom, step: 0.1 },
+  ] as const;
   return (
-    <div className="space-y-3 rounded-card border border-border bg-bg p-4">
-      <div className="flex items-center justify-between gap-3">
-        <p className="text-xs font-semibold uppercase tracking-micro text-text-muted">{copy.cameraControls}</p>
-      </div>
-
-      <label className="block">
-        <div className="mb-1 flex items-center justify-between text-sm">
-          <span className="font-medium text-text-primary">{copy.rotationRange}</span>
-          <span className="text-text-muted">
-            {params.rotation.toFixed(0)} {copy.degreeUnit}
-          </span>
-        </div>
-        <input
-          type="range"
-          min={0}
-          max={360}
-          step={1}
-          value={params.rotation}
-          onChange={handleParamChange('rotation')}
-          className="range-input h-1 w-full appearance-none overflow-hidden rounded-full bg-hairline"
-        />
-      </label>
-
-      <label className="block">
-        <div className="mb-1 flex items-center justify-between text-sm">
-          <span className="font-medium text-text-primary">{copy.tiltRange}</span>
-          <span className="text-text-muted">
-            {params.tilt.toFixed(0)} {copy.degreeUnit}
-          </span>
-        </div>
-        <input
-          type="range"
-          min={-30}
-          max={30}
-          step={1}
-          value={params.tilt}
-          onChange={handleParamChange('tilt')}
-          className="range-input h-1 w-full appearance-none overflow-hidden rounded-full"
-          style={tiltTrackStyle}
-        />
-      </label>
-
-      <label className="block">
-        <div className="mb-1 flex items-center justify-between text-sm">
-          <span className="font-medium text-text-primary">{copy.zoomRange}</span>
-          <span className="text-text-muted">{params.zoom.toFixed(1)}</span>
-        </div>
-        <input
-          type="range"
-          min={0}
-          max={10}
-          step={0.1}
-          value={params.zoom}
-          onChange={handleParamChange('zoom')}
-          className="range-input h-1 w-full appearance-none overflow-hidden rounded-full bg-hairline"
-        />
-      </label>
-    </div>
+    <fieldset className="min-w-0 border-t border-border pt-4">
+      <legend className="sr-only">{copy.cameraControls}</legend>
+      <p className="mb-2 text-base font-semibold tracking-tight text-text-primary">{copy.cameraControls}</p>
+      {settings.map(({ field, name, min, max, step }) => {
+        const value = Math.max(min, Math.min(max, params[field]));
+        return (
+          <label className="flex h-11 items-center gap-3 text-sm" key={field}>
+            <span className="w-20 shrink-0">{name}</span>
+            <input disabled={multiple && field === 'tilt'} type="range" min={min} max={max} step={step} value={value}
+              aria-label={name}
+              onChange={event => onParamsChange(sanitizeParams({ ...params, [field]: Number(event.target.value) }))}
+              className="h-6 min-w-0 flex-1 cursor-pointer accent-brand" />
+            <span className="min-w-14 rounded-md border border-border bg-bg px-1.5 py-1 text-center text-sm tabular-nums">
+              {field === 'zoom' ? value.toFixed(1) : Math.round(value) + '°'}
+            </span>
+          </label>
+        );
+      })}
+      {multiple && <p className="text-xs text-text-secondary">{copy.multiTilt}</p>}
+    </fieldset>
   );
 }

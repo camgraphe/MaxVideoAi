@@ -1,3 +1,4 @@
+import { recoverStoryboardPatch } from './storyboard-panel-patch';
 import { randomUUID } from 'node:crypto';
 import sharp from 'sharp';
 import { isGptImage25EngineId } from '@/lib/image/gptImage2';
@@ -12,6 +13,8 @@ import { OPENAI_IMAGE_JOB_PAYMENT_SQL, OPENAI_IMAGE_RECEIPT_PAYMENT_SQL, type Op
 
 export type OpenAIImageRecoveryDependencies = {
   queryFn?: typeof query;
+  readOriginalFn?: typeof import('@/server/storage').getStorageObjectBuffer;
+  ownedKeyFn?: typeof import('@/server/storage').ownedMediaStorageKeyForUrl;
   uploadFn?: (params: Parameters<typeof uploadImageToStorage>[0]) => Promise<{ url: string; width?: number | null; height?: number | null; mime: string }>;
   thumbnailsFn?: typeof createImageThumbnailBatch;
   renditionsFn?: typeof prepareImageRenditions;
@@ -47,6 +50,17 @@ export async function recoverOpenAIImageResult(jobId: string, userId: string, de
     RETURNING r.job_id,r.user_id,r.provider_request_id,r.completion_context,r.images,r.response_complete,r.stored_images`, [jobId, userId, lease]);
   if (!receipt) return null;
   const stored = [...receipt.stored_images];
+  const patch = receipt.completion_context.storyboardPatch;
+  let patched: Buffer | undefined;
+  const deliveryBytes = async (original: OpenAIImageResultRow['images'][number]) => {
+    if (patched) return patched;
+    const bytes = await openAIImageDeliveryBytes(original, receipt.completion_context);
+    if (!patch) return bytes;
+    if (receipt.completion_context.jobSurface !== 'storyboard' || original.mimeType !== 'image/png' ||
+        receipt.completion_context.numImages !== 1 || receipt.images.length !== 1) throw new Error('Invalid storyboard delivery.');
+    patched = await recoverStoryboardPatch(userId, patch, bytes, deps);
+    return patched;
+  };
   const checkpoint = async () => {
     const rows = await execute(`UPDATE app_openai_image_results SET stored_images=$4::jsonb,
       lease_expires_at=NOW()+INTERVAL '10 minutes',updated_at=NOW()
@@ -56,7 +70,8 @@ export async function recoverOpenAIImageResult(jobId: string, userId: string, de
   try {
     for (const original of receipt.images) {
       if (stored.some(entry => entry.index === original.index)) continue;
-      const upload = await (deps.uploadFn ?? uploadImageToStorage)({ data: await openAIImageDeliveryBytes(original, receipt.completion_context), mime: original.mimeType,
+      const data = await deliveryBytes(original);
+      const upload = await (deps.uploadFn ?? uploadImageToStorage)({ data, mime: original.mimeType,
         userId, prefix: 'renders/images', fileName: `${jobId}-${original.index + 1}.${original.mimeType === 'image/jpeg' ? 'jpg' : original.mimeType.split('/')[1]}` });
       stored.push({ index: original.index, image: { url: normalizeMediaUrl(upload.url) ?? upload.url, width: upload.width, height: upload.height, mimeType: upload.mime } });
       await checkpoint();
@@ -83,7 +98,9 @@ export async function recoverOpenAIImageResult(jobId: string, userId: string, de
         if (entry.image.imageDisplay) continue;
         const original = receipt.images.find(image => image.index === entry.index);
         if (!original) continue;
-        const facts = await prepare({ data: Buffer.from(original.base64, 'base64'), imageUrl: entry.image.url,
+        // A restored receipt must derive previews from the same corrected pixels as the download.
+        const data = patch ? await deliveryBytes(original) : Buffer.from(original.base64, 'base64');
+        const facts = await prepare({ data, imageUrl: entry.image.url,
           jobId, userId, index: entry.index, ...(entry.image.thumbUrl ? { thumbUrl: entry.image.thumbUrl } : {}) }).catch(() => ({}));
         Object.assign(entry.image, facts);
         await checkpoint();

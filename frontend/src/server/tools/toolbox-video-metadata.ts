@@ -50,10 +50,10 @@ export async function readToolVideoBufferMetadata(data: Uint8Array): Promise<Vid
   } finally { await rm(directory, { recursive: true, force: true }); }
 }
 /** Metadata only, bounded account-scoped cache; source bytes are removed after probing. */
-export function readToolVideoMetadata(url: string, account: string): Promise<VideoMetadata> {
+export function readToolVideoMetadata(url: string, account: string, options?: { refresh?: boolean }): Promise<VideoMetadata> {
   const key = JSON.stringify([account, url]);
   const cached = probes.get(key);
-  if (cached && cached.expires > Date.now()) return cached.pending;
+  if (!options?.refresh && cached && cached.expires > Date.now()) return cached.pending;
   if (activeAccounts.has(account) || activeAccounts.size >= 2) return Promise.reject(new Error('Video price preparation is busy. Retry shortly.'));
   activeAccounts.add(account);
   for (const [entry, value] of probes) if (value.expires <= Date.now()) probes.delete(entry);

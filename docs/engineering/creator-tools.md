@@ -106,6 +106,42 @@ requires the current web pricing-policy header. HTTP authenticates, checks origi
 checks account restrictions and bounds streamed JSON before executing a paid
 action. Ownership is rechecked server-side; browser settings are never authority.
 
+## Performance and retouch profiles (23 December 2026)
+
+`src/lib/toolbox/creator-clip-methods.ts` selects options by tool ID and open
+profile. The fresh standalone Motion Transfer and Product Video workspaces
+prefer Follow the performance and Retouch. Lip Sync keeps Short take first.
+Existing operations keep their profile and revision. A request without an
+explicit new profile keeps the previous server selection. The server still
+owns eligibility and canonical requests.
+
+`src/server/tools/creator-profiles-happywan.ts` owns four HappyWan profiles.
+Video passages must measure 2–45 s at 24–60 fps with a 100 MiB limit. Voice
+input uses MP3 or WAV up to 15 MiB. The selected asset, real media facts and
+accepted quote are rechecked before a paid start.
+
+| Profile | Mode | Timing and sound |
+| --- | --- | --- |
+| `motion-happywan-reference-v1` | ref2v | Generate whole seconds rounded up, trim only the extra video tail, then keep the selected source sound or mute. |
+| `product-video-happywan-v1` | v2v | Inherit the source duration and frame. Send no duration or aspect override. Preserve or mute source sound. |
+| `lip-photo-happywan-v1` | ref2v | Round up for generation and mux the complete selected voice over the matching video interval. |
+| `lip-video-happywan-v1` | v2v | Inherit the selected video timing. Require equal voice and picture lengths, with one frame of tolerance for explicit cuts. |
+
+The estimate accounts for the generated duration and any charged video input.
+For a 7.5 s movement, the reference method requests 8 s and delivers 7.5 s.
+An edit instead uses 7.5 s of input and 7.5 s of output. `quote-creator.ts`
+checks the engine, mode and durations before applying the existing scoped
+creator policy. `creator-finalize.ts` validates the saved timing contract.
+`tests/creator-tools-performance-postgres.test.ts` uses real reservations and
+mock provider/probe boundaries. Local FFmpeg tests exercise the selected
+media and long audio without charging a customer.
+
+Product Photo Editor maps Balanced to direct Flare 2.5 and Fine detail to
+direct Sunburst 2.5. Creative variation retains Nano Banana 2. Products with
+their own 2.6 pricing policy remain independent. Saved operations, provenance
+on filmed demonstrations and the dedicated Studio profiles keep their original
+identities.
+
 ## Results and audio
 
 An accepted provider job is not a finished tool result. Status passes through
@@ -380,9 +416,23 @@ owned photo or video. The video mode reuses the reference timeline to select an
 explicit 1–30 second passage before the quote. It uses Proteus `prob-4` with
 `Normal` or `Strong` Focus Fix. The photo mode uses Topaz Lens Blur V2 via fal
 and returns a PNG at the source dimensions. Motion blur still uses its own
-finishing profile. The public comparison illustration is simulated. The
-authenticated workbench compares the actual original and saved result, using
-the selected source times for video and a draggable divider for photos.
+finishing profile. `VideoFocusIllustration` reuses the same responsive WebP
+for both halves and labels the simulated blur. `ToolImageComparison` owns
+the range input, clip and draggable handle shared with `CutoutIllustration`.
+It never imports private media. The workbench compares the original and the
+saved result, using the selected source times for video and a draggable
+divider for photos.
+
+The public Focus Fix, Lip Sync and Subtitles guides share
+`CREATOR_HERO_SIZES` in `CreatorArtwork.tsx`. A 12px scrollbar moves a
+768px WebKit viewport across the 760px layout breakpoint after the preload
+scanner has made its choice. A continuous length based on viewport units
+gives both passes the same source. The hint covers the larger layout in
+that narrow interval and returns to a smaller two-column slot at tablet
+widths. `tests/creator-marketing-browser.test.ts` exercises the 768px and
+820px requests at both pixel densities, the disclosure and the full slider
+range. When changing the grids, check the selected URL and transferred bytes.
+A browser can report two entries for a preload used from cache.
 
 The specialist uses the documented Topaz Video Express API. After the wallet
 quote is claimed, it sends one request with a short-lived URL for the prepared

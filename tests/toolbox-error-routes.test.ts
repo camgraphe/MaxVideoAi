@@ -36,10 +36,12 @@ test('tool routes expose actionable causes without leaking provider inputs or cl
     const data = await response.json();
     assert.deepEqual(data, { ok: false, error: expected, refunded });
   }
-  const quote = await route('frontend/app/api/tools/quote/route.ts', {
-    '@/server/tools/toolbox-quote': "import {UpscaleToolError} from '@/server/tools/upscale-errors';export const quoteToolboxRequest=async()=>{throw new UpscaleToolError('private diagnostics',{status:422,code:'UPSCALE_TARGET_NOT_LARGER'})};",
-  });
-  const response = await quote.POST(request());
-  assert.equal(response.status, 422);
-  assert.deepEqual(await response.json(), { ok: false, error: 'UPSCALE_TARGET_NOT_LARGER' });
+  for (const code of ['UPSCALE_TARGET_NOT_LARGER', 'UPSCALE_TARGET_TOO_LARGE', 'UPSCALE_IMAGE_NOT_LARGER', 'UPSCALE_PNG_REQUIRED', 'UPSCALE_IMAGE_UNREADABLE']) {
+    const quote = await route('frontend/app/api/tools/quote/route.ts', {
+      '@/server/tools/toolbox-quote': `import {UpscaleToolError} from '@/server/tools/upscale-errors';export const quoteToolboxRequest=async()=>{throw new UpscaleToolError('private diagnostics',{status:422,code:'${code}'})};`,
+    });
+    const response = await quote.POST(request());
+    assert.equal(response.status, 422);
+    assert.deepEqual(await response.json(), { ok: false, error: code });
+  }
 });

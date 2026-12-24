@@ -64,7 +64,7 @@ test('real SWR feed isolates source/account transitions, resets pagination, refr
       let source = 'all';
       const cache = new Map();
       function Fixture() {
-        window.feed = useInfiniteJobs(24, { surface: source });
+        window.feed = useInfiniteJobs(24, { surface: source, enabled: window.historyEnabled });
         window.feedGroups = useMemo(() => {
           window.groupBuilds += 1;
           return groupJobsIntoSummaries(window.feed.stableJobs, { includeSinglesAsGroups: true }).groups;
@@ -86,6 +86,11 @@ test('real SWR feed isolates source/account transitions, resets pagination, refr
   const w = dom.window as any;
   const settle = async () => { await w.fixture.act(async () => { await new Promise(resolve => setTimeout(resolve, 15)); }); };
   try {
+    w.historyEnabled = false;
+    await w.fixture.act(async () => w.fixture.render()); await settle();
+    assert.equal(w.requests.length, 0, 'a guest tool does not read even an existing account history');
+    assert.equal(w.feed.stableJobs.length, 0);
+    w.historyEnabled = true;
     await w.fixture.act(async () => w.fixture.render()); await settle();
     assert.equal(w.requests.length, 1);
     assert.equal(w.requests[0], '/api/jobs?limit=24');

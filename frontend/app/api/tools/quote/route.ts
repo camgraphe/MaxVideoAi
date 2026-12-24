@@ -12,8 +12,10 @@ export async function POST(req: NextRequest) {
     const quote = await quoteToolboxRequest(await req.json(), userId);
     return NextResponse.json({ ok: true, quote }, { headers: { 'Cache-Control': 'private, no-store' } });
   } catch (error) {
-    if (error instanceof UpscaleToolError && error.code === 'UPSCALE_TARGET_NOT_LARGER') {
-      return NextResponse.json({ ok: false, error: 'UPSCALE_TARGET_NOT_LARGER' }, { status: 422, headers: { 'Cache-Control': 'private, no-store' } });
+    if (error instanceof UpscaleToolError && [
+      'UPSCALE_TARGET_NOT_LARGER', 'UPSCALE_IMAGE_NOT_LARGER', 'UPSCALE_TARGET_TOO_LARGE', 'UPSCALE_PNG_REQUIRED', 'UPSCALE_IMAGE_UNREADABLE',
+    ].includes(error.code)) {
+      return NextResponse.json({ ok: false, error: error.code }, { status: 422, headers: { 'Cache-Control': 'private, no-store' } });
     }
     return NextResponse.json({ ok: false, error: 'Unable to quote this source and settings.' }, { status: 422 });
   }

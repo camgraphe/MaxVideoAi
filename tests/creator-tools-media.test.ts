@@ -80,3 +80,44 @@ test('real Wan fractional finalization trims generated video only and retains th
     await assert.rejects(trimCreatorGeneratedVideoTail(videoBytes,videoFacts,3.01),/too short/);
   }finally{await rm(directory,{recursive:true,force:true});}
 });
+
+test('a long performance cuts only generated video beyond the passage and restores the entire recording', async () => {
+  const { trimCreatorGeneratedVideoTail } = await import('../frontend/src/server/tools/creator-segment-media');
+  const directory = await mkdtemp(join(tmpdir(), 'performance-fixture-'));
+  try {
+    const file = join(directory, 'continuous.mp4');
+    await promisify(execFile)(await ensureExecutableFfmpegPath(ffmpeg.path), [
+      '-v','error','-f','lavfi','-i','testsrc2=s=160x120:r=24:d=46',
+      '-f','lavfi','-i','sine=frequency=440:sample_rate=48000:duration=46',
+      '-c:v','libx264','-threads','1','-c:a','aac','-y',file,
+    ], { timeout: 30000 });
+    const data = await readFile(file);
+    const original = await inspectCreatorBytes(data, 'video', 'video/mp4');
+    const range = { startSec: 1, endSec: 45.5 };
+    await assert.rejects(trimCreatorBytes(data, original, range), /30 seconds/);
+    const take = await trimCreatorBytes(data, original, range, true);
+    assert.equal(take.facts.durationSec, 44.5);
+    const generated = await trimCreatorBytes(data, original, { startSec: 0, endSec: 45 }, true);
+    const cut = await trimCreatorGeneratedVideoTail(generated.bytes, generated.facts, 44.5);
+    assert.equal(cut.facts.hasAudio, false);
+    assert.equal(cut.facts.durationSec, 44.5);
+    const final = await muxCreatorBytes(cut.bytes, take.bytes);
+    assert.equal(final.facts.durationSec, 44.5);
+    assert.equal(final.facts.hasAudio, true);
+    validateCreatorOutputTiming(44.5, final.facts.audioDurationSec ?? null, final.facts.fps);
+    const voicePath = join(directory, 'voice.wav');
+    await promisify(execFile)(await ensureExecutableFfmpegPath(ffmpeg.path), [
+      '-v','error','-f','lavfi','-i','sine=frequency=660:sample_rate=48000:duration=46',
+      '-c:a','pcm_s16le','-y',voicePath,
+    ], { timeout: 15000 });
+    const wav = await readFile(voicePath);
+    const voice = await inspectCreatorBytes(wav, 'audio', 'audio/wav');
+    await assert.rejects(trimCreatorBytes(wav, voice, range), /20 seconds/);
+    const selected = await trimCreatorBytes(wav, voice, range, true);
+    assert.equal(selected.facts.durationSec, 44.5);
+    const speaking = await muxCreatorBytes(cut.bytes, selected.bytes);
+    validateCreatorOutputTiming(44.5, speaking.facts.audioDurationSec ?? null, speaking.facts.fps);
+    assert.deepEqual(await readFile(voicePath), wav);
+    assert.deepEqual(await readFile(file), data);
+  } finally { await rm(directory, { recursive: true, force: true }); }
+});

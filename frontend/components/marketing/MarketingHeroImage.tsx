@@ -3,6 +3,7 @@ import clsx from 'clsx';
 type MarketingHeroImageProps = {
   src: string;
   darkSrc?: string;
+  srcSet?: string;
   alt?: string;
   className?: string;
   imageClassName?: string;
@@ -13,6 +14,7 @@ type MarketingHeroImageProps = {
 export function MarketingHeroImage({
   src,
   darkSrc,
+  srcSet,
   alt = '',
   className,
   imageClassName,
@@ -26,13 +28,14 @@ export function MarketingHeroImage({
       <picture className="block h-full w-full">
         {darkSrc ? <source media="(prefers-color-scheme: dark)" srcSet={darkSrc} /> : null}
         <img
+          sizes={sizes}
+          srcSet={srcSet}
           src={src}
           alt={alt}
           aria-hidden={alt ? undefined : 'true'}
           loading={priority ? 'eager' : 'lazy'}
           fetchPriority={priority ? 'high' : undefined}
           decoding="async"
-          sizes={sizes}
           className={sharedImageClassName}
         />
       </picture>

@@ -139,7 +139,7 @@ function AngleRelatedSection({ content }: { content: AngleLandingContent }) {
   );
 }
 
-function AngleFinalCtaSection({ content }: { content: AngleLandingContent }) {
+function AngleFinalCtaSection({ content, locale = 'en' }: { content: AngleLandingContent; locale?: string }) {
   return (
     <section className={styles.finalSection} aria-labelledby="angle-final-title">
       <div className="container-page max-w-6xl">
@@ -157,7 +157,7 @@ function AngleFinalCtaSection({ content }: { content: AngleLandingContent }) {
             <p>{content.finalCta.body}</p>
             <div className={styles.finalActions}>
               <ButtonLink
-                href="/app/tools/angle"
+                href={`/app/tools/angle?lang=${locale}`}
                 linkComponent={Link}
                 size="lg"
                 className="!bg-white !bg-none !text-[#171a20] hover:!bg-[#f3eee5]"
@@ -188,14 +188,14 @@ function AngleFinalCtaSection({ content }: { content: AngleLandingContent }) {
   );
 }
 
-export function AngleLandingConversionSections({ content }: { content: AngleLandingContent }) {
+export function AngleLandingConversionSections({ content, locale = 'en' }: { content: AngleLandingContent; locale?: string }) {
   return (
     <>
       <AngleWorkspaceSection content={content} />
       <AngleBenefitsSection content={content} />
       <AngleQuestionsSection content={content} />
       <AngleRelatedSection content={content} />
-      <AngleFinalCtaSection content={content} />
+      <AngleFinalCtaSection content={content} locale={locale} />
     </>
   );
 }

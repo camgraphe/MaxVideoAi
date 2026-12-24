@@ -31,6 +31,7 @@ export type BillingProductResponse = {
   product?: {
     productKey: string;
     currency: string;
+    unitKind: 'run' | 'image';
     unitPriceCents: number;
   };
   error?: string;

@@ -4,11 +4,9 @@ import Link from 'next/link';
 import { Loader2 } from 'lucide-react';
 import { Card } from '@/components/ui/Card';
 import { suggestDownloadFilename, triggerAppDownload } from '@/lib/download';
-import type { AngleToolResponse } from '@/types/tools-angle';
-import {
-  ANGLE_GUEST_EXAMPLE_OUTPUT_URL,
-  formatUsdCompact,
-} from '../_lib/angle-workspace-helpers';
+import type { AngleToolNumericParams, AngleToolResponse } from '@/types/tools-angle';
+import { AngleShotExplorer } from './AngleShotExplorer.client';
+import { formatUsdCompact } from '../_lib/angle-workspace-helpers';
 import type { AngleCopy } from '../_lib/angle-workspace-copy';
 import type { RecentAngleJobEntry } from '../_lib/angle-workspace-types';
 import { AngleOutputMosaic } from './angle-output-mosaic';
@@ -25,7 +23,9 @@ export function AngleOutputPanel({
   result,
   savingOutputUrl,
   selectedOutputIndex,
-  showGuestExampleOutput,
+  params,
+  onChooseShot,
+  guestExample,
 }: {
   copy: AngleCopy;
   generating: boolean;
@@ -38,20 +38,18 @@ export function AngleOutputPanel({
   result: AngleToolResponse | null;
   savingOutputUrl: string | null;
   selectedOutputIndex: number;
-  showGuestExampleOutput: boolean;
+  params: AngleToolNumericParams;
+  onChooseShot: (value: AngleToolNumericParams) => void;
+  guestExample: boolean;
 }) {
   const selectedOutput = result?.outputs[selectedOutputIndex] ?? null;
 
   return (
-    <Card className="border border-border bg-surface p-5">
+    <Card className="order-first min-w-0 border border-border bg-surface p-3 sm:p-5 lg:order-last">
       <div className="flex h-full flex-col gap-4">
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-micro text-text-muted">{copy.output}</p>
-          <h2 className="mt-1 text-lg font-semibold text-text-primary">{copy.outputTitle}</h2>
-        </div>
-
         {selectedOutput ? (
           <>
+            <h2 className="text-2xl font-semibold tracking-tight text-text-primary">{copy.outputTitle}</h2>
             <div className="relative">
               <AngleOutputMosaic
                 outputs={(result?.outputs ?? []).map((output) => ({ url: output.url, thumbUrl: output.thumbUrl ?? output.url }))}
@@ -87,33 +85,17 @@ export function AngleOutputPanel({
               ) : null}
             </div>
           </>
-        ) : showGuestExampleOutput ? (
-          <div className="overflow-hidden rounded-card border border-border bg-bg">
-            <div className="relative overflow-hidden bg-[radial-gradient(circle_at_top,rgba(59,130,246,0.12),transparent_38%),linear-gradient(180deg,rgba(255,255,255,0.02),rgba(15,23,42,0.06))]">
-              <img src={ANGLE_GUEST_EXAMPLE_OUTPUT_URL} alt="" className="max-h-[420px] w-full object-contain" />
-            </div>
+        ) : generating ? (
+          <div className="flex aspect-[4/3] flex-col items-center justify-center rounded-card border border-dashed border-border bg-bg p-6 text-center">
+            <p role="status" className="flex items-center gap-2 text-sm font-medium text-text-primary">
+              <Loader2 className="h-4 w-4 animate-spin" />
+              {copy.generatingOverlayTitle}
+            </p>
+            <p className="mt-2 text-xs text-text-muted">{copy.generatingOverlayBody}</p>
           </div>
-        ) : (
-          <div className="flex min-h-[420px] items-center justify-center rounded-card border border-dashed border-border bg-bg p-6 text-center">
-            <div>
-              {generating ? (
-                <>
-                  <div className="flex items-center justify-center gap-2 text-sm font-medium text-text-primary">
-                    <Loader2 className="h-4 w-4 animate-spin" />
-                    {copy.generatingOverlayTitle}
-                  </div>
-                  <p className="mt-2 text-xs text-text-muted">
-                    {copy.generatingOverlayBody}
-                  </p>
-                </>
-              ) : (
-                <>
-                  <p className="text-sm font-medium text-text-primary">{copy.emptyTitle}</p>
-                  <p className="mt-2 text-xs text-text-muted">{copy.emptyBody}</p>
-                </>
-              )}
-            </div>
-          </div>
+        ) : null}
+        {!generating && (
+          <AngleShotExplorer copy={copy} params={params} onChooseShot={onChooseShot} compact={Boolean(selectedOutput)} guestExample={guestExample} />
         )}
 
         {recentAngleJobs.length ? (

@@ -1,3 +1,4 @@
+import { requireActiveUpscale } from './upscale-errors';
 import { ApiError } from '@fal-ai/client';
 import { readAcceptedUpscale } from './upscale-acceptance';
 import { submitFalQueueOnce } from '@/lib/fal-queue-submit';
@@ -6,6 +7,7 @@ import type { UpscaleToolEngineDefinition } from '@/types/tools-upscale';
 import { query } from '@/lib/db';
 
 export async function acceptVideoUpscale(engine: UpscaleToolEngineDefinition, input: Record<string, unknown>, identity: { jobId: string; fingerprint: string }) {
+  requireActiveUpscale(engine);
   let providerJobId: string | null = null;
   try {
     providerJobId = await submitFalQueueOnce(engine.falModelId, input, identity.jobId);

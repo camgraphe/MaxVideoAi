@@ -2,7 +2,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import type { EngineCaps, EnginePricingDetails } from '@/types/engines';
 import { listFalEngines } from '@/config/falEngines';
-import { listUpscaleToolEngines } from '@/config/tools-upscale-engines';
+import { listUpscaleToolEngines, UPSCALE_TOOL_ENGINES } from '@/config/tools-upscale-engines';
 import {
   MINIMAX_H3_MAX_ENDPOINTS,
   MINIMAX_H3_MAX_ID,
@@ -12,6 +12,8 @@ const CATALOG_TTL_MS = 5 * 60 * 1000;
 
 const ENGINE_REGISTRY = listFalEngines();
 const UPSCALE_ENGINE_REGISTRY = listUpscaleToolEngines();
+// Polling and incoming webhooks still need an exact slug for previously accepted jobs.
+const retiredUpscales = UPSCALE_TOOL_ENGINES.filter(engine => engine.retired);
 const PRIVATE_RUNTIME_DEFAULT_MODEL_MAP: Readonly<Record<string, string>> = {
   [MINIMAX_H3_MAX_ID]: MINIMAX_H3_MAX_ENDPOINTS.t2v,
 };
@@ -124,6 +126,7 @@ function deriveEngineId(modelId: string): string {
 function mapFalModel(model: FalModel): { engine: EngineCaps; pricing: EnginePricingDetails; slug: string } | null {
   const slug = String(model.id ?? model.slug ?? model.name ?? '').trim();
   if (!slug) return null;
+  if (retiredUpscales.some(engine => engine.falModelId === slug || engine.id === slug)) return null;
   const engineId = deriveEngineId(slug);
   const displayName = String(model.display_name ?? model.label ?? model.title ?? engineId).trim();
   const provider = String(model.provider ?? model.publisher ?? slug.split('/')[1] ?? 'unknown').trim();
@@ -366,6 +369,8 @@ export function invalidateFalCatalogCache(): void {
 }
 
 export async function resolveFalModelId(engineId: string): Promise<string | undefined> {
+  const historical = retiredUpscales.find(engine => engine.id === engineId);
+  if (historical) return historical.falModelId;
   const envKey = `FAL_MODEL_${engineId.replace(/[^A-Za-z0-9]/g, '_').toUpperCase()}`;
   const override = process.env[envKey];
   if (override && override.trim()) {
@@ -389,6 +394,8 @@ export async function resolveEngineIdFromModelSlug(modelSlug: string): Promise<s
   if (!modelSlug) return undefined;
   const normalized = modelSlug.trim();
   if (!normalized) return undefined;
+  const historical = retiredUpscales.find(engine => engine.falModelId === normalized);
+  if (historical) return historical.id;
   if (PRIVATE_RUNTIME_ENGINE_ID_OVERRIDES[normalized]) {
     return PRIVATE_RUNTIME_ENGINE_ID_OVERRIDES[normalized];
   }

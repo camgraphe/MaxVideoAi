@@ -1,0 +1,79 @@
+.viewer[open] {
+  display: flex;
+  flex-direction: column;
+  margin: auto;
+  width: min(94vw, clamp(22rem, (100dvh - 9rem) * var(--stage-aspect) + 24px, 75rem));
+  max-width: 94vw;
+  max-height: calc(100dvh - 24px);
+  border: 0;
+  padding: 12px;
+}
+.header, .transport, .footer { display: flex; flex: none; align-items: center; gap: 8px; }
+.header { margin: 0 0 10px 4px; }
+.header > button, .footer > button, .play {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  cursor: pointer;
+}
+.header > button:hover, .footer > button:hover { background: var(--surface-2); }
+.footer > button { border: 1px solid var(--border); }
+.play { color: var(--on-brand); background: var(--brand); }
+.play:hover { background: var(--brand-hover); }
+
+/* Reserve the controls first. Fit the entire cell in the space left over. */
+.screen {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: var(--stage-aspect);
+  min-height: min(120px, 20dvh);
+  container-type: size;
+}
+.picture {
+  position: relative;
+  overflow: hidden;
+  border-radius: 12px;
+  width: min(100cqw, calc(100cqh * var(--frame-aspect)));
+  aspect-ratio: var(--frame-aspect);
+  background: black;
+}
+.transport { margin-block: 6px; }
+.segments { display: flex; flex: 1; align-items: center; gap: 4px; }
+.segments button { min-width: 24px; height: 44px; padding: 0; cursor: pointer; }
+.segments span { display: block; width: 100%; height: 5px; background: var(--text-secondary); border-radius: 99px; }
+.segments button[aria-pressed=true] span { height: 10px; background: var(--brand); }
+.segments button:hover span { background: var(--brand-hover); }
+
+/* Only the current caption is readable. Its siblings reserve the longest
+   caption's height, so the picture and pause target never jump at a cut. */
+.captions { flex: 1; min-width: 0; display: grid; text-align: center; font-size: 14px; line-height: 1.35; }
+.captions p { grid-area: 1 / 1; align-self: center; margin: 0; overflow-wrap: anywhere; }
+.captions p[aria-hidden=true] { visibility: hidden; }
+.captions span { display: block; margin-top: 2px; color: var(--text-secondary); }
+
+@media (max-width: 360px), (max-height: 700px) {
+  .viewer[open] { padding: 8px; }
+  .header { margin-bottom: 6px; }
+  .transport { margin-block: 3px; }
+  .footer { gap: 4px; }
+  .captions { font-size: 13px; }
+}
+
+/* On a sideways phone, stacking the caption under a portrait leaves little
+   height for the picture. Put the controls alongside it in reading order. */
+@media (orientation: landscape) and (min-width: 540px) and (max-height: 540px) {
+  .viewer[open] {
+    display: grid;
+    width: calc((100dvh - 40px) * var(--stage-aspect) + 380px);
+    height: calc(100dvh - 24px);
+    grid-template-columns: minmax(0, 1fr) clamp(17rem, 38vw, 22rem);
+    grid-template-rows: auto auto 1fr;
+    column-gap: 12px;
+  }
+  .screen { grid-area: 1 / 1 / -1 / 2; aspect-ratio: auto; height: 100%; min-height: 0; }
+  .header, .transport, .footer { grid-column: 2; }
+}

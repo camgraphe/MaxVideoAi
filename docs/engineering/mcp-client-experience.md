@@ -1,3 +1,19 @@
+## 23 December 2026 — Creator profiles, local candidate
+
+Creator preparation accepts the shared product-photo model enum, including
+Sunburst 2.5. Profile discovery can return `maxVideoFps` alongside the existing
+minimum for performance and retouch profiles. Existing gates, OAuth ownership,
+quote preparation and explicit one-attempt approval still apply. The dedicated
+Recast MCP contract keeps its previous timing and route. No new tool or global
+instruction is needed.
+
+Offline `pnpm mcp:client:check` passed 278 tests. The largest instructions
+were 1,991 UTF-8 bytes over 256 combinations. The unchanged nine descriptions
+in `tools/creator-tools.ts` measured 569, 901, 602, 551, 256, 489, 484, 598
+and 273 bytes in declaration order. This measures tool descriptions separately
+from schema and instruction size. No paid call or external client acceptance
+was part of this check.
+
 ## 22 December 2026 — Kling 4.5 Preview discovery
 
 The exact model ID `kling-v4-5-preview` shares the two

@@ -3,7 +3,7 @@ import { useLibraryMediaAccess } from '@/hooks/useLibraryMediaAccess';
 import { invalidateLibraryMedia, useLibraryCacheRevision } from '@/hooks/useLibraryCacheRevision';
 
 import { useEffect, useRef, useState } from 'react';
-import { Upload, Images, X, Film, AudioLines, Loader2 } from 'lucide-react';
+import { Upload, Images, X, Film, AudioLines, Loader2, Image as ImageIcon } from 'lucide-react';
 import { creatorExperienceCopy } from './creator-experience-copy';
 import { type AssetBrowserAsset } from '@/components/library/AssetLibraryBrowser';
 import { LibraryPickerDialog } from '@/components/library/LibraryPickerDialog.client';
@@ -53,6 +53,13 @@ export function CreatorSourcePicker({ intent, userId, locale, label, hint, kind,
   const importLabel = kind === 'image' ? experience.importImage : kind === 'video' ? experience.importVideo : experience.importAudio;
   const mediaAccess = useLibraryMediaAccess({ userId, asset: source ?? {} });
   const thumbnail = mediaAccess.retired ? undefined : mediaAccess.access.thumbnailAccessUrl ?? (source?.readAccessRef || source?.readAccessOwnerId ? kind === 'image' ? mediaAccess.access.accessUrl : undefined : source?.thumbnailUrl ?? (kind === 'image' ? source?.url : undefined));
+  if (!userId && !source) {
+    const Icon = kind === 'video' ? Film : kind === 'image' ? ImageIcon : AudioLines;
+    return <section className={styles.guestInput}>
+      <Icon aria-hidden="true" size={18} />
+      <div><h2>{label}</h2>{hint && <p className={styles.sourceHint}>{hint}</p>}</div>
+    </section>;
+  }
   return <section className={styles.sourceCard}>
     <h2>{label}</h2>
     {hint ? <p className={styles.sourceHint}>{hint}</p> : null}

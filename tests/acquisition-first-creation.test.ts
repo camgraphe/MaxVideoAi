@@ -99,3 +99,17 @@ test('Image draft reads are account-scoped and its entire state retires on accou
   assert.match(persistence, /IMAGE_COMPOSER_STORAGE_KEY\}:\$\{accountId \?\? 'guest'\}/);
   assert.doesNotMatch(persistence, /getItem\(IMAGE_COMPOSER_STORAGE_KEY\)/);
 });
+
+test('visitors can explore all released creator workspaces, with private recoveries still routed through login', () => {
+  for (const id of ['lip-sync', 'motion-transfer', 'product-photo-editor', 'product-video-editor', 'video-focus-fix', 'subtitles']) {
+    const path = '/app/tools/' + id;
+    assert.equal(canVisitorBrowseWorkspacePath(path), true);
+    assert.equal(canVisitorBrowseWorkspacePath(path + '/private'), false);
+    assert.equal(isOwnedWorkspaceResultLink(path, new URLSearchParams()), false);
+    for (const key of ['operation', 'document', 'revision', 'project', 'sequence', 'sequenceRevision', 'job', 'asset']) {
+      assert.equal(isOwnedWorkspaceResultLink(path + '/', new URLSearchParams({ [key]: 'private' })), true);
+    }
+  }
+  assert.equal(canVisitorBrowseWorkspacePath('/api/tools/creator/prepare'), false);
+  assert.equal(canVisitorBrowseWorkspacePath('/app/tools/other'), false);
+});

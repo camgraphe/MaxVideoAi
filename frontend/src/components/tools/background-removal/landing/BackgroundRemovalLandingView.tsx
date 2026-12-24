@@ -23,7 +23,7 @@ export async function BackgroundRemovalLandingView({ content }: { content: Backg
     name: content.meta.schemaName,
     description: content.meta.schemaDescription,
     serviceType: content.meta.schemaName,
-    category: content.modelGuide.rows[0]?.bestFor,
+    category: content.meta.schemaName,
     url: canonicalUrl,
   });
   const howToJsonLd = buildToolHowToJsonLd({
@@ -35,7 +35,7 @@ export async function BackgroundRemovalLandingView({ content }: { content: Backg
 
   return (
     <div className="background-removal-page tool-detail-page"><ToolJourneyNav active="background-removal" />
-      <BackgroundRemovalLandingSections content={content} />
+      <BackgroundRemovalLandingSections content={content} locale={locale} />
       <FAQSchema questions={content.faq.map((entry) => ({ question: entry.q, answer: entry.a }))} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbJsonLd) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(serviceJsonLd) }} />

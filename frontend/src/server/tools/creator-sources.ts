@@ -1,3 +1,4 @@
+import { isPerformanceProfile, isExtendedLipProfile } from '@/lib/toolbox/creator-clip-methods';
 import { createHash } from 'node:crypto';
 import { AgentApiError } from '@/server/agent-api/errors';
 import { CREATOR_FOCUS_DURATION, creatorOperationInputSchema, type CreatorOperationInput } from '@/lib/toolbox/creator-tools';
@@ -60,7 +61,7 @@ export async function resolveCreatorSources(input: CreatorOperationInput, userId
     if (facts.kind !== entry.source.kind) throw new AgentApiError('REFERENCE_INVALID','Source kind changed. Choose the source again.');
     if (entry.segment) {
       const segment = validateCreatorSegment(entry.segment,facts.durationSec ?? 0)!;
-      const trimmed = await deps.trim(bytes,facts,segment); bytes=trimmed.bytes; facts=trimmed.facts;
+      const trimmed = await deps.trim(bytes, facts, segment, isPerformanceProfile(input.toolId, input.profileId) || (input.toolId === 'lip-sync' && isExtendedLipProfile(input.profileId))); bytes=trimmed.bytes; facts=trimmed.facts;
     }
     // Slow downloads/probes must not authorize a source that was hidden, deleted or changed meanwhile.
     if (creatorSourceFingerprint(await deps.resolve(userId,entry.source)) !== fingerprint) throw new AgentApiError('REFERENCE_INVALID','Source changed during preparation. Choose it again.');

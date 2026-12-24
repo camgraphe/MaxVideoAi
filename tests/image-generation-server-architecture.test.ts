@@ -317,3 +317,14 @@ test('Luma image style stays wired from workspace request to direct payload', ()
   assert.match(executorSource, /style, engine, engineEntry/);
   assert.match(settingsSnapshotSource, /style: args\.style/);
 });
+
+test('storyboard selection is authorized against prepared originals before pricing', () => {
+  const references = executorSource.indexOf('await prepareImageGenerationReferences(');
+  const operation = executorSource.indexOf('await prepareStoryboardOperation(');
+  const price = executorSource.indexOf('await resolveImageGenerationPricingSnapshot(');
+  assert.ok(references > 0 && references < operation && operation < price);
+  assert.match(executorSource, /storyboardSequence: storyboardOperation\.sequence/);
+  assert.match(executorSource, /storyboardPatch: storyboardOperation\.patch/);
+  assert.match(executorSource, /resolveImageSeed\(engine, mode, body\.seed\)/);
+  assert.doesNotMatch(executorSource, /Math\.round\(body\.seed\)/);
+});

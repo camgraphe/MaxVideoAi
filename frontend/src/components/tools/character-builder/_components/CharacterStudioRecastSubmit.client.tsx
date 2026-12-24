@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { StudioCopy } from '../_lib/character-studio-copy';
 import type { RecastSetup, RecastQuote, UploadCache } from '../_lib/recast-submit';
 import { getRecastReadinessCopy } from '../_lib/recast-readiness-copy';
+import { recastMethodCopy } from '../_lib/recast-method-copy';
 import { getRecastSessionCopy } from '../_lib/recast-session-copy';
 
 export function CharacterStudioRecastSubmit({
@@ -101,7 +102,7 @@ export function CharacterStudioRecastSubmit({
         const messages: Record<string, string> = {
           AUTH_REQUIRED: copy.signInRecast,
           INSUFFICIENT_FUNDS: copy.topupQuote,
-          REFERENCE_INVALID: copy.invalidPassage,
+          REFERENCE_INVALID: setup?.method === 'match' ? recastMethodCopy(copy.recastLocale).matchFile : copy.invalidPassage,
           REFERENCE_NOT_FOUND: copy.invalidPassage,
           PARAMETER_INVALID: getRecastReadinessCopy(copy.recastLocale).invalidSettings,
           PREPARATION_LIMIT: copy.invalidPassage,
@@ -150,7 +151,7 @@ export function CharacterStudioRecastSubmit({
             className="min-h-8 underline underline-offset-4 lg:hidden">{getRecastSessionCopy(copy.recastLocale).quoteDetails}</button>
           <div className={detailsOpen ? 'block' : 'hidden lg:block'}>
           <p>
-            {setup.resolution} · {setup.aspectRatio} · {setup.seconds} s
+            {setup.resolution} · {setup.method === 'match' ? recastMethodCopy(copy.recastLocale).match : setup.aspectRatio} · {seconds.format(setup.method === 'match' ? quote.sourceSeconds : setup.seconds)} s
           </p>
           {quote.sourceSeconds > 0 && (
             <p>

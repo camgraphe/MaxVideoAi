@@ -25,12 +25,12 @@ const guides: Record<AppLocale, Guides> = {
     'product-video-editor': {
       searchTitle: 'AI product video editor for lighting and backgrounds',
       title: 'Change the scene in a product video.',
-      intro: 'Choose a few seconds of footage and describe a new setting or lighting setup. Compare both shots before you choose a take.',
+      intro: 'Change the light or background in a single shot. Keep the original framing and timing for up to 45 seconds, then compare both versions.',
     },
     'motion-transfer': {
       searchTitle: 'AI motion transfer from video to a character',
       title: 'Give your character your moves.',
-      intro: 'Film a gesture and choose a character image. Motion Transfer uses the movement in your clip to animate the character.',
+      intro: 'Film a turn, a jump or a dance step. Pair the clip with a character image to guide the timing and pose for up to 45 seconds.',
     },
   },
   fr: {
@@ -52,12 +52,12 @@ const guides: Record<AppLocale, Guides> = {
     'product-video-editor': {
       searchTitle: 'Retouche vidéo de produit par IA | Décor et lumière',
       title: 'Changez le décor d’une vidéo produit.',
-      intro: 'Sélectionnez quelques secondes de votre vidéo. Décrivez le décor ou la lumière à modifier, puis comparez les deux versions du plan.',
+      intro: 'Retouchez la lumière ou le décor d’un plan de 45 secondes maximum. Gardez le cadrage et la durée de la prise, puis comparez les deux versions.',
     },
     'motion-transfer': {
       searchTitle: 'Transfert de mouvement par IA sur un personnage',
       title: 'Animez un personnage avec vos gestes.',
-      intro: 'Filmez un geste et choisissez une image de votre personnage. Motion Transfer reproduit le mouvement de la vidéo sur le personnage.',
+      intro: 'Filmez un demi-tour, un saut ou un pas de danse. Associez la vidéo à une image de votre personnage pour guider sa posture et son rythme pendant 45 secondes maximum.',
     },
   },
   es: {
@@ -79,12 +79,12 @@ const guides: Record<AppLocale, Guides> = {
     'product-video-editor': {
       searchTitle: 'Editor de videos de producto con IA | Escena y luz',
       title: 'Cambia el fondo de tu video de producto.',
-      intro: 'Elige unos segundos de tu video. Describe el nuevo escenario o la iluminación y compara las dos versiones de la toma.',
+      intro: 'Cambia la luz o el fondo de una toma de hasta 45 segundos. Conserva el encuadre y la duración, y compara las dos versiones.',
     },
     'motion-transfer': {
       searchTitle: 'Transfiere movimiento de un video a un personaje con IA',
       title: 'Anima a un personaje con tus gestos.',
-      intro: 'Graba un gesto y elige una imagen de tu personaje. Motion Transfer usa el movimiento del video para animarlo.',
+      intro: 'Graba un giro, un salto o un paso de baile. Combina el video con una imagen de tu personaje para guiar el ritmo y la postura durante un máximo de 45 segundos.',
     },
   },
 };

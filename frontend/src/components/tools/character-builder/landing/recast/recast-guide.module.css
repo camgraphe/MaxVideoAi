@@ -1,0 +1,102 @@
+.page {
+  --line: color-mix(in srgb, currentColor 28%, transparent);
+  --action: #70512b;
+  color: var(--text-primary);
+  padding-bottom: 70px;
+}
+.page :is(a, summary):focus-visible, .choice input:focus-visible + span {
+  outline: 2px solid currentColor; outline-offset: 4px;
+}
+.lead {
+  display: grid;
+  grid-template-columns: minmax(330px, .70fr) minmax(0, 1.65fr);
+  grid-template-areas: "intro visual" "choice visual";
+  gap: 25px clamp(28px, 3.2vw, 52px);
+  align-items: start; padding: clamp(32px, 3.5vw, 53px) 0;
+}
+.intro { grid-area: intro; align-self: end; }
+.page .intro h1 {
+  margin: 0 0 18px; font-size: clamp(44px, 4.25vw, 68px); font-weight: 645;
+  letter-spacing: -.057em; line-height: .99; text-wrap: balance;
+}
+.intro p, .compare > p { font-size: clamp(17px, 1.45vw, 21px); letter-spacing: -.014em; line-height: 1.4; }
+.choice { grid-area: choice; }
+.choice fieldset { border-block: 1px solid var(--line); padding: 0; margin: 0; }
+.choice label { display: flex; align-items: center; gap: 17px; padding: 14px 0; cursor: pointer; font-size: 15px; }
+.choice label + label { border-top: 1px solid var(--line); }
+.choice label:hover { background: color-mix(in srgb, currentColor 3%, transparent); }
+.choice label > span:first-of-type {
+  position: relative; display: grid; place-items: center; width: 26px; height: 26px;
+  flex: none; border: 1.5px solid var(--text-primary); border-radius: 50%;
+}
+.choice input:checked + span { background: var(--text-primary); color: var(--bg); }
+.choice input:focus-visible + span { outline-color: var(--text-primary); }
+.choice strong { display: block; font-size: 20px; font-weight: 610; line-height: 1.22; letter-spacing: -.026em; margin-bottom: 3px; }
+.choice a {
+  display: flex; align-items: center; justify-content: center; gap: 12px; min-height: 54px;
+  background: var(--action); color: white; border-radius: 7px; font-size: 18px; font-weight: 570; margin-top: 25px;
+}
+.choice a:hover { background: #593e21; }
+.choice a:focus-visible { outline-color: var(--text-primary); }
+.visual { grid-area: visual; min-width: 0; display: flex; flex-direction: column; align-self: stretch; margin: 0; }
+.visual > div { position: relative; width: 100%; aspect-ratio: 1.72; flex: 1 0 auto; overflow: hidden; background: #183137; }
+.visual img { object-fit: cover; object-position: 54% 36%; }
+.cast { position: absolute; bottom: 2.6%; left: 1.65%; width: 34%; aspect-ratio: 16/9; border: 2px solid #fff; background: #f7ebdc; }
+.visual figcaption { display: flex; flex-direction: column; margin-top: 11px; font-size: 15px; line-height: 1.42; }
+.visual figcaption strong { font-weight: 605; }
+.visual q { font-style: italic; }
+.compare, .more { padding: clamp(32px, 3.3vw, 48px) 0; border-top: 1px solid var(--line); }
+.page :is(.compare, .more) h2 { font-size: clamp(30px, 3.5vw, 54px); font-weight: 625; line-height: 1.065; letter-spacing: -.047em; text-wrap: pretty; }
+.compare { scroll-margin-top: var(--header-height, 72px); }
+.compare > p { max-width: 82ch; margin: 14px 0 23px; }
+.compare table { width: 100%; text-align: left; border-collapse: collapse; table-layout: fixed; }
+.compare :is(th,td) { vertical-align: top; padding: 15px 32px 15px 0; font-size: 16px; line-height: 1.45; }
+.compare th { font-weight: 610; }
+.compare th:first-child { width: 18%; }
+.compare thead th { font-size: 18px; letter-spacing: -.02em; }
+.compare tbody tr { border-top: 1px solid var(--line); }
+.more { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(22px, 3vw, 40px); }
+.more section + section { border-left: 1px solid var(--line); padding-left: clamp(22px, 3vw, 40px); }
+.page .more h2 { font-size: clamp(28px, 2.9vw, 44px); margin: 0 0 25px; }
+.more li { scroll-margin-top: 96px; display: flex; align-items: flex-start; gap: 15px; margin-bottom: 22px; }
+.more li > span { flex: none; display: grid; place-items: center; width: 36px; height: 36px; background: var(--action); color: white; border-radius: 50%; }
+.more h3, .more a { font-size: 19px; font-weight: 600; letter-spacing: -.02em; }
+.more p { color: var(--text-secondary); font-size: 16px; line-height: 1.48; margin: 3px 0 0; }
+.more details { border-top: 1px solid var(--line); }
+.more details:last-of-type { border-bottom: 1px solid var(--line); }
+.more details p { padding-bottom: 16px; }
+.more summary { display: flex; justify-content: space-between; align-items: center; min-height: 53px; padding: 12px 0; gap: 12px; cursor: pointer; font-weight: 550; }
+.more summary::-webkit-details-marker { display: none; }
+.more summary svg { flex: none; }
+.more details[open] svg { transform: rotate(45deg); }
+.more a { display: inline-flex; gap: 6px; align-items: center; min-height: 44px; margin-top: 16px; text-decoration: underline; text-underline-offset: .25em; }
+@media (max-width: 1080px) {
+  .page .intro h1 { font-size: clamp(39px, 4.85vw, 52px); }
+  .lead { gap: 19px 25px; }
+  .visual img { object-position: 51% 33%; }
+  .visual > div { aspect-ratio: 1.6; }
+}
+@media (max-width: 860px) {
+  .lead { grid-template-columns: minmax(0, 1fr); grid-template-areas: "intro" "visual" "choice"; padding: 24px 0 30px; gap: 18px; }
+  .visual > div { aspect-ratio: 16/9; }
+  .visual figcaption { font-size: 14px; }
+  .intro h1 { text-wrap: pretty; }
+  .choice a { margin-top: 17px; }
+  .choice label { padding: 12px 0; }
+  .choice strong { font-size: 18px; }
+  .more { grid-template-columns: 1fr; }
+  .more section + section { border-width: 1px 0 0; border-top: 1px solid var(--line); padding: 27px 0 0; }
+}
+@media (max-width: 640px) {
+  .page { padding-bottom: 32px; }
+  .page .intro h1 { margin-bottom: 12px; }
+  .compare > p { font-size: 16px; margin-bottom: 16px; }
+  .compare :is(th, td), .compare thead th { font-size: 14px; padding: 11px 8px 11px 0; overflow-wrap: anywhere; }
+  .compare th:first-child { width: 24%; }
+  .compare :is(th, td):last-child { padding: 11px 0 11px 4px; }
+  .more li { gap: 12px; margin-bottom: 14px; }
+  .more li > span { width: 30px; height: 30px; font-size: 14px; }
+}
+@media (max-width: 385px) {
+  .compare :is(th, td), .compare thead th { font-size: 13px; }
+}

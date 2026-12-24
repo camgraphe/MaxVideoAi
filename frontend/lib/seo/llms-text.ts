@@ -1,3 +1,4 @@
+import { toolGuideDiscovery } from './tool-guide-discovery';
 import { versionChoices } from '@/lib/compare-hub/version-choices';
 import { locales } from '@/i18n/locales';
 import { assistantGuides } from '@/lib/academy/assistant-guides';
@@ -239,7 +240,6 @@ ${promptStudyLinks('en').map(({ href, label }) => '* [' + label + '](https://max
 * [MaxVideoAI Studio](https://maxvideoai.com/studio): Plan a longer YouTube video chapter by chapter, storyboard a music video, or start a product ad from a public page. Generate shots from references and revise individual clips in chat with Milo. Assistance and media generation are priced separately.
 * [Milo prompt assistant](https://maxvideoai.com/ai-video-prompt-generator): Turn a shot idea into a prompt for the selected video model.
 * [Creative tools](https://maxvideoai.com/tools): Character Studio, camera angles, storyboards and media finishing tools.
-* [Character Studio](https://maxvideoai.com/tools/character-builder): Reusable AI character portraits and eight-panel character sheets, saved identities, new looks and the MaxVideoAI Recast video workflow.
 * [Consistent AI character guide](https://maxvideoai.com/blog/how-to-create-consistent-ai-characters): Reference-based identity consistency and its limits.
 * [AI character sheets](https://maxvideoai.com/blog/ai-character-sheet-generator): When to use a multi-view character reference.
 * [AI video engine comparisons](https://maxvideoai.com/ai-video-engines): Compare prices at matching settings. Treat gallery clips as independent examples unless explicitly identified as a same-prompt test. Distinguish individual trials from 30-day generation time statistics.
@@ -351,7 +351,7 @@ export function buildLlmsText(
         })
         .join('\n')}`
     : null;
-  const sections = [BASE_LLMS_TEXT, modelSection, familySection, comparisonSection, publicationSection, guideSection,
+  const sections = [BASE_LLMS_TEXT, toolGuideDiscovery(), modelSection, familySection, comparisonSection, publicationSection, guideSection,
     GUIDES_AND_POLICIES_SECTION].filter(Boolean);
   return `${sections.join('\n\n')}\n`;
 }

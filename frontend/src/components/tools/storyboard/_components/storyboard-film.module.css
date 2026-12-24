@@ -1,0 +1,98 @@
+.choice, .picker, .ranges, .ranges :is(span,button), .sequence, .track, .sequence > button, .track > button {
+  display: flex; align-items: center; gap: 7px;
+}
+.choice { font-size: 13px; font-weight: 550; gap: 14px; }
+.picker {
+  position: relative; min-height: 34px; padding: 2px 6px;
+  color: var(--sb-text); border-radius: 7px;
+}
+.picker:hover, .picker:focus-within { background: var(--sb-shadow); }
+.picker:focus-within { outline: 2px solid var(--sb-ink); }
+.picker select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.plan, .sequence, .preceding { margin: 0 var(--side) 8px; font-size: 13px; color: var(--sb-soft); }
+.plan p { margin-top: 6px; font-size: 12px; }
+.ranges, .sequence { font-variant-numeric: tabular-nums; gap: 6px; }
+.ranges :is(span,button) {
+  justify-content: center; min-height: 32px; border-top: 2px solid var(--control); flex: 1;
+}
+.ranges button { color: var(--sb-ink); border-color: currentColor; }
+.ranges b { font-size: 11px; }
+.ranges [aria-current] { color: var(--sb-ink); background: var(--sb-tint); border-color: var(--sb-ink); font-weight: 650; }
+.ranges strong { margin-inline: 5px; font-size: 14px; color: var(--sb-text); }
+.full { margin-bottom: 5px; padding-bottom: 5px; border-bottom: 1px solid var(--line); }
+.disclosure { display: flex; align-items: center; gap: 5px; min-height: 32px; font-size: 14px; font-weight: 610; color: var(--sb-ink); }
+.disclosure[aria-expanded=true] svg { transform: rotate(180deg); }
+.full textarea[hidden] { display: none; }
+.full textarea { width: 100%; padding: 7px; color: var(--sb-text); font-size: 13px; line-height: 1.5; background: var(--sb-screen); border-radius: 6px; }
+.sequence { gap: 10px; flex-wrap: wrap; }
+.track { overflow-x:auto; min-width: 0; flex:1 1 270px; scrollbar-width:thin; padding: 2px; }
+/* The open viewer lives in this nav too. Its seek buttons have their own layout. */
+.sequence > button, .track > button, .preceding button {
+  font-size: 12px; white-space: nowrap; flex-shrink: 0; font-weight: 550;
+  padding: 4px 8px; min-height: 34px; border: 1px solid transparent;
+  border-radius: 7px; color: var(--sb-text); gap: 7px;
+}
+.sequence > button:hover:enabled, .track > button:hover:enabled, .preceding button:hover { background: var(--sb-shadow); }
+.track button[aria-current] { opacity:1; color:var(--sb-ink); background:var(--sb-tint); }
+.track button img { height: 30px; width: 51px; border-radius: 4px; object-fit: contain; }
+.track button span { display:grid; line-height: 1.25; text-align:left; }
+.track button small { font-size: 11px; font-weight: 400; }
+.sequence .play { border-color: var(--control); }
+.preceding { display: flex; gap: 10px; align-items: center; line-height: 1.35; }
+.previousImage { position: relative; border-radius: 4px; overflow:hidden; aspect-ratio: 16/9; height:54px; flex-shrink:0; }
+.previousImage > img { width:100%; height:100%; object-fit:contain; }
+.preceding strong { font-weight:650; color:var(--sb-text); }
+.preceding button { display:flex; align-items:center; gap:6px; margin-left:auto; }
+@media (max-width: 770px), (min-width: 881px) and (max-width: 1100px) {
+  .sequence { gap: 5px; }
+  .track { flex-basis: 210px; gap: 3px; }
+  .sequence > button, .track > button { gap: 4px; padding-inline: 5px; }
+  .track button img { width: 35px; }
+  .sequence .play { margin-inline-start: auto; }
+}
+@media (max-width: 590px) {
+  .choice, .picker { font-size:12px; }
+  .choice { gap: 5px; }
+  .ranges { gap: 4px; font-size: 11px; }
+  .ranges :is(span,button) { gap: 4px; }
+  .ranges strong { font-size:12px; margin-inline:2px; }
+  .ranges svg { display:none; }
+  .preceding { flex-wrap: wrap; }
+  .preceding p { flex: 1 1 160px; }
+  .sequence .track { flex: 1 1 100%; }
+  .sequence .track button { justify-content:center; flex:1; }
+  /* Use one row for two or three linked boards. Keep the shot grid at full width. */
+  .sequence[data-board-rail=true] { flex-wrap: nowrap; gap: 4px; }
+  .sequence[data-board-rail=true] .track { flex-basis: 0; }
+  .sequence[data-board-rail=true] .track button { padding-inline: 3px; }
+  .sequence[data-board-rail=true] .play { min-height: 40px; padding-inline: 8px; }
+  .picker { padding-inline: 2px; }
+  .picker select { font-size:16px; }
+}
+@media (max-width: 520px) {
+  .sequence[data-board-rail=true] .play .playCaption { display: none; }
+  .sequence[data-board-rail=true] .track img { width: 25px; }
+}
+@media (max-width: 380px) {
+  .sequence[data-board-rail=true] .track:has(> :nth-child(3)) img { display: none; }
+}
+
+/* Keep all three boards within reach on short laptop screens. */
+@media (min-width: 1060px) and (max-height: 895px) {
+  :global([data-paired-editor=true]) .sequence[data-board-rail=true]:first-child:nth-last-child(2) {
+    flex-direction: column; gap: 14px; justify-content: center; align-items: stretch;
+    margin: 0 0 0 var(--side); padding-inline-end: 10px;
+    border-right: 1px solid var(--line); flex-wrap: nowrap; min-height: 0;
+  }
+  :global([data-paired-editor=true]) .sequence[data-board-rail=true]:first-child:nth-last-child(2) .track {
+    flex: none; max-height: calc(100% - 55px); flex-direction: column; align-items: stretch; gap: 6px;
+  }
+  :global([data-paired-editor=true]) .sequence[data-board-rail=true]:first-child:nth-last-child(2) .track img {
+    width: clamp(26px, 5dvh, 46px); height: clamp(32px, 6dvh, 56px);
+  }
+  :global([data-paired-editor=true]) .sequence[data-board-rail=true] .play { justify-content: center; margin-inline: 0; }
+}
+@media (min-width: 881px) and (max-width: 1059px) {
+  .sequence[data-board-rail=true] .track button { justify-content:center; flex:1; padding-inline: 3px; }
+  .sequence[data-board-rail=true] .track img { display: none; }
+}

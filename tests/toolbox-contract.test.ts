@@ -32,8 +32,11 @@ test('toolbox catalogue exposes every implemented tool', () => {
   assert.doesNotMatch(catalogueSource, /qualificationRequired/);
   assert.doesNotMatch(catalogueSource, /finishingCopy\(locale\)\.validation/);
   assert.doesNotMatch(finishingCopySource, /being tested|cours de test|probando|in validation|en validation|en validación/i);
-  assert.match(catalogueSource, /text\.body/);
-  assert.match(catalogueSource, /text\.tag/);
+  const grid = readFileSync(join(process.cwd(), 'frontend/src/components/tools/ToolDirectoryGrid.tsx'), 'utf8');
+  assert.match(catalogueSource, /<ToolDirectoryGrid/);
+  assert.match(grid, /tool\.body/);
+  assert.match(grid, /tool\.tag/);
+  assert.match(catalogueSource, /type="search"/);
   assert.doesNotMatch(catalogueSource, /copy\.available|styles\.availability/);
   assert.doesNotMatch(catalogueSource, /↗/);
   assert.match(catalogueSource, /<h1>\{copy\.workspace\}<\/h1>/);

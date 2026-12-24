@@ -1,3 +1,6 @@
+import { storyboardRetouchLayout, type StoryboardSelection } from '@/lib/storyboard-retouch';
+import { STORYBOARD_EDIT_SOURCE, STORYBOARD_IMAGE_ENGINE_ID } from '@/lib/storyboard-pricing';
+import { storyboardPricingSize } from './storyboard-selection';
 import {
   assertKlingImageV4OutputCount, assertKlingImageV4ReferenceCount, isKlingImageV4EngineId,
 } from '@/lib/image/kling-image-v4';
@@ -89,6 +92,7 @@ type WebImageEstimateInput = ImageEstimateInput & {
   enableWebSearch?: boolean;
   metadata?: ImageGenerationRequest['metadata'];
   source?: ImageGenerationRequest['source'];
+  storyboardSelection?: StoryboardSelection;
 };
 
 type InternalImageEstimateInput = Omit<WebImageEstimateInput, 'referenceImageSizes'> & {
@@ -200,14 +204,24 @@ async function estimateImageGenerationInternal(
       throw new ImageEstimateError('invalid_parameter', 400, { detail: { message: (error as Error).message } });
     }
   }
+  const selection = input.storyboardSelection;
+  const render = storyboardRetouchLayout(customImageSize, selection);
+  if (selection !== undefined && (!webExtensions || !render || input.source !== STORYBOARD_EDIT_SOURCE ||
+      engine.id !== STORYBOARD_IMAGE_ENGINE_ID || mode !== 'i2i' || numImages !== 1 || referenceImageCount !== 1 ||
+      referenceImageSizes[0]?.width !== customImageSize?.width || referenceImageSizes[0]?.height !== customImageSize?.height)) {
+    throw new ImageEstimateError('invalid_parameter', 400);
+  }
+  const size = storyboardPricingSize(resolutionResult.resolution, customImageSize,
+    resolveGptImage2AutoInputImageSize(referenceImageSizes), selection ? { count: selection.frameCount, render } : undefined,
+    gpt26?.quality ?? input.quality ?? null);
   const pricing = await computeCanonicalPublicSnapshot({
     ...(nano21 ? { ...nano21, referenceImageCount } : {}),
     engine,
     durationSec: numImages,
     aspectRatio: typeof input.aspectRatio === 'string' ? input.aspectRatio : undefined,
-    resolution: resolutionResult.resolution,
+    resolution: size.resolution,
     mode,
-    customImageSize,
+    customImageSize: size.customImageSize,
     quality: typeof input.quality === 'string' ? input.quality : undefined,
     ...(gpt26 ? { complexity: gpt26.complexity } : {}),
     referenceImageCount: nano21 || isNanoBanana3 ? referenceImageCount : pricedReferenceImageCount,
@@ -225,9 +239,8 @@ async function estimateImageGenerationInternal(
   const finalPricing = webExtensions ? await applyStoryboardImagePricing({
     pricing, engine, jobSurface: 'storyboard', source: input.source, metadata: input.metadata,
     includedKlingFirstFrameParentJobId: null,
-    resolution: resolutionResult.resolution, customImageSize, quality: gpt26?.quality ?? input.quality ?? null,
+    ...size, quality: gpt26?.quality ?? input.quality ?? null,
     complexity: gpt26?.complexity, referenceImageCount,
-    editReferenceSize: resolveGptImage2AutoInputImageSize(referenceImageSizes),
     resolvedAspectRatio: input.aspectRatio ?? null, membershipTier: input.membershipTier,
     currency: engine.pricing?.currency ?? 'USD',
   }, {

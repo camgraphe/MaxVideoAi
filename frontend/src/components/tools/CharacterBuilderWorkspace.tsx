@@ -33,6 +33,7 @@ import {
   CharacterStudioNavigation,
   type CharacterStudioMode,
 } from './character-builder/_components/CharacterStudioNavigation.client';
+import { isRecastMethod } from '@/lib/character-studio-recast-format';
 import { CharacterStudioRecast } from './character-builder/_components/CharacterStudioRecast.client';
 import { CharacterStudioComposer } from './character-builder/_components/CharacterStudioComposer.client';
 import { CharacterStudioExplore } from './character-builder/_components/CharacterStudioExplore.client';
@@ -105,6 +106,7 @@ function CharacterBuilderAccountWorkspace({
   const studioCopy = getCharacterStudioCopy(locale);
   const studioLocale: StudioLocale = locale === 'fr' || locale === 'es' ? locale : 'en';
   const searchParams = useSearchParams();
+  const take = searchParams?.get('mode') === 'recast' ? searchParams.get('take') : null;
   const [studioMode, setStudioMode] = useState<CharacterStudioMode>(() =>
     searchParams?.get('mode') === 'recast' ? 'recast' : 'character',
   );
@@ -151,9 +153,10 @@ function CharacterBuilderAccountWorkspace({
   const styleFileRef = useRef<HTMLInputElement | null>(null);
   const loginRedirectTarget = useMemo(() => {
     const base = pathname || '/app/tools/character-builder';
-    const search = searchParams?.toString();
-    return search ? `${base}?${search}` : base;
-  }, [pathname, searchParams]);
+    const search = new URLSearchParams(searchParams?.toString());
+    search.set('mode', studioMode);
+    return `${base}?${search}`;
+  }, [pathname, searchParams, studioMode]);
   const openAuthGate = useCallback(() => {
     setAuthModalOpen(true);
   }, []);
@@ -188,7 +191,7 @@ function CharacterBuilderAccountWorkspace({
     historicalJobsError,
     loadMoreHistoricalResults,
     mutateHistoricalJobs,
-  } = useCharacterBuilderHistoricalResults(flattenedResults);
+  } = useCharacterBuilderHistoricalResults(flattenedResults, Boolean(user));
   const { resultsScrollContainerRef, resultsSentinelRef } = useCharacterBuilderResultsInfiniteScroll({
     hasMore: historicalHasMore,
     enabled: studioMode === 'character' && studioTab === 'history',
@@ -200,7 +203,7 @@ function CharacterBuilderAccountWorkspace({
   const styleReference = getRefByRole(state.referenceImages, 'style');
   const hasIdentityReference = Boolean(identityReference);
   const { restoredDraft, dismissRestoredDraft } = useCharacterBuilderPersistence({
-    authLoading,
+    active: studioMode === 'character', authLoading,
     hydrated,
     pendingRuns,
     setAdvancedOpen,
@@ -426,7 +429,7 @@ function CharacterBuilderAccountWorkspace({
             price={estimatedImageCostUsd}
             priceStatus={priceStatus}
             onRetryPrice={() => { void refreshPrice(); }}
-            canGenerate={!user || estimatedImageCostUsd !== null}
+            guest={!user} canGenerate={!user || estimatedImageCostUsd !== null}
             busy={isActionLoading('generate-1') || isActionLoading('generate-4')}
             onGenerate={(count = 1) => {
               if (user) {
@@ -487,6 +490,7 @@ function CharacterBuilderAccountWorkspace({
         results={renderResultsGallery('grid')}
         recast={
           <CharacterStudioRecast
+            initialMethod={isRecastMethod(take) ? take : undefined}
             accountId={user?.id ?? null}
             active={studioMode === 'recast'}
             copy={studioCopy}

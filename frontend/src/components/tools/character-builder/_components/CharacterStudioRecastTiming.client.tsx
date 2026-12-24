@@ -4,6 +4,8 @@ import { useEffect, useState } from 'react';
 import type { getRecastTiming } from '@/lib/character-studio-recast-timing';
 import { RECAST_MIN_SECONDS } from '@/lib/character-studio-recast-timing';
 import type { StudioCopy } from '../_lib/character-studio-copy';
+import type { RecastMethod } from '@/lib/character-studio-recast-format';
+import { recastMethodCopy } from '../_lib/recast-method-copy';
 import { getRecastReadinessCopy } from '../_lib/recast-readiness-copy';
 
 type Price = { key: string; attempt: number; amount: string | null };
@@ -19,10 +21,13 @@ export function CharacterStudioRecastTiming({
   hasAudio,
   manual,
   mode,
+  method,
+  hasProduct,
   onManual,
   ready,
   settingsVisible = true,
   showPrice = true,
+  guest = false,
 }: {
   copy: StudioCopy;
   timing: ReturnType<typeof getRecastTiming>;
@@ -34,10 +39,13 @@ export function CharacterStudioRecastTiming({
   hasAudio: boolean;
   manual: number | null;
   mode: 'i2v' | 'v2v' | 'ref2v';
+  method?: RecastMethod;
+  hasProduct?: boolean;
   onManual: (seconds: number | null) => void;
   ready: boolean;
   settingsVisible?: boolean;
   showPrice?: boolean;
+  guest?: boolean;
 }) {
   const [price, setPrice] = useState<Price | null>(null);
   const [attempt, setAttempt] = useState(0);
@@ -46,6 +54,7 @@ export function CharacterStudioRecastTiming({
     ready && timing.valid
       ? JSON.stringify({
           mode,
+          ...(method === 'match' ? { method, product: Boolean(hasProduct) } : {}),
           resolution,
           aspectRatio,
           seconds: timing.seconds,
@@ -103,6 +112,15 @@ export function CharacterStudioRecastTiming({
   return (
     <div className="space-y-2">
       <div className={`${settingsVisible ? 'block' : 'hidden'} space-y-2 rounded-xl border border-border bg-bg p-3 lg:block`}>
+      {method === 'match' ? (
+        <div id="recast-duration" tabIndex={-1} className="text-xs leading-relaxed">
+          <div className="flex justify-between gap-2 font-medium">
+            <span>{copy.clipDuration} · {recastMethodCopy(copy.recastLocale).sourceFrame}</span>
+            <strong>{timing.seconds ? new Intl.NumberFormat(copy.recastLocale, { maximumFractionDigits: 3 }).format(timing.seconds) + ' s' : '—'}</strong>
+          </div>
+          {pendingHint ? <p>{pendingHint}</p> : null}
+        </div>
+      ) : <>
       <div className="flex items-center justify-between gap-3">
         <label className="text-xs font-medium" htmlFor="recast-duration">
           {copy.clipDuration}
@@ -142,16 +160,17 @@ export function CharacterStudioRecastTiming({
               .replace('{seconds}', String(timing.speechSeconds))}
           </p>
         )}
-        {!timing.valid && <p role="status">{copy.durationLimit.replace('{max}', String(timing.maximum))}</p>}
+        {!timing.valid && !timing.longTrack && <p role="status">{copy.durationLimit.replace('{max}', String(timing.maximum))}</p>}
       </div>
+      </>}
       </div>
       {timing.speechTooLong && <p role="status" className="text-xs text-text-secondary">{copy.shortDuration}</p>}
-      {showPrice && <>
+      {showPrice && (!guest || current?.amount) && <>
       <div className="flex justify-between gap-2 border-t border-border pt-2 text-sm" aria-live="polite" aria-busy={loading}>
         <span>{copy.recastPrice.replace('{resolution}', resolution)}</span>
         <strong className="text-right">{!key ? '—' : loading ? readiness.estimating : current?.amount ?? copy.noPrice}</strong>
       </div>
-      {!key && <p className="text-xs text-text-secondary">{pendingHint ?? (!timing.valid ? readiness.duration : readiness.completeInputs)}</p>}
+      {!key && method !== 'match' && <p className="text-xs text-text-secondary">{pendingHint ?? (!timing.valid ? readiness.duration : readiness.completeInputs)}</p>}
       {failed && <div data-recast-estimate-error className="space-y-1 text-xs">
         <p role="alert" className="text-text-secondary">{readiness.estimateFailed}</p>
         <button type="button" data-recast-retry-estimate onClick={() => setAttempt(value => value + 1)} className="min-h-9 font-medium underline underline-offset-4">

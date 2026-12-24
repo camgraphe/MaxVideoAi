@@ -16,7 +16,8 @@ import type { CreatorGenerationOptions } from '@/server/tools/creator-generation
 import { recastSettings as settings } from './recast-request';
 import { recastConfirmationInput } from './integration-request';
 
-const engineId = 'wan-3-prime';
+import { isRecastRoute, recastEngine } from './recast-method';
+
 export async function resolveCharacterPortraitAsset(userId: string, portrait: z.infer<typeof settings>['portrait']) {
   if ('assetId' in portrait) return portrait.assetId;
   await resolveStudioOutput({ query }, userId, portrait.jobId, portrait.imageUrl);
@@ -59,6 +60,7 @@ export type RecastLifecycleOptions = Pick<CreatorGenerationOptions, 'accountUrl'
 export async function prepareRecast(actor: GenerationActor, value: unknown, deps = dependencies, options: RecastLifecycleOptions = {}) {
   requireGenerationActor(actor);
   const s = settings.parse(value);
+  const engineId = recastEngine(s.method);
   const mode = s.video ? 'v2v' : s.audio || s.product ? 'ref2v' : 'i2v';
   const portrait = await resolveCharacterPortraitAsset(actor.userId, s.portrait);
   const references: CanonicalGenerationReference[] = [];
@@ -101,6 +103,7 @@ export async function prepareRecast(actor: GenerationActor, value: unknown, deps
   }
   const brief = buildRecastBrief({
     character: 'character',
+    method: s.method,
     source: s.video && 'video',
     product: s.product,
     audio: s.audio && 'audio',
@@ -132,7 +135,10 @@ export async function prepareRecast(actor: GenerationActor, value: unknown, deps
       mode,
       prompt: brief.prompt,
       references,
-      settings: {
+      settings: s.method === 'match' ? {
+        resolution: s.resolution,
+        audio: brief.generateAudio,
+      } : {
         durationSec: s.seconds,
         resolution: s.resolution,
         aspectRatio: s.aspectRatio,
@@ -172,7 +178,7 @@ export async function confirmRecast(
       );
       if (
         !row ||
-        quote.request.engineId !== engineId ||
+        !isRecastRoute(quote.request.engineId, quote.request.mode) ||
         quote.priceCents !== input.amountCents ||
         quote.currency !== input.currency
       ) {

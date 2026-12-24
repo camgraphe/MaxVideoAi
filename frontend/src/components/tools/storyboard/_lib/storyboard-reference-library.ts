@@ -1,3 +1,4 @@
+import { storyboardImageRef } from '@/lib/storyboard-reference-identity';
 import type {
   ImageLibraryModalState,
   LibraryAsset,
@@ -37,6 +38,7 @@ export function createStoryboardReferenceImageFromLibraryAsset(
 ): StoryboardReferenceImage {
   return {
     url: asset.url,
+    ...(asset.ref ? { ref: storyboardImageRef(asset.ref) } : {}),
     previewUrl: asset.url,
     width: asset.width ?? null,
     height: asset.height ?? null,

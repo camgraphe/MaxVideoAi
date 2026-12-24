@@ -45,7 +45,7 @@ test('fractional supplier cents enter the unchanged standard rounding exactly on
 });
 
 test('creator image prices replace ordinary retail policy and include supplier reference costs', async () => {
-  for (const engineId of ['gpt-image-2-5-flare', 'nano-banana-2']) {
+  for (const engineId of ['gpt-image-2-5-flare', 'gpt-image-2-5-sunburst', 'nano-banana-2']) {
     const context: PricingContext = { engine: getFalEngineById(engineId)!.engine, durationSec: 1,
       mode: 'i2i', resolution: engineId === 'nano-banana-2' ? '1k' : 'square_hd',
       referenceImageCount: 2, quality: 'medium', aspectRatio: '1:1', membershipTier: 'member' };
@@ -62,7 +62,7 @@ test('creator image prices replace ordinary retail policy and include supplier r
     assert.notEqual(creator.totalCents, ordinaryBefore.totalCents);
     assert.deepEqual(creator.base, ordinaryBefore.base);
     assert.deepEqual(creator.addons, ordinaryBefore.addons);
-    if (engineId === 'gpt-image-2-5-flare') {
+    if (engineId.startsWith('gpt-image-2-5-')) {
       assert.ok(Number(creator.meta?.reference_image_subtotal_exact_cents) > 0);
       assert.equal(creator.meta?.minimum_edit_customer_cents, undefined);
       assert.equal(creator.meta?.additional_reference_customer_cents, undefined);

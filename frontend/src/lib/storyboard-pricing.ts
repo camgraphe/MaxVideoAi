@@ -1,3 +1,4 @@
+import { isPortraitStoryboardSize } from '@/lib/storyboard-grid';
 import type { PricingFacts, PricingSnapshot } from '@maxvideoai/pricing';
 import type { ImageGenerationRequest } from '@/types/image-generation';
 
@@ -74,7 +75,7 @@ export function inferStoryboardOrientation(params: {
 }): StoryboardOrientation {
   const width = Number(params.customImageSize?.width ?? 0);
   const height = Number(params.customImageSize?.height ?? 0);
-  if (width > 0 && height > 0) return height > width ? 'portrait' : 'landscape';
+  if (width > 0 && height > 0) return isPortraitStoryboardSize(width, height) ? 'portrait' : 'landscape';
   return params.aspectRatio === '9:16' ? 'portrait' : 'landscape';
 }
 

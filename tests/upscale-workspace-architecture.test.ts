@@ -47,6 +47,11 @@ test('upscale workspace delegates copy, local types, and helper logic', () => {
   assert.match(workspaceSource, /from '\.\/upscale\/_hooks\/useUpscalePricingPreview'/, 'workspace should import pricing hook');
   assert.match(workspaceSource, /from '\.\/upscale\/_hooks\/useUpscalePreviewScroller'/, 'workspace should import preview scroller hook');
   assert.match(workspaceSource, /from '\.\/upscale\/_hooks\/useUpscalePreviewState'/, 'workspace should import preview state hook');
+  assert.match(workspaceSource, /useUpscaleRecipe\(initialKind, user\?\.id, authLoading, initialFactor\)/);
+  assert.doesNotMatch(workspaceSource, /useToolGuestSettings|listUpscaleToolEngines/, 'recipe owns active methods and guest settings');
+  const recipe = readFileSync(join(root, 'frontend/src/components/tools/upscale/_hooks/useUpscaleRecipe.ts'), 'utf8');
+  assert.match(recipe, /parseUpscaleSettings\(value, mediaType\)/);
+  assert.match(recipe, /listUpscaleToolEngines\(mediaType\)/);
   assert.match(workspaceSource, /from '\.\/upscale\/_hooks\/useUpscaleRecentJobs'/, 'workspace should import recent jobs hook');
   assert.match(workspaceSource, /from '\.\/upscale\/_hooks\/useUpscaleRecentActions'/, 'workspace should import recent actions hook');
   assert.match(workspaceSource, /from '\.\/upscale\/_hooks\/useUpscaleSourceMedia'/, 'workspace should import source media hook');
@@ -68,7 +73,7 @@ test('upscale workspace does not regain extracted ownership', () => {
   assert.doesNotMatch(workspaceSource, /buildUpscalePricingPreview/, 'pricing preview orchestration belongs in useUpscalePricingPreview');
   assert.doesNotMatch(workspaceSource, /readVideoPricingMetadata/, 'video pricing metadata loading belongs in useUpscalePricingPreview');
   assert.doesNotMatch(workspaceSource, /BillingProductResponse/, 'billing product parsing belongs in useUpscalePricingPreview');
-  assert.doesNotMatch(workspaceSource, /useInfiniteJobs\(12, \{ surface: 'upscale' \}\)/, 'recent upscale feed belongs in useUpscaleRecentJobs');
+  assert.doesNotMatch(workspaceSource, /useInfiniteJobs\(12, \{ surface: 'upscale'/, 'recent upscale feed belongs in useUpscaleRecentJobs');
   assert.doesNotMatch(workspaceSource, /getJobStatus/, 'recent job polling belongs in useUpscaleRecentJobs');
   assert.doesNotMatch(workspaceSource, /defaultGeneratedImageAppliedRef/, 'default generated image hydration belongs in useUpscaleRecentJobs');
   assert.doesNotMatch(workspaceSource, /function buildRecentUpscaleResult/, 'recent result projection belongs in useUpscaleRecentActions');
@@ -165,7 +170,7 @@ test('upscale helper modules expose the expected workspace contract', () => {
   assert.match(previewStateHookSource, /SOURCE_FALLBACK_WIDTH/, 'preview state hook should own fallback preview sizing');
   assert.match(previewStateHookSource, /handleCompareKeyDown/, 'preview state hook should own compare keyboard handling');
   assert.match(recentJobsHookSource, /export function useUpscaleRecentJobs/, 'recent jobs hook should be exported');
-  assert.match(recentJobsHookSource, /useInfiniteJobs\(12, \{ surface: 'upscale' \}\)/, 'recent jobs hook should own the upscale feed');
+  assert.match(recentJobsHookSource, /useInfiniteJobs\(12, \{ surface: 'upscale', enabled: Boolean\(user\) \}\)/, 'recent jobs hook should own the upscale feed');
   assert.match(recentJobsHookSource, /getJobStatus/, 'recent jobs hook should poll pending jobs');
   assert.match(recentJobsHookSource, /resolveGeneratedImageSource/, 'recent jobs hook should hydrate the default generated image source');
   assert.match(recentActionsHookSource, /export function useUpscaleRecentActions/, 'recent actions hook should be exported');

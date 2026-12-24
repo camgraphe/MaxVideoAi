@@ -9,7 +9,7 @@ import {
 } from '@/server/storage';
 import type { StoredAssetInfo } from './image-reference-normalization';
 
-const STORYBOARD_TEMPLATE_PATH_PATTERN = /^\/storyboard\/templates\/storyboard-template(?:-portrait)?-(4|6|8)\.png$/;
+const STORYBOARD_TEMPLATE_PATH_PATTERN = /^\/storyboard\/templates\/storyboard-template(?:-visual)?(?:-portrait)?-(4|6|8)\.png$/;
 
 export type StoryboardTemplateReferenceResolution = {
   urls: string[];

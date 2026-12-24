@@ -7,6 +7,7 @@ import type { AngleToolNumericParams } from '@/types/tools-angle';
 
 type OrbitSourceImage = {
   url: string;
+  privateSource?: boolean;
   previewUrl?: string | null;
   width?: number | null;
   height?: number | null;
@@ -26,15 +27,16 @@ type OrbitSceneState = {
   imageMesh: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>;
   glossMesh: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshStandardMaterial>;
   guidesGroup: THREE.Group;
+  invalidate: () => void;
   animationFrame: number | null;
   resizeObserver: ResizeObserver | null;
   texture: THREE.Texture | null;
 };
 
 const DEFAULT_ASPECT = 0.72;
-const MAX_CARD_WIDTH = 4.8;
-const MAX_CARD_HEIGHT = 3.15;
-const CAMERA_TARGET = new THREE.Vector3(0, 1.2, 0);
+const MAX_CARD_WIDTH = 3.8;
+const MAX_CARD_HEIGHT = 2.45;
+const CAMERA_TARGET = new THREE.Vector3(0, 1.55, 0);
 
 function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value));
@@ -50,6 +52,7 @@ function buildTextureProxyUrl(url: string | null | undefined): string | null {
 
 function getTextureCandidates(sourceImage?: OrbitSourceImage | null): string[] {
   if (!sourceImage) return [];
+  if (sourceImage.privateSource) return [sourceImage.url];
   return [buildTextureProxyUrl(sourceImage.previewUrl), buildTextureProxyUrl(sourceImage.url)]
     .map((entry) => (typeof entry === 'string' ? entry.trim() : ''))
     .filter((entry, index, array) => entry.length > 0 && array.indexOf(entry) === index);
@@ -103,6 +106,7 @@ function setImageTexture(state: OrbitSceneState, texture: THREE.Texture | null) 
   state.imageMesh.material.map = texture ?? null;
   state.imageMesh.material.color.set(texture ? '#ffffff' : '#c1d0e6');
   state.imageMesh.material.needsUpdate = true;
+  state.invalidate();
 }
 
 function updateGuides(state: OrbitSceneState, params: AngleToolNumericParams, generateBestAngles: boolean) {
@@ -131,7 +135,7 @@ function updateGuides(state: OrbitSceneState, params: AngleToolNumericParams, ge
   });
 }
 
-function updateCamera(camera: THREE.PerspectiveCamera, params: AngleToolNumericParams) {
+function updateCamera(camera: THREE.PerspectiveCamera, params: AngleToolNumericParams, immediate: boolean) {
   const yaw = (params.rotation * Math.PI) / 180;
   const pitch = (params.tilt / 30) * (Math.PI / 5);
   const distance = 8.3 - params.zoom * 0.46;
@@ -142,7 +146,8 @@ function updateCamera(camera: THREE.PerspectiveCamera, params: AngleToolNumericP
     Math.cos(yaw) * planarDistance
   );
 
-  camera.position.lerp(desiredPosition, 0.16);
+  const moving = !immediate && camera.position.distanceToSquared(desiredPosition) > 0.00001;
+  camera.position.lerp(desiredPosition, moving ? 0.16 : 1);
   camera.lookAt(CAMERA_TARGET);
 
   const nextFov = clamp(32 - params.zoom * 0.72, 20, 32);
@@ -150,18 +155,19 @@ function updateCamera(camera: THREE.PerspectiveCamera, params: AngleToolNumericP
     camera.fov = nextFov;
     camera.updateProjectionMatrix();
   }
+  return moving;
 }
 
 function createScene(mount: HTMLDivElement): OrbitSceneState {
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color('#f6f8fc');
-  scene.fog = new THREE.Fog('#f6f8fc', 10, 22);
+  scene.background = new THREE.Color('#f4f4f2');
+  scene.fog = new THREE.Fog('#f4f4f2', 10, 22);
 
   const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 50);
   camera.position.set(0, 1.35, 6.4);
 
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
-  renderer.setClearColor('#f6f8fc', 1);
+  renderer.setClearColor('#f4f4f2', 1);
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.domElement.className = 'block h-full w-full';
   mount.appendChild(renderer.domElement);
@@ -234,6 +240,7 @@ function createScene(mount: HTMLDivElement): OrbitSceneState {
     imageMesh,
     glossMesh,
     guidesGroup,
+    invalidate: () => undefined,
     animationFrame: null,
     resizeObserver: null,
     texture: null,
@@ -273,20 +280,26 @@ export default function AngleOrbitCanvas({ params, sourceImage, generateBestAngl
       state.renderer.setSize(width, height, false);
       state.camera.aspect = width / height;
       state.camera.updateProjectionMatrix();
+      state.invalidate();
     };
 
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const render = () => {
+      state.animationFrame = null;
+      const moving = updateCamera(state.camera, paramsRef.current, reducedMotion.matches);
+      state.renderer.render(state.scene, state.camera);
+      if (moving) state.invalidate();
+    };
+    state.invalidate = () => {
+      if (state.animationFrame === null) state.animationFrame = window.requestAnimationFrame(render);
+    };
+    updateCamera(state.camera, paramsRef.current, true);
     resize();
     state.resizeObserver = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(resize);
     state.resizeObserver?.observe(mount);
 
-    const render = () => {
-      updateCamera(state.camera, paramsRef.current);
-      state.renderer.render(state.scene, state.camera);
-      state.animationFrame = window.requestAnimationFrame(render);
-    };
-    render();
-
     return () => {
+      state.invalidate = () => undefined;
       if (state.animationFrame !== null) {
         window.cancelAnimationFrame(state.animationFrame);
       }
@@ -303,6 +316,7 @@ export default function AngleOrbitCanvas({ params, sourceImage, generateBestAngl
     const state = sceneRef.current;
     if (!state) return;
     updateGuides(state, params, generateBestAngles);
+    state.invalidate();
   }, [generateBestAngles, params]);
 
   useEffect(() => {
@@ -310,9 +324,9 @@ export default function AngleOrbitCanvas({ params, sourceImage, generateBestAngl
     if (!state) return;
 
     let active = true;
+    setImageTexture(state, null);
     const candidates = getTextureCandidates(sourceImage);
     if (!candidates.length) {
-      setImageTexture(state, null);
       setCardAspect(state, DEFAULT_ASPECT);
       return;
     }
@@ -364,7 +378,16 @@ export default function AngleOrbitCanvas({ params, sourceImage, generateBestAngl
   }, [sourceImage]);
 
   if (webglUnavailable) {
-    return <div className="h-full w-full bg-[#f6f8fc]" aria-hidden="true" />;
+    return (
+      <div className="grid h-full w-full place-items-center bg-[#f4f4f2]" aria-hidden="true">
+        {sourceImage && (
+          // Display leases stay out of public image optimizers.
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={sourceImage.url} alt="" referrerPolicy="no-referrer" className="max-h-[76%] max-w-[76%] rounded object-contain shadow-lg"
+            style={{ transform: `perspective(460px) rotateX(${-params.tilt}deg) rotateY(${-params.rotation}deg) scale(${0.85 + params.zoom * 0.045})` }} />
+        )}
+      </div>
+    );
   }
 
   return <div ref={mountRef} className="h-full w-full" data-angle-orbit-canvas="three" />;

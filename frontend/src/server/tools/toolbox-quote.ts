@@ -1,8 +1,10 @@
+import { requireActiveUpscale } from './upscale-errors';
 import { z } from 'zod';
 import { getUpscaleToolEngine } from '@/config/tools-upscale-engines';
 import { getBackgroundRemovalToolEngine } from '@/config/tools-background-removal-engines';
 import { clampUpscaleFactor, resolveUpscaleTargetResolution } from '@/lib/tools-upscale';
-import { resolveOutputCodec, validateBackgroundRemovalDuration } from '@/lib/tools-background-removal';
+import { inspectUpscaleImage } from './upscale-image-source';
+import { prepareBackgroundRemoval } from './background-removal-prepare';
 import { readToolVideoMetadata } from './toolbox-video-metadata';
 import { resolveUpscalePricingContext } from './upscale-pricing-context';
 import { resolveBackgroundRemovalPricingContext } from './background-removal-pricing-context';
@@ -24,15 +26,21 @@ export async function quoteToolboxRequest(value: unknown, account: string) {
   const input = quoteInput.parse(value);
   if (input.toolId === 'upscale') {
     const engine = getUpscaleToolEngine(input.engineId, input.mediaType);
-    if (engine.id !== input.engineId) throw new Error('Unsupported processing method.');
+    requireActiveUpscale(engine, input.engineId);
     const videoMetadata = input.mediaType === 'video' ? await readToolVideoMetadata(input.mediaUrl, account) : null;
     if (input.mediaType === 'video' && !videoMetadata) throw new Error('Unable to read video metadata.');
-    const { pricing } = await resolveUpscalePricingContext({ billingProductKey: engine.billingProductKey, engine, input, targetResolution: resolveUpscaleTargetResolution(engine, input.targetResolution), upscaleFactor: clampUpscaleFactor(engine, input.upscaleFactor), videoMetadata });
-    return { totalCents: pricing.totalCents, currency: pricing.currency };
+    const dimensions = input.mediaType === 'image' ? await inspectUpscaleImage(input, account) : {};
+    const { pricing, size } = await resolveUpscalePricingContext({
+      billingProductKey: engine.billingProductKey, engine, input: { ...input, ...dimensions }, videoMetadata,
+      targetResolution: resolveUpscaleTargetResolution(engine, input.targetResolution),
+      upscaleFactor: clampUpscaleFactor(engine, input.upscaleFactor),
+    });
+    return { totalCents: pricing.totalCents, currency: pricing.currency, ...(size ? { upscaleSize: size } : {}) };
   }
-  const durationError = validateBackgroundRemovalDuration(input.durationSec);
-  if (durationError) throw new Error(durationError);
+  const { outputCodec, videoMetadata } = await prepareBackgroundRemoval(input, account, 'quote');
   const engine = getBackgroundRemovalToolEngine();
-  const { pricing } = await resolveBackgroundRemovalPricingContext({ engine, billingProductKey: engine.billingProductKey, outputCodec: resolveOutputCodec(input.outputContainerAndCodec), videoMetadata: { width: input.videoWidth ?? null, height: input.videoHeight ?? null, durationSec: Math.ceil(input.durationSec!), fps: input.fps ?? null } });
+  const { pricing } = await resolveBackgroundRemovalPricingContext({
+    engine, billingProductKey: engine.billingProductKey, outputCodec, videoMetadata,
+  });
   return { totalCents: pricing.totalCents, currency: pricing.currency };
 }

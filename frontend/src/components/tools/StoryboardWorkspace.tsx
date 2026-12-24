@@ -1,37 +1,43 @@
 'use client';
 
-import Link from 'next/link';
-import { useRouter } from 'next/navigation';
-import { useEffect, useMemo, useState } from 'react';
-import { ArrowLeft } from 'lucide-react';
-import { AppSidebar } from '@/components/AppSidebar';
-import { HeaderBar } from '@/components/HeaderBar';
-import { ButtonLink } from '@/components/ui/Button';
-import { Card } from '@/components/ui/Card';
+import { storyboardImagePrompt } from '@/lib/storyboard-image-prompt';
+import { scriptFields, type StoryboardScript } from '@/lib/storyboard-script';
+import { draftScript, scriptForBoard } from './storyboard/_lib/storyboard-cut';
+import { useStoryboardScriptSave } from './storyboard/_hooks/useStoryboardScriptSave';
+import { storyboardDraftKey, useStoryboardReview } from './storyboard/_hooks/useStoryboardReview';
+import { useStoryboardVideoTransfer } from './storyboard/_hooks/useStoryboardVideoTransfer';
+import { useMemo, useRef, useState } from 'react';
+import { linkedStoryboardSequence, validBoardJobId, type StoryboardOperation } from '@/lib/storyboard-sequence';
+import { isGridCount, isPortraitStoryboardSize } from '@/lib/storyboard-grid';
+import { StoryboardLoadingShell, StoryboardWorkspaceShell } from './storyboard/_components/StoryboardWorkspaceShell';
 import { FEATURES } from '@/content/feature-flags';
 import { useRequireAuth } from '@/hooks/useRequireAuth';
-import { hideJob, runImageGeneration, saveImageToLibrary } from '@/lib/api';
+import { runImageGeneration, saveImageToLibrary } from '@/lib/api';
 import { suggestDownloadFilename, triggerAppDownload } from '@/lib/download';
 import { useI18n } from '@/lib/i18n/I18nProvider';
-import { STORYBOARD_GENERATOR_HANDOFF_STORAGE_KEY, buildStoryboardGeneratorHandoff, buildStoryboardGeneratorHandoffUrl } from '@/lib/storyboard-generator-handoff';
-import { STORYBOARD_EDIT_SOURCE, STORYBOARD_IMAGE_ENGINE_ID, STORYBOARD_SOURCE, getStoryboardKlingFirstFrameJobId } from '@/lib/storyboard-pricing';
+import { STORYBOARD_EDIT_SOURCE, STORYBOARD_IMAGE_ENGINE_ID, STORYBOARD_SOURCE } from '@/lib/storyboard-pricing';
 import type { ImageGenerationResponse } from '@/types/image-generation';
 import { StoryboardAuthModal } from './storyboard/_components/StoryboardAuthModal';
 import { StoryboardReferenceLibraryModal } from './storyboard/_components/StoryboardReferenceLibraryModal';
 import { StoryboardResultPanel } from './storyboard/_components/StoryboardResultPanel';
-import { StoryboardBuilderPanel, type StoryboardOptionalField } from './storyboard/_components/StoryboardBuilderPanel';
+import type { StoryboardBuilderPanelProps } from './storyboard/_components/StoryboardBuilderPanel';
 import { useStoryboardReferences } from './storyboard/_hooks/useStoryboardReferences';
 import { useStoryboardAccountScope } from './storyboard/_hooks/useStoryboardAccountScope';
 import { useStoryboardPricing } from './storyboard/_hooks/useStoryboardPricing';
 import { useStoryboardRecentOutputs, type StoryboardRecentOutput } from './storyboard/_hooks/useStoryboardRecentOutputs';
 import { resolveStoryboardWorkspaceCopy } from './storyboard/_lib/storyboard-workspace-copy';
-import { buildKlingStoryboardFirstFramePrompt } from './storyboard/_lib/storyboard-first-frame';
 import { resolveStoryboardImageSubmission } from './storyboard/_lib/storyboard-image-submission';
-import { buildKlingFirstFrameFromRecentOutput, getStoredKlingFirstFrame, writeStoredKlingFirstFrame, type KlingFirstFrameState } from './storyboard/_lib/storyboard-kling-first-frame-storage';
-import { buildStoryboardPrompt, type StoryboardStyle, type StoryboardTargetModel } from './storyboard/_lib/storyboard-prompt';
+import { buildKlingFirstFrameFromRecentOutput, getStoredKlingFirstFrame, type KlingFirstFrameState } from './storyboard/_lib/storyboard-kling-first-frame-storage';
+import { storyboardPreset, supportsStoryboardDuration, type StoryboardPreset } from '@/lib/storyboard-destinations';
+import { extractStoryboardGeneratorDraftFromPrompt, type StoryboardGeneratorHandoffDraft } from '@/lib/storyboard-generator-handoff';
+import { useStoryboardGuestDraft } from './storyboard/_hooks/useStoryboardGuestDraft';
+import { useStoryboardBrief } from './storyboard/_hooks/useStoryboardBrief';
+import { replaceStoryboardJob, storyboardLaunchOptions } from './storyboard/_lib/storyboard-target';
+import { canApplyStoryboardEdit, storyboardRevisionPrompt, storyboardSnapshot, type StoryboardRetouch } from './storyboard/_lib/storyboard-revision';
+import { buildStoryboardPrompt } from './storyboard/_lib/storyboard-prompt';
 import { buildStoryboardShotPlan } from './storyboard/_lib/storyboard-shot-plan';
 import { STORYBOARD_REFERENCE_ENGINE } from './storyboard/_lib/storyboard-workspace-config';
-import { DEFAULT_STORYBOARD_TIER, STORYBOARD_TEMPLATE_SIZES, getAbsoluteStoryboardTemplateUrl, getStoryboardOutputConfig, getStoryboardLengthPreset, getStoryboardTemplatePath, type StoryboardLengthPresetId, type StoryboardOrientation, type StoryboardTier } from './storyboard/_lib/storyboard-templates';
+import { DEFAULT_STORYBOARD_TIER, getStoryboardTemplateSize, getAbsoluteStoryboardTemplateUrl, getStoryboardLengthPreset, type StoryboardLengthPresetId, type StoryboardOrientation, type StoryboardTier } from './storyboard/_lib/storyboard-templates';
 
 export default function StoryboardWorkspace() {
   const auth = useRequireAuth({ redirectIfLoggedOut: false });
@@ -39,38 +45,17 @@ export default function StoryboardWorkspace() {
   return <OwnedStoryboardWorkspace key={auth.user?.id ?? 'guest'} auth={auth} />;
 }
 
-function StoryboardLoadingShell() {
-  return (
-    <div className="flex min-h-screen flex-col bg-bg">
-      <HeaderBar />
-      <div className="flex flex-1 min-w-0 flex-col md:flex-row">
-        <AppSidebar />
-        <main className="flex-1 p-5 lg:p-7">
-          <div className="h-96 animate-pulse rounded-card border border-border bg-surface" />
-        </main>
-      </div>
-    </div>
-  );
-}
-
 function OwnedStoryboardWorkspace({ auth }: { auth: ReturnType<typeof useRequireAuth> }) {
   const { loading: authLoading, user, session } = auth;
   const captureAccountRequest = useStoryboardAccountScope(session?.access_token ?? null);
-  const router = useRouter();
   const { locale, t } = useI18n();
   const copy = resolveStoryboardWorkspaceCopy(t('workspace.storyboard'));
-  const [subject, setSubject] = useState('');
-  const [action, setAction] = useState('');
-  const [dialogue, setDialogue] = useState('');
-  const [visualNotes, setVisualNotes] = useState('');
-  const [activeOptionalField, setActiveOptionalField] = useState<StoryboardOptionalField | null>(null);
-  const [targetModel, setTargetModel] = useState<StoryboardTargetModel>('seedance');
-  const [recognizablePeople, setRecognizablePeople] = useState(false);
-  const [style, setStyle] = useState<StoryboardStyle>('cinema');
+  const [launch] = useState(() => storyboardLaunchOptions(typeof window === 'undefined' ? '' : window.location.search));
+  const [destination, setDestination] = useState<StoryboardPreset>(launch.destination);
+  const [snapshot, setSnapshot] = useState<StoryboardGeneratorHandoffDraft | null>(null);
   const [lengthPresetId, setLengthPresetId] = useState<StoryboardLengthPresetId>('medium');
-  const [storyboardOrientation, setStoryboardOrientation] = useState<StoryboardOrientation>('landscape');
+  const [storyboardOrientation, setStoryboardOrientation] = useState<StoryboardOrientation>(launch.portrait ? 'portrait' : 'landscape');
   const [storyboardTier, setStoryboardTier] = useState<StoryboardTier>(DEFAULT_STORYBOARD_TIER);
-  const [editInstruction, setEditInstruction] = useState('');
   const [result, setResult] = useState<ImageGenerationResponse | null>(null);
   const [previewingTemplate, setPreviewingTemplate] = useState(false);
   const [klingFirstFrame, setKlingFirstFrame] = useState<KlingFirstFrameState | null>(null);
@@ -80,21 +65,23 @@ function OwnedStoryboardWorkspace({ auth }: { auth: ReturnType<typeof useRequire
   const [selectedRecentOutput, setSelectedRecentOutput] = useState<StoryboardRecentOutput | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const selectedImageJobId = previewingTemplate ? null : selectedRecentOutput ? selectedRecentOutput.jobId : result?.jobId ?? null;
   const {
-    outputs: recentOutputs,
+    outputs: recentOutputs, opening,
     loading: recentOutputsLoading,
-    refresh: refreshRecentOutputs,
-  } = useStoryboardRecentOutputs(captureAccountRequest);
+    refresh: refreshRecentOutputs, older, locate, error: historyError,
+  } = useStoryboardRecentOutputs(captureAccountRequest, {
+    jobId: user && session?.access_token ? launch.jobId : undefined,
+    activeJobId: user && session?.access_token ? selectedImageJobId : null,
+    activeSequence: (selectedRecentOutput ? selectedRecentOutput.storyboard : snapshot)?.sequence,
+    onOpen: handleSelectRecentOutput, onMissing: () => setError(copy.missingBoard),
+  });
   const {
     readyReferenceImages,
     referenceUploading,
-    storyboardReferenceField,
-    storyboardReferenceAssets,
-    libraryModal,
-    handleReferenceFile,
-    handleRemoveReferenceSlot,
-    openReferenceLibrary,
-    closeReferenceLibrary,
+    storyboardReferenceField, storyboardReferenceAssets, libraryModal,
+    handleReferenceFile, handleRemoveReferenceSlot,
+    openReferenceLibrary, closeReferenceLibrary,
     handleReferenceLibrarySelect,
   } = useStoryboardReferences({
     authenticated: Boolean(user),
@@ -108,25 +95,54 @@ function OwnedStoryboardWorkspace({ auth }: { auth: ReturnType<typeof useRequire
     },
   });
 
-  useEffect(() => {
-    const requestedTarget = new URLSearchParams(window.location.search).get('target');
-    if (requestedTarget === 'seedance' || requestedTarget === 'kling') {
-      setTargetModel(requestedTarget);
-    }
-  }, []);
-
   const lengthPreset = useMemo(() => getStoryboardLengthPreset(lengthPresetId), [lengthPresetId]);
-  const durationSec = lengthPreset.durationSec;
   const frameCount = lengthPreset.frameCount;
-  const storyboardTemplateSize = STORYBOARD_TEMPLATE_SIZES[storyboardOrientation];
-  const templateImagePath = useMemo(() => getStoryboardTemplatePath(frameCount, storyboardOrientation), [frameCount, storyboardOrientation]);
+  const brief = useStoryboardBrief(locale, frameCount, launch);
+  const durationSec = brief.duration;
+  const { prompt: { action, dialogue, visualNotes }, directions, style } = brief;
+  const subject = brief.prompt.subject.trim() || directions.find(text => text.trim()) || '';
+  const [continuation, setContinuation] = useState<{
+    source: StoryboardRecentOutput & { jobId: string };
+    board: ReturnType<typeof storyboardSnapshot>;
+    draft: typeof brief.draft;
+    orientation: StoryboardOrientation;
+    length: StoryboardLengthPresetId;
+  } | null>(null);
+  const sceneReferences = continuation ? [continuation.source, ...readyReferenceImages] : readyReferenceImages;
+  const overCapacity = sceneReferences.length > 4;
   const generatedImage = result?.images[0] ?? null;
   const selectedRecentImage = selectedRecentOutput ? { url: selectedRecentOutput.url, thumbUrl: selectedRecentOutput.thumbUrl ?? selectedRecentOutput.previewUrl ?? null, width: selectedRecentOutput.width, height: selectedRecentOutput.height, mimeType: selectedRecentOutput.mime } : null;
   const selectedImage = previewingTemplate ? null : selectedRecentImage ?? generatedImage;
-  const selectedImageJobId = previewingTemplate ? null : selectedRecentOutput?.jobId ?? result?.jobId ?? null;
-  const { activePrice, editOutputConfig, editPriceLabel, tierConfig, tierPriceLabels, generationPricingSnapshot, editPricingSnapshot } = useStoryboardPricing({
-    locale, storyboardOrientation, storyboardTier, targetModel, selectedImage,
-    referenceImageCount: 1 + readyReferenceImages.length,
+  const [draftKey, setDraftKey] = useState(0);
+  const review = useStoryboardReview(selectedImageJobId ?? selectedImage?.url ?? storyboardDraftKey(draftKey, frameCount, storyboardOrientation, brief.usingExample, brief.sampleNumber));
+  useStoryboardGuestDraft(user?.id, (draft) => {
+    brief.restore(draft);
+    setLengthPresetId(draft.length);
+    setStoryboardOrientation(draft.orientation);
+    setStoryboardTier(draft.tier);
+    const count = getStoryboardLengthPreset(draft.length).frameCount;
+    const desired = storyboardPreset(draft.destination) ?? 'universal';
+    const seconds = draft.brief.duration ?? draft.brief.timing?.[count]?.at(-1) ?? 10;
+    const id = supportsStoryboardDuration(desired, seconds) ? desired : 'universal';
+    setDestination(id);
+    if (draft.prompt || draft.resolution) {
+      const key = storyboardDraftKey(draftKey, getStoryboardLengthPreset(draft.length).frameCount, draft.orientation, !!draft.previous, draft.sampleNumber);
+      review.replace({ resolution: draft.resolution, prompts: draft.prompt ? { [id]: draft.prompt } : undefined }, key);
+    }
+  });
+  const storedBoard = storyboardSnapshot(selectedRecentOutput ? selectedRecentOutput.storyboard : snapshot,
+    isPortraitStoryboardSize(selectedImage?.width ?? 0, selectedImage?.height ?? 0),
+    selectedImage?.width && selectedImage.height ? selectedImage.width / selectedImage.height : undefined);
+  const selectedBoard = selectedImage && review.current?.cuts
+    ? { ...storedBoard, cuts: review.current.cuts, durationSec: review.current.cuts.at(-1)! }
+    : storedBoard;
+  const scriptSave = useStoryboardScriptSave(captureAccountRequest, selectedImageJobId, selectedBoard.scriptVersion, selectedBoard.script);
+  const hasBoard = Boolean(selectedBoard.structured && validBoardJobId(selectedImageJobId) && isGridCount(selectedBoard.frameCount));
+  const { priceUnavailable, retryPrice, activePrice, editOutputConfig, editRate, showRates, separateEditsPrice, estimateBoards,
+    tierConfig, tierPriceLabels, generationPricingSnapshot } = useStoryboardPricing({
+    editBoard: hasBoard ? selectedBoard : undefined,
+    locale, frameCount, layout: brief.layout, storyboardOrientation, storyboardTier, selectedImage, enabled: !overCapacity,
+    referenceImageCount: 1 + sceneReferences.length,
   });
   const selectedKlingFirstFrame = useMemo(() => {
     if (!selectedImage?.url || previewingTemplate) return null;
@@ -144,40 +160,29 @@ function OwnedStoryboardWorkspace({ auth }: { auth: ReturnType<typeof useRequire
     return user ? getStoredKlingFirstFrame(selectedImageJobId, selectedImage.url, undefined, user.id) : null;
   }, [klingFirstFrame, previewingTemplate, selectedImage?.url, selectedImageJobId, selectedRecentOutput, user]);
 
-  const shotPlan = useMemo(
-    () =>
-      buildStoryboardShotPlan({
-        subject,
-        action,
-        dialogue,
-        style,
-        targetModel,
-        durationSec,
-        frameCount,
-        referenceImageCount: readyReferenceImages.length,
-      }),
-    [action, dialogue, durationSec, frameCount, readyReferenceImages.length, style, subject, targetModel]
-  );
-  const canRun = Boolean(subject.trim()) && !running && !referenceUploading && (!user || Boolean(generationPricingSnapshot));
+  const shotPlan = useMemo(() => buildStoryboardShotPlan({
+    subject, directions, action, dialogue, style, targetModel: 'seedance', durationSec, frameCount, referenceImageCount: sceneReferences.length,
+  }), [action, dialogue, directions, durationSec, frameCount, sceneReferences.length, style, subject]);
+  const freshMilo = useRef<(() => boolean) | null>(null);
+  const [miloBlocked, setMiloBlocked] = useState(false);
+  const canRun = !overCapacity && !miloBlocked && Boolean(subject.trim()) && !running && !referenceUploading && (!user || Boolean(generationPricingSnapshot));
   const saveLabel = copy.saveToLibrary ?? 'Save to Storyboard library';
 
-  function handleRecognizablePeopleToggle() {
-    setRecognizablePeople((current) => {
-      const nextValue = !current;
-      if (nextValue) {
-        setTargetModel('kling');
-      }
-      return nextValue;
-    });
-  }
-
-  function handleOptionalFieldToggle(field: StoryboardOptionalField) {
-    setActiveOptionalField((current) => (current === field ? null : field));
-  }
-
   function handleSelectRecentOutput(output: StoryboardRecentOutput) {
+    if (continuation) {
+      brief.restore(continuation.draft);
+      setStoryboardOrientation(continuation.orientation);
+      setLengthPresetId(continuation.length);
+      setContinuation(null);
+    }
     setPreviewingTemplate(false);
     setSelectedRecentOutput(output);
+    const saved = output.storyboard?.script;
+    const desired = review.destinationFor(output.jobId ?? output.url)
+      ?? storyboardPreset(saved?.destination?.target ?? saved?.prompt?.target)
+      ?? (output.klingFirstFrame || output.storyboard?.targetModel === 'kling' ? 'kling-v4' : launch.destination);
+    const seconds = review.reviewedCuts(output.jobId ?? output.url)?.at(-1) ?? output.storyboard?.durationSec ?? 10;
+    setDestination(supportsStoryboardDuration(desired, seconds) ? desired : 'universal');
     setKlingFirstFrame(buildKlingFirstFrameFromRecentOutput(output) ?? (user ? getStoredKlingFirstFrame(output.jobId, output.url, undefined, user.id) : null));
     setError(null);
     setMessage(null);
@@ -187,12 +192,12 @@ function OwnedStoryboardWorkspace({ auth }: { auth: ReturnType<typeof useRequire
     setPreviewingTemplate(true);
     setSelectedRecentOutput(null);
     setKlingFirstFrame(null);
-    setEditInstruction('');
     setError(null);
     setMessage(null);
   }
 
   function handleLengthPresetSelect(presetId: StoryboardLengthPresetId) {
+    brief.changeCount(getStoryboardLengthPreset(presetId).frameCount);
     setLengthPresetId(presetId);
     showTemplatePreview();
   }
@@ -202,18 +207,56 @@ function OwnedStoryboardWorkspace({ auth }: { auth: ReturnType<typeof useRequire
     showTemplatePreview();
   }
 
-  async function runStoryboard(edit = false) {
+  function startNextBoard(saved: StoryboardScript = script, startSec = selectedBoard.sequence?.startSec ?? 0) {
+    if (!selectedImage?.url || !hasBoard || !selectedImageJobId || !user || running) return;
+    const source = selectedRecentOutput ?? recentOutputs.find(row => row.jobId === selectedImageJobId) ?? {
+      id: selectedImageJobId, jobId: selectedImageJobId, url: selectedImage.url, thumbUrl: selectedImage.thumbUrl ?? null,
+      previewUrl: null, width: selectedImage.width ?? null, height: selectedImage.height ?? null, mime: 'image/png',
+      createdAt: null, isSaved: false, storyboard: snapshot,
+    };
+    const reviewed = { ...selectedBoard, ...scriptFields(saved),
+      sequence: selectedBoard.sequence && { ...selectedBoard.sequence, startSec } };
+    setContinuation({ source: { ...source, jobId: selectedImageJobId, storyboard: reviewed,
+        ref: source.ref ?? boardRef }, board: reviewed, draft: brief.draft,
+      orientation: storyboardOrientation, length: lengthPresetId });
+    setDraftKey(n => n + 1);
+    brief.startNext(saved.name, selectedBoard.durationSec, saved.plannedBoards);
+    setStoryboardOrientation(selectedBoard.orientation);
+    setLengthPresetId(selectedBoard.frameCount === 8 ? 'long' : selectedBoard.frameCount === 4 ? 'short' : 'medium');
+    showTemplatePreview();
+    window.requestAnimationFrame?.(() => document.querySelector<HTMLTextAreaElement>('[data-scene-milo] [data-assistance-message]')?.focus());
+  }
+
+  function newBoard() {
+    if (referenceUploading || running || miloBlocked || (readyReferenceImages.length && !window.confirm(copy.clearReferences))) return;
+    if (freshMilo.current && !freshMilo.current()) return;
+    if (readyReferenceImages.length) storyboardReferenceAssets[storyboardReferenceField.id].forEach((_, i) => handleRemoveReferenceSlot(storyboardReferenceField, i));
+    setContinuation(null);
+    brief.clear();
+    replaceStoryboardJob(null);
+    setDraftKey(n => n + 1);
+    showTemplatePreview();
+  }
+
+  const script = selectedImage ? scriptForBoard(selectedBoard, review.current) : draftScript(brief, shotPlan);
+  async function runStoryboard(saved?: StoryboardScript, retouch?: StoryboardRetouch) {
+    const edit = Boolean(retouch);
+    const { instruction: editInstruction = '', panels, edits } = retouch ?? {};
+    const storyboardScript = saved ?? script;
     const request = captureAccountRequest();
     if (!user || !request) {
       setAuthModalOpen(true);
       return;
     }
+    if (!edit && (miloBlocked || overCapacity)) return;
+    if (panels && (!edit || !hasBoard || !panels.length)) return;
     if (!edit && !subject.trim()) {
       setError(copy.missingSubject);
       return;
     }
-    if (edit && (!selectedImage?.url || !editInstruction.trim())) return;
-    const displayedPricing = edit ? editPricingSnapshot : generationPricingSnapshot;
+    if (edit && (!selectedImage?.url || !canApplyStoryboardEdit(editInstruction, panels, edits))) return;
+    const rate = editRate(panels?.length ?? 0);
+    const displayedPricing = edit ? rate.pricing : generationPricingSnapshot;
     if (!displayedPricing) return;
 
     setRunning(true);
@@ -221,33 +264,41 @@ function OwnedStoryboardWorkspace({ auth }: { auth: ReturnType<typeof useRequire
     setMessage(null);
     try {
       const templateReference = {
-        url: getAbsoluteStoryboardTemplateUrl(frameCount, storyboardOrientation, window.location.origin),
-        width: storyboardTemplateSize.width,
-        height: storyboardTemplateSize.height,
+        url: getAbsoluteStoryboardTemplateUrl(frameCount, storyboardOrientation, window.location.origin, brief.layout),
+        ...getStoryboardTemplateSize(storyboardOrientation, brief.layout, frameCount),
       };
-      const sourceImages = edit && selectedImage ? [selectedImage] : [templateReference, ...readyReferenceImages];
+      const operation: StoryboardOperation | undefined = edit
+        ? hasBoard && selectedImageJobId ? { kind: 'edit', parentJobId: selectedImageJobId, ...(panels ? { panels, ...(rate.selection && { render: 'selection' as const }) } : {}) } : undefined
+        : continuation ? { kind: 'continue', parentJobId: continuation.source.jobId } : undefined;
+      const sourceImages = edit && selectedImage ? [selectedImage] : [templateReference, ...sceneReferences];
       const outputConfig = edit ? editOutputConfig : tierConfig;
-      const prompt = buildStoryboardPrompt({
-        subject: (edit ? selectedRecentOutput?.storyboard?.subject : null) || subject,
+      const plan = edit ? storyboardRevisionPrompt({ ...selectedBoard, cuts: storyboardScript.cuts },
+        editInstruction, panels, edits, editInstruction === copy.widenDirection ? copy.wideShot : undefined) : buildStoryboardPrompt({
+        subject,
         action,
         dialogue,
         visualNotes,
         style,
-        targetModel,
+        targetModel: 'seedance',
         orientation: storyboardOrientation,
         durationSec,
         frameCount,
-        templateReference: !edit,
-        referenceImageCount: edit ? 0 : readyReferenceImages.length,
+        templateReference: true,
+        layout: brief.layout, cuts: brief.cuts,
+        continuation: continuation ? {
+          frameCount: continuation.board.frameCount, subject: continuation.board.subject,
+          lastDirection: continuation.board.directions.at(-1) || continuation.board.plannedFraming?.[continuation.board.frameCount - 1],
+        } : undefined,
+        referenceImageCount: sceneReferences.length,
         shotPlan,
-        editInstruction: edit ? editInstruction : null,
       });
+      const prompt = storyboardImagePrompt(plan);
       const jobId = `storyboard_${crypto.randomUUID()}`;
       const response = await resolveStoryboardImageSubmission(runImageGeneration({
         jobId,
         engineId: STORYBOARD_IMAGE_ENGINE_ID,
         mode: 'i2i',
-        prompt,
+        prompt, storyboardScript,
         numImages: 1,
         imageUrls: sourceImages.map((image) => image.url),
         referenceImageSizes: sourceImages.map((image) => ({ width: image.width ?? null, height: image.height ?? null })),
@@ -256,79 +307,27 @@ function OwnedStoryboardWorkspace({ auth }: { auth: ReturnType<typeof useRequire
         quality: outputConfig.quality,
         outputFormat: 'png',
         source: edit ? STORYBOARD_EDIT_SOURCE : STORYBOARD_SOURCE,
-        metadata: edit ? undefined : { storyboard: { role: 'board', targetModel } },
+        ...(operation ? { storyboardOperation: operation } : {}),
+        metadata: edit ? undefined : { storyboard: { role: 'board' } },
       }, displayedPricing, request), jobId, captureAccountRequest, copy.generationFailed);
       if (!request.isCurrent()) return;
       const storyboardImage = response.images[0];
       if (!storyboardImage?.url) throw new Error(copy.generationFailed);
-      setResult(response);
+      setResult({ ...response, jobId: response.jobId ?? jobId });
+      window.requestAnimationFrame?.(() => {
+        if (request.isCurrent() && window.matchMedia?.('(max-width: 1023px)').matches) {
+          document.getElementById('storyboard-render')?.scrollIntoView?.({ block: 'start' });
+        }
+      });
+      const parent = continuation?.board ?? selectedBoard;
+      const sequence = operation ? linkedStoryboardSequence(operation, parent.durationSec, parent.sequence) : undefined;
+      setSnapshot({ ...extractStoryboardGeneratorDraftFromPrompt(prompt), ...scriptFields(storyboardScript), ...(sequence ? { sequence } : {}) });
+      setContinuation(null);
       setPreviewingTemplate(false);
       setSelectedRecentOutput(null);
       setKlingFirstFrame(null);
 
-      if (!edit && targetModel === 'kling') {
-        const firstFrameConfig = getStoryboardOutputConfig('hd', storyboardOrientation);
-        const storyboardJobId = response.jobId ?? jobId;
-        const firstFrameJobId = getStoryboardKlingFirstFrameJobId(storyboardJobId);
-        const firstFrameSourceImages = [storyboardImage, ...readyReferenceImages];
-        const firstFrameRequest = captureAccountRequest();
-        if (!request.isCurrent() || !firstFrameRequest) return;
-        const firstFrameResponse = await resolveStoryboardImageSubmission(runImageGeneration({
-          jobId: firstFrameJobId,
-          engineId: STORYBOARD_IMAGE_ENGINE_ID,
-          mode: 'i2i',
-          prompt: buildKlingStoryboardFirstFramePrompt({
-            subject,
-            action,
-            dialogue,
-            visualNotes,
-            style,
-            orientation: storyboardOrientation,
-            durationSec,
-            frameCount,
-            shotPlan,
-            referenceImageCount: readyReferenceImages.length,
-          }),
-          numImages: 1,
-          imageUrls: firstFrameSourceImages.map((image) => image.url),
-          referenceImageSizes: firstFrameSourceImages.map((image) => ({
-            width: image.width ?? null,
-            height: image.height ?? null,
-          })),
-          resolution: firstFrameConfig.resolution,
-          customImageSize: firstFrameConfig.customImageSize,
-          quality: firstFrameConfig.quality,
-          outputFormat: 'png',
-          source: STORYBOARD_SOURCE,
-          metadata: {
-            storyboard: {
-              role: 'kling_first_frame',
-              parentJobId: storyboardJobId,
-              targetModel: 'kling',
-            },
-          },
-        }, response.pricing, firstFrameRequest), firstFrameJobId, captureAccountRequest, copy.generationFailed);
-        if (!request.isCurrent()) return;
-        const firstFrameImage = firstFrameResponse.images[0] ?? null;
-        if (!firstFrameImage?.url) {
-          throw new Error(copy.generationFailed);
-        }
-        const nextFirstFrame: KlingFirstFrameState = {
-          storyboardJobId,
-          storyboardUrl: storyboardImage.url,
-          image: firstFrameImage,
-          jobId: firstFrameResponse.jobId ?? firstFrameJobId,
-        };
-        setKlingFirstFrame(nextFirstFrame);
-        writeStoredKlingFirstFrame(nextFirstFrame, undefined, user.id);
-        const hideRequest = captureAccountRequest();
-        if (firstFrameResponse.jobId && request.isCurrent() && hideRequest) {
-          await hideJob(firstFrameResponse.jobId, hideRequest).catch(() => undefined);
-        }
-      }
-      if (!request.isCurrent()) return;
-      setMessage(`${copy.outputTitle} · ${edit ? editPriceLabel : activePrice}`);
-      if (edit) setEditInstruction('');
+      setMessage(`${edit ? copy.savedEditReceipt : copy.savedPair} · ${edit ? rate.priceLabel : activePrice}`);
       void refreshRecentOutputs();
     } catch (runError) {
       if (request.isCurrent()) {
@@ -364,126 +363,78 @@ function OwnedStoryboardWorkspace({ auth }: { auth: ReturnType<typeof useRequire
     }
   }
 
-  function applySelectedImageToGenerator() {
-    if (!selectedImage?.url || !user || !captureAccountRequest()) return;
+  const { applySelectedImageToGenerator, applyExampleToGenerator, applyFilmToGenerator, boardRef, openingRef } = useStoryboardVideoTransfer({
+    owner: user?.id, captureAccountRequest, selectedBoard, selectedImage, selectedImageJobId, selectedRecentOutput,
+    recentOutputs, selectedKlingFirstFrame, destination, onFailure: () => setError(copy.handoffFailed),
+  });
 
-    const handoffDraft = selectedRecentOutput?.storyboard ?? null;
-    const targetModelForHandoff = selectedKlingFirstFrame?.image?.url ? 'kling' : handoffDraft?.targetModel ?? targetModel;
-    if (targetModelForHandoff === 'kling' && !selectedKlingFirstFrame?.image?.url) {
-      setError(copy.klingFirstFrameMissing);
-      return;
-    }
-    const handoff = buildStoryboardGeneratorHandoff({
-      targetModel: targetModelForHandoff,
-      imageUrl: selectedImage.url,
-      thumbUrl: selectedImage.thumbUrl ?? null,
-      jobId: selectedImageJobId,
-      imageRef: selectedRecentOutput?.ref,
-      startFrameImageUrl: targetModelForHandoff === 'kling' ? selectedKlingFirstFrame?.image.url ?? null : null,
-      startFrameThumbUrl:
-        targetModelForHandoff === 'kling' ? selectedKlingFirstFrame?.image.thumbUrl ?? null : null,
-      startFrameJobId: targetModelForHandoff === 'kling' ? selectedKlingFirstFrame?.jobId ?? null : null,
-      startFrameRef: targetModelForHandoff === 'kling' ? selectedKlingFirstFrame?.ref : undefined,
-      startFrameWidth: targetModelForHandoff === 'kling' ? selectedKlingFirstFrame?.image.width ?? null : null,
-      startFrameHeight: targetModelForHandoff === 'kling' ? selectedKlingFirstFrame?.image.height ?? null : null,
-      subject: handoffDraft?.subject ?? subject,
-      action: handoffDraft?.action ?? action,
-      dialogue: handoffDraft?.dialogue ?? dialogue,
-      durationSec: handoffDraft?.durationSec ?? durationSec,
-      frameCount: handoffDraft?.frameCount ?? frameCount,
-      orientation: handoffDraft?.orientation ?? storyboardOrientation,
-      width: selectedImage.width ?? null,
-      height: selectedImage.height ?? null,
-    });
-    window.sessionStorage.setItem(`${STORYBOARD_GENERATOR_HANDOFF_STORAGE_KEY}:${user.id}`, JSON.stringify(handoff));
-    router.push(buildStoryboardGeneratorHandoffUrl(handoff));
-  }
+  if (authLoading || opening) return <StoryboardLoadingShell />;
+  const builder: StoryboardBuilderPanelProps = {
+    copy, continuing: Boolean(continuation), overCapacity, prompt: brief.prompt,
+    references: { uploading: referenceUploading, field: storyboardReferenceField, engine: STORYBOARD_REFERENCE_ENGINE, assets: storyboardReferenceAssets, onFile: handleReferenceFile, onRemove: handleRemoveReferenceSlot, onOpenLibrary: openReferenceLibrary, onError: setError },
+    output: { storyboardOrientation, lengthPresetId, storyboardTier, tierPriceLabels, onOrientationSelect: handleOrientationSelect, onLengthPresetSelect: handleLengthPresetSelect, onTierChange: setStoryboardTier },
+    submission: { activePrice, signedIn: Boolean(user), priceUnavailable, retryPrice, canRun, running, error, message, onGenerate: saved => void runStoryboard(saved) },
+  };
 
-  if (authLoading) return <StoryboardLoadingShell />;
-
-  if (!FEATURES.workflows.toolsSection) {
-    return (
-      <div className="flex min-h-screen flex-col bg-bg">
-        <HeaderBar />
-        <div className="flex flex-1 min-w-0 flex-col md:flex-row">
-          <AppSidebar />
-          <main className="flex-1 p-5 lg:p-7">
-            <Card className="border border-border bg-surface p-6">
-              <h1 className="text-2xl font-semibold text-text-primary">{copy.disabledTitle}</h1>
-              <p className="mt-2 text-sm text-text-secondary">{copy.disabledBody}</p>
-            </Card>
-          </main>
-        </div>
-      </div>
-    );
-  }
 
   return (
-    <div className="flex min-h-screen flex-col bg-bg dark:bg-transparent">
-      <HeaderBar />
-      <div className="flex flex-1 min-w-0 flex-col md:flex-row">
-        <AppSidebar />
-        <main className="flex-1 min-w-0 overflow-y-auto p-5 lg:p-7">
-          <div className="mx-auto w-full max-w-[1540px]">
-            <div className="mb-4 max-w-xl">
-              <ButtonLink href="/app/tools" variant="ghost" size="sm" linkComponent={Link} className="px-0">
-                <ArrowLeft className="h-4 w-4" />
-                {copy.backToTools}
-              </ButtonLink>
-              <div className="mt-4">
-                <h1 className="text-3xl font-semibold text-text-primary dark:text-white">{copy.title}</h1>
-                <p className="mt-2 max-w-xl text-sm text-text-secondary dark:text-white/[0.68]">{copy.subtitle}</p>
-              </div>
-            </div>
-
-            <div className="grid gap-5 xl:grid-cols-[minmax(360px,520px)_minmax(0,1fr)]">
-              <StoryboardBuilderPanel
-                copy={copy}
-                prompt={{ subject, action, dialogue, visualNotes, activeOptionalField, onSubjectChange: setSubject, onActionChange: setAction, onDialogueChange: setDialogue, onVisualNotesChange: setVisualNotes, onOptionalFieldToggle: handleOptionalFieldToggle }}
-                references={{ field: storyboardReferenceField, engine: STORYBOARD_REFERENCE_ENGINE, assets: storyboardReferenceAssets, onFile: handleReferenceFile, onRemove: handleRemoveReferenceSlot, onOpenLibrary: openReferenceLibrary, onError: setError }}
-                target={{ targetModel, recognizablePeople, style, onTargetChange: setTargetModel, onRecognizablePeopleToggle: handleRecognizablePeopleToggle, onStyleChange: setStyle }}
-                output={{ storyboardOrientation, lengthPresetId, storyboardTier, tierPriceLabels, onOrientationSelect: handleOrientationSelect, onLengthPresetSelect: handleLengthPresetSelect, onTierChange: setStoryboardTier }}
-                submission={{ activePrice, canRun, running, error, message, onGenerate: () => void runStoryboard(false) }}
-              />
-
-            <StoryboardResultPanel
-              activeRecentOutputId={previewingTemplate ? null : selectedRecentOutput?.id ?? null}
-              copy={copy}
-              durationSec={durationSec}
-              editInstruction={editInstruction}
-              editPriceLabel={editPriceLabel}
-              editPricingReady={Boolean(editPricingSnapshot)}
-              frameCount={frameCount}
-              orientation={storyboardOrientation}
-              onApplyEdit={() => void runStoryboard(true)}
-              onApplyToGenerator={applySelectedImageToGenerator}
-              onDownload={() =>
-                selectedImage && triggerAppDownload(selectedImage.url, suggestDownloadFilename(selectedImage.url, 'storyboard-reference'))
-              }
-              onEditInstructionChange={setEditInstruction}
-              onSave={() => void saveSelectedImage()}
-              onSelectRecentOutput={handleSelectRecentOutput}
-              recentOutputs={recentOutputs}
-              recentOutputsLoading={recentOutputsLoading}
-              result={result}
-              running={running}
-              saveLabel={saveLabel}
-              saving={saving}
-              selectedImage={selectedImage}
-              klingFirstFrame={selectedKlingFirstFrame?.image ?? null}
-              templateImagePath={templateImagePath}
-            />
-            </div>
-          </div>
-        </main>
-      </div>
-      {authModalOpen ? <StoryboardAuthModal copy={copy} onClose={() => setAuthModalOpen(false)} /> : null}
+    <StoryboardWorkspaceShell copy={copy} locale={locale} modals={<>
+      {authModalOpen ? <StoryboardAuthModal locale={locale} copy={copy} example={brief.usingExample} onClose={() => setAuthModalOpen(false)} /> : null}
       <StoryboardReferenceLibraryModal
         libraryModal={libraryModal}
         onClose={closeReferenceLibrary}
         onSelect={handleReferenceLibrarySelect}
         toolsEnabled={FEATURES.workflows.toolsSection}
       />
-    </div>
+    </>}>
+      <StoryboardResultPanel
+        builder={builder} script={script} scriptSave={scriptSave} draftKey={draftKey}
+        brief={brief} onNewBoard={newBoard} onRestoreConfiguration={value => {
+          setLengthPresetId(value.length); setStoryboardOrientation(value.orientation); setStoryboardTier(value.tier);
+          setDestination(value.destination);
+        }}
+        activeRecentOutputId={previewingTemplate ? null : selectedRecentOutput?.id ?? recentOutputs.find(row => row.jobId === selectedImageJobId)?.id ?? null}
+        activeJobId={selectedImageJobId} review={review}
+        onLocate={jobId => void locate(jobId, handleSelectRecentOutput)} onOlder={older} historyError={Boolean(historyError)}
+        onContinue={hasBoard ? startNextBoard : undefined}
+        previous={continuation?.source}
+        onCancelContinue={() => { if (continuation) handleSelectRecentOutput(continuation.source); }}
+        copy={copy}
+        milo={{ owner: user?.id, newDocument:freshMilo, locale, onSignIn: () => setAuthModalOpen(true),
+          onPlanBlocked: setMiloBlocked, onDirections: next => {
+            brief.setDirections(next);
+          }, config: selectedImage ? editOutputConfig : tierConfig,
+          scene: { scene: subject, action, dialogue, notes: visualNotes, preceding: Boolean(continuation),
+            board: continuation ? (continuation.board.sequence?.number ?? 1) + 1 : 1 },
+          inputs: sceneReferences, boardRef, openingRef }}
+        durationSec={selectedImage ? selectedBoard.durationSec : durationSec}
+        board={selectedBoard}
+        layout={brief.layout}
+        editRate={editRate} showRates={showRates} estimateBoards={estimateBoards} separateEditsPrice={separateEditsPrice}
+        frameCount={selectedImage ? selectedBoard.frameCount : frameCount}
+        orientation={selectedImage ? selectedBoard.orientation : storyboardOrientation}
+        onApplyEdit={(retouch, saved) => void runStoryboard(saved, retouch)}
+        onApplyToGenerator={applySelectedImageToGenerator} onApplyExample={applyExampleToGenerator} onApplyFilm={applyFilmToGenerator}
+        onDownload={() =>
+          selectedImage && triggerAppDownload(selectedImage.url, suggestDownloadFilename(selectedImage.url, 'storyboard-reference'))
+        }
+        onSave={() => void saveSelectedImage()}
+        onSelectRecentOutput={handleSelectRecentOutput}
+        recentOutputs={recentOutputs} recentOutputsLoading={recentOutputsLoading}
+        running={running}
+        saveLabel={saveLabel} saving={saving}
+        selectedImage={selectedImage}
+        klingFirstFrame={selectedKlingFirstFrame?.image ?? null}
+        canSendOpening={Boolean(selectedKlingFirstFrame?.jobId || selectedKlingFirstFrame?.ref)}
+        destination={destination}
+        onDestinationChange={value => { setDestination(value); review.change({ destination: value }); }}
+        retryPrice={retryPrice}
+        example={brief.example} usingExample={brief.usingExample}
+        onToggleExample={brief.toggleExample}
+        plan={shotPlan}
+        cuts={brief.cuts} onCutsChange={brief.setCuts} onDirectionChange={brief.setDirection}
+        onShowExample={showTemplatePreview}
+      />
+    </StoryboardWorkspaceShell>
   );
 }

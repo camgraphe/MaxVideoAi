@@ -99,6 +99,7 @@ function FooterContent({ navigation }: { navigation: MarketingFooterNavigation }
   ];
 
   const productLinks: FooterLink[] = [
+    { key: 'storyboard', label: 'Storyboard', href: { pathname: '/tools/storyboard' } },
     {
       key: 'angle',
       label: labelFor('footer.sections.product.items.angle', 'Change Camera Angle'),

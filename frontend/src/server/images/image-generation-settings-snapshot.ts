@@ -31,6 +31,8 @@ export function buildDefaultSettingsSnapshot(args: {
   watermark: boolean;
   imageUrls: string[];
   characterReferences: CharacterReferenceSelection[];
+  storyboardScript?: ImageGenerationRequest['storyboardScript'];
+  storyboardSequence?: import('@/lib/storyboard-sequence').StoryboardSequence;
   metadata?: ImageGenerationRequest['metadata'] | null;
   membershipTier?: string;
   visibility: 'public' | 'private';
@@ -66,6 +68,8 @@ export function buildDefaultSettingsSnapshot(args: {
       imageUrls: args.imageUrls,
       characterReferences: args.characterReferences,
     },
+    ...(args.storyboardScript ? { storyboardScript: args.storyboardScript } : {}),
+    ...(args.storyboardSequence ? { storyboardSequence: args.storyboardSequence } : {}),
     ...(args.metadata?.storyboard ? { storyboard: args.metadata.storyboard } : {}),
     meta: {
       memberTier: args.membershipTier ?? null,

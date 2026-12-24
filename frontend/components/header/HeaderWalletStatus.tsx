@@ -5,6 +5,7 @@ import { Wallet } from 'lucide-react';
 import { UIIcon } from '@/components/ui/UIIcon';
 import { AppGlyph } from '@/components/app/AppGlyph';
 import { ButtonLink } from '@/components/ui/Button';
+import { useHeaderMenuHover } from './useHeaderMenuHover';
 
 type HeaderTranslate = (key: string, fallback: string) => string | undefined;
 
@@ -36,9 +37,19 @@ export function HeaderWalletStatus({
     : t('workspace.header.wallet.unavailable', 'Unavailable') ?? 'Unavailable';
   const walletLabel = localQa ? 'Wallet QA local — données de test' : `${walletBaseLabel}: ${wallet ? walletAmount : missingLabel}`;
   const billingHref = localQa ? 'https://maxvideoai.com/billing' : '/billing';
+  const hover = useHeaderMenuHover(walletPromptOpen, onOpenPrompt);
 
   return (
-    <div className="relative shrink-0" onMouseEnter={onOpenPrompt} onMouseLeave={onSchedulePromptClose}>
+    <div
+      className="relative shrink-0"
+      onPointerMove={hover.move}
+      onPointerLeave={hover.cancel}
+      onPointerCancel={hover.cancel}
+      onPointerDownCapture={hover.cancel}
+      onFocusCapture={hover.cancel}
+      onMouseEnter={walletPromptOpen ? onOpenPrompt : undefined}
+      onMouseLeave={onSchedulePromptClose}
+    >
       <Link
         href={billingHref}
         target={localQa ? '_blank' : undefined}
