@@ -19,7 +19,7 @@ export function ToolWorkbench({ locale, visual, title, source, settings, preview
     <header className={styles.header}><Link href={`/app/tools?lang=${toolLanguage(locale)}`} prefetch={false}>← {copy.back}</Link><div><h1>{title ?? (visual ? copy.tools[visual].title : copy.title)}</h1>
       {visual && <p>{copy.tools[visual].body}</p>}</div></header>
     {children}
-    <div className={styles.layout}><aside className={styles.rail}>{source}{settings}</aside><section className={styles.stage}>{preview}</section></div>
+    <div className={styles.layout}><section aria-label={copy.settings} className={styles.rail}>{source}{settings}</section><section className={styles.stage}>{preview}</section></div>
     {recent ? <section className={styles.recent}>{recent}</section> : null}
   </div>;
   if (embedded) return body;

@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from 'zod/v4';
 import { characterBuilderAuthoringInput } from '@/lib/character-builder-authoring';
 import { normalizeCharacterFormatMode } from '@/lib/character-builder';
 import { RECAST_MIN_SECONDS, RECAST_MAX_SECONDS } from '@/lib/character-studio-recast-timing';
