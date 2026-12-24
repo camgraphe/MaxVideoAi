@@ -5,6 +5,8 @@ import { dirname, join } from 'node:path';
 import test from 'node:test';
 
 import { getModelFamilyDefinition } from '../frontend/config/model-families.ts';
+import published from '../frontend/config/gallery-public-links.json';
+import { galleryWatchPath } from '../frontend/lib/examples/gallery-watch-path.ts';
 import { getExampleModelLanding } from '../frontend/lib/examples/modelLanding.ts';
 import { getExampleFamilyCurrentModelSlugs, getExampleFamilyModelSlugs } from '../frontend/lib/model-families.ts';
 import { buildSeoMetadata } from '../frontend/lib/seo/metadata.ts';
@@ -413,7 +415,12 @@ test('public_routes_keep_seo_and_media_owners', () => {
   assert.match(pageSource, /listExamplesPage/);
   assert.match(pageViewSource, /ExamplesJsonLdScripts/);
   const galleryPaths = readFileSync(join(root, 'frontend/lib/examples/gallery-watch-path.ts'), 'utf8');
-  assert.match(galleryPaths, /return buildVideoWatchPath\(id, gallerySlugs\.get\(id\)\)/);
+  assert.match(galleryPaths, /return buildVideoWatchPath\(id,/);
+  const watchEntries = Object.entries(published.watchSlugs);
+  assert.ok(watchEntries.length > 0);
+  for (const [id, slug] of watchEntries) {
+    assert.equal(galleryWatchPath(id), `/video/${encodeURIComponent(slug)}`);
+  }
   assert.match(jsonLdSource, /const detailPath = galleryWatchPath\(video\.id\)/);
   assert.match(pageDataSource, /href: video\.previewReviewHref \?\? galleryWatchPath\(video\.id\)/);
   const examplesApi = readFileSync(join(root, 'frontend/app/api/examples/route.ts'), 'utf8');

@@ -130,14 +130,36 @@ export function checkWatchDiscovery(pages, watchCanonicals, robots, errors) {
   const links = new Set(sources.flatMap(page => page.links ?? []));
   const allowed = new Set(robots.split('\n').map(line => line.trim()));
   const byUrl = new Map(pages.map(page => [page.url,page]));
+  const aliases = new Map();
   let direct = 0;
   for (const url of watchCanonicals) {
     const id = byUrl.get(url)?.watchId;
     if (links.has(url)) direct++;
-    if (id && url !== `${ORIGIN}/video/${id}` && links.has(`${ORIGIN}/video/${id}`)) {
-      errors.push({url,error:'gallery-links-to-watch-alias'});
+    if (!id) {
+      errors.push({url,error:'missing-watch-identity'});
+    } else {
+      const alias = `${ORIGIN}/video/${id}`;
+      if (aliases.has(alias)) errors.push({url,error:'duplicate-watch-identity',target:aliases.get(alias)});
+      else aliases.set(alias, url);
     }
     if (!allowed.has(`Allow: ${new URL(url).pathname}$`)) errors.push({url,error:'missing-training-watch-rule'});
+  }
+  // Compare only identifiers confirmed by a live, indexable VideoObject.
+  // Never fetch or report raw job links, including their return parameters.
+  const galleries = new Set(sources);
+  for (const page of pages) {
+    const targets = new Set();
+    for (const href of page.links ?? []) {
+      if (!href.startsWith(`${ORIGIN}/video/`)) continue;
+      const path = href.split(/[?#]/, 1)[0];
+      const canonical = aliases.get(path);
+      if (canonical && canonical !== path) targets.add(canonical);
+    }
+    for (const target of targets) {
+      errors.push(galleries.has(page)
+        ? {url:target,error:'gallery-links-to-watch-alias'}
+        : {url:page.url,error:'public-page-links-to-watch-alias',target});
+    }
   }
   const pagination = sources.filter(({url}) => new URL(url).search);
   for (const {url} of pagination) {

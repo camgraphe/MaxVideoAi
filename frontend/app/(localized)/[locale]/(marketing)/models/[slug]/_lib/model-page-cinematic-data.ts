@@ -1,6 +1,6 @@
 import type { ExampleGalleryVideo } from '@/components/examples/examples-gallery-types';
 import { z } from 'zod';
-import { buildVideoWatchPath } from '@/lib/video-seo-canonical';
+import { galleryWatchPath } from '@/lib/examples/gallery-watch-path';
 import { buildCinematicCapabilities, type CinematicCapabilities } from './model-page-capabilities';
 import workspacePreviews from '@/config/model-cinematic-workspace-previews.json';
 import draftIllustration from '@/config/model-draft-workflow-illustration.json';
@@ -161,7 +161,7 @@ export function buildCinematicPresentation(content: ModelCinematicContent | null
       }
       params.set('lang', locale);
       const href = `/app?${params}`;
-      assets.push({ ...proof, title, engineId: content.modelSlug, metadataLabel: '', watchHref: proof.jobId ? buildVideoWatchPath(proof.jobId) : undefined,
+      assets.push({ ...proof, title, engineId: content.modelSlug, metadataLabel: '', watchHref: proof.jobId ? galleryWatchPath(proof.jobId) : undefined,
         originalVideoHref: proof.jobId ? undefined : proof.clip.src,
         promptLanguage: promptLanguageSchema.parse(proof.promptLanguage),
         videoCreation: { href, refineHref: `${href}&assistant=milo&refine=example` } });

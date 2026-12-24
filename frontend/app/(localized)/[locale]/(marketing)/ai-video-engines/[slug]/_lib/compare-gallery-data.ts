@@ -1,5 +1,6 @@
 import { normalizeEngineId } from '@/lib/engine-alias';
 import { isHappyWanGalleryReviewWatchPath } from '@/lib/happywan-gallery-review-paths';
+import { galleryWatchPath } from '@/lib/examples/gallery-watch-path';
 import { buildVideoWatchPath } from '@/lib/video-seo-canonical';
 import type { GalleryVideo } from '@/server/videos';
 
@@ -29,7 +30,7 @@ export function selectCompareGalleryVideos(videos: GalleryVideo[], modelSlug: st
     selected.push(eligible.slice(3).find(video => video.aspectRatio === '9:16') ?? eligible[3]);
   }
   return selected.map(video => {
-    const href = buildVideoWatchPath(video.id);
+    const href = video.visibility === 'private' ? buildVideoWatchPath(video.id) : galleryWatchPath(video.id);
     const original = video.videoUrl!;
     const poster = video.thumbUrl!;
     return {

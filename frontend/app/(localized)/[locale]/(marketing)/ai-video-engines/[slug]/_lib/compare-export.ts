@@ -1,6 +1,6 @@
 import type { AppLocale } from '@/i18n/locales';
 import type { BenchmarkScoreReview } from '@/lib/benchmark-score-review';
-import { buildVideoWatchPath } from '@/lib/video-seo-canonical';
+import { galleryWatchPath } from '@/lib/examples/gallery-watch-path';
 import type { CompareSpecRow } from './compare-page-spec-rows';
 import type { CompareMetric, ComparisonTiming } from './compare-page-scorecard';
 import type { ComparePricingDisplay } from './compare-page-types';
@@ -72,7 +72,7 @@ export function buildComparisonExport(input: {
         `### ${clip.model}`,
         samePromptClipFacts(clip, locale).join(' · '),
         clip.createdAt ? `${proof.generated} ${clip.createdAt.slice(0, 10)}` : '',
-        `https://maxvideoai.com${buildVideoWatchPath(clip.id)}`,
+        `https://maxvideoai.com${galleryWatchPath(clip.id)}`,
       ]),
       '', `### ${proof.prompt}`, ...example.prompt.split('\n').map(line => `> ${line}`), '',
     ] : []),

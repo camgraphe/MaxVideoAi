@@ -11,9 +11,11 @@ import { parseModelPromptingContent } from '../frontend/app/(localized)/[locale]
 import { getModelPageTemplateConfig } from '../frontend/app/(localized)/[locale]/(marketing)/models/[slug]/_lib/model-page-template-registry';
 import { resolveCinematicHeroDisplay } from '../frontend/app/(localized)/[locale]/(marketing)/models/[slug]/_lib/model-page-cinematic-hero-display';
 import { cinematicWorkflowHref } from '../frontend/app/(localized)/[locale]/(marketing)/models/[slug]/_lib/model-page-workflow-proofs';
+import published from '../frontend/config/gallery-public-links.json';
 import videoPack from '../docs/model-launch/kling-v4-video-example-pack.json';
 import imageRecipes from '../frontend/config/model-kling-image-4-recipes.json';
 
+const watchSlugs = new Map(Object.entries(published.watchSlugs));
 const locales = ['en', 'fr', 'es'] as const;
 const jacketEditId = 'kling-image-4-jacket-back-mark';
 const posterEditId = 'kling-image-4-bus-shelter-sole-print';
@@ -78,9 +80,11 @@ test('Kling 4.0 video surfaces the full mode matrix alongside its own original 7
       assert.match(asset.metadataLabel, /720p/);
       assert.equal(asset.engineId, 'kling-v4');
       const job = videoPack.assets.find(proof => proof.videoUrl === asset.video?.src);
-      assert.equal(asset.watchHref, `/video/${job?.jobId}`);
-      assert.equal(asset.prompt, job?.prompt);
-      assert.equal(new URL(asset.videoCreation?.href ?? '', 'https://maxvideoai.com').searchParams.get('from'), job?.jobId);
+      assert.ok(job?.jobId);
+      const watchSlug = watchSlugs.get(job.jobId);
+      assert.equal(asset.watchHref, `/video/${encodeURIComponent(watchSlug ?? job.jobId)}`);
+      assert.equal(asset.prompt, job.prompt);
+      assert.equal(new URL(asset.videoCreation?.href ?? '', 'https://maxvideoai.com').searchParams.get('from'), job.jobId);
     }
     assert.match(content.intro, /4K/);
   }

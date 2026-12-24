@@ -1,4 +1,4 @@
-import { buildVideoWatchPath } from '@/lib/video-seo-canonical';
+import { galleryWatchPath } from '@/lib/examples/gallery-watch-path';
 import displays from '@/config/model-cinematic-hero-displays.json';
 import type { ExampleGalleryVideo } from '@/components/examples/examples-gallery-types';
 import type { AppLocale } from '@/i18n/locales';
@@ -17,7 +17,7 @@ export function seedancePageFilms(model: string, locale: AppLocale, cards: reado
     const poster = { url: result.poster, width, height, sha256 };
     promptFilm = {
       id: model + '-prompt', engineId: model, editorialReview: true, prompt: film.prompt, promptLanguage: 'en',
-      original: poster, display: poster, video: result, originalVideoHref: result.src, watchHref: buildVideoWatchPath(card.id),
+      original: poster, display: poster, video: result, originalVideoHref: result.src, watchHref: galleryWatchPath(card.id),
       chapters: workshopChapters.map(({ frame }) => ({
         seconds: frame / 24, timeLabel: (frame / 24).toLocaleString(locale, { maximumFractionDigits: 1 }) + ' s',
         imageUrl: '/assets/model-examples/' + model + '/' + film.sha256 + '-' + frame + '.webp',
@@ -34,7 +34,7 @@ export function seedancePageFilms(model: string, locale: AppLocale, cards: reado
   const hero: CinematicAsset = {
     id, engineId: model, title: clip.film.titles[locale], editorialReview: true, prompt: film.prompt, promptLanguage: 'en',
     original: poster, display: poster, metadataLabel: film.durationSec + ' s · ' + film.resolution,
-    video: result, originalVideoHref: result.src, watchHref: buildVideoWatchPath(card.id),
+    video: result, originalVideoHref: result.src, watchHref: galleryWatchPath(card.id),
   };
   return { hero, promptFilm, inlineFilmIds: inlineFilmIds.concat(card.id) };
 }

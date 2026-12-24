@@ -3,7 +3,7 @@ import { CopyPromptButton } from '@/components/CopyPromptButton';
 import { PublicVideoPlayer } from '@/components/media/PublicVideoPlayer.client';
 import type { AppLocale } from '@/i18n/locales';
 import { buildPublicVideoPosterUrl } from '@/lib/media-helpers';
-import { buildVideoWatchPath } from '@/lib/video-seo-canonical';
+import { galleryWatchPath } from '@/lib/examples/gallery-watch-path';
 import {
   samePromptAnchor,
   samePromptClipFacts,
@@ -37,7 +37,7 @@ function Clip({ clip, locale }: { clip: SamePromptClip; locale: AppLocale }) {
         {clip.createdAt && date && (
           <p>{copy.generated} <time dateTime={clip.createdAt}>{date}</time></p>
         )}
-        <a href={buildVideoWatchPath(clip.id)} aria-label={`${copy.source} · ${clip.model}`}>
+        <a href={galleryWatchPath(clip.id)} aria-label={`${copy.source} · ${clip.model}`}>
           {copy.source}<ArrowUpRight size={14} aria-hidden />
         </a>
       </figcaption>
