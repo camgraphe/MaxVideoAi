@@ -204,8 +204,12 @@
   .title { font-size: 18px; gap: 9px; line-height: 1.15; }
   .title small { font-size: 12px; }
 }
+/* Leave room to scroll the last action clear of the fixed app menu,
+   including when the visual viewport is shorter in mobile WebKit. */
+@media (max-width: 767px) {
+  .app { padding-block-end: 20px; }
+}
 @media (max-width: 530px) {
-
   .bar h1 { border: 0; padding: 0; font-size: 15px; }
   .bar { gap: 2px; padding-inline: 6px; }
   .bar svg { width: 16px; }

@@ -4711,6 +4711,9 @@
       "draftReaction": "Reacción",
       "draftOutcome": "Resultado",
       "draftFinal": "Plano final",
+      "copySeconds": "Copiar {seconds} s",
+      "boardPrompt": "Prompt del tablero {number}",
+      "showBoardPrompt": "Ver el prompt del tablero",
       "miloWelcome": "¿Qué ocurre en tu escena? Cuéntame la historia y el estilo que imaginas. Prepararé los planos y el prompt de video con los tiempos.",
       "miloInput": "Escribir a Milo",
       "miloAskExample": "Describe tu escena o pregunta a Milo…",
@@ -4746,7 +4749,7 @@
       "boardNow": "Tablero {i} de {count}",
       "estimateAll": "Unos {price} por {count} tableros. Aprueba uno a la vez.",
       "planHint": "Crea este tablero y continúa desde su último plano.",
-      "filmPrompt": "Prompt del video completo",
+      "filmPrompt": "Prompt del video",
       "thisBoard": "Este tablero",
       "allBoards": "Los {count} tableros",
       "filmReady": "Un prompt con los cortes, diálogos y referencias en orden.",
@@ -4801,7 +4804,7 @@
       "pause": "Pausa",
       "videoPrompt": "Prompt de video",
       "copyPrompt": "Copiar prompt",
-      "copied": "Copiada",
+      "copied": "Copiado",
       "copyManually": "Selecciona el prompt y cópialo manualmente."
     },
     "audio": {

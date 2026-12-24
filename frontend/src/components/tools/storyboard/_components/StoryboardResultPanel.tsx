@@ -17,7 +17,7 @@ import type { StoryboardGeneratedImage } from '../_lib/storyboard-kling-first-fr
 import { storyboardContinuity } from '../_lib/storyboard-continuity';
 import type { StoryboardMiloOptions } from '../_lib/storyboard-milo';
 import { retimeStoryboardCuts } from '@/lib/storyboard-timing';
-import { StoryboardBoardCount, StoryboardFilmPrompt, StoryboardSchedule } from './StoryboardFilmControls.client';
+import { StoryboardBoardCount, StoryboardSchedule } from './StoryboardFilmControls.client';
 import { StoryboardSceneSettings } from './StoryboardSceneSettings.client';
 import { selectedShotEdits, storyboardSnapshot, type StoryboardRetouch } from '../_lib/storyboard-revision';
 import { buildStoryboardFilmPreview, sampleLineage } from '../_lib/storyboard-film-preview';
@@ -315,6 +315,7 @@ function StoryboardDesk(props: StoryboardResultPanelProps) {
       onClose={closeSelection} disabled={running}/>);
   const planned = Boolean(selectedImage || sample || board.subject.trim() || directions.some(Boolean) || fields.soundByShot.some(Boolean));
   const result = planned && <StoryboardVideoPrompt destination={destination} index={index} disabled={running}
+    film={film} boardNumber={current}
     requestEdit={promptEditor} onShot={i => { player.select(i); if (editing) edit(i, false); }}/>;
   const rates = (!builder.overCapacity || selectedImage) && <StoryboardRates
     separatePrice={selectedImage && editing && quantity > 1 ? props.separateEditsPrice(quantity) : null}
@@ -330,6 +331,7 @@ function StoryboardDesk(props: StoryboardResultPanelProps) {
   });
   const context: StoryboardContext = { ...scene, editor: {
     linkedBoards,
+    ...(film?.prompt && linkedBoards && { filmSeconds: film.cuts.at(-1) }),
     aspectRatio: portrait ? '9:16' : '16:9', seconds: script.cuts.at(-1)!,
     selected: whole ? [] : chosen, videoTarget: cut.target,
     pendingEdit: selectedImage ? instruction.trim() || undefined : undefined,
@@ -351,9 +353,7 @@ function StoryboardDesk(props: StoryboardResultPanelProps) {
       const edits = { ...selection.edits };
       panels.forEach(n => { edits[n] = next[n - 1]; });
       select({ whole: false, panels, edits });
-    }} destination={destination} result={result && <>
-      {result}{film?.prompt && <StoryboardFilmPrompt copy={copy} film={film}/>}
-    </>} selection={shotPanel}
+    }} destination={destination} result={result} selection={shotPanel}
     revision={[chosen.join(','), promptEditor, current].join('/')} onNew={newBoard}
     onExample={!planned && !props.previous && !milo.inputs.length ? props.onToggleExample : undefined}/>;
   const empty = !planned && !editing && <div className={s.emptyStage}>

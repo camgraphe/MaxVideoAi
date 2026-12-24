@@ -1,9 +1,10 @@
 'use client';
-import { useState } from 'react';
-import { Check, ChevronDown, Copy, GalleryHorizontalEnd } from 'lucide-react';
+import { useEffect, useId, useRef, useState } from 'react';
+import { Check, ChevronDown, GalleryHorizontalEnd } from 'lucide-react';
 import type { PlannedBoards } from '@/lib/storyboard-script';
 import type { StoryboardFilmPreview } from '../_lib/storyboard-film-preview';
 import type { StoryboardCopy } from '../_lib/storyboard-workspace-copy';
+import { StoryboardPromptCopy, type PromptCopyResult } from './StoryboardPromptCopy.client';
 import { filmTimes } from '@/lib/storyboard-film';
 import s from './storyboard-desk.module.css';
 import v from './storyboard-film.module.css';
@@ -64,18 +65,36 @@ export function StoryboardSchedule({ copy, total, current, starts, duration, est
 }
 
 /** An exact copy of the sequence shown in the Create handoff. */
-export function StoryboardFilmPrompt({ copy, film }: { copy: StoryboardCopy; film: StoryboardFilmPreview }) {
-  const [copied, setCopied] = useState('');
+export function StoryboardFilmPrompt({ copy, film, last, onResult }: {
+  copy: StoryboardCopy;
+  film: StoryboardFilmPreview;
+  last?: PromptCopyResult;
+  onResult: (result: PromptCopyResult) => void;
+}) {
+  const [open, setOpen] = useState(false);
   const prompt = film.prompt;
+  const field = useRef<HTMLTextAreaElement>(null);
+  const id = useId();
+  const feedback = last?.prompt === prompt ? last : undefined;
+  useEffect(() => {
+    if (!open || !feedback || feedback.success) return;
+    field.current?.focus();
+    field.current?.select();
+  }, [open, feedback]);
   if (!prompt) return null;
-  const seconds = film.cuts.at(-1);
-  return <details className={v.full} data-film-prompt>
-    <summary><ChevronDown size={14}/>{copy.filmPrompt} · {seconds} s</summary>
-    <textarea aria-label={copy.filmPrompt} rows={8} value={prompt} readOnly onFocus={event => event.currentTarget.select()}/>
-    <button className={s.inline} type="button" onClick={async event => {
-      const field = event.currentTarget.previousElementSibling as HTMLTextAreaElement;
-      try { await navigator.clipboard.writeText(prompt); setCopied(prompt); }
-      catch { field.focus(); field.select(); }
-    }}><Copy size={14}/>{copied === prompt ? copy.copied : copy.copyPrompt}</button>
-  </details>;
+  return <section className={v.full} data-film-prompt aria-label={copy.filmPrompt}>
+    <div className={s.heading}>
+      <button type="button" className={v.disclosure} aria-controls={id} aria-expanded={open} onClick={() => setOpen(!open)}>
+        <ChevronDown size={14}/>{copy.filmPrompt}
+      </button>
+      <StoryboardPromptCopy copy={copy} prompt={prompt} scope={copy.filmPrompt} seconds={film.cuts.at(-1)}
+        copied={Boolean(feedback?.success)} onResult={result => {
+          onResult(result);
+          if (!result.success) setOpen(true);
+        }}/>
+    </div>
+    <textarea id={id} hidden={!open} ref={field} aria-label={copy.filmPrompt} rows={8} value={prompt}
+      readOnly onFocus={event => event.currentTarget.select()}/>
+    {open && feedback && !feedback.success && <p role="status" className={s.help}>{copy.copyManually}</p>}
+  </section>;
 }

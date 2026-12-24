@@ -4719,6 +4719,9 @@
       "draftReaction": "Réaction",
       "draftOutcome": "Résultat",
       "draftFinal": "Dernier plan",
+      "copySeconds": "Copier {seconds} s",
+      "boardPrompt": "Prompt de la planche {number}",
+      "showBoardPrompt": "Voir le prompt de la planche",
       "miloWelcome": "Que se passe-t-il dans ta scène ? Raconte-moi l’histoire et le style que tu imagines. Je prépare les plans et le prompt vidéo minuté.",
       "miloInput": "Écrire à Milo",
       "miloAskExample": "Décris ta scène ou interroge Milo…",
@@ -4809,7 +4812,7 @@
       "pause": "Pause",
       "videoPrompt": "Prompt vidéo",
       "copyPrompt": "Copier le prompt",
-      "copied": "Copiée",
+      "copied": "Copié",
       "copyManually": "Sélectionne le prompt et copie-le manuellement."
     },
     "audio": {

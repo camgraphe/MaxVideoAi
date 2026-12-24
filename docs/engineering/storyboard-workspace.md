@@ -362,6 +362,18 @@ three clean sheets and a total of at most 45 seconds, `storyboard-film.ts`
 maps local times to the film clock in integer tenths. It preserves sound,
 speech, authored instructions and exact cell locations. The shot number
 runs across the film while each image has its own panel coordinates.
+In Milo, the full film and the active board have distinct copy actions above
+the shot list. Each action displays its own duration, even after a manual copy
+or an edit. If the clipboard is unavailable, reveal and select just the
+requested text once. Typing in the board prompt keeps the cursor in place.
+Only the last copy action has a temporary confirmation. The film action
+uses the exact combined Create prompt.
+The board action uses its local clock. The assistant receives the optional
+`editor.filmSeconds` only when the film text is available. The context
+validator checks that the linked shots start at board one, share a format
+and end at that time. A plan for a future board cannot extend the film.
+The assistant continues to revise the current board only.
+
 The first image keeps the regular handoff identity. The optional `film`
 field supplies its duration and one or two ordered following sheets.
 The final prompt may contain 20,000 characters for HappyWan or HappyWan

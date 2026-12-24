@@ -296,6 +296,16 @@ test('three-board continuity keeps the chosen board primary and only supplies ve
     assert.deepEqual(limited.context.linkedIllustrations, [{number:1, image:'unavailable'},{number:3,image:'unavailable'}]);
     assert.deepEqual(limited.content,[]);
     const a = editor.linkedBoards[0], b = editor.linkedBoards[1];
+    const timed = request({ ...live, storyboard:{ ...board, editor:{ ...editor, filmSeconds:45 } } });
+    const params = promptResponseParams({ input_json:timed, model:'gpt-6-luna' } as any, seen.context, [], seen.content);
+    assert.match(params.instructions!, /editor\.filmSeconds/);
+    const sent = JSON.parse((params.input as any[]).at(-1).content[0].text);
+    assert.equal(sent.storyboard.editor.seconds, 15);
+    assert.equal(sent.storyboard.editor.filmSeconds, 45);
+    for (const invalid of [{filmSeconds:44}, {filmSeconds:45,linkedBoards:undefined},
+      {filmSeconds:30,linkedBoards:[b]}, {filmSeconds:60}, {filmSeconds:45,state:'draft'}]) {
+      assert.throws(() => request({ ...live, storyboard:{ ...board, editor:{ ...editor, ...invalid } } } as never));
+    }
     for (const linkedBoards of [[a,a], [a,{...b,firstSecond:29}], [a,{...b,illustration:'key'}],
       [{...a,slot:1}], [a,{...b,number:4}], [a,{...b,cuts:[0,1,2,3,4]}]]) {
       assert.throws(() => request({ ...live, storyboard:{...board,editor:{...editor,linkedBoards}} } as never));

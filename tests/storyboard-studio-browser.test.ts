@@ -284,6 +284,42 @@ test('both film formats keep mobile cut handles above app navigation, including 
   } finally { await browser.close(); await fixture.close(); }
 });
 
+test('Milo leaves the full creation price and button above the app menu on a short phone', async () => {
+  const fixture = await startStoryboardBrowser();
+  const browser = await webkit.launch();
+  try {
+    const page = await browser.newPage({ viewport: { width: 320, height: 686 }, isMobile: true, hasTouch: true });
+    const { errors } = await storyboardBrowserNetwork(page);
+    await page.goto(fixture.url + '/?example=high-tide&revision=rescue&orientation=portrait&film=45&board=2');
+    const create = button(page, /Create board \+ prompt/);
+    await expect(create).toContainText('$0.27');
+    await expect(button(page, 'Copy 45 s · Full video prompt')).toBeVisible();
+    await expect(button(page, 'Copy 15 s · Board 2 prompt')).toBeVisible();
+    await page.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }));
+    await expect.poll(() => create.evaluate(el => {
+      const r = el.getBoundingClientRect();
+      const nav = document.querySelector('.app-navigation-mobile')?.getBoundingClientRect();
+      return nav && r.bottom < nav.top && [r.top + 1, r.bottom - 1].every(y =>
+        el.contains(document.elementFromPoint(r.left + r.width / 2, y)));
+    })).toBe(true);
+
+    // Denied clipboard access selects the entire board once. Editing the
+    // selected text must not return the caret to the active shot.
+    await page.evaluate(() => { Object.defineProperty(navigator, 'clipboard', { configurable: true, value: undefined }); });
+    await button(page, 'Copy 15 s · Board 2 prompt').tap();
+    const local = videoText(page);
+    await expect(local).toBeFocused();
+    const original = await local.inputValue();
+    assert.deepEqual(await local.evaluate((n:HTMLTextAreaElement) => [n.selectionStart, n.selectionEnd]), [0, original.length]);
+    await local.evaluate((n:HTMLTextAreaElement) => n.setSelectionRange(n.value.length, n.value.length));
+    await page.keyboard.insertText(' More');
+    await expect(local).toHaveValue(original + ' More');
+    await page.keyboard.insertText(' room.');
+    await expect(local).toHaveValue(original + ' More room.');
+    assert.deepEqual(errors, []);
+  } finally { await browser.close(); await fixture.close(); }
+});
+
 test('tap a cut to adjust tenths without dragging, including adjacent cuts on a phone', { timeout: 55_000 }, async () => {
   const fixture = await startStoryboardBrowser();
   const browser = await chromium.launch();
@@ -756,6 +792,7 @@ test('a 45 s project keeps three approved boards, three clocks and one complete 
       assert.equal(scene.editor?.seconds, 15);
       assert.equal(scene.editor?.boards, 3);
       assert.equal(scene.editor?.firstSecond, i * 15);
+      assert.equal(scene.editor?.filmSeconds, undefined, 'planned boards have no complete film prompt yet');
       assert.equal(scene.editor?.aspectRatio, '9:16');
       assert.equal(scene.editor?.state, 'draft');
       assert.equal(scene.editor?.videoTarget, 'happywan');
@@ -818,6 +855,35 @@ test('a 45 s project keeps three approved boards, three clocks and one complete 
     assert.match(prompt, /End the first part in darkness/);
     assert.match(prompt, /Hold that train!/);
     assert.equal(prompt.match(/^\[/gm)?.length,18);
+    const copies: string[] = [];
+    await page.exposeFunction('trackClipboard', (text: string) => copies.push(text));
+    await page.evaluate(() => {
+      Object.defineProperty(navigator, 'clipboard', { configurable: true, value: {
+        writeText: (window as Window & {trackClipboard?: (text:string) => void}).trackClipboard,
+      } });
+    });
+    const copyFilm = button(page, 'Copy 45 s · Full video prompt');
+    const copyBoard = button(page, 'Copy 15 s · Board 3 prompt');
+    await expect(copyFilm).toBeInViewport({ ratio: 1 });
+    await expect(copyBoard).toBeInViewport({ ratio: 1 });
+    await copyBoard.click();
+    await expect(copyBoard).toHaveText('Copied · 15 s');
+    await expect.poll(() => copies.length).toBe(1);
+    assert.equal(copies[0].match(/^\[/gm)?.length, 6);
+    assert.doesNotMatch(copies[0], /End the first part in darkness/);
+    await copyFilm.click();
+    await expect(copyFilm).toHaveText('Copied · 45 s');
+    await expect(copyBoard).toHaveText('Copy 15 s');
+    await expect.poll(() => copies.length).toBe(2);
+    assert.equal(copies[1], prompt, 'copying the film uses the same text as Open in Create');
+    await expect(page.locator('[data-film-prompt] textarea')).toBeHidden();
+    await page.evaluate(() => { Object.defineProperty(navigator, 'clipboard', { configurable: true, value: undefined }); });
+    await copyFilm.click();
+    const manual = page.locator('[data-film-prompt] textarea');
+    await expect(manual).toBeFocused();
+    assert.deepEqual(await manual.evaluate((e:HTMLTextAreaElement) => [e.selectionStart, e.selectionEnd]), [0, prompt.length]);
+    await button(page, 'Full video prompt').click();
+    await expect(manual).toBeHidden();
     for (const number of [1, 2, 3]) {
       assert.ok(prompt.includes(`Image ${number}, panel 3, row 1 col 3]`));
       assert.ok(prompt.includes(`Image ${number}, panel 4, row 2 col 1]`));
@@ -840,6 +906,10 @@ test('a 45 s project keeps three approved boards, three clocks and one complete 
       if (i >= 3) assert.ok(g.y > geometry[0].y + geometry[0].height);
     }
     await capture(page, 'three-boards');
+    await page.locator('[data-assistance-message]').fill('Which prompt includes all the boards?');
+    await button(page, 'Send message to Milo').click();
+    await expect.poll(() => turns.at(-1)?.draft.storyboard?.editor?.filmSeconds).toBe(45);
+    assert.equal(turns.at(-1)?.draft.storyboard?.editor?.seconds, 15);
     await page.locator('[data-cut-editor] input[type=range]').focus();
     await page.keyboard.press('End');
     await expect(monitor).toHaveAttribute('data-shot-monitor','6');

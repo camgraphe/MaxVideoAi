@@ -19,10 +19,10 @@
 .ranges b { font-size: 11px; }
 .ranges [aria-current] { color: var(--sb-ink); background: var(--sb-tint); border-color: var(--sb-ink); font-weight: 650; }
 .ranges strong { margin-inline: 5px; font-size: 14px; color: var(--sb-text); }
-.full { margin-top: 2px; color: var(--sb-ink); font-size: 13px; }
-.full summary { display: flex; align-items: center; gap: 5px; min-height: 34px; list-style: none; font-weight: 600; }
-.full summary::-webkit-details-marker { display:none; }
-.full[open] summary svg { transform: rotate(180deg); }
+.full { margin-bottom: 5px; padding-bottom: 5px; border-bottom: 1px solid var(--line); }
+.disclosure { display: flex; align-items: center; gap: 5px; min-height: 32px; font-size: 14px; font-weight: 610; color: var(--sb-ink); }
+.disclosure[aria-expanded=true] svg { transform: rotate(180deg); }
+.full textarea[hidden] { display: none; }
 .full textarea { width: 100%; padding: 7px; color: var(--sb-text); font-size: 13px; line-height: 1.5; background: var(--sb-screen); border-radius: 6px; }
 .sequence { gap: 10px; flex-wrap: wrap; }
 .track { overflow-x:auto; min-width: 0; flex:1 1 270px; scrollbar-width:thin; padding: 2px; }

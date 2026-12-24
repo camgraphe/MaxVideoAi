@@ -47,6 +47,9 @@ export const storyboardContextSchema = z.object({
   editor: z.object({
     aspectRatio,
     seconds: z.number().int().min(2).max(45),
+    // Only the duration of a complete, copyable sequence. The editable
+    // video prompt and its time markers always belong to the active board.
+    filmSeconds: z.number().int().min(4).max(45).optional(),
     selected: z.array(z.number().int()).max(8),
     // A proposed change to exactly the selected pictures (or the entire saved sheet).
     pendingEdit: z.string().trim().min(1).max(1200).optional(),
@@ -80,11 +83,17 @@ export const storyboardContextSchema = z.object({
   'The editor must describe the same board, selection and time range.')
   .refine(value => {
     const { editor, board } = value;
-    if (!editor?.linkedBoards) return true;
+    if (!editor?.linkedBoards) return editor?.filmSeconds === undefined;
     if (!board || editor.firstSecond === undefined || !value.editor) return false;
     const neighbors = editor.linkedBoards;
     const timeline = [...neighbors, { number:board, firstSecond:editor.firstSecond, cuts:value.cuts }]
       .sort((a,b) => a.number - b.number);
+    if (editor.filmSeconds !== undefined) {
+      const last = timeline.at(-1)!;
+      if (editor.state === 'draft' || timeline[0].number !== 1 || timeline[0].firstSecond !== 0
+        || neighbors.some(row => row.aspectRatio !== editor.aspectRatio)
+        || last.firstSecond + last.cuts.at(-1)! !== editor.filmSeconds) return false;
+    }
     return timeline.every((row,i) => i === 0 || (row.number === timeline[i - 1].number + 1
       && row.firstSecond === timeline[i - 1].firstSecond + timeline[i - 1].cuts.at(-1)!))
       && neighbors.every((row, i) => (row.slot === undefined || neighbors.findIndex(item => item.slot === row.slot) === i)
