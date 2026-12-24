@@ -1,5 +1,4 @@
 'use client';
-import Image from 'next/image';
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { ChevronLeft, ChevronRight, Pause, Play, X } from 'lucide-react';
 import { shotTime, storyboardCuts } from '@/lib/storyboard-timing';
@@ -26,12 +25,8 @@ type ViewerProps = {
 
 type Controls = Pick<ViewerProps, 'cuts' | 'copy' | 'durationSec' | 'start' | 'play' | 'onClose'>;
 
-export function StoryboardExampleViewer({ example, sheet, ...controls }: Controls & { example: StoryboardExample; sheet?: string }) {
-  if (sheet) return <VisualBoardViewer {...controls} src={sheet} portrait={false} count={6} example={example} directions={example.directions} />;
-  return <StoryboardViewer {...controls} title={example.title} subtitle={controls.copy.exampleLabel} shots={example.shots}
-    renderFrame={(index, playing) => example.shots.map((shot, i) => i === index || playing && i === index + 1 ?
-      <Image key={shot.src} src={shot.src} alt={i === index ? shot.beat : ''} fill loading="eager"
-        sizes="(max-width: 1024px) 94vw, 1024px" className={i === index ? 'object-contain' : 'invisible object-contain'} /> : null)} />;
+export function StoryboardExampleViewer({ example, sheet, ...controls }: Controls & { example: StoryboardExample; sheet: string }) {
+  return <VisualBoardViewer {...controls} src={sheet} portrait={false} count={6} example={example} directions={example.directions} />;
 }
 
 /** Read the verified original in place. No image optimizer, canvas export, upload or additional job. */

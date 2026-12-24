@@ -4,8 +4,8 @@ import type { StoryboardGeneratorHandoff } from './storyboard-generator-handoff'
 import { isGridCount, visualBoardSize, type GridCount } from './storyboard-grid';
 
 // Include the grid generation in the original path. Every responsive size
-// must miss cached pre-v2 crops when the physical rows or columns change.
-const SHEET_PREFIX = '/assets/tools/atelier-v1/high-tide-v2-';
+// must miss cached crops when the art or the physical grid changes.
+const SHEET_PREFIX = '/assets/tools/atelier-v1/high-tide-v3-';
 export const HIGH_TIDE_SHEET = SHEET_PREFIX + '6-landscape.webp';
 
 export type StoryboardIllustration = 'original' | 'rescue' | 'key' | 'gate';

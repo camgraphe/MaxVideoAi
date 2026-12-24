@@ -34,11 +34,14 @@ starting position with `&board=1`, `&board=2` or `&board=3`. These selectors
 are local to the example film and never select an account job. The three
 locations have distinct art direction. Add `&orientation=portrait` for
 the vertical version. Landscape sources use `--landscape-sheets`.
-For portrait use `--portrait-sheets opening.png pair.png key.png gate.png four.png eight.png`.
+For portrait use `--portrait-sheets opening.png pair.png wide-fifth.png key.png gate.png four.png eight.png`.
 The source art is composed for each grid, with the two replacement stills
 side by side. The script checks aspect ratio before resizing a complete sheet.
 It never extracts the center of a landscape image to fill a phone frame.
-A lossless WebP retains the other four frames byte for byte after decoding.
+The initial two-shot demonstration is followed by a single new angle on
+the rescue. The fifth shot shows both people boarding the train in context.
+Each pass uses the same compositor as the app. A lossless WebP retains
+the four unchanged frames byte for byte after decoding.
 All current grids use the same versioned file prefix in both orientations.
 Bump it and prepare fresh sheets when changing the physical layout. A stale
 optimized image with a different grid can otherwise span several panels in
@@ -171,7 +174,7 @@ and editing historical boards without a visual marker. Regenerate the six visual
 `pnpm --prefix frontend exec tsx scripts/prepare-storyboard-grids.ts`.
 Prepare the public example using `scripts/prepare-storyboard-examples.ts`
 with `--portrait-sheets` or `--landscape-sheets`. Supply the complete
-opening sheet, the two-shot replacement, the next two sheets and optionally
+opening sheet, the paired edit, the wider version of shot five, the next two sheets and optionally
 the four- and eight-shot variants. The script checks the authored aspect
 ratio and runs the same retouch compositor as the editor. Both orientations
 have their own wide shots and staging. Thumbnails and full-screen playback

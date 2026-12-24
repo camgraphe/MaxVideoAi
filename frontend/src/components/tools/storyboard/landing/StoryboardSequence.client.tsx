@@ -94,7 +94,7 @@ export function StoryboardSequence({ locale, scene: initial, labels: c, navigati
           </div>
         </figcaption>
         <div className={styles.strip} role="group" aria-label={c.shots} data-storyboard-shots>
-          {scene.shots.map((item, i) => <button key={item.src} type="button" data-revised={rescue && (i === 2 || i === 4)} onClick={() => select(i)}
+          {scene.shots.map((item, i) => <button key={i} type="button" data-revised={rescue && (i === 2 || i === 4)} onClick={() => select(i)}
             aria-pressed={i === index} aria-label={`${c.shotLabel} ${i + 1} · ${item.label} · ${shotTime(cuts, i)}`} onKeyDown={event => {
               const offset = ({ ArrowLeft: -1, ArrowRight: 1, ArrowUp: -3, ArrowDown: 3 } as Record<string, number>)[event.key];
               if (!offset) return;
@@ -155,7 +155,7 @@ function TimedScript({ labels: c, scene, index, select, cuts, prompt, edit }: {
         {status ? <Check size={15}/> : <Copy size={15}/>} {status ? c.copied : c.copyPrompt}
       </button>
     </div>
-    <ol>{scene.shots.map((shot, i) => <li key={shot.src}>
+    <ol>{scene.shots.map((shot, i) => <li key={i}>
       <button type="button" onClick={() => select(i)} aria-pressed={index === i}>
         <b>{shotNumber(i + 1)}</b>
         <span>{shotTime(cuts, i)}</span>

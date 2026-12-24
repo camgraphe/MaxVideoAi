@@ -54,11 +54,11 @@ const SCENE = {
 
 const RESCUE = {
   en: [['Reverse angle', 'A conductor leans out of the train and reaches back for the courier.'],
-    ['Insert', 'They lock wrists. He pulls her on board.']],
+    ['Wide shot', 'The conductor grips her wrist and pulls her up from the flooded platform.']],
   fr: [['Contrechamp', 'Le contrôleur se penche hors du train et tend la main à la coursière.'],
-    ['Insert', 'Leurs mains se rejoignent. Il la hisse à bord.']],
+    ['Plan large', 'Le contrôleur la saisit par le poignet et la hisse à bord depuis le quai inondé.']],
   es: [['Contraplano', 'El revisor se asoma por la puerta del tren y le tiende la mano a la mensajera.'],
-    ['Detalle', 'Se agarran de la muñeca. Él la ayuda a subir.']],
+    ['Plano general', 'El revisor la sujeta por la muñeca y la ayuda a subir desde el andén inundado.']],
 } as const;
 
 const SEQUEL = {
@@ -143,7 +143,7 @@ export function storyboardExample(locale: string, count = 6, retouched = false, 
   const shots = order.map((n, i) => {
     if (rescue && (i === 2 || i === 4)) {
       const [label, beat] = RESCUE[key][i === 2 ? 0 : 1];
-      return { src: `/assets/tools/atelier-v1/tide-retouch-0${i + 1}.webp`, position: i === 2 ? '50% 17%' : '50% 55%', label, beat };
+      return { src: storyboardSampleSheet(6, false, true).src, position: '50% 50%', label, beat };
     }
     return {
       src: `/assets/tools/atelier-v1/tide-0${n}.webp`,

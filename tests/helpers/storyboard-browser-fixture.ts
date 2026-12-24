@@ -100,7 +100,7 @@ export async function storyboardBrowserNetwork(page: Page) {
     const file = new URL(route.request().url()).pathname.split('/').pop()!;
     const asset = plannedSheets.get(file) ?? (secondBoardFiles.has(file)
       ? join('tests/fixtures/storyboard/high-tide-passenger.webp')
-      : /^(high-tide-v2-[468]-(?:landscape|portrait)(?:-(?:rescue|gate|key))?|tide-0[1-8])\.webp$/.test(file)
+      : /^(high-tide-v3-[468]-(?:landscape|portrait)(?:-(?:rescue|gate|key))?|tide-0[1-8])\.webp$/.test(file)
         ? join('frontend/public/assets/tools/atelier-v1', file)
         : join('frontend/public', HIGH_TIDE_SHEET));
     return route.fulfill({ contentType: 'image/webp', path: asset });

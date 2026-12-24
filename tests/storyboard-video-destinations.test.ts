@@ -231,7 +231,7 @@ test('each public sample is an exact original with a supported file type and sha
       for (const portrait of [true, false]) for (const rescue of frameCount === 6 ? [false, true] : [false]) {
         const sample = storyboardSampleSheet(frameCount, portrait, rescue);
         const { width, height, id, src } = sample;
-        assert.match(src, /\/high-tide-v2-/);
+        assert.match(src, /\/high-tide-v3-/);
         if (!portrait && frameCount === 6 && !rescue) {
           assert.equal(identifiedStoryboardSample(id, origin + '/assets/tools/atelier-v1/high-tide-board.webp', origin), null,
             'an older 3 by 2 sheet must not be used with 2 by 3 panel timings');
