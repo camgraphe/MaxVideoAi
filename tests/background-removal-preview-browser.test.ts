@@ -23,7 +23,7 @@ test('background removal shows a still when empty, while importing and after ren
     '@/components/library/ToolMediaHandoff.client': 'export const ToolMediaHandoff=()=>null;',
     '@/components/library/MediaDestinationActions.client': 'export const MediaDestinationActions=()=>null;',
     '@/hooks/useRequireAuth': 'export const useRequireAuth=()=>({loading:false,user:null});',
-    '@/lib/i18n/I18nProvider': 'export const useI18n=()=>({locale:"fr",t:()=>null});',
+    '@/lib/i18n/I18nProvider': 'export const useI18n=()=>({locale:"fr",t:key=>key==="workspace.backgroundRemoval"?{saved:"Enregistré dans Médias."}:null});',
     'next/image': 'export default ({fill,fetchPriority,...props})=><img {...props} />;',
     'next/link': 'export default ({href,children})=><a href={href}>{children}</a>;',
     '@/lib/authFetch': 'export const authFetch=fetch;',
@@ -136,6 +136,7 @@ test('background removal shows a still when empty, while importing and after ren
 
     await page.goto('https://background-removal.test/app/tools/background-removal');
     const importInput = page.getByLabel('Importer');
+    await expect(page.getByRole('button', {name:'Choisir dans Médias', exact:true})).toBeEnabled();
     const original = page.getByRole('button', { name: 'Original', exact: true });
     const resultTab = page.getByRole('button', { name: 'Résultat', exact: true });
     const video = page.locator('video');
@@ -205,7 +206,7 @@ test('background removal shows a still when empty, while importing and after ren
     await expect(resultTab).toHaveAttribute('aria-pressed', 'true');
     assert.equal(await page.evaluate(() => Reflect.get(window,'videoSubmits')),1);
     await expect(render).toHaveCount(0);
-    await expect(page.getByText('Dans votre bibliothèque')).toBeVisible();
+    await expect(page.getByText('Enregistré dans Médias.')).toBeVisible();
     await expect(total).toHaveCount(0);
     await expect(video).toHaveAttribute('poster', '/result-thumb.webp');
     await expect(video).toHaveAttribute('preload', 'none');
@@ -253,6 +254,7 @@ test('background removal shows a still when empty, while importing and after ren
     assert.deepEqual(photoSubmits,[]);
     await render.evaluate((button: HTMLButtonElement) => { button.click(); button.click(); });
     await expect(page.getByRole('button',{name:'Télécharger le PNG'})).toBeVisible();
+    await expect(page.getByText('Enregistré dans Médias.')).toBeVisible();
     await expect(page.getByRole('slider',{name:'Comparer la photo'})).toBeVisible();
     await expect(render).toHaveCount(0);
     assert.deepEqual(photoSubmits,[{...quotes.at(-1),acceptedQuote:{

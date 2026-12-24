@@ -2,10 +2,8 @@ import { Check } from 'lucide-react';
 import { toolboxCopy } from '../../toolbox-copy';
 import styles from './cutout.module.css';
 
-export function CutoutSaved({ locale }: { locale: string }) {
-  return <p role="status" className={styles.done}><Check size={16} aria-hidden />
-    {locale === 'fr' ? 'Dans votre bibliothèque' : locale === 'es' ? 'Guardado en tu biblioteca' : 'Saved to your library'}
-  </p>;
+export function CutoutSaved({ label }: { label: string }) {
+  return <p role="status" className={styles.done}><Check size={16} aria-hidden />{label}</p>;
 }
 
 export function CutoutRun({ locale, ready, running, loading, price, error, onRetry, onRun }: {

@@ -84,7 +84,7 @@ export function BackgroundRemovalSettingsPanel(props: {
         ? localize('No audio in this clip', 'Cette vidéo est muette', 'Este video no tiene sonido')
         : copy.keepAudio}
     </label>
-    {props.saved && <CutoutSaved locale={locale} />}
+    {props.saved && <CutoutSaved label={props.copy.saved} />}
     {props.isAuthenticated && !props.saved && <CutoutRun locale={locale} ready={props.canRun} running={props.running}
       loading={props.priceLoading} price={props.priceLabel} error={props.quoteError ? props.priceHint : null}
       onRetry={props.onRefreshQuote} onRun={props.onRun} />}

@@ -297,7 +297,7 @@ export function BackgroundRemovalSession({ auth, background, kind: initialKind =
                   uploading={sourceMedia.uploading}
                   videoUrl={sourceMedia.videoUrl}
                 />}
-    </CutoutSource>} settings={isImage ? <PhotoSettings {...photoProps} /> : <BackgroundRemovalSettingsPanel
+    </CutoutSource>} settings={isImage ? <PhotoSettings {...photoProps} savedLabel={copy.saved} /> : <BackgroundRemovalSettingsPanel
                   saved={videoDone}
                   hasAudio={pricing.hasAudio}
                   backgroundColor={backgroundColor}

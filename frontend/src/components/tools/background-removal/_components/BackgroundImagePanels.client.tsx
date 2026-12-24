@@ -30,7 +30,7 @@ export function PhotoSource({ photo, userId, locale }: Props) {
   </>;
 }
 
-export function PhotoSettings({ photo, userId, locale }: Props) {
+export function PhotoSettings({ photo, userId, locale, savedLabel }: Props & { savedLabel: string }) {
   const localize = (en: string, fr: string, es: string) => locale === 'fr' ? fr : locale === 'es' ? es : en;
   const copy = toolboxCopy(locale);
   const transparent = photo.color === 'Transparent';
@@ -47,7 +47,7 @@ export function PhotoSettings({ photo, userId, locale }: Props) {
       price={photo.price ?? undefined} loading={photo.quote.loading}
       error={photo.quote.error && localize('Price unavailable. Check the photo.', 'Prix indisponible. Vérifiez la photo.', 'Precio no disponible. Revisa la foto.')}
       onRetry={photo.quote.refresh} onRun={() => void photo.run()} />}
-    {photo.result && <CutoutSaved locale={locale} />}
+    {photo.result && <CutoutSaved label={savedLabel} />}
     {photo.error && <p role="alert" className="mt-3 text-xs text-danger">{photo.error}</p>}
   </fieldset>;
 }
