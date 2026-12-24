@@ -174,9 +174,19 @@ fixtures are useful for layout checks but do not prove actual payment success.
 Only an applied amount feeds `useBillingTopupQuotes`. Draft input and same-account Auth
 refreshes do not reload quotes, currency detection or the native Stripe element. A new
 amount/currency still retires the previous payable element until its quote is ready.
-`WalletExpressCheckout` retries a CAPTCHA challenge when a fresh token arrives; token
-rotation/expiry alone never replaces a successfully prepared session. Successful session
-cache identity excludes the CAPTCHA credential; failed/challenged requests are never cached.
+When the server requires a CAPTCHA, `WalletTopupPanel` pauses automatic wallet
+preparation and reserves the proof for hosted checkout by default. Customers
+can opt into express checkout before or after verification. Only that choice
+lets the native element claim the proof. If Stripe finds no eligible method
+after an explicit request, show the hosted fallback message. Passive checks
+still hide an empty element.
+
+Claiming a proof rotates the challenge generation. Keep the chosen wallet
+mounted through this rotation and show a fresh check only on a deliberate
+switch to hosted checkout or a new server challenge. The switch itself makes
+no payment request. A fresh verification never confirms a payment. Successful
+session cache identity excludes the CAPTCHA credential. Failed and challenged
+requests are never cached. See `tests/wallet-captcha-handoff-browser.test.ts`.
 
 Express sessions can be reused by first-time and returning customers. The server lookup
 checks owner, amount, currency, journey attribution, UI mode, Stripe open/unpaid status
