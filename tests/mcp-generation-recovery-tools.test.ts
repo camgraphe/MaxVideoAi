@@ -387,7 +387,7 @@ for (const distributionProfile of ['direct', 'openai-directory'] as const) {
     const recovery = buildAgentGenerationRecovery(mapGenerationStatusRecordToAgent({
       job_id: 'aud_test', engine_id: 'audio-voice-only', surface: 'audio', status: 'failed',
       payment_status: 'paid_wallet', final_price_cents: 30, currency: 'USD', message: 'PRIVATE',
-      settings_snapshot: { script: 'PRIVATE', providerFailure: { failureCode: 'voice_request_rejected' },
+      settings_snapshot: { script: 'PRIVATE', providerFailure: { failureCode: 'voice_violence_flagged' },
         providers: { failures: [{ message: 'PRIVATE' }] } },
     } as GenerationStatusRecord)!);
     const session = await connected({
@@ -403,8 +403,8 @@ for (const distributionProfile of ['direct', 'openai-directory'] as const) {
       const data = result.structuredContent as Record<string, unknown>;
       const item = (name === 'get_generation_status' ? data : (data.items as unknown[])[0]) as AgentGenerationRecovery;
       assert.equal(item.retry, null);
-      assert.equal(item.failureCode, 'voice_request_rejected');
-      assert.match(item.message!, /voice request was rejected.*fresh exact quote.*explicit user approval/);
+      assert.equal(item.failureCode, 'voice_violence_flagged');
+      assert.match(item.message!, /violence category.*fresh exact quote.*explicit user approval/);
       assert.doesNotMatch(JSON.stringify(result), /PRIVATE|returned to your wallet|moderation/);
       assert.deepEqual(JSON.parse((result.content as Array<{ text: string }>)[0].text), data);
     }

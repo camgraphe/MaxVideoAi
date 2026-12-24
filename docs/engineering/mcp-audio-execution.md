@@ -22,6 +22,28 @@ dependencies to the existing confirmation owner. Replay, locking, exact pricing,
 transaction boundaries and source ownership remain unchanged. Site mode does not
 require a new cron, an always-on ECS service, or a new supplier tariff.
 
+## Voice rejection triage
+
+The shared Audio executor records a public reason in `providerFailure.failureCode`.
+The bounded `providers.failures[].rejection` diagnostic distinguishes a rejected
+submission from a terminal queue result. HTTP 400 or 422 alone establishes no
+policy reason. A typed `content_policy_violation` can cover voice, language and
+text simultaneously. Name the violence category only when every entry explicitly
+agrees. Never infer the triggering passage or voice from those paths.
+
+For an accepted request, correlate the job with the queue UUID in the server
+warning. Check the serving fal account using the selection order in
+[provider attempt lifecycle](provider-attempt-lifecycle.md#fal-account-cutover).
+For older failures without an ID, check the exact endpoint and execution window
+in the account's request history without expanding payloads. Validate the account
+against a known successful request. Stop if the match is ambiguous. Read only the
+existing result's technical codes and categories. Never log the body, which can
+echo the script, and never submit a new generation for diagnosis.
+
+Confirmation replay and recovery use the same public guidance. A failed
+attempt alone does not establish a refund. Keep the existing wallet and
+receipt checks separate from the failure reason.
+
 ## Qualification and costs
 
 Site and MCP routes both declare `maxDuration=800`. The source Audio execution is

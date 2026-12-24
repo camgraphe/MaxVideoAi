@@ -294,7 +294,7 @@ test('voice narration alone can reach preparation in French and English without 
 for (const profile of ['direct', 'openai-directory'] as const) {
   test(profile + ' Audio confirmation delivers the safe voice failure in structured and text responses', async t => {
     const message = audioConfirmationFailure({
-      providerFailure: { failureCode: 'voice_request_rejected' }, script: 'PRIVATE',
+      providerFailure: { failureCode: 'voice_violence_flagged' }, script: 'PRIVATE',
     }, 'refunded_wallet');
     const { client, server } = await connected(true, true, profile, {
       async confirmAudioGeneration() {
@@ -307,7 +307,7 @@ for (const profile of ['direct', 'openai-directory'] as const) {
       arguments: { quoteId: '00000000-0000-4000-8000-000000000001', confirmed: true } });
     assert.notEqual(result.isError, true);
     assert.deepEqual(JSON.parse((result.content as Array<{ text: string }>)[0].text), result.structuredContent);
-    assert.match(JSON.stringify(result.structuredContent), /voice request was rejected.*returned to your wallet.*explicit user approval/);
+    assert.match(JSON.stringify(result.structuredContent), /violence category.*returned to your wallet.*explicit user approval/);
     assert.doesNotMatch(JSON.stringify(result), /PRIVATE|moderation/);
   });
 }

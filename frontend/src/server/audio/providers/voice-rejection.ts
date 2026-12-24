@@ -1,6 +1,6 @@
 import { ApiError } from '@fal-ai/client';
 import { FalQueueHttpError } from '@/lib/fal-queue-submit';
-import { terminalGenerationFailureCode } from '@/lib/video-failure-codes';
+import { CONTENT_POLICY_VIOLATION, terminalGenerationFailureCode } from '@/lib/video-failure-codes';
 
 // Correlate a terminal queue result with the job in server logs only.
 const requestIds = new WeakMap<object, string>();
@@ -26,7 +26,7 @@ const types = new Set(['missing', 'string_too_long', 'string_too_short', 'litera
 export function voiceRejection(error: unknown) {
   if (!(error instanceof ApiError) || ![400, 422].includes(error.status)) return undefined;
   const body = error.body;
-  const details = Array.isArray(body?.detail) ? body.detail.slice(0, 8) : [];
+  const details: Array<{ type?: unknown; loc?: unknown; categories?: unknown }> = Array.isArray(body?.detail) ? body.detail.slice(0, 8) : [];
   const issues: { field?: string; type?: string }[] = [];
   let code = terminalGenerationFailureCode(body?.code);
   for (const item of details) {
@@ -35,12 +35,20 @@ export function voiceRejection(error: unknown) {
     const path = Array.isArray(loc) && loc.length <= 3 && loc.every(part => typeof part === 'string')
       ? loc.slice(loc[0] === 'body' ? 1 : 0).join('.') : '';
     const field = fields.has(path) ? path : undefined;
-    const type = types.has(item?.type) ? item.type as string : undefined;
+    const type = typeof item?.type === 'string' && types.has(item.type) ? item.type : undefined;
     if (field || type) issues.push({ field, type });
   }
+  // A single refusal can list voice, language and text together. Those paths do
+  // not identify a trigger. Only name a category if every entry agrees on it.
+  const policy = code === CONTENT_POLICY_VIOLATION;
+  const violence = policy && details.length > 0 && details.length === body.detail.length
+    && details.every(item => item?.type === CONTENT_POLICY_VIOLATION
+      && Array.isArray(item.categories) && item.categories.length === 1 && item.categories[0] === 'violence');
   const rejection = {
     status: error.status, stage: error instanceof FalQueueHttpError ? 'submit' : 'result',
-    failureCode: code ?? 'voice_request_rejected', issues,
+    ...(policy ? { providerErrorCode: CONTENT_POLICY_VIOLATION } : {}),
+    failureCode: policy ? (violence ? 'voice_violence_flagged' : 'voice_content_blocked') : code ?? 'voice_request_rejected',
+    issues,
   };
   const id = requestIds.get(error);
   if (id) requestIds.set(rejection, id);

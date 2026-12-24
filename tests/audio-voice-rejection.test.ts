@@ -9,6 +9,7 @@ import { AudioProviderError } from '../frontend/src/server/audio/providers/error
 import { voiceRejection } from '../frontend/src/server/audio/providers/voice-rejection';
 import { getKnownGenerationFailureMessage, localizeGenerationRefundDescription } from '../frontend/lib/generation-failure-messages';
 import { mapGenerationStatusRecordToAgent } from '../frontend/src/server/generations/agent-generation-policy';
+import { conversationFailurePresentation } from '../frontend/src/lib/studio/conversation-quote-presentation';
 import { projectStudioConversationQuotes } from '../frontend/src/server/studio/conversation-quote-facts';
 
 const { ValidationError } = createRequire(resolve('frontend/package.json'))('@fal-ai/client');
@@ -52,29 +53,56 @@ test('HTTP status alone never proves moderation or transport outcome', () => {
   assert.equal(voiceRejection({ status: 422 }), undefined);
   const reject = (detail: unknown) => voiceRejection(new ValidationError({ status: 422, message: 'Unprocessable Entity', body: { detail } }));
   assert.equal(reject('moderation')?.failureCode, 'voice_request_rejected');
-  assert.equal(reject([{ type: 'content_policy_violation' }])?.failureCode, 'content_policy_violation');
+  const policy = { type: 'content_policy_violation', categories: ['violence'] };
+  assert.equal(reject([{ type: 'content_policy_violation' }])?.failureCode, 'voice_content_blocked');
+  assert.equal(reject([{ type: 'value_error', categories: ['violence'] }])?.failureCode, 'voice_request_rejected');
+  for (const other of [null, { categories: ['violence'] }, { ...policy, categories: ['PRIVATE'] },
+    { ...policy, categories: ['violence', 'PRIVATE'] }, { ...policy, categories: { violence: false } }]) {
+    const mixed = reject([policy, other]);
+    assert.equal(mixed?.failureCode, 'voice_content_blocked');
+    assert.doesNotMatch(JSON.stringify(mixed), /PRIVATE|violence/);
+  }
+  assert.equal(reject(Array(9).fill(policy))?.failureCode, 'voice_content_blocked');
   assert.equal(reject([{ type: 'internal_error' }])?.failureCode, 'generation_service_error');
 });
 
-test('Web, receipts, Studio and MCP project the safe reason with separate refund evidence', () => {
-  const failureCode = 'voice_request_rejected';
-  const failureSettings = { providerFailure: { failureCode }, providers: { failures: [{ message: 'PRIVATE' }] } };
-  for (const [locale, phrase] of [['fr', /voix off/], ['en', /voice request/], ['es', /voz en off/]] as const) {
-    const message = getKnownGenerationFailureMessage({ locale, failureCode })!;
-    assert.match(message, phrase);
-    const receipt = localizeGenerationRefundDescription('Voice Over refund', 'en', failureCode);
-    assert.ok(localizeGenerationRefundDescription(receipt, locale)?.includes(message));
+test('the multi-field policy responses name one category without singling out a voice or passage', () => {
+  for (const locations of [[['voice'], ['language_code'], ['text']], [['voice_setting', 'voice_id'], ['text'], ['prompt']]]) {
+    const detail = locations.map(path => ({
+      type: 'content_policy_violation', loc: ['body', ...path], categories: ['violence'],
+      input: 'PRIVATE', msg: 'PRIVATE', url: 'https://private.test',
+    }));
+    const result = voiceRejection(new ValidationError({ status: 422, message: 'Unprocessable Entity', body: { detail } }));
+    assert.equal(result?.providerErrorCode, 'content_policy_violation');
+    assert.equal(result?.failureCode, 'voice_violence_flagged');
+    assert.doesNotMatch(JSON.stringify(result), /PRIVATE|private.test/);
   }
-  const row = { job_id: 'aud_test', status: 'failed', surface: 'audio', message: 'PRIVATE', settings_snapshot: failureSettings };
-  for (const payment_status of ['paid_wallet', 'refunded_wallet']) {
-    const agent = mapGenerationStatusRecordToAgent({ ...row, payment_status } as Parameters<typeof mapGenerationStatusRecordToAgent>[0])!;
-    assert.equal(agent.failureCode, failureCode);
-    assert.match(agent.message!, /voice request was rejected/);
-    assert.equal(agent.message!.includes('returned to your wallet'), payment_status === 'refunded_wallet');
-    assert.doesNotMatch(JSON.stringify(agent), /PRIVATE/);
-  }
-  const [studio] = projectStudioConversationQuotes([{ status: 'failed', surface: 'audio', failureSettings,
-    failureMessage: 'PRIVATE', quoteState: 'confirmed' } as Parameters<typeof projectStudioConversationQuotes>[0][number]]);
-  assert.match(studio.failure!.message, /voice request was rejected/);
-  assert.equal(studio.walletRefund, undefined);
 });
+
+for (const failureCode of ['voice_request_rejected', 'voice_content_blocked', 'voice_violence_flagged']) {
+  test('Web, receipts, Studio and MCP project ' + failureCode + ' with separate refund evidence', () => {
+    const failureSettings = { providerFailure: { failureCode }, providers: { failures: [{ message: 'PRIVATE' }] } };
+    for (const [locale, phrase] of [['fr', /voix off/], ['en', /voice request/], ['es', /voz en off/]] as const) {
+      const message = getKnownGenerationFailureMessage({ locale, failureCode })!;
+      assert.match(message, phrase);
+      assert.equal(/violence|violencia/i.test(message), failureCode === 'voice_violence_flagged');
+      const studioMessage = conversationFailurePresentation({ status: 'failed', failureCode, paymentStatus: 'paid_wallet' } as NonNullable<Parameters<typeof conversationFailurePresentation>[0]>, locale);
+      assert.ok(studioMessage.startsWith(message));
+      assert.doesNotMatch(studioMessage, /refund|rembours|reembols/i);
+      const receipt = localizeGenerationRefundDescription('Voice Over refund', 'en', failureCode);
+      assert.ok(localizeGenerationRefundDescription(receipt, locale)?.includes(message));
+    }
+    const row = { job_id: 'aud_test', status: 'failed', surface: 'audio', message: 'PRIVATE', settings_snapshot: failureSettings };
+    for (const payment_status of ['paid_wallet', 'refunded_wallet']) {
+      const agent = mapGenerationStatusRecordToAgent({ ...row, payment_status } as Parameters<typeof mapGenerationStatusRecordToAgent>[0])!;
+      assert.equal(agent.failureCode, failureCode);
+      assert.ok(agent.message!.startsWith(getKnownGenerationFailureMessage({ failureCode })!));
+      assert.equal(agent.message!.includes('returned to your wallet'), payment_status === 'refunded_wallet');
+      assert.doesNotMatch(JSON.stringify(agent), /PRIVATE/);
+    }
+    const [studio] = projectStudioConversationQuotes([{ status: 'failed', surface: 'audio', failureSettings,
+      failureMessage: 'PRIVATE', quoteState: 'confirmed' } as Parameters<typeof projectStudioConversationQuotes>[0][number]]);
+    assert.equal(studio.failure!.message, getKnownGenerationFailureMessage({ failureCode }));
+    assert.equal(studio.walletRefund, undefined);
+  });
+}

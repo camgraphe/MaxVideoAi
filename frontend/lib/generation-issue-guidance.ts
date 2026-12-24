@@ -2,6 +2,18 @@
 type Guidance = { en: string; fr: string; es: string; receipt?: string; diagnostic?: RegExp; code?: string };
 
 export const generationIssues = {
+  voiceViolence: {
+    code: 'voice_violence_flagged',
+    en: 'The safety check blocked this voice request under the violence category. It did not identify a specific passage. Review the script before requesting a new take.',
+    fr: 'Le contrôle de sécurité a bloqué cette voix off dans la catégorie « violence », sans préciser de passage. Relisez le texte avant de demander une nouvelle prise.',
+    es: 'El control de seguridad bloqueó esta solicitud de voz en off en la categoría «violencia», sin señalar un pasaje concreto. Revisa el texto antes de solicitar otra toma.',
+  },
+  voicePolicy: {
+    code: 'voice_content_blocked',
+    en: 'The safety check blocked this voice request. Review the script before requesting a new take.',
+    fr: 'Le contrôle de sécurité a bloqué cette voix off. Relisez le texte avant de demander une nouvelle prise.',
+    es: 'El control de seguridad bloqueó esta solicitud de voz en off. Revisa el texto antes de solicitar otra toma.',
+  },
   voice: {
     code: 'voice_request_rejected',
     en: 'The voice request was rejected. Check the script and voice settings. If the problem persists, contact support with the job ID.',

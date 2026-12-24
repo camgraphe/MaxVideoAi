@@ -306,8 +306,8 @@ test('actual workspace handles local intent history and retires stale asynchrono
     await click('Generate');
     const beforeRejection = review.runs.length;
     await act(async()=>review.runs.at(-1).resolve({ ...generateResult('rejected'), status:'failed', audioUrl:null,
-      failureCode:'voice_request_rejected', paymentStatus:'refunded_wallet' }));
-    assert.match(dom.window.document.body.textContent!, /voice request was rejected.*returned to your wallet/i);
+      failureCode:'voice_violence_flagged', paymentStatus:'refunded_wallet' }));
+    assert.match(dom.window.document.body.textContent!, /violence category.*returned to your wallet/i);
     assert.equal(review.runs.length, beforeRejection);
     await act(async()=>root.render(null));
     for(const transition of ['roundtrip','remount']) {
