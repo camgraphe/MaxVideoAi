@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { JSDOM } from 'jsdom';
+import { storyboardSampleSheet } from '../frontend/lib/storyboard-sample-sheet';
 import * as React from 'react';
 import { act } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -380,8 +381,9 @@ test('the public storyboard stays viewable without pricing a media ID until Crea
   try {
     const engine = listFalEngines().find(entry => entry.id === 'happywan')!.engine;
     const field = 'reference_image_urls';
-    const url = 'http://localhost/assets/tools/atelier-v1/high-tide-board.webp';
-    const sample = { id: 'public-high-tide-6-landscape', fieldId: field, name: 'Example', kind: 'image' as const,
+    const { id, src } = storyboardSampleSheet(6, false);
+    const url = 'http://localhost' + src;
+    const sample = { id, fieldId: field, name: 'Example', kind: 'image' as const,
       type: 'image/webp', size: 0, url, previewUrl: url, status: 'ready' as const };
     await f.update({ selectedEngine: engine, submissionMode: 'ref2v', accountId: null, accessToken: null,
       form: { ...f.options.form!, engineId: engine.id, mode: 'ref2v' }, inputAssets: { [field]: [sample] } });

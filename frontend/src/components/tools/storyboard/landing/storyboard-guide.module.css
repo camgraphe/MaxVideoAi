@@ -51,7 +51,7 @@
     linear-gradient(90deg, var(--night), rgb(12 14 15 / .85) 10%, transparent 36%),
     linear-gradient(0deg, var(--night) 0%, transparent 19%, transparent 85%, rgb(12 14 15 / .46));
 }
-.lead { padding: clamp(16px, 1.95vw, 33px) 0 clamp(29px, 3.4vw, 57px); max-width: 670px; }
+.lead { padding: clamp(16px, 1.95vw, 33px) 0 clamp(29px, 3.4vw, 57px); max-width: 41%; }
 .page .lead h1 {
   font-size: clamp(54px, 5.3vw, 93px); font-weight: 720; line-height: .96;
   letter-spacing: -.061em; color: white; text-shadow: 0 1px 19px #0305093d;
@@ -187,6 +187,13 @@
 .page .more details[open] svg { transform: rotate(45deg); }
 .more details p { margin-bottom: 18px; max-width: 76ch; font-size: 16px; color: #404246; line-height: 1.53; }
 
+/* Only the static cover can bleed behind the title. Once a viewer chooses
+   a shot, show its entire cell from the same sheet as the strip and download. */
+.live {
+  position: absolute; inset: 52px 0 0 43%; display: grid; place-items: center;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr); container-type: size; min-width: 0;
+}
+.live .thumb { width: min(100%, 177.7778cqh); }
 @media (min-width: 1930px) {
   .backdrop { mask-image: linear-gradient(90deg, black 86%, transparent); }
 }
@@ -196,6 +203,7 @@
   .page .lead h1 { font-size: clamp(49px, 5.85vw, 64px); }
   .page .lead p { max-width: 38vw; }
   .backdrop { left: 23%; }
+  .lead .live { left: 54%; }
   .backdrop::after { background: linear-gradient(90deg, var(--night), rgb(12 14 15 / .85) 13%, transparent 43%), linear-gradient(0deg, var(--night), transparent 22%, transparent 80%, #0c0e0f94); }
   .actions a:first-child, .playBoth { padding: 9px 16px; }
   .player { gap: 12px; }
@@ -228,7 +236,21 @@
   .backdrop::after {
     background: linear-gradient(0deg, var(--night), transparent 37%, transparent 73%, #06090bd9);
   }
-  .lead { max-width: 100%; padding: clamp(135px, 35vw, 225px) 0 18px; }
+  .lead { --poster: clamp(135px, 35vw, 225px); max-width: 100%; padding: var(--poster) 0 18px; }
+  .lead:has(.live) {
+    display: grid; padding-top: 0;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'screen' 'title' 'actions';
+  }
+  .page .lead:has(.live) h1 { grid-area: title; margin-top: 9px; }
+  /* Reuse the intro's space for the actual frame without moving any transport
+     controls or covering the shot with text. Keep the heading and actions. */
+  .page .lead:has(.live) p {
+    grid-area: screen; margin: 0; padding-top: var(--poster);
+    opacity: 0; pointer-events: none; user-select: none;
+  }
+  .lead:has(.live) .actions { grid-area: actions; }
+  .lead .live { grid-area: screen; position: relative; inset: auto; }
   .page .lead h1 { font-size: clamp(32px, 8.18vw, 57px); text-shadow: 0 2px 6px #0007; font-weight: 695; line-height: 1.05; }
   .lead h1 span { display: inline; }
   .page .lead p { max-width: 50ch; font-size: clamp(15px, 3.75vw, 18px); line-height: 1.38; margin-top: 9px; }

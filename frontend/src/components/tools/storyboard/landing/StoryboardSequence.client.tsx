@@ -33,7 +33,11 @@ export function StoryboardSequence({ locale, scene: initial, labels: c, navigati
   const sheet = storyboardSampleSheet(6, false, rescue).src;
   const [cuts, setCuts] = useState(original);
   const player = useStoryboardPlayback(cuts);
-  const { index, select, playing, toggle } = player;
+  const { index, playing } = player;
+  const [reviewing, setReviewing] = useState(false);
+  const select = (i: number) => { setReviewing(true); player.select(i); };
+  const seek = (t: number) => { setReviewing(true); player.seek(t); };
+  const toggle = () => { setReviewing(true); player.toggle(); };
   const [viewer, setViewer] = useState<number | null>(null);
   const shot = scene.shots[index];
   const count = scene.shots.length;
@@ -48,15 +52,18 @@ export function StoryboardSequence({ locale, scene: initial, labels: c, navigati
   return <>
     <section className={styles.cinema} aria-labelledby="storyboard-maker">
       <div className={styles.hero}>
-        <div className={styles.backdrop}>
-          {scene.shots.map((item, i) => i === index || playing && i === index + 1 ?
-            <Image key={item.src} src={item.src} alt={i === index ? item.beat : ''} fill priority={!i}
-              loading={i ? 'eager' : undefined} sizes="(max-width: 760px) 100vw, (min-width: 1800px) 1440px, 80vw"
-              style={{ opacity: i === index ? 1 : 0, objectPosition: item.position }} /> : null)}
-        </div>
+        {!reviewing && <div className={styles.backdrop}>
+          <Image src={initial.shots[0].src} alt={initial.shots[0].beat} fill priority
+            sizes="(max-width: 760px) 100vw, (min-width: 1800px) 1440px, 80vw"
+            style={{ objectPosition: initial.shots[0].position }} />
+        </div>}
         <div className={styles.wrap}>
           {navigation}
           <div className={styles.lead}>
+            {reviewing && <div className={styles.live} data-storyboard-preview={index + 1}>
+              <StoryboardSampleFrame live index={index} rescue={rescue} alt={shot.beat}
+                sizes="(max-width: 760px) 190vw, (min-width: 1500px) 1536px, 100vw" />
+            </div>}
             <h1 id="storyboard-maker">{c.heading[0]} <span>{c.heading[1]}</span></h1>
             <p>{c.intro}</p>
             <div className={styles.actions}>
@@ -101,7 +108,8 @@ export function StoryboardSequence({ locale, scene: initial, labels: c, navigati
             <span className={styles.caption}><b>{shotNumber(i + 1)}</b>{item.label}</span>
           </button>)}
         </div>
-        <StoryboardTiming player={player} cuts={cuts} copy={c} onChange={setCuts} />
+        <StoryboardTiming player={{ ...player, select, seek }} cuts={cuts} copy={c} onChange={setCuts}
+          onDrag={active => { if (active) setReviewing(true); }} />
         <div className={styles.try}>
           <button type="button" className={styles.tryEdit} aria-pressed={rescue} data-try-retouch
             onClick={() => { player.pause(); setRescue(!rescue); select(2); }}>

@@ -39,6 +39,15 @@ The source art is composed for each grid, with the two replacement stills
 side by side. The script checks aspect ratio before resizing a complete sheet.
 It never extracts the center of a landscape image to fill a phone frame.
 A lossless WebP retains the other four frames byte for byte after decoding.
+All current grids use the same versioned file prefix in both orientations.
+Bump it and prepare fresh sheets when changing the physical layout. A stale
+optimized image with a different grid can otherwise span several panels in
+one thumbnail. Verify the served aspect ratios for all responsive candidates.
+The public hero uses the cinematic still only as its initial cover. On Play,
+seek, frame selection or a sample retouch, `StoryboardSampleFrame` reads
+the exact same sheet and cell as the strip. Its full 16:9 picture stays clear
+of the headline, even at phone widths. A layout change must keep the controls
+under the pointer as the poster switches to this reader.
 Only the pinned local illustrations may use the 3 MiB allowance in the
 Milo demonstration reader. The 16 MiB shared perception limit still applies.
 Local playback uses the actual cut positions. Browsing, retiming or comparing

@@ -1,6 +1,7 @@
 // Original editorial stills, shared by the public walkthrough and the empty editor.
 // An explicit export can send this public reference to Create. The sample
 // has no private job identity and never appears in the owner's board history.
+import { storyboardSampleSheet } from './storyboard-sample-sheet';
 export { HIGH_TIDE_SHEET } from './storyboard-sample-sheet';
 
 const SCENE = {
@@ -130,8 +131,9 @@ export function storyboardExample(locale: string, count = 6, retouched = false, 
   const part = number === 2 ? 'key' as const : number === 3 ? 'gate' as const : undefined;
   if (part && count === 6) {
     const continuation = SEQUEL[key][part];
+    const { src } = storyboardSampleSheet(6, false, false, part);
     const shots = continuation.beats.map(([label, beat]) => ({
-      label, beat, src: `/assets/tools/atelier-v1/high-tide-6-landscape-${part}.webp`, position: '50% 50%',
+      label, beat, src, position: '50% 50%',
     }));
     return { ...scene, title: continuation.title, subject: continuation.subject, notes: continuation.notes, rescue: false, part,
       shots, directions: shots.map(shot => `${shot.label} — ${shot.beat}`) };

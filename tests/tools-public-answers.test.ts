@@ -160,7 +160,10 @@ test('the public storyboard has six clean frames, an independent timeline and tw
     assert.ok(prompt && !prompt.includes('undefined'));
     const times = ['0–2 s', '2–3.5 s', '3.5–5 s', '5–6.5 s', '6.5–8 s', '8–10 s'];
     shots.forEach((button, i) => {
-      assert.match(button.querySelector('img')!.getAttribute('src')!, /high-tide-board/);
+      const thumbnail = button.querySelector('img')!;
+      for (const attr of ['src', 'srcset']) {
+        assert.match(thumbnail.getAttribute(attr)!, /high-tide-v2-6-landscape\.webp/);
+      }
       assert.equal(button.querySelector('img')!.parentElement?.textContent, '');
       assert.equal(button.textContent?.includes(times[i]), false);
       assert.ok(button.getAttribute('aria-label')?.includes(times[i]));
@@ -176,6 +179,8 @@ test('the public storyboard has six clean frames, an independent timeline and tw
     const beats = [...film.querySelectorAll('li')];
     assert.deepEqual(beats.map(row => row.querySelector('strong')?.textContent), ['0–15 s','15–30 s','30–45 s']);
     assert.ok(beats.every(row => row.querySelector('img')?.getAttribute('loading') === 'lazy'));
+    assert.deepEqual(beats.map(row => new URL(row.querySelector('img')!.getAttribute('src')!, 'https://maxvideoai.com').searchParams.get('url')),
+      ['rescue','key','gate'].map(part => '/assets/tools/atelier-v1/high-tide-v2-6-landscape-' + part + '.webp'));
     const filmLink = '/app/tools/storyboard?example=high-tide&revision=rescue&film=45&lang=' + locale;
     assert.equal(film.querySelector('a')?.getAttribute('href'), filmLink);
     assert.deepEqual(beats.map(row => row.querySelector('a')?.getAttribute('href')),

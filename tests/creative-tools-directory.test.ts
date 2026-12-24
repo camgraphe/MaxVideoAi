@@ -112,6 +112,42 @@ test('the three public Storyboard Maker paths describe the same editable illustr
   }
 });
 
+test('choosing a shot swaps the cover for exactly the physical thumbnail cell, including the two-shot edit', async () => {
+  const f = await mountToolFixture(`import {StoryboardSequence} from './src/components/tools/storyboard/landing/StoryboardSequence.client';
+    import {storyboardGuide} from './src/components/tools/storyboard/landing/storyboard-guide';
+    import {walkthrough} from './src/components/tools/storyboard/landing/storyboard-walkthrough';
+    import {storyboardExample} from './lib/storyboard-example';
+    function App() {
+      const c = storyboardGuide('en');
+      return <StoryboardSequence scene={storyboardExample('en')} locale="en" labels={{...c, ...c.player, ...walkthrough('en')}}/>;
+    }`, {
+    'next/image': `import React from 'react';export default ({fill,priority,...p}) => React.createElement('img',p)`,
+    'next/link': `import React from 'react'; export default ({prefetch,...p}) => React.createElement('a',p)`,
+    './storyboard-guide.module.css': 'export default {}',
+    './storyboard-track.module.css': 'export default {}',
+  });
+  try {
+    const doc = f.w.document;
+    assert.ok(doc.querySelector('img[src$="tide-01.webp"]'));
+    assert.equal(doc.querySelector('[data-storyboard-preview]'), null);
+    for (const edited of [false, true]) {
+      if (edited) await f.act(() => doc.querySelector('[data-try-retouch]').click());
+      for (let n = 1; n <= 6; n++) {
+        const panel = doc.querySelectorAll('[data-storyboard-shots] button')[n - 1];
+        await f.act(() => panel.click());
+        const image = doc.querySelector(`[data-storyboard-preview="${n}"] img`);
+        const thumb = panel.querySelector('img');
+        assert.equal(image.getAttribute('src'), doc.querySelector('a[download]').getAttribute('href'));
+        assert.equal(image.src.includes('-rescue.webp'), edited);
+        for (const key of ['src', 'style', 'width', 'height']) assert.equal(image.getAttribute(key), thumb.getAttribute(key));
+        assert.equal(image.getAttribute('loading'), 'eager');
+        assert.equal(panel.getAttribute('aria-pressed'), 'true');
+        assert.equal(doc.querySelector('img[src$="tide-01.webp"]'), null);
+      }
+    }
+  } finally { await f.close(); }
+});
+
 test('four finishing workflows point to localized diagnoses and executable settings for the selected issue', async () => {
   const { ToolGuideGrid, generateRestorationMetadata } = await components();
   for (const locale of locales) {

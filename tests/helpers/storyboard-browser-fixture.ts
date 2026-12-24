@@ -5,7 +5,7 @@ import type { Page } from '@playwright/test';
 import { canonicalPromptDraft, promptSessionScope } from '../../frontend/src/lib/prompt-assistance/session';
 import { extractStoryboardGeneratorDraftFromPrompt } from '../../frontend/lib/storyboard-generator-handoff';
 import { scriptFields, storyboardScriptSchema, type StoryboardScript } from '../../frontend/lib/storyboard-script';
-import { storyboardIllustration } from '../../frontend/lib/storyboard-sample-sheet';
+import { HIGH_TIDE_SHEET, storyboardIllustration } from '../../frontend/lib/storyboard-sample-sheet';
 import { linkedStoryboardSequence } from '../../frontend/lib/storyboard-sequence';
 import type { ImageGenerationRequest } from '../../frontend/types/image-generation';
 import type { PromptAssistanceRequest } from '../../frontend/src/lib/prompt-assistance/contract';
@@ -100,7 +100,9 @@ export async function storyboardBrowserNetwork(page: Page) {
     const file = new URL(route.request().url()).pathname.split('/').pop()!;
     const asset = plannedSheets.get(file) ?? (secondBoardFiles.has(file)
       ? join('tests/fixtures/storyboard/high-tide-passenger.webp')
-      : join('frontend/public/assets/tools/atelier-v1', /^(high-tide-board|high-tide-(?:v2-)?[468]-(?:landscape|portrait)(?:-(?:rescue|gate|key))?|tide-0[1-8])\.webp$/.test(file) ? file : 'high-tide-board.webp'));
+      : /^(high-tide-v2-[468]-(?:landscape|portrait)(?:-(?:rescue|gate|key))?|tide-0[1-8])\.webp$/.test(file)
+        ? join('frontend/public/assets/tools/atelier-v1', file)
+        : join('frontend/public', HIGH_TIDE_SHEET));
     return route.fulfill({ contentType: 'image/webp', path: asset });
   });
   await page.route('**/api/**', async route => {

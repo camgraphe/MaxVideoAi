@@ -3,7 +3,10 @@ import { isStoryboardDuration } from './storyboard-timing';
 import type { StoryboardGeneratorHandoff } from './storyboard-generator-handoff';
 import { isGridCount, visualBoardSize, type GridCount } from './storyboard-grid';
 
-export const HIGH_TIDE_SHEET = '/assets/tools/atelier-v1/high-tide-board.webp';
+// Include the grid generation in the original path. Every responsive size
+// must miss cached pre-v2 crops when the physical rows or columns change.
+const SHEET_PREFIX = '/assets/tools/atelier-v1/high-tide-v2-';
+export const HIGH_TIDE_SHEET = SHEET_PREFIX + '6-landscape.webp';
 
 export type StoryboardIllustration = 'original' | 'rescue' | 'key' | 'gate';
 
@@ -11,8 +14,7 @@ export type StoryboardIllustration = 'original' | 'rescue' | 'key' | 'gate';
 export function storyboardSampleSheet(count: GridCount, portrait: boolean, rescue = false, part?: 'key' | 'gate') {
   if (part && count !== 6) throw new Error('Unsupported storyboard sample.');
   const shape = count + (portrait ? '-portrait' : '-landscape') + (part ? '-' + part : rescue && count === 6 ? '-rescue' : '');
-  const src = count === 6 && !portrait && !rescue && !part ? HIGH_TIDE_SHEET :
-    '/assets/tools/atelier-v1/high-tide-' + (portrait ? 'v2-' : '') + shape + '.webp';
+  const src = SHEET_PREFIX + shape + '.webp';
   return { src, id: 'public-high-tide-' + shape, ...visualBoardSize(count, portrait, 1920) };
 }
 
