@@ -19,7 +19,7 @@ import {
 } from '../_lib/storyboard-templates';
 
 export type StoryboardPriceValue = { cents: number; currency: string; pricing?: PricingSnapshot } | null;
-export type StoryboardPriceState = Record<StoryboardTier, StoryboardPriceValue>;
+export type StoryboardPriceState = Partial<Record<StoryboardTier, StoryboardPriceValue>>;
 
 export type UseStoryboardPricingParams = {
   locale: string;
@@ -127,11 +127,13 @@ export function useStoryboardPricing({
   // the timed script, never this estimate or the paid request.
   useEffect(() => {
     if (!enabled || selectedUrl) return;
-    let active = true;
-    const entries = STORYBOARD_TIER_OPTIONS.map(async tier => {
+    const controller = new AbortController();
+    // Display each tariff when it arrives. A slow alternative quality must
+    // never hide the selected quality or block the single and pair rates.
+    for (const tier of STORYBOARD_TIER_OPTIONS) {
       const config = getStoryboardOutputConfig(tier, storyboardOrientation, layout, frameCount);
-      const price = await authFetch('/api/images/estimate', {
-        method: 'POST',
+      void authFetch('/api/images/estimate', {
+        method: 'POST', signal: controller.signal,
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           engineId: STORYBOARD_IMAGE_ENGINE_ID,
@@ -145,16 +147,16 @@ export function useStoryboardPricing({
           source: STORYBOARD_SOURCE,
           metadata: { storyboard: { role: 'board' } },
         }),
-      }).then(readPrice).catch(() => null);
-      return [tier, price] as const;
-    });
-    void Promise.all(entries).then(values => {
-      if (active) setTierQuotes({ key: tierKey, prices: Object.fromEntries(values) as StoryboardPriceState });
-    });
-    return () => { active = false; };
+      }).then(readPrice).catch(() => null).then(price => {
+        if (!controller.signal.aborted) setTierQuotes(old => ({
+          key: tierKey, prices: { ...(old?.key === tierKey ? old.prices : {}), [tier]: price },
+        }));
+      });
+    }
+    return () => controller.abort();
   }, [enabled, selectedUrl, tierKey, layout, frameCount, storyboardOrientation, referenceImageCount]);
 
-  const showEditPrice = enabled && (!!selectedUrl || !!tierPrices?.[storyboardTier]?.pricing);
+  const showEditPrice = enabled;
   // Show single and pair prices on entry. Only load the full table for an existing
   // board or on an explicit request to compare prices. Reuse across edits.
   const detailed = !!selectedUrl || expanded;
@@ -205,7 +207,7 @@ export function useStoryboardPricing({
     tierConfig,
     editOutputConfig,
     activePrice,
-    priceUnavailable: tierQuotes?.key === tierKey && !tierPrices?.[storyboardTier]?.pricing,
+    priceUnavailable: tierPrices?.[storyboardTier] === null,
     editPriceUnavailable: editRate(1).unavailable,
     editRate, showRates: () => setExpanded(true),
     retryPrice: () => setPriceRefresh((value) => value + 1),

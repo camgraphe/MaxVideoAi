@@ -1,5 +1,5 @@
 import { HAPPYWAN_PROMPT_MAX_CHARS } from './happywan';
-import { storyboardFilmSheets, type StoryboardFilm } from './storyboard-film';
+import { storyboardFilmSheets, storyboardVideoFraming, type StoryboardFilm } from './storyboard-film';
 import { consistentStoryboardClock, readStoryboardCuts, SHOT_TIMING_KEY, shotTime, storyboardCuts } from './storyboard-timing';
 import { isGridCount, isPortraitStoryboardSize, storyboardGrid, VISUAL_BOARD_MARKER, visualBoardOrder, type StoryboardLayout } from './storyboard-grid';
 import { getStoryboardVideoTarget, supportsStoryboardDuration, supportsStoryboardResolution, type StoryboardVideoResolution, type StoryboardVideoTarget } from './storyboard-destinations';
@@ -282,7 +282,7 @@ export function buildStoryboardGeneratorPrompt(options: Omit<BuildStoryboardGene
       : 'Start the video with a clean full-screen shot.',
     'Do not reproduce storyboard labels, numbers, captions, borders or grids. Show one scene at a time.',
   ];
-  if (options.orientation === 'portrait') lines.push('Compose for 9:16. Keep the full action and setting in view. Preserve space around faces and hands.');
+  lines.push(storyboardVideoFraming(options.orientation === 'portrait'));
   const audio = (options.soundByShot ?? []).slice(0, Math.min(8, options.frameCount)).map(normalizePromptLine);
   const audioLength = audio.reduce((total, row) => total + row.length, 0);
   const audioRatio = options.exactAudio ? 1 : Math.min(1, STORYBOARD_GENERATOR_DIALOGUE_MAX_CHARS / Math.max(1, audioLength));

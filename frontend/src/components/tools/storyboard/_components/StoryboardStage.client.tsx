@@ -47,6 +47,7 @@ export function StoryboardStage({ copy, title, count, portrait, player, script, 
   const { columns, rows } = grid;
   const monitorLabel = labels[selected] || copy.livePreview;
   const summary = copy.sheetSummary.replace('{count}', String(count));
+  const gridStyle = { '--columns': columns, '--rows': rows, '--ratio': aspect, '--span': columns * aspect / rows } as CSSProperties;
   const frame = (i: number, label: string) => sheet && <StoryboardFrame src={sheet} count={count} portrait={portrait}
     index={i} sheetAspect={original} label={label} />;
   const shot = (i: number) => {
@@ -95,11 +96,18 @@ export function StoryboardStage({ copy, title, count, portrait, player, script, 
         {sheet ? <button type="button" className={s.sheetButton} title={copy.showBoard + ' · ' + copy.sheetHelp}
           aria-label={copy.showBoard} aria-pressed={fullSheet} onClick={() => { setSheet(true); setFocused(false); }}>
           <FileImage size={17}/><span>{summary}</span>
-        </button> : <span className={s.sheetHint} title={copy.sheetHelp}>{summary}</span>}
-        <button type="button" title={copy.gridMode} aria-label={copy.gridMode} aria-pressed={!fullSheet && !focused}
-          onClick={() => { setSheet(false); setFocused(false); }}><LayoutGrid size={18}/></button>
-        <button type="button" title={copy.focusMode} aria-label={copy.focusMode} aria-pressed={!fullSheet && focused}
-          onClick={() => { setSheet(false); setFocused(true); }}>{portrait ? <RectangleVertical size={19}/> : <RectangleHorizontal size={20}/>}</button>
+        </button> : <span className={s.sheetHint} title={copy.sheetHelp} data-empty={Boolean(empty)}>
+          {empty && <span className={s.miniGrid} aria-hidden style={gridStyle}>
+            {grid.cells.map((_, i) => <i key={i}/>)}
+          </span>}
+          {summary}
+        </span>}
+        {!empty && <>
+          <button type="button" title={copy.gridMode} aria-label={copy.gridMode} aria-pressed={!fullSheet && !focused}
+            onClick={() => { setSheet(false); setFocused(false); }}><LayoutGrid size={18}/></button>
+          <button type="button" title={copy.focusMode} aria-label={copy.focusMode} aria-pressed={!fullSheet && focused}
+            onClick={() => { setSheet(false); setFocused(true); }}>{portrait ? <RectangleVertical size={19}/> : <RectangleHorizontal size={20}/>}</button>
+        </>}
         {canEnlarge && <span className={s.spacer}/>}
         {canEnlarge && <button type="button" title={copy.expand} aria-label={copy.expand} onClick={() => { player.pause(); show(true); }}>
           {fullSheet ? <Expand size={18}/> : <Maximize2 size={17}/>}
@@ -110,7 +118,7 @@ export function StoryboardStage({ copy, title, count, portrait, player, script, 
       {rail}
       {notice}
       <div className={s.mat} data-sheet={Boolean(sheet)} data-count={count} data-portrait={portrait} data-paired={paired}
-        style={{ '--columns': columns, '--rows': rows, '--ratio': aspect, '--span': columns * aspect / rows } as CSSProperties}>
+        style={gridStyle}>
         {empty || (fullSheet && sheet ? <div className={s.sheet}>
           <img src={sheet} alt={copy.showBoard} width={output?.width ?? size.width} height={output?.height ?? size.height}/>
         </div> : focused ? <div className={s.focus}>

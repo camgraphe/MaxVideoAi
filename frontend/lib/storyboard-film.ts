@@ -100,6 +100,12 @@ export function filmTimes(durations: number[]) {
   });
 }
 
+export function storyboardVideoFraming(portrait: boolean) {
+  return portrait
+    ? 'Compose for 9:16. Keep the full action and setting in view. Preserve space around faces and hands.'
+    : 'Compose for 16:9. Preserve the shot sizes, the setting and room for movement.';
+}
+
 /** Preserve the author's directions, dialogue, extra instructions and chosen
  * cuts. Only replace known single-sheet boilerplate and exact time headers.
  * A free-form prompt can still be exported on its own. */
@@ -112,7 +118,7 @@ export function storyboardFilmPrompt(parts: Part[]): string | undefined {
     `Create one ${duration}s film using the ${parts.length} storyboard references in order. Each time range identifies the image and exact panel.`,
     'Cut to one full-screen shot at a time. Preserve identity, eyelines, screen direction and continuity between boards. Never display the grids, borders, captions, shot numbers or timing marks.',
   ];
-  if (parts[0].portrait) lines.push('Compose each shot for 9:16. Retain the full action, the setting and space around faces and hands.');
+  lines.push(storyboardVideoFraming(parts[0].portrait));
   let shot = 0;
   for (const [i, part] of parts.entries()) {
     const count = part.cuts.length - 1;

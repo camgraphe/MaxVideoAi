@@ -12,7 +12,7 @@ type Props = {
   copy: StoryboardCopy; history: StoryboardHistory;
   blocked: boolean; open: () => void; create: () => void;
   next?: () => void;
-  onExport: () => void;
+  onExport?: () => void;
   script: StoryboardScript; save?: ReturnType<typeof useStoryboardScriptSave>;
 };
 
@@ -63,8 +63,8 @@ export function StoryboardDeskBar({ copy, history, blocked, open, create, next, 
     <button type="button" className={s.new} disabled={blocked} onClick={next ?? create} title={next ? copy.nextBoard : copy.newBoard} aria-label={next ? copy.nextBoardShort : copy.newBoard}>
       <Plus size={18}/><span>{next ? copy.nextBoardShort : copy.newBoard}</span>
     </button>
-    <button className={s.exportBtn} type="button" disabled={blocked || saving} aria-haspopup="dialog"
-      title={copy.toCreate} aria-label={copy.toCreate} onClick={onExport}>
+    <button className={s.exportBtn} type="button" disabled={!onExport || blocked || saving} aria-haspopup="dialog"
+      title={onExport ? copy.toCreate : copy.emptyExport} aria-label={copy.toCreate} onClick={onExport}>
       <span>{copy.toCreate}</span><b>Create</b> <ArrowUpRight size={17}/>
     </button>
   </header>;

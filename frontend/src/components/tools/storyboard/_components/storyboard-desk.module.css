@@ -306,10 +306,8 @@
 }
 .emptyStage {
   display: flex; flex-direction: column; align-items: center; justify-content: center;
-  gap: 9px; min-height: 122px; color: var(--sb-soft);
+  gap: 9px; width: 100%; min-height: 0; color: var(--sb-soft);
 }
-.emptyStage > svg { opacity: .8; }
-.emptyStage > button { color: var(--sb-ink); }
 .context {
   min-width: 0; margin-top: 10px; padding: 10px 0 2px; border-top: 1px solid var(--line);
 }
@@ -353,24 +351,26 @@
   .bar h1 { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 }
 
-.emptyStage { width: 100%; min-height: 0; }
 .emptyFrames {
-  display: grid; width: min(91%, 95cqh * var(--span) * .96); gap: 12px;
+  --frame-gap: clamp(6px, 2cqh, 15px);
+  display: grid; grid-template-columns: repeat(var(--columns), minmax(0, 1fr)); gap: var(--frame-gap);
+  width: min(94%, calc((100cqh - 52px - var(--frame-gap) * (var(--rows) - 1)) * var(--span) + (var(--columns) - 1) * var(--frame-gap)));
 }
 .emptyFrames button {
-  position: relative; display: grid; place-items: center; aspect-ratio: 16/9; color: var(--sb-soft);
+  position: relative; display: grid; place-items: center; width: 100%; min-width: 0; aspect-ratio: var(--ratio); color: var(--sb-soft);
   border: 1px dashed color-mix(in srgb, var(--sb-soft) 26%, transparent);
   border-radius: 8px; background: color-mix(in srgb, var(--sb-field) 45%, transparent);
 }
-.emptyFrames[data-vertical=true] button { aspect-ratio: 9/16; }
 .emptyFrames span { position: absolute; left: 10px; top: 8px; font-size: 12px; font-variant-numeric: tabular-nums; }
 .emptyFrames svg { opacity: .44; }
 .emptyFrames button:hover, .emptyFrames button[aria-pressed=true] {
   border-color: var(--sb-ink); color: var(--sb-ink); background: var(--sb-shadow);
 }
-.emptyStage p { font-size: 14px; margin-top: 5px; }
-@media (min-width: 880px) {
-  .emptyFrames[data-vertical=true] { width: min(100%, 89cqh * var(--span)); }
+.emptyStage p { font-size: 14px; margin-top: 5px; text-align: center; text-wrap: balance; }
+@container (height < 310px) {
+  .emptyFrames span { left: 5px; top: 3px; font-size: 10px; }
+  .emptyFrames svg { width: 14px; }
+  .emptyStage p { font-size: 12px; }
 }
 @media (min-width: 350px) and (max-width: 450px) {
   .bar .exportBtn b { display: inline; }

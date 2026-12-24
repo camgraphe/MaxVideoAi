@@ -143,6 +143,13 @@
 .pair { display: contents; }
 .monitor { display: none; }
 .sheetHint { color: var(--sb-soft); margin-inline-end: 8px; font-size: 13px; white-space: nowrap; }
+.sheetHint[data-empty=true] { display: flex; align-items: center; gap: 7px; }
+.miniGrid {
+  display: grid; gap: 1.5px; grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+  width: min(36px, calc(24px * var(--span) + (var(--columns) - 1) * 1.5px));
+}
+.miniGrid i { aspect-ratio: var(--ratio); border-radius: 1px; background: var(--sb-ink); opacity: .8; }
+@media (max-width: 430px) { .sheetHint[data-empty=true] { margin: 0; font-size: 11.5px; } }
 .toolbar .sheetButton { display: flex; width: auto; gap: 6px; padding-inline: 8px; font-size: 13px; }
 @media (max-width: 555px), (min-width: 881px) and (max-width: 989px) {
   .toolbar .sheetButton { width: 32px; justify-content: center; padding-inline: 0; }

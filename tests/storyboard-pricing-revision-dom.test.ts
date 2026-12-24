@@ -20,10 +20,14 @@ test('storyboard generation and edit retain their displayed revision and refresh
   let revision = 7;
   let estimates = 0;
   const bodies: Array<Record<string, unknown>> = [];
+  let releaseUltra!: () => void;
+  const delayedUltra = new Promise<void>(resolve => { releaseUltra = resolve; });
   globalThis.fetch = async (input, init) => {
     assert.equal(String(input), '/api/images/estimate', 'refresh may only request an estimate, never generation');
     estimates += 1;
-    bodies.push(JSON.parse(String(init?.body)));
+    const body = JSON.parse(String(init?.body));
+    bodies.push(body);
+    if (body.quality === 'high' && revision === 7) await delayedUltra;
     return Response.json({ ok: true, pricing: {
       totalCents: revision === 7 ? 123 : 145, currency: 'USD',
       meta: { pricingMode: 'manual_tariff', customerTariffRevision: revision },
@@ -41,6 +45,13 @@ test('storyboard generation and edit retain their displayed revision and refresh
   try {
     await act(async () => root.render(React.createElement(Fixture)));
     assert.equal(estimates, 5, 'three single-board tiers and one/two-shot prices');
+    assert.equal(latest?.tierPriceLabels.ultra, '...');
+    assert.equal(latest?.priceUnavailable, false);
+    assert.equal(latest?.activePrice, '$1.23');
+    assert.equal(latest?.editRate(1).priceLabel, '$1.23');
+    assert.equal(latest?.editRate(2).priceLabel, '$1.23');
+    await act(async () => releaseUltra());
+    assert.equal(latest?.tierPriceLabels.ultra, '$1.23');
     assert.equal(latest?.editPricingSnapshot, null);
     assert.equal(latest?.generationPricingSnapshot?.meta?.customerTariffRevision, 7);
     editing = true;

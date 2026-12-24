@@ -714,6 +714,19 @@ test('the Create reference picker sends Milo the selected images and format. A f
     await expect(page.locator('[data-assistance-message]')).toBeVisible();
     await expect(page.locator('[data-timed-prompt]')).toHaveCount(0);
     await expect(page.locator('[data-scene-milo]')).not.toContainText('courier');
+    async function checkLayout(portrait: boolean) {
+      const tiles = page.locator('[data-empty-shots="6"] button');
+      await expect(tiles).toHaveCount(6);
+      const boxes = await tiles.evaluateAll(items => items.map(el => {
+        const { left, top, width, height } = el.getBoundingClientRect();
+        return { left, top, width, height };
+      }));
+      assert.equal(new Set(boxes.map(box => Math.round(box.top))).size, portrait ? 2 : 3);
+      assert.equal(new Set(boxes.map(box => Math.round(box.left))).size, portrait ? 3 : 2);
+      assert.ok(boxes.every(box => box.width > 40 && Math.abs(box.width / box.height - (portrait ? 9/16 : 16/9)) < 0.02));
+      await expect(button(page,'Export to Create')).toBeDisabled();
+    }
+    await checkLayout(false);
     const plus = page.locator('[data-scene-milo] .app-reference-add-compact');
     for (let i=0; i<2; i++) {
       if (await plus.getAttribute('aria-expanded') !== 'true') await plus.click();
@@ -725,9 +738,12 @@ test('the Create reference picker sends Milo the selected images and format. A f
     }
     await page.keyboard.press('Escape');
     await button(page,'9:16').click();
+    await checkLayout(true);
     await page.getByLabel('Board duration',{exact:true}).selectOption('12');
     await page.getByRole('slider',{ name:'Cut after shot 1',exact:true }).press('ArrowRight');
     await proposal(page,'A woman at sea.');
+    await expect(button(page,'Export to Create')).toBeEnabled();
+    await expect(page.locator('[data-empty-shots]')).toHaveCount(0);
     const first = turns[0];
     assert.equal(first.draft.text, '', 'an empty grid is not an existing creative brief');
     assert.deepEqual(first.draft.references.map(r => r.ref),[asset(1),asset(2)]);

@@ -351,7 +351,7 @@ function StoryboardDesk(props: StoryboardResultPanelProps) {
     revision={[chosen.join(','), promptEditor, current].join('/')} onNew={newBoard}
     onExample={!planned && !props.previous && !milo.inputs.length ? props.onToggleExample : undefined}/>;
   const empty = !planned && !editing && <div className={s.emptyStage}>
-    <div className={s.emptyFrames} data-vertical={portrait} style={{ gridTemplateColumns: `repeat(${count / 2}, 1fr)` }}>
+    <div className={s.emptyFrames} data-empty-shots={count}>
       {Array.from({ length:count }, (_, i) =>
         <button type="button" key={i} disabled={running} aria-label={copy.editShot + ' ' + (i + 1)}
           aria-pressed={i === index} onClick={() => edit(i, false)}>
@@ -362,7 +362,7 @@ function StoryboardDesk(props: StoryboardResultPanelProps) {
   </div>;
 
   return <main className={s.app} data-storyboard-maker>
-    <StoryboardDeskBar onExport={openExport} next={props.onContinue && continueBoard} history={history} copy={copy} blocked={running}
+    <StoryboardDeskBar onExport={planned ? openExport : undefined} next={props.onContinue && continueBoard} history={history} copy={copy} blocked={running}
       script={cut.savedScript} save={selectedImage && props.onContinue ? scriptSave : undefined}
       open={open} create={newBoard}/>
     <div className={s.surface}>

@@ -136,7 +136,9 @@ export function buildStoryboardPrompt(input: StoryboardPromptInput): string {
       shot.dialogueBeat ? [`Shot ${shot.panel} sound: ${truncatePromptField(shot.dialogueBeat, MAX_SHOT_DIALOGUE_CHARS, true)}`] : []
     ) ?? []),
     input.shotPlan && (!visual || input.shotPlan.shots.some(shot => !shot.direction?.trim()))
-      ? 'Shot map:' : null,
+      ? visual
+        ? 'Use these suggestions only for missing directions. The scene and explicit camera requests take priority.\nShot map:'
+        : 'Shot map:' : null,
     ...(input.shotPlan?.shots.map((shot) => {
       if (shot.direction?.trim()) {
         if (visual) return null;

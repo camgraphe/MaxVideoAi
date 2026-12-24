@@ -51,8 +51,9 @@ export function storyboardSelectionPrompt(prompt: string, patch: StoryboardPanel
     `The attached image is a continuity reference in ${input.rows} rows and ${input.columns} columns. Count from top left, row by row. Do not copy the full sheet.`,
     'Preserve the cast, wardrobe, props, lighting, lens character and screen direction of the adjacent shots.',
     'Keep the original framing and action except where the new directions below change them.',
-    render.width / render.columns < render.height / render.rows &&
-      'Compose each portrait picture independently. Allow space around the action, keep both sides of any exchange in view and preserve the setting on wide shots.',
+    render.width / render.columns < render.height / render.rows
+      ? 'Compose each portrait picture independently. Allow space around the action, keep both sides of any exchange in view and preserve the setting on wide shots.'
+      : 'Compose each landscape picture independently. Preserve the setting, distances and room for movement in wide shots.',
     ...lines,
     request && `Requested change takes priority: ${request}`,
     'Only render the replacements. No captions, numbering, timecodes, labels, borders or lettering.',

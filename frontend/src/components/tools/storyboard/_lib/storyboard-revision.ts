@@ -63,6 +63,7 @@ export function storyboardRevisionPrompt(board: ReturnType<typeof storyboardSnap
     board.orientation === 'portrait' ? 'Format: Portrait 9:16.' : 'Format: Landscape 16:9.',
     `Use ${board.frameCount} clearly separated panels. Preserve the existing layout, notes, cast, and visual style unless the edit requests a change.`,
     board.layout === 'visual' && VISUAL_BOARD_MARKER,
+    board.layout === 'visual' && 'Retain the original shot scale, visible setting and room for movement unless the requested edit changes them.',
     board.layout === 'visual' && isGridCount(board.frameCount) && visualBoardOrder(board.frameCount, board.orientation === 'portrait', board.sheetAspect),
     isGridCount(board.frameCount) && shotTimingLine(board.frameCount, board.durationSec, board.cuts),
     board.subject && `Subject: ${board.subject}.`,

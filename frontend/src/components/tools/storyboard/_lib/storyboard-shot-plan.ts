@@ -38,120 +38,63 @@ type ShotTemplate = {
   visualPriority: string;
 };
 
+// A fallback for undescribed shots. Keep enough room to read the action,
+// even on a tall frame. Authored directions take priority in both prompts.
+const establishing: ShotTemplate = {
+  title: 'Establishing context',
+  framing: 'Wide shot with the setting and all participants in view',
+  actionBeat: 'Establish who is where before the action starts',
+  visualPriority: 'Readable distances, landmarks and direction of travel',
+};
+const setup: ShotTemplate = {
+  title: 'Subject setup',
+  framing: 'Medium wide from a second angle with space ahead',
+  actionBeat: 'Show what draws attention or sets the action in motion',
+  visualPriority: 'Keep both sides of any exchange and the relevant prop visible',
+};
+const movement: ShotTemplate = {
+  title: 'Main action',
+  framing: 'Wide action shot with the whole movement in frame',
+  actionBeat: 'Show the decisive gesture or interaction and its destination',
+  visualPriority: 'Leave room for hands, props and movement through the setting',
+};
+const response: ShotTemplate = {
+  title: 'Reaction',
+  framing: 'Reverse angle for an exchange or a medium view of the result',
+  actionBeat: 'Show the immediate response to the action',
+  visualPriority: 'Maintain eyelines and screen direction with a shared background landmark',
+};
+const detail: ShotTemplate = {
+  title: 'Detail',
+  framing: 'A single insert if a detail matters, otherwise hold a medium view',
+  actionBeat: 'Reveal a change that explains what happens next',
+  visualPriority: 'Show the key object or expression and what it relates to',
+};
+const payoff: ShotTemplate = {
+  title: 'Payoff',
+  framing: 'Wider view from the side with clear foreground and background',
+  actionBeat: 'Reveal how the action has changed the situation',
+  visualPriority: 'Keep the cause and its effect readable together',
+};
+const ending: ShotTemplate = {
+  title: 'End frame',
+  framing: 'Wide final composition with room around the subject',
+  actionBeat: 'Settle on the new situation in the same location',
+  visualPriority: 'A clear final position in relation to the surroundings',
+};
+
 const SHOT_TEMPLATES: Record<4 | 6 | 8, ShotTemplate[]> = {
-  4: [
-    {
-      title: 'Establishing context',
-      framing: 'Wide frame that sets the space and visual world.',
-      actionBeat: 'Introduce the subject before the main action starts.',
-      visualPriority: 'Readable environment, consistent lighting, and clear subject placement.',
-    },
-    {
-      title: 'Hero subject action',
-      framing: 'Medium hero frame centered on the subject or product.',
-      actionBeat: 'Show the key action in its cleanest readable moment.',
-      visualPriority: 'Strong silhouette, stable identity, and clean product shape.',
-    },
-    {
-      title: 'Detail reaction texture',
-      framing: 'Close-up or detail insert.',
-      actionBeat: 'Emphasize the tactile detail, emotional reaction, or material change.',
-      visualPriority: 'Texture, material detail, facial/body reaction when appropriate, and reference continuity.',
-    },
-    {
-      title: 'End frame',
-      framing: 'Resolved final composition.',
-      actionBeat: 'Land the payoff as a clear final frame for video generation.',
-      visualPriority: 'Final product/person position, clean composition, and no text overlays.',
-    },
-  ],
-  6: [
-    {
-      title: 'Establishing context',
-      framing: 'Wide frame that sets the space and visual world.',
-      actionBeat: 'Introduce the scene and continuity direction.',
-      visualPriority: 'Readable location, stable subject placement, and clear lighting.',
-    },
-    {
-      title: 'Subject setup',
-      framing: 'Medium frame that isolates the product, character, or object.',
-      actionBeat: 'Prepare the viewer for the action with a clean setup pose.',
-      visualPriority: 'Subject identity, product shape, and reference continuity.',
-    },
-    {
-      title: 'Main action',
-      framing: 'Medium-to-close frame focused on the action path.',
-      actionBeat: 'Show the central movement or interaction at peak clarity.',
-      visualPriority: 'Motion readability, hands/props when present, and consistent subject design.',
-    },
-    {
-      title: 'Detail texture reaction',
-      framing: 'Close-up, macro, or reaction insert.',
-      actionBeat: 'Show the important material detail, transformation, or emotional beat.',
-      visualPriority: 'Texture, packaging, color, expression, and reference-linked details.',
-    },
-    {
-      title: 'Transition payoff',
-      framing: 'Secondary angle that connects action to final result.',
-      actionBeat: 'Bridge the main action into the final reveal.',
-      visualPriority: 'Continuity of motion and stable scene geometry.',
-    },
-    {
-      title: 'End frame',
-      framing: 'Final hero frame with a clean resolved composition.',
-      actionBeat: 'Finish on the clearest usable end state.',
-      visualPriority: 'Final identity, product readability, and no captions or UI chrome.',
-    },
-  ],
+  4: [establishing, movement, response, ending],
+  6: [establishing, setup, movement, response, payoff, ending],
   8: [
-    {
-      title: 'Establishing context',
-      framing: 'Wide frame that sets the space and visual world.',
-      actionBeat: 'Open the sequence with clear context.',
-      visualPriority: 'Readable location, lighting, and subject position.',
-    },
-    {
-      title: 'Subject setup',
-      framing: 'Medium frame with the subject or product ready for action.',
-      actionBeat: 'Prepare the subject and establish continuity.',
-      visualPriority: 'Identity, product shape, wardrobe/packaging, and reference continuity.',
-    },
-    {
-      title: 'Main action',
-      framing: 'Medium action frame.',
-      actionBeat: 'Start the main movement or interaction.',
-      visualPriority: 'Clear motion path and stable subject design.',
-    },
-    {
-      title: 'Detail texture',
-      framing: 'Close-up or macro insert.',
-      actionBeat: 'Focus on tactile, material, packaging, or facial/body detail.',
-      visualPriority: 'Texture, color, material cues, and reference-linked details.',
-    },
+    establishing, setup, movement, detail,
     {
       title: 'Secondary angle',
-      framing: 'Alternate camera angle that keeps continuity.',
-      actionBeat: 'Show the action from a fresh but coherent perspective.',
-      visualPriority: 'Camera continuity, stable geometry, and clean subject silhouette.',
+      framing: 'Wide view along the path of movement',
+      actionBeat: 'Reconnect the detail to the next action',
+      visualPriority: 'Preserve the axis of movement and the relative scale of the subjects',
     },
-    {
-      title: 'Reaction transformation',
-      framing: 'Close or medium reaction frame.',
-      actionBeat: 'Show the response, transformation, or emotional beat.',
-      visualPriority: 'Expression, body performance, product state, and reference consistency.',
-    },
-    {
-      title: 'Payoff',
-      framing: 'Hero frame that presents the result.',
-      actionBeat: 'Reveal the payoff before the final frame.',
-      visualPriority: 'Clean result, strong composition, and stable lighting.',
-    },
-    {
-      title: 'End frame',
-      framing: 'Final resolved composition.',
-      actionBeat: 'End on a frame that can anchor the video generation.',
-      visualPriority: 'Final identity, product readability, and no captions or UI chrome.',
-    },
+    response, payoff, ending,
   ],
 };
 
@@ -208,7 +151,7 @@ export function buildStoryboardShotPlan(input: StoryboardShotPlanInput): Storybo
     ? `Use ${input.referenceImageCount} reference images to preserve identity, product shape, packaging, material, color, location, and style cues.`
     : undefined;
   const dialogueLines = parseDialogue(input.dialogue);
-  const referenceSuffix = referenceGuidance ? ' Preserve reference-linked details.' : '';
+  const referenceSuffix = referenceGuidance ? '. Preserve reference details' : '';
 
   const shots = SHOT_TEMPLATES[frameCount].map<StoryboardShot>((template, index) => ({
     id: `panel-${index + 1}`,

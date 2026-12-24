@@ -127,6 +127,9 @@ highest historical band among the selected group and its smaller subsets,
 capped at the full sheet's band. This prevents a square two-shot replacement
 from costing more than a three-shot strip because of the old aspect bands.
 Only the actual replacement raster enters the native output tariff.
+Show the three board quotes and the first two retouch rates independently.
+Do not wait for an alternative quality before showing the active rate.
+These estimates never authorize edits of an unowned image.
 The historical comparison needs no new calls. Each path uses one full
 original as a continuity reference and the existing commercial edit policy.
 
@@ -155,6 +158,10 @@ the four- and eight-shot variants. The script checks the authored aspect
 ratio and runs the same retouch compositor as the editor. Both orientations
 have their own wide shots and staging. Thumbnails and full-screen playback
 share the same panel positions as the downloaded reference.
+The blank board and mobile diagram use those same rows and columns. Keep
+the export action unavailable until a brief, a direction, an audio cue or
+a real board exists. The default shot plan gives movements and two-person
+exchanges enough space. Explicit angles and shot sizes have priority.
 The pinned template is a structural reference. A generated divider may
 deviate from it. Check the original before editing across a shifted divider.
 

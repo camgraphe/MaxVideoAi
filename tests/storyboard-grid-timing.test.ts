@@ -58,6 +58,24 @@ for (const orientation of ['portrait', 'landscape'] as const) {
         assert.equal(size.height % rows, 0);
       }
     });
+    test(`${orientation} ${frameCount} gives unplanned movement space while honoring explicit close shots`, () => {
+      const input = {
+        orientation, frameCount, durationSec, layout: 'visual', subject: 'Two runners meet at a station.', action: '',
+        style: 'cinema', targetModel: 'seedance', directions: ['', 'Close on the red baton.'],
+      } as const;
+      const directed = { ...input, directions: [...input.directions] };
+      const prompt = buildStoryboardPrompt({ ...directed, shotPlan: buildStoryboardShotPlan(directed) });
+      const image = storyboardImagePrompt(prompt);
+      assert.match(image, /Panel 1: .*Wide shot with the setting and all participants/);
+      assert.match(image, /Shot 2 direction: Close on the red baton\./);
+      assert.doesNotMatch(image, /^Panel 2: /m);
+      assert.match(image, /Wide final composition/);
+      assert.doesNotMatch(image, /Medium-to-close|Close-up or macro/);
+      const draft = extractStoryboardGeneratorDraftFromPrompt(image);
+      assert.equal(draft.directions?.[1], 'Close on the red baton.');
+      assert.match(draft.plannedFraming?.[0] ?? '', /Wide shot.*Establish who is where/);
+      assert.equal(draft.plannedFraming?.[1], '');
+    });
     test(`${orientation} ${frameCount} preserves every timed visual cue through an edit, export and handoff`, () => {
       const scene = storyboardExample('en', frameCount);
       const cuts = changeStoryboardCut(storyboardCuts(frameCount), 1, 1.3);
@@ -86,6 +104,8 @@ for (const orientation of ['portrait', 'landscape'] as const) {
         const options = { ...board, targetModel: target.id, imageUrl: 'https://media.example/sheet.png',
           startFrameImageUrl: 'https://media.example/opening.png', startFrameJobId: 'separate' };
         const proposed = buildStoryboardGeneratorPrompt(options);
+        assert.ok(proposed.includes(portrait ? 'Compose for 9:16' : 'Compose for 16:9'));
+        if (target.mode === 'i2v') assert.doesNotMatch(proposed, /row \d+ col \d+|panel \d+/);
         for (const [i, cell] of cells.entries()) {
           const location = target.mode === 'i2v' ? '' : ` · panel ${i + 1}, row ${cell.y + 1} col ${cell.x + 1}`;
           assert.ok(proposed.includes(`[${shotTime(cuts, i)}${location}] Shot ${i + 1}. ${scene.shots[i].label}`), proposed);
