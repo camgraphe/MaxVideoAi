@@ -8,7 +8,7 @@ import { deriveShortPromptLabel } from '@/lib/image-alt';
 import { REVIEWED_HAPPYWAN_EXAMPLE } from '@/lib/marketing-media';
 import { isStablePublicMediaUrl, normalizeMediaUrl } from '@/lib/media';
 import { findGalleryVideoPreset } from '@/lib/video/gallery-presets';
-import { buildVideoWatchPath } from '@/lib/video-seo-canonical';
+import { galleryWatchPath } from '@/lib/examples/gallery-watch-path';
 import { listExampleFamilyPage, type GalleryVideo } from '@/server/videos';
 import { readHappyWanReviewFamilyPage } from '@/server/happywan-gallery-review';
 import type { CinematicGalleryItem } from './model-page-cinematic-gallery';
@@ -51,7 +51,7 @@ export function buildHappyWanFamilyExampleItems(videos: GalleryVideo[], modelSlu
       posterUrl,
       videoUrl,
       hasAudio: video.hasAudio,
-      href: reviewHref ?? buildVideoWatchPath(video.id),
+      href: reviewHref ?? galleryWatchPath(video.id),
       aspectRatio,
       metadata: [video.engineLabel, duration, aspectRatio].filter(Boolean).join(' · '),
     }];

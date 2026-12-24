@@ -263,8 +263,11 @@ localized revision checks. The production audit also verifies sitemap coverage,
 chronology, consistency between both video files, original upload dates, visible
 revision labels and page metadata. It compares exact [training permissions](../seo/ai-training-policy.md)
 against live approved watch URLs, checks default gallery pagination and flags
-remaining gallery links through a technical watch alias. The report counts
-distinct watch pages directly linked from gallery HTML.
+technical watch aliases across all audited HTML, including links with return
+parameters. Only a live watch page’s VideoObject can establish the mapping from
+a technical identifier to its canonical URL. Error details use the source and
+the published destination instead of the alias. Gallery coverage is counted
+separately and still requires direct links in the gallery HTML.
 
 After the document checks pass, the same responses are traversed from each
 language's homepage. Only same-origin followable anchors to audited pages

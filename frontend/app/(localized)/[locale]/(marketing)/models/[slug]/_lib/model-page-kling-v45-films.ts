@@ -3,7 +3,7 @@ import type { ExampleGalleryVideo } from '@/components/examples/examples-gallery
 import records from '@/config/kling-v4-5-preview-reviewed-films.json';
 import { KLING_V45_ID, KLING_V45_MODES, KLING_V45_RESOLUTIONS } from '@/config/fal-engines/kling-v4-5-preview';
 import type { AppLocale } from '@/i18n/locales';
-import { buildVideoWatchPath } from '@/lib/video-seo-canonical';
+import { galleryWatchPath } from '@/lib/examples/gallery-watch-path';
 import type { CinematicAsset, CinematicPresentation } from './model-page-cinematic-data';
 
 const digest = z.string().regex(/^[a-f0-9]{64}$/);
@@ -100,7 +100,7 @@ function pageAsset(id: Slot, item: Film | undefined, cards: readonly ExampleGall
   return {
     id, engineId: KLING_V45_ID, editorialReview: true, prompt: item.prompt, promptLanguage: 'en',
     original, display: original, video: live.result, originalVideoHref: live.result.src,
-    watchHref: buildVideoWatchPath(item.id),
+    watchHref: galleryWatchPath(item.id),
     chapters: item.chapters?.map(chapter => ({
       ...chapter, timeLabel: chapter.seconds.toLocaleString(locale, { maximumFractionDigits: 1 }) + ' s',
     })),

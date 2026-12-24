@@ -32,6 +32,19 @@ The published index has six child files. Its entries must be at least as recent 
 
 Comparisons display a revision separately from price and score snapshots. Only authored recommendations qualify for the extra `Article` entity. Leave an unknown first publication date unset. Commercial and legal pages can expose a genuine `lastmod` without an artificial byline. The crawler audit checks visible dates and JSON-LD on the editorial collections and pages that declare a revision.
 
+## Links to published watch pages
+
+Gallery cards, comparisons and exports, best-for guides, model examples and
+the pay-as-you-go showcase share the published watch snapshot. A previously
+redirected link now uses the same final URL as its 308, which dropped the
+return parameter. Direct links that already carried a return context keep it.
+Playback and recreation still use the original identifiers. Editorial watch
+slugs take precedence. The snapshot grants no playback or indexing rights.
+
+Avoid changing the revision day when replacing an internal redirect with
+its identical final destination. Adding or removing an example, changing its
+destination or revising its explanation calls for a separate editorial review.
+
 ## IndexNow delivery
 
 The existing push job waits for `/sitemap.xml` to serve the expected revision before notifying IndexNow. Its `X-Sitemap-Release` header is the SHA-256 digest of `VERCEL_GIT_COMMIT_SHA`. The job compares it with the digest of the push SHA, checks the child URLs and refuses redirects. The header only identifies a release. It does not enter the sitemap or change a page date. The dry run remains local and the URL selection is unchanged.

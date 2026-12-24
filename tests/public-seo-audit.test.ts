@@ -218,6 +218,32 @@ test('public watch delivery catches gallery aliases even when the sitemap is cor
   assert.equal(checkWatchDiscovery(pages,[film],buildRobotsText('public',[film]),[]).directFromGallery,1);
 });
 
+test('the live audit checks watch aliases outside galleries even with return parameters', () => {
+  const film = origin + '/video/example-film';
+  const landing = origin + '/fr/modeles/one';
+  const paths = [
+    {url:film,watchId:'film-id'},
+    {url:origin + '/examples',links:[film]},
+    {url:landing,links:[origin + '/video/film-id?from=%2Ffr%2Fmodeles%2Fone',origin + '/video/film-id',film]},
+    {url:origin + '/models/two',links:[film + '?from=%2Fmodels%2Ftwo',origin + '/video/not-indexed']},
+  ];
+  const errors: unknown[] = [];
+  const stats = checkWatchDiscovery(paths,[film],buildRobotsText('public',[film]),errors);
+  assert.equal(stats.directFromGallery,1);
+  assert.deepEqual(errors,[{url:landing,error:'public-page-links-to-watch-alias',target:film}]);
+});
+
+test('the watch alias check reports missing or conflicting identities without exposing IDs', () => {
+  const urls = ['one','two','three'].map(slug => origin + '/video/' + slug);
+  const errors: unknown[] = [];
+  const pages = urls.map((url,i) => ({ url, watchId: i ? 'shared-private-id' : undefined }));
+  checkWatchDiscovery(pages, urls, buildRobotsText('public',urls), errors);
+  assert.deepEqual(errors,[
+    {url:urls[0],error:'missing-watch-identity'},
+    {url:urls[2],error:'duplicate-watch-identity',target:urls[1]},
+  ]);
+});
+
 test('gallery discovery separates editorial links from menus, nofollow and tracking variants', () => {
   const film = origin + '/video/example-film';
   const markup = html.replace('</body>', `<nav><a href="/video/menu">From the menu</a></nav>

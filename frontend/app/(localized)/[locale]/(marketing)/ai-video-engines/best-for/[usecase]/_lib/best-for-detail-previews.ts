@@ -1,7 +1,7 @@
 import type { AppLocale } from '@/i18n/locales';
 import { filterPublicCurrentModelSlugs } from '@/config/model-runtime';
 import { normalizeEngineId } from '@/lib/engine-alias';
-import { buildVideoWatchPath } from '@/lib/video-seo-canonical';
+import { galleryWatchPath } from '@/lib/examples/gallery-watch-path';
 import { isLocalPublicExamplesEnabled } from '@/server/local-public-examples';
 import { getPublicVideosByIds, getSeoVideosByIds, type GalleryVideo } from '@/server/videos';
 import { BEST_FOR_SCENES } from './best-for-scenes';
@@ -32,7 +32,7 @@ export function selectBestForScenes(picks: RankedPick[], videos: Map<string, Gal
   const origin = isLocalPublicExamplesEnabled() ? 'https://maxvideoai.com' : '';
   return selected.slice(0, 3).map(({ pick, scene, video }) => ({
     ...pick, examplesSlug: getExamplesSlug(pick), heroThumbUrl: video.thumbUrl,
-    example: { id: video.id, watchPath: origin + buildVideoWatchPath(video.id, scene.watchSlug), videoUrl: video.videoUrl!, poster: video.thumbUrl!, duration: video.durationSec,
+    example: { id: video.id, watchPath: origin + galleryWatchPath(video.id, scene.watchSlug), videoUrl: video.videoUrl!, poster: video.thumbUrl!, duration: video.durationSec,
       title: scene.title[locale], watchFor: scene.watchFor[locale] },
   }));
 }
@@ -57,7 +57,7 @@ export async function resolveGuideScenes(picks: RankedPick[], locale: AppLocale,
         || !matchesModel({ slug: scene.model, engine }, video)) return [];
       if (usecase === '4k-video' && !is4k(video)) return [];
       const origin = isLocalPublicExamplesEnabled() ? 'https://maxvideoai.com' : '';
-      return [{ href: origin + buildVideoWatchPath(video.id, scene.watchSlug),
+      return [{ href: origin + galleryWatchPath(video.id, scene.watchSlug),
         title: scene.title[locale], model: engine.marketingName }];
     });
     return { featured, more };

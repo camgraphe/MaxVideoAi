@@ -1,4 +1,5 @@
 import { isDatabaseConfigured } from '@/lib/db';
+import { directGalleryWatchHref } from '@/lib/examples/gallery-watch-path';
 import type { AppLocale } from '@/i18n/locales';
 import { findProgrammePrint, PAYG_FILM_PROGRAMME } from './payg-film-programme';
 import { getSeoVideosByIds, listGalleryVideos, listPlaylistVideos, type GalleryVideo } from '@/server/videos';
@@ -153,7 +154,9 @@ export function buildPayAsYouGoShowcaseVideo(
     posterUrl: video.thumbUrl,
     videoUrl: video.previewVideoUrl ?? video.videoUrl,
     ...(video.hoverPreviewVideoUrl ? { hoverPreviewVideoUrl: video.hoverPreviewVideoUrl } : {}),
-    href: `/video/${encodeURIComponent(video.id)}?from=${encodeURIComponent('/pay-as-you-go-ai-video-generator')}`,
+    href: directGalleryWatchHref(
+      video.id, `/video/${encodeURIComponent(video.id)}?from=${encodeURIComponent('/pay-as-you-go-ai-video-generator')}`,
+    ),
   };
 }
 

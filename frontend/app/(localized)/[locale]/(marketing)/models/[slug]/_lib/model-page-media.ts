@@ -1,4 +1,5 @@
 import type { ExampleGalleryVideo } from '@/components/examples/ExamplesGalleryGrid';
+import { directGalleryWatchHref } from '@/lib/examples/gallery-watch-path';
 import { buildVideoWatchPath } from '@/lib/video-seo-canonical';
 import { buildOptimizedPosterUrl } from '@/lib/media-helpers';
 import { isLegacyMarketingVideoUrl, resolvePublicMarketingVideoUrl } from '@/lib/media';
@@ -92,7 +93,7 @@ export function toGalleryCard(
       : null;
   return {
     id: video.id,
-    href: videoHref,
+    href: directGalleryWatchHref(video.id, videoHref),
     engineLabel: video.engineLabel || fallbackLabel || 'Sora 2',
     engineIconId: iconId ?? 'sora-2',
     engineBrandId: brandId,
