@@ -391,6 +391,7 @@ function StoryboardDesk(props: StoryboardResultPanelProps) {
               player.pause(); player.select(0); closeSelection(); brief.openSample(next.number as PlannedBoards);
             } : props.onLocate}/>}
         </>}
+        subject={builder.prompt.subject} draftShots={props.plan.shots}
         directions={directions} labels={labels} editing={editing && !selection.whole ? chosen : undefined}
         inspect={(i, add) => edit(i, false, add || Boolean(selectedImage && editing))}
         edit={edit} onDownload={download} focused={focus} setFocused={setFocus}

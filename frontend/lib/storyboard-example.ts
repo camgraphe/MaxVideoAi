@@ -17,7 +17,7 @@ const SCENE = {
       ['Insert', 'Her boots hit the water, sending spray up the platform.'],
       ['Insert', 'She grabs the brass rail with one hand.'],
       ['Side view', 'She swings aboard just as the doors close.'],
-      ['Through glass', 'Through the window, she sees the manta glide past.'],
+      ['Through glass', 'Inside the carriage, she watches the manta glide past.'],
     ],
   },
   fr: {
@@ -32,7 +32,7 @@ const SCENE = {
       ['Insert', 'Ses bottes soulèvent des gerbes d’eau sur le quai.'],
       ['Insert', 'Sa main se referme sur la barre en laiton.'],
       ['De profil', 'Elle saute dans le train juste avant la fermeture des portes.'],
-      ['À travers la vitre', 'À travers la vitre, elle voit passer la raie manta.'],
+      ['À travers la vitre', 'À bord, elle suit des yeux la raie manta qui passe.'],
     ],
   },
   es: {
@@ -47,7 +47,7 @@ const SCENE = {
       ['Detalle', 'Sus botas levantan agua al golpear el andén.'],
       ['Detalle', 'Su mano se aferra a la barra de latón.'],
       ['De perfil', 'Sube de un salto justo antes de que se cierren las puertas.'],
-      ['Tras el cristal', 'Ve pasar la mantarraya a través de la ventanilla.'],
+      ['Tras el cristal', 'Ya en el tren, ve pasar la mantarraya.'],
     ],
   },
 } as const;

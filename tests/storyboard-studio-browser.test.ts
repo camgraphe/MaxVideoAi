@@ -953,3 +953,70 @@ test('the Create reference picker sends Milo the selected images and format. A f
     throw error;
   } finally { await browser.close(); await fixture.close(); }
 });
+
+test('Written boards keep the active direction readable outside eight full draft cells', { timeout: 65_000 }, async () => {
+  const fixture = await startStoryboardBrowser();
+  try {
+    for (const [width, height] of [[1280, 720], [390, 844]]) {
+      const touch = width < 500;
+      const browser = await (touch ? webkit : chromium).launch();
+      try {
+        const page = await browser.newPage({ viewport: { width, height }, hasTouch: touch, isMobile: touch });
+        page.setDefaultTimeout(7500);
+        const { submissions, errors } = await storyboardBrowserNetwork(page);
+        await page.goto(fixture.url);
+        const subject = 'The courier unlocks the parcel while the conductor watches from the end of the aisle.';
+        await page.locator('[data-assistance-message]').fill(subject);
+        await button(page, 'Use my text').click();
+        await page.getByLabel('Number of shots', { exact: true }).selectOption('8');
+        await expect(page.locator('[data-draft-shot="1"]')).toContainText(subject);
+        const grid = page.locator('[data-draft-grid]');
+        const cells = grid.locator('button');
+        const assertLayout = async (aspect: number, columns: number) => {
+          await expect(cells).toHaveCount(8);
+          const boxes = await cells.evaluateAll(nodes => nodes.map(cell => {
+            const rect = cell.getBoundingClientRect();
+            const value = cell.querySelector('[data-draft-number]')!.getBoundingClientRect();
+            return {
+              width: rect.width, height: rect.height, x: rect.x, y: rect.y,
+              inside: value.y >= rect.y - 1 && value.bottom <= rect.bottom + 1 &&
+                value.x >= rect.x - 1 && value.right <= rect.right + 1,
+              scrolls: cell.scrollHeight > cell.clientHeight + 1,
+            };
+          }));
+          for (const [i, box] of boxes.entries()) {
+            assert.ok(box.inside && !box.scrolls && Math.min(box.width, box.height) >= 24, JSON.stringify(box));
+            assert.ok(Math.abs(box.width / box.height - aspect) < .02);
+            if (i % columns) assert.ok(box.x >= boxes[i - 1].x + boxes[i - 1].width - 1);
+            if (i >= columns) assert.ok(box.y >= boxes[i - columns].y + boxes[i - columns].height - 1);
+          }
+        };
+        await assertLayout(16 / 9, 2);
+        await button(page, '9:16').click();
+        await assertLayout(9 / 16, 4);
+        await picture(page, 3).click();
+        const action = 'The conductor opens the parcel. The courier, the torn wrapping and his hands stay in view.';
+        await page.getByLabel('Action · 3', { exact: true }).fill('Reverse shot — ' + action);
+        await page.locator('[data-shot-context]').getByRole('button', { name: 'Clear', exact: true }).click();
+        const current = page.locator('[data-draft-shot="3"]');
+        await expect(current).toContainText('Reverse shot');
+        await expect(current).toContainText(action);
+        await expect(current).toContainText('2.7–4 s');
+        await page.getByRole('slider', { name: 'Cut after shot 3', exact: true }).press('ArrowRight');
+        await expect(current).toContainText('2.7–4.1 s');
+        await expect(page.locator('[data-timed-prompt]')).toContainText(action);
+        await button(page, 'Single shot').click();
+        await expect(grid).toHaveCount(0);
+        await expect(current).toContainText(action);
+        await button(page, 'Next shot').click();
+        await expect(page.locator('[data-draft-shot="4"]')).toContainText(subject);
+        assert.equal(submissions.length, 0);
+        assert.deepEqual(errors, []);
+      } finally {
+        await browser.close();
+      }
+    }
+  } finally {
+    await fixture.close();
+  }
+});

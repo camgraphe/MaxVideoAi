@@ -181,7 +181,12 @@ have their own wide shots and staging. Thumbnails and full-screen playback
 share the same panel positions as the downloaded reference.
 The blank board and mobile diagram use those same rows and columns. Keep
 the export action unavailable until a brief, a direction, an audio cue or
-a real board exists. The default shot plan gives movements and two-person
+a real board exists. Before the first image, `StoryboardDraftStage` shows
+the selected direction, sound and time range alongside a compact grid.
+Only the text preview scrolls for long instructions. The cells contain
+short labels and stay in the same order as the eventual image. Localized
+labels for default shot types come from the shot plan and are display-only.
+Authored shot descriptions and dialogue remain in the script and in Milo. The default shot plan gives movements and two-person
 exchanges enough space. Explicit angles and shot sizes have priority.
 The pinned template is a structural reference. A generated divider may
 deviate from it. Check the original before editing across a shifted divider.

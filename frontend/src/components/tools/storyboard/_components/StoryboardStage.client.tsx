@@ -1,6 +1,8 @@
 /* eslint-disable @next/next/no-img-element */
 'use client';
 
+import { StoryboardDraftStage } from './StoryboardDraftStage.client';
+import type { StoryboardShot } from '../_lib/storyboard-shot-plan';
 import { useState, type CSSProperties, type ReactNode } from 'react';
 import { CheckCircle2, ChevronsLeftRight, Download, Expand, FileImage, LayoutGrid, Maximize2, MessageSquare, Pause, Pencil, Play, RectangleHorizontal, RectangleVertical } from 'lucide-react';
 import { storyboardSampleSheet } from '@/lib/storyboard-sample-sheet';
@@ -22,6 +24,8 @@ type Props = {
   output: StoryboardGeneratedImage | null;
   example?: StoryboardExample; annotated: boolean; directions: string[];
   labels: string[];
+  subject: string;
+  draftShots: StoryboardShot[];
   editing?: number[];
   edit: (i: number, withSound: boolean) => void;
   inspect: (i: number, multiple: boolean) => void;
@@ -31,7 +35,7 @@ type Props = {
 };
 
 export function StoryboardStage({ copy, title, count, portrait, player, script, onCuts, disabled, timingLinked, onDrag,
-  output, example, annotated, directions, labels, editing, edit, inspect, onDownload, focused, setFocused, notice, onVideo, settings, rail, empty }: Props) {
+  output, example, annotated, directions, labels, subject, draftShots, editing, edit, inspect, onDownload, focused, setFocused, notice, onVideo, settings, rail, empty }: Props) {
   const { cuts } = script;
   const [dialog, show] = useState(false);
   const [fullSheet, setSheet] = useState(annotated && Boolean(output));
@@ -59,8 +63,7 @@ export function StoryboardStage({ copy, title, count, portrait, player, script, 
       <button type="button" className={s.picture} aria-pressed={chosen}
         aria-label={`${copy.shotLabel} ${i + 1} · ${label}`} disabled={disabled}
         onClick={event => inspect(i, event.shiftKey || event.metaKey || event.ctrlKey)}>
-        {sheet ? frame(i, asset?.beat || label) :
-            <span className={s.empty}>{directions[i] || <span className={s.emptyNumber}>{shotNumber(i + 1)}</span>}</span>}
+        {frame(i, asset?.beat || label)}
       </button>
       <button type="button" data-edit={i + 1} className={s.label} onClick={() => edit(i, false)} disabled={disabled}
         title={directions[i] || copy.editShot} aria-label={`${copy.editShot} ${i + 1}`}>
@@ -119,7 +122,9 @@ export function StoryboardStage({ copy, title, count, portrait, player, script, 
       {notice}
       <div className={s.mat} data-sheet={Boolean(sheet)} data-count={count} data-portrait={portrait} data-paired={paired}
         style={gridStyle}>
-        {empty || (fullSheet && sheet ? <div className={s.sheet}>
+        {empty || (!sheet ? <StoryboardDraftStage copy={copy} subject={subject} shots={draftShots} cues={cues}
+          cuts={cuts} index={selected} disabled={disabled} portrait={portrait} focused={focused} onEdit={edit}/>
+        : fullSheet ? <div className={s.sheet}>
           <img src={sheet} alt={copy.showBoard} width={output?.width ?? size.width} height={output?.height ?? size.height}/>
         </div> : focused ? <div className={s.focus}>
           {shot(selected)}

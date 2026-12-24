@@ -12,10 +12,13 @@ export type StoryboardShotPlanInput = {
   directions?: string[];
 };
 
+type ShotTitle = 'Establishing context' | 'Subject setup' | 'Main action' | 'Detail'
+  | 'Secondary angle' | 'Reaction' | 'Payoff' | 'End frame';
+
 export type StoryboardShot = {
   id: string;
   panel: number;
-  title: string;
+  title: ShotTitle;
   framing: string;
   actionBeat: string;
   visualPriority: string;
@@ -32,7 +35,7 @@ export type StoryboardShotPlan = {
 };
 
 type ShotTemplate = {
-  title: string;
+  title: ShotTitle;
   framing: string;
   actionBeat: string;
   visualPriority: string;
