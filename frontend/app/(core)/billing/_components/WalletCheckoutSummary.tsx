@@ -13,6 +13,7 @@ type WalletCheckoutSummaryProps = {
   quoteLoading: boolean;
   quoteError: string | null;
   isTopupStarting: boolean;
+  needsProof?: boolean;
   isRedirecting?: boolean;
   securityCheck?: ReactNode;
   onCheckout: () => void;
@@ -26,6 +27,7 @@ export function WalletCheckoutSummary({
   quoteLoading,
   quoteError,
   isTopupStarting,
+  needsProof = false,
   isRedirecting = false,
   securityCheck,
   onCheckout,
@@ -57,7 +59,7 @@ export function WalletCheckoutSummary({
         <Button
           type="button"
           size="lg"
-          disabled={quoteLoading || isTopupStarting}
+          disabled={quoteLoading || isTopupStarting || needsProof}
           aria-busy={isRedirecting || undefined}
           onClick={onCheckout}
           className={styles.checkoutButton}

@@ -4147,6 +4147,7 @@
         "customTooLarge": "This amount is too high. Enter a smaller amount.",
         "customMin": "Minimum is $10.",
         "chooseAmount": "Select",
+        "expressVerification": "Use this check for express checkout if available",
         "expressTitle": "Pay instantly",
         "expressLoading": "Loading secure payment options…",
         "expressSlow": "Wallets are taking longer to load. You can continue to Stripe.",

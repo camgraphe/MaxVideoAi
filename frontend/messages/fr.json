@@ -3999,6 +3999,7 @@
         "customTooLarge": "Ce montant est trop élevé. Saisissez un montant inférieur.",
         "customMin": "Minimum : 10 $.",
         "chooseAmount": "Sélectionner",
+        "expressVerification": "Utiliser cette vérification pour le paiement express si disponible",
         "expressTitle": "Payer instantanément",
         "expressLoading": "Chargement des moyens de paiement sécurisés…",
         "expressSlow": "Les wallets prennent plus de temps à charger. Vous pouvez continuer sur Stripe.",

@@ -1,6 +1,6 @@
 'use client';
 
-import type { ChangeEvent, Ref } from 'react';
+import { useState, type ChangeEvent, type Ref } from 'react';
 import type { Stripe } from '@stripe/stripe-js';
 import { TurnstileChallenge } from './TurnstileChallenge';
 import { WalletAmountPicker } from './WalletAmountPicker';
@@ -105,6 +105,15 @@ export function WalletTopupPanel(props: WalletTopupPanelProps) {
     wallet,
   } = props;
 
+  // A fresh challenge belongs to hosted checkout unless the customer opts in.
+  // Claiming its proof rotates the widget. Keep the chosen wallet mounted
+  // across that rotation so its pending request and session survive.
+  const [expressGeneration, setExpressGeneration] = useState<number | null>(null);
+  const needsProof = checkoutCaptchaRequired && !checkoutCaptchaToken;
+  const expressChosen = checkoutCaptchaRequired && expressGeneration !== null;
+  const expressClaimed = expressChosen && expressGeneration !== checkoutCaptchaResetGeneration;
+  const canPrepare = !checkoutCaptchaRequired || expressClaimed || (expressChosen && !needsProof);
+
   return (
     <section className={styles.fundingSurface} aria-labelledby="billing-funding-title">
       <h2 id="billing-funding-title" className="sr-only">{copy.wallet.addCreditsTitle}</h2>
@@ -157,11 +166,26 @@ export function WalletTopupPanel(props: WalletTopupPanelProps) {
             quoteLoading={quoteLoading}
             quoteError={quoteError}
             isTopupStarting={isTopupStarting}
+            needsProof={needsProof && !expressClaimed}
             isRedirecting={hostedCheckoutRedirecting}
-            onCheckout={handleTopUp}
-            securityCheck={checkoutCaptchaRequired ? (
+            onCheckout={() => {
+              setExpressGeneration(null);
+              if (!needsProof) handleTopUp();
+            }}
+            securityCheck={checkoutCaptchaRequired && !expressClaimed && !hostedCheckoutStarting ? (
               <section className={styles.securityCheck} aria-live="polite">
                 <strong>{copy.wallet.captchaPrompt}</strong>
+                {session?.user?.id && stripePromise ? (
+                  <label className="flex min-h-[44px] cursor-pointer items-center gap-2 text-sm">
+                    <input
+                      type="checkbox"
+                      checked={expressChosen}
+                      disabled={currencyLoading || quoteLoading || isTopupStarting}
+                      onChange={(event) => setExpressGeneration(event.target.checked ? checkoutCaptchaResetGeneration : null)}
+                    />
+                    {copy.wallet.expressVerification}
+                  </label>
+                ) : null}
                 {turnstileSiteKey ? (
                   <div className="mt-3">
                     <TurnstileChallenge
@@ -173,16 +197,19 @@ export function WalletTopupPanel(props: WalletTopupPanelProps) {
                     />
                   </div>
                 ) : null}
-                <p data-error={Boolean(checkoutCaptchaError)}>
-                  {checkoutCaptchaError ?? (checkoutCaptchaToken ? copy.wallet.captchaComplete : copy.wallet.captchaPrompt)}
-                </p>
+                {checkoutCaptchaError || checkoutCaptchaToken ? (
+                  <p data-error={Boolean(checkoutCaptchaError)}>
+                    {checkoutCaptchaError ?? copy.wallet.captchaComplete}
+                  </p>
+                ) : null}
               </section>
             ) : null}
           >
             {session?.user?.id ? (
               <WalletExpressCheckout
                 key={session.user.id}
-                enabled={!currencyLoading && !quoteLoading && !hostedCheckoutStarting}
+                enabled={!currencyLoading && !quoteLoading && !hostedCheckoutStarting && canPrepare}
+                explicitlyRequested={expressChosen}
                 amountCents={selectedTopupCents}
                 chargeCurrency={normalizedChargeCurrency}
                 locale={locale}
@@ -203,7 +230,10 @@ export function WalletTopupPanel(props: WalletTopupPanelProps) {
                   expressAriaLabel: copy.wallet.expressAriaLabel,
                   rateLimited: copy.wallet.rateLimited,
                 }}
-                onCaptchaRequired={handleCheckoutCaptchaRequired}
+                onCaptchaRequired={() => {
+                  setExpressGeneration(null);
+                  handleCheckoutCaptchaRequired();
+                }}
                 onPaymentStarted={handleExpressTopupStarted}
                 onPaymentFailed={handleExpressTopupFailed}
               />
