@@ -125,6 +125,7 @@ test('choosing a shot swaps the cover for exactly the physical thumbnail cell, i
     'next/link': `import React from 'react'; export default ({prefetch,...p}) => React.createElement('a',p)`,
     './storyboard-guide.module.css': 'export default {}',
     './storyboard-track.module.css': 'export default {}',
+    './storyboard-viewer.module.css': 'export default {}',
   });
   try {
     const doc = f.w.document;
