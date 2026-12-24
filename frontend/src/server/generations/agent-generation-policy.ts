@@ -89,6 +89,7 @@ const FAILED_ATTEMPT_BOUNDARY =
 const SAFE_AGENT_FAILURE_CODES = new Set([
   CONTENT_POLICY_VIOLATION,
   GENERATION_SERVICE_ERROR,
+  'voice_request_rejected',
   'reference_link_unsupported',
   'prompt_blocked',
   'reference_image_blocked',

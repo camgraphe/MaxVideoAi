@@ -27,6 +27,7 @@ test('web Audio still reserves once then executes the same runtime, preserving o
     submitted: 0,
     persistCalls: 0,
     outputCalls: 0,
+    rejectVoice: false,
     outputFailure: false,
     failed: false,
     beforePersist: null as null | ((jobId: string) => Promise<void>),
@@ -40,6 +41,9 @@ test('web Audio still reserves once then executes the same runtime, preserving o
     assert.equal(input.voice, 'CwhRBWXzGAHq8TQ4Fs17');
     assert.equal('speed' in input || 'voice_setting' in input, false);
     fixture.submitted++;
+    if (fixture.rejectVoice) return Response.json({ detail: [
+      { loc: ['body', 'voice'], type: 'value_error', msg: 'PRIVATE', input: 'PRIVATE' },
+    ] }, { status: 422 });
     return Response.json({ request_id: 'fal-eleven-existing' }, { status: 202 });
   });
   let end: (() => Promise<void>) | undefined = undefined;
@@ -245,5 +249,23 @@ test('web Audio still reserves once then executes the same runtime, preserving o
     assert.equal((await database.pool.query("SELECT count(*)::int n FROM app_receipts WHERE job_id=$1 AND type='refund'", [reservation.execution.jobId])).rows[0].n, 0);
   });
 
-
+  await t.test('a terminal voice rejection and its web replay share one exact refund', async () => {
+    const before = fixture.submitted;
+    const body = {
+      pack: 'voice_only' as const, voiceModel: 'eleven-v4' as const,
+      elevenVoiceId: 'CwhRBWXzGAHq8TQ4Fs17', script: 'a'.repeat(1000), submissionId: randomUUID(),
+      expectedQuote: { inputKey: fixture.prepared.inputKey, totalCents: 25, currency: 'USD', expiresAt: Date.now() + 60_000 },
+    };
+    fixture.rejectVoice = true;
+    const rejected = await runtime.generateAudioRun({ userId, body });
+    fixture.rejectVoice = false;
+    assert.equal(rejected.status, 'failed');
+    assert.equal(rejected.failureCode, 'voice_request_rejected');
+    assert.equal(rejected.paymentStatus, 'refunded_wallet');
+    assert.doesNotMatch(JSON.stringify(rejected), /PRIVATE/);
+    assert.deepEqual(await runtime.generateAudioRun({ userId, body }), rejected);
+    assert.equal(fixture.submitted, before + 1);
+    const receipts = await database.pool.query('SELECT type,amount_cents FROM app_receipts WHERE job_id=$1 ORDER BY type', [rejected.jobId]);
+    assert.deepEqual(receipts.rows, [{ type: 'charge', amount_cents: 25 }, { type: 'refund', amount_cents: 25 }]);
+  });
 });

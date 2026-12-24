@@ -1,5 +1,8 @@
 'use client';
 
+import { getKnownGenerationFailureMessage } from '@/lib/generation-failure-messages';
+import { appendConfirmedWalletRefund } from '@/lib/seedance-failure-messages';
+import { getVideoFailureCodeFromSettingsSnapshot } from '@/lib/video-failure-codes';
 import { audioJobMediaUrl } from '@/lib/audio-job-media';
 import { reusableSpeakerName } from '../_lib/audio-creation-reuse';
 import { AUDIO_VOICE_MODEL_LABELS, isAudioVoiceModel } from '@/lib/audio-generation';
@@ -25,6 +28,9 @@ export function AudioCreationResults({ userId, locale, lipSyncEnabled, intent, c
     ? `${AUDIO_VOICE_MODEL_LABELS[snapshot.voiceModel]} · ${speaker}` : null;
   const duration = result?.mediaFacts?.durationSec ?? snapshot?.measuredDurationSec;
   const text = snapshot?.script || snapshot?.prompt;
+  const failure = result?.status === 'failed' ? getKnownGenerationFailureMessage({
+    failureCode: result.failureCode ?? getVideoFailureCodeFromSettingsSnapshot(snapshot), locale,
+  }) : null;
   const available = result && !['pending','running','failed'].includes(result.status ?? '');
   return <aside className={styles.results} aria-label={copy.listen}>
     {pending > 0 ? <div className={styles.status} role="status">{copy.generating}{pending > 1 ? ` (${pending})` : ''}<small>{copy.generatingHint}</small></div> : null}
@@ -50,7 +56,7 @@ export function AudioCreationResults({ userId, locale, lipSyncEnabled, intent, c
           lipSync={lipSyncEnabled && snapshot?.pack === 'voice_only'} /> : null}
       </div>
 
-    </article> : result?.status === 'failed' ? <div className={styles.status} role="alert">{copy.failed}</div> : result?.status === 'running' || result?.status === 'pending' ? <div className={styles.status} role="status">{copy.generating}</div> : null}
+    </article> : result?.status === 'failed' ? <div className={styles.status} role="alert">{appendConfirmedWalletRefund(failure ?? copy.failed, { paymentStatus: result.paymentStatus, locale })}</div> : result?.status === 'running' || result?.status === 'pending' ? <div className={styles.status} role="status">{copy.generating}</div> : null}
     {children}
   </aside>;
 }

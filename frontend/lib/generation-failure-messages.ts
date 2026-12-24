@@ -126,6 +126,10 @@ export function getGeneratedImageFailureMessage(message: string | null | undefin
 /** Project known refund reasons without changing any ledger fields or inventing a refund. */
 export function localizeGenerationRefundDescription(description: string | null, locale: string, failureCode?: string | null): string | null {
   if (!description) return description;
+  if (description === 'Voice Over refund' && failureCode) {
+    const reason = getKnownGenerationFailureMessage({ failureCode });
+    if (reason) description = `Refund Voice Over - ${reason}`;
+  }
   const match = description.match(/^Refund (.+?)(?: - (\d+)s| - (\d+) images?)? - (.+)$/);
   if (!match) return description;
   // A field-level refusal does not establish why a model blocked the reference.

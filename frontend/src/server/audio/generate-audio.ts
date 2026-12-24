@@ -12,6 +12,7 @@ import {
 } from '@/lib/audio-generation';
 import { prepareAudioRun, assertAudioProviderConfigured, assertExpectedAudioQuote } from './prepare-audio';
 import { generateSongTrack, generateAmbienceTrack, generateMinimaxVoiceTrack, generateElevenVoiceTrack } from './providers/standalone';
+import { logVoiceRejection } from './providers/voice-rejection';
 import { AudioProviderError } from './providers/error';
 import { isDatabaseConfigured } from '@/lib/db';
 import { ensureBillingSchema } from '@/lib/schema';
@@ -74,7 +75,14 @@ export async function generateAudioRun(params: {
     const replay = await reserveAudioWebSubmission(submission, reservation);
     if (replay) return replay;
   } else await createInitialAudioJob(reservation.initialJob);
-  return executeReservedAudioRun(reservation.execution);
+  return executeReservedAudioRun(reservation.execution).catch(async (error: unknown) => {
+    // Serve the same terminal observation as an idempotent replay, only after reconciliation.
+    if (submission && error instanceof AudioGenerationError && error.code === 'voice_request_rejected') {
+      const result = await readAudioWebSubmission(submission);
+      if (result?.status === 'failed' && result.paymentStatus === 'refunded_wallet') return result;
+    }
+    throw error;
+  });
 }
 
 /** Shared provider execution after a committed wallet/job reservation. It never reserves a second charge. */
@@ -396,19 +404,21 @@ export async function executeReservedAudioRun(params: ReservedAudioRun, options:
       throw error;
     }
     const providerFailures = parseProviderFailures(error);
-    const message =
-      error instanceof AudioGenerationError
-        ? error.message
-        : error instanceof Error
-          ? error.message
-          : 'Audio generation failed.';
+    const rejection = error instanceof AudioProviderError && error.role === 'tts' && error.failures.length === 1
+      ? error.failures[0].rejection : undefined;
+    if (rejection) logVoiceRejection(jobId, rejection);
+    const message = rejection ? 'Voice request rejected.'
+      : error instanceof Error ? error.message : 'Audio generation failed.';
+    const failedSettings = rejection
+      ? { ...initialSettingsSnapshot, providerFailure: { failureCode: rejection.failureCode } }
+      : initialSettingsSnapshot;
 
     const failureWon = await failAudioJob(jobId, {
       progress: 0,
       message,
       settingsSnapshotJson:
         providerFailures && providerFailures.length
-          ? buildProviderSnapshot(initialSettingsSnapshot, { failures: providerFailures })
+          ? buildProviderSnapshot(failedSettings, { failures: providerFailures })
           : JSON.stringify(initialSettingsSnapshot),
     });
     if (!failureWon) {
@@ -438,7 +448,7 @@ export async function executeReservedAudioRun(params: ReservedAudioRun, options:
 
     throw new AudioGenerationError(message, {
       status: 502,
-      code: 'audio_generation_failed',
+      code: rejection ? 'voice_request_rejected' : 'audio_generation_failed',
       providerFailures,
     });
   }
