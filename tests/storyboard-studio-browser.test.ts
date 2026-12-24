@@ -315,6 +315,7 @@ test('three portrait boards and the film player share one mobile row above six f
       await capture(page, 'film-rail');
       await full.tap();
       const viewer = page.getByRole('dialog', { name: 'Boards in this scene' });
+      await expect(viewer).toContainText('Pick a marker to pause on a shot.');
       await viewer.getByRole('button', { name: 'Pause', exact: true }).tap();
       const steps = viewer.locator('[data-viewer-shot]');
       await expect(steps).toHaveCount(6);

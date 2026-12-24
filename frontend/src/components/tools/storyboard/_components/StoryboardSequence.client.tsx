@@ -87,6 +87,8 @@ export function StoryboardSequenceNav({ copy, sequence, currentJobId, boards, ou
       {next.map((item, index) => <button key={item.id} type="button" disabled={disabled} onClick={() => onLocate(item.jobId!)}>
         {copy.boardLabel} {item.storyboard?.sequence?.number}{next.length > 1 ? ` · ${next.length - index}` : ''}<ArrowRight size={14} />
       </button>)}
-    {preview && <StoryboardSceneViewer sequence={preview} copy={copy} onClose={() => setPreview(undefined)} />}
+    {preview && <StoryboardSceneViewer sequence={preview}
+      copy={preview.frames.every(({ board }) => board.illustration) ? { ...copy, frameNotice: copy.markerHint } : copy}
+      onClose={() => setPreview(undefined)} />}
   </nav>;
 }
