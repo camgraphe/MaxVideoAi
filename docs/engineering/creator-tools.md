@@ -416,9 +416,23 @@ owned photo or video. The video mode reuses the reference timeline to select an
 explicit 1–30 second passage before the quote. It uses Proteus `prob-4` with
 `Normal` or `Strong` Focus Fix. The photo mode uses Topaz Lens Blur V2 via fal
 and returns a PNG at the source dimensions. Motion blur still uses its own
-finishing profile. The public comparison illustration is simulated. The
-authenticated workbench compares the actual original and saved result, using
-the selected source times for video and a draggable divider for photos.
+finishing profile. `VideoFocusIllustration` reuses the same responsive WebP
+for both halves and labels the simulated blur. `ToolImageComparison` owns
+the range input, clip and draggable handle shared with `CutoutIllustration`.
+It never imports private media. The workbench compares the original and the
+saved result, using the selected source times for video and a draggable
+divider for photos.
+
+The public Focus Fix, Lip Sync and Subtitles guides share
+`CREATOR_HERO_SIZES` in `CreatorArtwork.tsx`. A 12px scrollbar moves a
+768px WebKit viewport across the 760px layout breakpoint after the preload
+scanner has made its choice. A continuous length based on viewport units
+gives both passes the same source. The hint covers the larger layout in
+that narrow interval and returns to a smaller two-column slot at tablet
+widths. `tests/creator-marketing-browser.test.ts` exercises the 768px and
+820px requests at both pixel densities, the disclosure and the full slider
+range. When changing the grids, check the selected URL and transferred bytes.
+A browser can report two entries for a preload used from cache.
 
 The specialist uses the documented Topaz Video Express API. After the wallet
 quote is claimed, it sends one request with a short-lived URL for the prepared

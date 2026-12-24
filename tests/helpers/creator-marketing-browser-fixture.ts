@@ -17,10 +17,26 @@ export async function createCreatorMarketingFixture() {
     export const render=(id,locale,released,illustrated)=>({markup:renderToString(<CreatorLandingView id={id} locale={locale} publicReleased={released} illustrated={illustrated}/>),labels:getCreatorMarketingLabels(locale)});
   `,loader:'tsx',resolveDir:frontend},outfile:output,bundle:true,platform:'node',format:'cjs',jsx:'automatic',tsconfig:join(frontend,'tsconfig.json'),plugins:[{name:'fixture-runtime',setup(b){b.onResolve({filter:/^[^./@]|^@[^/]+\//},a=>a.path.startsWith('@/')?undefined:{path:require.resolve(a.path),external:true})}}] });
   const runtime = createRequire(import.meta.url)(output);
-  const bundle = await build({stdin:{contents:`import React from 'react';import {hydrateRoot} from 'react-dom/client';import {CreatorWorkflowDemo} from './src/components/tools/creator-marketing/CreatorWorkflowDemo.client';const c=window.creatorFixture;hydrateRoot(document.querySelector('.creator-demo-container'),<CreatorWorkflowDemo id={c.id} labels={c.labels} locale={c.locale} pairedMotionInputs={c.pairedMotionInputs}/>,{onRecoverableError:error=>window.creatorErrors.push(error.message)});window.creatorReady=true;`,loader:'tsx',resolveDir:frontend},bundle:true,platform:'browser',format:'iife',jsx:'automatic',write:false,tsconfig:join(frontend,'tsconfig.json'),define:{'process.env.NODE_ENV':'"production"'}});
-  const css = (await Promise.all(['creator-marketing.css','subtitle-demo.css','../landing/tool-decisions.css','../landing/tool-citation.css'].map(name =>
+  const bundle = await build({
+    stdin: { contents: `
+      import React from 'react';
+      import {hydrateRoot} from 'react-dom/client';
+      import {CreatorWorkflowDemo} from './src/components/tools/creator-marketing/CreatorWorkflowDemo.client';
+      import {VideoFocusIllustration} from './src/components/tools/creator-marketing/VideoFocusIllustration';
+      const c=window.creatorFixture;
+      const host=document.querySelector('.creator-demo-container');
+      const view=c.id==='video-focus-fix'
+        ? <VideoFocusIllustration locale={c.locale} alt={host.querySelector('img').alt}/>
+        : <CreatorWorkflowDemo id={c.id} labels={c.labels} locale={c.locale} pairedMotionInputs={c.pairedMotionInputs}/>;
+      hydrateRoot(host,view,{onRecoverableError:error=>window.creatorErrors.push(error.message)});
+      window.creatorReady=true;
+    `, loader:'tsx', resolveDir:frontend },
+    bundle:true, platform:'browser', format:'iife', jsx:'automatic', write:false, tsconfig:join(frontend,'tsconfig.json'),
+    define:{'process.env.NODE_ENV':'"production"'},
+  });
+  const css = (await Promise.all(['../tool-image-comparison.css','creator-marketing.css','subtitle-demo.css','../landing/tool-decisions.css','../landing/tool-citation.css'].map(name =>
     readFile(join(frontend, 'src/components/tools/creator-marketing', name), 'utf8')))).join('\n');
-  const ids = ['subtitles','lip-sync','product-photo-editor','product-video-editor','motion-transfer'];
+  const ids = ['subtitles','lip-sync','product-photo-editor','product-video-editor','motion-transfer','video-focus-fix'];
   const server = createServer(async (req,res)=>{
     if (/^\/assets\/tools\/(?:subtitle-demo|creator-results)\/[a-z0-9.-]+\.(mp4|webp|png|jpg|mp3|wav)$/.test(req.url ?? '')) {
       try {

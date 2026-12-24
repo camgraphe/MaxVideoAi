@@ -5,6 +5,15 @@ import type { CharacterBuilderLandingContent } from './character-builder-landing
 import { CHARACTER_STUDIO_ART } from './character-studio-marketing-assets';
 import styles from './CharacterStudioLanding.module.css';
 
+// The casting strip uses object-fit: cover. Size each source from the visible
+// height times its own aspect ratio, including Marcel's 900 × 502 landscape still.
+// The strip stops growing at 480px on mobile and shares a 1280px desktop rail.
+const CASTING_SIZES = {
+  marcel: '(max-width: 700px) min(406px, 88vw - 45px), min(720px, 60vw - 75px)',
+  dixie: '(max-width: 700px) min(220px, 48vw - 24px), min(380px, 32vw - 40px)',
+  vesper: '(max-width: 700px) min(184px, 40vw - 20px), min(325px, 28vw - 36px)',
+} as const;
+
 export function CharacterBuilderHeroSection({ content, locale = 'en' }: { content: CharacterBuilderLandingContent; locale?: string }) {
   const c = content.studio;
   return <section className={styles.hero}>
@@ -30,9 +39,9 @@ export function CharacterBuilderHeroSection({ content, locale = 'en' }: { conten
         </div>
         <figure className={styles.casting}>
           <div className={styles.castingImages}>
-            <div className={styles.castSide}><Image src={CHARACTER_STUDIO_ART.marcel} alt="Marcel" fill sizes="(max-width: 700px) 28vw, 15vw" className={styles.cover} /><span>Marcel<small>{c.roles[0]}</small></span></div>
-            <div className={styles.castMain}><Image src={CHARACTER_STUDIO_ART.dixiePop} alt="Dixie Trouble" fill priority sizes="(max-width: 700px) 36vw, 20vw" className={styles.cover} /><span>Dixie<small>{c.roles[1]}</small></span></div>
-            <div className={styles.castSide}><Image src={CHARACTER_STUDIO_ART.vesper} alt="Vesper Velours" fill sizes="(max-width: 700px) 28vw, 15vw" className={styles.cover} /><span>Vesper<small>{c.roles[2]}</small></span></div>
+            <div className={styles.castSide}><Image src={CHARACTER_STUDIO_ART.marcel} alt="Marcel" fill sizes={CASTING_SIZES.marcel} className={styles.cover} /><span>Marcel<small>{c.roles[0]}</small></span></div>
+            <div className={styles.castMain}><Image src={CHARACTER_STUDIO_ART.dixiePop} alt="Dixie Trouble" fill priority sizes={CASTING_SIZES.dixie} className={styles.cover} /><span>Dixie<small>{c.roles[1]}</small></span></div>
+            <div className={styles.castSide}><Image src={CHARACTER_STUDIO_ART.vesper} alt="Vesper Velours" fill sizes={CASTING_SIZES.vesper} className={styles.cover} /><span>Vesper<small>{c.roles[2]}</small></span></div>
           </div>
           <figcaption>{c.castingCaption}<span aria-hidden="true">01 — 03</span></figcaption>
         </figure>

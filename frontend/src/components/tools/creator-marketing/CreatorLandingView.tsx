@@ -11,7 +11,7 @@ import { CreatorWorkflowDemo } from './CreatorWorkflowDemo.client';
 import { getVideoBlurChoicesCopy, VideoBlurChoices } from './VideoBlurChoices';
 import { VideoFocusIllustration } from './VideoFocusIllustration';
 import { ToolGuideBar } from '../landing/ToolGuideBar';
-import { CreatorArtwork } from './CreatorArtwork';
+import { CREATOR_HERO_SIZES, CreatorArtwork } from './CreatorArtwork';
 import { CreatorToolMark } from './CreatorIllustrations';
 import { getCreatorGuideCopy } from './creator-guide-intros';
 import { getCreatorMarketingCopy, getCreatorMarketingLabels } from './creator-copy';
@@ -45,15 +45,15 @@ export function CreatorLandingView({ id, locale, publicReleased = isCreatorToolP
   const motionCta = () => <Link className="creator-primary creator-primary--motion" href={`/app/tools/fix-blur?lang=${locale}`} prefetch={false}>{getVideoBlurChoicesCopy(locale).motionAction}<ArrowRight aria-hidden="true" size={20} /></Link>;
   return <div className="creator-tools-page" data-creator-tool={id} data-guide={guide ? 'v3' : undefined}>
     {guide && <ToolGuideBar locale={locale} active={id} current={content.name} all={labels.tools} />}
-    <section className={`creator-hero${hasIllustratedHero ? '' : ' creator-hero--editorial'}`}>
+    <section className={`creator-hero${hasIllustratedHero || focus ? '' : ' creator-hero--editorial'}`}>
       <div className="creator-hero-copy">
         {!guide && <nav className="creator-breadcrumb" aria-label={labels.tools}><a href={localizePathFromEnglish(locale, '/tools')}>{labels.tools}</a><span aria-hidden="true">/</span><span>{content.name}</span></nav>}
         <h1>{content.title}</h1>
         <p className="creator-intro">{content.intro}</p>
         <div className={focus ? 'creator-actions video-blur-actions' : 'creator-actions'}>{cta('creator_tool_hero')}{focus ? motionCta() : <a className="creator-text-link" href="#workflow">{labels.how}<ArrowDown aria-hidden="true" size={17}/></a>}</div>
       </div>
-      {hasIllustratedHero ? <figure className="creator-hero-art"><CreatorArtwork id={id} alt={toolDetail.artAlt} priority sizes="(max-width: 760px) 100vw, (max-width: 1100px) 54vw, 58vw"/><figcaption>{labels.illustration}</figcaption></figure> : null}
-      {focus ? <VideoFocusIllustration locale={locale} alt={toolDetail.artAlt} /> : null}
+      {hasIllustratedHero ? <figure className="creator-hero-art"><CreatorArtwork id={id} alt={toolDetail.artAlt} priority sizes={CREATOR_HERO_SIZES}/><figcaption>{labels.illustration}</figcaption></figure> : null}
+      {focus ? <div className="creator-demo-container"><VideoFocusIllustration locale={locale} alt={toolDetail.artAlt} /></div> : null}
       {videoHero ? <div className="creator-demo-container creator-video-hero"><CreatorWorkflowDemo id={id} labels={labels} locale={locale}/></div> : null}
     </section>
 

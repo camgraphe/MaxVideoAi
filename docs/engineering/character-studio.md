@@ -587,6 +587,14 @@ metadata titles/descriptions until a separately measured snippet change is appro
 The Outreach baseline and media provenance live in
 `docs/redesign/2026-11-05-character-studio-marketing/`.
 
+`CharacterBuilderLandingLeadSections.tsx` sizes each casting image from the
+height it fills with the CSS cover rule. Marcel uses a 900 × 502 landscape
+source inside a tall card. Sizing the file from the card width alone leaves
+143 source pixels for a 401 CSS pixel height at 1440 px. Keep the desktop and
+mobile aspect ratios in sync with `CASTING_SIZES` and verify the decoded
+dimensions of the selected response at 390 px and 1440 px. Only Dixie, the
+largest portrait, gets priority.
+
 Optional Recast demonstrations use `server/character-studio/marketing-demos.ts`.
 The public direct-membership playlist `character-studio-recast` owns placement;
 only the two reviewed independent marketing copies are projected to the client.
@@ -595,5 +603,5 @@ budget yields explicitly labeled frame images, not a disabled or fake player.
 Publishing those examples still uses the existing admin marketing-copy workflow;
 do not seed public production rows from the preview database. Manual playback
 uses `PublicVideoPlayer` and retains original fidelity, no preload and a deferred
-poster. The shared Tools catalogue and public hub show major workshops first,
-with Character Studio as their first workshop; quick tools remain below.
+poster. The shared Tools catalogue and public hub list Storyboard Maker, Character
+Studio, Recast and Camera angles together in the planning and casting group.

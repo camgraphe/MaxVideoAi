@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
-import { chromium } from '@playwright/test';
+import { chromium, webkit } from '@playwright/test';
 import { createCreatorMarketingFixture } from './helpers/creator-marketing-browser-fixture';
 
 test('creator landings show responsive art and truthful interactions on mobile and desktop', async () => {
@@ -171,4 +171,84 @@ test('the mobile Motion Transfer guide pairs the inputs before its full-width re
     await browser.close();
     await fixture.close();
   }
+});
+
+test('the focus guide shows one full image and lets readers compare a disclosed blur without requesting another file', async () => {
+  const fixture = await createCreatorMarketingFixture();
+  const browser = await chromium.launch();
+  try {
+    for (const [locale, width, disclosure] of [['en', 1440, /simulated/], ['fr', 390, /simulé/], ['es', 320, /simulado/]] as const) {
+      const page = await browser.newPage({ viewport: { width, height: 900 }, reducedMotion: 'reduce' });
+      const requests: string[] = [];
+      const errors: string[] = [];
+      page.on('request', request => {
+        if (request.resourceType() === 'image') requests.push(request.url());
+      });
+      page.on('pageerror', error => errors.push(error.message));
+      try {
+        await page.goto(`${fixture.url}/${locale}/video-focus-fix?guide=v3&released=1`);
+        await page.waitForFunction(() => (window as any).creatorReady);
+        const figure = page.locator('.video-focus-illustration');
+        const slider = figure.getByRole('slider');
+        assert.match(await figure.locator('figcaption').innerText(), disclosure);
+        const sources = await figure.locator('img').evaluateAll(nodes => nodes.map(node => {
+          const image = node as HTMLImageElement;
+          return image.complete && image.naturalWidth ? image.currentSrc : '';
+        }));
+        assert.ok(sources[0] && sources.length === 2 && sources[0] === sources[1]);
+        const picture = await figure.locator('.video-focus-split').boundingBox();
+        const title = await page.locator('h1').boundingBox();
+        assert.ok(picture && title && picture.x + picture.width <= width + 1);
+        assert.ok(width > 760 ? picture.x >= title.x + title.width && picture.y + picture.height < 900 : picture.y > title.y + title.height);
+        assert.ok(Number(sources[0].match(/-(\d+)\.webp/)?.[1]) >= picture.width, 'the clear side must not be enlarged');
+        for (const [key, side, percent] of [['Home','after',0], ['End','before',100], ['ArrowLeft','before',99]] as const) {
+          await slider.press(key);
+          assert.equal(await slider.inputValue(), String(percent));
+          assert.ok((await slider.getAttribute('aria-valuetext'))?.startsWith(String(percent)));
+          assert.equal(await figure.locator('.tool-image-comparison').getAttribute('data-side'), side);
+          assert.ok((await figure.locator('.tool-image-before').getAttribute('style'))?.includes(`${100 - percent}%`));
+          const knob = await figure.locator('.tool-image-divider span').boundingBox();
+          assert.ok(knob && knob.x >= picture.x && knob.x + knob.width <= picture.x + picture.width, 'both endpoints remain grabbable');
+        }
+        assert.equal(requests.filter(url => url === sources[0]).length, 1);
+        assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
+        assert.deepEqual(await page.evaluate(() => (window as any).creatorErrors), []);
+        assert.deepEqual(errors, []);
+      } finally { await page.close(); }
+    }
+  } finally { await browser.close(); await fixture.close(); }
+});
+
+test('a scrollbar at the tablet breakpoint cannot trigger a second hero download', async () => {
+  const fixture = await createCreatorMarketingFixture();
+  const browser = await webkit.launch();
+  try {
+    for (const [id, width, scale, expected] of [
+      ['video-focus-fix', 768, 1, 960], ['subtitles', 768, 2, 1536],
+      ['lip-sync', 820, 1, 640], ['lip-sync', 820, 2, 960],
+    ] as const) {
+      const page = await browser.newPage({ viewport: { width, height: 900 }, deviceScaleFactor: scale });
+      const transfers = new Set<string>();
+      page.on('request', request => {
+        if (request.url().includes(`/creator-art/${id}-`)) transfers.add(request.url());
+      });
+      try {
+        await page.goto(`${fixture.url}/en/${id}?guide=v3&released=1`);
+        const image = page.locator('.creator-hero img').first();
+        const source = () => image.evaluate(async node => {
+          const img = node as HTMLImageElement;
+          await img.decode();
+          return img.currentSrc;
+        });
+        const initial = await source();
+        assert.ok(initial.endsWith(`/${id}-${expected}.webp`), initial);
+        // The global stylesheet adds a 12px scrollbar after the preload scanner
+        // has already selected a candidate. The same image must cover both widths.
+        await page.addStyleTag({ content: '::-webkit-scrollbar { width: 12px }' });
+        await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+        assert.equal(await source(), initial);
+        assert.deepEqual([...transfers], [initial]);
+      } finally { await page.close(); }
+    }
+  } finally { await browser.close(); await fixture.close(); }
 });

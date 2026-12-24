@@ -1,0 +1,7 @@
+.tool-image-comparison { position: relative; overflow: hidden; width: 100%; container-type: inline-size; user-select: none; isolation: isolate; }
+.tool-image-comparison img { object-fit: cover; pointer-events: none; }
+.tool-image-before, .tool-image-range { position: absolute; inset: 0; }
+.tool-image-range { width: 100%; height: 100%; margin: 0; cursor: ew-resize; opacity: 0; touch-action: pan-y; z-index: 1; }
+.tool-image-divider { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: #fff; box-shadow: 0 0 8px #0006; pointer-events: none; }
+.tool-image-divider span { display: grid; place-items: center; position: absolute; top: var(--tool-grip-y, 50%); width: 38px; height: 38px; border-radius: 50%; background: #fff; color: #242820; transform: translate(-50%, -50%); box-shadow: 0 1px 9px #0e222653; }
+.tool-image-range:focus-visible + .tool-image-divider span { outline: 3px solid #fff; outline-offset: 3px; box-shadow: 0 0 0 4px #17242c; }
