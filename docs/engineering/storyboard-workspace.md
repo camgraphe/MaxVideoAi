@@ -497,6 +497,20 @@ the prompt and have no audio switch.
 
 ## Verification
 
+For a Git Preview, check the [Milo and Tools settings](../deployment/github-vercel.md#release-sequence)
+on the exact branch before the build. A working grid and image quotes can
+appear even when the assistant is disabled. On the English guest route,
+enter a sentence, select shot 3 and open **How does it work?** from the
+Milo header. Close the guide and verify that **Ask Milo** opens sign-in
+with the message, shot and timing intact. No media generation is needed.
+After a branch setting changes, repeat this on a fresh Git build.
+
+On each localized public guide, follow the shared `#storyboard-pricing`
+link. Check that the price link opens the editor in the same language,
+and compare the 4, 6 and 8 shot layouts in both orientations. The estimates
+under Milo come from the image pricing endpoint. Keep live amounts
+out of the indexable copy and test the paid confirmation with local doubles.
+
 The December 24 interaction check compared local production builds of
 `e101d21031cd` and the Milo changes on `db89fc2c12de`. Each viewport used
 five alternating Chromium runs per build after warmup, with a new browser
