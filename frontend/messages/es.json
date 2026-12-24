@@ -4554,6 +4554,7 @@
       "resetVideoPrompt": "Restaurar el prompt sugerido",
       "shotTiming": "Duración de los planos",
       "miloTextOnly": "Milo no tiene acceso a algunas imágenes. Solo las referencias verificadas acompañarán tu texto.",
+      "miloLoadingBoards": "Milo está cargando tu storyboard. Puedes seguir escribiendo.",
       "miloNeedsList": "Revisa la selección y los tiempos o pídele otra propuesta a Milo.",
       "boardLabel": "Tablero",
       "nextBoard": "Continuar en otro tablero",

@@ -867,6 +867,49 @@ test('one click prepares a wider shot without replacing the action or submitting
   } finally { await fixture.close(); }
 });
 
+async function holdBoardRefresh(page: Page) {
+  let release!: () => void;
+  const pending = new Promise<void>(resolve => { release = resolve; });
+  await page.route('**/api/media-library/recent-outputs*', async route => {
+    await pending;
+    await route.fallback();
+  }, { times:1 });
+  return release;
+}
+
+test('returning to the previous board during a refresh uses only its owned image for Milo', async () => {
+  const fixture = await startStoryboardBrowser();
+  const browser = await chromium.launch();
+  try {
+    for (const available of [true, false]) {
+      const page = await browser.newPage({ viewport:{ width:1280, height:880 } });
+      page.setDefaultTimeout(7500);
+      const { turns, history, submissions, errors } = await storyboardBrowserNetwork(page);
+      const initial = page.waitForResponse('**/api/media-library/recent-outputs*');
+      await page.goto(fixture.url + '/?example=high-tide');
+      await initial;
+      const release = await holdBoardRefresh(page);
+      const ask = button(page, 'Ask Milo');
+      try {
+        await button(page, /Create storyboard/).click();
+        await button(page, 'Next board').click();
+        await button(page, 'Back to the previous board').click();
+        await page.locator('[data-assistance-message]').fill('What is in this board?');
+        await expect(ask).toBeDisabled();
+        if (!available) history[0].ref.jobId = 'different-board';
+      } finally { release(); }
+      await expect(ask).toBeEnabled();
+      await expect(page.getByText('Some images are unavailable to Milo.', { exact:false })).toHaveCount(available ? 0 : 1);
+      await ask.click();
+      await expect.poll(() => turns.length).toBe(1);
+      assert.deepEqual(turns[0].draft.references.map(image => image.ref), available ? [history[0].ref] : []);
+      assert.equal(submissions.length,1);
+      assert.deepEqual(errors,[]);
+      await page.close();
+    }
+  } finally { await browser.close(); await fixture.close(); }
+});
+
 test('a 45 s project keeps three approved boards, three clocks and one complete export after reopening', { timeout: 75_000 }, async () => {
   const fixture = await startStoryboardBrowser();
   const browser = await chromium.launch();
@@ -882,9 +925,59 @@ test('a 45 s project keeps three approved boards, three clocks and one complete 
     await expect(page.locator('[data-storyboard-maker]')).toContainText('$0.81');
     await expect(page.locator('[data-storyboard-model]')).toHaveValue('happywan');
     assert.equal(submissions.length,0);
+    const message = page.locator('[data-assistance-message]');
+    const ask = button(page, 'Ask Milo');
+    let resumeHistory!: () => void;
     for (let i=0; i<3; i++) {
+      if (i===1) {
+        // The first board has an unsaved final cue. Keep the write in flight
+        // until we know the old board can no longer receive a message.
+        await message.fill('Keep this draft if the save fails');
+        let release!: () => void;
+        const pending = new Promise<void>(resolve => { release = resolve; });
+        await page.route('**/api/tools/storyboard/script', async route => {
+          await pending;
+          await route.fulfill({ status:503, json:{ ok:false } });
+        }, { times:1 });
+        const write = page.waitForRequest(req => req.method()==='PUT' && req.url().endsWith('/api/tools/storyboard/script'));
+        const before = turns.length;
+        await button(page, 'Next board').click();
+        await write;
+        try {
+          await expect(message).toBeDisabled();
+          await expect(ask).toBeDisabled();
+          await expect(button(page, 'Next board')).toBeDisabled();
+          await expect(button(page, 'Export to Create')).toBeDisabled();
+        } finally { release(); }
+        await expect(page.getByRole('alert')).toContainText('Could not save your script');
+        await expect(message).toBeEnabled();
+        await expect(message).toHaveValue('Keep this draft if the save fails');
+        await expect(videoText(page)).toHaveValue(/End the first part in darkness/);
+        assert.equal(turns.length,before);
+        assert.equal(submissions.length,1);
+        await message.fill('');
+      }
       if (i) await button(page, 'Next board').click();
-      await proposal(page, 'Write board ' + (i + 1));
+      const request = 'Write board ' + (i + 1);
+      if (i===2) {
+        // The freshly rendered second board is visible, but its owned image
+        // identity is still on the way. We can write immediately and send once.
+        const loading = page.getByText('Attaching your storyboard to Milo.', { exact:false });
+        const before = turns.length;
+        try {
+          await message.fill(request);
+          await expect(loading).toBeVisible();
+          await expect(ask).toBeDisabled();
+          await message.press('Enter');
+          await expect(message).toHaveValue(request);
+        } finally { resumeHistory(); }
+        await expect(ask).toBeEnabled();
+        await expect(loading).toHaveCount(0);
+        await expect(message).toHaveValue(request);
+        await ask.click();
+        await page.locator('[data-assistance-apply]').click();
+        assert.equal(turns.length,before + 1);
+      } else await proposal(page, request);
       const draft = turns.at(-1)!.draft;
       const scene = draft.storyboard!;
       assert.equal(scene.editor?.seconds, 15);
@@ -915,7 +1008,10 @@ test('a 45 s project keeps three approved boards, three clocks and one complete 
         assert.equal(previous.ref.jobId, submissions[i-1].jobId);
       }
       assert.equal(submissions.length,i);
-      if (i===1) await proposal(page, 'Write a line');
+      if (i===1) {
+        await proposal(page, 'Write a line');
+        resumeHistory = await holdBoardRefresh(page);
+      }
       if (i===2) await capture(page,'third-draft');
       await button(page, /Create storyboard/).click();
       await expect(button(page,'Next board')).toBeVisible();

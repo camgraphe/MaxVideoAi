@@ -30,6 +30,7 @@ type Props = {
   onUse: (scene: string) => void;
   onUseShot: (index: number, direction: string) => void;
   disabled: boolean;
+  loadingBoards: boolean;
   directions: string[];
   destination: DestinationProps;
   onCues: (cues: StoryboardCues) => void;
@@ -49,7 +50,7 @@ type Props = {
 /** The guest and the signed-in conversation use the very same Create input.
  * A guest message stays local until sign-in and an explicit send. */
 export function StoryboardSceneMilo({ copy, scene, milo, references, message, onMessage, onUse, onCues, onChanges,
-  result, directions, disabled, destination, onExample, illustration, onNew, selection, inputContext, onUseShot,
+  result, directions, disabled, loadingBoards, destination, onExample, illustration, onNew, selection, inputContext, onUseShot,
   onStory, onComplete, completing, revision }: Props) {
   const [help, setHelp] = useState(false);
   const helpButton = useRef<HTMLButtonElement>(null);
@@ -227,7 +228,7 @@ export function StoryboardSceneMilo({ copy, scene, milo, references, message, on
   };
   return <section className={v.milo} aria-label="Milo" data-scene-milo data-starting={!result && !selection}>
     {owner ? <StoryboardMiloWriter copy={copy} locale={milo.locale}
-      conversation={conversation} references={add} expectedImages={milo.inputs.length}
+      conversation={conversation} references={add} expectedImages={milo.inputs.length} loadingBoards={loadingBoards}
       onBlock={setWaiting} disabled={disabled} draft={draft} onChange={apply}
       context={planningContext(owner, scene, milo.config, milo.inputs)}>
       {null}

@@ -70,7 +70,7 @@ export function StoryboardDeskBar({ copy, history, blocked, open, create, next, 
     <button type="button" disabled={blocked} onClick={open} aria-haspopup="dialog" title={copy.boards} aria-label={copy.boards}>
       <History size={18}/><span>{copy.boards}</span>
     </button>
-    <button type="button" className={s.new} disabled={blocked} onClick={next ?? create} title={next ? copy.nextBoard : copy.newBoard} aria-label={next ? copy.nextBoardShort : copy.newBoard}>
+    <button type="button" className={s.new} disabled={blocked || saving} onClick={next ?? create} title={next ? copy.nextBoard : copy.newBoard} aria-label={next ? copy.nextBoardShort : copy.newBoard}>
       <Plus size={18}/><span>{next ? copy.nextBoardShort : copy.newBoard}</span>
     </button>
     <button className={s.exportBtn} type="button" disabled={!onExport || blocked || saving} aria-haspopup="dialog"

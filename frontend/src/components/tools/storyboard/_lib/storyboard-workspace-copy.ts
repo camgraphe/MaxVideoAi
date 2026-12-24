@@ -28,6 +28,7 @@ export const DEFAULT_STORYBOARD_COPY = {
   resetVideoPrompt: 'Restore suggested prompt',
   shotTiming: 'Shot timing',
   miloTextOnly: 'Some images are unavailable to Milo. Only verified references will accompany your text.',
+  miloLoadingBoards: 'Attaching your storyboard to Milo. You can keep typing.',
   miloNeedsList: 'Check the selected shots and timing or ask Milo for a revised suggestion.',
   boardLabel: 'Board',
   nextBoard: 'Continue on a new board',

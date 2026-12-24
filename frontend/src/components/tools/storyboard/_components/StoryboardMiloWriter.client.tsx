@@ -14,6 +14,7 @@ type Props = {
   locale: string;
   context: PromptAssistanceContext;
   expectedImages: number;
+  loadingBoards: boolean;
   disabled: boolean;
   onBlock: (value: boolean) => void;
   draft: string;
@@ -24,14 +25,15 @@ type Props = {
 };
 
 /** The same account, levels, review steps, reference checks and ledger as Create. */
-export function StoryboardMiloWriter({ copy, locale, conversation, references, context, expectedImages, disabled, onBlock, draft, onChange, children }: Props) {
+export function StoryboardMiloWriter({ copy, locale, conversation, references, context, expectedImages, loadingBoards, disabled, onBlock, draft, onChange, children }: Props) {
   return <div className="flex min-h-0 min-w-0 flex-1 flex-col" data-storyboard-milo={context.live?.surface}>
-    {expectedImages > (context.live?.references.length ?? 0) && <p className="text-xs text-text-secondary" role="status">{copy.miloTextOnly}</p>}
+    {expectedImages > (context.live?.references.length ?? 0) &&
+      <p className="text-xs text-text-secondary" role="status">{loadingBoards ? copy.miloLoadingBoards : copy.miloTextOnly}</p>}
     <Suspense fallback={<div className="flex items-center gap-2 p-4 text-sm" role="status"><Loader2 className="size-4 animate-spin" />Milo</div>}>
       <Composer locale={locale} conversation={conversation} renderReferences={references ? () => references : undefined}
         modelLabel={copy.title} context={context}
         draftText={draft} maxLength={2400} onApplyText={onChange}
-        blocked={disabled} onGenerationStateChange={state => onBlock(state.blocked)}>
+        blocked={disabled || loadingBoards} onGenerationStateChange={state => onBlock(state.blocked)}>
         {children}
       </Composer>
     </Suspense>

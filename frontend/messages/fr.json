@@ -4562,6 +4562,7 @@
       "resetVideoPrompt": "Rétablir le prompt proposé",
       "shotTiming": "Minutage des plans",
       "miloTextOnly": "Milo n’a pas accès à certaines images. Seules les références vérifiées accompagneront ton texte.",
+      "miloLoadingBoards": "Milo charge ton storyboard. Tu peux continuer à écrire.",
       "miloNeedsList": "Vérifie la sélection et les durées ou demande à Milo une nouvelle proposition.",
       "boardLabel": "Planche",
       "nextBoard": "Créer la planche suivante",

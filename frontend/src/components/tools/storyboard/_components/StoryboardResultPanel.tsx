@@ -109,7 +109,10 @@ export function StoryboardResultPanel(props: StoryboardResultPanelProps) {
 }
 
 function StoryboardDesk(props: StoryboardResultPanelProps) {
-  const { copy, selectedImage, builder, brief, activeJobId, running, review, script, milo, scriptSave, recentOutputs } = props;
+  const { copy, selectedImage, builder, brief, activeJobId, review, script, milo, scriptSave, recentOutputs } = props;
+  const savingScript = scriptSave.entry?.state === 'busy';
+  const advancing = savingScript && Boolean(scriptSave.entry?.advancing);
+  const running = props.running || advancing;
   const [promptEditor, openPrompt] = useState(0);
   const [drawer, showDrawer] = useState(false);
   const [exporting, showExport] = useState(false);
@@ -226,11 +229,13 @@ function StoryboardDesk(props: StoryboardResultPanelProps) {
   }, running);
 
   async function continueBoard() {
+    if (!props.onContinue || running || savingScript || !activeJobId) return;
     player.pause();
-    if (!props.onContinue || running || !activeJobId) return;
-    if (!scriptSave.matches(cut.savedScript) && !await scriptSave.save(cut.savedScript)) return;
     showDrawer(false);
-    props.onContinue(cut.savedScript, firstSecond);
+    // Keep the old desk mounted but prevent a message meant for the next board
+    // from going out with the previous board's images, cuts or time offset.
+    if (!scriptSave.matches(cut.savedScript) && !await scriptSave.save(cut.savedScript, 'next-board')) return;
+    if (panels.current) props.onContinue(cut.savedScript, firstSecond);
   }
   function showPrompt() {
     player.pause();
@@ -240,7 +245,7 @@ function StoryboardDesk(props: StoryboardResultPanelProps) {
   }
   const saveError = scriptSave.entry?.state === 'conflict' ? copy.saveConflict :
     scriptSave.entry?.state === 'error' ? copy.saveError : null;
-  const notice = submission.error ?? saveError ?? submission.message;
+  const notice = advancing ? copy.saving : submission.error ?? saveError ?? submission.message;
   const title = selectedImage && (current > 1 || total > 1) ? boardHeading(copy.boardLabel, board.durationSec, { number:current, startSec:firstSecond }) : sample
     ? props.example.title : props.previous ? copy.boardLabel + ' ' + scene.board : copy.storyTitle;
 
@@ -334,7 +339,8 @@ function StoryboardDesk(props: StoryboardResultPanelProps) {
     firstSecond, boards: script.plannedBoards,
   } };
   const chat = <StoryboardSceneMilo copy={copy} disabled={running || builder.references.uploading}
-    scene={context} milo={{ ...milo, inputs }}
+    scene={context} milo={{ ...milo, inputs }} loadingBoards={props.recentOutputsLoading &&
+      inputs.some((input, slot) => !input.ref && (input.board || (slot === 0 && previous)))}
     references={builder.references} message={brief.miloMessage} onMessage={brief.setMiloMessage}
     inputContext={inputContext} onUseShot={props.onDirectionChange} onStory={closeSelection}
     completing={completing} onComplete={complete}
@@ -371,7 +377,7 @@ function StoryboardDesk(props: StoryboardResultPanelProps) {
           {!demo && total > 1 && current <= total && (!selectedImage || current < total) &&
             <StoryboardSchedule current={current} total={total} duration={board.durationSec} copy={copy}
               estimate={props.estimateBoards(total)} starts={ancestors.map(item => item.end - item.start)}
-              onContinue={props.onContinue && !running ? continueBoard : undefined}/>}
+              onContinue={props.onContinue && !running && !savingScript ? continueBoard : undefined}/>}
           {props.previous ? <StoryboardContinuationPreview copy={copy} previous={props.previous} duration={props.durationSec}
             running={running} onBack={props.onCancelContinue}/> : (selectedImage || demo) && <StoryboardSequenceNav copy={copy}
             sequence={board.sequence} currentJobId={demo ? lineage[brief.sampleNumber - 1]?.jobId ?? null : activeJobId}
@@ -404,11 +410,13 @@ function StoryboardDesk(props: StoryboardResultPanelProps) {
         title={<StoryboardTitle copy={copy} title={title} sample={sample} name={script.name}
           onName={running || (selectedImage && !props.onContinue) ? undefined
             : name => selectedImage ? review.change({ name }) : brief.setName(name)} />}
-        notice={notice && <p className={s.notice} role={submission.error || saveError ? 'alert' : 'status'}>{notice}</p>}/>
+        notice={notice && <p className={s.notice} role={!advancing && (submission.error || saveError) ? 'alert' : 'status'}>{notice}</p>}/>
       <aside className={s.inspector} ref={panels} aria-label={copy.title}>
-        <StoryboardBuilderPanel {...builder} destination={destination} planner={chat} script={cut.savedScript} rates={rates} planned={planned}
-          saved={Boolean(selectedImage)} savedActions={savedActions}
-        />
+        <fieldset className="contents" disabled={advancing} aria-busy={advancing}>
+          <StoryboardBuilderPanel {...builder} destination={destination} planner={chat} script={cut.savedScript} rates={rates} planned={planned}
+            saved={Boolean(selectedImage)} savedActions={savedActions}
+          />
+        </fieldset>
       </aside>
     </div>
     {exporting && <StoryboardExport destination={destination} film={film} onFilm={props.onApplyFilm}
@@ -428,7 +436,7 @@ function StoryboardDesk(props: StoryboardResultPanelProps) {
         }}>{!selectedImage && props.usingExample ? copy.undoBrief : copy.viewDemo}</button>}
         {selectedImage && <button type="button" className={s.outline} onClick={newBoard}>{copy.newBoard}</button>}
         {selectedImage && <button type="button" onClick={props.onShowExample} className={s.inline}>{copy.sceneDraft}</button>}
-        {props.onContinue && <button type="button" className={s.smallPrimary} onClick={continueBoard}>{copy.nextBoard}</button>}
+        {props.onContinue && <button type="button" className={s.smallPrimary} disabled={running || savingScript} onClick={continueBoard}>{copy.nextBoard}</button>}
       </div>
       {milo.owner ? <StoryboardRecentRail locale={milo.locale} nameFor={review.nameFor} activeOutputId={props.activeRecentOutputId} copy={copy} loading={props.recentOutputsLoading}
         outputs={recentOutputs} onSelect={output => { showDrawer(false); if (!running) props.onSelectRecentOutput(output); }} /> :

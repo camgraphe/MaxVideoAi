@@ -402,6 +402,12 @@ The 45-second shortcut chooses three 15-second boards and HappyWan.
 The total shown for the plan is an estimate. Each image still needs an
 explicit approval at its own price. Next board keeps the conversation,
 saves any script changes and attaches the exact preceding sheet.
+While that save is pending the old board cannot receive a Milo message.
+A failed save keeps the edits and the unsent message on the current board.
+You can type on the next board while the library refreshes. Milo waits to
+send until the lookup finishes. Only the matching owned output can fill
+the preceding sheet's reference slot. If it is unavailable the composer
+indicates that only the verified images will accompany the text.
 New board starts a separate draft and clears the selected references.
 
 `storyboard-film-preview.ts` uses the saved script plus the review for each
