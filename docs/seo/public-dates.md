@@ -22,6 +22,12 @@ The English tools hub also tracks its link to the approved background
 change demonstration. A change to links on the source page does not advance
 the destinations' dates.
 
+Tool guides use the day already shown by `ToolCitation` on the canonical
+`WebPage`. The answer link may include a fragment. Keep that fragment out of
+the page URL. The public tools directory uses the same day for its visible
+label and `CollectionPage`. The public audit checks both surfaces in each
+published language. A service, tutorial step or example keeps its own metadata.
+
 The published index has six child files. Its entries must be at least as recent as their latest dated child. Both video files cover the same canonical URLs. Count each URL once. The Next route handlers own the public XML. The auxiliary build artifact from `next-sitemap` has automatic build dates disabled. No route needs Git history or source mtimes at runtime.
 
 Comparisons display a revision separately from price and score snapshots. Only authored recommendations qualify for the extra `Article` entity. Leave an unknown first publication date unset. Commercial and legal pages can expose a genuine `lastmod` without an artificial byline. The crawler audit checks visible dates and JSON-LD on the editorial collections and pages that declare a revision.

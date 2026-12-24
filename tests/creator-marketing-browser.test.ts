@@ -76,10 +76,16 @@ test('creator landings show responsive art and truthful interactions on mobile a
       await released.goto(`${fixture.url}/fr/subtitles?released=1`);
       assert.equal(await released.locator('a[href="/app/tools/subtitles?lang=fr"]').count(),2);
       const schemas=await released.locator('script[type="application/ld+json"]').evaluateAll(nodes=>nodes.map(node=>JSON.parse(node.textContent!)));
-      assert.deepEqual(schemas.map(schema=>schema['@type']),['BreadcrumbList','Service']);
-      assert.equal(schemas[0].itemListElement[2].item,'https://maxvideoai.com/fr/outils/subtitles');
-      assert.equal(schemas[1].url,'https://maxvideoai.com/fr/outils/subtitles');
-      assert.equal(schemas[1].offers,undefined);
+      assert.deepEqual(schemas.map(schema=>schema['@type']),['WebPage','BreadcrumbList','Service']);
+      const [guide, crumbs, service] = schemas;
+      const updated = released.locator('.tool-citation [data-page-update] time');
+      assert.ok(await updated.isVisible());
+      assert.equal(guide.dateModified, await updated.getAttribute('datetime'));
+      assert.equal(guide.inLanguage, 'fr');
+      assert.equal(guide.url, service.url);
+      assert.equal(crumbs.itemListElement[2].item,'https://maxvideoai.com/fr/outils/subtitles');
+      assert.equal(service.url,'https://maxvideoai.com/fr/outils/subtitles');
+      assert.equal(service.offers,undefined);
     } finally {await released.close();}
   } finally {await browser.close();await fixture.close();}
 });

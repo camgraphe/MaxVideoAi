@@ -22,6 +22,25 @@ import { toolDirectory, toolSections } from '../frontend/src/components/tools/to
 
 const origin = 'https://maxvideoai.com';
 const doc = (markup: string) => new JSDOM(markup).window.document;
+function assertGuideDate(page: Document, locale: (typeof locales)[number], englishPath: string) {
+  const canonical = origin + localizePathFromEnglish(locale, englishPath);
+  const day = publicPageDate(englishPath, locale);
+  assert.ok(day);
+  const dates = page.querySelectorAll('.tool-citation [data-page-update] time');
+  assert.equal(dates.length, 1, canonical);
+  assert.equal(dates[0].getAttribute('datetime'), day);
+  const webpages = [...page.querySelectorAll('script[type="application/ld+json"]')]
+    .map(node => JSON.parse(node.textContent!))
+    .filter(schema => schema['@type'] === 'WebPage');
+  assert.deepEqual(webpages, [{
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    url: canonical,
+    inLanguage: locale,
+    dateModified: day,
+  }], canonical);
+}
+
 const cssImports = async () => {
   const localRequire = createRequire(import.meta.url);
   const css = localRequire.extensions['.css'];
@@ -70,6 +89,8 @@ test('the public directory describes the visible cards in the same order and the
     assert.equal(cards.length, collection.mainEntity.numberOfItems);
     assert.equal(collection.url, origin + localizePathFromEnglish(locale, '/tools'));
     assert.equal(collection.inLanguage, locale);
+    assert.ok(collection.dateModified);
+    assert.equal(collection.dateModified, publicPageDate('/tools', locale));
     assert.equal(new Set(items.map(item => item.url)).size, items.length);
     items.forEach((item, index) => {
       assert.equal(item.position, index + 1);
@@ -93,7 +114,7 @@ test('each worked example has a stable fragment, visible text and a localized ne
       const own = '/tools/' + id;
       const link = section.querySelector('a[href="#' + fragment + '"]');
       assert.equal(link?.getAttribute('data-answer-url'), origin + localizePathFromEnglish(locale, own) + '#' + fragment);
-      assert.equal(section.querySelector('time')?.getAttribute('datetime'), publicPageDate(own, locale));
+      assertGuideDate(page, locale, own);
       const [path, anchor] = (locale !== 'en' && translatedPath || englishPath).split('#');
       const target = localizePathFromEnglish(locale, path) + (anchor ? '#' + anchor : '');
       assert.equal(section.querySelector('a')?.getAttribute('href'), target);
@@ -127,7 +148,7 @@ test('the public Recast comparison agrees with its localized schema, app link an
     assert.equal(comparison.querySelector('table')?.getAttribute('aria-labelledby'), comparison.querySelector('h2')?.id);
     assert.equal(comparison.querySelectorAll('tbody tr').length, 4);
     assert.equal(page.querySelectorAll('#compare-methods').length, 1);
-    assert.equal(page.querySelector('.tool-citation time')?.getAttribute('datetime'), publicPageDate('/tools/recast', locale));
+    assertGuideDate(page, locale, '/tools/recast');
     assert.equal(page.querySelectorAll('h1').length, 1);
     assert.equal(page.querySelector('input:checked')?.getAttribute('value'), 'match');
     assert.equal(page.querySelector('[data-analytics-tool-name="recast"]')?.getAttribute('href'), '/app/tools/character-builder?mode=recast&take=match&lang=' + locale);
@@ -136,7 +157,7 @@ test('the public Recast comparison agrees with its localized schema, app link an
     assert.match(rows[1].querySelector('td')!.textContent!, /45/);
     assert.match(rows[1].querySelectorAll('td')[1].textContent!, /30.*15.*30/);
     const json = [...page.querySelectorAll('script[type="application/ld+json"]')].map(e => JSON.parse(e.textContent!));
-    assert.deepEqual(json.map(item => item['@type']), ['BreadcrumbList', 'Service', 'HowTo']);
+    assert.deepEqual(json.map(item => item['@type']), ['BreadcrumbList', 'Service', 'HowTo', 'WebPage']);
     assert.equal(json[1].url, meta.alternates?.canonical);
     for (const step of json[2].step) assert.ok(page.getElementById(new URL(step.url).hash.slice(1))?.textContent?.includes(step.text));
   }
@@ -204,13 +225,13 @@ test('the public storyboard has six clean frames, an independent timeline and tw
     });
     assert.equal(page.querySelector('#storyboard-to-video [data-answer-url]')?.getAttribute('data-answer-url'),
       origin + localizePathFromEnglish(locale, '/tools/storyboard') + '#storyboard-to-video');
-    assert.equal(page.querySelector('.tool-citation time')?.getAttribute('datetime'), publicPageDate('/tools/storyboard', locale));
+    assertGuideDate(page, locale, '/tools/storyboard');
     assert.equal(page.querySelectorAll('#examples article a[href^="/video/"] img[loading="lazy"]').length, 3);
     assert.ok(page.querySelector('#video-prompt a[href="/app/tools/storyboard?example=high-tide&lang=' + locale + '"]'));
     assert.match(page.body.textContent!, /Milo/);
     assert.match(page.body.textContent!, /25 se/);
     const json = [...page.querySelectorAll('script[type="application/ld+json"]')].map(e => JSON.parse(e.textContent!));
-    assert.deepEqual(json.map(item => item['@type']), ['BreadcrumbList', 'Service', 'HowTo']);
+    assert.deepEqual(json.map(item => item['@type']), ['BreadcrumbList', 'Service', 'HowTo', 'WebPage']);
     assert.equal(json[1].url, origin + localizePathFromEnglish(locale, '/tools/storyboard'));
     for (const step of json[2].step) assert.ok(page.getElementById(new URL(step.url).hash.slice(1))?.textContent?.includes(step.text));
   }
@@ -243,6 +264,7 @@ test('the scene replacement tutorial exposes the steps and anchors a reader sees
     const steps = scripts.find(schema => schema['@type'] === 'HowTo').step;
     const crumbs = scripts.find(schema => schema['@type'] === 'BreadcrumbList').itemListElement;
     assert.equal(crumbs[2].item, origin + '/tools/video-background-changer');
+    assertGuideDate(page, 'en', '/tools/video-background-changer');
     assert.equal(page.querySelector('[data-answer-url]')?.getAttribute('data-answer-url'), crumbs[2].item + '#how-it-works');
     assert.equal(steps.length, 3);
     for (const [index, item] of steps.entries()) {
