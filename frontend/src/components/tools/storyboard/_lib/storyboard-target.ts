@@ -12,6 +12,7 @@ export function storyboardLaunchOptions(search: string): {
   destination: StoryboardPreset;
   example: boolean;
   feature?: true;
+  sampleNumber?: 2 | 3;
   rescue?: true;
   portrait?: true;
   cuts?: number[];
@@ -22,10 +23,12 @@ export function storyboardLaunchOptions(search: string): {
   const jobId = params.get('job');
   const example = !jobId && params.get('example') === 'high-tide';
   const feature = example && params.get('film') === '45';
+  const page = params.get('board');
   const cuts = params.get('cuts')?.slice(0, 60).split(',').map(Number);
   return {
     destination: getStoryboardDestination(target)?.id ?? (feature ? 'happywan' : 'universal'),
     ...(feature && { feature: true as const }),
+    ...(feature && (page === '2' || page === '3') && { sampleNumber: page === '2' ? 2 as const : 3 as const }),
     ...(validBoardJobId(jobId) && { jobId }),
     example,
     ...(example && params.get('orientation') === 'portrait' && { portrait: true as const }),
@@ -40,6 +43,7 @@ export function replaceStoryboardJob(jobId: string | null) {
   const url = new URL(window.location.href);
   if (validBoardJobId(jobId) || !jobId) {
     url.searchParams.delete('film');
+    url.searchParams.delete('board');
     url.searchParams.delete('cuts');
     url.searchParams.delete('example');
     url.searchParams.delete('revision');

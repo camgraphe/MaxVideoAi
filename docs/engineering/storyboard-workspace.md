@@ -29,8 +29,11 @@ Only those exact watch pages link back to this study.
 A fresh workspace opens a blank grid beside one Milo thread. Its controls
 and menu use the same shell and assistant components as Create. An explicit
 `?example=high-tide` loads the example. Adding `&revision=rescue&film=45`
-opens all three six-panel boards. Add `&orientation=portrait` to open the
-vertical version. The landscape sequels come from `--continue key.png gate.png`.
+opens all three six-panel boards. The guide links each chapter to its
+starting position with `&board=1`, `&board=2` or `&board=3`. These selectors
+are local to the example film and never select an account job. The three
+locations have distinct art direction. Add `&orientation=portrait` for
+the vertical version. Landscape sources use `--landscape-sheets`.
 For portrait use `--portrait-sheets opening.png pair.png key.png gate.png four.png eight.png`.
 The source art is composed for each grid, with the two replacement stills
 side by side. The script checks aspect ratio before resizing a complete sheet.

@@ -98,7 +98,7 @@ function OwnedStoryboardWorkspace({ auth }: { auth: ReturnType<typeof useRequire
 
   const lengthPreset = useMemo(() => getStoryboardLengthPreset(lengthPresetId), [lengthPresetId]);
   const frameCount = lengthPreset.frameCount;
-  const brief = useStoryboardBrief(locale, frameCount, launch.example, launch.cuts, launch.rescue, launch.feature);
+  const brief = useStoryboardBrief(locale, frameCount, launch);
   const durationSec = brief.duration;
   const { prompt: { action, dialogue, visualNotes }, directions, style } = brief;
   const subject = brief.prompt.subject.trim() || directions.find(text => text.trim()) || '';

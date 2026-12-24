@@ -472,6 +472,11 @@ test('launch options keep video choice independent of the legacy image bundle', 
   });
   assert.equal(storyboardLaunchOptions('?target=happywan').destination, 'happywan');
   assert.equal(storyboardLaunchOptions('?target=arbitrary').destination, 'universal');
+  assert.equal(storyboardLaunchOptions('?example=high-tide&film=45&board=2').sampleNumber, 2);
+  assert.equal(storyboardLaunchOptions('?example=high-tide&film=45&board=3').sampleNumber, 3);
+  assert.equal(storyboardLaunchOptions('?example=high-tide&film=45&board=4').sampleNumber, undefined);
+  assert.equal(storyboardLaunchOptions('?example=high-tide&board=2').sampleNumber, undefined);
+  assert.equal(storyboardLaunchOptions('?job=user-board&example=high-tide&film=45&board=2').sampleNumber, undefined);
 });
 
 test('storyboard prompt carries dialogue into metadata rows without drawing thumbnail captions', async () => {

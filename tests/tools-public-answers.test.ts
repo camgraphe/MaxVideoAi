@@ -176,8 +176,10 @@ test('the public storyboard has six clean frames, an independent timeline and tw
     const beats = [...film.querySelectorAll('li')];
     assert.deepEqual(beats.map(row => row.querySelector('strong')?.textContent), ['0–15 s','15–30 s','30–45 s']);
     assert.ok(beats.every(row => row.querySelector('img')?.getAttribute('loading') === 'lazy'));
-    assert.equal(film.querySelector('a')?.getAttribute('href'),
-      '/app/tools/storyboard?example=high-tide&revision=rescue&film=45&lang=' + locale);
+    const filmLink = '/app/tools/storyboard?example=high-tide&revision=rescue&film=45&lang=' + locale;
+    assert.equal(film.querySelector('a')?.getAttribute('href'), filmLink);
+    assert.deepEqual(beats.map(row => row.querySelector('a')?.getAttribute('href')),
+      [1,2,3].map(n => filmLink + '&board=' + n));
     assert.doesNotMatch(page.body.textContent!, /In Shots,|Dans Plans,|En Planos,|separately generated HD|4 shots for 6 seconds/);
     const second = page.getElementById('continue-storyboard')!;
     assert.equal(page.querySelector('a[href="#continue-storyboard"]')?.getAttribute('href'), '#continue-storyboard');

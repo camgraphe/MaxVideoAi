@@ -6,6 +6,7 @@ import type { StoryboardLayout } from '@/lib/storyboard-grid';
 import { retimeStoryboardCuts, storyboardCuts } from '@/lib/storyboard-timing';
 import { storyboardExample } from '@/lib/storyboard-example';
 import type { StoryboardStyle } from '../_lib/storyboard-prompt';
+import type { storyboardLaunchOptions } from '../_lib/storyboard-target';
 import type { StoryboardFrameCount } from '../_lib/storyboard-templates';
 import type { StoryboardOptionalField } from '../_components/StoryboardBuilderPanel';
 
@@ -45,14 +46,16 @@ function exampleBrief(locale: string, rescue = false, number = 1): Brief {
   };
 }
 
-export function useStoryboardBrief(locale: string, count: StoryboardFrameCount, startWithExample: boolean, initialCuts?: number[], rescue = false, feature = false) {
+export function useStoryboardBrief(locale: string, count: StoryboardFrameCount, launch: ReturnType<typeof storyboardLaunchOptions>) {
+  const { example: startWithExample, feature, cuts: initialCuts, rescue, sampleNumber: initialBoard = 1 } = launch;
   const alternate = useMemo(() => storyboardExample(locale, 6, true), [locale]);
   const layout: StoryboardLayout = 'visual';
-  const [sampleNumber, setSampleNumber] = useState<PlannedBoards>(1);
+  const [sampleNumber, setSampleNumber] = useState<PlannedBoards>(initialBoard);
   const [pages, setPages] = useState<Brief[]>(() => feature
-    ? [1, 2, 3].map(n => ({ ...exampleBrief(locale, n === 1 && rescue, n), duration: 15, plannedBoards: 3 })) : []);
-  const [brief, setBrief] = useState<Brief>(() => startWithExample
-    ? { ...exampleBrief(locale, rescue), ...(feature && { duration: 15, plannedBoards: 3 as const }), ...(initialCuts && { timing: { 6: initialCuts } }) } : blank);
+    ? [1, 2, 3].map(n => ({ ...exampleBrief(locale, n === 1 && rescue, n), duration: 15, plannedBoards: 3,
+      ...(n === 1 && initialCuts && { timing: { 6: initialCuts } }) })) : []);
+  const [brief, setBrief] = useState<Brief>(() => pages[initialBoard - 1] ?? (startWithExample
+    ? { ...exampleBrief(locale, rescue), ...(initialCuts && { timing: { 6: initialCuts } }) } : blank));
   const [previous, setPrevious] = useState<Brief | null>(startWithExample ? blank : null);
   const [activeOptionalField, setField] = useState<StoryboardOptionalField | null>(null);
   const directions = brief.byLength[count] ?? [];
@@ -84,7 +87,7 @@ export function useStoryboardBrief(locale: string, count: StoryboardFrameCount, 
       }
       // Drop inherited example art direction, including inactive shot counts.
       // Keep every authored line and the previous draft for Restore.
-      const inherited = exampleBrief(locale);
+      const inherited = exampleBrief(locale, false, sampleNumber);
       const byLength = { ...current.byLength };
       for (const n of [4, 6, 8] as const) {
         if (byLength[n]) byLength[n] = byLength[n]?.map((text, i) =>
@@ -157,7 +160,7 @@ export function useStoryboardBrief(locale: string, count: StoryboardFrameCount, 
     cuts, setCuts: (value: number[]) => update({ duration, timing: { ...brief.timing, [count]: value } }),
     setDirections: (value: string[]) => update({ byLength: { ...brief.byLength, [count]: value } }),
     toggleRescue: () => {
-      if (!previous || !canPreview || count !== 6) return;
+      if (!previous || !canPreview || count !== 6 || sampleNumber !== 1) return;
       update({ byLength: { ...brief.byLength, 6: storyboardExample(locale, 6, !example.rescue).directions } });
     },
     example, canPreview, directions, setDirection, toggleExample, usingExample: Boolean(previous),

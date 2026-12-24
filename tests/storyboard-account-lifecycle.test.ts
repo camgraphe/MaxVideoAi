@@ -487,3 +487,33 @@ test('changing grid sizes keeps the most recent shots and dialogue even when ski
     assert.equal(f.w.resultPanel.brief.cues[7].line, cue.line);
   } finally { await f.close(); }
 });
+
+test('a public chapter opens the requested scene, keeps all three references and drops inherited directions on replacement', async () => {
+  const f = await mountStoryboard({userId:null, search:'?example=high-tide&revision=rescue&film=45&orientation=portrait&board=2'});
+  try {
+    const current = () => f.w.resultPanel.brief;
+    const select = (n: number) => f.w.fx.act(async () => current().openSample(n));
+    assert.equal(current().sampleNumber, 2);
+    assert.equal(current().canPreview, true);
+    assert.equal(current().example.part, 'key');
+    assert.equal(current().duration, 15);
+    assert.equal(current().samplePages.length, 3);
+    assert.equal(new Set(current().samplePages.map((p: any) => p.visualNotes)).size, 3);
+    assert.equal(f.w.builder.output.storyboardOrientation, 'portrait');
+    await select(1);
+    assert.equal(current().example.rescue, true);
+    await select(3);
+    assert.equal(current().example.part, 'gate');
+    assert.doesNotMatch(current().prompt.visualNotes, /station/i);
+    await f.w.fx.act(async () => current().setDirection(3, 'Keep my own shot'));
+    await f.edit('Two strangers cross a desert');
+    assert.deepEqual([...current().directions], ['', '', '', 'Keep my own shot', '', '']);
+    assert.equal(current().prompt.visualNotes, '');
+    assert.equal(current().canPreview, false);
+    await f.w.fx.act(async () => f.w.resultPanel.onNewBoard());
+    assert.equal(f.w.location.search, '');
+    assert.equal(current().samplePages.length, 0);
+    assert.equal(current().sampleNumber, 1);
+    assert.ok(f.w.requests.every((r:any) => r.url === '/api/images/estimate'));
+  } finally { await f.close(); }
+});

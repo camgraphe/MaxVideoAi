@@ -16,7 +16,7 @@ import styles from './storyboard-guide.module.css';
 const copy = {
   en: {
     filmTitle: 'How do I plan a 45-second AI video?',
-    filmBody: 'Split the story into three 15-second boards. In High Tide, the courier jumps aboard, takes the key and opens the gates. The 18 shots share one video prompt. Each cut names its reference image and panel.',
+    filmBody: 'Split the story into three 15-second boards. In High Tide, a conductor pulls the courier aboard. She takes his key and opens the gates. The 18 shots share one video prompt. Each cut names its reference image and panel.',
     filmAction: 'Open the 45-second storyboard',
     question: 'How do I turn a storyboard into a video?',
     answer: 'Use the full storyboard as an image reference. Give each panel a time range, a camera angle and one visible action. In the original High Tide edit, panel 4 runs from 5 to 6.5 seconds. The camera drops to the courier’s boots as she hits the water. In panel 5, she reaches the door.',
@@ -60,22 +60,25 @@ const copy = {
 
 function StoryboardFilmStudy({ locale }: { locale: AppLocale }) {
   const c = copy[locale];
+  const href = `/app/tools/storyboard?example=high-tide&revision=rescue&film=45&lang=${locale}`;
   return <section className={styles.film} id="storyboard-45-seconds" aria-labelledby="storyboard-film-title">
     <div>
       <h2 id="storyboard-film-title">{c.filmTitle}</h2>
       <p>{c.filmBody}</p>
-      <Link href={`/app/tools/storyboard?example=high-tide&revision=rescue&film=45&lang=${locale}`} prefetch={false}>
+      <Link href={href} prefetch={false}>
         {c.filmAction} <ArrowUpRight size={17} aria-hidden />
       </Link>
     </div>
     <ol>
-      {[4, 1, 2].map((panel, i) => {
+      {[2, 0, 2].map((panel, i) => {
         const board = storyboardExample(locale, 6, i === 0, i + 1);
         const still = board.shots[panel];
         return <li key={i}>
-          <StoryboardSampleFrame index={panel} rescue={board.rescue} part={board.part}
-            alt={still.beat} sizes="(max-width: 760px) 60vw, (min-width: 1580px) 560px, 36vw" />
-          <strong>{i * 15}–{(i + 1) * 15} s</strong> <span>{board.title}</span>
+          <Link href={href + '&board=' + (i + 1)} prefetch={false}>
+            <StoryboardSampleFrame index={panel} rescue={board.rescue} part={board.part}
+              alt={still.beat} sizes="(max-width: 850px) 60vw, (min-width: 1580px) 560px, 36vw" />
+            <strong>{i * 15}–{(i + 1) * 15} s</strong> <span>{board.title} <ArrowUpRight size={14} aria-hidden /></span>
+          </Link>
         </li>;
       })}
     </ol>

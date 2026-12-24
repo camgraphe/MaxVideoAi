@@ -62,7 +62,8 @@ const RESCUE = {
 
 const SEQUEL = {
   en: {
-    key: { title: 'The key', subject: 'On the last train, a conductor gives the courier a key shaped like the manta ray.', beats: [
+    key: { title: 'The key', subject: 'On the last train, a conductor gives the courier a key shaped like the manta ray.',
+      notes: 'Inside a vintage railway carriage. Keep the red seats, the amber overhead lights, the wet windows and the aisle between the two figures visible.', beats: [
       ['Two-shot', 'The soaked courier stops in the aisle. The conductor leans in.'],
       ['Over her shoulder', 'He holds up a brass key in the shape of the ray.'],
       ['Reverse angle', 'A flicker of recognition crosses her face. She nods.'],
@@ -70,7 +71,8 @@ const SEQUEL = {
       ['Tracking', 'She races down the aisle, leaving him behind.'],
       ['At the controls', 'She slides the brass key into the lock beside the controls.'],
     ] },
-    gate: { title: 'Open water', subject: 'The courier throws the switch. The train and the manta ray escape through the floodgates.', beats: [
+    gate: { title: 'Open water', subject: 'The courier throws the switch. The train and the manta ray escape through the floodgates.',
+      notes: 'In the cab, then outside on the ocean viaduct. Keep the brass controls and the arc of the track as the storm gives way to sunlight.', beats: [
       ['In the cab', 'She grips the brass lever and pulls it back.'],
       ['Overhead', 'The points slide across the wet rails. The train changes course.'],
       ['Wide shot', 'The train crosses the viaduct. The ray soars beside it.'],
@@ -80,7 +82,8 @@ const SEQUEL = {
     ] },
   },
   fr: {
-    key: { title: 'La clé', subject: 'Dans le dernier train, le contrôleur remet à la coursière une clé en forme de raie manta.', beats: [
+    key: { title: 'La clé', subject: 'Dans le dernier train, le contrôleur remet à la coursière une clé en forme de raie manta.',
+      notes: 'Dans une voiture ancienne, garder les sièges rouges, les plafonniers ambrés, la pluie aux vitres et l’allée entre les deux personnages.', beats: [
       ['Plan à deux', 'La coursière trempée s’arrête dans l’allée. Le contrôleur se penche vers elle.'],
       ['Par-dessus l’épaule', 'Il lève une clé de laiton qui a la forme de la raie.'],
       ['Contrechamp', 'Elle reconnaît la silhouette et acquiesce.'],
@@ -88,7 +91,8 @@ const SEQUEL = {
       ['Travelling', 'Elle file le long du couloir en le laissant derrière elle.'],
       ['Aux commandes', 'Elle introduit la clé dans la serrure du poste de conduite.'],
     ] },
-    gate: { title: 'Le large', subject: 'La coursière actionne le levier. Le train et la raie manta s’échappent par les portes du barrage.', beats: [
+    gate: { title: 'Le large', subject: 'La coursière actionne le levier. Le train et la raie manta s’échappent par les portes du barrage.',
+      notes: 'En cabine puis sur le viaduc en pleine mer. Conserver les commandes de laiton et la courbe des rails quand le soleil perce les nuages.', beats: [
       ['En cabine', 'Elle saisit le levier de laiton et le tire vers elle.'],
       ['Vue du dessus', 'L’aiguille glisse sur les rails mouillés. Le train change de voie.'],
       ['Plan large', 'Le train traverse le viaduc. La raie le survole.'],
@@ -98,7 +102,8 @@ const SEQUEL = {
     ] },
   },
   es: {
-    key: { title: 'La llave', subject: 'En el último tren, el revisor le da a la mensajera una llave en forma de mantarraya.', beats: [
+    key: { title: 'La llave', subject: 'En el último tren, el revisor le da a la mensajera una llave en forma de mantarraya.',
+      notes: 'Dentro de un vagón antiguo. Mantén los asientos rojos, las lámparas de luz ámbar, las ventanas mojadas y el pasillo que separa a los dos personajes.', beats: [
       ['Plano de dos', 'La mensajera se detiene empapada en el pasillo. El revisor se acerca.'],
       ['Sobre el hombro', 'Él levanta una llave de latón con la silueta de la mantarraya.'],
       ['Contraplano', 'Ella reconoce la silueta y asiente.'],
@@ -106,7 +111,8 @@ const SEQUEL = {
       ['Travelling', 'Ella corre por el pasillo y lo deja atrás.'],
       ['En los mandos', 'Mete la llave en la cerradura de la cabina.'],
     ] },
-    gate: { title: 'Mar abierto', subject: 'La mensajera tira de la palanca. El tren y la mantarraya escapan por las compuertas.', beats: [
+    gate: { title: 'Mar abierto', subject: 'La mensajera tira de la palanca. El tren y la mantarraya escapan por las compuertas.',
+      notes: 'En la cabina y luego en el viaducto sobre el mar. Mantén los mandos de latón y la curva de los rieles al salir el sol tras la tormenta.', beats: [
       ['En la cabina', 'Agarra la palanca de latón y tira hacia ella.'],
       ['Plano cenital', 'La aguja se desliza sobre los rieles mojados. El tren cambia de vía.'],
       ['Plano general', 'El tren cruza el viaducto. La mantarraya vuela a su lado.'],
@@ -127,7 +133,7 @@ export function storyboardExample(locale: string, count = 6, retouched = false, 
     const shots = continuation.beats.map(([label, beat]) => ({
       label, beat, src: `/assets/tools/atelier-v1/high-tide-6-landscape-${part}.webp`, position: '50% 50%',
     }));
-    return { ...scene, title: continuation.title, subject: continuation.subject, rescue: false, part,
+    return { ...scene, title: continuation.title, subject: continuation.subject, notes: continuation.notes, rescue: false, part,
       shots, directions: shots.map(shot => `${shot.label} — ${shot.beat}`) };
   }
   const rescue = retouched && count === 6;
