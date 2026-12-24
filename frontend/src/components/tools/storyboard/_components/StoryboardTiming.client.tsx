@@ -61,7 +61,9 @@ export function StoryboardTransport({ copy, player, cuts, disabled, onChange, fo
   </div>;
 }
 
-export function StoryboardTiming({ copy, player, cuts, disabled, onChange, onDrag }: Props) {
+export function StoryboardTiming({ copy, player, cuts, disabled, onChange, onDrag, selected, onSelect }: Props & {
+  selected?: number[]; onSelect?: (index: number) => void;
+}) {
   const track = useRef<HTMLDivElement>(null);
   const drag = useRef<{ id: number; index: number; offset: number; startX: number; moved: boolean; start: number[] } | null>(null);
   const [fine, setFine] = useState<{ index: number; anchor: string }>();
@@ -162,7 +164,8 @@ export function StoryboardTiming({ copy, player, cuts, disabled, onChange, onDra
       {cuts.slice(0, count).map((value, i) => {
         const duration = cuts[i + 1] - value;
         const caption = `${copy.shotLabel} ${i + 1} · ${shotTime(cuts, i)}`;
-        return <button key={i} type="button" aria-pressed={i === current} onClick={() => player.select(i)}
+        return <button key={i} type="button" aria-pressed={selected ? selected.includes(i + 1) : i === current}
+          aria-current={i === current ? 'step' : undefined} onClick={() => (onSelect ?? player.select)(i)}
           className={styles.segment} title={caption} aria-label={caption} style={{ left: hundred(value / end), width: hundred(duration / end) }}>
           <b>{shotNumber(i + 1)}</b><span>{Math.round(duration * 10) / 10}s</span>
         </button>;

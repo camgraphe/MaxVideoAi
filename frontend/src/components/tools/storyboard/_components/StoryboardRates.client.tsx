@@ -15,6 +15,7 @@ type Props = {
   editRate: ReturnType<typeof useStoryboardPricing>['editRate'];
   showRates: () => void;
   scriptView: boolean;
+  showEditPrice?: boolean;
   separatePrice?: string | null;
   onRetry: () => void;
   unavailable: boolean;
@@ -23,7 +24,7 @@ type Props = {
 /** A selection of several panels is a single provider operation. The exact
  * price above the form and the submission both come from the same quote. */
 export function StoryboardRates({ copy, boardPrice, dimensions, editPrice, quantity, count, editRate, showRates,
-  scriptView, separatePrice, onRetry, unavailable }: Props) {
+  scriptView, showEditPrice, separatePrice, onRetry, unavailable }: Props) {
   const panelId = useId();
   const [expanded, setExpanded] = useState(false);
   const label = (n: number) => !n ? copy.wholeRate : n === 1 ? copy.revisionRate :
@@ -38,9 +39,9 @@ export function StoryboardRates({ copy, boardPrice, dimensions, editPrice, quant
       {boardPrice ? <><span>{copy.boardRate} <strong>{boardPrice}</strong></span>
         <span>{copy.editRateOne} <strong>{editPrice}</strong></span>
         <span>{copy.editRateTwo} <strong>{price(2)}</strong></span></> :
-        <><span className={scriptView || unavailable ? undefined : 'sr-only'} aria-live="polite">
+        <><span className={scriptView || unavailable || showEditPrice ? undefined : 'sr-only'} aria-live="polite">
             {copy.editTotal} · {label(quantity)} <strong>{editPrice}</strong></span>
-          {scriptView ? <span>{copy.freePrompt}</span> : !unavailable && <span>
+          {scriptView ? <span>{copy.freePrompt}</span> : !unavailable && !showEditPrice && <span>
             {separatePrice ? copy.separatePrice.replace('{count}', String(quantity)).replace('{total}', separatePrice)
               : !quantity ? copy.originalKept : quantity === 1 ? copy.freeChanges : copy.onePrice}
           </span>}</>}

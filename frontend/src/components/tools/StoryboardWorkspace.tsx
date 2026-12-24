@@ -115,7 +115,7 @@ function OwnedStoryboardWorkspace({ auth }: { auth: ReturnType<typeof useRequire
   const selectedImage = previewingTemplate ? null : selectedRecentImage ?? generatedImage;
   const [draftKey, setDraftKey] = useState(0);
   const review = useStoryboardReview(selectedImageJobId ?? selectedImage?.url ?? storyboardDraftKey(draftKey, frameCount, storyboardOrientation, brief.usingExample, brief.sampleNumber));
-  useStoryboardGuestDraft(user?.id, (draft) => {
+  const guestTarget = useStoryboardGuestDraft(user?.id, (draft) => {
     brief.restore(draft);
     setLengthPresetId(draft.length);
     setStoryboardOrientation(draft.orientation);
@@ -388,7 +388,7 @@ function OwnedStoryboardWorkspace({ auth }: { auth: ReturnType<typeof useRequire
       />
     </>}>
       <StoryboardResultPanel
-        builder={builder} script={script} scriptSave={scriptSave} draftKey={draftKey}
+        builder={builder} script={script} scriptSave={scriptSave} draftKey={draftKey} guestTarget={guestTarget}
         brief={brief} onNewBoard={newBoard} onRestoreConfiguration={value => {
           setLengthPresetId(value.length); setStoryboardOrientation(value.orientation); setStoryboardTier(value.tier);
           setDestination(value.destination);

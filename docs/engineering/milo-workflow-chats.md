@@ -40,6 +40,16 @@ selection, dialogue, sound and the timed prompt in Storyboard Maker.
 reference picker and transcript with its optional inline conversation
 enabled. Only the current reviewed cut appears in the thread. Apply
 changes text or prepares an edit for review. It never submits media.
+The composer shows the selected shot and its current time range just
+above the message. Changing the selection keeps the unsent message.
+Plan the rest prepares a request scoped to the missing shots. The user
+can edit or discard it before sending. The response is still a proposal.
+Show a valid list directly in the transcript with the current cut ranges
+and a single approval action. Never write these rows into the storyboard
+before approval. If there is already a renderable draft, the secondary
+creation action indicates that it would use the current version without
+the proposed changes. After approval, position the transcript on the resulting
+document or the priced correction fields. The user's timeline stays put.
 For a new project, retire the active draft and create a fresh session.
 Continue, model changes, attachments, retiming and 16:9 / 9:16 switches
 stay in the conversation. The historical `image:storyboard-voice` and
@@ -78,8 +88,12 @@ up to two missing ancestors by their stored owner-scoped job IDs. Never
 infer a reference from a URL or join across a missing board.
 
 `storyboard-conversation.ts` checks a replacement before the Apply action.
-Numbered visual rows must cover the current count in order, at most 150
-characters each. Selection limits the accepted changes. Audio uses one
+Without a selection, numbered visual rows must cover the current count
+in order. With a selection, use exactly those shot numbers in ascending
+order. Keep the original numbering even for a single shot. The reader
+also accepts a complete list from an older conversation and applies only
+the selected rows. Each visual direction has a 150-character limit.
+Audio uses one
 `AUDIO 3 | speaker | spoken words | sound` or `SILENCE 3` line per affected
 shot. Blank audio fields clear a cue. A replacement video prompt must keep
 the exact bracketed times and cells and all unselected shot lines. Invalid

@@ -311,9 +311,10 @@ test('one-use guest storyboard continuation restores text and settings without f
   const { stageGuestCreation } = await import('../frontend/lib/guest-creation-continuation');
   const f = await mountStoryboard({ userId: null });
   const scene = { subject: 'A new guest scene', action: 'Starting on the platform', visualNotes: 'Teal', dialogue: 'All aboard',
+    miloMessage: 'Show her looking back.',
     style: 'ugc', byLength: { 4: ['A', 'B', 'C', 'D'], 8: ['1','2','3','4','5','6','7','8'] } };
   const prompt = { base: 'Initial text', text: 'My edited script' };
-  const draft = { brief: scene, prompt, previous: null, length: 'short', orientation: 'portrait', tier: 'hd', bundle: 'kling', destination: 'kling-v4' };
+  const draft = { brief: scene, miloSelection:[3], prompt, previous: null, length: 'short', orientation: 'portrait', tier: 'hd', bundle: 'kling', destination: 'kling-v4' };
   try {
     assert.equal(stageGuestCreation(f.w.sessionStorage, '/app/tools/storyboard', JSON.stringify(draft), 'single-token'), true);
     f.w.history.replaceState({}, '', '/app/tools/storyboard?continueDraft=single-token');
@@ -327,6 +328,10 @@ test('one-use guest storyboard continuation restores text and settings without f
     assert.equal(f.w.resultPanel.review.current.prompts['kling-v4'].text, prompt.text);
     assert.equal(f.w.resultPanel.plan.shots[0].direction, 'A');
     assert.equal(f.w.resultPanel.plan.shots.length, 4);
+    assert.equal(f.w.resultPanel.brief.miloMessage, scene.miloMessage);
+    assert.deepEqual(Array.from(f.w.resultPanel.guestTarget.shots), [3]);
+    await f.w.fx.act(async () => f.w.resultPanel.guestTarget.consume());
+    assert.equal(f.w.resultPanel.guestTarget, undefined);
     await f.w.fx.act(async () => f.w.builder.output.onLengthPresetSelect('long'));
     assert.equal(f.w.resultPanel.review.current, undefined);
     assert.equal(f.w.resultPanel.plan.shots[7].direction, '8');
@@ -337,6 +342,12 @@ test('one-use guest storyboard continuation restores text and settings without f
     f.w.history.replaceState({}, '', '/app/tools/storyboard?continueDraft=single-token');
     await f.auth('account-C');
     assert.equal(f.w.builder.prompt.subject, '');
+    assert.equal(f.w.resultPanel.guestTarget, undefined);
+    stageGuestCreation(f.w.sessionStorage, '/app/tools/storyboard', JSON.stringify({ ...draft, miloSelection: [6] }), 'invalid-target');
+    f.w.history.replaceState({}, '', '/app/tools/storyboard?continueDraft=invalid-target');
+    await f.auth('account-with-short-grid');
+    assert.equal(f.w.resultPanel.guestTarget, undefined);
+    assert.equal(f.w.resultPanel.brief.miloMessage, scene.miloMessage);
     const untrusted = { ...draft, imageUrl: 'https://private.invalid/other-account.jpg', pricingSnapshot: { totalCents: 0 } };
     stageGuestCreation(f.w.sessionStorage, '/app/tools/storyboard', JSON.stringify(untrusted), 'malformed');
     f.w.history.replaceState({}, '', '/app/tools/storyboard?continueDraft=malformed');

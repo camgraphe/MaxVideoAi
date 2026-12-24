@@ -1,7 +1,7 @@
 'use client';
-import { Fragment, useEffect, useId, useRef, useState, type ReactNode, type RefObject } from 'react';
+import { Fragment, useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { DictationButton } from '@/components/composer/DictationButton.client';
-import { ArrowUp, ArrowLeft, Eye, Sparkles } from 'lucide-react';
+import { ArrowUp, ArrowLeft, Eye, Maximize2, Minimize2, Sparkles } from 'lucide-react';
 import type { PreviewMessage, PreviewState } from '@/lib/prompt-assistance/preview-state';
 import type {ApplicationSettingChange} from '@/lib/prompt-assistance/application-review';
 import {promptSettingCopy} from './prompt-assistance-settings-copy';
@@ -31,7 +31,8 @@ export type PromptAssistancePanelProps = {
   /** A host can show a live document alongside the turn that created it. */
   thread?: {
     welcome: ReactNode; result?: ReactNode; revision?: string; footer?: ReactNode;
-    describe?: (text: string) => { action: string; preview?: string; review?: ReactNode; error?: string };
+    inputContext?: ReactNode; sendLabel?: string;
+    describe?: (text: string) => { action: string; preview?: string; review?: ReactNode; inlineLabel?: string; error?: string };
   };
 
   feedback?: ReactNode;
@@ -65,21 +66,22 @@ export function PromptAssistancePanel({ locale, dictationKey, modelLabel, messag
   const revision = thread?.revision;
   const [afterTurn, setAfterTurn] = useState<number>(() => messages.length);
   const insertAt = Math.min(afterTurn, messages.length);
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (resultRevision.current === revision) return;
+    // Measure the document only after React places it below the latest reply.
+    // Otherwise an accepted edit can scroll to its old position in the chat.
+    if (afterTurn !== messages.length) {
+      setAfterTurn(messages.length);
+      return;
+    }
     resultRevision.current = revision;
-    setAfterTurn(messages.length);
-    requestAnimationFrame(() => {
-      const area = transcript.current;
-      const output = area?.querySelector('[data-assistance-output]');
-      if (!area || !output) return;
-      const selection = output.querySelector('[data-shot-context]');
-      // Without a chat turn, a document change should show the complete
-      // introduction instead of leaving just its last line above the result.
-      if (!selection && !messages.length) area.scrollTop = 0;
-      else area.scrollTop += (selection ?? output).getBoundingClientRect().top - area.getBoundingClientRect().top - 6;
-    });
-  }, [revision, messages.length]);
+    const area = transcript.current;
+    const output = area?.querySelector('[data-assistance-output]');
+    if (!area || !output) return;
+    const selection = output.querySelector('[data-shot-context]');
+    if (!selection && !messages.length) area.scrollTop = 0;
+    else area.scrollTop += (selection ?? output).getBoundingClientRect().top - area.getBoundingClientRect().top - 6;
+  }, [revision, messages.length, afterTurn]);
   useEffect(() => {
     if (thread) {
       // A recovered transcript already precedes the document. Later turns
@@ -92,7 +94,7 @@ export function PromptAssistancePanel({ locale, dictationKey, modelLabel, messag
     if (!added) return;
     if (transcript.current) {
       const area = transcript.current;
-      const latest = area.querySelector('[role="log"] > :last-child');
+      const latest = area.querySelector('[data-inline-review]') ?? area.querySelector('[role="log"] > :last-child');
       // Keep short replies in context. Long replies open at their first line.
       if (latest && messages.at(-1)?.role === 'assistant' && latest.clientHeight > area.clientHeight - 18) {
         area.scrollTop += latest.getBoundingClientRect().top - area.getBoundingClientRect().top - 6;
@@ -143,6 +145,8 @@ export function PromptAssistancePanel({ locale, dictationKey, modelLabel, messag
   };
   const description = proposal && thread?.describe?.(proposal.text);
   const archived = Boolean(thread && proposal?.stale && !settingsReview);
+  const inlineReview = description?.inlineLabel && description.review && !archived && !settingsReview && !expanded
+    ? description.inlineLabel : undefined;
   const proposalStatus = proposal?.stale ? settingsReview?copy.settingsReviewReady:copy.updateNeeded : tooLong && proposal ? `${proposal.text.length} / ${maxLength}` : copy.ready;
   const review=()=>{setExpanded(true);setReviewMode(true);onReview?.();};
   const togglePrompt=()=>{if(expanded){setExpanded(false);setReviewMode(false);}else if(settingsReview)review();else setExpanded(true);};
@@ -164,7 +168,8 @@ export function PromptAssistancePanel({ locale, dictationKey, modelLabel, messag
             <summary>{copy.previousProposal}</summary>
             {description?.review ?? <p>{proposal.text}</p>}
           </details>}
-          {thread?.footer}
+          {inlineReview && <div data-inline-review aria-label={inlineReview} role="group">{description?.review}</div>}
+          {!inlineReview && thread?.footer}
         </div>
         {pending ? <p role="status">{copy.pending}</p> : null}
         {conversationContent}
@@ -186,11 +191,13 @@ export function PromptAssistancePanel({ locale, dictationKey, modelLabel, messag
       </div> : null}
       {proposal && !archived ? <section className={styles.proposal} data-assistance-proposal aria-label={copy[proposal.target]}>
         <div className={styles.proposalHeader}>
+          {inlineReview ? <span className={styles.inlineLabel}>{inlineReview}</span> : <>
           {expanded ? <span className={styles.proposalStatus} title={proposal.stale ? settingsReview?copy.settingsChanged:copy.stale : undefined}>{proposalStatus}</span> : <button type="button" data-assistance-preview-open className={styles.proposalPreview} aria-label={`${reviewLabel}: ${copy[proposal.target]}`} aria-expanded={false} aria-controls={proposalId} title={proposal.stale ? settingsReview?copy.settingsChanged:copy.stale : undefined} onClick={togglePrompt}>
             <span className={styles.proposalStatus}>{proposalStatus}</span>
             <span className={styles.proposalExcerpt} data-assistance-preview>{description?.error || description?.preview || proposal.text.replace(/\s+/g, ' ').trim()}</span>
           </button>}
           <button type="button" data-assistance-expand className={expanded ? undefined : styles.review} aria-label={expanded ? copy.back : reviewLabel} aria-expanded={expanded} aria-controls={proposalId} onClick={togglePrompt}>{expanded ? <><ArrowLeft size={13} aria-hidden />{copy.back}</> : <><Eye size={14} aria-hidden /><span className={styles.reviewLabel}>{reviewLabel}</span></>}</button>
+          </>}
           <button type="button" data-assistance-apply className={styles.apply} disabled={Boolean(description?.error) || (proposal.stale&&!settingsReview) || pending || blocked || tooLong || !proposal.text.trim()} onClick={proposal.stale&&settingsReview?review:onApply}>{proposal.stale&&settingsReview?copy.reviewUse:description?.action ?? applyLabel ?? (proposal.target === 'prompt' ? copy.usePrompt : proposal.target === 'lyrics' ? copy.useLyrics : copy.useScript)}</button>
         </div>
       </section> : null}
@@ -198,10 +205,15 @@ export function PromptAssistancePanel({ locale, dictationKey, modelLabel, messag
     {conversationNotice}
     </section>
     <div className={styles.inputSurface} data-assistance-input>
+      {thread?.inputContext}
       {recoverText(copy.previousDraft, previousText?.message)}
       {recoverText(copy.previousProposal, previousText?.proposal)}
       <div className={styles.messageField} data-writing={writing&&canExpand||undefined} data-assistance-input-notice={inputNotice ? true : undefined}>
-      {canExpand&&!inputNotice&&<button type="button" className={styles.writingSize} data-milo-resize aria-expanded={writing} aria-controls={messageId} onClick={()=>{setWriting(!writing);input.current?.focus({preventScroll:true});}}>{writingLabel}</button>}
+      {canExpand && !inputNotice && <button type="button" className={styles.writingSize} data-milo-resize
+        aria-expanded={writing} aria-controls={messageId} aria-label={writingLabel} title={writingLabel}
+        onClick={() => { setWriting(!writing); input.current?.focus({ preventScroll: true }); }}>
+        {thread ? (writing ? <Minimize2 size={16} aria-hidden/> : <Maximize2 size={16} aria-hidden/>) : writingLabel}
+      </button>}
       <label className={thread ? 'sr-only' : undefined} htmlFor={messageId}>{entryWelcome?.question ?? copy.message}</label>
       {inputNotice}
       <textarea ref={input} id={messageId} data-assistance-message aria-invalid={messageTooLong||undefined} aria-describedby={messageTooLong?`${messageId}-limit`:undefined} readOnly={inputReadOnly} rows={2} value={message} placeholder={inputNotice ? undefined : entryWelcome?.placeholder ?? copy.placeholder} onChange={event => onMessageChange(event.target.value)} onKeyDown={event => {
@@ -213,7 +225,13 @@ export function PromptAssistancePanel({ locale, dictationKey, modelLabel, messag
       <span className={styles.inputMic}><DictationButton getTextField={() => input.current} key={dictationKey} locale={locale} value={message} onChange={onMessageChange}
         maxLength={PROMPT_ASSISTANCE_TEXT_MAX_CHARS} disabled={pending || inputReadOnly || Boolean(inputNotice)} /></span>
       </div>
-      <div className={styles.sendRow}><div className={styles.inputReferences}>{modelControl}{references}{shortcuts}</div><button type="button" aria-label={copy.send} className={styles.send} disabled={!canSend} onClick={sendMessage}><ArrowUp size={19} aria-hidden /></button></div>
+      <div className={styles.sendRow} data-named-send={thread?.sendLabel ? true : undefined}>
+        <div className={styles.inputReferences}>{modelControl}{references}{!thread?.sendLabel && shortcuts}</div>
+        <button type="button" aria-label={thread?.sendLabel || copy.send} className={styles.send} disabled={!canSend} onClick={sendMessage}>
+          {thread?.sendLabel && <span>{thread.sendLabel}</span>}<ArrowUp size={19} aria-hidden />
+        </button>
+        {thread?.sendLabel && shortcuts && <div className={styles.inlineShortcut}>{shortcuts}</div>}
+      </div>
       {messageTooLong?<div id={`${messageId}-limit`} className={styles.liveFeedback} role="status">{copy.messageTooLong(PROMPT_ASSISTANCE_TEXT_MAX_CHARS.toLocaleString(locale))}</div>:null}
       {feedback}
     </div>

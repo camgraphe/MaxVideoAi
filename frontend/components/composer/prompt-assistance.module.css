@@ -312,13 +312,17 @@
 .root[data-inline-conversation] .conversationStage {
   display: flex; flex: 1; flex-direction: column; min-height: 0; height: auto;
 }
-.root[data-inline-conversation] .conversationStage { min-height: 125px; }
+/* Reserve space on the composer's sibling so review controls cannot slide under the input. */
+.root[data-inline-conversation] .panel > section { min-height: 125px; }
+.root[data-inline-conversation] .panel > section:has(.proposalPreview) { min-height: 184px; }
 .root[data-inline-conversation] .assistant {
   min-height: 48px; padding: 4px var(--space); flex: none; border-bottom: 1px solid var(--line);
 }
 .root[data-inline-conversation] .assistantModel:not([data-assistance-loading]),
 .root[data-inline-conversation] .expandConversation span { display: none; }
-.root[data-inline-conversation] .transcript { padding: 16px var(--space); }
+.root[data-inline-conversation] .transcript { min-height: 0; padding: 16px var(--space); overflow-anchor: none; }
+.root[data-inline-conversation] .inlineLabel { font-size: 13px; font-weight: 550; color: var(--sb-ink); }
+.root[data-inline-conversation] .inlineLabel + .apply { background: var(--sb-ink); color: var(--on-brand); }
 .root[data-inline-conversation] .inputSurface {
   margin: 0 var(--space); padding: 10px 12px 8px; flex: none; border: 1px solid var(--control);
   background: var(--surface); border-radius: 12px;
@@ -330,12 +334,28 @@
   height: auto; min-height: 0; padding: 0;
 }
 .root[data-inline-conversation] .messageField:not([data-writing]) textarea {
-  min-height: 52px; height: auto; flex: none; padding: 0 35px 0 0; border: 0;
+  min-height: 52px; height: auto; flex: none; padding: 0 46px 0 0; border: 0;
   line-height: 1.55; background: transparent; box-shadow: none; resize: none; outline: 0;
+}
+/* The inline label is visually hidden. Keep long text clear of both controls. */
+.root[data-inline-conversation] .messageField .writingSize {
+  inset: 44px 0 auto auto; width: 44px; height: 40px; display: grid; place-items: center;
+}
+.root[data-inline-conversation] .messageField .writingSize ~ textarea {
+  min-height: 86px; margin-top: 0; padding-inline-end: 46px;
 }
 .root[data-inline-conversation] .send {
   background: var(--sb-ink, var(--text-primary)); color: var(--on-brand); width: 33px; height: 33px;
 }
+.root[data-inline-conversation] .sendRow[data-named-send] { grid-template-columns: minmax(0, 1fr) auto; row-gap: 0; }
+.root[data-inline-conversation] .sendRow[data-named-send] .inputReferences { grid-column: 1; grid-row: 1; }
+.root[data-inline-conversation] .sendRow[data-named-send] :global(.app-reference-selected-summary)::after { display: none; }
+.root[data-inline-conversation] .inlineShortcut { grid-column: 1 / -1; }
+.root[data-inline-conversation] .sendRow[data-named-send] .send {
+  display: inline-flex; gap: 5px; width: auto; padding: 0 11px; border-radius: 8px;
+  white-space: nowrap; font-size: 13px; font-weight: 580;
+}
+.root[data-inline-conversation] .sendRow[data-named-send] .send svg { width: 16px; }
 .root[data-inline-conversation] .inputMic { right: 0; }
 .root[data-inline-conversation] .miloTrigger svg:first-child { color: var(--sb-ink, currentColor); }
 .root[data-inline-conversation] .proposal { padding: 8px var(--space); }
@@ -344,11 +364,13 @@
 .root[data-inline-conversation] .proposalExcerpt { overflow-wrap: anywhere; }
 .root[data-inline-conversation] .proposalHeader button { min-height: 32px; }
 @media (max-width: 880px) {
-  .root[data-inline-conversation] .conversationStage { flex: auto; min-height: 110px; }
+  .root[data-inline-conversation] .panel > section { min-height: 110px; }
+  .root[data-inline-conversation] .conversationStage { flex: auto; }
   .root[data-inline-conversation] .conversationStage:has(.editor) { height: 55dvh; }
   .root[data-inline-conversation] .transcript { flex: auto; overscroll-behavior: auto; }
 }
 @media (max-width: 880px) and (max-height: 750px) {
   .root[data-inline-conversation] .transcript { padding-block: 6px; }
-  .root[data-inline-conversation] .assistant { min-height: 40px; }
+  .root[data-inline-conversation] .assistant { min-height: 40px; padding-block: 0; }
+  .root[data-inline-conversation] .proposal { padding-block: 4px; }
 }
