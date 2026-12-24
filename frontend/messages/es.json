@@ -4734,7 +4734,7 @@
       "miloSuggestion": "Propuesta de Milo",
       "createUnchanged": "Crear sin cambios",
       "howPrice": "Consulta el precio de la imagen bajo el mensaje. Para un retoque, pulsa + en otro plano y verás el total de los dos. Los créditos de Milo se cuentan aparte.",
-      "miloWelcome": "Una frase basta. Te propondré {count} planos en {seconds} segundos y prepararé el prompt de vídeo con los tiempos.",
+      "miloWelcome": "Una frase basta. Te propondré {count} planos en {seconds} segundos y prepararé el prompt de video con los tiempos.",
       "miloInput": "Escribir a Milo",
       "miloAskExample": "Cuéntale tu idea a Milo…",
       "miloReviewPlan": "Usar planos",
