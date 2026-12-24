@@ -219,6 +219,7 @@ async function moveFirstCut(page: Page, touch: boolean) {
   const y = cut.y + cut.height / 2;
   const delta = ruler.width * 0.04;
   if (touch) {
+    assert.equal(await grip.evaluate((el, point) => el.contains(document.elementFromPoint(point.x, point.y)), { x, y }), true);
     const client = await page.context().newCDPSession(page);
     const send = (type: 'touchStart' | 'touchMove' | 'touchEnd', offset: number) =>
       client.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x: x + offset, y }] });
@@ -239,6 +240,37 @@ async function moveFirstCut(page: Page, touch: boolean) {
   await expect(grip).toHaveAttribute('aria-valuenow', '2.4');
 }
 
+test('both film formats keep mobile cut handles above app navigation, including after scrolling a small screen', async () => {
+  const fixture = await startStoryboardBrowser();
+  const browser = await chromium.launch();
+  try {
+    for (const [width, height] of [[390, 844], [320, 684], [430, 932]]) {
+      const page = await browser.newPage({ viewport: { width, height }, isMobile: true, hasTouch: true });
+      const { errors } = await storyboardBrowserNetwork(page);
+      for (const orientation of ['portrait', 'landscape']) {
+        await page.goto(fixture.url + '/?example=high-tide&orientation=' + orientation);
+        const shots = page.locator('[data-editor-shot]');
+        await expect(shots).toHaveCount(6);
+        const grip = page.getByRole('slider', { name: 'Cut after shot 1', exact: true });
+        if (width === 320) await grip.scrollIntoViewIfNeeded();
+        const nav = await page.locator('.app-navigation-mobile').boundingBox();
+        const track = await page.locator('[data-cut-editor]').boundingBox();
+        const first = await picture(page, 1).boundingBox();
+        const bar = await page.locator('[data-storyboard-maker] h1').locator('..').boundingBox();
+        assert.ok(first && bar && first.y >= bar.y + bar.height, JSON.stringify({ width, orientation, bar, first }));
+        assert.ok(track && nav && track.y + track.height < nav.y, JSON.stringify({ width, orientation, nav, track }));
+        assert.equal(await grip.evaluate(el => {
+          const box = el.getBoundingClientRect();
+          return el.contains(document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2));
+        }), true);
+        await capture(page, 'mobile-' + orientation);
+      }
+      assert.deepEqual(errors, []);
+      await page.close();
+    }
+  } finally { await browser.close(); await fixture.close(); }
+});
+
 test('a mouse or touch trim is one edit and only approved shot dialogue goes to the video and the saved script', { timeout: 100_000 }, async () => {
   const fixture = await startStoryboardBrowser();
   const browser = await chromium.launch();
@@ -257,6 +289,11 @@ test('a mouse or touch trim is one edit and only approved shot dialogue goes to 
         const name = page.getByRole('textbox', { name: 'Name this scene' });
         await name.fill('The Last Departure');
         await name.press('Enter');
+        if (touch) {
+          const nav = await page.locator('.app-navigation-mobile').boundingBox();
+          const timing = await page.locator('[data-cut-editor]').boundingBox();
+          assert.ok(nav && timing && timing.y + timing.height < nav.y, JSON.stringify({ timing, nav }));
+        }
         await moveFirstCut(page, touch);
         await picture(page, 2).click();
         await button(page, 'Dialogue & sound').click();
@@ -361,7 +398,12 @@ test('the pencil retouches just one shot at the displayed rate and preserves an 
         const rates = page.locator('[data-board-rates]');
         const onScreen = async () => {
           const rect = await rates.boundingBox();
-          assert.ok(rect && rect.y >= -1 && rect.y + rect.height <= page.viewportSize()!.height + 1, JSON.stringify(rect));
+          const nav = await page.locator('.app-navigation-mobile').boundingBox();
+          const top = await page.locator('.app-connected-header').boundingBox();
+          const bottom = nav?.y ?? page.viewportSize()!.height;
+          assert.ok(rect && top && rect.y >= top.y + top.height - 1 && rect.y + rect.height <= bottom + 1,
+            JSON.stringify({ rect, top, bottom }));
+          if (width === 390) assert.ok(nav && nav.height >= 60);
         };
         try {
           await page.goto(fixture.url + '/?example=high-tide');

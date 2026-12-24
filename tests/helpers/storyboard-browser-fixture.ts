@@ -24,11 +24,20 @@ export function startStoryboardBrowser(locale = 'en') {
     'next/link': `export default function Link({children, href, prefetch, ...props}){return <a {...props} href={href}>{children}</a>}`,
     'next/navigation': `export const useRouter = () => ({push:href=>window.destination=href}); export const usePathname = () => '/app/tools/storyboard'; export const useSearchParams=()=>new URLSearchParams(location.search);`,
     'next/image': `export default function Image({priority,fill,unoptimized,style,sizes,...props}){return <img {...props} style={{...style,...(fill?{position:'absolute',inset:0,width:'100%',height:'100%'}:{})}}/>}`,
-    '@/components/AppSidebar': `export const AppSidebar = () => null;`,
-    '@/components/HeaderBar': `export const HeaderBar = () => null;`,
+    // Keep the real navigation and sticky offsets. An empty host otherwise
+    // gives the inspector room that is occupied by navigation on a phone.
+    '@/components/AppSidebar': `import { AppNavigation } from '@/components/app/AppNavigation.client';
+      export const AppSidebar = () => <>
+        <aside className="app-sidebar sticky top-[var(--header-height)] hidden h-[calc(100dvh-var(--header-height))] shrink-0 md:flex">
+          <AppNavigation variant="rail" studioVisible />
+        </aside>
+        <AppNavigation variant="mobile" studioVisible />
+      </>;`,
+    '@/components/HeaderBar': `export const HeaderBar = () =>
+      <header className="app-connected-header"><strong>MaxVideoAI</strong><span>Local test · Simulated account</span></header>;`,
     '@/hooks/useRequireAuth': `export const useRequireAuth = () => ({loading:false,user:{id:'owner'},session:{access_token:'local-fixture'}});`,
     '@/lib/i18n/I18nProvider': `export const useI18n=()=>({locale:window.fixtureConfig.locale,t:(key, fallback)=>key==='workspace.storyboard'?window.fixtureConfig.strings:fallback});`,
-    '@/content/feature-flags': `export const FEATURES={workflows:{toolsSection:true}};`,
+    '@/content/feature-flags': `export const FEATURES={workflows:{toolsSection:true},studio:{maxVideoAiEditor:true}};`,
     '@/lib/authFetch': `export const authFetch=(url,init)=>window.fetch(url,init);`,
     '@/lib/api': `export {runImageGeneration} from './lib/api-generation';export const saveImageToLibrary=async()=>{};export const hideJob=async()=>{};`,
     './storyboard/_components/StoryboardReferenceLibraryModal': `export const StoryboardReferenceLibraryModal=()=>null;`,

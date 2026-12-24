@@ -18,11 +18,13 @@ function ToolsWorkspace({ children }: { children: ReactNode }) {
 export function StoryboardLoadingShell() {
   return <ToolsWorkspace><main className="flex min-w-0 flex-1 flex-col bg-bg" aria-busy>
     <div className="h-14 border-b border-border" />
-    <div className="grid flex-1 items-center gap-8 p-6 lg:grid-cols-[1fr_26%]">
-      <div className="grid grid-cols-2 gap-4 motion-safe:animate-pulse sm:grid-cols-3">
-        {Array.from({ length: 6 }, (_, index) => <div key={index} className="aspect-video rounded-md bg-surface-2"/>)}
+    <div aria-hidden className="grid flex-1 gap-5 p-4 motion-safe:animate-pulse lg:grid-cols-[1fr_29%]">
+      <div className="flex flex-col gap-5">
+        <div className="h-6 w-40 rounded bg-surface-2"/>
+        <div className="min-h-48 flex-1 rounded-md bg-surface-2"/>
+        <div className="h-20 rounded-md bg-surface-2"/>
       </div>
-      <div className="h-full bg-surface-2"/>
+      <div className="hidden rounded-xl bg-surface-2 lg:block"/>
     </div>
   </main></ToolsWorkspace>;
 }

@@ -49,6 +49,12 @@ It never serializes a media URL, access token or executable request. A private j
 link requires authentication. The guest cannot load history or estimate a
 generation against another account.
 
+On phones, playback and cut handles sit directly below the pictures. The
+settings follow the timeline once a reference is present. Focus scrolling
+reserves the app bars. Keep the actual navigation in the browser fixture
+to verify both pointer hit targets and prices in the usable viewport. The
+loading shell cannot assume the orientation or number of frames.
+
 ## Owned asynchronous actions
 
 `storyboard/_hooks/useStoryboardAccountScope.ts` captures the current bearer token,
