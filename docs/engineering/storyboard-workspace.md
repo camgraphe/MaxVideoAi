@@ -372,7 +372,10 @@ The board action uses its local clock. The assistant receives the optional
 `editor.filmSeconds` only when the film text is available. The context
 validator checks that the linked shots start at board one, share a format
 and end at that time. A plan for a future board cannot extend the film.
-The assistant continues to revise the current board only.
+The assistant continues to revise the current board only. The Create review
+uses the same copy control and duration above its shot list. Switching scope
+clears the previous confirmation and selects the corresponding prompt. Public
+examples explain the sign-in step before a guest continues to Create.
 
 The first image keeps the regular handoff identity. The optional `film`
 field supplies its duration and one or two ordered following sheets.

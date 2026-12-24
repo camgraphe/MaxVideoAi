@@ -3,7 +3,7 @@
 
 import { suggestDownloadFilename, triggerAppDownload } from '@/lib/download';
 import { useEffect, useRef, useState } from 'react';
-import { ArrowUpRight, Check, ChevronDown, Copy, Download, FileImage, Pencil, X } from 'lucide-react';
+import { ArrowUpRight, Check, ChevronDown, ChevronUp, Download, FileImage, Pencil, X } from 'lucide-react';
 import { STORYBOARD_GENERATOR_PROMPT_MAX_CHARS } from '@/lib/storyboard-generator-handoff';
 import { HAPPYWAN_RESOLUTIONS, isHappyWanEngineId, HAPPYWAN_PROMPT_MAX_CHARS, type HappyWanEngineId } from '@/lib/happywan';
 import { storyboardVideoResolution, type StoryboardVideoResolution } from '@/lib/storyboard-destinations';
@@ -12,6 +12,7 @@ import { filmTimes } from '@/lib/storyboard-film';
 import { consistentStoryboardClock, shotTime } from '@/lib/storyboard-timing';
 import type { useStoryboardScriptSave } from '../_hooks/useStoryboardScriptSave';
 import { StoryboardDestination, type DestinationProps } from './StoryboardDestination.client';
+import { boardPromptLabel, StoryboardPromptCopy, useStoryboardPromptCopy } from './StoryboardPromptCopy.client';
 import { shotNumber } from './StoryboardTiming.client';
 import s from './storyboard-desk.module.css';
 import view from './storyboard-export.module.css';
@@ -19,6 +20,8 @@ import view from './storyboard-export.module.css';
 type Props = {
   destination: DestinationProps;
   film?: StoryboardFilmPreview;
+  boardNumber: number;
+  guest: boolean;
   onFilm: (film: StoryboardFilmPreview, target: HappyWanEngineId, resolution: StoryboardVideoResolution, audio: boolean) => boolean;
   title: string;
   portrait: boolean;
@@ -34,7 +37,7 @@ type Props = {
 };
 
 export function StoryboardExport({ destination, title, portrait, onClose, onPrompt, onScene, onDownload,
-  onSend, save, image, sample, pendingChanges, film, onFilm }: Props) {
+  onSend, save, image, sample, pendingChanges, film, onFilm, boardNumber, guest }: Props) {
   const ref = useRef<HTMLDialogElement>(null);
   const text = useRef<HTMLTextAreaElement>(null);
   const { copy, cut, opening } = destination;
@@ -52,7 +55,9 @@ export function StoryboardExport({ destination, title, portrait, onClose, onProm
   const attached = !sequence && cut.attached;
   const timingLinked = sequence ? true : cut.timingLinked;
   const [persist, setPersist] = useState(true);
-  const [copied, setCopied] = useState<{ value: string; ok: boolean }>();
+  const [last, setLast] = useStoryboardPromptCopy();
+  const feedback = last?.prompt === prompt ? last : undefined;
+  const scope = sequence ? copy.filmPrompt : film?.prompt ? boardPromptLabel(copy, boardNumber) : undefined;
   const [full, setFull] = useState(false);
   const [sending, setSending] = useState(false);
   const [sendFailed, setSendFailed] = useState<string>();
@@ -60,6 +65,8 @@ export function StoryboardExport({ destination, title, portrait, onClose, onProm
   const source = firstOnly ? opening?.url : image ?? sample;
   const ready = Boolean(source || crop);
   const chooseModel = !sequence && ready && cut.target === 'universal';
+  const help = chooseModel ? copy.chooseToSend : sample && guest ? copy.exportPublicHelp :
+    sample || image ? copy.sendHelp : copy.exportDraftHelp;
   const changed = Boolean(save && !save.matches(savedScript));
   const conflict = save?.entry?.state === 'conflict';
   const saveError = save?.entry?.state === 'error';
@@ -74,15 +81,17 @@ export function StoryboardExport({ destination, title, portrait, onClose, onProm
     const node = ref.current;
     if (node && !node.open) node.showModal();
   }, []);
-  async function copyAll() {
-    try {
-      await navigator.clipboard.writeText(prompt);
-      setCopied({ value: prompt, ok: true });
-    } catch {
-      setCopied({ value: prompt, ok: false });
-      setFull(true);
-      requestAnimationFrame(() => text.current?.select());
-    }
+  useEffect(() => {
+    if (!raw || !feedback || feedback.success) return;
+    text.current?.focus({ preventScroll: true });
+    text.current?.select();
+    text.current?.scrollIntoView({ block: 'center', behavior: 'instant' });
+  }, [raw, feedback]);
+  function chooseScope(all: boolean) {
+    setWhole(all);
+    setFull(false);
+    setLast(undefined);
+    setSendFailed(undefined);
   }
   async function send() {
     if (busy || chooseModel) return;
@@ -114,11 +123,11 @@ export function StoryboardExport({ destination, title, portrait, onClose, onProm
       <div className={view.left}>
         <div className={s.heading}><h3>{title}</h3>{sample && <small>{copy.sample}</small>}</div>
         {film?.prompt && <div className={view.scope} role="group" aria-label={copy.series} data-film-scope>
-          <button type="button" disabled={busy} aria-pressed={!sequence} onClick={() => {setWhole(false);setFull(false);setSendFailed(undefined);}}>
-            {copy.thisBoard} · {savedScript.cuts.at(-1)} s
+          <button type="button" disabled={busy} aria-pressed={!sequence} onClick={() => chooseScope(false)}>
+            {copy.thisBoard} <span>· {savedScript.cuts.at(-1)} s</span>
           </button>
-          <button type="button" disabled={busy} aria-pressed={Boolean(sequence)} onClick={() => {setWhole(true);setFull(false);setSendFailed(undefined);}}>
-            {copy.allBoards.replace('{count}', String(film.sheets.length))} · {film.cuts.at(-1)} s
+          <button type="button" disabled={busy} aria-pressed={Boolean(sequence)} onClick={() => chooseScope(true)}>
+            {copy.allBoards.replace('{count}', String(film.sheets.length))} <span>· {film.cuts.at(-1)} s</span>
           </button>
         </div>}
         {film?.issue && <p className={s.help}>{({ length:copy.filmLong, orientation:copy.filmFormat,
@@ -151,18 +160,20 @@ export function StoryboardExport({ destination, title, portrait, onClose, onProm
         {pendingChanges && <p className={s.warning}>{copy.pendingRetouch}</p>}
         <fieldset className={s.group} disabled={busy}>
           {sequence ? <>
-            <label className={s.group}><strong>{copy.filmPreset}</strong>
-              <select aria-label={copy.filmPreset} value={target} onChange={event => {
-                if (isHappyWanEngineId(event.target.value)) setTarget(event.target.value);
-              }}>
-                <option value="happywan">HappyWan</option><option value="happywan-prime">HappyWan Prime</option>
-              </select>
-            </label>
-            <label className={s.group}><strong>{copy.videoResolution}</strong>
-              <select value={resolution} onChange={event => setResolution(HAPPYWAN_RESOLUTIONS.find(item => item === event.target.value) ?? '720p')}>
-                {HAPPYWAN_RESOLUTIONS.map(value => <option value={value} key={value}>{value}</option>)}
-              </select>
-            </label>
+            <div className={s.videoSettings}>
+              <label className={s.group}><strong>{copy.modelStepTitle}</strong>
+                <select aria-label={copy.filmPreset} value={target} onChange={event => {
+                  if (isHappyWanEngineId(event.target.value)) setTarget(event.target.value);
+                }}>
+                  <option value="happywan">HappyWan</option><option value="happywan-prime">HappyWan Prime</option>
+                </select>
+              </label>
+              <label className={s.group}><strong>{copy.videoResolution}</strong>
+                <select value={resolution} onChange={event => setResolution(HAPPYWAN_RESOLUTIONS.find(item => item === event.target.value) ?? '720p')}>
+                  {HAPPYWAN_RESOLUTIONS.map(value => <option value={value} key={value}>{value}</option>)}
+                </select>
+              </label>
+            </div>
             <label className={s.check}><input type="checkbox" checked={audio} onChange={event => setAudio(event.target.checked)}/>
               {copy.generateAudio}
             </label>
@@ -177,33 +188,35 @@ export function StoryboardExport({ destination, title, portrait, onClose, onProm
       </div>
       <div className={view.right}>
         <div className={s.heading}>
-          <h3>{sequence ? copy.filmPrompt : copy.videoPrompt}</h3>
+          <h3>{scope ?? copy.videoPrompt}</h3>
           {!sequence && <button type="button" className={s.inline} disabled={busy} onClick={onPrompt}><Pencil size={14}/>{copy.editPrompt}</button>}
         </div>
-        <p className={s.help}>{timingLinked ? copy.exportPromptNote : copy.exportManualNote}</p>
-        {raw ? <textarea readOnly ref={text} value={prompt} aria-label={copy.fullPrompt} className={view.text} rows={11}/> :
-          <ol className={view.shots} tabIndex={0} aria-label={sequence ? copy.filmPrompt : copy.videoPrompt}>
+        {!sequence && <p className={s.help}>{timingLinked ? copy.exportPromptNote : copy.exportManualNote}</p>}
+        <div className={s.heading} data-export-prompt-actions>
+          {timingLinked && <button type="button" className={s.inline} onClick={() => setFull(!full)} aria-expanded={full}>
+            {full ? <ChevronUp size={16}/> : <ChevronDown size={16}/>}{full ? copy.scheduleSummary : copy.fullPrompt}
+          </button>}
+          <StoryboardPromptCopy copy={copy} prompt={prompt} scope={scope} seconds={cuts.at(-1)}
+            copied={Boolean(feedback?.success)} onResult={result => {
+              setLast(result);
+              if (!result.success) setFull(true);
+            }}/>
+        </div>
+        {raw && feedback && !feedback.success && <p role="status" className={s.help}>{copy.copyManually}</p>}
+        {raw ? <textarea readOnly ref={text} value={prompt} aria-label={scope ?? copy.videoPrompt} className={view.text} rows={11}/> :
+          <ol className={view.shots} tabIndex={0} aria-label={scope ?? copy.videoPrompt}>
             {lines.map((line, i) => <li key={i}>
               <span><b>{shotNumber(i + 1)}</b>{shotTime(cuts, i)}</span>
               <p>{ranges && <strong>{copy.filmImage.replace('{n}', String(ranges.findIndex(range => cuts[i] < range.end) + 1))} · </strong>}{line.replace(/^\[.*?\]\s*(?:Shot \d+\.\s*)?/, '')}</p>
             </li>)}
           </ol>}
-        <div className={s.heading}>
-          {timingLinked && <button type="button" className={s.inline} onClick={() => setFull(!full)} aria-expanded={full}>
-            <ChevronDown size={16}/>{full ? copy.scheduleSummary : copy.fullPrompt}
-          </button>}
-          <button type="button" disabled={empty} onClick={copyAll} className={s.inline}>
-            <Copy size={15}/>{copied?.value === prompt && copied.ok ? copy.copied : copy.copyPrompt}
-          </button>
-        </div>
-        {copied?.value === prompt && !copied.ok && <p role="status" className={s.help}>{copy.copyManually}</p>}
         {wrongDuration && <p className={s.warning} role="alert">{copy.promptWrongDuration}</p>}
         {tooLong && <p className={s.warning} role="alert">{copy.promptTooLong}</p>}
       </div>
     </div>
     <footer>{sendFailed === cut.target
       ? <p role="alert" className={s.warning}>{crop ? copy.openingError : copy.handoffFailed}</p>
-      : <p className={s.help}>{chooseModel ? copy.chooseToSend : sample ? copy.exportPublicHelp : image ? copy.sendHelp : copy.exportDraftHelp}</p>}
+      : <p className={s.help}>{help}</p>}
       <button className={s.primary} type="button" disabled={busy || chooseModel || (persist && conflict)} onClick={send}>
         {busy ? copy.saving : !ready ? copy.miloShotBack :
           tooLong || empty || wrongDuration ? copy.editPrompt : copy.applyToGenerator}

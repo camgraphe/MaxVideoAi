@@ -1,10 +1,27 @@
 'use client';
 
+import { useEffect, useState } from 'react';
 import { Check, Copy } from 'lucide-react';
 import type { StoryboardCopy } from '../_lib/storyboard-workspace-copy';
 import s from './storyboard-desk.module.css';
 
 export type PromptCopyResult = { prompt: string; success: boolean };
+
+export function useStoryboardPromptCopy() {
+  const [last, setLast] = useState<PromptCopyResult>();
+  // Both actions write to one clipboard. Only the most recent copy can
+  // be current, even if neither prompt has changed.
+  useEffect(() => {
+    if (!last?.success) return;
+    const timeout = window.setTimeout(() => setLast(undefined), 2500);
+    return () => window.clearTimeout(timeout);
+  }, [last]);
+  return [last, setLast] as const;
+}
+
+export function boardPromptLabel(copy: StoryboardCopy, number: number) {
+  return copy.boardPrompt.replace('{number}', String(number));
+}
 
 /** The visible duration and accessible name identify which text will leave Milo.
  * Keep the scope stable even after copying it or when a board is retimed. */

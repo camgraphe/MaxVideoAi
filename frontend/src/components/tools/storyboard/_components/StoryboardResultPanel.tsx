@@ -427,7 +427,8 @@ function StoryboardDesk(props: StoryboardResultPanelProps) {
         />
       </aside>
     </div>
-    {exporting && <StoryboardExport destination={destination} film={film} onFilm={props.onApplyFilm} title={script.name?.trim() || title} portrait={portrait}
+    {exporting && <StoryboardExport destination={destination} film={film} onFilm={props.onApplyFilm}
+      boardNumber={current} guest={!milo.owner} title={script.name?.trim() || title} portrait={portrait}
       onClose={() => showExport(false)} onScene={() => { showExport(false); scrollToChat(); }}
       onPrompt={() => { showExport(false); showPrompt(); }}
       pendingChanges={Boolean(selectedImage && (instruction.trim() || Object.keys(visibleEdits).length))}

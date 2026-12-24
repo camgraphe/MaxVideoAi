@@ -151,7 +151,7 @@ test('Storyboard Maker keeps shot timing, selected edits and prompt text togethe
           const videoSize = review.getByRole('combobox', { name: 'Resolution' });
           await expect(videoSize).toHaveValue('720p');
           await videoSize.selectOption('1080p');
-          await review.getByRole('button', { name: 'Full prompt' }).click();
+          await review.getByRole('button', { name: 'View as text' }).click();
           await expect(review.getByRole('textbox')).toHaveValue(edited);
           await review.getByRole('button', { name: 'Shot list' }).click();
           await capture(page, 'export');
@@ -316,6 +316,21 @@ test('Milo leaves the full creation price and button above the app menu on a sho
     await expect(local).toHaveValue(original + ' More');
     await page.keyboard.insertText(' room.');
     await expect(local).toHaveValue(original + ' More room.');
+
+    await button(page, 'Export to Create').tap();
+    const dialog = page.getByRole('dialog', { name: 'Ready for Create' });
+    await expect(dialog.locator('footer')).toContainText('Review the video price');
+    const fullCopy = dialog.getByRole('button', { name: 'Copy 45 s · Full video prompt', exact: true });
+    const inView = (n: Element) => {
+      const r = n.getBoundingClientRect();
+      return [r.top + 1, r.bottom - 1].every(y => n.contains(document.elementFromPoint(r.left + r.width / 2, y)));
+    };
+    await expect.poll(() => fullCopy.evaluate(inView)).toBe(true);
+    await fullCopy.tap();
+    const text = dialog.getByRole('textbox');
+    await expect(text).toBeFocused();
+    await expect.poll(() => text.evaluate(inView)).toBe(true);
+    assert.ok((await text.inputValue()).includes(' More room.'));
     assert.deepEqual(errors, []);
   } finally { await browser.close(); await fixture.close(); }
 });
@@ -918,10 +933,21 @@ test('a 45 s project keeps three approved boards, three clocks and one complete 
     await button(page, 'Export to Create').click();
     const modal = page.getByRole('dialog',{ name: 'Ready for Create' });
     await expect(modal.locator('[data-film-sheets] img')).toHaveCount(3);
+    await expect(modal.locator('footer')).not.toContainText(/sign in/i);
+    const checkManualCopy = async (label: string, value: string) => {
+      await modal.getByRole('button', { name: label, exact: true }).click();
+      const field = modal.getByRole('textbox');
+      await expect(field).toBeFocused();
+      await expect(field).toHaveValue(value);
+      assert.deepEqual(await field.evaluate((n:HTMLTextAreaElement) => [n.selectionStart, n.selectionEnd]), [0, value.length]);
+    };
+    await checkManualCopy('Copy 45 s · Full video prompt', prompt);
     await modal.locator('[data-film-scope] button').first().click();
     await expect(modal.locator('li')).toHaveCount(6);
+    await checkManualCopy('Copy 15 s · Board 3 prompt', copies[0]);
     await modal.locator('[data-film-scope] button').last().click();
     await expect(modal.locator('li')).toHaveCount(18);
+    await expect(modal.getByRole('status')).toHaveCount(0);
     await modal.getByLabel('Video model for the full sequence').selectOption('happywan-prime');
     await capture(page, 'three-export');
     await modal.getByRole('button',{name:'Open in Create'}).click();

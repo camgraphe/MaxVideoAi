@@ -81,7 +81,7 @@
 .videoSettings { display: grid; align-items: end; gap: 12px; grid-template-columns: minmax(0, 1fr) max-content; }
 .videoSettings select { min-width: 0; text-overflow: ellipsis; }
 .videoSettings select:disabled { opacity: .8; }
-@media (max-width: 355px) { .videoSettings { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 750px) { .videoSettings { gap: 8px; } }
 .group { display: flex; flex-direction: column; gap: 9px; min-width: 0; }
 .form :where(input[type=text],textarea:not([data-assistance-message],[data-assistance-editor]),select) {
   display: block; background-color: var(--sb-field); width: 100%; min-width: 0; margin: 0;

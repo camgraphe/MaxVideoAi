@@ -7,7 +7,7 @@ import { STORYBOARD_GENERATOR_PROMPT_MAX_CHARS as limit } from '@/lib/storyboard
 import type { DestinationProps } from './StoryboardDestination.client';
 import { StoryboardFilmPrompt } from './StoryboardFilmControls.client';
 import type { StoryboardFilmPreview } from '../_lib/storyboard-film-preview';
-import { StoryboardPromptCopy, type PromptCopyResult } from './StoryboardPromptCopy.client';
+import { boardPromptLabel, StoryboardPromptCopy, useStoryboardPromptCopy } from './StoryboardPromptCopy.client';
 import { shotTime } from '@/lib/storyboard-timing';
 import s from './storyboard-desk.module.css';
 import v from './storyboard-scene.module.css';
@@ -29,16 +29,9 @@ export function StoryboardVideoPrompt({ destination, index, disabled, requestEdi
   const [editing, setEditing] = useState(false);
   const [expanded, setExpanded] = useState(false);
   const input = useRef<HTMLTextAreaElement>(null);
-  const [last, setLast] = useState<PromptCopyResult>();
-  // Both actions write to one clipboard. Only the most recent copy can
-  // be current, even if neither prompt has changed.
-  useEffect(() => {
-    if (!last?.success) return;
-    const timeout = window.setTimeout(() => setLast(undefined), 2500);
-    return () => window.clearTimeout(timeout);
-  }, [last]);
+  const [last, setLast] = useStoryboardPromptCopy();
   const status = last?.prompt === prompt ? last.success : undefined;
-  const scope = film?.prompt ? copy.boardPrompt.replace('{number}', String(boardNumber)) : undefined;
+  const scope = film?.prompt ? boardPromptLabel(copy, boardNumber) : undefined;
   const rows = prompt.split('\n').filter(line => /^\[\d+(?:\.\d)?–/.test(line));
   const formatted = timingLinked && rows.length === cuts.length - 1;
   useEffect(() => { if (requestEdit) setEditing(true); }, [requestEdit]);
