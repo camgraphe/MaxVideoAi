@@ -164,7 +164,12 @@ test('the public storyboard has six clean frames, an independent timeline and tw
       assert.equal(button.querySelector('img')!.parentElement?.textContent, '');
       assert.equal(button.textContent?.includes(times[i]), false);
       assert.ok(button.getAttribute('aria-label')?.includes(times[i]));
-      assert.ok(prompt.includes(`[${times[i]} · panel ${i + 1}, row ${i < 3 ? 1 : 2} col ${1 + i % 3}] Shot ${i + 1}.`));
+      const thumb = button.querySelector('img')!;
+      assert.equal(thumb.getAttribute('width'), '1536');
+      assert.equal(thumb.getAttribute('height'), '1296');
+      assert.equal(thumb.style.left, `${-100 * (i % 2)}%`);
+      assert.equal(thumb.style.top, `${-100 * Math.floor(i / 2)}%`);
+      assert.ok(prompt.includes(`[${times[i]} · panel ${i + 1}, row ${1 + Math.floor(i / 2)} col ${1 + i % 2}] Shot ${i + 1}.`));
     });
     const film = page.getElementById('storyboard-45-seconds')!;
     assert.match(film.textContent!, /18/);

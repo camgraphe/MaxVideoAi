@@ -208,6 +208,7 @@ export function extractStoryboardGeneratorDraftFromPrompt(
       : /Format:\s*Landscape\s+16:9/i.test(source)
         ? 'landscape'
         : null;
+  const orientation = promptOrientation ?? resolveStoryboardOrientationFromContext(context);
   const durationMatch = source.match(/reference image for a\s+(\d+)s\s+AI video/i);
   const frameCountMatch = source.match(/Use\s+(\d+)\s+clearly separated panels/i);
   const panels = Number(frameCountMatch?.[1]);
@@ -237,8 +238,10 @@ export function extractStoryboardGeneratorDraftFromPrompt(
     action: normalizeDraftField(extractPromptLine(source, 'Action')),
     dialogue,
     ...(source.split('\n').includes(VISUAL_BOARD_MARKER) ? { layout: 'visual' as const } : {}),
-    ...(/^(?:Exactly 6 equal frames in 3|Exactly 8 equal frames in 4) rows of 2\./m.test(source) &&
+    ...(orientation === 'portrait' && /^(?:Exactly 6 equal frames in 3|Exactly 8 equal frames in 4) rows of 2\./m.test(source) &&
       { sheetAspect: 5 / 12 }),
+    ...(orientation === 'landscape' && /^Exactly (?:6 equal frames in 2 rows of 3|8 equal frames in 2 rows of 4)\./m.test(source) &&
+      { sheetAspect: 12 / 5 }),
     ...(revision ? { revision } : {}),
     ...(cuts ? { cuts } : {}),
     ...(plannedFraming.some(Boolean) ? { plannedFraming } : {}),
@@ -246,7 +249,7 @@ export function extractStoryboardGeneratorDraftFromPrompt(
     ...(directions.some(Boolean) ? { directions: directions.slice(0, Number(frameCountMatch?.[1] ?? 8)) } : {}),
     durationSec: durationMatch ? Math.max(1, Number(durationMatch[1])) : preset ?? context.durationSec ?? null,
     frameCount: frameCountMatch ? Math.max(1, Number(frameCountMatch[1])) : null,
-    orientation: promptOrientation ?? resolveStoryboardOrientationFromContext(context),
+    orientation,
     audioEnabled: targetModel ? resolveStoryboardGeneratorAudioEnabled(targetModel, dialogue) : hasExplicitStoryboardDialogue(dialogue),
   };
 }

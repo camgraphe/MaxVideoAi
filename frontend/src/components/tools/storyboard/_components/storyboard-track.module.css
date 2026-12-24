@@ -101,8 +101,8 @@
 }
 
 @media (min-width: 881px) and (max-height: 875px) {
-  :global([data-portrait-editor=true]) .timeline { margin-top: 4px; }
-  :global([data-portrait-editor=true]) .ruler { height: 26px; margin-bottom: 12px; }
-  :global([data-portrait-editor=true]) .track { height: 36px; }
-  :global([data-portrait-editor=true]) .head { top: -12px; }
+  :global([data-paired-editor=true]) .timeline { margin-top: 4px; }
+  :global([data-paired-editor=true]) .ruler { height: 26px; margin-bottom: 12px; }
+  :global([data-paired-editor=true]) .track { height: 36px; }
+  :global([data-paired-editor=true]) .head { top: -12px; }
 }

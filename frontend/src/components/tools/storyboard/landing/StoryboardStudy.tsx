@@ -10,6 +10,7 @@ import { drawExample } from './storyboard-draw';
 import { walkthrough } from './storyboard-walkthrough';
 import { ToolCitation } from '../../landing/ToolCitation';
 import { STORYBOARD_FILMS } from '@/lib/storyboard-examples';
+import { StoryboardSampleFrame } from './StoryboardSampleFrame';
 import styles from './storyboard-guide.module.css';
 
 const copy = {
@@ -72,12 +73,8 @@ function StoryboardFilmStudy({ locale }: { locale: AppLocale }) {
         const board = storyboardExample(locale, 6, i === 0, i + 1);
         const still = board.shots[panel];
         return <li key={i}>
-          <div className={styles.thumb}>
-            {i === 0 ? <Image src={still.src} alt={still.beat} fill sizes="(max-width: 760px) 30vw, 18vw" loading="lazy"
-              style={{ width:'100%', objectFit:'cover', objectPosition:still.position }}/> :
-              <Image src={still.src} alt={still.beat} width={1920} height={800} sizes="(max-width: 760px) 92vw, 54vw"
-                loading="lazy" style={{ left:`-${panel * 100}%`, top:'50%', transform:'translateY(-25%)' }}/>}
-          </div>
+          <StoryboardSampleFrame index={panel} rescue={board.rescue} part={board.part}
+            alt={still.beat} sizes="(max-width: 760px) 60vw, (min-width: 1580px) 560px, 36vw" />
           <strong>{i * 15}–{(i + 1) * 15} s</strong> <span>{board.title}</span>
         </li>;
       })}

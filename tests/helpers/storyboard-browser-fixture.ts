@@ -46,15 +46,15 @@ function storyboardTestEstimate(body: ImageGenerationRequest & { storyboardSelec
       quantity: body.storyboardOperation.panels?.length ?? 0,
     } : undefined);
   const fees = selection?.frameCount === 4 ? [22, 8, 16, 22] : selection?.frameCount === 8 ? [22, 8, 8, 8, 13] : [22, 10, 10, 12, 12];
-  const portrait = size && ({
+  const native = size && ({
     '2160x2560': { sheet: 27, high: 69, edits: [18, 8, 12, 12, 12] },
     '1296x1536': { sheet: 15, high: 51, edits: [10, 8, 8, 10, 10] },
-    '2592x2304': { sheet: 33, high: 123, edits: [22, 8, 12, 12, 12] },
-    '1296x1152': { sheet: 18, high: 66, edits: [12, 8, 8, 8, 8] },
-  } as Record<string,{sheet:number;high:number;edits:number[]}>)[`${size.width}x${size.height}`];
+    '2304x2592': { sheet: 33, high: 123, edits: [22, 8, 12, 12, 12] },
+    '1152x1296': { sheet: 18, high: 66, edits: [12, 8, 8, 8, 8] },
+  } as Record<string,{sheet:number;high:number;edits:number[]}>)[`${Math.min(size.width,size.height)}x${Math.max(size.width,size.height)}`];
   const edit = body.source === 'storyboard_edit';
-  const totalCents = portrait
-    ? edit ? portrait.edits[selection?.quantity ?? 0] : body.quality === 'high' ? portrait.high : portrait.sheet
+  const totalCents = native
+    ? edit ? native.edits[selection?.quantity ?? 0] : body.quality === 'high' ? native.high : native.sheet
     : edit ? (small ? 8 : fees[selection?.quantity ?? 0]) : small ? 12 : body.quality === 'high' ? 123 : 33;
   return body.metadata?.storyboard?.targetModel === 'kling' && body.metadata.storyboard.role === 'board'
     ? { totalCents: totalCents + 12, currency: 'USD', meta: { storyboard_kling_first_frame_total_cents: 12 } }

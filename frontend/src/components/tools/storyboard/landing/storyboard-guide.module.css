@@ -90,8 +90,8 @@
   display: grid; grid-template-columns: repeat(6,minmax(0,1fr)); gap: clamp(10px, 1.1vw, 18px); margin-bottom: 12px;
 }
 .strip button { display: block; min-width: 0; text-align: left; }
-.thumb { display: block; width: 100%; aspect-ratio: 1.77; position: relative; overflow: hidden; border-radius: 7px; background: #1c2320; }
-.thumb img { position: absolute; width: 300%; height: auto; max-width: none;  }
+.thumb { display: block; width: 100%; aspect-ratio: 16 / 9; position: relative; overflow: hidden; border-radius: 7px; background: #1c2320; }
+.thumb img { position: absolute; max-width: none; }
 .strip button:hover .thumb { outline: 2px solid #fff9; }
 .strip button[aria-pressed=true] .thumb { outline: 3px solid var(--gold); }
 .caption {

@@ -96,7 +96,9 @@ export function buildStoryboardPrompt(input: StoryboardPromptInput): string {
     visual && isGridCount(input.frameCount) ? visualBoardOrder(input.frameCount, orientation === 'portrait') : null,
     visual && orientation === 'portrait'
       ? 'Each picture is 9:16. Use the two-row template for the sheet. Recompose for the tall frame. Step back to include the setting, all participants and their actions. Stage movement in depth. Keep heads, hands and key objects clear of edges. Preserve a wide view of the location. Use a closer view only for a motivated detail or reaction. Never center-crop a wide reference.'
-      : null,
+      : visual
+        ? 'Each picture is 16:9, even on a tall sheet. Stage people across the width of the frame. Include the setting in wide shots, leave space ahead of movement and keep both sides of any exchange visible. Move closer only for a specific detail or a reaction.'
+        : null,
     input.templateReference && visual
       ? 'The first reference is an exact layout mask. Replace each grey rectangle with one edge-to-edge film still. Keep every divider in its original position, including the thin dark gutters. Use all the frames exactly once.'
       : input.templateReference

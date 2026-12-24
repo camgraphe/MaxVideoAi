@@ -377,7 +377,7 @@
 }
 
 @media (min-width: 881px) and (max-height: 875px) {
-  :global([data-portrait-editor=true]) .tools { padding-bottom: 3px; gap: 4px 8px; }
+  :global([data-paired-editor=true]) .tools { padding-bottom: 3px; gap: 4px 8px; }
 }
 @media (min-width: 881px) and (max-width: 1090px) {
   .exampleSwitch { justify-content: center; min-width: 28px; }

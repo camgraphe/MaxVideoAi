@@ -168,7 +168,8 @@ test('the director sees verified images, role, selection, cues, timing and chose
     assert.match(params.instructions!, /9:16/);
     assert.match(params.instructions!, /16:9/);
     assert.match(params.instructions!, /reverse shot/);
-    assert.match(params.instructions!, /two rows of 2, 3 or 4/);
+    assert.match(params.instructions!, /9:16 use two rows of 4 vertical/);
+    assert.match(params.instructions!, /16:9 use four rows of 2 horizontal/);
     assert.match(params.instructions!, /keep both actors and their shared action visible/i);
     assert.match(params.instructions!, /Preserve the environment/);
     assert.match(params.instructions!, /SILENCE 3/);

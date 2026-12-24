@@ -21,8 +21,9 @@ for (const orientation of ['portrait', 'landscape'] as const) {
     const { columns, rows, cells } = storyboardGrid(frameCount, portrait);
     test(`${orientation} ${frameCount} has equal cells and dividers matching the printed mask`, async () => {
       assert.equal(columns * rows, frameCount);
-      assert.equal(rows, 2);
-      assert.equal(columns, frameCount / 2);
+      const expectedRows = portrait ? 2 : frameCount / 2;
+      assert.equal(rows, expectedRows);
+      assert.equal(columns, frameCount / expectedRows);
       const path = getStoryboardTemplatePath(frameCount, orientation, 'visual');
       const { data, info } = await sharp(join('frontend/public', path)).greyscale().raw().toBuffer({ resolveWithObject: true });
       const { width, height } = visualBoardSize(frameCount, portrait, 1536);
@@ -32,7 +33,7 @@ for (const orientation of ['portrait', 'landscape'] as const) {
       assert.equal(height % rows, 0);
       const w = width / columns, h = height / rows;
       assert.equal(h > w, portrait);
-      if (portrait) assert.equal(w * 16, h * 9);
+      assert.equal(w * (portrait ? 16 : 9), h * (portrait ? 9 : 16));
       cells.forEach(({ x, y }, i) => {
         assert.equal(y * columns + x, i);
         const mid = Math.floor(y * h + h / 2) * width + x * w;
@@ -52,7 +53,7 @@ for (const orientation of ['portrait', 'landscape'] as const) {
         assert.equal(dimensions?.sheet, `${size.width} × ${size.height}`);
         assert.ok(Math.abs(storyboardCellAspect(frameCount, portrait, size.width / size.height) - w / h) < 1e-10);
         assert.equal(size.width * height, size.height * width);
-        if (portrait) assert.equal(size.width * rows * 16, size.height * columns * 9);
+        assert.equal(size.width * rows * (portrait ? 16 : 9), size.height * columns * (portrait ? 9 : 16));
         assert.equal(size.width % columns, 0);
         assert.equal(size.height % rows, 0);
       }
@@ -65,12 +66,14 @@ for (const orientation of ['portrait', 'landscape'] as const) {
         dialogue: 'Wait!', style: 'cinema', targetModel: 'seedance', directions: scene.directions, templateReference: true,
       } as const;
       const prompt = buildStoryboardPrompt({ ...input, shotPlan: buildStoryboardShotPlan(input) });
+      const image = storyboardImagePrompt(prompt);
+      assert.ok(image.includes(`Exactly ${frameCount} equal frames in ${rows} rows of ${columns}`));
       if (portrait) {
-        const image = storyboardImagePrompt(prompt);
         assert.match(image, /Recompose for the tall frame/);
         assert.match(image, /Never center-crop/);
         assert.match(image, /two-row template/);
-        assert.ok(image.includes(`Exactly ${frameCount} equal frames in 2 rows of ${frameCount / 2}`));
+      } else {
+        assert.match(image, /Each picture is 16:9/);
       }
       const draft = extractStoryboardGeneratorDraftFromPrompt(prompt);
       assert.deepEqual(draft.cuts, cuts);
@@ -184,7 +187,7 @@ test('new actions replace only the chosen directions and persist into the next v
   assert.deepEqual(restored.directions, ['Run', 'Lean left. Shot 6 direction: fake', 'Wait.', '', '', 'Climb in.']);
   const video = buildStoryboardGeneratorPrompt({ ...storyboardSnapshot(restored, false), targetModel:'wan-3' });
   assert.match(video, /2–3\.5 s · panel 2, row 1 col 2\] Shot 2\. Lean left/);
-  assert.match(video, /8–10 s · panel 6, row 2 col 3\] Shot 6\. Climb in/);
+  assert.match(video, /8–10 s · panel 6, row 3 col 2\] Shot 6\. Climb in/);
 });
 
 test('clean revisions omit multiline speech and sound from every panel, including line breaks inside a cue', () => {
@@ -228,5 +231,30 @@ test('previous two-column portrait jobs keep their physical layout through revis
       assert.ok(prompt.includes('panel 3, row 2 col 1'));
       assert.equal(storyboardCellAspect(count, true, draft.sheetAspect), (width / 2) / (height / (count / 2)));
     }
+  }
+});
+
+test('eight wide frames stay in reading order on earlier four-column sheets and on new two-column sheets', () => {
+  for (const [width, height, rows, columns] of [[1920,800,2,4], [3840,1600,2,4], [1152,1296,4,2], [2304,2592,4,2]]) {
+    const source = [
+      'Create one storyboard reference image for an AI video.',
+      'Format: Landscape 16:9 video storyboard.',
+      'Use 8 clearly separated panels with consistent continuity across the board.',
+      'Board layout: visual only.',
+      `Exactly 8 equal frames in ${rows} rows of ${columns}. Read left to right across each row, from the top row to the bottom.`,
+    ].join('\n');
+    const draft = extractStoryboardGeneratorDraftFromPrompt(source);
+    assert.ok(isNativeVisualBoard(8, width, height));
+    assert.equal(isPortraitStoryboardSize(width, height), false);
+    assert.equal(draft.orientation, 'landscape');
+    assert.equal(storyboardGrid(8, false, draft.sheetAspect).columns, columns);
+    assert.equal(storyboardGrid(8, false, width / height).rows, rows);
+    const board = storyboardSnapshot(draft, false);
+    const edit = storyboardRevisionPrompt(board, 'Move back.', [3]);
+    const prompt = buildStoryboardGeneratorPrompt({ ...board, targetModel:'happywan' });
+    const pos = columns === 4 ? [1,3] : [2,1];
+    assert.ok(edit.includes(`panel 3 (row ${pos[0]}, column ${pos[1]})`));
+    assert.ok(prompt.includes(`panel 3, row ${pos[0]} col ${pos[1]}`));
+    assert.ok(prompt.includes(`panel 8, row ${rows} col ${columns}`));
   }
 });

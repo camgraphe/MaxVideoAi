@@ -66,18 +66,18 @@
 
 /* Keep all three boards within reach on short laptop screens. */
 @media (min-width: 1060px) and (max-height: 895px) {
-  :global([data-portrait-editor=true]) .sequence[data-board-rail=true]:first-child:nth-last-child(2) {
+  :global([data-paired-editor=true]) .sequence[data-board-rail=true]:first-child:nth-last-child(2) {
     flex-direction: column; gap: 14px; justify-content: center; align-items: stretch;
     margin: 0 0 0 var(--side); padding-inline-end: 10px;
     border-right: 1px solid var(--line); flex-wrap: nowrap; min-height: 0;
   }
-  :global([data-portrait-editor=true]) .sequence[data-board-rail=true]:first-child:nth-last-child(2) .track {
+  :global([data-paired-editor=true]) .sequence[data-board-rail=true]:first-child:nth-last-child(2) .track {
     flex: none; max-height: calc(100% - 55px); flex-direction: column; align-items: stretch; gap: 6px;
   }
-  :global([data-portrait-editor=true]) .sequence[data-board-rail=true]:first-child:nth-last-child(2) .track img {
+  :global([data-paired-editor=true]) .sequence[data-board-rail=true]:first-child:nth-last-child(2) .track img {
     width: clamp(26px, 5dvh, 46px); height: clamp(32px, 6dvh, 56px);
   }
-  :global([data-portrait-editor=true]) .sequence[data-board-rail=true] .play { justify-content: center; margin-inline: 0; }
+  :global([data-paired-editor=true]) .sequence[data-board-rail=true] .play { justify-content: center; margin-inline: 0; }
 }
 @media (min-width: 881px) and (max-width: 1059px) {
   .sequence[data-board-rail=true] .track button { justify-content:center; flex:1; padding-inline: 3px; }

@@ -102,7 +102,7 @@ test('Storyboarder prices the direct OpenAI workflow identically in estimates an
         for (const targetModel of ['seedance', 'kling'] as const) {
           for (const referenceImageCount of [1, 5]) {
             for (const [layout, count] of [['annotated', 6], ['visual', 4], ['visual', 6], ['visual', 8]] as const) {
-              const native = layout === 'visual' && orientation === 'portrait';
+              const native = layout === 'visual';
               const boardPrice = native && count === 6 ? { hd: 15, '4k': 27, ultra: 69 }[tier] :
                 native && count === 8 && tier === 'hd' ? 18 : price;
               await compare({
@@ -116,6 +116,10 @@ test('Storyboarder prices the direct OpenAI workflow identically in estimates an
       }
     }
     for (const [editReferenceSize, price] of [
+      [{ width: 1536, height: 1296 }, 10],
+      [{ width: 2560, height: 2160 }, 18],
+      [{ width: 1152, height: 1296 }, 12],
+      [{ width: 2304, height: 2592 }, 22],
       [{ width: 1296, height: 1536 }, 10],
       [{ width: 2160, height: 2560 }, 18],
       [{ width: 1296, height: 1152 }, 12],
@@ -133,19 +137,27 @@ test('Storyboarder prices the direct OpenAI workflow identically in estimates an
         referenceImageCount: 1, editReferenceSize, price });
     }
 
-    for (const [frameCount, prices] of [[4, [8, 16, 22]], [6, [10, 10, 12, 12]], [8, [8, 8, 8, 13]]] as const) {
+    for (const [frameCount, prices] of [[4, [8, 16, 22]], [6, [8, 12, 12, 12]], [8, [8, 12, 12, 12]]] as const) {
       for (const orientation of ['landscape', 'portrait'] as const) {
         for (const tier of ['4k', 'hd'] as const) {
           const config = getStoryboardOutputConfig(tier, orientation, 'visual', frameCount);
           const [width, height] = config.resolution.split('x').map(Number);
           const editReferenceSize = config.customImageSize ?? { width, height };
-          const grouped = tier === 'hd'
-            ? orientation === 'portrait' && frameCount === 6 ? [8, 8, 10, 10] : prices.map(() => 8)
-            : orientation === 'portrait' && frameCount !== 4 ? [8, 12, 12, 12] : prices;
+          const grouped = tier === 'hd' ? frameCount === 6 ? [8, 8, 10, 10] : prices.map(() => 8) : prices;
           for (const [index, price] of grouped.entries()) {
             await compare({ config, source: STORYBOARD_EDIT_SOURCE, referenceImageCount: 1, editReferenceSize,
               price, storyboardSelection: { frameCount, quantity: index + 1 } });
           }
+        }
+      }
+    }
+    // Already paid boards may be reopened with the original wide or tall raster.
+    for (const editReferenceSize of [{ width: 3840, height: 1600 }, { width: 1600, height: 3840 }]) {
+      const config = getStoryboardEditOutputConfig(editReferenceSize);
+      for (const [frameCount, prices] of [[6, [10, 10, 12, 12]], [8, [8, 8, 8, 13]]] as const) {
+        for (const [index, price] of prices.entries()) {
+          await compare({ config, source: STORYBOARD_EDIT_SOURCE, referenceImageCount: 1, editReferenceSize,
+            price, storyboardSelection: { frameCount, quantity: index + 1 } });
         }
       }
     }

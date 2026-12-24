@@ -7,17 +7,18 @@ import { storyboardDigest } from '../frontend/src/server/images/openai-image-ref
 import { applyStoryboardPatch } from '../frontend/src/server/images/storyboard-panel-patch';
 
 for (const count of [4, 6, 8] as const) {
-  for (const kind of ['portrait', 'legacy portrait', 'landscape']) {
+  for (const kind of ['portrait', 'legacy portrait', 'landscape', 'legacy landscape']) {
     test(`only chosen cells in a ${count}-shot ${kind} sheet receive new pixels`, async () => {
-      const portrait = kind !== 'landscape';
-      const [width, height] = !portrait ? [141, 59] : kind === 'legacy portrait' ? [59, 141] :
-        count === 8 ? [153, 136] : count === 6 ? [119, 141] : [79, 141];
+      const portrait = kind.endsWith('portrait');
+      const legacy = kind.startsWith('legacy');
+      const dimensions = legacy ? [59, 141] : count === 8 ? [153, 136] : count === 6 ? [119, 141] : [79, 141];
+      const [width, height] = portrait ? dimensions : dimensions.reverse();
       const input = Buffer.from(Array.from({ length: width * height * 4 }, (_, n) => n % 256));
       const newer = Buffer.from(input.map(value => 255 - value));
       const encode = (data: Buffer) => sharp(data, { raw: { width, height, channels: 4 } }).png().toBuffer();
       const [source, replacement] = await Promise.all([encode(input), encode(newer)]);
       const { columns, rows, cells } = storyboardGrid(count, portrait, width / height);
-      assert.equal(rows, kind === 'legacy portrait' ? count / 2 : 2);
+      assert.equal(rows, portrait === legacy ? count / 2 : 2);
       for (const panels of [[1], [2, count], [1, 3, 4]]) {
         const patch = { width, height, count, panels, parentJobId: 'original', digest: storyboardDigest(source) };
         const merged = await applyStoryboardPatch(source, replacement, patch);

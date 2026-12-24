@@ -237,7 +237,7 @@ test('unresolved authentication does not double initial estimates or retire a sa
     assert.equal(estimates().length,5,'three board options and non-binding estimates for one or two retouches');
     const edits = estimates().map((entry: any) => JSON.parse(entry.init.body)).filter((body: any) => body.source === 'storyboard_edit');
     assert.deepEqual(Array.from(edits, (e: any) => e.storyboardSelection), [{ frameCount: 6, quantity: 1 }, { frameCount: 6, quantity: 2 }]);
-    assert.deepEqual(edits[0].referenceImageSizes, [{ width: 3840, height: 1600 }]);
+    assert.deepEqual(edits[0].referenceImageSizes, [{ width: 2560, height: 2160 }]);
     assert.equal(Boolean(f.w.resultPanel.editRate(1).pricing), false);
     await f.edit('Keep the current owned draft');
     await f.auth('account-A',true,'renewed-A');await f.auth('account-A',false,'renewed-A');

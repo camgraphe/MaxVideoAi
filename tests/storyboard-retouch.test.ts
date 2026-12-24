@@ -21,12 +21,24 @@ test('a compact retouch uses a smaller, valid single image in the original readi
         const { width, height, rows, columns } = layout;
         assert.ok(width * height < original.width * original.height);
         assert.equal(rows * columns, quantity);
+        assert.ok(Math.abs((width / columns) / (height / rows) - 16 / 9) < 0.045);
+        assert.equal(columns, quantity === 4 ? 2 : 1);
         assert.deepEqual(storyboardRetouchLayout({ width: original.height, height: original.width }, selection),
           { width: height, height: width, columns: rows, rows: columns });
       }
       for (const quantity of [-1, 0, 1.25, 5, frameCount, 9]) {
         assert.equal(storyboardRetouchLayout(original, { frameCount, quantity }), undefined);
       }
+    }
+  }
+  for (const frameCount of [6, 8] as const) {
+    const old = { width: 3840, height: 1600 };
+    for (const quantity of [1,2,3,4]) {
+      const selection = { frameCount, quantity };
+      const a = storyboardRetouchLayout(old, selection);
+      assert.ok(a);
+      assert.deepEqual(storyboardRetouchLayout({ width: old.height, height: old.width }, selection),
+        { width: a.height, height: a.width, columns: a.rows, rows: a.columns });
     }
   }
   const selection = { frameCount: 6 as const, quantity: 2 };

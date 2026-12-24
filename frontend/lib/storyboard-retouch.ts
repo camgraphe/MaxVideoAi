@@ -24,8 +24,10 @@ export function storyboardRetouchLayout(
   if (!isNativeVisualBoard(count, width, height)) return;
   const grid = storyboardGridFromSize(count, width, height);
   // Stack wide frames and transpose the arrangement for portrait frames.
-  // Keep two new 9:16 frames side by side. Two early 8-shot crops were nearly square.
-  const across = quantity === 4 || (quantity === 2 && count === 8 && (!portrait || grid.rows > 2)) ? 2 : 1;
+  // Only legacy eight-shot sheets have near-square frames, whose two-up
+  // layout runs along the long axis of the original sheet.
+  const legacyEight = count === 8 && (portrait ? grid.rows > 2 : grid.columns > 2);
+  const across = quantity === 4 || (quantity === 2 && legacyEight) ? 2 : 1;
   const columns = portrait ? quantity / across : across;
   const rows = quantity / columns;
   const tileWidth = width / grid.columns;

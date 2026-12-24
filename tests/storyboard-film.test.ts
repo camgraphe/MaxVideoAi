@@ -42,7 +42,7 @@ test('two and three boards transfer in order with exact cuts, dialogue and manua
       if (count === 3) {
         assert.match(videoPrompt, /\[32\.1–34 s · Image 3, panel 2, row 1 col 2\] Shot 14\. Look at the switch/);
         assert.match(videoPrompt, /End on a wide shot\.$/);
-        assert.ok(videoPrompt.includes('[42–45 s · Image 3, panel 6, row 2 col 3'));
+        assert.ok(videoPrompt.includes('[42–45 s · Image 3, panel 6, ' + (portrait ? 'row 2 col 3' : 'row 3 col 2')));
       }
       const payload = buildStoryboardGeneratorHandoff({ ...options, targetModel });
       const restored = parseStoryboardGeneratorHandoff(JSON.stringify(payload))!;
@@ -116,4 +116,17 @@ test('a vertical film reads a two-column original and its new three-column seque
   const handoff = buildStoryboardGeneratorHandoff({ ...options, targetModel:'happywan', width:800, height:1920, videoPrompt });
   assert.ok(parseStoryboardGeneratorHandoff(JSON.stringify(handoff)));
   assert.equal(parseStoryboardGeneratorHandoff(JSON.stringify({ ...handoff,width:1296,height:1536 })),null);
+});
+
+test('a wide film preserves three-column archives alongside new two-column wide sheets', () => {
+  const { options, parts } = film(false, true, 2);
+  const old = buildStoryboardGeneratorPrompt({ targetModel:'happywan', cuts, orientation:'landscape',
+    frameCount:6, durationSec:15, layout:'visual', width:1920, height:800 });
+  const first = { ...parts[0], suggested: old, prompt: old, sheetAspect: 1920 / 800 };
+  const videoPrompt = storyboardFilmPrompt([first, parts[1]]);
+  assert.ok(videoPrompt?.includes('Image 1, panel 6, row 2 col 3'));
+  assert.ok(videoPrompt?.includes('Image 2, panel 6, row 3 col 2'));
+  const handoff = buildStoryboardGeneratorHandoff({ ...options, targetModel:'happywan', width:1920, height:800, videoPrompt });
+  assert.ok(parseStoryboardGeneratorHandoff(JSON.stringify(handoff)));
+  assert.equal(parseStoryboardGeneratorHandoff(JSON.stringify({ ...handoff,width:1536,height:1296 })),null);
 });

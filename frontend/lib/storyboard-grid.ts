@@ -5,17 +5,22 @@ export function isGridCount(value: number): value is GridCount {
   return value === 4 || value === 6 || value === 8;
 }
 
-/** A portrait describes each shot. Four phone frames per row make a
- * slightly wider-than-tall sheet, even though each frame stays 9:16. */
-export function isPortraitStoryboardSize(width: number, height: number) {
-  return height > width || (width * 8 === height * 9 && (width === 1296 || width === 2592));
+/** Eight exact 16:9 shots would exceed the 3:1 canvas maximum in two
+ * rows, so turn the sheet (never the images). Its portrait counterpart
+ * has the transposed geometry. Recognize the same ratio on downscaled eight-shot previews. */
+export function isPortraitStoryboardSize(width: number, height: number, count?: GridCount) {
+  const edge = Math.max(width, height);
+  if ((count === 8 || edge === 1296 || edge === 2592) && Math.min(width, height) * 9 === edge * 8) return width > height;
+  return height > width;
 }
 
-/** The first vertical sheets stacked two columns on a narrow 5:12 canvas.
- * Keep using that map for their originals, including retouches and exports. */
+/** Older 5:12 and 12:5 sheets put more images along the long edge.
+ * New guides always use two columns of landscape shots or two rows of
+ * portrait shots. This also keeps full sheets inside reference limits. */
 export function storyboardGrid(count: GridCount, portrait: boolean, sheetAspect?: number) {
-  const legacy = portrait && sheetAspect !== undefined && sheetAspect > 0 && sheetAspect < 0.5;
-  const columns = legacy ? 2 : count / 2;
+  const legacy = sheetAspect !== undefined && sheetAspect > 0 &&
+    (portrait ? sheetAspect < 0.5 : sheetAspect > 1.5);
+  const columns = portrait !== legacy ? count / 2 : 2;
   const rows = count / columns;
   const cells = Array.from({ length: count }, (_, index) => ({
     x: index % columns,
@@ -33,19 +38,19 @@ export function storyboardCellAspect(count: GridCount, portrait: boolean, sheetA
 
 /** The same map drives the server crop, compact image request and restoration. */
 export function storyboardGridFromSize(count: GridCount, width: number, height: number) {
-  return storyboardGrid(count, isPortraitStoryboardSize(width, height), width / height);
+  return storyboardGrid(count, isPortraitStoryboardSize(width, height, count), width / height);
 }
 
 /** The size token selects template, HD or higher detail. Choose the raster
  * from the panel ratio and count, independently of the shape of the movie.
- * All new portrait masks have two rows and exact 9:16 cells. */
+ * All new masks use exact video frames in the selected orientation. */
 export function visualBoardSize(count: GridCount, portrait: boolean, size: 1536 | 1920 | 3840) {
-  if (portrait && count !== 4) {
-    // All four sizes fit the image API's 16-pixel alignment and area limits.
+  if (count !== 4) {
     const unit = count === 6 ? (size === 3840 ? 80 : 48) : (size === 3840 ? 72 : 36);
-    return { width: count / 2 * 9 * unit, height: 2 * 16 * unit };
+    const width = 32 * unit, height = (count / 2) * 9 * unit;
+    return portrait ? { width: height, height: width } : { width, height };
   }
-  const short = count === 4 ? size * 9 / 16 : size * 5 / 12;
+  const short = size * 9 / 16;
   return portrait ? { width: short, height: size } : { width: size, height: short };
 }
 
@@ -56,8 +61,9 @@ export function isNativeVisualBoard(count: GridCount, width: number, height: num
   const edge = Math.max(width, height);
   if (count === 4) return (edge === 3840 || edge === 2048) && Math.min(width, height) === edge * 9 / 16;
   if ((edge === 1920 || edge === 3840) && Math.min(width, height) === edge * 5 / 12) return true;
+  const portrait = isPortraitStoryboardSize(width, height);
   return ([1920, 3840] as const).some(size => {
-    const sheet = visualBoardSize(count, true, size);
+    const sheet = visualBoardSize(count, portrait, size);
     return sheet.width === width && sheet.height === height;
   });
 }

@@ -74,9 +74,11 @@ export function StoryboardStage({ copy, title, count, portrait, player, script, 
   const cards = <div className={s.grid}>{grid.cells.map((_, i) => shot(i))}</div>;
   // The monitor follows the playhead. The right-hand sheet stays in reading
   // order and contains the only selectable set of shots.
-  const layout = portrait && sheet ? <div className={s.portraitPair}>
+  const paired = Boolean(sheet) && (portrait || rows > 2);
+  const layout = paired ? <div className={s.pair}>
     <button className={s.monitor} type="button" onClick={player.toggle} disabled={disabled}
-      aria-label={`${player.playing ? copy.pause : copy.play} · ${copy.livePreview} 9:16`} data-portrait-monitor={selected + 1}>
+      aria-label={`${player.playing ? copy.pause : copy.play} · ${copy.livePreview} ${portrait ? '9:16' : '16:9'}`}
+      data-shot-monitor={selected + 1}>
       <span className={s.picture} aria-hidden>{frame(selected, '')}</span>
       <span className={s.monitorCaption}>
         {player.playing ? <Pause size={13} fill="currentColor"/> : <Play size={13} fill="currentColor"/>}
@@ -85,7 +87,7 @@ export function StoryboardStage({ copy, title, count, portrait, player, script, 
     </button>
     {cards}
   </div> : cards;
-  return <section className={s.stage} id="storyboard-render" data-portrait-editor={portrait && Boolean(sheet)} aria-label={copy.previewTitle}>
+  return <section className={s.stage} id="storyboard-render" data-paired-editor={paired} aria-label={copy.previewTitle}>
     <div className={s.top}>
       <div className={s.title}>{title}</div>
       <div className={s.toolbar}>
@@ -107,7 +109,7 @@ export function StoryboardStage({ copy, title, count, portrait, player, script, 
     <div className={s.canvas}>
       {rail}
       {notice}
-      <div className={s.mat} data-sheet={Boolean(sheet)} data-count={count} data-portrait={portrait}
+      <div className={s.mat} data-sheet={Boolean(sheet)} data-count={count} data-portrait={portrait} data-paired={paired}
         style={{ '--columns': columns, '--rows': rows, '--ratio': aspect, '--span': columns * aspect / rows } as CSSProperties}>
         {empty || (fullSheet && sheet ? <div className={s.sheet}>
           <img src={sheet} alt={copy.showBoard} width={output?.width ?? size.width} height={output?.height ?? size.height}/>

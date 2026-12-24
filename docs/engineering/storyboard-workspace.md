@@ -88,8 +88,8 @@ while the film stays 16:9 or 9:16. Quote and generation use the same size.
 | Format and shots | Standard sheet | Detail or Ultra sheet | Standard / Detail single shot |
 | --- | --- | --- | --- |
 | 16:9 · 4 | 2048 × 1152 | 3840 × 2160 | 1024 × 576 / 1920 × 1080 |
-| 16:9 · 6 | 1920 × 800 | 3840 × 1600 | 640 × 400 / 1280 × 800 |
-| 16:9 · 8 | 1920 × 800 | 3840 × 1600 | 480 × 400 / 960 × 800 |
+| 16:9 · 6 | 1536 × 1296 | 2560 × 2160 | 768 × 432 / 1280 × 720 |
+| 16:9 · 8 | 1152 × 1296 | 2304 × 2592 | 576 × 324 / 1152 × 648 |
 | 9:16 · 4 | 1152 × 2048 | 2160 × 3840 | 576 × 1024 / 1080 × 1920 |
 | 9:16 · 6 | 1296 × 1536 | 2160 × 2560 | 432 × 768 / 720 × 1280 |
 | 9:16 · 8 | 1296 × 1152 | 2592 × 2304 | 324 × 576 / 648 × 1152 |
@@ -133,17 +133,28 @@ original as a continuity reference and the existing commercial edit policy.
 ## Grids, shot timing and review
 
 `frontend/lib/storyboard-grid.ts` owns all cell coordinates. Read left to
-right, top to bottom. All new sheets have two rows and 2, 3 or 4 columns.
-Six phone shots make a 27:32 sheet. Eight phone shots yield a slightly
-horizontal 9:8 sheet. Always read the board metadata and native dimensions,
-including in the retouch path and opening crop. Height alone cannot identify
-the film format. A prior 5:12 vertical sheet retains its original two columns.
+right, top to bottom. All new landscape shots use two columns with 2, 3 or
+4 rows. Portrait shots use two rows with 2, 3 or 4 columns. This keeps
+each shot at exactly 16:9 or 9:16 without exceeding reference constraints.
+Three 16:9 frames in each of two rows would create an 8:3 sheet that fails
+Kling 4 reference preflight. Eight phone shots yield a slightly horizontal
+9:8 sheet and eight wide shots make a vertical 8:9 sheet. Always read
+metadata and native dimensions, including in the retouch path and opening
+crop. Height alone cannot identify the film format. Prior 5:12 and 12:5
+sheets retain their original two columns and two rows respectively.
 Every viewer, video prompt, edit and export needs the same per-sheet map,
 including a series spanning both layouts. The preview displays the full
 cell. Its desktop monitor follows the playhead. Cut labels stay outside the
 image. The `visual` layout creates equal full-bleed stills for all new boards. Retain the `annotated` geometry for reading
 and editing historical boards without a visual marker. Regenerate the six visual masks with
 `pnpm --prefix frontend exec tsx scripts/prepare-storyboard-grids.ts`.
+Prepare the public example using `scripts/prepare-storyboard-examples.ts`
+with `--portrait-sheets` or `--landscape-sheets`. Supply the complete
+opening sheet, the two-shot replacement, the next two sheets and optionally
+the four- and eight-shot variants. The script checks the authored aspect
+ratio and runs the same retouch compositor as the editor. Both orientations
+have their own wide shots and staging. Thumbnails and full-screen playback
+share the same panel positions as the downloaded reference.
 The pinned template is a structural reference. A generated divider may
 deviate from it. Check the original before editing across a shifted divider.
 
@@ -241,8 +252,8 @@ from the verified original and the sorted shot numbers before any reservation.
 The estimate needs only dimensions, frame count and selection count. The
 request and the completed job retain the full sheet dimensions.
 `storyboardPricingSize` projects the same provider raster for the quote and
-the reservation. A 3840 × 1600 six-shot board requests 1280 × 800 for one
-frame and 1280 × 1600 for two. The provider receives one request with the
+the reservation. A 2560 × 2160 six-shot board requests 1280 × 720 for one
+frame and 1280 × 1440 for two. The provider receives one request with the
 original as a visual reference, the requested changes and an explicit map
 from source cells to output positions. The archived shot plan remains complete.
 Five or more shots, annotated layouts, older or unexpected sizes and requests

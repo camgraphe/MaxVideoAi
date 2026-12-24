@@ -12,6 +12,7 @@ import { StoryboardExampleViewer, type ViewerCopy } from '../_components/Storybo
 import { StoryboardTiming, shotNumber, timecode } from '../_components/StoryboardTiming.client';
 import { useStoryboardPlayback } from '../_hooks/useStoryboardPlayback';
 import type { WalkthroughLabels } from './storyboard-walkthrough';
+import { StoryboardSampleFrame } from './StoryboardSampleFrame';
 import styles from './storyboard-guide.module.css';
 
 type Props = {
@@ -95,11 +96,8 @@ export function StoryboardSequence({ locale, scene: initial, labels: c, navigati
               select(next);
               event.currentTarget.parentElement?.querySelectorAll('button')[next]?.focus();
             }}>
-            <span className={styles.thumb}>
-              <Image src={sheet} alt="" width={1920} height={800} loading="lazy"
-                sizes="(min-width: 1580px) 720px, (min-width: 761px) 46vw, 94vw"
-                style={{ left: `${-(i % 3) * 100}%`, top: '50%', transform: `translateY(${-25 - Math.floor(i / 3) * 50}%)` }} />
-            </span>
+            <StoryboardSampleFrame index={i} rescue={rescue}
+              sizes="(min-width: 1580px) 480px, (min-width: 761px) 31vw, 63vw" />
             <span className={styles.caption}><b>{shotNumber(i + 1)}</b>{item.label}</span>
           </button>)}
         </div>
