@@ -45,10 +45,10 @@ export function RecastLandingPage({ locale }: { locale: AppLocale }) {
         <figcaption><strong>{c.example}</strong><q>{c.cue}</q></figcaption>
       </figure>
     </section>
-    <section className={styles.compare} aria-labelledby="compare-methods">
-      <h2 id="compare-methods">{c.compare}</h2>
+    <section className={styles.compare} id="compare-methods" aria-labelledby="compare-methods-title">
+      <h2 id="compare-methods-title">{c.compare}</h2>
       <p>{c.answer}</p>
-      <table aria-labelledby="compare-methods">
+      <table aria-labelledby="compare-methods-title">
         <thead><tr><th scope="col">{c.shot}</th><th scope="col">{labels.match}</th><th scope="col">{labels.direct}</th></tr></thead>
         <tbody>
           {c.rows.map(([match, direct], i) => <tr key={c.columns[i]}>

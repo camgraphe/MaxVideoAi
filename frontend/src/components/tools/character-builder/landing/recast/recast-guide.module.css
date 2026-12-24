@@ -47,6 +47,7 @@
 .visual q { font-style: italic; }
 .compare, .more { padding: clamp(32px, 3.3vw, 48px) 0; border-top: 1px solid var(--line); }
 .page :is(.compare, .more) h2 { font-size: clamp(30px, 3.5vw, 54px); font-weight: 625; line-height: 1.065; letter-spacing: -.047em; text-wrap: pretty; }
+.compare { scroll-margin-top: var(--header-height, 72px); }
 .compare > p { max-width: 82ch; margin: 14px 0 23px; }
 .compare table { width: 100%; text-align: left; border-collapse: collapse; table-layout: fixed; }
 .compare :is(th,td) { vertical-align: top; padding: 15px 32px 15px 0; font-size: 16px; line-height: 1.45; }

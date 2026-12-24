@@ -122,6 +122,11 @@ test('the public Recast comparison agrees with its localized schema, app link an
     for (const lang of locales) assert.equal(meta.alternates?.languages?.[lang], origin + localizePathFromEnglish(lang, '/tools/recast'));
     const page = doc(renderToStaticMarkup(React.createElement(RecastLandingPage, { locale })));
     assert.equal(page.querySelector('[data-answer-url]')?.getAttribute('data-answer-url'), origin + path + '#compare-methods');
+    const comparison = page.querySelector('section#compare-methods');
+    assert.ok(comparison?.querySelector('p')?.textContent?.trim());
+    assert.equal(comparison.querySelector('table')?.getAttribute('aria-labelledby'), comparison.querySelector('h2')?.id);
+    assert.equal(comparison.querySelectorAll('tbody tr').length, 4);
+    assert.equal(page.querySelectorAll('#compare-methods').length, 1);
     assert.equal(page.querySelector('.tool-citation time')?.getAttribute('datetime'), publicPageDate('/tools/recast', locale));
     assert.equal(page.querySelectorAll('h1').length, 1);
     assert.equal(page.querySelector('input:checked')?.getAttribute('value'), 'match');
