@@ -1,6 +1,7 @@
 import React from 'react';
 import type { AppLocale } from '@/i18n/locales';
 import { localizedToolPath } from '../../../../i18n/tool-pathnames';
+import { serializeJsonLd } from '@/lib/seo/jsonld';
 import { publicPageDate } from '@/lib/seo/public-dates';
 import { CANONICAL_PRODUCTION_ORIGIN } from '@/lib/siteOrigin';
 import type { DecisionId } from './tool-decisions';
@@ -25,7 +26,16 @@ export function ToolCitation({ locale, id, fragment }: {
     year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC',
   }).format(new Date(day + 'T00:00:00Z'));
   return <div className="tool-citation">
-    {day && <span>{updated} <time dateTime={day}>{date}</time></span>}
+    {day && <>
+      <span data-page-update>{updated} <time dateTime={day}>{date}</time></span>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd({
+        '@context': 'https://schema.org',
+        '@type': 'WebPage',
+        url: canonical,
+        inLanguage: locale,
+        dateModified: day,
+      }) }} />
+    </>}
     <ToolAnswerLink key={canonical + fragment} {...strings} href={'#' + fragment} url={canonical + '#' + fragment}/>
   </div>;
 }

@@ -51,7 +51,7 @@ export function sitemapDateAudit(errors) {
       }
     }
     const path = new URL(page.url).pathname;
-    const required = /^\/(?:(?:fr|es)\/)?(?:ai-video-engines|comparatif|comparativa|examples|galerie|galeria|models|modeles|modelos|blog|docs|academy|benchmarks|workflows|video)(?:\/|$)/.test(path);
+    const required = /^\/(?:(?:fr|es)\/)?(?:ai-video-engines|comparatif|comparativa|examples|galerie|galeria|models|modeles|modelos|blog|docs|academy|benchmarks|workflows|tools|outils|herramientas|video)(?:\/|$)/.test(path);
     if (required && !dates.modified.length) issue(page.url, 'missing-page-revision');
     if (dates.modified.some(value => !editorialDay(value) || editorialDay(value) !== entry.day)) {
       issue(page.url, 'page-lastmod-mismatch');

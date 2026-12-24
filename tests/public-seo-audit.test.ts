@@ -110,6 +110,29 @@ test('page revision audit rejects malformed dates and a misleading index, even o
   assert.throws(() => parseSitemap('<urlset><url><loc/></url></urlset>'), /one sitemap loc/);
 });
 
+test('localized tool directories and public guides require a matching visible and structured revision', () => {
+  for (const path of ['/tools', '/fr/outils', '/es/herramientas', '/tools/recast', '/fr/outils/restauration-video', '/es/herramientas/storyboard']) {
+    const url = origin + path;
+    const day = '2025-03-07';
+    const issueCodes = (schemaDay?: string, visibleDay?: string) => {
+      const issues: {url: string; error: string}[] = [];
+      const audit = sitemapDateAudit(issues);
+      const language = path.match(/^\/(fr|es)\//)?.[1] ?? 'en';
+      audit.record(`${origin}/sitemap-${language}.xml`, 'urlset', [{url, lastmod: day}]);
+      const directory = ['/tools', '/fr/outils', '/es/herramientas'].includes(path);
+      const schema = { '@type': directory ? 'CollectionPage' : 'WebPage', url, dateModified: schemaDay };
+      const html = `<script type="application/ld+json">${JSON.stringify(schema)}</script>
+        <span data-page-update><time datetime="${visibleDay}">Updated</time></span>`;
+      audit.checkPage(inspectPublicPage({url, status: 200, headers: new Headers(), html}));
+      return issues.map(issue => issue.error);
+    };
+    assert.deepEqual(issueCodes(undefined, day), ['missing-page-revision'], path);
+    assert.deepEqual(issueCodes(day, '2025-03-06'), ['missing-visible-revision'], path);
+    assert.ok(issueCodes('2025-03-06', day).includes('page-lastmod-mismatch'), path);
+    assert.deepEqual(issueCodes(day, day), [], path);
+  }
+});
+
 test('public audit checks visible revision, article metadata and XML independently of other dates', () => {
   const target = origin + '/fr/comparatif/example-vs-other';
   function auditWith(markup: string) {

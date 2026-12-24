@@ -1,5 +1,6 @@
 import type { AppLocale } from '@/i18n/locales';
 import { localizePathFromEnglish } from '@/lib/i18n/paths';
+import { publicPageDate } from '@/lib/seo/public-dates';
 import { toolDirectory, type DirectoryItem } from '../tool-directory';
 
 export function guideHref(locale: AppLocale, tool: DirectoryItem) {
@@ -17,6 +18,7 @@ export function buildToolsCollection(locale: AppLocale, name: string, descriptio
     '@context': 'https://schema.org',
     '@type': 'CollectionPage',
     name, description, url, inLanguage: locale,
+    dateModified: publicPageDate('/tools', locale),
     mainEntity: {
       '@type': 'ItemList',
       numberOfItems: items.length,

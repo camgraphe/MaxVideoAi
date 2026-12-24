@@ -4,6 +4,7 @@ import { ArrowDown, ArrowUpRight } from 'lucide-react';
 import type { Dictionary } from '@/lib/i18n/types';
 import { resolveLocale, resolveDictionary } from '@/lib/i18n/server';
 import { Link } from '@/i18n/navigation';
+import { PageUpdate } from '@/components/seo/PageUpdate';
 import { ToolGuideGrid } from './landing/ToolGuideGrid';
 import { QUICK_TOOL_ART, WORKSHOP_ART } from './toolbox-art';
 import { ToolGuideMenu } from './landing/ToolGuideMenu';
@@ -102,6 +103,7 @@ export async function ToolsMarketingHubPage({ content, backgroundGuide }: {
               <ArrowUpRight size={16} aria-hidden="true" />
             </a>
           ) : null}
+          <div className="mt-6"><PageUpdate locale={locale} day={schema.dateModified} /></div>
         </div>
       </section>
       <section className="tools-hub-start">
