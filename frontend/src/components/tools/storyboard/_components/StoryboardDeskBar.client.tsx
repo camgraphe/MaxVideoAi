@@ -1,7 +1,7 @@
 'use client';
 import { useThemePreference } from '@/hooks/useThemePreference';
 import { useEffect, useRef, type ReactNode } from 'react';
-import { Moon, Sun, ArrowUpRight, Check, History, Loader2, Plus, Redo2, Save, Undo2, X } from 'lucide-react';
+import { Moon, Sun, ArrowUpRight, Check, History, Loader2, Plus, Redo2, Save, Sparkles, Undo2, X } from 'lucide-react';
 import type { StoryboardHistory } from '../_hooks/useStoryboardUndo';
 import type { StoryboardCopy } from '../_lib/storyboard-workspace-copy';
 import type { useStoryboardScriptSave } from '../_hooks/useStoryboardScriptSave';
@@ -13,10 +13,11 @@ type Props = {
   blocked: boolean; open: () => void; create: () => void;
   next?: () => void;
   onExport?: () => void;
+  mobileTarget?: { label: string; price?: string; onClick: () => void; clear: () => void };
   script: StoryboardScript; save?: ReturnType<typeof useStoryboardScriptSave>;
 };
 
-export function StoryboardDeskBar({ copy, history, blocked, open, create, next, onExport, script, save }: Props) {
+export function StoryboardDeskBar({ copy, history, blocked, open, create, next, onExport, script, save, mobileTarget }: Props) {
   const { resolvedTheme, setPreference } = useThemePreference();
   const dark = resolvedTheme === 'dark';
   const themeName = dark ? copy.lightTheme : copy.darkTheme;
@@ -41,6 +42,15 @@ export function StoryboardDeskBar({ copy, history, blocked, open, create, next, 
   }, [history, save, script, unavailable]);
   return <header className={s.bar}>
     <h1>{copy.title}</h1>
+    {mobileTarget && <div className={s.mobileTarget} data-mobile-target>
+      <button type="button" onClick={mobileTarget.onClick} disabled={blocked}
+        aria-label={copy.miloShotBack + ' · ' + mobileTarget.label}>
+        <Sparkles size={16} aria-hidden/>
+        <b>Milo · {mobileTarget.label}</b>
+      </button>
+      {mobileTarget.price && <small>{copy.editImage} · {mobileTarget.price}</small>}
+      <button type="button" aria-label={copy.clearSelection} onClick={mobileTarget.clear} disabled={blocked}><X size={15}/></button>
+    </div>}
     <button className={s.theme} type="button" aria-label={themeName} title={themeName}
       onClick={() => setPreference(dark ? 'light' : 'dark')}>
       {dark ? <Sun size={18}/> : <Moon size={18}/>}
@@ -60,7 +70,7 @@ export function StoryboardDeskBar({ copy, history, blocked, open, create, next, 
     <button type="button" disabled={blocked} onClick={open} aria-haspopup="dialog" title={copy.boards} aria-label={copy.boards}>
       <History size={18}/><span>{copy.boards}</span>
     </button>
-    <button type="button" className={s.new} disabled={blocked} onClick={next ?? create} title={next ? copy.nextBoard : copy.newBoard} aria-label={next ? copy.nextBoardShort : copy.newBoard}>
+    <button type="button" className={s.new} disabled={blocked || saving} onClick={next ?? create} title={next ? copy.nextBoard : copy.newBoard} aria-label={next ? copy.nextBoardShort : copy.newBoard}>
       <Plus size={18}/><span>{next ? copy.nextBoardShort : copy.newBoard}</span>
     </button>
     <button className={s.exportBtn} type="button" disabled={!onExport || blocked || saving} aria-haspopup="dialog"

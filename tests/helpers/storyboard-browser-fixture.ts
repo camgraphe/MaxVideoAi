@@ -155,6 +155,8 @@ export async function storyboardBrowserNetwork(page: Page) {
       const editor = request.draft.storyboard?.editor;
       const reply = { reply: 'Synthetic response', text: request.message === 'Write a line'
         ? 'AUDIO 2 | June | Hold that train! | A distant whistle.'
+        : request.message === 'Show the conductor from the train.'
+        ? '3. Reverse angle. The conductor sees her from the train.'
         : request.message === 'Refine the video prompt'
         ? editor?.videoPrompt + '\nKeep motion fluid.'
         : (editor?.selected.length

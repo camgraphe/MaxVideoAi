@@ -26,8 +26,22 @@ changed visual directions or a user reference retires the example image.
 example grids. Both editors and the clean download use `storyboardSampleSheet`.
 Only those exact watch pages link back to this study.
 
-A fresh workspace opens a blank grid beside one Milo thread. Its controls
-and menu use the same shell and assistant components as Create. An explicit
+A fresh workspace opens one Milo thread and an empty numbered grid. The
+author can send a sentence immediately. Duration, shot count and aspect
+ratio already have defaults. The small example preview uses public stills
+only. Viewing it in the welcome message never adds an image to the brief
+or to Milo's references. The title edits the name directly. History and
+New storyboard remain separate actions in the toolbar.
+
+The localized page explains the same sequence as the editor. Its
+`#storyboard-pricing` answer points to the live editor quote and illustrates
+the combined selection of shots 3 and 5. Keep amounts out of authored copy.
+The answer uses a link-only citation because `#storyboard-to-video` already
+owns the update date and WebPage schema for this URL. The three visible
+steps also supply HowTo. The localized action names are checked against the
+workspace messages in `tests/tools-public-answers.test.ts`.
+
+The controls and menu use the same shell and assistant components as Create. An explicit
 `?example=high-tide` loads the example. Adding `&revision=rescue&film=45`
 opens all three six-panel boards. The guide links each chapter to its
 starting position with `&board=1`, `&board=2` or `&board=3`. These selectors
@@ -55,13 +69,18 @@ Only the pinned local illustrations may use the 3 MiB allowance in the
 Milo demonstration reader. The 16 MiB shared perception limit still applies.
 Local playback uses the actual cut positions. Browsing, retiming or comparing
 the illustrated edits never calls a generation endpoint. On an explicit login, `useStoryboardGuestDraft` stages only
-validated brief text and settings for one-time continuation. The login
+validated brief text and settings for one-time continuation. A nonempty
+unsent message may also carry validated shot numbers. The restored draft
+still requires an explicit send. It cannot reopen a paid action. The login
 listener captures the current script after changes to lines or cut points.
 It never serializes a media URL, access token or executable request. A private job
 link requires authentication. The guest cannot load history or estimate a
 generation against another account.
 
-On phones, playback and cut handles sit directly below the pictures. The
+On phones, an empty project begins with the conversation and basic
+settings. Tapping a shot keeps the grid in place. The toolbar identifies
+the current target with a shortcut back to Milo and a separate clear
+control. Playback and cut handles sit directly below the pictures. The
 settings follow the timeline once a reference is present. Focus scrolling
 respects the app bars. Two or three linked boards and the film player fit
 on one row when there are no other navigation actions. The smallest screens
@@ -69,8 +88,10 @@ keep each board's name and time range and hide the three chapter thumbnails
 to preserve the width of every shot. The film play button keeps its full
 localized accessible name when the screen shows only the icon and duration.
 Keep the actual navigation in the browser fixture to verify pointer
-hit targets and prices in the usable viewport. The loading shell cannot
-assume the orientation or number of frames.
+hit targets and prices in the usable viewport. In particular, keep the
+transparent quality picker within its label in WebKit. At 320 by 640,
+check the approval action, message input, estimate and bottom navigation
+together. The loading shell cannot assume the orientation or number of frames.
 
 The shared viewer fits each complete frame into the space left by the
 controls. Its caption area reserves the tallest direction while exposing
@@ -181,7 +202,10 @@ crop. Height alone cannot identify the film format. Prior 5:12 and 12:5
 sheets retain their original two columns and two rows respectively.
 Every viewer, video prompt, edit and export needs the same per-sheet map,
 including a series spanning both layouts. The preview displays the full
-cell. Its desktop monitor follows the playhead. Cut labels stay outside the
+cell. Its desktop monitor follows the playhead when the canvas has room.
+Narrow and tall canvases use that space for the complete grid instead.
+Shot captions lead with the action when the direction also names a camera
+angle. The full direction remains available in Milo. Cut labels stay outside the
 image. The `visual` layout creates equal full-bleed stills for all new boards. Retain the `annotated` geometry for reading
 and editing historical boards without a visual marker. Regenerate the six visual masks with
 `pnpm --prefix frontend exec tsx scripts/prepare-storyboard-grids.ts`.
@@ -194,11 +218,11 @@ have their own wide shots and staging. Thumbnails and full-screen playback
 share the same panel positions as the downloaded reference.
 The blank board and mobile diagram use those same rows and columns. Keep
 the export action unavailable until a brief, a direction, an audio cue or
-a real board exists. Before the first image, `StoryboardDraftStage` shows
-the selected direction, sound and time range alongside a compact grid.
-Only the text preview scrolls for long instructions. The cells contain
-short labels and stay in the same order as the eventual image. Localized
-labels for default shot types come from the shot plan and are display-only.
+a real board exists. Before the first image, `StoryboardDraftStage` keeps
+one grid in place through blank, selected and written states. Cells show
+numbers and authored directions. Reserve a separate area underneath for
+the current direction, audio cue and time range. Default camera vocabulary
+belongs to generation and must never populate blank cells.
 Authored shot descriptions and dialogue remain in the script and in Milo. The default shot plan gives movements and two-person
 exchanges enough space. Explicit angles and shot sizes have priority.
 The pinned template is a structural reference. A generated divider may
@@ -292,6 +316,17 @@ silently substitute or shorten the sequence.
 
 ## Selected image edits
 
+`useStoryboardSelection` owns the target of Milo's next turn. A click on a
+cell, its caption, a timed prompt row or a timeline segment selects the
+same shot. A normal click on another shot replaces the selection. Clicking
+the sole selected shot again or choosing Whole story clears the target.
+Playback, seeking and keyboard transport never move the conversation's target.
+The composer keeps both unsent text and a visible target with live timing.
+Manual text, dialogue and image corrections open only by explicit action.
+The plus and check controls or a modifier click group shots on owned images.
+The price follows the selected group. A draft's one- and two-shot examples
+stay fixed when the user asks Milo to plan multiple empty shots.
+
 The edit draft belongs to the mounted board version. The desk tracks
 one instruction per exact selection and a separate one for the full
 sheet. Switching selections retains drafts without submitting hidden
@@ -367,6 +402,12 @@ The 45-second shortcut chooses three 15-second boards and HappyWan.
 The total shown for the plan is an estimate. Each image still needs an
 explicit approval at its own price. Next board keeps the conversation,
 saves any script changes and attaches the exact preceding sheet.
+While that save is pending the old board cannot receive a Milo message.
+A failed save keeps the edits and the unsent message on the current board.
+You can type on the next board while the library refreshes. Milo waits to
+send until the lookup finishes. Only the matching owned output can fill
+the preceding sheet's reference slot. If it is unavailable the composer
+indicates that only the verified images will accompany the text.
 New board starts a separate draft and clears the selected references.
 
 `storyboard-film-preview.ts` uses the saved script plus the review for each
@@ -462,6 +503,37 @@ the prompt and have no audio switch.
 
 ## Verification
 
+For a Git Preview, check the [Milo and Tools settings](../deployment/github-vercel.md#release-sequence)
+on the exact branch before the build. A working grid and image quotes can
+appear even when the assistant is disabled. On the English guest route,
+enter a sentence, select shot 3 and open **How does it work?** from the
+Milo header. Close the guide and verify that **Ask Milo** opens sign-in
+with the message, shot and timing intact. No media generation is needed.
+After a branch setting changes, repeat this on a fresh Git build.
+
+On each localized public guide, follow the shared `#storyboard-pricing`
+link. Check that the price link opens the editor in the same language,
+and compare the 4, 6 and 8 shot layouts in both orientations. The estimates
+under Milo come from the image pricing endpoint. Keep live amounts
+out of the indexable copy and test the paid confirmation with local doubles.
+
+The December 24 interaction check compared local production builds of
+`e101d21031cd` and the Milo changes on `db89fc2c12de`. Each viewport used
+five alternating Chromium runs per build after warmup, with a new browser
+context, English guest page and the same local pricing database. Median
+initial measurements were as follows.
+
+| Viewport | Earlier LCP | Revised LCP | Earlier CLS | Revised CLS |
+| --- | ---: | ---: | ---: | ---: |
+| 1012 × 997 | 168 ms | 164 ms | 0.000247 | 0.000047 |
+| 390 × 844 | 168 ms | 160 ms | 0 | 0 |
+
+The revised page transferred 12,422 additional bytes, including 9,382 for
+the public example thumbnails. These local timings cannot predict field
+performance. Separately compare each cell's bounding rectangle before and
+after selection, since CLS excludes shifts after recent input. The six cells
+kept their positions in all ten runs. The previous phone layout hid the grid.
+
 - `tests/storyboard-studio-browser.test.ts` exercises the React editor in
   Chromium and WebKit with local media and synthetic API responses. It covers
   selective suggestions, timing, edits, handoff and a return to a previous board.
@@ -474,6 +546,10 @@ the prompt and have no audio switch.
   mobile routes and the sitemaps even with explicit tracing includes.
 - `tests/storyboard-milo.test.ts` checks the unified editor context,
   reference perception, proposal restrictions and legacy writing contexts.
+- `tests/storyboard-milo-direction-browser.test.ts` covers grid stability,
+  targeted messages, guest restoration, completion of missing shots,
+  selection prices, approval and input placement on short phones and the
+  separation between selection and a paid edit.
 - `tests/storyboard-film.test.ts` checks two and three reference exports,
   current Create durations, handoff validation and disconnected sequences.
 - `tests/storyboard-lineage.test.ts` covers retiming across versions and

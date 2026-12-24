@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createRequire } from 'node:module';
+import { readFileSync } from 'node:fs';
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { JSDOM } from 'jsdom';
@@ -144,7 +145,8 @@ test('the public Recast comparison agrees with its localized schema, app link an
     const page = doc(renderToStaticMarkup(React.createElement(RecastLandingPage, { locale })));
     assert.equal(page.querySelector('[data-answer-url]')?.getAttribute('data-answer-url'), origin + path + '#compare-methods');
     const comparison = page.querySelector('section#compare-methods');
-    assert.ok(comparison?.querySelector('p')?.textContent?.trim());
+    assert.ok(comparison);
+    assert.ok(comparison.querySelector('p')?.textContent?.trim());
     assert.equal(comparison.querySelector('table')?.getAttribute('aria-labelledby'), comparison.querySelector('h2')?.id);
     assert.equal(comparison.querySelectorAll('tbody tr').length, 4);
     assert.equal(page.querySelectorAll('#compare-methods').length, 1);
@@ -225,6 +227,18 @@ test('the public storyboard has six clean frames, an independent timeline and tw
     });
     assert.equal(page.querySelector('#storyboard-to-video [data-answer-url]')?.getAttribute('data-answer-url'),
       origin + localizePathFromEnglish(locale, '/tools/storyboard') + '#storyboard-to-video');
+    const labels = JSON.parse(readFileSync(new URL('../frontend/messages/' + locale + '.json', import.meta.url), 'utf8')).workspace.storyboard;
+    const pricing = page.getElementById('storyboard-pricing')!;
+    assert.equal(pricing.querySelector('[data-answer-url]')?.getAttribute('data-answer-url'),
+      origin + localizePathFromEnglish(locale, '/tools/storyboard') + '#storyboard-pricing');
+    assert.equal(pricing.querySelector('a[data-analytics-cta-location]')?.getAttribute('href'),
+      '/app/tools/storyboard?lang=' + locale);
+    assert.ok(pricing.textContent!.includes(labels.createPair));
+    assert.match(pricing.textContent!, /3.*\+.*5/);
+    assert.doesNotMatch(pricing.textContent!, /\$|€|USD/, 'the exact quote belongs to the editor');
+    for (const key of ['miloReviewPlan', 'toCreate', 'clearSelection', 'boards', 'saveScript', 'longerStory']) {
+      assert.ok(page.body.textContent!.includes(labels[key]), locale + ' guide must use the current ' + key + ' label');
+    }
     assertGuideDate(page, locale, '/tools/storyboard');
     assert.equal(page.querySelectorAll('#examples article a[href^="/video/"] img[loading="lazy"]').length, 3);
     assert.ok(page.querySelector('#video-prompt a[href="/app/tools/storyboard?example=high-tide&lang=' + locale + '"]'));
@@ -233,6 +247,11 @@ test('the public storyboard has six clean frames, an independent timeline and tw
     const json = [...page.querySelectorAll('script[type="application/ld+json"]')].map(e => JSON.parse(e.textContent!));
     assert.deepEqual(json.map(item => item['@type']), ['BreadcrumbList', 'Service', 'HowTo', 'WebPage']);
     assert.equal(json[1].url, origin + localizePathFromEnglish(locale, '/tools/storyboard'));
+    assert.ok(page.body.textContent!.includes(json[1].description));
+    assert.equal(json[2].step.length, 3);
+    assert.match(json[2].step[0].name, /Milo/);
+    assert.ok(json[2].step[1].text.includes(labels.miloReviewPlan));
+    assert.ok(json[2].step[2].text.includes(labels.toCreate));
     for (const step of json[2].step) assert.ok(page.getElementById(new URL(step.url).hash.slice(1))?.textContent?.includes(step.text));
   }
 });
@@ -249,7 +268,7 @@ test('the scene replacement tutorial exposes the steps and anchors a reader sees
   localRequire.extensions['.css'] = module => { module.exports = {}; };
   try {
     const { default: SceneGuide } = await import('../frontend/app/tools/video-background-changer/page');
-    const host = globalThis as typeof globalThis & { React?: typeof React };
+    const host: { React?: typeof React } = globalThis;
     const previous = host.React;
     let page: Document;
     try {

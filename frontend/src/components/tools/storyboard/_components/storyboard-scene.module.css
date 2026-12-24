@@ -18,8 +18,11 @@
   color: var(--sb-ink); text-align: left;
 }
 .shortcut:hover { text-decoration: underline; text-underline-offset: 3px; }
-.guide { line-height: 1.55; }
-.guide p + p { margin-top: 8px; }
+.guide { line-height: 1.55; outline: none; }
+.guide > strong { display: block; font-size: 16px; }
+.guide ol { margin: 10px 0; list-style: decimal; padding-inline-start: 1.35em; }
+.guide li + li { margin-top: 10px; }
+.guide li::marker { color: var(--sb-ink); font-weight: 650; }
 .warning { color: var(--sb-danger); margin-top: 12px; }
 .prompt { min-width: 0; line-height: 1.45; }
 .prompt strong { font-weight: 610; font-size: 14px; }
@@ -41,7 +44,12 @@
 .actions { flex: none; display: grid; gap: 6px; min-width: 0; padding: 8px var(--space) var(--space); }
 .actions > * { min-width: 0; }
 .options { justify-content: space-between; gap: 8px; }
-.options .quality { max-width: 47%; flex-shrink: 0; }
+/* The transparent native picker can still reserve its longest option in WebKit. */
+.options .quality { position: relative; flex-shrink: 0; overflow: hidden; color: var(--sb-soft); }
+.quality span { display: flex; align-items: center; gap: 7px; min-height: 32px; font-size: 13px; font-weight: 550; }
+.options .quality select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; }
+.quality:focus-within { outline: 2px solid var(--sb-ink); outline-offset: 2px; border-radius: 4px; }
+.quality:hover { color: var(--sb-ink); }
 .options label select {
   display: block; font-size: 13px; padding: 4px 18px 4px 0; font-weight: 550; text-overflow: ellipsis;
   height: 32px; border: 0; color: var(--sb-soft); background: transparent; cursor: pointer;
@@ -79,7 +87,7 @@
 }
 @media (max-width: 880px) {
   .actions { padding-top: 6px; }
-  .prompt textarea[data-assistance-draft], .options label select { font-size: 16px; }
+  .prompt textarea[data-assistance-draft], .options label select, .quality span { font-size: 16px; }
   .stepper select, .stepper button { min-height: 36px; font-size: 16px; }
   .format button { min-height: 32px; }
   .settings { width: 100%; justify-content: space-between; align-items: end; }
@@ -102,7 +110,26 @@
 @media (max-width: 880px) and (max-height: 750px) {
   .actions { padding-block: 2px 6px; gap: 3px; }
 }
-.review { overflow: auto; min-height: 0; font-size: .85rem; line-height: 1.48; }
-.review p { padding: .5rem .25rem; }
-.review p + p { border-top: 1px solid var(--app-border); }
-.review strong { display: block; font-size: .75rem; }
+.review { list-style: none; font-size: 13.5px; line-height: 1.45; }
+.review li { display: grid; grid-template-columns: 72px 1fr; gap: 7px; padding-block: 7px; overflow-wrap: anywhere; }
+.review li + li { border-top: 1px solid var(--line); }
+.review strong, .review time { display: block; font-size: 12px; color: var(--sb-ink); }
+.review time { font-variant-numeric: tabular-nums; color: var(--sb-soft); }
+.welcome > strong {
+  display: block; margin-bottom: 5px;
+  font-size: clamp(18px, 1.45vw, 23px); letter-spacing: -.035em; line-height: 1.25;
+}
+.milo[data-starting=true] [role=log]:has(.welcome strong) {
+  min-height: 100%; justify-content: safe center; gap: 8px;
+}
+.example { width: 100%; min-width: 0; margin-top: 15px; color: var(--sb-ink); text-align: left; }
+.example span { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+.example img { object-fit: cover; width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 5px; }
+.example strong { display: inline-flex; gap: 4px; align-items: center; padding-top: 6px; font-size: 13px; }
+.example:hover strong { text-decoration: underline; text-underline-offset: 3px; }
+@media (max-height: 755px) {
+  .example { display: inline-flex; align-items: center; width: auto; gap: 8px; }
+  .example span { width: 46px; grid-template-columns: 1fr; }
+  .example img:not(:first-child) { display: none; }
+  .example strong { padding-top: 0; }
+}

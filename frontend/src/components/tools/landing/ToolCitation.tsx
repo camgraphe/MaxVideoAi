@@ -13,13 +13,15 @@ const copy = {
   es: { updated: 'Actualizado el', label: 'Copiar enlace', copied: 'Enlace copiado', manual: 'Enlace a esta respuesta' },
 };
 
-export function ToolCitation({ locale, id, fragment }: {
+export function ToolCitation({ locale, id, fragment, linkOnly = false }: {
   locale: AppLocale;
   id: DecisionId | 'storyboard' | 'recast' | 'video-background-changer';
   fragment: string;
+  /** Subsequent answers share the page's original update and WebPage schema. */
+  linkOnly?: boolean;
 }) {
   const path = '/tools/' + id;
-  const day = publicPageDate(path, locale);
+  const day = linkOnly ? null : publicPageDate(path, locale);
   const canonical = CANONICAL_PRODUCTION_ORIGIN + (localizedToolPath(locale, path) ?? path);
   const { updated, ...strings } = copy[locale];
   const date = day && new Intl.DateTimeFormat(locale === 'en' ? 'en-US' : locale, {

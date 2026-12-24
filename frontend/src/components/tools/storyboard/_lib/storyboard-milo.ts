@@ -86,14 +86,15 @@ export function formatShotList(count: number, directions: string[]) {
   return Array.from({ length: count }, (_, i) => `${i + 1}. ${directions[i]?.trim() ?? ''}`).join('\n');
 }
 
-/** A free-form or partially numbered reply stays in review. Never silently shift or truncate directions. */
-export function parseShotList(text: string, count: number): string[] | null {
+/** Only accept the exact requested numbers, in order. A selected shot keeps its original number. */
+export function parseShotList(text: string, count: number, selected: readonly number[] = []): string[] | null {
   const lines = text.trim().split(/\r?\n/).map(line => line.trim()).filter(Boolean);
-  if (lines.length !== count) return null;
+  if (lines.length !== (selected.length || count)) return null;
   const parsed: string[] = [];
   for (const [i, line] of lines.entries()) {
     const match = line.match(/^(?:(?:shot|plan|plano)\s*)?0?(\d+)\s*[.):-]\s*(.+)$/iu);
-    if (!match || Number(match[1]) !== i + 1) return null;
+    const n = selected[i] ?? i + 1;
+    if (!match || Number(match[1]) !== n || n < 1 || n > count || n <= (selected[i - 1] ?? 0)) return null;
     const value = match[2].trim();
     if (!value || value.length > 150) return null;
     parsed.push(value);

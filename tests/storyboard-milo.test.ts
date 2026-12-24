@@ -9,6 +9,7 @@ import { readStoryboardIllustration } from '../frontend/src/server/prompt-assist
 import { promptResponseParams } from '../frontend/src/server/prompt-assistance/provider';
 import { promptSessionScope, promptSessionScopeSchema } from '../frontend/src/lib/prompt-assistance/session';
 import { promptAssistanceRequestSchema } from '../frontend/src/lib/prompt-assistance/contract';
+import { toolAssetRefSchema } from '../frontend/src/lib/toolbox/contract';
 import { storyboardCuts } from '../frontend/lib/storyboard-timing';
 import { readStoryboardSuggestion } from '../frontend/src/components/tools/storyboard/_lib/storyboard-conversation';
 import { storyboardSnapshot } from '../frontend/src/components/tools/storyboard/_lib/storyboard-revision';
@@ -26,7 +27,8 @@ const boardRef = ref('board-test');
 const openingRef = ref('opening-test');
 const deps = {
   catalog,
-  resolveMedia: (user: string, identity: Parameters<typeof resolveStudioMedia>[1]) => resolveStudioMedia(user, identity, async (_, values) => {
+  resolveMedia: (user: string, input: unknown) => resolveStudioMedia(user, input, async (_, values) => {
+    const identity = toolAssetRefSchema.parse(input);
     assert.equal(identity.type, 'job-output');
     assert.deepEqual(values, ['owner', identity.jobId, identity.outputId, 'image']);
     return [{ id: identity.outputId, job_id: identity.jobId, job_user_id: user, user_id: user, kind: 'image', status: 'ready',
@@ -254,6 +256,25 @@ test('Milo can direct the selected shots and preserve speech, remove a cue, or r
     'SILENCE 1\nAUDIO 1 | Jo | Not silent |', 'AUDIO 1 | A | B | C | D', 'AUDIO 1 | A | ' + 'x'.repeat(241) + ' |',
     'AUDIO 1 | Jo | Hello | \nAUDIO 1 | Jo | Hello |', '1. Only one line', '1. One\n3. Two\n2. Three\n4. Four']) {
     assert.equal(readStoryboardSuggestion(invalid, draft), null, invalid);
+  }
+});
+
+test('a scoped Milo suggestion can fill just the selected frames without inventing the rest', () => {
+  const draft = { count: 6, selected: [3], directions: ['', 'Keep the train.', '', '', '', ''] };
+  const edit = readStoryboardSuggestion('3. She opens the door.\nAUDIO 3 | Jo | Come in. | Rain', draft);
+  assert.ok(edit?.type === 'plan');
+  assert.deepEqual(edit.changed, [3]);
+  assert.deepEqual(edit.directions, ['', 'Keep the train.', 'She opens the door.', '', '', '']);
+  assert.equal(edit.cues[2]?.line, 'Come in.');
+  assert.equal(readStoryboardSuggestion('3. Wrong scope.', { ...draft, selected: [] }), null);
+  assert.equal(readStoryboardSuggestion('1. Wrong number.', draft), null);
+  const group = { ...draft, selected: [2, 5] };
+  const pair = readStoryboardSuggestion('2. Close the door.\n5. She turns.', group);
+  assert.ok(pair?.type === 'plan');
+  assert.deepEqual(pair.directions, ['', 'Close the door.', '', '', 'She turns.', '']);
+  for (const bad of ['2. Just one.', '2. One\n2. Again', '5. Later\n2. Before', '2. A\n3. B',
+    '2. Good\n5. ' + 'x'.repeat(151), '2. A\n5. B\nSILENCE 3']) {
+    assert.equal(readStoryboardSuggestion(bad, group), null, bad);
   }
 });
 

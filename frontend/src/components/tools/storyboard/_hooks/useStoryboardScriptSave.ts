@@ -4,7 +4,7 @@ import { authFetch } from '@/lib/authFetch';
 import { storyboardScriptSchema, type StoryboardScript } from '@/lib/storyboard-script';
 import type { CaptureStoryboardAccountRequest } from './useStoryboardAccountScope';
 
-type Entry = { version: number; saved?: string; state: 'busy' | 'done' | 'error' | 'conflict' };
+type Entry = { version: number; saved?: string; state: 'busy' | 'done' | 'error' | 'conflict'; advancing?: boolean };
 
 /** A slow response can only mark the exact version and copy sent by this account as saved. */
 export function useStoryboardScriptSave(capture: CaptureStoryboardAccountRequest, job: string | null, version: number, stored?: StoryboardScript) {
@@ -18,7 +18,7 @@ export function useStoryboardScriptSave(capture: CaptureStoryboardAccountRequest
     const known = entry?.saved ?? (stored && serialize(stored));
     return Boolean(known && known === serialize(script));
   }
-  async function save(script: StoryboardScript): Promise<boolean> {
+  async function save(script: StoryboardScript, intent?: 'next-board'): Promise<boolean> {
     if (!job || entry?.state === 'busy' || entry?.state === 'conflict') return false;
     if (matches(script)) return true;
     const req = capture();
@@ -29,7 +29,7 @@ export function useStoryboardScriptSave(capture: CaptureStoryboardAccountRequest
       if (!req?.isCurrent()) return;
       setResults(last => new Map(last).set(id, value));
     }
-    update({ state: 'busy', version: expected, saved: entry?.saved });
+    update({ state: 'busy', version: expected, saved: entry?.saved, advancing: intent === 'next-board' });
     try {
       const response = await authFetch('/api/tools/storyboard/script', {
         method: 'PUT', headers: { Authorization: 'Bearer ' + req.accessToken, 'Content-Type': 'application/json' },

@@ -1,16 +1,16 @@
 'use client';
 
 import { isGridCount, storyboardCellAspect } from '@/lib/storyboard-grid';
-import { MoveHorizontal, Pencil, X } from 'lucide-react';
-import { canApplyStoryboardEdit, selectedShotEdits, type ShotEdits, type StoryboardRetouch, type storyboardSnapshot } from '../_lib/storyboard-revision';
+import { MoveHorizontal, Pencil } from 'lucide-react';
+import { canApplyStoryboardEdit, selectedShotEdits, type StoryboardRetouch, type storyboardSnapshot } from '../_lib/storyboard-revision';
+import type { ShotSelection } from '../_hooks/useStoryboardSelection';
 import { StoryboardFrame } from './StoryboardViewer.client';
-import { StoryboardDialogue, type DialogueProps } from './StoryboardDialogue.client';
+import type { DialogueProps } from './StoryboardDialogue.client';
 import { shotNumber } from './StoryboardTiming.client';
 import { shotTime } from '@/lib/storyboard-timing';
 import type { StoryboardGeneratedImage } from '../_lib/storyboard-kling-first-frame-storage';
 import s from './storyboard-desk.module.css';
 
-export type ShotSelection = { panels: number[]; whole: boolean; edits: ShotEdits };
 type Props = {
   image: StoryboardGeneratedImage;
   board: ReturnType<typeof storyboardSnapshot>;
@@ -22,11 +22,10 @@ type Props = {
   running: boolean;
   instruction: string;
   onInstruction: (value: string) => void;
-  onClose: () => void;
 };
 
 export function StoryboardPanelEditor({ image, board, audio, selection, onSelect, running, allowSelection,
-  instruction, onInstruction, onClose }: Props) {
+  instruction, onInstruction }: Props) {
   const { copy, script } = audio;
   const count = script.cuts.length - 1;
   if (!isGridCount(count)) return null;
@@ -45,13 +44,7 @@ export function StoryboardPanelEditor({ image, board, audio, selection, onSelect
   const directions = Array.from({ length: count }, (_, i) =>
     changes[i + 1] || board.directions[i] || board.plannedFraming?.[i]?.slice(0, 150) || '');
   const update = (patch: Partial<ShotSelection>) => onSelect({ ...selection, ...patch });
-  return <fieldset disabled={running} data-shot-context className={s.context}>
-    <div className={s.heading}>
-      <strong>{whole ? copy.wholeRate : copy.selectedShots + ' · ' + selected.join(', ')}</strong>
-      <button type="button" className={s.inline} onClick={onClose} aria-label={copy.clearSelection}>
-        <X size={16}/>
-      </button>
-    </div>
+  return <fieldset disabled={running} className={s.contextDetails}>
     <div className={s.contextDetails}>
       {allowSelection && <div className={s.heading}>
         <label className={s.check}>
@@ -63,14 +56,7 @@ export function StoryboardPanelEditor({ image, board, audio, selection, onSelect
           <MoveHorizontal size={15} aria-hidden/> {copy.widen}
         </button>}
       </div>}
-      {(shared || whole) && <label className={s.group}>
-        <strong>{shared && !single ? copy.changeAll : copy.editLabel}</strong>
-        <textarea value={instruction} maxLength={1200} aria-label={copy.editLabel} rows={instruction === copy.widenDirection ? 3 : 2}
-          onChange={event => onInstruction(event.currentTarget.value)}
-          placeholder={!whole ? copy.editPanelExample : copy.editPlaceholder} />
-      </label>}
-      {!whole && selected.length > 0 && <>
-        {selected.map(n =>
+      {!whole && selected.map(n =>
           <label key={n} className={s.group}>
             <strong>{copy.shotLabel} {shotNumber(n)} <small> · {shotTime(script.cuts, n - 1)}</small></strong>
             <span className={s.shotEdit} data-portrait={portrait}>
@@ -85,10 +71,15 @@ export function StoryboardPanelEditor({ image, board, audio, selection, onSelect
                   : update({ edits: { ...edits, [n]: event.currentTarget.value } })} />
             </span>
           </label>)}
-        <p className={s.help}>{kept === 0 ? copy.originalKept : kept === 1 ? copy.oneShotKept :
-          copy.otherShotsKept.replace('{count}', String(kept))}</p>
-      </>}
-      {allowSelection && <StoryboardDialogue key={audio.index} {...audio} />}
+      {(shared || whole) && <label className={s.group}>
+        <strong>{shared && !single ? copy.changeAll : copy.editLabel}</strong>
+        <textarea value={instruction} maxLength={1200} aria-label={copy.editLabel} rows={instruction === copy.widenDirection ? 3 : 2}
+          onChange={event => onInstruction(event.currentTarget.value)}
+          placeholder={!whole ? copy.editPanelExample : copy.editPlaceholder} />
+      </label>}
+      {!whole && selected.length > 0 && <p className={s.help}>
+        {kept === 0 ? copy.originalKept : kept === 1 ? copy.oneShotKept : copy.otherShotsKept.replace('{count}', String(kept))}
+      </p>}
     </div>
   </fieldset>;
 }
@@ -96,7 +87,8 @@ export function StoryboardPanelEditor({ image, board, audio, selection, onSelect
 /** Keep the price and the explicit confirmation in view even with several
  * selected frames and a long conversation above the input. */
 export function StoryboardRetouchAction({ audio, selection, running, allowSelection,
-  instruction, price, pricingReady, onApply, onClose }: Pick<Props, 'audio' | 'selection' | 'running' | 'allowSelection' | 'instruction' | 'onClose'> & {
+  instruction, price, pricingReady, onApply, onClose }: Pick<Props, 'audio' | 'selection' | 'running' | 'allowSelection' | 'instruction'> & {
+    onClose: () => void;
     price:string;
     pricingReady:boolean;
     onApply: (edit: StoryboardRetouch) => void;

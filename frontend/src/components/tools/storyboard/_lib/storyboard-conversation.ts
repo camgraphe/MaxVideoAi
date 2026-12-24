@@ -42,14 +42,20 @@ export function readStoryboardSuggestion(text: string, draft: Draft) {
     voices.add(n);
     cues[n - 1] = cue.data;
   }
-  const plan = lines.length ? parseShotList(lines.join('\n'), count) : null;
+  // A scoped answer needn't invent filler for the other empty cells. Also
+  // accept complete lists from earlier conversations, fenced to this selection.
+  const textRows = lines.join('\n');
+  const scoped = lines.length && selected.length ? parseShotList(textRows, count, selected) : null;
+  const plan = scoped ?? (lines.length ? parseShotList(textRows, count) : null);
   if (!plan && (lines.length || !voices.size)) return null;
   const changed: number[] = [];
   const next = Array.from({ length: count }, (_, i) => {
     const current = directions[i]?.trim() ?? '';
-    if (!plan || !allowed(i + 1) || plan[i] === current) return current;
+    if (!plan || !allowed(i + 1)) return current;
+    const proposed = plan[scoped ? selected.indexOf(i + 1) : i];
+    if (proposed === current) return current;
     changed.push(i + 1);
-    return plan[i];
+    return proposed;
   });
   return { type: 'plan' as const, directions: next, changed, voices: [...voices], cues };
 }
