@@ -7,6 +7,7 @@ import { serializeAngleSourceImage } from './angle/_lib/angle-source-image';
 import { ToolMediaHandoff } from '@/components/library/ToolMediaHandoff.client';
 import deepmerge from 'deepmerge';
 import Link from 'next/link';
+import { getImageProps } from 'next/image';
 import { usePathname, useSearchParams } from 'next/navigation';
 import useSWR from 'swr';
 import {
@@ -219,7 +220,9 @@ function AngleAccountWorkspace({ auth }: { auth: ReturnType<typeof useRequireAut
     setSourceImage({
       id: 'guest-example:angle-stage',
       url: ANGLE_GUEST_EXAMPLE_SOURCE_URL,
-      previewUrl: ANGLE_GUEST_EXAMPLE_SOURCE_URL,
+      // Both the small input preview and its WebGL texture display this
+      // public example. Keep the original URL for a later source handoff.
+      previewUrl: getImageProps({ src: ANGLE_GUEST_EXAMPLE_SOURCE_URL, width: 320, height: 240, alt: '' }).props.src,
       width: 1600,
       height: 1200,
       name: copy.referenceName,

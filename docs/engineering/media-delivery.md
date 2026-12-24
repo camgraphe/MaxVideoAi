@@ -1114,6 +1114,14 @@ from the main element at a 1488 × 888 viewport, after fonts and above-fold
 images finish loading. Preserve controls, guest sign-in actions and example
 labels. The four images are approximately 90 to 104 KB each.
 
+The input thumbnail and orbit texture in Angle share a display URL from
+Next Image for the single bundled guest source. Keep the full source for
+selection. Library and upload paths keep their existing display leases.
+Upscale's public illustration and lens share responsive assets sized for
+twofold magnification. Moving the lens or changing scale requires no new
+image transfer. The linked full-size interface capture remains the exact
+original even when its lazy inline preview is smaller.
+
 ### Storyboard and tool illustrations
 
 `public/assets/tools/atelier-v1` holds original illustrations and isolated

@@ -1,5 +1,6 @@
 'use client';
 import { useId, useRef, type KeyboardEvent, type PointerEvent } from 'react';
+import { getImageProps } from 'next/image';
 import { Move } from 'lucide-react';
 import { MarketingHeroImage } from '@/components/marketing/MarketingHeroImage';
 import { UPSCALE_INSPECTOR_ART } from '../../toolbox-art';
@@ -18,7 +19,12 @@ export function UpscaleLoupe({ locale, kind, scale, embedded = false }: {
   const original = centers[kind];
   const point = useRef<{ x: number; y: number }>({ x: original[0], y: original[1] });
   const imageAlt = kind === 'image' ? c.imageAlt : c.videoAlt;
-  const src = UPSCALE_INSPECTOR_ART[kind];
+  // Keep the lens and its background on one source, with enough pixels
+  // for twofold magnification. Neither pointer movement nor scale reloads it.
+  const { props: { src, srcSet, sizes } } = getImageProps({
+    src: UPSCALE_INSPECTOR_ART[kind], alt: imageAlt, fill: true,
+    sizes: '(max-width: 930px) 200vw, (max-width: 1200px) 120vw, 1440px',
+  });
   const magnification = new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }).format(scale);
   function move(x: number, y: number) {
     const clamp = (v: number) => Math.max(0, Math.min(100, v));
@@ -47,9 +53,9 @@ export function UpscaleLoupe({ locale, kind, scale, embedded = false }: {
   }
   return <div className={embedded ? styles.embedded : styles.loupe} data-loupe={kind}>
     <div className={styles.frame} ref={area} style={{ '--factor': scale } as React.CSSProperties}>
-      <MarketingHeroImage src={src} alt={imageAlt} sizes="(max-width: 930px) 100vw, 65vw" />
+      <MarketingHeroImage src={src} alt={imageAlt} srcSet={srcSet} sizes={sizes} />
       <div className={styles.zoom} aria-hidden="true">
-        <MarketingHeroImage src={src} priority={false} sizes="(max-width: 930px) 100vw, 65vw" />
+        <MarketingHeroImage src={src} priority={false} srcSet={srcSet} sizes={sizes} />
       </div>
       <span className={styles.lens} aria-hidden="true" />
       <span className={styles.mark} aria-hidden="true">{magnification}×</span>

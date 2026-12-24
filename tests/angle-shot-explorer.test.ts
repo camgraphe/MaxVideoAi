@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { getImageProps } from 'next/image';
 import { angleEstimateUsd, ANGLE_GUEST_EXAMPLE_SOURCE_URL } from '../frontend/src/components/tools/angle/_lib/angle-workspace-helpers';
 import { ANGLE_SHOTS, angleExample, sameAngle } from '../frontend/src/components/tools/angle/_lib/angle-shot-presets';
 import { ANGLE_ORBIT_VIEW_IDS } from '../frontend/src/components/tools/angle/landing/angle-orbit-state';
@@ -13,6 +14,9 @@ test('Angle shot presets project real camera positions without changing the user
   try {
     assert.equal(f.w.settings.sourceImage.url, ANGLE_GUEST_EXAMPLE_SOURCE_URL);
     assert.equal(ANGLE_GUEST_EXAMPLE_SOURCE_URL, ANGLE_ORBIT_ASSETS.hero.front);
+    const preview = getImageProps({ src: ANGLE_GUEST_EXAMPLE_SOURCE_URL, width: 320, height: 240, alt: '' }).props.src;
+    assert.notEqual(preview, ANGLE_GUEST_EXAMPLE_SOURCE_URL);
+    assert.equal(angleDisplaySource(f.w.settings.sourceImage, {}), preview);
     for (const id of ANGLE_ORBIT_VIEW_IDS) {
       const preset = ANGLE_SHOTS[id];
       await f.act(async () => f.w.outputs.onChooseShot(preset));

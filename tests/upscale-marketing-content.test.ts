@@ -101,6 +101,8 @@ test('upscale landing separates illustrative hero from the versioned current wor
   assert.doesNotMatch(source, /upscale-hero-app-(light|dark)\.webp/);
   assert.match(loupe, /<MarketingHeroImage/);
   assert.match(loupe, /alt=\{imageAlt\}/);
+  assert.match(loupe, /getImageProps\(/);
+  assert.equal(loupe.match(/srcSet=\{srcSet\} sizes=\{sizes\}/g)?.length, 2, 'the lens and base share the same responsive resource');
   assert.doesNotMatch(source, /SOURCE_IMAGE_URL|OUTPUT_IMAGE_URL/);
   assert.doesNotMatch(source, /<HeroVisual imageAlt=\{content\.meta\.imageAlt\} hero=/);
   assert.match(pageSource, /image: pageSocialImage\('upscale', params\.locale\)/);
