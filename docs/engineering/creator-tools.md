@@ -350,6 +350,62 @@ only transcription contributes to the total. It does not consume Studio free quo
 Changing the underlying audio invalidates that binding. Studio MP4 export
 availability remains an independent gate.
 
+## Video Background Remover and photo cutouts
+
+The public guide stays on the existing localized `/tools/background-removal`
+URLs. Video is the default in the guide and the workspace. Both show an
+interactive comparison, media switch and background choices before sign-in.
+Guest settings carry only the media kind and export choices through login.
+The photo form accepts a single owned JPEG, PNG or WebP. The video form also
+accepts a public HTTPS URL and limits the measured clip to 60 seconds.
+
+`BackgroundRemovalWorkspace.tsx` owns the session keyed by account. Source,
+quote, submission and library actions have separate hooks. Display the server
+total at import and on the confirmation button. Invalidate the previous quote
+on file, export, audio or account changes. Uploading never starts a paid job.
+Keep an already completed export available without another paid button for
+the same settings. The local example does not call either paid endpoint.
+
+- `POST /api/tools/quote` resolves the original as the authenticated owner.
+  `background-removal-prepare.ts` uses bounded probing for video.
+  `background-image-source.ts` reads the original dimensions, orientation
+  and digest. Concurrent color previews may share a pending inspection for
+  that exact account and input. Read URLs can rotate independently.
+- `POST /api/tools/background-removal` checks rights, account and web pricing
+  policy. It repeats source and price validation before charging. A changed
+  source, export, owner or price requires another confirmation. The quote ID
+  selects a single job. Transactional reservation, completion and compensation
+  live in `background-removal-job-persistence.ts` and
+  `background-removal-complete.ts`. Failed compensation leaves a pending job
+  for reconciliation. Check the exact job, output and ledger before retrying.
+- The default video price uses the queued Bria v3 rate of USD 0.05 per started
+  second, the configured multiplier (default 2) and the existing product floor.
+  Apply migration `115_background_removal_image.sql` before exposing photos.
+  It seeds the independent `background-removal-image-v3` price at USD 0.05 per
+  image and preserves administrator overrides on subsequent runs.
+- The video export contract lives in `toolbox/quick-formats.ts`. Only WebM VP9
+  offers transparency here. Its solid-color choice uses the same codec with a
+  selected color. MP4, MOV, MKV and GIF require a solid background. GIF is
+  silent. Verify the returned container, codec, alpha declaration, duration and
+  sound before publishing. Retain the legacy ProRes cleanup rules.
+- The photo result uses the Bria mask on the oriented original. Reject masks
+  with mismatched dimensions or missing alpha, preserve source transparency and
+  clear RGB under fully transparent pixels. Save only the processed PNG and
+  its derived display assets. Use the resulting job output for library handoff.
+
+The signed-out example under `public/assets/tools/cutout` uses a poster and a
+manual two-second clip. `CutoutMotion.client.tsx` decodes three synchronized
+854 × 480 bands (original, foreground and matte) from one muted display copy.
+Only mount it on Play. The original demonstration and its masked photo are
+separate from customer outputs. When changing the example, use a new
+content-hashed path and recheck initial requests, first play, pause, replay
+and removal on mode change in Chromium and WebKit.
+
+Run `tests/background-removal-*.test.ts`, the toolbox quote and metadata
+contracts and the tool journey tests. Use the disposable PostgreSQL 17 runner
+for payment and billing product coverage. Check the three canonical guides,
+their localized alternates, visible FAQ and JSON-LD after copy changes.
+
 ## Product presentation and workspace journeys
 
 `CreatorWorkbench.client.tsx` owns the five creator-specific layouts and reuses

@@ -53,7 +53,7 @@ export const SITEMAP_MANUAL_TIMESTAMPS: SitemapTimestampConfig = {
     '/studio': '2026-12-19',
     '/tools': '2026-12-23',
     '/tools/angle': '2026-12-23',
-    '/tools/background-removal': '2026-12-23',
+    '/tools/background-removal': '2026-12-24',
     '/tools/character-builder': '2026-12-23',
     '/tools/lip-sync': '2026-12-23',
     '/tools/motion-transfer': '2026-12-23',

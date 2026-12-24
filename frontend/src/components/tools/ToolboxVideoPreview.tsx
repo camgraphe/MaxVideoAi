@@ -9,7 +9,7 @@ type ToolboxVideoPreviewProps = {
   locale: string;
   sourceUrl: string;
   sourceThumbnailUrl?: string | null;
-  result: { output?: { url?: string; thumbnailUrl?: string | null } | null } | null;
+  result: { output?: { url?: string; thumbnailUrl?: string | null; mimeType?: string | null } | null } | null;
   viewMode: 'source' | 'result';
   onViewModeChange: (mode: 'source' | 'result') => void;
   onSave: () => void;
@@ -84,7 +84,10 @@ export function ToolboxVideoPreview({
         </div>
       </div>
       <div className="relative aspect-video bg-[conic-gradient(#b2b4ae_25%,#d6d7d0_0_50%,#b2b4ae_0_75%,#d6d7d0_0)] bg-[length:24px_24px]">
-        <video
+        {showingResult && output?.mimeType === 'image/gif'
+          // eslint-disable-next-line @next/next/no-img-element
+          ? <img src={url} alt={copy.result} className="absolute inset-0 h-full w-full object-contain" onError={() => setFailedUrl(url)} />
+          : <video
           key={url}
           src={url}
           poster={poster}
@@ -96,7 +99,7 @@ export function ToolboxVideoPreview({
             setFailedUrl(url);
             if (!showingResult) onSourceError?.();
           }}
-        />
+        />}
       </div>
       {failedUrl === url ? (
         <p role="alert" className="p-4 text-xs text-text-secondary">

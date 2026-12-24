@@ -14,9 +14,13 @@ type LibrarySource = 'all' | 'upload' | 'generated' | 'background-removal';
 
 export function useBackgroundRemovalSourceMedia(params: {
   userId?: string;
+  locale: string;
   onSourceChanged?: () => void;
   maxDurationSeconds: number;
 }) {
+  const lang = params.locale;
+  const formatHint = lang === 'fr' ? 'Choisissez une vidéo MP4, MOV ou WebM.'
+    : lang === 'es' ? 'Elige un video MP4, MOV o WebM.' : 'Choose an MP4, MOV or WebM video.';
   const libraryRequestRef = useRef(0);
   const uploadRequestRef = useRef<AbortController | null>(null);
   const uploadPreviewRef = useRef<string | null>(null);
@@ -82,6 +86,10 @@ export function useBackgroundRemovalSourceMedia(params: {
   const handleUpload = useCallback(
     async (file: File | null | undefined) => {
       if (!file || !params.userId) return;
+      if (!['video/mp4', 'video/quicktime', 'video/webm'].includes(file.type)) {
+        setSourceError(formatHint);
+        return;
+      }
       uploadRequestRef.current?.abort();
       const controller = new AbortController();
       uploadRequestRef.current = controller;
@@ -110,7 +118,7 @@ export function useBackgroundRemovalSourceMedia(params: {
         }
       }
     },
-    [applySource, params.userId, releaseUploadPreview]
+    [applySource, params.userId, releaseUploadPreview, formatHint]
   );
 
   const refreshLibrary = useCallback(async () => {
@@ -162,10 +170,10 @@ export function useBackgroundRemovalSourceMedia(params: {
       setMetadataLoading(false);
       return;
     }
-    if (!/^https?:\/\//i.test(url)) {
+    if (!/^https:\/\//i.test(url)) {
       setMetadata(null);
       setMetadataLoading(false);
-      setSourceError('Use an absolute HTTP(S) video URL.');
+      setSourceError(lang === 'fr' ? 'Collez une URL vidéo HTTPS.' : lang === 'es' ? 'Usa una URL de video HTTPS.' : 'Use an HTTPS video URL.');
       return;
     }
 
@@ -178,11 +186,14 @@ export function useBackgroundRemovalSourceMedia(params: {
         if (cancelled) return;
         setMetadata(nextMetadata);
         if (nextMetadata.durationSec > params.maxDurationSeconds) {
-          setSourceError(`Studio mode supports clips up to ${params.maxDurationSeconds} seconds.`);
+          const max = params.maxDurationSeconds;
+          setSourceError(lang === 'fr' ? `Choisissez une vidéo de ${max} s maximum.` :
+            lang === 'es' ? `Elige un video de hasta ${max} s.` : `Choose a video up to ${max} seconds.`);
         }
       })
       .catch(() => {
-        if (!cancelled) setSourceError('Video metadata is required before background removal.');
+        if (!cancelled) setSourceError(lang === 'fr' ? 'Vidéo illisible. Essayez un fichier MP4, MOV ou WebM.'
+          : lang === 'es' ? 'No se puede leer el video. Prueba con MP4, MOV o WebM.' : 'Video unavailable. Try an MP4, MOV or WebM file.');
       })
       .finally(() => {
         if (!cancelled) setMetadataLoading(false);
@@ -191,7 +202,7 @@ export function useBackgroundRemovalSourceMedia(params: {
     return () => {
       cancelled = true;
     };
-  }, [params.maxDurationSeconds, source, sourceReadUrl, videoUrl]);
+  }, [params.maxDurationSeconds, source, sourceReadUrl, videoUrl, lang]);
 
   return {
     changeVideoUrl,

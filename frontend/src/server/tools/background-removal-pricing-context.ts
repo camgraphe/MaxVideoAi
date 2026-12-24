@@ -45,6 +45,7 @@ export async function resolveBackgroundRemovalPricingContext(params: {
       surface: BACKGROUND_REMOVAL_SURFACE,
       billingProductKey: params.billingProductKey,
       estimatedCostUsd: preview.estimate?.estimatedCostUsd ?? null,
+      providerEstimateUsd: Number((Math.ceil(params.videoMetadata.durationSec) * params.engine.providerPriceUsdPerSecond).toFixed(4)),
       priceMultiplier: preview.estimate?.priceMultiplier ?? null,
       outputCodec: params.outputCodec,
       videoMetadata: params.videoMetadata,

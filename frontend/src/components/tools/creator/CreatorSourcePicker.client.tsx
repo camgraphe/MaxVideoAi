@@ -85,7 +85,7 @@ export function CreatorSourcePicker({ intent, userId, locale, label, hint, kind,
   </section>;
 }
 
-function CreatorLibraryPicker({ open, intent, userId, locale, kind, disabled, onClose, onSelect }: {
+export function CreatorLibraryPicker({ open, intent, userId, locale, kind, disabled, onClose, onSelect }: {
   open: boolean; intent: string; userId: string; locale: string; kind: ToolMediaKind; disabled: boolean; onClose(): void; onSelect(asset: AssetBrowserAsset): void;
 }) {
   const copy = creatorCopy(locale);

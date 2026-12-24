@@ -28,7 +28,7 @@ export function BackgroundRemovalSourcePanel(props: {
 }) {
   const { locale } = useI18n();
   return <div className="order-1 w-full">
-    <ToolSourceInput locale={locale} kind="video" url={props.videoUrl} name={props.source?.name} disabled={!props.isAuthenticated || props.running} uploading={props.uploading} onUpload={event => { props.onFileUpload(event.target.files?.[0]); event.currentTarget.value = ''; }} onLibrary={() => props.onLibraryOpenChange(!props.libraryOpen)} onUrlChange={props.onUrlChange} />
+    <ToolSourceInput compact locale={locale} kind="video" accept="video/mp4,video/quicktime,video/webm" allowUrl={props.isAuthenticated} url={props.videoUrl} name={props.source?.name} disabled={!props.isAuthenticated || props.running} uploading={props.uploading} onUpload={event => { props.onFileUpload(event.target.files?.[0]); event.currentTarget.value = ''; }} onLibrary={() => props.onLibraryOpenChange(!props.libraryOpen)} onUrlChange={props.onUrlChange} />
     {props.sourceError ? <p role="alert" className="mb-4 text-xs text-danger">{props.sourceError}</p> : null}
     {props.metadataLoading ? <p role="status" className="mb-4 text-xs text-text-secondary">{props.copy.metadataLoading}</p> : null}
     {props.libraryOpen ? <section className="mb-4 rounded-xl border border-border p-3" aria-label={props.copy.library}>

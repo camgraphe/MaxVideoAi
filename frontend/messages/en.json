@@ -5566,7 +5566,7 @@
       "back": "Back to tools",
       "eyebrow": "Video cleanup",
       "title": "Video Background Remover",
-      "subtitle": "Remove backgrounds from short videos, export transparent WebM or solid-color clips, and reuse results from Media.",
+      "subtitle": "Use transparent WebM for overlays or a solid color for MP4. Choose Image to download a PNG.",
       "sourceTitle": "Source video",
       "sourceBody": "Upload a short clip, paste an HTTPS video URL, or reuse a saved video from Media.",
       "sourceStep": "1",
@@ -8685,13 +8685,13 @@
       "hero": {
         "badge": "Green screen, alpha, and AI rotoscoping",
         "title": "Remove the background from your video.",
-        "body": "Isolate a moving subject in up to 60 seconds of footage. Try a new backdrop on the example, then choose a transparent or solid background for your clip.",
-        "primaryCta": "Open the editor",
+        "body": "Cut out a moving subject without a green screen. Export transparent WebM or a solid-color MP4 from a clip up to 60 seconds long.",
+        "primaryCta": "Open video editor",
         "secondaryCta": "View all tools",
         "assurances": [
           {
             "label": "Check the price",
-            "body": "See the cost for your clip before processing."
+            "body": "See the price for your clip or photo before you confirm."
           },
           {
             "label": "Keep transparency",
@@ -8771,7 +8771,7 @@
         "steps": [
           {
             "title": "Upload or select a video",
-            "body": "Use a short MP4, MOV, or WebM URL, upload a file, or pick a saved library video."
+            "body": "Choose Video, then upload an MP4, MOV or WebM, paste a link to the file or select a clip from your library."
           },
           {
             "title": "Choose alpha, green screen, or color output",
@@ -8779,7 +8779,7 @@
           },
           {
             "title": "Preview, save, and reuse",
-            "body": "Compare source and result, download the file, or save it back to the MaxVideoAI library."
+            "body": "Check the price and confirm. Compare the cutout with your original, then download it or reuse it from your library."
           }
         ]
       },
@@ -8823,7 +8823,7 @@
         },
         {
           "q": "How is pricing estimated?",
-          "a": "The estimate uses the measured length of the source file, rounded up to the next whole second. You see the price before confirming."
+          "a": "We measure the full video and round up to the next whole second. A 7.5-second clip is billed for 8 seconds. Photos have a fixed price per image. You see the price before confirming either export."
         },
         {
           "q": "How long can my video be?",
@@ -8836,6 +8836,14 @@
         {
           "q": "Which format should I choose for editing?",
           "a": "Use transparent WebM when your editor supports it. Otherwise export a green-screen or solid-color MP4/MOV plate and key or composite it in the editor."
+        },
+        {
+          "q": "Can I remove the background from a photo too?",
+          "a": "Yes. Choose Image, then upload a JPG, PNG or WebP or pick a photo from your library. Choose the checkerboard for a transparent PNG or select a solid color. The PNG keeps the original dimensions. Review the price and confirm to save it."
+        },
+        {
+          "q": "Can I try the background remover before signing in?",
+          "a": "Yes. Play the two-second video example, drag the divider and try different background colors. Sign in to upload your own file and review the price. Processing is paid."
         }
       ],
       "finalCta": {
@@ -8857,7 +8865,7 @@
         "green": "Green screen",
         "solid": "Solid background"
       },
-      "workspace": "Choose a background color, check the export format and decide whether to keep the original soundtrack. After processing, compare the new clip with your source."
+      "workspace": "Choose a background and export format. Keep the original audio if your clip has sound. For a photo, switch to Image and choose a transparent or solid-color PNG."
     },
     "journey": {
       "all": "All tools",

@@ -1,10 +1,14 @@
 import { parseBackgroundSettings } from '@/lib/toolbox/quick-settings';
+import { toolAssetRefSchema, type ToolAssetRef } from '@/lib/toolbox/contract';
+import { createConversationMediaReadAccess } from '@/server/studio/conversation-media-read-access';
+import { resolveStudioMedia } from '@/server/studio/media-resolver';
 import { validateBackgroundRemovalDuration } from '@/lib/tools-background-removal';
 import { BackgroundRemovalToolError } from './background-removal-errors';
 import { readToolVideoMetadata } from './toolbox-video-metadata';
 
 type Source = {
   videoUrl: string;
+  sourceRef?: ToolAssetRef;
   backgroundColor?: string | null;
   outputContainerAndCodec?: string | null;
   preserveAudio?: boolean | null;
@@ -16,6 +20,7 @@ export async function prepareBackgroundRemoval(
   userId: string,
   intent: 'quote' | 'submit',
   inspect = readToolVideoMetadata,
+  media = { resolve: resolveStudioMedia, access: createConversationMediaReadAccess },
 ) {
   const settings = parseBackgroundSettings({
     backgroundColor: input.backgroundColor ?? 'Transparent',
@@ -27,7 +32,24 @@ export async function prepareBackgroundRemoval(
       status: 422, code: 'unsupported_background_output',
     });
   }
-  const facts = await inspect(input.videoUrl, userId, { refresh: intent === 'submit' }).catch(() => {
+  let downloadUrl = input.videoUrl;
+  let sourceRef: ToolAssetRef | undefined;
+  if (input.sourceRef !== undefined) {
+    try {
+      sourceRef = toolAssetRefSchema.parse(input.sourceRef);
+      if (sourceRef.kind !== 'video') throw new Error('Unsupported kind');
+      const source = await media.resolve(userId, sourceRef);
+      if (source.kind !== 'video' || source.url !== input.videoUrl) throw new Error('Changed video');
+      downloadUrl = (await media.access(userId, source)).url;
+    } catch {
+      throw new BackgroundRemovalToolError('Choose this video again from your library.', {
+        status: 422, code: 'background_source_unavailable',
+      });
+    }
+  }
+  const facts = await inspect(downloadUrl, userId, {
+    refresh: intent === 'submit', ownedUrl: sourceRef ? input.videoUrl : undefined,
+  }).catch(() => {
     throw new BackgroundRemovalToolError('Unable to verify this video. Retry or upload an MP4, MOV or WebM file.', {
       status: 422, code: 'video_metadata_required',
     });
@@ -36,6 +58,10 @@ export async function prepareBackgroundRemoval(
   if (durationError) throw new BackgroundRemovalToolError(durationError, { status: 422, code: 'video_metadata_required' });
   return {
     ...settings,
+    sourceRef, downloadUrl,
+    sourceDuration: facts.durationSec,
+    sourceDigest: facts.sourceDigest,
+    sourceHasAudio: facts.hasAudio,
     videoMetadata: { width: facts.width, height: facts.height, durationSec: Math.ceil(facts.durationSec), fps: facts.fps },
   };
 }

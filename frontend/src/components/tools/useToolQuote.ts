@@ -5,7 +5,7 @@ import type { UpscaleSize } from '@/lib/tools-upscale';
 import type { AcceptedToolQuote } from '@/lib/toolbox/quote';
 import { isToolFailureCode } from '@/lib/toolbox/errors';
 
-type QuoteState = { key: string | null; quote?: AcceptedToolQuote & { released?: boolean; generative?: boolean; upscaleSize?: UpscaleSize }; error?: string; errorCode?: string };
+type QuoteState = { key: string | null; quote?: AcceptedToolQuote & { released?: boolean; generative?: boolean; billableSeconds?: number; hasAudio?: boolean; upscaleSize?: UpscaleSize }; error?: string; errorCode?: string };
 /** Invalidate during render, including account/source round trips; never submit an old quote. */
 export function useToolQuote(request: Record<string, unknown> | null, userId: string | null | undefined) {
   const [attempt, setAttempt] = useState(0);
@@ -30,6 +30,9 @@ export function useToolQuote(request: Record<string, unknown> | null, userId: st
           return;
         }
         if (!response.ok || !data?.ok || !Number.isSafeInteger(data.quote?.totalCents) || data.quote.totalCents < 0 || !/^[A-Z]{3}$/.test(data.quote?.currency ?? '')) throw new Error('Price unavailable');
+        if (payload.toolId === 'background-removal' && (data.quote.totalCents < 1 ||
+          typeof data.quote.quoteId !== 'string' || !data.quote.quoteId ||
+          typeof data.quote.inputKey !== 'string' || !data.quote.inputKey)) throw new Error('Incomplete cutout quote');
         if (!controller.signal.aborted) setState(current => current.key === key ? { key, quote: data.quote } : current);
       } catch {
         if (!controller.signal.aborted) setState(current => current.key === key ? { key, error: 'Price unavailable' } : current);

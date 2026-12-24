@@ -1,3 +1,4 @@
+import type { ToolAssetRef } from '@/lib/toolbox/contract';
 import type { AcceptedToolQuote } from '@/lib/toolbox/quote';
 export type BackgroundRemovalEngineId = 'bria-video-background-removal-v3';
 
@@ -28,6 +29,7 @@ export type BackgroundRemovalOutputCodec =
 export interface BackgroundRemovalToolRequest {
   acceptedQuote?: AcceptedToolQuote;
   videoUrl: string;
+  sourceRef?: ToolAssetRef;
   engineId?: 'bria-video-background-removal-v3';
   backgroundColor?: BackgroundRemovalStudioBackgroundColor;
   outputContainerAndCodec?: BackgroundRemovalOutputCodec;
@@ -49,6 +51,7 @@ export interface BackgroundRemovalToolOutput {
   mimeType?: string | null;
   originUrl?: string | null;
   assetId?: string | null;
+  outputId?: string;
   source?: 'background-removal' | null;
   persisted?: boolean;
 }
@@ -92,3 +95,14 @@ export interface BackgroundRemovalToolEngineDefinition {
   billingProductKey: string;
   providerPriceUsdPerSecond: number;
 }
+
+export type BackgroundImageResponse = {
+  ok: true;
+  mediaType: 'image';
+  jobId: string;
+  output: {
+    url: string; mimeType: 'image/png'; thumbUrl?: string | null;
+    outputId: string; assetId?: string | null; width: number; height: number;
+  };
+  pricing: { totalCents: number; currency: string };
+};

@@ -161,6 +161,9 @@ export function assetToSourceAsset(asset: NonNullable<MediaLibraryAssetResponse[
   const label = typeof asset.metadata?.label === 'string' ? asset.metadata.label : null;
   return {
     id: asset.id,
+    ...(asset.ref ? { ref: asset.ref } : {}),
+    ...(asset.assetId ? { assetId: asset.assetId } : {}),
+    ...(asset.sourceOutputId ? { sourceOutputId: asset.sourceOutputId } : {}),
     jobId: asset.sourceJobId ?? null,
     url: asset.url,
     name: label ?? asset.id,

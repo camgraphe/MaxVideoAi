@@ -22,7 +22,7 @@ export function CutoutIllustration({ locale, color, hero = false }: Props) {
       <Image src="/assets/tools/atelier-v1/derby.webp" alt={localize('A roller derby skater leans into a turn.',
         'Une patineuse de roller derby se penche dans un virage.', 'Una patinadora de roller derby toma una curva.')}
         fill sizes={sizes} fetchPriority="high" loading="eager" draggable={false} />
-      {hero && <span className={styles.legend}>{localize('Interactive illustration', 'Illustration interactive', 'Ilustración interactiva')}</span>}
+      <span className={styles.legend}>{localize('Interactive illustration', 'Illustration interactive', 'Ilustración interactiva')}</span>
     </ToolImageComparison>
   );
 }

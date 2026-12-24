@@ -39,6 +39,11 @@ export function isBackgroundRemovalOutputSupported(settings: {
     && !(outputCodec === 'gif' && preserveAudio);
 }
 
+export const backgroundImageSettingsSchema = z.object({
+  backgroundColor: z.enum(BACKGROUND_REMOVAL_STUDIO_COLORS),
+  outputFormat: z.literal('png'),
+}).strict();
+
 /** The reusable block has no provider choice. The standalone draft also validates the chosen method. */
 export const upscaleSettingsSchema = z.object({
   mode: z.enum(['factor', 'target']),

@@ -1,3 +1,6 @@
+import { createBoundedMediaDownloader } from '@/server/bounded-media-download';
+import { MAX_TOOL_OUTPUT_BYTES, inspectToolVideoBuffer } from './toolbox-video-metadata';
+import { BackgroundRemovalToolError } from './background-removal-errors';
 import { getBackgroundRemovalOutputExtension } from '@/lib/tools-background-removal';
 import { isStorageConfigured, recordUserAsset, uploadFileBuffer } from '@/server/storage';
 import { createUploadImageThumbnail, createUploadVideoThumbnail } from '@/server/upload-thumbnails';
@@ -30,47 +33,53 @@ export function buildBackgroundRemovalOutputRetentionMetadata(
   };
 }
 
-function resolveOutputFetchTimeoutMs(durationSec?: number | null): number {
-  const seconds =
-    typeof durationSec === 'number' && Number.isFinite(durationSec) && durationSec > 0 ? Math.ceil(durationSec) : 1;
-  return Math.min(10 * 60_000, Math.max(60_000, seconds * 4_000));
+const download = createBoundedMediaDownloader({
+  accepted: ['video/webm', 'video/mp4', 'video/quicktime', 'video/x-matroska', 'image/gif', 'application/octet-stream'],
+  maxBytes: MAX_TOOL_OUTPUT_BYTES,
+});
+
+type Expected = {
+  outputCodec: BackgroundRemovalOutputCodec;
+  transparent: boolean;
+  preserveAudio: boolean;
+  durationSec: number;
+};
+
+/** A provider may fall back to black on a format mismatch. Inspect the downloaded stream before publishing. */
+export function validateRemovalOutput(expected: Expected, actual: Awaited<ReturnType<typeof inspectToolVideoBuffer>>) {
+  const { facts, codec, hasAlpha, format, brand } = actual;
+  const [container, compression] = expected.outputCodec.split('_');
+  const matchesCodec = codec === (compression === 'h265' ? 'hevc' : compression ?? 'gif');
+  const matchesContainer = container === 'gif' ? format === 'gif'
+    : container === 'webm' || container === 'mkv'
+      ? format.split(',').includes('matroska') && actual.docType === (container === 'webm' ? 'webm' : 'matroska')
+    : format.split(',').includes('mov') && (container === 'mov' ? brand === 'qt' : brand !== 'qt');
+  if (!matchesCodec || !matchesContainer || (expected.transparent && !hasAlpha)
+      || facts.hasAudio !== expected.preserveAudio || Math.abs(facts.durationSec - expected.durationSec) > 0.25) {
+    throw new BackgroundRemovalToolError('The export did not match the requested format, transparency, audio or duration.', {
+      status: 502, code: 'background_output_mismatch',
+    });
+  }
 }
 
-export async function persistBackgroundRemovalOutput(params: {
+export async function persistBackgroundRemovalOutput(params: Expected & {
   output: BackgroundRemovalToolOutput;
   userId: string;
   jobId: string;
   providerJobId?: string | null;
   engineId: BackgroundRemovalEngineId;
   engineLabel: string;
-  outputCodec: BackgroundRemovalOutputCodec;
-  durationSec?: number | null;
 }): Promise<BackgroundRemovalToolOutput> {
-  const { output, userId, jobId, providerJobId, engineId, engineLabel, outputCodec, durationSec } = params;
+  const { output, userId, jobId, providerJobId, engineId, engineLabel, outputCodec } = params;
   if (!isStorageConfigured()) throw new Error('MaxVideoAI storage is required for background removal outputs');
   if (!output.url) throw new Error('Background removal output URL is missing');
 
   try {
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), resolveOutputFetchTimeoutMs(durationSec));
-    let response: Response;
-    try {
-      response = await fetch(output.url, { signal: controller.signal });
-    } finally {
-      clearTimeout(timeout);
-    }
-    if (!response.ok) throw new Error(`fetch failed (${response.status})`);
-    const buffer = Buffer.from(await response.arrayBuffer());
-    if (!buffer.length) throw new Error('empty output');
-
-    const mimeHeader = response.headers.get('content-type') ?? '';
-    const codecMime = formatBackgroundRemovalVideoMime(outputCodec);
-    const mime =
-      mimeHeader.startsWith('video/') || mimeHeader === 'image/gif'
-        ? mimeHeader
-        : typeof output.mimeType === 'string' && output.mimeType === codecMime
-          ? output.mimeType
-          : codecMime;
+    const { bytes: buffer } = await download({ file_id: jobId, download_url: output.url });
+    const inspected = await inspectToolVideoBuffer(buffer);
+    validateRemovalOutput(params, inspected);
+    const { width, height, durationSec } = inspected.facts;
+    const mime = formatBackgroundRemovalVideoMime(outputCodec);
     const extension = getBackgroundRemovalOutputExtension(outputCodec);
     const retention = buildBackgroundRemovalOutputRetentionMetadata(outputCodec);
     const upload = await uploadFileBuffer({
@@ -90,12 +99,10 @@ export async function persistBackgroundRemovalOutput(params: {
       userId,
       url: upload.url,
       mime,
-      width: output.width ?? null,
-      height: output.height ?? null,
+      width, height,
       size: buffer.length,
       source: 'background-removal',
       metadata: {
-        originUrl: output.url,
         jobId,
         providerJobId: providerJobId ?? null,
         tool: 'background-removal',
@@ -110,11 +117,10 @@ export async function persistBackgroundRemovalOutput(params: {
     });
 
     return {
-      ...output,
+      ...output, width, height, durationSec,
       url: upload.url,
       thumbUrl: thumbUrl ?? output.thumbUrl ?? null,
       mimeType: mime,
-      originUrl: output.url,
       assetId,
       source: 'background-removal',
       persisted: true,
@@ -123,7 +129,7 @@ export async function persistBackgroundRemovalOutput(params: {
     console.warn('[tools/background-removal] failed to persist output', {
       engineId,
       jobId,
-      error: error instanceof Error ? error.message : String(error),
+      code: error instanceof BackgroundRemovalToolError ? error.code : 'output_persistence_error',
     });
     throw error;
   }

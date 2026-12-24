@@ -1,4 +1,3 @@
-import { ValidationError } from '@fal-ai/client';
 import { normalizeMediaUrl } from '@/lib/media';
 import type { PricingSnapshot } from '@/types/engines';
 import type {
@@ -216,16 +215,4 @@ export function cloneBackgroundRemovalPricingWithDynamicTotal(
       ...meta,
     },
   };
-}
-
-export function toBackgroundRemovalValidationMessage(error: ValidationError): string {
-  const messages = error.fieldErrors
-    .map((entry) => {
-      const loc = Array.isArray(entry.loc) ? entry.loc.filter((part) => part !== 'body') : [];
-      const path = loc.length ? loc.join('.') : null;
-      const msg = typeof entry.msg === 'string' ? entry.msg.trim() : '';
-      return msg ? (path ? `${path}: ${msg}` : msg) : null;
-    })
-    .filter((entry): entry is string => Boolean(entry));
-  return messages.length ? messages.slice(0, 3).join(' · ') : error.message || 'Validation failed';
 }

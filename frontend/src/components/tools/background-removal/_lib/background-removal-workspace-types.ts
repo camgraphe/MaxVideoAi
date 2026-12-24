@@ -1,3 +1,4 @@
+import type { ToolAssetRef } from '@/lib/toolbox/contract';
 import type { BackgroundRemovalToolOutput, BackgroundRemovalToolResponse } from '@/types/tools-background-removal';
 import type { Job } from '@/types/jobs';
 import type { MediaReadAccess } from '@/lib/media-read-access';
@@ -10,6 +11,9 @@ export type BackgroundRemovalVideoMetadata = {
 };
 
 export type BackgroundRemovalSourceAsset = MediaReadAccess & {
+  assetId?: string;
+  ref?: ToolAssetRef;
+  sourceOutputId?: string | null;
   id?: string | null;
   jobId?: string | null;
   url: string;
@@ -40,6 +44,9 @@ export type MediaLibraryAssetResponse = {
   ok?: boolean;
   assets?: Array<MediaReadAccess & {
     id: string;
+    assetId?: string;
+    sourceOutputId?: string | null;
+    ref?: ToolAssetRef;
     kind: 'image' | 'video' | 'audio';
     url: string;
     thumbUrl?: string | null;

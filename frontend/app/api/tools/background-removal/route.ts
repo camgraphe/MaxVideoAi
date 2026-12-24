@@ -11,6 +11,7 @@ import {
 } from '@/lib/tools-background-removal';
 import { RESTRICTED_ACCOUNT_MESSAGE, getActiveAccountRestriction } from '@/server/fraud-cleanup';
 import { BackgroundRemovalToolError, runBackgroundRemovalToolBase } from '@/server/tools/background-removal';
+import { runBackgroundImage } from '@/server/tools/background-image-removal';
 import type { BackgroundRemovalToolRequest } from '@/types/tools-background-removal';
 
 function optionalNumber(value: unknown): number | null {
@@ -32,7 +33,7 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  let body: Partial<BackgroundRemovalToolRequest> | null = null;
+  let body: (Partial<BackgroundRemovalToolRequest> & { mediaType?: unknown }) | null = null;
   try {
     body = (await req.json()) as Partial<BackgroundRemovalToolRequest>;
   } catch {
@@ -61,7 +62,7 @@ export async function POST(req: NextRequest) {
       { status: 401 }
     );
   }
-  if (usesReferenceMedia(body)) {
+  if (body?.mediaType === 'image' || usesReferenceMedia(body)) {
     const required = await referenceRightsResponse(req, userId);
     if (required) return required;
   }
@@ -81,14 +82,27 @@ export async function POST(req: NextRequest) {
     );
   }
 
+  if (body?.mediaType === 'image') {
+    try {
+      const { acceptedQuote, ...request } = body;
+      const result = await runBackgroundImage(userId, request, acceptedQuote);
+      return NextResponse.json(result, { headers: { 'Cache-Control': 'private, no-store' } });
+    } catch (error) {
+      const known = error instanceof BackgroundRemovalToolError;
+      return NextResponse.json({ ok: false, error: {
+        code: known ? error.code : 'background_image_failed',
+        message: known ? error.message : 'Unable to process this photo. Check your recent results.',
+      } }, { status: known ? error.status : 500 });
+    }
+  }
   const videoUrl = typeof body?.videoUrl === 'string' ? body.videoUrl.trim() : '';
-  if (!videoUrl || !/^https?:\/\//i.test(videoUrl)) {
+  if (!videoUrl || !/^https:\/\//i.test(videoUrl)) {
     return NextResponse.json(
       {
         ok: false,
         error: {
           code: 'invalid_video_url',
-          message: 'A valid absolute video URL is required.',
+          message: 'A valid HTTPS video URL is required.',
         },
       },
       { status: 400 }
@@ -128,6 +142,7 @@ export async function POST(req: NextRequest) {
     const result = await runBackgroundRemovalToolBase({
       userId,
       acceptedQuote: body?.acceptedQuote,
+      sourceRef: body?.sourceRef,
       videoUrl,
       engineId,
       backgroundColor: body?.backgroundColor,
@@ -141,12 +156,11 @@ export async function POST(req: NextRequest) {
       fps: optionalNumber(body?.fps),
     });
 
-    return NextResponse.json(result);
+    return NextResponse.json(result, { headers: { 'Cache-Control': 'private, no-store' } });
   } catch (error) {
     const status = error instanceof BackgroundRemovalToolError ? error.status : 502;
     const code = error instanceof BackgroundRemovalToolError ? error.code : 'background_removal_tool_error';
-    const detail = error instanceof BackgroundRemovalToolError ? error.detail : undefined;
-    const message = error instanceof Error ? error.message : 'Background removal failed.';
+    const message = error instanceof BackgroundRemovalToolError ? error.message : 'Background removal failed.';
 
     return NextResponse.json(
       {
@@ -154,7 +168,6 @@ export async function POST(req: NextRequest) {
         error: {
           code,
           message,
-          detail,
         },
       },
       { status }

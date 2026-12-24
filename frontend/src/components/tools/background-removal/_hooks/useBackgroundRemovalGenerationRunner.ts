@@ -1,3 +1,4 @@
+import type { ToolAssetRef } from '@/lib/toolbox/contract';
 import type { AcceptedToolQuote } from '@/lib/toolbox/quote';
 import { useCallback, useRef, useState } from 'react';
 import { runBackgroundRemovalTool } from '@/lib/api';
@@ -12,6 +13,7 @@ import type {
 } from '../_lib/background-removal-workspace-types';
 
 export function useBackgroundRemovalGenerationRunner(params: {
+  sourceRef?: ToolAssetRef;
   acceptedQuote?: AcceptedToolQuote | null;
   backgroundColor: BackgroundRemovalStudioBackgroundColor;
   outputCodec: BackgroundRemovalOutputCodec;
@@ -35,7 +37,7 @@ export function useBackgroundRemovalGenerationRunner(params: {
   }, []);
 
   const run = useCallback(async () => {
-    if (!params.videoUrl.trim() || !params.metadata || runningRef.current) return;
+    if (!params.videoUrl.trim() || !params.metadata || !params.acceptedQuote || runningRef.current) return;
     runningRef.current = true;
     setRunning(true);
     setError(null);
@@ -45,7 +47,8 @@ export function useBackgroundRemovalGenerationRunner(params: {
     }
     try {
       const response = await runBackgroundRemovalTool({
-        acceptedQuote: params.acceptedQuote ?? undefined,
+        acceptedQuote: params.acceptedQuote,
+        sourceRef: params.sourceRef,
         videoUrl: params.videoUrl.trim(),
         backgroundColor: params.backgroundColor,
         outputContainerAndCodec: params.outputCodec,
@@ -62,6 +65,7 @@ export function useBackgroundRemovalGenerationRunner(params: {
       if (typeof window !== 'undefined') {
         window.dispatchEvent(new CustomEvent('tool_success', { detail: { tool: 'background-removal', jobId: response.jobId } }));
       }
+      params.onQuoteInvalidated?.();
       params.onSuccess?.();
     } catch (runError) {
       params.onQuoteInvalidated?.();
