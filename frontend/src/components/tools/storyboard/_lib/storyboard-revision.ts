@@ -27,6 +27,7 @@ export function storyboardSnapshot(draft: StoryboardGeneratorHandoffDraft | null
 }
 
 export type ShotEdits = Record<number, string>;
+export type StoryboardRetouch = { instruction: string; panels?: number[]; edits?: ShotEdits };
 
 /** Only the visible selection participates. A hidden or unselected edit never becomes a prompt field. */
 export function selectedShotEdits(panels?: number[], edits?: ShotEdits): ShotEdits {
@@ -44,8 +45,20 @@ export function canApplyStoryboardEdit(edit: string, panels?: number[], edits?: 
 }
 
 export function storyboardRevisionPrompt(board: ReturnType<typeof storyboardSnapshot>, edit: string,
-  panels?: number[], edits?: ShotEdits): string {
+  panels?: number[], edits?: ShotEdits, wideLabel?: string): string {
   const selected = selectedShotEdits(panels, edits);
+  if (wideLabel) {
+    for (const n of panels ?? []) {
+      // Replace a known shot-size label only. Preserve authored actions,
+      // camera movement, line breaks in speech and the user's full wording.
+      const current = selected[n] || board.directions[n - 1] || board.plannedFraming?.[n - 1] || '';
+      const action = current.replace(/^(?:Insert|Close-up|Gros plan|Primer plano|Detail|Detalle|Détail|Wide shot|Plan large|Plano general) — /i, '');
+      const framed = action ? `${wideLabel} — ${action}` : wideLabel;
+      // Long directions remain intact. The shared camera request still
+      // identifies exactly which frames must change in the video prompt.
+      if (framed.length <= 150) selected[n] = framed;
+    }
+  }
   const updated = Object.keys(selected);
   const directions = Array.from({ length: Math.min(8, board.frameCount) },
     (_, i) => selected[i + 1] ?? board.directions[i] ?? '');

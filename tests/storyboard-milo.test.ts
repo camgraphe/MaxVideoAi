@@ -140,6 +140,7 @@ test('the director sees verified images, role, selection, cues, timing and chose
     const portrait = orientation === 'portrait';
     const editor = { aspectRatio: portrait ? '9:16' as const : '16:9' as const,
       videoTarget: 'happywan', seconds: 15, firstSecond: 15, boards: 3, selected: [2, 5],
+      pendingEdit: 'Move the camera back to keep both actors in view.',
       videoPrompt: '[0–3 s · panel 1] She looks up.', sound: true, resolution: '1080p',
       cues: [null, { speaker: 'June', line: 'Attendez !', sound: 'Train whistle', silent: false }, null, null, null, null],
       state: 'saved' as const };
@@ -172,6 +173,7 @@ test('the director sees verified images, role, selection, cues, timing and chose
     assert.match(params.instructions!, /16:9 use four rows of 2 horizontal/);
     assert.match(params.instructions!, /keep both actors and their shared action visible/i);
     assert.match(params.instructions!, /Preserve the environment/);
+    assert.match(params.instructions!, /pendingEdit/);
     assert.match(params.instructions!, /SILENCE 3/);
     assert.match(params.instructions!, /AUDIO 3/);
     assert.match(params.instructions!, /previous board/);
@@ -195,10 +197,11 @@ test('the director sees verified images, role, selection, cues, timing and chose
       image: async () => { throw new Error('Deleted content must never reach the provider.'); },
     }), /MEDIA_NOT_AVAILABLE/);
     for (const invalid of [{ seconds: 14 }, { selected: [7] }, { aspectRatio: portrait ? '16:9' : '9:16' },
-      { illustration: 'key' }, { cues: editor.cues.slice(1) }]) {
+      { illustration: 'key' }, { cues: editor.cues.slice(1) }, { pendingEdit: 'x'.repeat(1201) },
+      { state: 'draft' }, { state: 'example' }]) {
       assert.throws(() => request({ ...context.live!, storyboard: { ...plan, editor: { ...editor, ...invalid } } } as never));
     }
-    const next = request(planningContext('owner', { ...plan, preceding: true, editor: { ...editor, state: 'draft' } },
+    const next = request(planningContext('owner', { ...plan, preceding: true, editor: { ...editor, pendingEdit: undefined, state: 'draft' } },
       getStoryboardOutputConfig('4k', orientation, 'visual', 6), [{ ref: boardRef }]).live!);
     assert.equal((await buildPromptAssistanceContext('owner', next, deps)).references[0].purpose, 'previous board');
   }

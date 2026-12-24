@@ -100,6 +100,8 @@ export function filmTimes(durations: number[]) {
   });
 }
 
+export const STORYBOARD_EDIT_NOTE = 'Follow the revised panels where earlier notes conflict. Last board edit: ';
+
 export function storyboardVideoFraming(portrait: boolean) {
   return portrait
     ? 'Compose for 9:16. Keep the full action and setting in view. Preserve space around faces and hands.'
@@ -136,7 +138,11 @@ export function storyboardFilmPrompt(parts: Part[]): string | undefined {
     for (const row of part.prompt.split('\n')) {
       if (!row.trim() || (!index && boilerplate.has(row))) continue;
       if (!/^\[\d+(?:\.\d)?–/.test(row)) {
-        lines.push(row);
+        // The generated edit note and its prior revisions use local panel
+        // numbers. Scope them to this image without rewriting an author's text.
+        lines.push(row.startsWith(STORYBOARD_EDIT_NOTE) && original.includes(row)
+          ? `${image} edit notes (shot numbers here refer to panels 1–${count} of ${image}). ${row}`
+          : row);
         continue;
       }
       const cell = grid.cells[index];

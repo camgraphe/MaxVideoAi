@@ -58,7 +58,19 @@ test('Storyboard Maker keeps shot timing, selected edits and prompt text togethe
           assert.match(submissions[0].prompt, /She runs\./);
           await picture(page, 2).click();
           await picture(page, 5).click();
+          await picture(page, 3).click();
+          await page.getByLabel('New direction for shot 3', { exact: true }).fill('Hidden proposal.');
+          await picture(page, 3).click();
+          await button(page, 'Widen framing').click();
+          const shared = page.getByRole('textbox', { name: 'Edit', exact: true });
+          await expect(shared).toHaveValue(/^Move the camera back/);
+          const suggestion = await shared.inputValue();
+          await expect(button(page, /Retouch 2 shots/)).toContainText('$0.12');
+          assert.equal(submissions.length, 1, 'preparing a wider shot never submits');
           await proposal(page, 'Suggest new actions');
+          assert.equal(turns[1].draft.storyboard?.editor?.pendingEdit, suggestion);
+          assert.doesNotMatch(JSON.stringify(turns[1].draft), /Hidden proposal/);
+          await shared.clear();
           assert.deepEqual(turns[1].draft.storyboard?.editor?.selected, [2, 5]);
           assert.equal(turns[1].draft.references[0].label, 'Current board');
           const boardSource = turns[1].draft.references[0]?.ref;
@@ -436,11 +448,24 @@ test('the pencil retouches just one shot at the displayed rate and preserves an 
           await expect(editOne).toContainText('$0.08');
           await expect(editOne).toBeDisabled();
           await expect(page.getByText('5 shots stay identical.', { exact:false })).toBeVisible();
+          await button(page, 'Widen framing').click();
+          const framing = page.getByRole('textbox', { name: 'Edit', exact: true });
+          await expect(instruction).toHaveValue(/^Move the camera back/);
+          await expect(framing).toHaveCount(0);
+          await expect(editOne).toBeEnabled();
+          await capture(page, 'widen');
+          await instruction.clear();
+          await expect(editOne).toBeDisabled();
           await instruction.fill('Reverse angle. The conductor sees her through the glass.');
+          await button(page, 'Widen framing').click();
+          await expect(framing).toHaveValue(/^Move the camera back/);
+          await framing.fill('Wider view of the conductor and the train.');
           await expect(editOne).toBeEnabled();
           await page.locator('[data-editor-shot="5"] button').first().click();
           await expect(button(page, /Retouch 2 shots/)).toContainText('$0.12');
           await expect(button(page, /Retouch 2 shots/)).toBeDisabled();
+          await expect(framing).toHaveValue('');
+          await framing.fill('Ignore this group request.');
           await page.getByLabel('New direction for shot 5', { exact: true }).fill('Do not submit this shot.');
           await page.locator('[data-editor-shot="2"] button').first().click();
           await expect(button(page, /Retouch 3 shots/)).toContainText('$0.12');
@@ -448,7 +473,10 @@ test('the pencil retouches just one shot at the displayed rate and preserves an 
           await page.getByRole('checkbox', { name: 'Edit whole board' }).check();
           await expect(button(page, /Retouch full board/)).toContainText('$0.18');
           await expect(rates).toContainText('Full board $0.18');
+          await expect(framing).toHaveValue('');
+          await expect(button(page, /Retouch full board/)).toBeDisabled();
           await button(page, 'Edit shot 3').click();
+          await expect(framing).toHaveValue('Wider view of the conductor and the train.');
           await expect(instruction).toHaveValue(/^Reverse angle/);
           await expect(editOne).toBeEnabled();
           await expect(page.locator('[data-editor-shot][data-selected=true]')).toHaveCount(1);
@@ -462,7 +490,13 @@ test('the pencil retouches just one shot at the displayed rate and preserves an 
           await expect(await openText(page)).toHaveValue(/The conductor sees her/);
           assert.equal(submissions.length, 2);
           assert.deepEqual(submissions[1].storyboardOperation, { kind: 'edit', parentJobId: submissions[0].jobId, panels: [3], render: 'selection' });
-          assert.doesNotMatch(submissions[1].prompt, /Do not submit|Shot boundaries/);
+          assert.doesNotMatch(submissions[1].prompt, /Do not submit|Shot boundaries|Ignore this group/);
+          assert.match(submissions[1].prompt, /Only shots 3\. Wider view of the conductor and the train\./);
+          await button(page, 'Edit shot 3').click();
+          await expect(framing).toHaveCount(0);
+          await expect(instruction).toHaveValue('');
+          await expect(editOne).toBeDisabled();
+          await page.locator('[data-shot-context]').getByRole('button', { name: 'Clear', exact: true }).click();
           assert.deepEqual(submissions[1].storyboardScript?.cuts, submissions[0].storyboardScript?.cuts);
           await button(page, 'Before this edit').click();
           await expect(await openText(page)).toHaveValue(initial);
@@ -595,6 +629,49 @@ test('Kling 4.5 opens a saved crop only on explicit export, keeps its timed text
         await expect(await openText(page)).toHaveValue(prompt);
         assert.equal(requests.length, 2);
         assert.deepEqual(errors, []);
+      } finally { await browser.close(); }
+    }
+  } finally { await fixture.close(); }
+});
+
+test('one click prepares a wider shot without replacing the action or submitting an order', { timeout: 55_000 }, async () => {
+  const fixture = await startStoryboardBrowser();
+  try {
+    for (const width of [1440,390]) {
+      const browser = width === 1440 ? await chromium.launch() : await webkit.launch();
+      try {
+        const page = await browser.newPage({ viewport:{ width, height:width === 390 ? 844 : 960 } });
+        const { submissions, errors } = await storyboardBrowserNetwork(page);
+        page.setDefaultTimeout(7500);
+        await page.goto(fixture.url + '/?example=high-tide&orientation=portrait&film=45&revision=rescue');
+        await button(page, /Create board \+ prompt/).click();
+        await expect(button(page,'Next board')).toBeVisible();
+        const original = submissions[0];
+        await picture(page,5).click();
+        const action = button(page,/Retouch shot 05/);
+        const prepare = button(page,'Widen framing');
+        await expect(prepare).toBeInViewport();
+        await expect(action).toBeDisabled();
+        await capture(page,'camera');
+        await prepare.click();
+        await expect(action).toBeEnabled();
+        await expect(action).toContainText('$0.08');
+        const text = page.getByLabel('New direction for shot 5', {exact:true});
+        await expect(text).toHaveValue(/^Move the camera back/);
+        await expect(text).toBeInViewport({ratio:0.94});
+        await expect(action).toBeInViewport({ratio:0.94});
+        await capture(page,'widen-portrait');
+        assert.equal(submissions.length,1);
+        await action.click();
+        await expect(button(page,'Before this edit')).toBeVisible();
+        const change = submissions[1];
+        assert.equal(change.numImages,1);
+        assert.deepEqual(change.storyboardOperation, { kind:'edit', parentJobId:original.jobId, panels:[5], render:'selection' });
+        assert.deepEqual(change.storyboardScript?.cuts,original.storyboardScript?.cuts);
+        assert.match(change.prompt,/Only shots 5\. Move the camera back/);
+        assert.match(change.prompt,/Shot 5 direction: Wide shot — /);
+        await expect(await openText(page)).toHaveValue(/panel 5, row 2 col 2\] Shot 5\. Wide shot — /);
+        assert.deepEqual(errors,[]);
       } finally { await browser.close(); }
     }
   } finally { await fixture.close(); }

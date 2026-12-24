@@ -1,8 +1,8 @@
 'use client';
 
 import { isGridCount, storyboardCellAspect } from '@/lib/storyboard-grid';
-import { Pencil, X } from 'lucide-react';
-import { canApplyStoryboardEdit, selectedShotEdits, type ShotEdits, type storyboardSnapshot } from '../_lib/storyboard-revision';
+import { MoveHorizontal, Pencil, X } from 'lucide-react';
+import { canApplyStoryboardEdit, selectedShotEdits, type ShotEdits, type StoryboardRetouch, type storyboardSnapshot } from '../_lib/storyboard-revision';
 import { StoryboardFrame } from './StoryboardViewer.client';
 import { StoryboardDialogue, type DialogueProps } from './StoryboardDialogue.client';
 import { shotNumber } from './StoryboardTiming.client';
@@ -38,7 +38,10 @@ export function StoryboardPanelEditor({ image, board, audio, selection, onSelect
   const changes = selectedShotEdits(panels, edits);
   const kept = whole ? 0 : count - selected.length;
   const single = !whole && selected.length === 1;
-  const shared = !whole && (selected.length > 1 || Boolean(instruction));
+  // A camera move keeps the original story beat. Use the existing field
+  // for it unless the author has also written a separate replacement action.
+  const inlineMove = single && Boolean(instruction) && !changes[selected[0]];
+  const shared = !whole && !inlineMove && (selected.length > 1 || Boolean(instruction));
   const directions = Array.from({ length: count }, (_, i) =>
     changes[i + 1] || board.directions[i] || board.plannedFraming?.[i]?.slice(0, 150) || '');
   const update = (patch: Partial<ShotSelection>) => onSelect({ ...selection, ...patch });
@@ -50,13 +53,19 @@ export function StoryboardPanelEditor({ image, board, audio, selection, onSelect
       </button>
     </div>
     <div className={s.contextDetails}>
-      {allowSelection && <label className={s.check}>
-        <input type="checkbox" checked={whole} onChange={event => update({ whole: event.currentTarget.checked })} />
-        {copy.editBoard}
-      </label>}
+      {allowSelection && <div className={s.heading}>
+        <label className={s.check}>
+          <input type="checkbox" checked={whole} onChange={event => update({ whole: event.currentTarget.checked })} />
+          {copy.editBoard}
+        </label>
+        {!whole && !instruction && <button type="button" className={s.widen} title={copy.widenDirection}
+          onClick={() => onInstruction(copy.widenDirection)}>
+          <MoveHorizontal size={15} aria-hidden/> {copy.widen}
+        </button>}
+      </div>}
       {(shared || whole) && <label className={s.group}>
-        <strong>{shared ? copy.changeAll : copy.editLabel}</strong>
-        <textarea value={instruction} maxLength={1200} aria-label={copy.editLabel} rows={2}
+        <strong>{shared && !single ? copy.changeAll : copy.editLabel}</strong>
+        <textarea value={instruction} maxLength={1200} aria-label={copy.editLabel} rows={instruction === copy.widenDirection ? 3 : 2}
           onChange={event => onInstruction(event.currentTarget.value)}
           placeholder={!whole ? copy.editPanelExample : copy.editPlaceholder} />
       </label>}
@@ -69,9 +78,11 @@ export function StoryboardPanelEditor({ image, board, audio, selection, onSelect
                 <StoryboardFrame count={count} index={n - 1} portrait={portrait} sheetAspect={board.sheetAspect}
                   src={image.url} label={copy.shotLabel + ' ' + n}/>
               </span>
-              <textarea aria-label={copy.newDirection + ' ' + n} rows={single ? 3 : 2}
-                placeholder={single ? copy.changeExample : directions[n - 1] || copy.shotPlaceholder}
-                maxLength={150} value={edits[n] ?? ''} onChange={event => update({ edits: { ...edits, [n]: event.currentTarget.value } })} />
+              <textarea aria-label={copy.newDirection + ' ' + n} rows={inlineMove ? 4 : single ? 3 : 2}
+                placeholder={single && !shared ? copy.changeExample : directions[n - 1] || copy.shotPlaceholder}
+                maxLength={inlineMove ? 1200 : 150} value={inlineMove ? instruction : edits[n] ?? ''}
+                onChange={event => inlineMove ? onInstruction(event.currentTarget.value)
+                  : update({ edits: { ...edits, [n]: event.currentTarget.value } })} />
             </span>
           </label>)}
         <p className={s.help}>{kept === 0 ? copy.originalKept : kept === 1 ? copy.oneShotKept :
@@ -88,9 +99,9 @@ export function StoryboardRetouchAction({ audio, selection, running, allowSelect
   instruction, price, pricingReady, onApply, onClose }: Pick<Props, 'audio' | 'selection' | 'running' | 'allowSelection' | 'instruction' | 'onClose'> & {
     price:string;
     pricingReady:boolean;
-    onApply: (panels?: number[], cuts?: number[], edits?: ShotEdits) => void;
+    onApply: (edit: StoryboardRetouch) => void;
   }) {
-  const { copy, script } = audio;
+  const { copy } = audio;
   const { panels:selected, edits } = selection;
   const whole = selection.whole || !allowSelection;
   const panels = whole ? undefined : selected;
@@ -105,7 +116,7 @@ export function StoryboardRetouchAction({ audio, selection, running, allowSelect
   return <div className={s.contextAction} data-retouch-action>
     {!valid && started && <p role="status" className={s.help}>{copy.missingEdit}</p>}
     <button type="button" className={s.primary} disabled={!valid || running || !pricingReady}
-      onClick={() => onApply(panels, script.cuts, changes)}>
+      onClick={() => onApply({ instruction, panels, edits: changes })}>
       <Pencil size={16}/> {running ? copy.generating : label} {pricingReady && '· ' + price}
     </button>
   </div>;

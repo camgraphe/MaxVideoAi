@@ -314,6 +314,11 @@
 .contextDetails, .contextAction { display: grid; gap: 10px; min-width: 0; }
 .contextDetails > *, .contextAction > * { min-width: 0; }
 .contextAction { gap: 5px; }
+.widen {
+  display: inline-flex; gap: 6px; align-items: center; min-height: 32px;
+  color: var(--sb-ink); font-size: 13px; font-weight: 550;
+}
+.widen:hover { text-decoration: underline; text-underline-offset: 3px; }
 @media (max-width: 880px) and (max-height: 750px) {
   .contextDetails { gap: 4px; }
   .contextDetails .shotAction { gap: 0; }

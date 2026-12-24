@@ -439,7 +439,13 @@ test('storyboard tool is reachable from the tools hub as its own workspace', () 
   assert.match(resultPanelSource, /StoryboardStage/);
   assert.match(resultPanelSource, /useStoryboardUndo/);
   assert.match(panelEditor, /selectedShotEdits/);
-  assert.match(panelEditor, /onApply\(panels, script.cuts, changes\)/);
+  assert.match(panelEditor, /onApply\(\{ instruction, panels, edits: changes \}\)/);
+  assert.match(panelEditor, /onInstruction\(copy\.widenDirection\)/);
+  assert.match(resultPanelSource, /props\.onApplyEdit\(edit, cut\.savedScript\)/);
+  assert.match(resultPanelSource, /instructions\[scope\]/);
+  assert.match(resultPanelSource, /selectedShotEdits\(whole \? undefined : chosen, selection\.edits\)/);
+  assert.match(workspaceSource, /const storyboardScript = saved \?\? script/);
+  assert.doesNotMatch(workspaceSource, /setEditInstruction/);
   assert.match(resultPanelSource, /onSelectRecentOutput/);
   assert.match(resultPanelSource, /StoryboardShotMap/);
   assert.match(resultPanelSource, /onApplyEdit/);

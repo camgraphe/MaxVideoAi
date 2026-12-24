@@ -210,6 +210,21 @@ test('new actions replace only the chosen directions and persist into the next v
   assert.match(video, /8–10 s · panel 6, row 3 col 2\] Shot 6\. Climb in/);
 });
 
+test('a wider framing keeps the action and moves the new shot size into its own time window', () => {
+  const prior = ['The courier runs.', 'Insert — A hand grips a wrist.', 'Detail — A ticket.', 'Z'.repeat(149)];
+  const board = storyboardSnapshot({ orientation:'portrait', frameCount:6, durationSec:10,
+    layout:'visual', directions:prior }, true);
+  const plan = storyboardRevisionPrompt(board, 'Move the camera back.', [2,3,4], { 3:'She holds a ticket.' }, 'Wide shot');
+  const next = extractStoryboardGeneratorDraftFromPrompt(storyboardImagePrompt(plan));
+  assert.deepEqual(next.directions, [prior[0], 'Wide shot — A hand grips a wrist.',
+    'Wide shot — She holds a ticket.', prior[3], '', '']);
+  assert.match(plan, /Only shots 2, 3, 4\. Move the camera back/);
+  const video = buildStoryboardGeneratorPrompt({ ...storyboardSnapshot(next, true), targetModel:'happywan' });
+  assert.match(video, /2–3\.5 s · panel 2, row 1 col 2\] Shot 2\. Wide shot — A hand grips a wrist\./);
+  assert.doesNotMatch(video, /Insert|Detail/);
+  assert.doesNotMatch(storyboardRevisionPrompt(board, 'Replace the sky.', [1]), /Wide shot/);
+});
+
 test('clean revisions omit multiline speech and sound from every panel, including line breaks inside a cue', () => {
   const board = storyboardSnapshot({ orientation:'landscape', frameCount:6, durationSec:10,
     layout:'visual', dialogue:'1. a secret\n2. a reply', soundByShot:['one sound\nanother sound'] }, false);

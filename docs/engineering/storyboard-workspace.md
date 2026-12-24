@@ -266,6 +266,20 @@ silently substitute or shorten the sequence.
 
 ## Selected image edits
 
+The edit draft belongs to the mounted board version. The desk tracks
+one instruction per exact selection and a separate one for the full
+sheet. Switching selections retains drafts without submitting hidden
+directions. The same filtered set goes to the image request and Milo.
+The latter receives the active common instruction as `editor.pendingEdit`
+on saved boards only. It describes a proposed change to the reference.
+Widen framing fills an editable request to step back. There is no request,
+render or debit on that click. On confirmation, the unmodified preset
+also updates recognizable shot-size labels on their timed lines. The
+existing instruction limit takes priority over an automatic label. Longer
+directions stay intact with the camera request in the revision notes.
+The retouch action sends the quoted selection with `cut.savedScript` so
+the image and its prompt use one clock.
+
 A new board is one image operation. The inspector's first two retouch
 prices refer to totals for one or two selected cells. Expand the strip to
 compare larger selections. Only an owned, completed board can turn a quote

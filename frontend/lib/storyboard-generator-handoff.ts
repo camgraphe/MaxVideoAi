@@ -1,5 +1,5 @@
 import { HAPPYWAN_PROMPT_MAX_CHARS } from './happywan';
-import { storyboardFilmSheets, storyboardVideoFraming, type StoryboardFilm } from './storyboard-film';
+import { STORYBOARD_EDIT_NOTE, storyboardFilmSheets, storyboardVideoFraming, type StoryboardFilm } from './storyboard-film';
 import { consistentStoryboardClock, readStoryboardCuts, SHOT_TIMING_KEY, shotTime, storyboardCuts } from './storyboard-timing';
 import { isGridCount, isPortraitStoryboardSize, storyboardGrid, VISUAL_BOARD_MARKER, visualBoardOrder, type StoryboardLayout } from './storyboard-grid';
 import { getStoryboardVideoTarget, supportsStoryboardDuration, supportsStoryboardResolution, type StoryboardVideoResolution, type StoryboardVideoTarget } from './storyboard-destinations';
@@ -304,7 +304,7 @@ export function buildStoryboardGeneratorPrompt(options: Omit<BuildStoryboardGene
     parts.push([`${time}Shot ${index + 1}. `, truncatePromptPart(direction, 150), sound]);
   }
   if (options.revision?.trim()) {
-    parts.push([firstOnly ? 'Latest change takes precedence: ' : 'Follow the revised panels where earlier notes conflict. Last board edit: ', truncatePromptPart(options.revision, 360)]);
+    parts.push([firstOnly ? 'Latest change takes precedence: ' : STORYBOARD_EDIT_NOTE, truncatePromptPart(options.revision, 360)]);
   }
   // Reserve room for the audio and every shot before abbreviating any visual notes.
   const available = STORYBOARD_GENERATOR_PROMPT_MAX_CHARS - lines.join('\n').length

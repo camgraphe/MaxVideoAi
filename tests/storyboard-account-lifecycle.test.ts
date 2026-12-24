@@ -148,9 +148,8 @@ test('an edit on a historical board sends its original to Sunburst with the disp
   try {
     const original = f.w.resultPanel.recentOutputs[0];
     await f.w.fx.act(async () => f.w.resultPanel.onSelectRecentOutput(original));
-    await f.w.fx.act(async () => f.w.resultPanel.onEditInstructionChange('Make the jacket blue'));
     assert.equal(Boolean(f.w.resultPanel.editRate(0).pricing), true);
-    await f.w.fx.act(async () => f.w.resultPanel.onApplyEdit());
+    await f.w.fx.act(async () => f.w.resultPanel.onApplyEdit({ instruction: 'Make the jacket blue' }, f.w.resultPanel.script));
     const request = f.w.requests.find((x: { url: string }) => x.url === '/api/images/generate');
     const payload = JSON.parse(request.init.body);
     assert.equal(payload.engineId, 'gpt-image-2-6-sunburst');
@@ -158,7 +157,7 @@ test('an edit on a historical board sends its original to Sunburst with the disp
     assert.deepEqual(payload.imageUrls, [original.url]);
     assert.match(payload.prompt, /Make the jacket blue/);
     await f.respond(request, generated);
-    assert.equal(f.w.resultPanel.editInstruction, '');
+    assert.notEqual(f.w.resultPanel.selectedImage.url, original.url);
   } finally {
     await f.close();
   }
@@ -361,9 +360,8 @@ test('selective edits and three linked sheets keep exact originals and independe
     await act(async () => f.w.builder.prompt.onDialogueChange('Wait for me!'));
     await act(async () => f.w.builder.submission.onGenerate());
     await finish(0);
-    await act(async () => f.w.resultPanel.onEditInstructionChange('Darken the sky'));
     const cuts = [0, 1, 3.5, 5, 6.5, 8, 10];
-    await act(async () => f.w.resultPanel.onApplyEdit([1, 5], cuts));
+    await act(async () => f.w.resultPanel.onApplyEdit({ instruction: 'Darken the sky', panels: [1, 5] }, { ...f.w.resultPanel.script, cuts }));
     assert.deepEqual(request(1).storyboardOperation, { kind: 'edit', parentJobId: 'sheet-0', panels: [1, 5], render: 'selection' });
     assert.match(request(1).prompt, /Only replace panel 1 \(row 1, column 1\), panel 5 \(row 2, column 2\)/);
     assert.deepEqual(request(1).imageUrls, ['https://example.invalid/sheet-0.png']);

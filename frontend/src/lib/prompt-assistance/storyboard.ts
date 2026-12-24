@@ -48,6 +48,8 @@ export const storyboardContextSchema = z.object({
     aspectRatio,
     seconds: z.number().int().min(2).max(45),
     selected: z.array(z.number().int()).max(8),
+    // A proposed change to exactly the selected pictures (or the entire saved sheet).
+    pendingEdit: z.string().trim().min(1).max(1200).optional(),
     videoTarget: z.string().max(80).refine(id => Boolean(storyboardPreset(id)) || id === STORYBOARD_OPENING_DESTINATION.id),
     videoPrompt: z.string().max(12000).optional(),
     sound: z.boolean().optional(),
@@ -70,6 +72,7 @@ export const storyboardContextSchema = z.object({
   .refine(value => !value.editor || (!value.voice && !value.editShots
     && value.editor.aspectRatio === (value.orientation === 'portrait' ? '9:16' : '16:9')
     && value.editor.seconds === value.cuts[value.count]
+    && (!value.editor.pendingEdit || value.editor.state === 'saved')
     && (!value.editor.illustration || (value.editor.state === 'example'
       && (value.editor.illustration === 'original' || value.count === 6)))
     && (!value.editor.cues || value.editor.cues.length === value.count)

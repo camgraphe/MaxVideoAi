@@ -33,7 +33,7 @@ import { extractStoryboardGeneratorDraftFromPrompt, type StoryboardGeneratorHand
 import { useStoryboardGuestDraft } from './storyboard/_hooks/useStoryboardGuestDraft';
 import { useStoryboardBrief } from './storyboard/_hooks/useStoryboardBrief';
 import { replaceStoryboardJob, storyboardLaunchOptions } from './storyboard/_lib/storyboard-target';
-import { canApplyStoryboardEdit, storyboardRevisionPrompt, storyboardSnapshot, type ShotEdits } from './storyboard/_lib/storyboard-revision';
+import { canApplyStoryboardEdit, storyboardRevisionPrompt, storyboardSnapshot, type StoryboardRetouch } from './storyboard/_lib/storyboard-revision';
 import { buildStoryboardPrompt } from './storyboard/_lib/storyboard-prompt';
 import { buildStoryboardShotPlan } from './storyboard/_lib/storyboard-shot-plan';
 import { STORYBOARD_REFERENCE_ENGINE } from './storyboard/_lib/storyboard-workspace-config';
@@ -56,7 +56,6 @@ function OwnedStoryboardWorkspace({ auth }: { auth: ReturnType<typeof useRequire
   const [lengthPresetId, setLengthPresetId] = useState<StoryboardLengthPresetId>('medium');
   const [storyboardOrientation, setStoryboardOrientation] = useState<StoryboardOrientation>(launch.portrait ? 'portrait' : 'landscape');
   const [storyboardTier, setStoryboardTier] = useState<StoryboardTier>(DEFAULT_STORYBOARD_TIER);
-  const [editInstruction, setEditInstruction] = useState('');
   const [result, setResult] = useState<ImageGenerationResponse | null>(null);
   const [previewingTemplate, setPreviewingTemplate] = useState(false);
   const [klingFirstFrame, setKlingFirstFrame] = useState<KlingFirstFrameState | null>(null);
@@ -178,7 +177,6 @@ function OwnedStoryboardWorkspace({ auth }: { auth: ReturnType<typeof useRequire
     }
     setPreviewingTemplate(false);
     setSelectedRecentOutput(output);
-    setEditInstruction('');
     const saved = output.storyboard?.script;
     const desired = review.destinationFor(output.jobId ?? output.url)
       ?? storyboardPreset(saved?.destination?.target ?? saved?.prompt?.target)
@@ -194,7 +192,6 @@ function OwnedStoryboardWorkspace({ auth }: { auth: ReturnType<typeof useRequire
     setPreviewingTemplate(true);
     setSelectedRecentOutput(null);
     setKlingFirstFrame(null);
-    setEditInstruction('');
     setError(null);
     setMessage(null);
   }
@@ -242,7 +239,10 @@ function OwnedStoryboardWorkspace({ auth }: { auth: ReturnType<typeof useRequire
   }
 
   const script = selectedImage ? scriptForBoard(selectedBoard, review.current) : draftScript(brief, shotPlan);
-  async function runStoryboard(edit = false, panels?: number[], videoCuts?: number[], edits?: ShotEdits, saved?: StoryboardScript) {
+  async function runStoryboard(saved?: StoryboardScript, retouch?: StoryboardRetouch) {
+    const edit = Boolean(retouch);
+    const { instruction: editInstruction = '', panels, edits } = retouch ?? {};
+    const storyboardScript = saved ?? script;
     const request = captureAccountRequest();
     if (!user || !request) {
       setAuthModalOpen(true);
@@ -272,7 +272,8 @@ function OwnedStoryboardWorkspace({ auth }: { auth: ReturnType<typeof useRequire
         : continuation ? { kind: 'continue', parentJobId: continuation.source.jobId } : undefined;
       const sourceImages = edit && selectedImage ? [selectedImage] : [templateReference, ...sceneReferences];
       const outputConfig = edit ? editOutputConfig : tierConfig;
-      const plan = edit ? storyboardRevisionPrompt({ ...selectedBoard, cuts: videoCuts ?? selectedBoard.cuts }, editInstruction, panels, edits) : buildStoryboardPrompt({
+      const plan = edit ? storyboardRevisionPrompt({ ...selectedBoard, cuts: storyboardScript.cuts },
+        editInstruction, panels, edits, editInstruction === copy.widenDirection ? copy.wideShot : undefined) : buildStoryboardPrompt({
         subject,
         action,
         dialogue,
@@ -292,7 +293,6 @@ function OwnedStoryboardWorkspace({ auth }: { auth: ReturnType<typeof useRequire
         shotPlan,
       });
       const prompt = storyboardImagePrompt(plan);
-      const storyboardScript = { ...(saved ?? script), cuts: videoCuts ?? script.cuts };
       const jobId = `storyboard_${crypto.randomUUID()}`;
       const response = await resolveStoryboardImageSubmission(runImageGeneration({
         jobId,
@@ -328,7 +328,6 @@ function OwnedStoryboardWorkspace({ auth }: { auth: ReturnType<typeof useRequire
       setKlingFirstFrame(null);
 
       setMessage(`${edit ? copy.savedEditReceipt : copy.savedPair} · ${edit ? rate.priceLabel : activePrice}`);
-      if (edit) setEditInstruction('');
       void refreshRecentOutputs();
     } catch (runError) {
       if (request.isCurrent()) {
@@ -374,7 +373,7 @@ function OwnedStoryboardWorkspace({ auth }: { auth: ReturnType<typeof useRequire
     copy, continuing: Boolean(continuation), overCapacity, prompt: brief.prompt,
     references: { uploading: referenceUploading, field: storyboardReferenceField, engine: STORYBOARD_REFERENCE_ENGINE, assets: storyboardReferenceAssets, onFile: handleReferenceFile, onRemove: handleRemoveReferenceSlot, onOpenLibrary: openReferenceLibrary, onError: setError },
     output: { storyboardOrientation, lengthPresetId, storyboardTier, tierPriceLabels, onOrientationSelect: handleOrientationSelect, onLengthPresetSelect: handleLengthPresetSelect, onTierChange: setStoryboardTier },
-    submission: { activePrice, signedIn: Boolean(user), priceUnavailable, retryPrice, canRun, running, error, message, onGenerate: saved => void runStoryboard(false, undefined, undefined, undefined, saved) },
+    submission: { activePrice, signedIn: Boolean(user), priceUnavailable, retryPrice, canRun, running, error, message, onGenerate: saved => void runStoryboard(saved) },
   };
 
 
@@ -411,16 +410,14 @@ function OwnedStoryboardWorkspace({ auth }: { auth: ReturnType<typeof useRequire
         durationSec={selectedImage ? selectedBoard.durationSec : durationSec}
         board={selectedBoard}
         layout={brief.layout}
-        editInstruction={editInstruction}
         editRate={editRate} showRates={showRates} estimateBoards={estimateBoards} separateEditsPrice={separateEditsPrice}
         frameCount={selectedImage ? selectedBoard.frameCount : frameCount}
         orientation={selectedImage ? selectedBoard.orientation : storyboardOrientation}
-        onApplyEdit={(panels, cuts, edits, saved) => void runStoryboard(true, panels, cuts, edits, saved)}
+        onApplyEdit={(retouch, saved) => void runStoryboard(saved, retouch)}
         onApplyToGenerator={applySelectedImageToGenerator} onApplyExample={applyExampleToGenerator} onApplyFilm={applyFilmToGenerator}
         onDownload={() =>
           selectedImage && triggerAppDownload(selectedImage.url, suggestDownloadFilename(selectedImage.url, 'storyboard-reference'))
         }
-        onEditInstructionChange={setEditInstruction}
         onSave={() => void saveSelectedImage()}
         onSelectRecentOutput={handleSelectRecentOutput}
         recentOutputs={recentOutputs} recentOutputsLoading={recentOutputsLoading}

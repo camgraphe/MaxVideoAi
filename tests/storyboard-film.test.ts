@@ -63,6 +63,19 @@ test('two and three boards transfer in order with exact cuts, dialogue and manua
   }
 });
 
+test('a second-sheet camera change follows its film shot and keeps local edit numbers scoped to the sheet', () => {
+  const { parts } = film(true, true);
+  const revised = buildStoryboardGeneratorPrompt({ targetModel:'happywan', cuts:parts[1].cuts, orientation:'portrait',
+    frameCount:6, durationSec:15, layout:'visual', directions:['', 'Wide shot — A hand grips a wrist.'],
+    revision:'Only shots 2. Move the camera back. Prior change: Only shots 3. Use a red bag.' });
+  parts[1] = { ...parts[1], suggested:revised, prompt:revised };
+  const joined = storyboardFilmPrompt(parts)!;
+  assert.match(joined, /Image 2, panel 2, row 1 col 2\] Shot 8\. Wide shot — A hand grips a wrist\./);
+  assert.match(joined, /Image 2 edit notes \(shot numbers here refer to panels 1–6 of Image 2\).*Only shots 2\. Move the camera back\. Prior change: Only shots 3\. Use a red bag/);
+  parts[1].prompt = revised.replace('Only shots 2.', 'Only the background.');
+  assert.match(storyboardFilmPrompt(parts)!, /Last board edit: Only the background\./, 'leave manual rewrites alone');
+});
+
 test('rejects a partial, malformed, detached or over-limit film, never imports arbitrary guest assets', () => {
   const { options, parts } = film(false);
   const payload = buildStoryboardGeneratorHandoff({ ...options, targetModel: 'happywan' });
