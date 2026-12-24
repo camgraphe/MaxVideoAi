@@ -370,6 +370,12 @@ function buildAgentMessage(
   return null;
 }
 
+/** Confirmation replay uses the same safe reason and approval boundary as status recovery. */
+export function audioConfirmationFailure(settings: unknown, paymentStatus: string | null) {
+  const code = safeAgentFailureCode(settings);
+  return code ? buildAgentMessage('failed', null, 'failed', code, paymentStatus) : null;
+}
+
 export function mapGenerationStatusRecordToAgent(
   record: GenerationStatusRecord
 ): AgentGenerationStatus | null {

@@ -424,6 +424,31 @@ test('Audio prepare/confirm services preserve exact quote and reservation semant
     assert.equal((await pg.pool.query('SELECT count(*)::int AS n FROM app_jobs WHERE user_id=$1', [principal.userId])).rows[0].n, 0);
   });
 
+  await t.test('a confirmed voice rejection stays actionable on replay with one execution', async () => {
+    const principal = identity('296');
+    await seedWallet(principal, 1000);
+    const quote = await prepare({ surface: 'audio', engineId: 'audio-voice-only', mode: 'voice_only',
+      prompt: '', settings: { script: 'A new line.' } }, principal);
+    let executions = 0;
+    const confirm = createConfirmAudioGenerationService('https://maxvideoai.com', {
+      paidGenerationEnabled: () => true, listCapabilities: capabilities,
+      executeRun: async run => {
+        executions++;
+        await failAudioJob(run.jobId, { progress: 0, message: 'PRIVATE', settingsSnapshotJson: JSON.stringify({
+          ...run.initialSettingsSnapshot, providerFailure: { failureCode: 'voice_request_rejected' },
+        }) });
+        await refundAudioCharge({ userId: run.userId, jobId: run.jobId });
+        throw new Error('PRIVATE');
+      },
+    });
+    const first = await confirm({ quoteId: quote.quoteId, confirmed: true }, principal);
+    assert.deepEqual(await confirm({ quoteId: quote.quoteId, confirmed: true }, principal), first);
+    assert.equal(executions, 1);
+    assert.equal(first.retryAfterSeconds, null);
+    assert.match(first.message!, /voice request was rejected.*returned to your wallet.*explicit user approval/);
+    assert.doesNotMatch(JSON.stringify(first), /PRIVATE/);
+  });
+
   await t.test('provider failure is terminal, exactly refunded, and never retried by confirmation replay', async () => {
     const principal = identity('85');
     await seedWallet(principal, 1000);
