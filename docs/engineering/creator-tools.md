@@ -393,6 +393,11 @@ the same settings. The local example does not call either paid endpoint.
   show the original scene. Never substitute the provider's opaque poster.
   The original WebM is a compositing asset. Players ignoring alpha may
   show the underlying video, so explain this before confirmation.
+  When viewing a transparent result, `useVp9AlphaPreview` checks the
+  browser with a 597-byte silent sample, never the user's media. Only
+  enable native playback if the transparent and opaque halves decode
+  correctly. Otherwise keep the WebP still and the original download.
+  A solid WebM, the source tab and the guest example skip this check.
 - The photo result uses the Bria mask on the oriented original. Reject masks
   with mismatched dimensions or missing alpha, preserve source transparency and
   clear RGB under fully transparent pixels. Save only the processed PNG and

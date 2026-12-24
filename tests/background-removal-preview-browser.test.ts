@@ -29,9 +29,14 @@ test('background removal shows a still when empty, while importing and after ren
     '@/lib/authFetch': 'export const authFetch=fetch;',
     '@/lib/owned-auth-fetch': 'export const ownedAuthFetch=(input,_owner,init)=>fetch(input,init);',
     '@/lib/api': `
-      const stableJobs=location.search==='?history=1' ? [{
+      const history=new URLSearchParams(location.search).get('history');
+      const stableJobs=history==='1' ? [{
         jobId:'legacy-result', status:'completed', videoUrl:'/legacy-result.mp4',
         engineLabel:'Background removal', createdAt:'2026-01-01T00:00:00Z',
+      }] : history ? [{
+        jobId:'webm-result', status:'completed', videoUrl:'/result.webm', thumbUrl:'/result-thumb.webp',
+        engineLabel:'Background removal', createdAt:'2026-01-02T00:00:00Z',
+        settingsSnapshot:{ controls:{ outputCodec:'webm_vp9', backgroundColor:history, preserveAudio:true } },
       }] : [];
       const mutate=async()=>{};
       export const useInfiniteJobs=()=>({stableJobs,mutate});
@@ -57,6 +62,7 @@ test('background removal shows a still when empty, while importing and after ren
   try {
     const page = await browser.newPage({ viewport: { width: 390, height: 900 } });
     const mediaRequests: string[] = [];
+    let provideAlpha = false;
     const errors: string[] = [];
     const quotes: Array<Record<string, unknown>> = [];
     const photoId = 'ma_' + 'a'.repeat(32);
@@ -121,6 +127,19 @@ test('background removal shows a still when empty, while importing and after ren
             readAccessExpiresAt: new Date(Date.now() + 600_000).toISOString(),
           },
         } });
+      }
+      if (url.pathname.startsWith('/assets/tools/cutout/alpha-')) {
+        mediaRequests.push('alpha-probe');
+        if (provideAlpha) {
+          const sample = await readFile('frontend/public/assets/tools/cutout/alpha-e4cc3b12dd6e.webm');
+          return route.fulfill({ contentType: 'video/webm', body: sample });
+        }
+        // A decoded opaque frame models a browser that can play VP9 but ignores alpha.
+        return route.fulfill({ contentType: 'video/mp4', body: source });
+      }
+      if (url.pathname === '/result.webm') {
+        mediaRequests.push(url.pathname);
+        return route.fulfill({ contentType: 'video/mp4', body: result });
       }
       if (url.pathname === plate) return route.fulfill({ contentType: 'image/webp', body: environment });
       if (url.pathname === artwork || url.pathname === '/result-thumb.webp' || url.pathname === '/source-thumb.webp') {
@@ -271,6 +290,21 @@ test('background removal shows a still when empty, while importing and after ren
       const video = document.querySelector('video');
       return video && video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA && video.paused && video.currentTime === 0;
     });
+    assert.ok(!mediaRequests.includes('alpha-probe'));
+    await page.goto('https://background-removal.test/app/tools/background-removal?history=Transparent');
+    await expect(page.getByText(/Aperçu fixe dans ce navigateur/)).toBeVisible();
+    await expect(page.getByRole('img',{name:'Résultat',exact:true})).toHaveAttribute('src','/result-thumb.webp');
+    await expect(page.getByRole('button', {name:'Télécharger',exact:true}).first()).toBeEnabled();
+    await expect(video).toHaveCount(0);
+    assert.ok(!mediaRequests.includes('/result.webm'));
+    await page.goto('https://background-removal.test/app/tools/background-removal?history=Green');
+    await expect(video).toHaveAttribute('src','/result.webm');
+    assert.equal(mediaRequests.filter(entry => entry==='alpha-probe').length,1);
+    provideAlpha = true;
+    await page.goto('https://background-removal.test/app/tools/background-removal?history=Transparent');
+    await expect(video).toHaveAttribute('src','/result.webm');
+    await expect(video).toHaveAttribute('poster','/result-thumb.webp');
+    await expect(page.getByText(/Aperçu fixe dans ce navigateur/)).toHaveCount(0);
     assert.deepEqual(errors, []);
   } finally {
     finishUpload();

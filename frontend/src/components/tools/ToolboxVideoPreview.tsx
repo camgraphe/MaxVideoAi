@@ -18,6 +18,7 @@ type ToolboxVideoPreviewProps = {
   visual?: ToolboxVisualId;
   emptyPreview?: ReactNode;
   showFirstFrame?: boolean;
+  resultStill?: { notice: string };
 };
 
 export function ToolboxVideoPreview({
@@ -33,6 +34,7 @@ export function ToolboxVideoPreview({
   visual = 'background-removal',
   emptyPreview,
   showFirstFrame = false,
+  resultStill,
 }: ToolboxVideoPreviewProps) {
   const copy = toolboxCopy(locale);
   const [failedUrl, setFailedUrl] = useState<string | null>(null);
@@ -40,6 +42,9 @@ export function ToolboxVideoPreview({
   const showingResult = viewMode === 'result' && Boolean(output?.url);
   const url = showingResult ? output?.url : sourceUrl;
   const poster = (showingResult ? output?.thumbnailUrl : sourceThumbnailUrl) || undefined;
+  const still = showingResult ? resultStill : undefined;
+  const image = still ? poster : showingResult && output?.mimeType === 'image/gif' ? url : undefined;
+  const downloadLabel = locale === 'fr' ? 'Télécharger' : locale === 'es' ? 'Descargar' : 'Download';
 
   if (!url) return <ToolEmptyPreview locale={locale} visual={visual}>{emptyPreview}</ToolEmptyPreview>;
 
@@ -74,8 +79,8 @@ export function ToolboxVideoPreview({
           <button
             type="button"
             disabled={!onDownload}
-            aria-label={locale === 'fr' ? 'Télécharger' : locale === 'es' ? 'Descargar' : 'Download'}
-            title={locale === 'fr' ? 'Télécharger' : 'Download'}
+            aria-label={downloadLabel}
+            title={downloadLabel}
             className="grid w-11 place-items-center rounded-lg border border-border"
             onClick={onDownload}
           >
@@ -84,9 +89,15 @@ export function ToolboxVideoPreview({
         </div>
       </div>
       <div className="relative aspect-video bg-[conic-gradient(#b2b4ae_25%,#d6d7d0_0_50%,#b2b4ae_0_75%,#d6d7d0_0)] bg-[length:24px_24px]">
-        {showingResult && output?.mimeType === 'image/gif'
+        {still && (!poster || failedUrl === poster) ? (
+          <div className="absolute inset-0 grid place-items-center bg-surface">
+            {still.notice && <button type="button" className="rounded-lg border border-border px-4 py-2 text-sm" disabled={!onDownload} onClick={onDownload}>
+              {downloadLabel}
+            </button>}
+          </div>
+        ) : image
           // eslint-disable-next-line @next/next/no-img-element
-          ? <img src={url} alt={copy.result} className="absolute inset-0 h-full w-full object-contain" onError={() => setFailedUrl(url)} />
+          ? <img src={image} alt={copy.result} className="absolute inset-0 h-full w-full object-contain" onError={() => setFailedUrl(image)} />
           : <video
           key={url}
           src={url}
@@ -101,7 +112,8 @@ export function ToolboxVideoPreview({
           }}
         />}
       </div>
-      {failedUrl === url ? (
+      {still?.notice && <p role="status" className="p-4 text-sm text-text-secondary">{still.notice}</p>}
+      {!still && failedUrl === url ? (
         <p role="alert" className="p-4 text-xs text-text-secondary">
           {locale === 'fr'
             ? 'Ce format ne peut pas être lu ici. Téléchargez le fichier original pour l’ouvrir.'

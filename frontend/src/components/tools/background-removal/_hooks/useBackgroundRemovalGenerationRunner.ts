@@ -2,6 +2,7 @@ import type { ToolAssetRef } from '@/lib/toolbox/contract';
 import type { AcceptedToolQuote } from '@/lib/toolbox/quote';
 import { useCallback, useRef, useState } from 'react';
 import { runBackgroundRemovalTool } from '@/lib/api';
+import { isTransparentOutput } from '../_lib/background-removal-workspace-helpers';
 import type {
   BackgroundRemovalOutputCodec,
   BackgroundRemovalStudioBackgroundColor,
@@ -60,7 +61,7 @@ export function useBackgroundRemovalGenerationRunner(params: {
         durationSec: params.metadata.durationSec,
         fps: params.metadata.fps ?? null,
       });
-      setResult(response);
+      setResult({ ...response, transparentWebm: isTransparentOutput(params.outputCodec, params.backgroundColor) });
       setMessage(null);
       if (typeof window !== 'undefined') {
         window.dispatchEvent(new CustomEvent('tool_success', { detail: { tool: 'background-removal', jobId: response.jobId } }));

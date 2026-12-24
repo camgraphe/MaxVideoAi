@@ -29,6 +29,7 @@ import { useBackgroundRemovalPricingPreview } from './background-removal/_hooks/
 import { useBackgroundRemovalRecentActions } from './background-removal/_hooks/useBackgroundRemovalRecentActions';
 import { useBackgroundRemovalRecentJobs } from './background-removal/_hooks/useBackgroundRemovalRecentJobs';
 import { useBackgroundRemovalSourceMedia } from './background-removal/_hooks/useBackgroundRemovalSourceMedia';
+import { useVp9AlphaPreview } from './background-removal/_hooks/useVp9AlphaPreview';
 import { DEFAULT_BACKGROUND_REMOVAL_COPY } from './background-removal/_lib/background-removal-workspace-copy';
 import { CutoutExample } from './background-removal/_components/CutoutExample.client';
 import {
@@ -132,6 +133,10 @@ export function BackgroundRemovalSession({ auth, background, kind: initialKind =
     },
   });
   const runnerResult = runner.result;
+  const resultStill = useVp9AlphaPreview(
+    Boolean(!isImage && !sourceMedia.uploading && viewMode === 'result' && runnerResult?.transparentWebm),
+    locale,
+  );
   const runnerRunning = runner.running;
   const setRunnerResult = runner.setResult;
   const recentActions = useBackgroundRemovalRecentActions({
@@ -332,6 +337,7 @@ export function BackgroundRemovalSession({ auth, background, kind: initialKind =
       {runner.running ? <ToolProcessing locale={locale} /> : null}
       <ToolboxVideoPreview
         locale={locale}
+        resultStill={resultStill}
         sourceUrl={sourceMedia.uploadPreviewUrl ?? sourceMedia.sourceReadUrl}
         sourceThumbnailUrl={sourceMedia.uploading ? null : sourceMedia.sourceThumbnailUrl}
         result={output && !sourceMedia.uploading ? { output: { url: output.url, thumbnailUrl: output.thumbUrl, mimeType: output.mimeType } } : null}

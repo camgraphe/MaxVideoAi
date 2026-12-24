@@ -26,6 +26,7 @@ export type BackgroundRemovalSourceAsset = MediaReadAccess & {
 };
 
 export type BackgroundRemovalResult = BackgroundRemovalToolResponse & {
+  transparentWebm?: boolean;
   output?: BackgroundRemovalToolOutput | null;
 };
 
@@ -63,6 +64,7 @@ export type MediaLibraryAssetResponse = {
 
 export type RecentBackgroundRemovalResult = {
   job: Job;
+  transparentWebm?: boolean;
   url: string;
   thumbUrl?: string | null;
   mimeType?: string | null;

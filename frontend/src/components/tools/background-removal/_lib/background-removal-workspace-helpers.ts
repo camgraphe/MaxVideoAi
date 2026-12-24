@@ -137,6 +137,7 @@ export function readBackgroundRemovalControlsFromJob(job: Job): {
 export function backgroundRemovalRecentToResult(item: RecentBackgroundRemovalResult): BackgroundRemovalResult {
   return {
     ok: true,
+    transparentWebm: item.transparentWebm,
     jobId: item.job.jobId,
     engineId: 'bria-video-background-removal-v3',
     engineLabel: item.engineLabel,
@@ -178,11 +179,18 @@ export function assetToSourceAsset(asset: NonNullable<MediaLibraryAssetResponse[
 export function resolveRecentBackgroundRemovalResult(job: Job): RecentBackgroundRemovalResult | null {
   const url = job.videoUrl ?? job.readyVideoUrl ?? null;
   if (!url) return null;
+  const controls = readBackgroundRemovalControlsFromJob(job);
+  const mimeType = inferVideoMimeType(url);
+  const transparentWebm = (controls.outputCodec === 'webm_vp9' || mimeType === 'video/webm') &&
+    (!controls.backgroundColor || controls.backgroundColor === 'Transparent');
+  const thumbUrl = job.thumbUrl ?? job.previewFrame ?? null;
   return {
     job,
     url,
-    thumbUrl: job.thumbUrl ?? job.previewFrame ?? null,
-    mimeType: inferVideoMimeType(url),
+    transparentWebm,
+    // Older JPEG posters can reveal the original scene in both the rail and the player.
+    thumbUrl: transparentWebm && !/\.(?:webp|png)(?:[?#]|$)/i.test(thumbUrl ?? '') ? null : thumbUrl,
+    mimeType,
     createdAt: job.createdAt,
     engineLabel: job.engineLabel,
     totalCents: job.finalPriceCents ?? job.pricingSnapshot?.totalCents ?? null,
