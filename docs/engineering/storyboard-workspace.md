@@ -467,6 +467,11 @@ the prompt and have no audio switch.
   selective suggestions, timing, edits, handoff and a return to a previous board.
 - `tests/storyboard-grid-timing.test.ts` checks mask geometry and restores the
   full timeline, shot sounds and revisions on every supported destination.
+- `tests/storyboard-illustration-trace.test.ts` checks all 12 original sheets
+  against Milo's bytes and traces both working directories with Next's file
+  tracer. Keep a literal path prefix for both reads. A dynamic directory under
+  `process.cwd()` can bundle the entire public tree into the worker, the
+  mobile routes and the sitemaps even with explicit tracing includes.
 - `tests/storyboard-milo.test.ts` checks the unified editor context,
   reference perception, proposal restrictions and legacy writing contexts.
 - `tests/storyboard-film.test.ts` checks two and three reference exports,
