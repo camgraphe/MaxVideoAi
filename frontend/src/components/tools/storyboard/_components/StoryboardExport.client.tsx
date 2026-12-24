@@ -182,7 +182,7 @@ export function StoryboardExport({ destination, title, portrait, onClose, onProm
         </div>
         <p className={s.help}>{timingLinked ? copy.exportPromptNote : copy.exportManualNote}</p>
         {raw ? <textarea readOnly ref={text} value={prompt} aria-label={copy.fullPrompt} className={view.text} rows={11}/> :
-          <ol className={view.shots}>
+          <ol className={view.shots} tabIndex={0} aria-label={sequence ? copy.filmPrompt : copy.videoPrompt}>
             {lines.map((line, i) => <li key={i}>
               <span><b>{shotNumber(i + 1)}</b>{shotTime(cuts, i)}</span>
               <p>{ranges && <strong>{copy.filmImage.replace('{n}', String(ranges.findIndex(range => cuts[i] < range.end) + 1))} · </strong>}{line.replace(/^\[.*?\]\s*(?:Shot \d+\.\s*)?/, '')}</p>

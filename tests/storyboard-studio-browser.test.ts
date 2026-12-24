@@ -246,6 +246,7 @@ async function moveFirstCut(page: Page, touch: boolean) {
     await page.mouse.up();
   }
   await expect(grip).toHaveAttribute('aria-valuenow', '2.4');
+  await expect(page.locator('[data-fine-cut]')).toHaveCount(0);
   await button(page, 'Undo').click();
   await expect(grip).toHaveAttribute('aria-valuenow', '2');
   await button(page, 'Redo').click();
@@ -276,6 +277,61 @@ test('both film formats keep mobile cut handles above app navigation, including 
           return el.contains(document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2));
         }), true);
         await capture(page, 'mobile-' + orientation);
+      }
+      assert.deepEqual(errors, []);
+      await page.close();
+    }
+  } finally { await browser.close(); await fixture.close(); }
+});
+
+test('tap a cut to adjust tenths without dragging, including adjacent cuts on a phone', { timeout: 55_000 }, async () => {
+  const fixture = await startStoryboardBrowser();
+  const browser = await chromium.launch();
+  try {
+    for (const width of [1440, 390, 320]) {
+      const touch = width < 500;
+      const page = await browser.newPage({ viewport: { width, height: touch ? 776 : 940 }, isMobile: touch, hasTouch: touch });
+      const { errors } = await storyboardBrowserNetwork(page);
+      await page.goto(fixture.url + '/?example=high-tide&orientation=portrait');
+      const first = page.getByRole('slider', { name: 'Cut after shot 1', exact: true });
+      const second = page.getByRole('slider', { name: 'Cut after shot 2', exact: true });
+      const controls = page.locator('[data-fine-cut]');
+      await expect(first).toHaveAttribute('aria-valuenow', '2');
+      await expect(controls).toHaveCount(0);
+      assert.ok((await first.boundingBox())!.width >= 24);
+      await first.scrollIntoViewIfNeeded();
+      if (touch) await first.tap();
+      else await first.press('Enter');
+      await expect(controls).toHaveAttribute('data-fine-cut', '1');
+      const later = controls.getByRole('button', { name: /Extend/ });
+      if (touch) await later.tap();
+      else await later.click();
+      await expect(first).toHaveAttribute('aria-valuenow', '2.1');
+      await expect(second).toHaveAttribute('aria-valuenow', '3.5');
+      await capture(page, 'precision');
+      await later.press('Escape');
+      await expect(controls).toHaveCount(0);
+      await expect(first).toBeFocused();
+      await openText(page);
+      await expect(videoText(page)).toHaveValue(/\[0–2\.1 s · panel 1, row 1 col 1\].*\n\[2\.1–3\.5 s · panel 2, row 1 col 2\]/);
+      await button(page, 'Undo').click();
+      await expect(first).toHaveAttribute('aria-valuenow', '2');
+      if (touch) {
+        await first.press('End');
+        await expect(first).toHaveAttribute('aria-valuenow', '3.3');
+        await first.scrollIntoViewIfNeeded();
+        await page.evaluate(() => (document.activeElement as HTMLElement)?.blur());
+        const box = (await first.boundingBox())!;
+        // The next hit area overlaps the first. The closest divider wins.
+        await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
+        await expect(controls).toHaveAttribute('data-fine-cut', '1');
+        await expect(later).toBeDisabled();
+        await controls.getByRole('button', { name: /Shorten/ }).tap();
+        await expect(first).toHaveAttribute('aria-valuenow', '3.2');
+        await expect(second).toHaveAttribute('aria-valuenow', '3.5');
+        await button(page, 'Undo').tap();
+        await expect(controls).toHaveCount(0);
+        await expect(first).toHaveAttribute('aria-valuenow', '3.3');
       }
       assert.deepEqual(errors, []);
       await page.close();

@@ -193,8 +193,13 @@ Four, six and eight panels are independent of duration. Retiming scales the
 last deliberate boundary positions, preserves the exact endpoints and
 keeps at least 0.2 s per shot. Changing panel count keeps the authored
 directions and cues for shared shots, including a return to a larger grid.
-Drag a cut with the pointer or use the arrow keys to
-change both adjacent ranges. Timing presets redistribute the same duration.
+Drag a cut with the pointer or use the arrow keys to change both adjacent
+ranges. Tapping the divider or pressing Enter reveals the same 0.1 s steps
+used in Dialogue. The buttons stay in place as the cut moves. Escape returns
+focus to the selected divider. On a small screen two of the 24 px handles
+can overlap. Resolve the closest actual cut with the pointer coordinate,
+including when a touch browser moves focus after the pointer is released.
+Timing presets redistribute the same duration.
 `useStoryboardPlayback` reads the selected board with its own local clock.
 `useStoryboardUndo` groups pointer drags and consecutive typing. Undo
 affects creative settings and preserves output history and receipts.

@@ -262,7 +262,7 @@ function RecastScene({ copy, initialMethod, navigation, active, selection, chara
   } };
   return (
     <div ref={readerRoot} className="grid h-full min-h-0 grid-rows-[minmax(0,1fr)] gap-3 lg:grid-cols-[minmax(340px,31%)_minmax(0,1fr)]">
-      <aside className="flex min-h-0 min-w-0 flex-col overflow-y-auto rounded-2xl border border-border bg-surface lg:overflow-hidden">
+      <aside aria-label="MaxVideoAI Recast" className="flex min-h-0 min-w-0 flex-col overflow-y-auto rounded-2xl border border-border bg-surface lg:overflow-hidden">
         {navigation}
         <fieldset
           disabled={locked}

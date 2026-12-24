@@ -45,7 +45,7 @@
 .head { position: absolute; top: -17px; bottom: -6px; width: 1.5px; background: var(--hot); pointer-events: none; transform: translateX(-50%); z-index: 4; }
 .head::before { content: ''; position: absolute; left: 50%; top: -4px; transform: translateX(-50%); border: 6px solid transparent; border-top: 9px solid var(--hot); }
 .grip {
-  position: absolute; z-index: 2; top: -5px; bottom: -5px; width: 20px; cursor: ew-resize; transform: translateX(-50%);
+  position: absolute; z-index: 2; top: -5px; bottom: -5px; width: 24px; cursor: ew-resize; transform: translateX(-50%);
   touch-action: none; user-select: none; border-radius: 6px; padding: 0; background: transparent;
 }
 .grip::before {
@@ -61,6 +61,19 @@
 .grip:is(:hover, :focus-visible, [data-moving=true])::before { border-color: var(--hot); top: 10%; bottom: 10%; }
 .grip:is(:hover, :focus-visible, [data-moving=true]) span { opacity: 1; }
 .grip:disabled { cursor: default; opacity: .35; }
+.grip:focus-visible { outline: 2px solid var(--hot); outline-offset: -2px; }
+.fine {
+  position: absolute; z-index: 6; bottom: calc(100% + 6px); transform: translateX(-50%);
+  display: flex; align-items: center; justify-content: space-between; width: 148px;
+  color: var(--sb-contrast, #151515); background: var(--hot); border-radius: 8px;
+  box-shadow: 0 2px 6px #0002; font-size: 12px; font-weight: 650; white-space: nowrap;
+}
+.fine button {
+  display: grid; place-items: center; width: 40px; height: 38px; border-radius: 8px;
+  color: inherit; background: transparent; padding: 0; touch-action: manipulation;
+}
+.fine button:disabled { opacity: .44; }
+.fine button:is(:hover, :focus-visible):enabled { outline: 1px solid currentColor; outline-offset: -4px; }
 @container (max-width: 90px) {
   .segment span { display: none; }
 }
@@ -74,7 +87,6 @@
   .ruler { height: 23px; margin-bottom: 11px; }
   .track { height: 35px; }
   .head { top: -11px; }
-  .grip { width: 18px; }
   .grip::before { left: calc(50% - 2px); width: 4px; border-width: 0 1px; }
   .segment { font-size: 11px; }
   .transport button { min-width: 31px; min-height: 31px; }

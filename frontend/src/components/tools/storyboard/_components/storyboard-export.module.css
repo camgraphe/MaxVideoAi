@@ -36,6 +36,7 @@
   overflow: auto; scrollbar-color: var(--control) transparent; scrollbar-width: thin; overflow-wrap: anywhere;
 }
 .text { background: var(--sb-field); border: 1px solid var(--line); padding: 12px; font-family: inherit; resize: none; border-radius: 6px; }
+.shots:focus-visible { outline: 2px solid var(--sb-ink); outline-offset: 3px; }
 .shots li { display: grid; grid-template-columns: 102px 1fr; gap: 12px; padding: 12px 0; border-top: 1px solid var(--hairline); }
 .shots li span { display: flex; align-items: baseline; gap: 10px; font-size: 12px; font-variant-numeric: tabular-nums; color: var(--text-secondary); }
 .shots b { color: var(--sb-ink); font-size: 14px; font-weight: 620; }

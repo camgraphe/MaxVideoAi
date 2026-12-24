@@ -4601,7 +4601,7 @@
       "previousShot": "Plan précédent",
       "nextShot": "Plan suivant",
       "movePlayhead": "Tête de lecture",
-      "dragCuts": "Faites glisser une coupe ou ajustez-la avec les flèches.",
+      "dragCuts": "Faites glisser une coupe, touchez-la pour l’ajuster de 0,1 s ou utilisez les flèches.",
       "editShot": "Modifier le plan",
       "openPrompt": "Voir le prompt vidéo",
       "storyTitle": "Scène sans titre",

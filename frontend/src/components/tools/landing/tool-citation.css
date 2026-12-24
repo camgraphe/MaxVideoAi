@@ -14,3 +14,7 @@
   flex: 1 1 100%; min-width: 0; padding: 8px; border: 1px solid currentColor; border-radius: 6px;
   color: inherit; background: transparent; font-size: 16px;
 }
+
+.marketing-site:has(.tool-citation, .tools-hub-hero) .marketing-footer-assistants .marketing-menu-caption {
+  color: var(--text-secondary);
+}

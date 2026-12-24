@@ -127,7 +127,7 @@ export function CharacterStudioComposer({
       return null;
     return (
       <section className="mx-3 mb-2 overflow-hidden rounded-xl border border-border bg-bg">
-        <h3>
+        <h2>
           <button
             type="button"
             aria-expanded={section === id}
@@ -147,7 +147,7 @@ export function CharacterStudioComposer({
               className={section === id ? 'rotate-180 text-text-secondary' : 'text-text-secondary'}
             />
           </button>
-        </h3>
+        </h2>
         {section === id ? (
           <div id={`studio-section-${id}`} className="space-y-4 px-2.5 pb-3 pt-1">
             {content}

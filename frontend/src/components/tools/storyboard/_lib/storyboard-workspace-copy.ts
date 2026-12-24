@@ -68,7 +68,7 @@ export const DEFAULT_STORYBOARD_COPY = {
   previousShot: 'Previous shot',
   nextShot: 'Next shot',
   movePlayhead: 'Playhead',
-  dragCuts: 'Drag a cut or use the arrow keys to adjust timing.',
+  dragCuts: 'Drag a cut, tap it to adjust by 0.1 s, or use the arrow keys.',
   editShot: 'Edit shot',
   openPrompt: 'View video prompt',
   storyTitle: 'Untitled scene',

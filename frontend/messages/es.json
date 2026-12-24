@@ -4593,7 +4593,7 @@
       "previousShot": "Plano anterior",
       "nextShot": "Plano siguiente",
       "movePlayhead": "Cabezal de reproducción",
-      "dragCuts": "Arrastra un corte o usa las flechas para ajustar el tiempo.",
+      "dragCuts": "Arrastra un corte, tócalo para ajustarlo 0,1 s o usa las flechas.",
       "editShot": "Editar plano",
       "openPrompt": "Ver el prompt de video",
       "storyTitle": "Escena sin título",
