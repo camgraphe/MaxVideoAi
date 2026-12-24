@@ -76,7 +76,7 @@ test('Storyboarder prices the direct OpenAI workflow identically in estimates an
       const { pricing } = await resolveImageGenerationPricingSnapshot({
         ...config, engine, mode: base.mode, numImages: base.numImages, source, metadata: metadata ?? null,
         durationSec: 1, complexity: 'high', combinedImageCount: referenceImageCount,
-        editReferenceSize, storyboardRender: render,
+        editReferenceSize, storyboardPatch: storyboardSelection ? { count: storyboardSelection.frameCount, render } : undefined,
         enableWebSearch: false, billingProductKey: null, billingQuantityMultiplier: 1,
         jobSurface: 'storyboard', includedKlingFirstFrameParentJobId: includedParentJobId,
         resolvedAspectRatio: null, trustedQuotedBilling: undefined,
@@ -87,7 +87,7 @@ test('Storyboarder prices the direct OpenAI workflow identically in estimates an
         assert.equal(pricing.meta?.storyboard_included_parent_job_id, includedParentJobId);
         return;
       }
-      assert.equal(estimate.pricing.totalCents, price);
+      assert.equal(estimate.pricing.totalCents, price, JSON.stringify({ config, source, metadata, referenceImageCount, storyboardSelection, editReferenceSize }));
       assert.equal(estimate.pricing.meta?.customerTariffRevision, 1);
       assert.equal(pricing.totalCents, price);
       assert.equal(pricing.meta?.providerCostIncomplete, true);
@@ -102,10 +102,13 @@ test('Storyboarder prices the direct OpenAI workflow identically in estimates an
         for (const targetModel of ['seedance', 'kling'] as const) {
           for (const referenceImageCount of [1, 5]) {
             for (const [layout, count] of [['annotated', 6], ['visual', 4], ['visual', 6], ['visual', 8]] as const) {
+              const native = layout === 'visual' && orientation === 'portrait';
+              const boardPrice = native && count === 6 ? { hd: 15, '4k': 27, ultra: 69 }[tier] :
+                native && count === 8 && tier === 'hd' ? 18 : price;
               await compare({
                 config: getStoryboardOutputConfig(tier, orientation, layout, count), source: STORYBOARD_SOURCE,
                 metadata: { storyboard: { role: 'board', targetModel } }, referenceImageCount,
-                price: price + (targetModel === 'kling' ? 12 : 0),
+                price: boardPrice + (targetModel === 'kling' ? 12 : 0),
               });
             }
           }
@@ -113,6 +116,10 @@ test('Storyboarder prices the direct OpenAI workflow identically in estimates an
       }
     }
     for (const [editReferenceSize, price] of [
+      [{ width: 1296, height: 1536 }, 10],
+      [{ width: 2160, height: 2560 }, 18],
+      [{ width: 1296, height: 1152 }, 12],
+      [{ width: 2592, height: 2304 }, 22],
       [{ width: 1920, height: 800 }, 8],
       [{ width: 800, height: 1920 }, 8],
       [{ width: 3840, height: 1600 }, 22],
@@ -132,9 +139,12 @@ test('Storyboarder prices the direct OpenAI workflow identically in estimates an
           const config = getStoryboardOutputConfig(tier, orientation, 'visual', frameCount);
           const [width, height] = config.resolution.split('x').map(Number);
           const editReferenceSize = config.customImageSize ?? { width, height };
-          for (const [index, price] of prices.entries()) {
+          const grouped = tier === 'hd'
+            ? orientation === 'portrait' && frameCount === 6 ? [8, 8, 10, 10] : prices.map(() => 8)
+            : orientation === 'portrait' && frameCount !== 4 ? [8, 12, 12, 12] : prices;
+          for (const [index, price] of grouped.entries()) {
             await compare({ config, source: STORYBOARD_EDIT_SOURCE, referenceImageCount: 1, editReferenceSize,
-              price: tier === 'hd' ? 8 : price, storyboardSelection: { frameCount, quantity: index + 1 } });
+              price, storyboardSelection: { frameCount, quantity: index + 1 } });
           }
         }
       }

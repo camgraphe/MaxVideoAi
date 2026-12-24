@@ -1,6 +1,6 @@
 'use client';
 
-import { isGridCount } from '@/lib/storyboard-grid';
+import { isGridCount, storyboardCellAspect } from '@/lib/storyboard-grid';
 import { Pencil, X } from 'lucide-react';
 import { canApplyStoryboardEdit, selectedShotEdits, type ShotEdits, type storyboardSnapshot } from '../_lib/storyboard-revision';
 import { StoryboardFrame } from './StoryboardViewer.client';
@@ -30,6 +30,8 @@ export function StoryboardPanelEditor({ image, board, audio, selection, onSelect
   const { copy, script } = audio;
   const count = script.cuts.length - 1;
   if (!isGridCount(count)) return null;
+  const portrait = board.orientation === 'portrait';
+  const aspectRatio = storyboardCellAspect(count, portrait, board.sheetAspect);
   const { panels: selected, edits } = selection;
   const whole = selection.whole || !allowSelection;
   const panels = whole ? undefined : selected;
@@ -62,9 +64,9 @@ export function StoryboardPanelEditor({ image, board, audio, selection, onSelect
         {selected.map(n =>
           <label key={n} className={s.group}>
             <strong>{copy.shotLabel} {shotNumber(n)} <small> · {shotTime(script.cuts, n - 1)}</small></strong>
-            <span className={s.shotEdit}>
-              <span>
-                <StoryboardFrame count={count} index={n - 1} portrait={board.orientation === 'portrait'}
+            <span className={s.shotEdit} data-portrait={portrait}>
+              <span style={{ aspectRatio }}>
+                <StoryboardFrame count={count} index={n - 1} portrait={portrait} sheetAspect={board.sheetAspect}
                   src={image.url} label={copy.shotLabel + ' ' + n}/>
               </span>
               <textarea aria-label={copy.newDirection + ' ' + n} rows={single ? 3 : 2}

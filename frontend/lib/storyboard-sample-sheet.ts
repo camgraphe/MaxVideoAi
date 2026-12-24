@@ -11,7 +11,8 @@ export type StoryboardIllustration = 'original' | 'rescue' | 'key' | 'gate';
 export function storyboardSampleSheet(count: GridCount, portrait: boolean, rescue = false, part?: 'key' | 'gate') {
   if (part && count !== 6) throw new Error('Unsupported storyboard sample.');
   const shape = count + (portrait ? '-portrait' : '-landscape') + (part ? '-' + part : rescue && count === 6 ? '-rescue' : '');
-  const src = count === 6 && !portrait && !rescue && !part ? HIGH_TIDE_SHEET : '/assets/tools/atelier-v1/high-tide-' + shape + '.webp';
+  const src = count === 6 && !portrait && !rescue && !part ? HIGH_TIDE_SHEET :
+    '/assets/tools/atelier-v1/high-tide-' + (portrait ? 'v2-' : '') + shape + '.webp';
   return { src, id: 'public-high-tide-' + shape, ...visualBoardSize(count, portrait, 1920) };
 }
 

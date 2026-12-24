@@ -1,4 +1,4 @@
-import { visualBoardSize, type GridCount, type StoryboardLayout } from '@/lib/storyboard-grid';
+import { storyboardGridFromSize, visualBoardSize, type GridCount, type StoryboardLayout } from '@/lib/storyboard-grid';
 import { GPT_IMAGE_26_PRESET_SIZES, validateGptImage26Dimensions } from '@/lib/image/gptImage26Dimensions';
 import { STORYBOARD_HD_LANDSCAPE, STORYBOARD_HD_PORTRAIT } from '@/lib/storyboard-pricing';
 
@@ -144,6 +144,20 @@ export function getStoryboardOutputConfig(
     };
   }
   return STORYBOARD_OUTPUT_CONFIG[tier]?.[orientation] ?? STORYBOARD_OUTPUT_CONFIG.hd.landscape;
+}
+
+export function storyboardImageDimensions(
+  count: GridCount, orientation: StoryboardOrientation, tier: StoryboardTier,
+  saved?: { width?: number | null; height?: number | null } | null,
+) {
+  const config = getStoryboardOutputConfig(tier, orientation, 'visual', count);
+  const [w, h] = config.resolution.split('x').map(Number);
+  const width = saved ? saved.width : config.customImageSize?.width ?? w;
+  const height = saved ? saved.height : config.customImageSize?.height ?? h;
+  if (!width || !height) return;
+  const { columns, rows } = storyboardGridFromSize(count, width, height);
+  if (width % columns || height % rows) return;
+  return { sheet: `${width} × ${height}`, shot: `${width / columns} × ${height / rows}` };
 }
 
 export function getStoryboardEditOutputConfig(

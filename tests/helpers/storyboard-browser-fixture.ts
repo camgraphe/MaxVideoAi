@@ -5,6 +5,7 @@ import type { Page } from '@playwright/test';
 import { canonicalPromptDraft, promptSessionScope } from '../../frontend/src/lib/prompt-assistance/session';
 import { extractStoryboardGeneratorDraftFromPrompt } from '../../frontend/lib/storyboard-generator-handoff';
 import { scriptFields, storyboardScriptSchema, type StoryboardScript } from '../../frontend/lib/storyboard-script';
+import { storyboardIllustration } from '../../frontend/lib/storyboard-sample-sheet';
 import { linkedStoryboardSequence } from '../../frontend/lib/storyboard-sequence';
 import type { ImageGenerationRequest } from '../../frontend/types/image-generation';
 import type { PromptAssistanceRequest } from '../../frontend/src/lib/prompt-assistance/contract';
@@ -45,8 +46,16 @@ function storyboardTestEstimate(body: ImageGenerationRequest & { storyboardSelec
       quantity: body.storyboardOperation.panels?.length ?? 0,
     } : undefined);
   const fees = selection?.frameCount === 4 ? [22, 8, 16, 22] : selection?.frameCount === 8 ? [22, 8, 8, 8, 13] : [22, 10, 10, 12, 12];
-  const totalCents = body.source === 'storyboard_edit' ? (small ? 8 : fees[selection?.quantity ?? 0])
-    : small ? 12 : body.quality === 'high' ? 123 : 33;
+  const portrait = size && ({
+    '2160x2560': { sheet: 27, high: 69, edits: [18, 8, 12, 12, 12] },
+    '1296x1536': { sheet: 15, high: 51, edits: [10, 8, 8, 10, 10] },
+    '2592x2304': { sheet: 33, high: 123, edits: [22, 8, 12, 12, 12] },
+    '1296x1152': { sheet: 18, high: 66, edits: [12, 8, 8, 8, 8] },
+  } as Record<string,{sheet:number;high:number;edits:number[]}>)[`${size.width}x${size.height}`];
+  const edit = body.source === 'storyboard_edit';
+  const totalCents = portrait
+    ? edit ? portrait.edits[selection?.quantity ?? 0] : body.quality === 'high' ? portrait.high : portrait.sheet
+    : edit ? (small ? 8 : fees[selection?.quantity ?? 0]) : small ? 12 : body.quality === 'high' ? 123 : 33;
   return body.metadata?.storyboard?.targetModel === 'kling' && body.metadata.storyboard.role === 'board'
     ? { totalCents: totalCents + 12, currency: 'USD', meta: { storyboard_kling_first_frame_total_cents: 12 } }
     : { totalCents, currency: 'USD' };
@@ -82,7 +91,7 @@ export async function storyboardBrowserNetwork(page: Page) {
     const file = new URL(route.request().url()).pathname.split('/').pop()!;
     const asset = plannedSheets.get(file) ?? (secondBoardFiles.has(file)
       ? join('tests/fixtures/storyboard/high-tide-passenger.webp')
-      : join('frontend/public/assets/tools/atelier-v1', /^(high-tide-board|tide-0[1-8])\.webp$/.test(file) ? file : 'high-tide-board.webp'));
+      : join('frontend/public/assets/tools/atelier-v1', /^(high-tide-board|high-tide-(?:v2-)?[468]-(?:landscape|portrait)(?:-(?:rescue|gate|key))?|tide-0[1-8])\.webp$/.test(file) ? file : 'high-tide-board.webp'));
     return route.fulfill({ contentType: 'image/webp', path: asset });
   });
   await page.route('**/api/**', async route => {
@@ -103,7 +112,8 @@ export async function storyboardBrowserNetwork(page: Page) {
       const file = jobId + '.webp';
       if (body.storyboardScript?.plannedBoards === 3 && storyboard.frameCount === 6) {
         const part = sequence?.number === 2 ? 'key' : sequence?.number === 3 ? 'gate' : 'rescue';
-        plannedSheets.set(file, join('frontend/public/assets/tools/atelier-v1', `high-tide-6-${storyboard.orientation}-${part}.webp`));
+        const sample = storyboardIllustration(6, storyboard.orientation === 'portrait', part);
+        plannedSheets.set(file, join('frontend/public', sample.src));
       } else if (sequence?.number === 2) secondBoardFiles.add(file);
       const size = secondBoardFiles.has(file) ? { width: 1672, height: 941 } : body.customImageSize ?? { width: 3840, height: 1600 };
       const image = { url: url.origin + '/renders/' + file, ...size, thumbUrl: url.origin + '/thumb/' + file };

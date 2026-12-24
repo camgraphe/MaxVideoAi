@@ -1,5 +1,4 @@
-import { storyboardPricingSize } from './storyboard-selection';
-import type { StoryboardRetouchLayout } from '@/lib/storyboard-retouch';
+import { storyboardPricingSize, type StoryboardBillablePatch } from './storyboard-selection';
 import { isKlingImageV4EngineId } from '@/lib/image/kling-image-v4';
 import { NANO21_ENGINE_ID, normalizeNano21Settings, assertNano21Scenario } from '@/lib/nano-banana-2-1';
 import { NANO_BANANA_3_ENGINE_ID, assertNanoBanana3Scenario } from '@/lib/image/nano-banana-3';
@@ -28,7 +27,7 @@ export async function resolveImageGenerationPricingSnapshot(params: {
   resolution: string;
   customImageSize: GptImage2ImageSize | null;
   editReferenceSize?: GptImage2ImageSize | null;
-  storyboardRender?: StoryboardRetouchLayout;
+  storyboardPatch?: StoryboardBillablePatch;
   quality: string | null;
   complexity?: string;
   combinedImageCount: number;
@@ -71,7 +70,7 @@ export async function resolveImageGenerationPricingSnapshot(params: {
   if (isGptImage26EngineId(params.engine.id) && params.billingProductKey) throw new Error('GPT Image 2.6 requires its own exact customer tariff.');
   if (nano21) assertNano21Scenario({ ...nano21, mode: params.mode, referenceImageCount: params.combinedImageCount, outputCount: params.numImages, aspectRatio: params.resolvedAspectRatio });
   const size = storyboardPricingSize(params.resolution, params.customImageSize, params.editReferenceSize ?? null,
-    params.storyboardRender, params.quality);
+    params.storyboardPatch, params.quality);
   let pricing = params.trustedQuotedBilling
     ? JSON.parse(JSON.stringify(params.trustedQuotedBilling.pricing)) as PricingSnapshot
     : params.billingProductKey

@@ -264,9 +264,9 @@ test('a crop carried by its asset identity fits the live Kling input for all nat
         const geometry = storyboardOpeningCrop(shape, frameCount, portrait);
         assert.ok(geometry);
         const { crop, output, enlarged } = geometry;
-        assert.equal(enlarged, tier === 'hd' && frameCount === 8);
-        assert.ok(crop.left + crop.width < shape.width / (portrait ? 2 : frameCount / 2));
-        assert.ok(crop.top + crop.height < shape.height / (portrait ? frameCount / 2 : 2));
+        assert.equal(enlarged, !portrait && tier === 'hd' && frameCount === 8);
+        assert.ok(crop.left + crop.width < shape.width / (frameCount / 2));
+        assert.ok(crop.top + crop.height < shape.height / 2);
         assert.equal(output.width / output.height, portrait ? 9 / 16 : 16 / 9);
         assert.ok(Math.min(output.width, output.height) >= 300);
         const eligibility = getMediaInputEligibility({ asset: { kind: 'image', url: 'opening.png',

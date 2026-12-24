@@ -58,7 +58,7 @@ function sceneBoard(input: Version, reviewedCuts?: number[]): SceneBoard | undef
   return {
     jobId: input.jobId, number: board.sequence?.number ?? 1, start, end: start + duration,
     src: input.url, preview: input.thumbUrl || input.previewUrl || undefined, previous: board.sequence?.previousJobId,
-    sheetAspect: input.width && input.height ? input.width / input.height : undefined,
+    sheetAspect: input.width && input.height ? input.width / input.height : board.sheetAspect,
     count, portrait: board.orientation === 'portrait', visual: board.layout === 'visual',
     directions: board.directions ?? [], cuts: storyboardCuts(count, duration, cuts ?? board.cuts),
   };

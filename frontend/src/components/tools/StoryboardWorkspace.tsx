@@ -8,7 +8,7 @@ import { storyboardDraftKey, useStoryboardReview } from './storyboard/_hooks/use
 import { useStoryboardVideoTransfer } from './storyboard/_hooks/useStoryboardVideoTransfer';
 import { useMemo, useRef, useState } from 'react';
 import { linkedStoryboardSequence, validBoardJobId, type StoryboardOperation } from '@/lib/storyboard-sequence';
-import { isGridCount } from '@/lib/storyboard-grid';
+import { isGridCount, isPortraitStoryboardSize } from '@/lib/storyboard-grid';
 import { StoryboardLoadingShell, StoryboardWorkspaceShell } from './storyboard/_components/StoryboardWorkspaceShell';
 import { FEATURES } from '@/content/feature-flags';
 import { useRequireAuth } from '@/hooks/useRequireAuth';
@@ -132,7 +132,8 @@ function OwnedStoryboardWorkspace({ auth }: { auth: ReturnType<typeof useRequire
     }
   });
   const storedBoard = storyboardSnapshot(selectedRecentOutput ? selectedRecentOutput.storyboard : snapshot,
-    (selectedImage?.height ?? 0) > (selectedImage?.width ?? 0));
+    isPortraitStoryboardSize(selectedImage?.width ?? 0, selectedImage?.height ?? 0),
+    selectedImage?.width && selectedImage.height ? selectedImage.width / selectedImage.height : undefined);
   const selectedBoard = selectedImage && review.current?.cuts
     ? { ...storedBoard, cuts: review.current.cuts, durationSec: review.current.cuts.at(-1)! }
     : storedBoard;

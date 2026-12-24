@@ -2,7 +2,7 @@
 'use client';
 
 import { useState, type CSSProperties, type ReactNode } from 'react';
-import { CheckCircle2, ChevronsLeftRight, Download, Expand, FileImage, LayoutGrid, Maximize2, MessageSquare, Pencil, RectangleHorizontal } from 'lucide-react';
+import { CheckCircle2, ChevronsLeftRight, Download, Expand, FileImage, LayoutGrid, Maximize2, MessageSquare, Pause, Pencil, Play, RectangleHorizontal, RectangleVertical } from 'lucide-react';
 import { storyboardSampleSheet } from '@/lib/storyboard-sample-sheet';
 import type { StoryboardExample } from '@/lib/storyboard-example';
 import { storyboardGrid, visualBoardSize, type GridCount } from '@/lib/storyboard-grid';
@@ -37,14 +37,18 @@ export function StoryboardStage({ copy, title, count, portrait, player, script, 
   const [fullSheet, setSheet] = useState(annotated && Boolean(output));
   const controls = { copy, player, cuts, onChange: onCuts, onDrag, disabled: disabled || !timingLinked };
   const cues = scriptAudio(script);
-  const grid = storyboardGrid(count, portrait);
   const size = visualBoardSize(count, portrait, 1536);
   const original = output?.width && output.height ? output.width / output.height : size.width / size.height;
+  const grid = storyboardGrid(count, portrait, original);
   const sheet = output?.url ?? (example ? storyboardSampleSheet(count, portrait, example.rescue, example.part).src : null);
   const aspect = sheet ? original * grid.rows / grid.columns : portrait ? 9 / 16 : 16 / 9;
   const selected = player.index;
   const viewer = { copy, start: selected, durationSec: player.end, cuts, play: false, onClose: () => show(false) };
-  const columns = count / 2;
+  const { columns, rows } = grid;
+  const monitorLabel = labels[selected] || copy.livePreview;
+  const summary = copy.sheetSummary.replace('{count}', String(count));
+  const frame = (i: number, label: string) => sheet && <StoryboardFrame src={sheet} count={count} portrait={portrait}
+    index={i} sheetAspect={original} label={label} />;
   const shot = (i: number) => {
     const active = selected === i;
     const label = labels[i] || copy.shotLabel;
@@ -54,7 +58,7 @@ export function StoryboardStage({ copy, title, count, portrait, player, script, 
       <button type="button" className={s.picture} aria-pressed={chosen}
         aria-label={`${copy.shotLabel} ${i + 1} · ${label}`} disabled={disabled}
         onClick={event => inspect(i, event.shiftKey || event.metaKey || event.ctrlKey)}>
-        {sheet ? <StoryboardFrame src={sheet} count={count} portrait={portrait} index={i} label={asset?.beat || label}/> :
+        {sheet ? frame(i, asset?.beat || label) :
             <span className={s.empty}>{directions[i] || <span className={s.emptyNumber}>{shotNumber(i + 1)}</span>}</span>}
       </button>
       <button type="button" data-edit={i + 1} className={s.label} onClick={() => edit(i, false)} disabled={disabled}
@@ -67,36 +71,54 @@ export function StoryboardStage({ copy, title, count, portrait, player, script, 
     </article>;
   };
   const canEnlarge = Boolean(output || example);
-  return <section className={s.stage} id="storyboard-render" aria-label={copy.previewTitle}>
+  const cards = <div className={s.grid}>{grid.cells.map((_, i) => shot(i))}</div>;
+  // The monitor follows the playhead. The right-hand sheet stays in reading
+  // order and contains the only selectable set of shots.
+  const layout = portrait && sheet ? <div className={s.portraitPair}>
+    <button className={s.monitor} type="button" onClick={player.toggle} disabled={disabled}
+      aria-label={`${player.playing ? copy.pause : copy.play} · ${copy.livePreview} 9:16`} data-portrait-monitor={selected + 1}>
+      <span className={s.picture} aria-hidden>{frame(selected, '')}</span>
+      <span className={s.monitorCaption}>
+        {player.playing ? <Pause size={13} fill="currentColor"/> : <Play size={13} fill="currentColor"/>}
+        <span title={monitorLabel}>{monitorLabel}</span> <small>{shotNumber(selected + 1)} / {shotNumber(count)}</small>
+      </span>
+    </button>
+    {cards}
+  </div> : cards;
+  return <section className={s.stage} id="storyboard-render" data-portrait-editor={portrait && Boolean(sheet)} aria-label={copy.previewTitle}>
     <div className={s.top}>
       <div className={s.title}>{title}</div>
       <div className={s.toolbar}>
         {sheet && <button title={copy.download} type="button" aria-label={copy.download} onClick={onDownload}><Download size={18}/></button>}
-        {sheet && <button type="button" title={copy.showBoard} aria-label={copy.showBoard} aria-pressed={fullSheet}
-          onClick={() => { setSheet(true); setFocused(false); }}><FileImage size={18}/></button>}
+        {sheet ? <button type="button" className={s.sheetButton} title={copy.showBoard + ' · ' + copy.sheetHelp}
+          aria-label={copy.showBoard} aria-pressed={fullSheet} onClick={() => { setSheet(true); setFocused(false); }}>
+          <FileImage size={17}/><span>{summary}</span>
+        </button> : <span className={s.sheetHint} title={copy.sheetHelp}>{summary}</span>}
         <button type="button" title={copy.gridMode} aria-label={copy.gridMode} aria-pressed={!fullSheet && !focused}
           onClick={() => { setSheet(false); setFocused(false); }}><LayoutGrid size={18}/></button>
         <button type="button" title={copy.focusMode} aria-label={copy.focusMode} aria-pressed={!fullSheet && focused}
-          onClick={() => { setSheet(false); setFocused(true); }}><RectangleHorizontal size={20}/></button>
+          onClick={() => { setSheet(false); setFocused(true); }}>{portrait ? <RectangleVertical size={19}/> : <RectangleHorizontal size={20}/>}</button>
         {canEnlarge && <span className={s.spacer}/>}
         {canEnlarge && <button type="button" title={copy.expand} aria-label={copy.expand} onClick={() => { player.pause(); show(true); }}>
           {fullSheet ? <Expand size={18}/> : <Maximize2 size={17}/>}
         </button>}
       </div>
     </div>
-    {rail}
-    {notice}
-    <div className={s.mat} data-sheet={Boolean(sheet)} data-count={count} data-portrait={portrait}
-      style={{ '--columns': columns, '--ratio': aspect, '--span': columns * aspect / 2 } as CSSProperties}>
-      {empty || (fullSheet && sheet ? <div className={s.sheet}>
-        <img src={sheet} alt={copy.showBoard} width={output?.width ?? size.width} height={output?.height ?? size.height}/>
-      </div> : focused ? <div className={s.focus}>
-        {shot(selected)}
-        <div className={s.action}>
-          <span>{directions[selected]}</span>
-          {cues[selected] && <button type="button" onClick={() => edit(selected, true)}><MessageSquare size={15}/> {cues[selected]}</button>}
-        </div>
-      </div> : <div className={s.grid}>{grid.cells.map((_, i) => shot(i))}</div>)}
+    <div className={s.canvas}>
+      {rail}
+      {notice}
+      <div className={s.mat} data-sheet={Boolean(sheet)} data-count={count} data-portrait={portrait}
+        style={{ '--columns': columns, '--rows': rows, '--ratio': aspect, '--span': columns * aspect / rows } as CSSProperties}>
+        {empty || (fullSheet && sheet ? <div className={s.sheet}>
+          <img src={sheet} alt={copy.showBoard} width={output?.width ?? size.width} height={output?.height ?? size.height}/>
+        </div> : focused ? <div className={s.focus}>
+          {shot(selected)}
+          <div className={s.action}>
+            <span>{directions[selected]}</span>
+            {cues[selected] && <button type="button" onClick={() => edit(selected, true)}><MessageSquare size={15}/> {cues[selected]}</button>}
+          </div>
+        </div> : layout)}
+      </div>
     </div>
     <div className={s.bottom}>
       {settings}

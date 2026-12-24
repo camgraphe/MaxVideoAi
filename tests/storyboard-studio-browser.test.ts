@@ -570,6 +570,7 @@ test('a 45 s project keeps three approved boards, three clocks and one complete 
     await expect(page.locator('[data-storyboard-schedule]')).toContainText('30–45 s');
     await expect(page.locator('[data-storyboard-maker]')).toContainText('$0.99');
     await button(page, '9:16').click();
+    await expect(page.locator('[data-storyboard-maker]')).toContainText('$0.81');
     await expect(page.locator('[data-storyboard-model]')).toHaveValue('happywan');
     assert.equal(submissions.length,0);
     for (let i=0; i<3; i++) {
@@ -611,6 +612,10 @@ test('a 45 s project keeps three approved boards, three clocks and one complete 
       assert.equal(submissions.length,i + 1);
       const body = submissions[i];
       assert.equal(body.numImages,1);
+      assert.deepEqual(body.customImageSize, { width:2160, height:2560 });
+      assert.match(body.prompt, /Exactly 6 equal frames in 2 rows of 3/);
+      assert.match(body.prompt, /Never center-crop a wide reference/);
+      assert.match(body.imageUrls[0], /storyboard-template-visual-portrait-6\.png/);
       assert.equal(body.imageUrls.length, i ? 2 : 1, 'earlier boards are for Milo, only the immediate parent guides generation');
       assert.equal(body.storyboardScript?.plannedBoards,3);
       assert.equal(body.storyboardScript?.cuts.at(-1),15);
@@ -638,7 +643,33 @@ test('a 45 s project keeps three approved boards, three clocks and one complete 
     assert.match(prompt, /End the first part in darkness/);
     assert.match(prompt, /Hold that train!/);
     assert.equal(prompt.match(/^\[/gm)?.length,18);
+    for (const number of [1, 2, 3]) {
+      assert.ok(prompt.includes(`Image ${number}, panel 3, row 1 col 3]`));
+      assert.ok(prompt.includes(`Image ${number}, panel 4, row 2 col 1]`));
+      assert.ok(prompt.includes(`Image ${number}, panel 6, row 2 col 3]`));
+    }
+    const monitor = page.locator('[data-portrait-monitor]');
+    await expect(monitor).toHaveAttribute('data-portrait-monitor','1');
+    const cells = page.locator('[data-editor-shot]');
+    await expect(cells).toHaveCount(6);
+    const geometry = await cells.evaluateAll(items => items.map(element => {
+      const {x,y,width,height} = element.querySelector('button')!.getBoundingClientRect();
+      const image = element.querySelector('img')!.getBoundingClientRect();
+      return { x, y, width, height, imageWidth:image.width, imageHeight:image.height };
+    }));
+    for (const [i,g] of geometry.entries()) {
+      assert.ok(Math.abs(g.width / g.height - 9 / 16) < 0.002);
+      assert.ok(Math.abs(g.width * 3 - g.imageWidth) < 1 && Math.abs(g.height * 2 - g.imageHeight) < 1);
+      assert.equal(g.y,geometry[i < 3 ? 0 : 3].y);
+      assert.equal(g.x,geometry[i % 3].x);
+      if (i >= 3) assert.ok(g.y > geometry[0].y + geometry[0].height);
+    }
     await capture(page, 'three-boards');
+    await page.locator('[data-cut-editor] input[type=range]').focus();
+    await page.keyboard.press('End');
+    await expect(monitor).toHaveAttribute('data-portrait-monitor','6');
+    await expect(monitor.locator('[data-storyboard-frame="6"]')).toBeVisible();
+    await page.keyboard.press('Home');
     await button(page, 'Export to Create').click();
     const modal = page.getByRole('dialog',{ name: 'Ready for Create' });
     await expect(modal.locator('[data-film-sheets] img')).toHaveCount(3);

@@ -3,7 +3,7 @@ import Image from 'next/image';
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { ChevronLeft, ChevronRight, Pause, Play, X } from 'lucide-react';
 import { shotTime, storyboardCuts } from '@/lib/storyboard-timing';
-import { storyboardGrid, visualBoardSize, type GridCount } from '@/lib/storyboard-grid';
+import { storyboardCellAspect, storyboardGrid, type GridCount } from '@/lib/storyboard-grid';
 import type { storyboardPlayback } from '../_lib/storyboard-lineage';
 import type { StoryboardExample } from '@/lib/storyboard-example';
 
@@ -40,26 +40,26 @@ export function VisualBoardViewer({ src, count, sheetAspect, portrait, direction
   cuts?: number[];
   src: string; count: GridCount; portrait: boolean; directions: string[]; sheetAspect?: number;
 }) {
-  const { columns, rows, cells } = storyboardGrid(count, portrait);
+  const { cells } = storyboardGrid(count, portrait, sheetAspect);
   const { copy } = controls;
-  const { width, height } = visualBoardSize(count, portrait, 1536);
   const cuts = storyboardCuts(count, controls.durationSec, controls.cuts);
   const shots = example?.shots ?? cells.map((_, i) => ({
     label: `${copy.shotLabel} ${i + 1}`,
     beat: directions[i]?.trim() ?? '',
   }));
   return <StoryboardViewer {...controls} cuts={cuts} title={example?.title ?? copy.outputTitle} subtitle={example ? copy.exampleLabel : copy.frameNotice}
-    shots={shots} portrait={portrait} aspectRatio={(sheetAspect ?? width / height) * rows / columns}
-    renderFrame={index => <StoryboardFrame src={src} count={count} portrait={portrait} index={index} label={shots[index].label} />} />;
+    shots={shots} portrait={portrait} aspectRatio={storyboardCellAspect(count, portrait, sheetAspect)}
+    renderFrame={index => <StoryboardFrame src={src} count={count} portrait={portrait} sheetAspect={sheetAspect} index={index} label={shots[index].label} />} />;
 }
 
-export function StoryboardFrame({ src, count, portrait, index, label }: {
-  src: string; count: GridCount; portrait: boolean; index: number; label: string;
+export function StoryboardFrame({ src, count, portrait, index, label, sheetAspect }: {
+  src: string; count: GridCount; portrait: boolean; index: number; label: string; sheetAspect?: number;
 }) {
-  const { columns, rows, cells } = storyboardGrid(count, portrait);
+  const { columns, rows, cells } = storyboardGrid(count, portrait, sheetAspect);
   const { x, y } = cells[index];
-  // Small inset compensates for the template gutters and slight shifts in rendered dividers.
-  return <div className="absolute -inset-[1.65%]" data-storyboard-frame={index + 1}>
+  // Show the exact panel window. A compensating zoom clips hands and
+  // eyelines in portrait, and makes the viewer disagree with the sheet.
+  return <div className="absolute inset-0" data-storyboard-frame={index + 1}>
     {/* eslint-disable-next-line @next/next/no-img-element */}
     <img src={src} alt={label} className="absolute max-w-none"
       style={{ width: `${columns * 100}%`, height: `${rows * 100}%`, left: `-${x * 100}%`, top: `-${y * 100}%` }} />
@@ -75,10 +75,8 @@ export function StoryboardSceneViewer({ sequence, copy, onClose, start = 0, play
 }) {
   const { frames, durationSec, cuts } = sequence;
   const shots = frames.map(({ board, index }) => {
-    const { width, height } = visualBoardSize(board.count, board.portrait, 1536);
-    const { columns, rows } = storyboardGrid(board.count, board.portrait);
     return {
-      board: board.number, aspect: (board.sheetAspect ?? width / height) * rows / columns,
+      board: board.number, aspect: storyboardCellAspect(board.count, board.portrait, board.sheetAspect),
       label: `${copy.boardLabel} ${board.number} · ${copy.shotLabel} ${index + 1}`,
       beat: board.directions[index] ?? '',
     };
@@ -87,7 +85,7 @@ export function StoryboardSceneViewer({ sequence, copy, onClose, start = 0, play
     start={start} play={play} copy={copy} onClose={onClose} cuts={cuts} durationSec={durationSec}
     renderFrame={i => {
       const { board, index } = frames[i];
-      return <StoryboardFrame src={board.src} count={board.count} portrait={board.portrait} index={index} label={shots[i].label} />;
+      return <StoryboardFrame src={board.src} count={board.count} portrait={board.portrait} sheetAspect={board.sheetAspect} index={index} label={shots[i].label} />;
     }} />;
 }
 

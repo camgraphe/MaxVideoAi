@@ -1,5 +1,5 @@
 import { GPT_IMAGE_26_SIZE_LIMITS, validateGptImage26Dimensions, type GptImage26Dimensions } from './image/gptImage26Dimensions';
-import { isGridCount, isNativeVisualBoard, storyboardGrid, type GridCount } from './storyboard-grid';
+import { isGridCount, isNativeVisualBoard, isPortraitStoryboardSize, storyboardGridFromSize, type GridCount } from './storyboard-grid';
 
 export type StoryboardSelection = { frameCount: GridCount; quantity: number };
 export type StoryboardRetouchLayout = GptImage26Dimensions & { columns: number; rows: number };
@@ -20,12 +20,12 @@ export function storyboardRetouchLayout(
       quantity < 1 || quantity >= count || quantity > 4 || !original?.width || !original.height) return;
   const { width, height } = original;
   if (!validateGptImage26Dimensions({ width, height })) return;
-  const portrait = height > width;
+  const portrait = isPortraitStoryboardSize(width, height);
   if (!isNativeVisualBoard(count, width, height)) return;
-  const grid = storyboardGrid(count, portrait);
+  const grid = storyboardGridFromSize(count, width, height);
   // Stack wide frames and transpose the arrangement for portrait frames.
-  // Two almost-square frames from an eight-shot sheet fit side by side.
-  const across = quantity === 4 || (quantity === 2 && count === 8) ? 2 : 1;
+  // Keep two new 9:16 frames side by side. Two early 8-shot crops were nearly square.
+  const across = quantity === 4 || (quantity === 2 && count === 8 && (!portrait || grid.rows > 2)) ? 2 : 1;
   const columns = portrait ? quantity / across : across;
   const rows = quantity / columns;
   const tileWidth = width / grid.columns;

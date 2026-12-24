@@ -72,8 +72,12 @@ export function PromptAssistancePanel({ locale, dictationKey, modelLabel, messag
     requestAnimationFrame(() => {
       const area = transcript.current;
       const output = area?.querySelector('[data-assistance-output]');
-      const result = output?.querySelector('[data-shot-context]') ?? output;
-      if (area && result) area.scrollTop += result.getBoundingClientRect().top - area.getBoundingClientRect().top - 6;
+      if (!area || !output) return;
+      const selection = output.querySelector('[data-shot-context]');
+      // Without a chat turn, a document change should show the complete
+      // introduction instead of leaving just its last line above the result.
+      if (!selection && !messages.length) area.scrollTop = 0;
+      else area.scrollTop += (selection ?? output).getBoundingClientRect().top - area.getBoundingClientRect().top - 6;
     });
   }, [revision, messages.length]);
   useEffect(() => {

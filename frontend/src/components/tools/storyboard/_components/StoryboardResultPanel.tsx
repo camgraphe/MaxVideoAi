@@ -22,7 +22,7 @@ import { StoryboardSceneSettings } from './StoryboardSceneSettings.client';
 import { storyboardSnapshot, type ShotEdits } from '../_lib/storyboard-revision';
 import { buildStoryboardFilmPreview, sampleLineage } from '../_lib/storyboard-film-preview';
 import { storyboardLineage } from '../_lib/storyboard-lineage';
-import type { StoryboardOrientation, StoryboardTier, StoryboardLengthPresetId } from '../_lib/storyboard-templates';
+import { storyboardImageDimensions, type StoryboardOrientation, type StoryboardTier, type StoryboardLengthPresetId } from '../_lib/storyboard-templates';
 import type { StoryboardCopy } from '../_lib/storyboard-workspace-copy';
 import type { StoryboardRecentOutput } from '../_hooks/useStoryboardRecentOutputs';
 import { StoryboardExport } from './StoryboardExport.client';
@@ -274,7 +274,8 @@ function StoryboardDesk(props: StoryboardResultPanelProps) {
     if (!exampleSheet) return props.onDownload();
     const link = document.createElement('a');
     link.href = exampleSheet;
-    link.download = (props.example.rescue ? 'High-Tide-rescue-' : 'High-Tide-') + count + (portrait ? '-portrait' : '-landscape') + '.webp';
+    const part = props.example.part ?? (props.example.rescue ? 'rescue' : '');
+    link.download = 'High-Tide-' + (part ? part + '-' : '') + count + (portrait ? '-portrait' : '-landscape') + '.webp';
     link.click();
   };
   const send = () => {
@@ -313,6 +314,7 @@ function StoryboardDesk(props: StoryboardResultPanelProps) {
   const rates = (!builder.overCapacity || selectedImage) && <StoryboardRates
     separatePrice={selectedImage && editing && quantity > 1 ? props.separateEditsPrice(quantity) : null}
     copy={copy} scriptView={!editing}
+    dimensions={board.layout === 'visual' ? storyboardImageDimensions(count, props.orientation, output.storyboardTier, selectedImage) : undefined}
     boardPrice={selectedImage ? undefined : submission.priceUnavailable ? '—' : submission.activePrice}
     quantity={quantity} count={count} editRate={props.editRate} showRates={props.showRates}
     editPrice={!selectedImage && submission.priceUnavailable ? '—' : editPriceLabel}
@@ -394,8 +396,10 @@ function StoryboardDesk(props: StoryboardResultPanelProps) {
           {(!selectedImage || props.onContinue) && <StoryboardBoardCount copy={copy} amount={total} current={current}
             canSplit={current === 1 && (!sample || count === 6)} onPlan={setPlan} example={sample}/>}
           {sample && count === 6 && !props.example.part && <button type="button" className={s.exampleSwitch} aria-pressed={props.example.rescue}
+            aria-label={props.example.rescue ? copy.seeOriginal : copy.tryRetouch}
+            title={props.example.rescue ? copy.seeOriginal : copy.tryRetouch}
             onClick={() => { player.pause(); player.select(2); brief.toggleRescue(); }}>
-            <Replace size={15}/>{props.example.rescue ? copy.seeOriginal : copy.tryRetouch}
+            <Replace size={15}/><span>{props.example.rescue ? copy.seeOriginal : copy.tryRetouch}</span>
           </button>}
         </fieldset>}
         title={<StoryboardTitle copy={copy} title={title} sample={sample} name={script.name} open={open}

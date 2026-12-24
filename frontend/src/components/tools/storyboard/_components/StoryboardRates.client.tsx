@@ -8,6 +8,7 @@ import s from './storyboard-desk.module.css';
 type Props = {
   copy: StoryboardCopy;
   boardPrice?: string;
+  dimensions?: { sheet: string; shot: string };
   editPrice: string;
   quantity: number;
   count: number;
@@ -21,7 +22,7 @@ type Props = {
 
 /** A selection of several panels is a single provider operation. The exact
  * price above the form and the submission both come from the same quote. */
-export function StoryboardRates({ copy, boardPrice, editPrice, quantity, count, editRate, showRates,
+export function StoryboardRates({ copy, boardPrice, dimensions, editPrice, quantity, count, editRate, showRates,
   scriptView, separatePrice, onRetry, unavailable }: Props) {
   const panelId = useId();
   const [expanded, setExpanded] = useState(false);
@@ -48,6 +49,7 @@ export function StoryboardRates({ copy, boardPrice, editPrice, quantity, count, 
     </button>
     <div id={panelId} hidden={!expanded} className={s.rateInfo}>
       <p>{copy.afterRender}</p>
+      {dimensions && <p>{copy.sheetDimensions.replace('{sheet}', dimensions.sheet).replace('{shot}', dimensions.shot)}</p>}
       {expanded && <dl className={s.rateTable}>
         {[...options, 0].map(n => <div key={n} data-current={!boardPrice && (options.includes(quantity) ? quantity : 0) === n}>
           <dt>{n || options.length + 1 === count ? label(n) : copy.rateGroup.replace('{count}', `${options.length + 1}–${count}`)}</dt>

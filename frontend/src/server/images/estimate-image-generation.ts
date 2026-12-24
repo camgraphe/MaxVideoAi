@@ -212,7 +212,8 @@ async function estimateImageGenerationInternal(
     throw new ImageEstimateError('invalid_parameter', 400);
   }
   const size = storyboardPricingSize(resolutionResult.resolution, customImageSize,
-    resolveGptImage2AutoInputImageSize(referenceImageSizes), render, gpt26?.quality ?? input.quality ?? null);
+    resolveGptImage2AutoInputImageSize(referenceImageSizes), selection ? { count: selection.frameCount, render } : undefined,
+    gpt26?.quality ?? input.quality ?? null);
   const pricing = await computeCanonicalPublicSnapshot({
     ...(nano21 ? { ...nano21, referenceImageCount } : {}),
     engine,

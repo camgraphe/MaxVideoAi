@@ -434,7 +434,7 @@ test('storyboard tool is reachable from the tools hub as its own workspace', () 
   const panelEditor = readFileSync(join(root, 'frontend/src/components/tools/storyboard/_components/StoryboardPanelEditor.client.tsx'), 'utf8');
   const stage = readFileSync(join(root, 'frontend/src/components/tools/storyboard/_components/StoryboardStage.client.tsx'), 'utf8');
   assert.match(stage, /output\?\.width/);
-  assert.match(stage, /storyboardGrid\(count, portrait\)/);
+  assert.match(stage, /storyboardGrid\(count, portrait, original\)/);
   assert.match(stage, /<StoryboardTiming/);
   assert.match(resultPanelSource, /StoryboardStage/);
   assert.match(resultPanelSource, /useStoryboardUndo/);

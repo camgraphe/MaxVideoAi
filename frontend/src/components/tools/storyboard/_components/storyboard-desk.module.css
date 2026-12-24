@@ -146,7 +146,8 @@
 .sectionToggle svg:last-child { margin-left: auto; }
 .sectionToggle[aria-expanded=true] svg:last-child { transform: rotate(180deg); }
 .shotEdit { display: grid; min-width: 0; gap: 10px; grid-template-columns: minmax(0, 31%) minmax(0, 1fr); align-items: center; }
-.shotEdit > span { aspect-ratio: 1.6; display: block; position: relative; overflow: hidden; border-radius: 5px; }
+.shotEdit[data-portrait=true] { grid-template-columns: minmax(0, min(22%, 62px)) minmax(0, 1fr); }
+.shotEdit > span { display: block; position: relative; overflow: hidden; border-radius: 5px; }
 .drawer {
   position: fixed; inset: 0; margin: auto; width: min(840px, 94vw); max-height: 85dvh;
   border-radius: 12px; border: 1px solid var(--line); background: var(--surface); color: var(--text-primary);
@@ -373,4 +374,12 @@
 }
 @media (min-width: 350px) and (max-width: 450px) {
   .bar .exportBtn b { display: inline; }
+}
+
+@media (min-width: 881px) and (max-height: 875px) {
+  :global([data-portrait-editor=true]) .tools { padding-bottom: 3px; gap: 4px 8px; }
+}
+@media (min-width: 881px) and (max-width: 1090px) {
+  .exampleSwitch { justify-content: center; min-width: 28px; }
+  .exampleSwitch span { display: none; }
 }

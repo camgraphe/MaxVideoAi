@@ -8,6 +8,7 @@
   min-width: 0;
   background: var(--sb-screen);
 }
+.canvas { display: flex; flex: 1; flex-direction: column; min-width: 0; min-height: 0; }
 .top, .toolbar, .title { display: flex; align-items: center; min-width: 0; }
 .top {
   gap: 12px;
@@ -38,9 +39,11 @@
 .grid {
   display: grid; grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
   gap: var(--gutter);
-  width: min(100%, calc((100cqh - var(--caption) * 2 - var(--gutter) - 6px) * var(--span) + (var(--columns) - 1) * var(--gutter)));
+  width: min(100%, calc((100cqh - var(--caption) * var(--rows) - var(--gutter) * (var(--rows) - 1) - 6px) * var(--span) + (var(--columns) - 1) * var(--gutter)));
 }
 .card { min-width: 0; position: relative; }
+.mat[data-portrait=true] .grid .card { container-type: inline-size; }
+.mat[data-portrait=true] .label b { white-space: nowrap; }
 .picture {
   position: relative; display: grid; place-items: center;
   width: 100%; aspect-ratio: var(--ratio); overflow: hidden;
@@ -93,12 +96,11 @@
   .toolbar button { width: 32px; height: 32px; }
   .toolbar svg { width: 16px; }
   .spacer { margin-inline: 3px; }
+  .canvas { flex: none; }
   .mat { flex: auto; container-type: inline-size; grid-template-rows: auto; margin-top: 4px; }
   .grid { width: 100%; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px var(--gutter); }
-  .mat[data-portrait=true] .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .mat[data-portrait=true] .grid { grid-template-columns: repeat(var(--columns), minmax(0, 1fr)); }
   .mat[data-count="4"][data-portrait=true] .grid, .mat[data-portrait=true] .focus { width: min(100%, 51dvh); }
-  .mat[data-count="4"][data-portrait=true] .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .mat[data-count="8"][data-portrait=true] .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .sheet img { max-height: 59dvh; }
   .label { padding-inline: 6px; font-size: 11.5px; gap: 6px; }
   .label svg { width: 12px; }
@@ -129,14 +131,80 @@
 }
 
 @media (min-width: 881px) {
-  .mat[data-portrait=true] .grid { width:100%; align-content: center; grid-template-columns: repeat(calc(2 * var(--columns)), minmax(0, 1fr)); }
-  .mat[data-portrait=true][data-count="4"] .grid { width: min(100%, calc((100cqh - var(--caption) - 6px) * var(--ratio) * 4 + 3 * var(--gutter))); }
-  .mat[data-portrait=true][data-count="6"] .grid { width: min(100%, calc((100cqh - var(--caption) - 6px) * var(--ratio) * 6 + 5 * var(--gutter))); }
-  .mat[data-portrait=true][data-count="8"] .grid { width: min(100%, calc((100cqh - var(--caption) - 6px) * var(--ratio) * 8 + 7 * var(--gutter))); }
   .mat[data-portrait=true] .label { font-size: 12px; gap: 6px; padding-inline: 1px; }
   .mat[data-sheet=false] .grid .empty { font-size: 13px; overflow: auto; justify-content: safe center; line-height: 1.4; padding: 9px; }
   .mat[data-sheet=false] .grid .label span { color: transparent; }
 }
 @media (max-width: 880px) {
   .stage { --side: 16px; }
+}
+
+/* The storyboard stays one sheet. Only the monitor changes during playback. */
+.portraitPair { display: contents; }
+.monitor { display: none; }
+.sheetHint { color: var(--sb-soft); margin-inline-end: 8px; font-size: 13px; white-space: nowrap; }
+.toolbar .sheetButton { display: flex; width: auto; gap: 6px; padding-inline: 8px; font-size: 13px; }
+@media (max-width: 555px), (min-width: 881px) and (max-width: 989px) {
+  .toolbar .sheetButton { width: 32px; justify-content: center; padding-inline: 0; }
+  .sheetButton span, .sheetHint { display: none; }
+}
+@media (min-width: 881px) {
+  .portraitPair {
+    display: flex; width: 100%; height: 100%; gap: clamp(18px, 4.4cqw, 54px);
+    justify-content: center; align-items: center;
+  }
+  .monitor {
+    min-width: 0; width: calc((100cqh - var(--caption) - 6px) * var(--ratio)); display: block;
+    text-align: left; border-radius: 9px;
+  }
+  .monitor .picture { border-radius: 10px; }
+  .monitorCaption {
+    display: flex; align-items: center; gap: 6px; font-weight: 580;
+    height: var(--caption); font-size: 13px; white-space: nowrap;
+  }
+  .monitorCaption small { margin-left: auto; font-size: 12px; font-variant-numeric: tabular-nums; color: var(--sb-soft); }
+  .monitor:hover .monitorCaption { color: var(--sb-ink); }
+  .portraitPair .grid { min-width: 0; }
+  .monitor { container-type: inline-size; }
+  .monitorCaption span { overflow: hidden; text-overflow: ellipsis; }
+  @container (max-width: 139px) {
+    .monitorCaption span { display: none; }
+    .monitorCaption { font-size: 11px; }
+  }
+  @container (max-width: 128px) {
+    .mat[data-portrait=true] .grid .label { font-size: 11.5px; gap: 5px; }
+    .mat[data-portrait=true] .grid .label svg { height: 12px; width: 12px; }
+    .mat[data-portrait=true] .grid .label span {
+      white-space: normal; line-height: 1.15; display: -webkit-box;
+      -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: normal;
+    }
+  }
+  @container (min-width: 91px) and (max-width: 123px) {
+    .mat[data-portrait=true] .grid .label svg:last-child { display: none; }
+  }
+}
+@container (max-width: 91px) {
+  .mat[data-portrait=true] .grid .card .label { justify-content: space-between; }
+  .mat[data-portrait=true] .grid .card .label span { display: none; }
+}
+@container (max-width: 54px) {
+  .mat[data-portrait=true] .grid .card .label svg { display: none; }
+}
+@media (min-width: 881px) and (max-height: 875px) {
+  .stage[data-portrait-editor=true] { --caption: 29px; --gutter: clamp(8px, .8vw, 15px); }
+  .stage[data-portrait-editor=true] .top { min-height: 42px; padding-block: 2px; }
+  .stage[data-portrait-editor=true] .bottom { padding-block: 5px 9px; margin-top: 6px; }
+}
+@media (min-width: 1060px) and (max-height: 895px) {
+  .stage[data-portrait-editor=true] .canvas:has(> [data-board-rail=true]:first-child:nth-last-child(2)) {
+    flex-direction: row; align-items: stretch;
+  }
+}
+@media (min-width: 881px) and (max-width: 1040px) {
+  .title small { display: none; }
+  .toolbar { gap: 0; }
+  .toolbar button { width: 32px; }
+  .spacer { margin-inline: 3px; }
+  .sheetButton span { display: none; }
+  .toolbar .sheetButton { width: 32px; justify-content: center; padding-inline: 0; }
 }

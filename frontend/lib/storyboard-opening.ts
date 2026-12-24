@@ -1,4 +1,4 @@
-import { isNativeVisualBoard, storyboardGrid, type GridCount } from './storyboard-grid';
+import { isNativeVisualBoard, isPortraitStoryboardSize, storyboardGridFromSize, type GridCount } from './storyboard-grid';
 
 /** Preview and server use the same integer window, entirely inside shot 1.
  * Keep a narrow safety area by the template rules. Kling 4.5 derives its
@@ -10,8 +10,8 @@ export function storyboardOpeningCrop(
 ) {
   const width = image?.width;
   const height = image?.height;
-  if (!width || !height || !isNativeVisualBoard(count, width, height) || portrait !== (height > width)) return;
-  const { columns, rows } = storyboardGrid(count, portrait);
+  if (!width || !height || !isNativeVisualBoard(count, width, height) || portrait !== isPortraitStoryboardSize(width, height)) return;
+  const { columns, rows } = storyboardGridFromSize(count, width, height);
   const w = width / columns;
   const h = height / rows;
   const [a, b] = portrait ? [9, 16] : [16, 9];

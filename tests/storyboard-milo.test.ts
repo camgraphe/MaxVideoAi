@@ -168,6 +168,9 @@ test('the director sees verified images, role, selection, cues, timing and chose
     assert.match(params.instructions!, /9:16/);
     assert.match(params.instructions!, /16:9/);
     assert.match(params.instructions!, /reverse shot/);
+    assert.match(params.instructions!, /two rows of 2, 3 or 4/);
+    assert.match(params.instructions!, /keep both actors and their shared action visible/i);
+    assert.match(params.instructions!, /Preserve the environment/);
     assert.match(params.instructions!, /SILENCE 3/);
     assert.match(params.instructions!, /AUDIO 3/);
     assert.match(params.instructions!, /previous board/);
@@ -201,22 +204,24 @@ test('the director sees verified images, role, selection, cues, timing and chose
 });
 
 test('public sheets are available to Milo only by explicit selection of a known illustration', async () => {
-  for (const illustration of ['original','rescue','key','gate'] as const) {
-    const config = getStoryboardOutputConfig('4k', 'landscape', 'visual', 6);
-    const plan = { ...scene, editor: { aspectRatio: '16:9', selected: [], seconds: 10, videoTarget: 'universal', state: 'example', illustration } } as const;
-    const live = planningContext('owner', { ...scene, editor: { ...plan.editor, selected: [] } }, config, []).live!;
-    const input = request(live);
-    const context = await buildPromptAssistanceContext('owner', input, deps);
-    const seen = await preparePromptPerception('owner', input, 'gpt-6-luna', context, { enabled: true });
-    assert.equal(seen.context.storyboardIllustration, 'provided');
-    assert.equal(seen.content.length, 2);
-    assert.equal(seen.content[1].type, 'input_image');
-    assert.ok(seen.content[1].image_url?.startsWith('data:image/webp;base64,'));
-    const disabled = await preparePromptPerception('owner', input, 'gpt-6-luna', context, { enabled: false });
-    assert.equal(disabled.context.storyboardIllustration, 'unavailable');
-    assert.deepEqual(disabled.content, []);
-    for (const invalid of ['https://example.test/secret.jpg', '../private', 'unknown']) {
-      assert.throws(() => request({ ...live, storyboard: { ...scene, editor: { ...plan.editor, selected: [], illustration: invalid } } } as never));
+  for (const orientation of ['portrait', 'landscape'] as const) {
+    for (const illustration of ['original','rescue','key','gate'] as const) {
+      const config = getStoryboardOutputConfig('4k', orientation, 'visual', 6);
+      const plan = { ...scene, orientation, editor: { aspectRatio: orientation === 'portrait' ? '9:16' : '16:9', selected: [], seconds: 10, videoTarget: 'universal', state: 'example', illustration } } as const;
+      const live = planningContext('owner', { ...plan, editor: { ...plan.editor, selected: [] } }, config, []).live!;
+      const input = request(live);
+      const context = await buildPromptAssistanceContext('owner', input, deps);
+      const seen = await preparePromptPerception('owner', input, 'gpt-6-luna', context, { enabled: true });
+      assert.equal(seen.context.storyboardIllustration, 'provided');
+      assert.equal(seen.content.length, 2);
+      assert.equal(seen.content[1].type, 'input_image');
+      assert.ok(seen.content[1].image_url?.startsWith('data:image/webp;base64,'));
+      const disabled = await preparePromptPerception('owner', input, 'gpt-6-luna', context, { enabled: false });
+      assert.equal(disabled.context.storyboardIllustration, 'unavailable');
+      assert.deepEqual(disabled.content, []);
+      for (const invalid of ['https://example.test/secret.jpg', '../private', 'unknown']) {
+        assert.throws(() => request({ ...live, storyboard: { ...plan, editor: { ...plan.editor, selected: [], illustration: invalid } } } as never));
+      }
     }
   }
 });

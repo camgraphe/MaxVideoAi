@@ -37,6 +37,23 @@ test('a compact retouch uses a smaller, valid single image in the original readi
   }
 });
 
+test('each 9:16 replacement group is a single smaller raster with portrait cells', () => {
+  for (const frameCount of [4, 6, 8] as const) {
+    for (const edge of [1920, 3840] as const) {
+      const original = edge === 1920 && frameCount === 4 ? { width: 1152, height: 2048 } : visualBoardSize(frameCount, true, edge);
+      for (let quantity = 1; quantity <= Math.min(4, frameCount - 1); quantity++) {
+        const group = storyboardRetouchLayout(original, { frameCount, quantity });
+        assert.ok(group && validateGptImage26Dimensions(group));
+        const { width, height, rows, columns } = group;
+        assert.ok(width * height < original.width * original.height);
+        assert.equal(rows * columns, quantity);
+        assert.equal(rows, quantity === 4 ? 2 : 1);
+        assert.ok(Math.abs(width / columns / (height / rows) - 9 / 16) < 0.02);
+      }
+    }
+  }
+});
+
 for (const portrait of [true, false]) {
   const format = portrait ? 'portrait' : 'landscape';
   test(`only shots 3 and 5 change in the published ${format} example`, async () => {

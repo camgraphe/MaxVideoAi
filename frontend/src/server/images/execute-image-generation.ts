@@ -218,7 +218,7 @@ export async function executeImageGeneration({
       editReferenceSize: storyboardBillingIdentity && body.source === STORYBOARD_EDIT_SOURCE
         ? resolveGptImage2AutoInputImageSize(combinedImageUrls.map((url) => storedAssetInfoByUrl.get(url)))
         : null,
-      storyboardRender: storyboardOperation.patch?.render,
+      storyboardPatch: storyboardOperation.patch,
       complexity: gpt26?.complexity,
       combinedImageCount: combinedImageUrls.length,
       enableWebSearch, thinkingLevel, ...(nano21 ?? {}), numImages, billingProductKey, billingQuantityMultiplier,

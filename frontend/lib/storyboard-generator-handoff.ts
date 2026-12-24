@@ -1,7 +1,7 @@
 import { HAPPYWAN_PROMPT_MAX_CHARS } from './happywan';
 import { storyboardFilmSheets, type StoryboardFilm } from './storyboard-film';
 import { consistentStoryboardClock, readStoryboardCuts, SHOT_TIMING_KEY, shotTime, storyboardCuts } from './storyboard-timing';
-import { isGridCount, storyboardGrid, VISUAL_BOARD_MARKER, visualBoardOrder, type StoryboardLayout } from './storyboard-grid';
+import { isGridCount, isPortraitStoryboardSize, storyboardGrid, VISUAL_BOARD_MARKER, visualBoardOrder, type StoryboardLayout } from './storyboard-grid';
 import { getStoryboardVideoTarget, supportsStoryboardDuration, supportsStoryboardResolution, type StoryboardVideoResolution, type StoryboardVideoTarget } from './storyboard-destinations';
 import type { ToolAssetRef } from '@/lib/toolbox/contract';
 import { storyboardImageRef } from '@/lib/storyboard-reference-identity';
@@ -63,6 +63,7 @@ export type BuildStoryboardGeneratorHandoffOptions = {
   directions?: string[];
   cuts?: number[];
   layout?: StoryboardLayout;
+  sheetAspect?: number;
   plannedFraming?: string[];
   soundByShot?: string[];
   revision?: string;
@@ -84,6 +85,7 @@ export type StoryboardGeneratorHandoffDraft = {
   directions?: string[];
   cuts?: number[];
   layout?: StoryboardLayout;
+  sheetAspect?: number;
   plannedFraming?: string[];
   soundByShot?: string[];
   revision?: string;
@@ -159,7 +161,7 @@ function resolveStoryboardOrientationFromContext(
   if (context.aspectRatio === '9:16') return 'portrait';
   if (context.aspectRatio === '16:9') return 'landscape';
   if (typeof context.width === 'number' && typeof context.height === 'number' && context.width > 0 && context.height > 0) {
-    return context.height > context.width ? 'portrait' : 'landscape';
+    return isPortraitStoryboardSize(context.width, context.height) ? 'portrait' : 'landscape';
   }
   return null;
 }
@@ -235,6 +237,8 @@ export function extractStoryboardGeneratorDraftFromPrompt(
     action: normalizeDraftField(extractPromptLine(source, 'Action')),
     dialogue,
     ...(source.split('\n').includes(VISUAL_BOARD_MARKER) ? { layout: 'visual' as const } : {}),
+    ...(/^(?:Exactly 6 equal frames in 3|Exactly 8 equal frames in 4) rows of 2\./m.test(source) &&
+      { sheetAspect: 5 / 12 }),
     ...(revision ? { revision } : {}),
     ...(cuts ? { cuts } : {}),
     ...(plannedFraming.some(Boolean) ? { plannedFraming } : {}),
@@ -251,6 +255,7 @@ export function buildStoryboardGeneratorPrompt(options: Omit<BuildStoryboardGene
   targetModel: StoryboardGeneratorTargetModel | 'universal';
 }): string {
   const destination = getStoryboardVideoTarget(options.targetModel);
+  const sheetAspect = options.width && options.height ? options.width / options.height : options.sheetAspect;
   const general = options.targetModel === 'universal';
   if (!destination && !general) throw new Error('Unsupported storyboard destination.');
   const subject = truncatePromptPart(stripFinalSentencePunctuation(normalizeOptionalText(options.subject)), STORYBOARD_GENERATOR_SUBJECT_MAX_CHARS);
@@ -267,13 +272,14 @@ export function buildStoryboardGeneratorPrompt(options: Omit<BuildStoryboardGene
       ? 'Use @Image1 as the storyboard reference and shot plan only.'
       : `Follow the uploaded storyboard reference image (${destination?.cue}) as the structural guide for the video.`,
     ...(isKling ? ['Use the storyboard shot plan as text direction.'] : []),
-    ...(options.layout === 'visual' && isGridCount(options.frameCount) ? [visualBoardOrder(options.frameCount, options.orientation === 'portrait')] : []),
+    ...(options.layout === 'visual' && isGridCount(options.frameCount) ? [visualBoardOrder(options.frameCount, options.orientation === 'portrait', sheetAspect)] : []),
     `Follow the ${options.frameCount} panels in shot order. Match framing, camera moves, action and dialogue timing. Keep the subject and setting consistent.`,
     hasStartFrame && isKling
       ? 'Start from the attached clean first frame, full screen.'
       : 'Start the video with a clean full-screen shot.',
     'Do not reproduce storyboard labels, numbers, captions, borders or grids. Show one scene at a time.',
   ];
+  if (options.orientation === 'portrait') lines.push('Compose for 9:16. Keep the full action and setting in view. Preserve space around faces and hands.');
   const audio = (options.soundByShot ?? []).slice(0, Math.min(8, options.frameCount)).map(normalizePromptLine);
   const audioLength = audio.reduce((total, row) => total + row.length, 0);
   const audioRatio = options.exactAudio ? 1 : Math.min(1, STORYBOARD_GENERATOR_DIALOGUE_MAX_CHARS / Math.max(1, audioLength));
@@ -282,7 +288,7 @@ export function buildStoryboardGeneratorPrompt(options: Omit<BuildStoryboardGene
   if (subject) parts.push(['Subject summary: ', subject]);
   if (action) parts.push(['Action summary: ', action]);
   const count = options.frameCount;
-  const cells = isGridCount(count) ? storyboardGrid(count, options.orientation === 'portrait').cells : [];
+  const cells = isGridCount(count) ? storyboardGrid(count, options.orientation === 'portrait', sheetAspect).cells : [];
   const cuts = isGridCount(count) ? storyboardCuts(count, options.durationSec, options.cuts) : null;
   for (let index = 0; index < Math.min(8, count); index++) {
     const cell = cells[index];

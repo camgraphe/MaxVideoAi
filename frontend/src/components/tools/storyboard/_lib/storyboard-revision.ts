@@ -4,8 +4,9 @@ import type { StoryboardGeneratorHandoffDraft } from '@/lib/storyboard-generator
 
 // A selected board and its prompt are a pair. Unsaved fields in the builder
 // belong to the next board, including when a historical board has no metadata.
-export function storyboardSnapshot(draft: StoryboardGeneratorHandoffDraft | null | undefined, portrait: boolean) {
+export function storyboardSnapshot(draft: StoryboardGeneratorHandoffDraft | null | undefined, portrait: boolean, sheetAspect = draft?.sheetAspect) {
   return {
+    sheetAspect,
     structured: Boolean(draft?.frameCount && isGridCount(draft.frameCount) && isStoryboardDuration(draft.durationSec)),
     sequence: draft?.sequence,
     script: draft?.script,
@@ -52,7 +53,7 @@ export function storyboardRevisionPrompt(board: ReturnType<typeof storyboardSnap
     edit.trim().replace(/\s+/g, ' ').slice(0, 1200),
     updated.length && `Use the new shot directions for shots ${updated.join(', ')} in place of earlier actions.`,
   ].filter(Boolean).join(' ');
-  const grid = isGridCount(board.frameCount) ? storyboardGrid(board.frameCount, board.orientation === 'portrait') : undefined;
+  const grid = isGridCount(board.frameCount) ? storyboardGrid(board.frameCount, board.orientation === 'portrait', board.sheetAspect) : undefined;
   const targets = panels?.map(number => {
     const cell = grid?.cells[number - 1];
     return cell ? `panel ${number} (row ${cell.y + 1}, column ${cell.x + 1})` : '';
@@ -62,7 +63,7 @@ export function storyboardRevisionPrompt(board: ReturnType<typeof storyboardSnap
     board.orientation === 'portrait' ? 'Format: Portrait 9:16.' : 'Format: Landscape 16:9.',
     `Use ${board.frameCount} clearly separated panels. Preserve the existing layout, notes, cast, and visual style unless the edit requests a change.`,
     board.layout === 'visual' && VISUAL_BOARD_MARKER,
-    board.layout === 'visual' && isGridCount(board.frameCount) && visualBoardOrder(board.frameCount, board.orientation === 'portrait'),
+    board.layout === 'visual' && isGridCount(board.frameCount) && visualBoardOrder(board.frameCount, board.orientation === 'portrait', board.sheetAspect),
     isGridCount(board.frameCount) && shotTimingLine(board.frameCount, board.durationSec, board.cuts),
     board.subject && `Subject: ${board.subject}.`,
     board.action && `Action: ${board.action}.`,

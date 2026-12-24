@@ -8,7 +8,7 @@ import { ArrowLeft, ArrowRight, History, Play } from 'lucide-react';
 import type { StoryboardRecentOutput } from '../_hooks/useStoryboardRecentOutputs';
 import type { StoryboardCopy } from '../_lib/storyboard-workspace-copy';
 import type { StoryboardSequence } from '@/lib/storyboard-sequence';
-import { isGridCount } from '@/lib/storyboard-grid';
+import { isGridCount, storyboardCellAspect } from '@/lib/storyboard-grid';
 
 export function boardHeading(label: string, duration: number, sequence?: Pick<StoryboardSequence, 'number' | 'startSec'>) {
   const start = sequence?.startSec ?? 0;
@@ -28,9 +28,11 @@ export function StoryboardContinuationPreview({ previous, copy, duration, onBack
   const startSec = (sequence?.startSec ?? 0) + (prior?.durationSec ?? 10);
   const number = (sequence?.number ?? 1) + 1;
   const count = prior?.frameCount ?? 6;
+  const sheetAspect = previous.width && previous.height ? previous.width / previous.height : prior?.sheetAspect;
+  const aspectRatio = isGridCount(count) ? storyboardCellAspect(count, portrait, sheetAspect) : undefined;
   return <section className={v.preceding}>
-    <div className={v.previousImage}>
-      {isGridCount(count) && prior?.layout === 'visual' ? <StoryboardFrame count={count} index={count - 1} portrait={portrait}
+    <div className={v.previousImage} style={{ aspectRatio }}>
+      {isGridCount(count) && prior?.layout === 'visual' ? <StoryboardFrame count={count} index={count - 1} portrait={portrait} sheetAspect={sheetAspect}
         src={previous.url} label={copy.lastShot + ' ' + count}/> : <img alt={copy.lastShot} src={previous.url}/>}
     </div>
     <p><strong>{boardHeading(copy.boardLabel, duration, { number, startSec })}</strong><br/>{copy.continueHelp}</p>
@@ -60,7 +62,8 @@ export function StoryboardSequenceNav({ copy, sequence, currentJobId, boards, ou
   const next = currentJobId ? outputs.filter(item => item.storyboard?.sequence?.previousJobId === currentJobId && item.jobId && !item.storyboard.sequence.revisesJobId) : [];
   if (boards.length < 2 && !previous && !next.length && !revisions) return null;
   const playable = boards.length > 1 && boards[0].number === 1 && boards.every(b => b.visual);
-  return <nav className={v.sequence} aria-label={copy.series}>
+  const simple = playable && boards.length <= 3 && !previous && !revisions && !next.length;
+  return <nav className={v.sequence} data-board-rail={simple} aria-label={copy.series}>
     {boards.length > 1 && <div ref={scroller} className={v.track}>
       {boards.map(b => <button key={b.jobId} type="button" disabled={disabled || b.jobId === currentJobId}
         aria-label={`${copy.boardLabel} ${b.number}`} aria-current={b.jobId === currentJobId ? 'step' : undefined}

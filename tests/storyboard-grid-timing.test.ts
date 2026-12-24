@@ -2,11 +2,11 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { join } from 'node:path';
 import sharp from 'sharp';
-import { storyboardGrid, visualBoardSize } from '../frontend/lib/storyboard-grid';
+import { isNativeVisualBoard, isPortraitStoryboardSize, storyboardCellAspect, storyboardGrid, visualBoardSize } from '../frontend/lib/storyboard-grid';
 import { storyboardCuts, changeStoryboardCut, validStoryboardCuts, shotTime } from '../frontend/lib/storyboard-timing';
 import { reviewStoryboardPrompt } from '../frontend/src/components/tools/storyboard/_lib/storyboard-review';
 import { buildStoryboardPrompt } from '../frontend/src/components/tools/storyboard/_lib/storyboard-prompt';
-import { getStoryboardOutputConfig, getStoryboardTemplatePath } from '../frontend/src/components/tools/storyboard/_lib/storyboard-templates';
+import { getStoryboardOutputConfig, getStoryboardTemplatePath, storyboardImageDimensions } from '../frontend/src/components/tools/storyboard/_lib/storyboard-templates';
 import { buildStoryboardGeneratorHandoff, buildStoryboardGeneratorPrompt, extractStoryboardGeneratorDraftFromPrompt, parseStoryboardGeneratorHandoff } from '../frontend/lib/storyboard-generator-handoff';
 import { canApplyStoryboardEdit, selectedShotEdits, storyboardRevisionPrompt, storyboardSnapshot } from '../frontend/src/components/tools/storyboard/_lib/storyboard-revision';
 import { buildStoryboardShotPlan } from '../frontend/src/components/tools/storyboard/_lib/storyboard-shot-plan';
@@ -21,7 +21,8 @@ for (const orientation of ['portrait', 'landscape'] as const) {
     const { columns, rows, cells } = storyboardGrid(frameCount, portrait);
     test(`${orientation} ${frameCount} has equal cells and dividers matching the printed mask`, async () => {
       assert.equal(columns * rows, frameCount);
-      assert.equal(portrait ? columns : rows, 2);
+      assert.equal(rows, 2);
+      assert.equal(columns, frameCount / 2);
       const path = getStoryboardTemplatePath(frameCount, orientation, 'visual');
       const { data, info } = await sharp(join('frontend/public', path)).greyscale().raw().toBuffer({ resolveWithObject: true });
       const { width, height } = visualBoardSize(frameCount, portrait, 1536);
@@ -31,6 +32,7 @@ for (const orientation of ['portrait', 'landscape'] as const) {
       assert.equal(height % rows, 0);
       const w = width / columns, h = height / rows;
       assert.equal(h > w, portrait);
+      if (portrait) assert.equal(w * 16, h * 9);
       cells.forEach(({ x, y }, i) => {
         assert.equal(y * columns + x, i);
         const mid = Math.floor(y * h + h / 2) * width + x * w;
@@ -43,7 +45,14 @@ for (const orientation of ['portrait', 'landscape'] as const) {
         const [edge1, edge2] = resolution.split('x').map(Number);
         const size = customImageSize ?? { width: edge1, height: edge2 };
         assert.ok(validateGptImage26Dimensions(size));
+        assert.ok(isNativeVisualBoard(frameCount, size.width, size.height));
+        assert.equal(isPortraitStoryboardSize(size.width, size.height), portrait);
+        const dimensions = storyboardImageDimensions(frameCount, orientation, tier);
+        assert.equal(dimensions?.shot, `${size.width / columns} × ${size.height / rows}`);
+        assert.equal(dimensions?.sheet, `${size.width} × ${size.height}`);
+        assert.ok(Math.abs(storyboardCellAspect(frameCount, portrait, size.width / size.height) - w / h) < 1e-10);
         assert.equal(size.width * height, size.height * width);
+        if (portrait) assert.equal(size.width * rows * 16, size.height * columns * 9);
         assert.equal(size.width % columns, 0);
         assert.equal(size.height % rows, 0);
       }
@@ -56,6 +65,13 @@ for (const orientation of ['portrait', 'landscape'] as const) {
         dialogue: 'Wait!', style: 'cinema', targetModel: 'seedance', directions: scene.directions, templateReference: true,
       } as const;
       const prompt = buildStoryboardPrompt({ ...input, shotPlan: buildStoryboardShotPlan(input) });
+      if (portrait) {
+        const image = storyboardImagePrompt(prompt);
+        assert.match(image, /Recompose for the tall frame/);
+        assert.match(image, /Never center-crop/);
+        assert.match(image, /two-row template/);
+        assert.ok(image.includes(`Exactly ${frameCount} equal frames in 2 rows of ${frameCount / 2}`));
+      }
       const draft = extractStoryboardGeneratorDraftFromPrompt(prompt);
       assert.deepEqual(draft.cuts, cuts);
       const edited = storyboardRevisionPrompt(storyboardSnapshot(draft, portrait), 'Use a red bag.');
@@ -190,4 +206,27 @@ test('timed manual notes do not pin the example scene when the subject changes',
   const typed = reviewStoryboardPrompt({ base, text: base.replace('A courier', 'My actor.') }, next, 6);
   assert.match(typed.prompt, /My actor\./);
   assert.doesNotMatch(typed.prompt, /courier|chess player/);
+});
+
+test('previous two-column portrait jobs keep their physical layout through revisions and exports', () => {
+  for (const count of [6, 8] as const) {
+    for (const [width, height] of [[800, 1920], [1600, 3840]]) {
+      const draft = extractStoryboardGeneratorDraftFromPrompt([
+        'Create one storyboard reference image for a 10s AI video.',
+        'Format: Portrait 9:16 video storyboard.',
+        `Use ${count} clearly separated panels with consistent continuity across the board.`,
+        'Board layout: visual only.',
+        `Exactly ${count} equal frames in ${count / 2} rows of 2. Read left to right across each row, from the top row to the bottom.`,
+      ].join('\n'));
+      assert.ok(isNativeVisualBoard(count, width, height));
+      assert.equal(draft.sheetAspect, width / height);
+      const board = storyboardSnapshot(draft, true);
+      const edit = storyboardRevisionPrompt(board, 'Move the camera back.', [3]);
+      assert.match(edit, /panel 3 \(row 2, column 1\)/);
+      const prompt = buildStoryboardGeneratorPrompt({ ...board, targetModel:'happywan' });
+      assert.ok(prompt.includes(`panel ${count}, row ${count / 2} col 2`));
+      assert.ok(prompt.includes('panel 3, row 2 col 1'));
+      assert.equal(storyboardCellAspect(count, true, draft.sheetAspect), (width / 2) / (height / (count / 2)));
+    }
+  }
 });

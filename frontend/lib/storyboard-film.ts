@@ -66,7 +66,8 @@ function matchesFilmClock(prompt: string, sheets: StoryboardFilmSheet[]) {
   let index = 0;
   let start = 0;
   for (const [i, sheet] of sheets.entries()) {
-    const grid = storyboardGrid(sheet.frameCount, sheet.aspectRatio === '9:16');
+    const grid = storyboardGrid(sheet.frameCount, sheet.aspectRatio === '9:16',
+      sheet.width && sheet.height ? sheet.width / sheet.height : undefined);
     const cuts = [0];
     for (const [j, cell] of grid.cells.entries()) {
       const row = rows[index++];
@@ -87,6 +88,7 @@ type Part = {
   prompt: string;
   suggested: string;
   portrait: boolean;
+  sheetAspect?: number;
 };
 
 export function filmTimes(durations: number[]) {
@@ -110,13 +112,14 @@ export function storyboardFilmPrompt(parts: Part[]): string | undefined {
     `Create one ${duration}s film using the ${parts.length} storyboard references in order. Each time range identifies the image and exact panel.`,
     'Cut to one full-screen shot at a time. Preserve identity, eyelines, screen direction and continuity between boards. Never display the grids, borders, captions, shot numbers or timing marks.',
   ];
+  if (parts[0].portrait) lines.push('Compose each shot for 9:16. Retain the full action, the setting and space around faces and hands.');
   let shot = 0;
   for (const [i, part] of parts.entries()) {
     const count = part.cuts.length - 1;
     if (!isGridCount(count) || !validStoryboardTiming(count, part.cuts)) return;
     const { start, end } = ranges[i];
     const image = 'Image ' + (i + 1);
-    const grid = storyboardGrid(count, part.portrait);
+    const grid = storyboardGrid(count, part.portrait, part.sheetAspect);
     lines.push('', `${image} · ${start}–${end} s · ${grid.columns} columns × ${grid.rows} rows, left to right then top to bottom.`);
     const absolute = part.cuts.map(value => (start * 10 + Math.round(value * 10)) / 10);
     const original = part.suggested.split('\n');

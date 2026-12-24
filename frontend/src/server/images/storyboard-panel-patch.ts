@@ -3,7 +3,7 @@ import { query } from '@/lib/db';
 import { normalizeMediaUrl } from '@/lib/media';
 import { getStorageObjectBuffer, ownedMediaStorageKeyForUrl } from '@/server/storage';
 import { validateGptImage26Dimensions } from '@/lib/image/gptImage26Dimensions';
-import { isGridCount, storyboardGrid } from '@/lib/storyboard-grid';
+import { isGridCount, storyboardGridFromSize } from '@/lib/storyboard-grid';
 import { validBoardJobId, validStoryboardPanels } from '@/lib/storyboard-sequence';
 import { findCommittedStoryboardOriginals, storyboardDigest } from './openai-image-references';
 import { storyboardPanelInteriors } from './storyboard-panel-gutters';
@@ -28,7 +28,7 @@ export async function applyStoryboardPatch(source: Buffer, replacement: Buffer, 
   if (base.info.width !== width || base.info.height !== height || base.info.channels !== 4) {
     throw new Error('The storyboard geometry has changed.');
   }
-  const { cells, columns, rows } = storyboardGrid(count, height > width);
+  const { cells, columns, rows } = storyboardGridFromSize(count, width, height);
   const { render } = patch;
   // A retry uses the layout pinned on the private receipt, even if the
   // editor's choice of output shape changes in a future release.

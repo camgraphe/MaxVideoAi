@@ -89,18 +89,21 @@ export function buildStoryboardPrompt(input: StoryboardPromptInput): string {
 
   return [
     `Create one storyboard reference image for a ${input.durationSec}s AI video.`,
-    visual ? `Format: ${orientation === 'portrait' ? 'Portrait 9:16' : 'Landscape 16:9'} video storyboard. Fill each cell completely and keep key action centered for the final video crop.` : orientationGuidance,
+    visual ? `Format: ${orientation === 'portrait' ? 'Portrait 9:16' : 'Landscape 16:9'} video storyboard. Compose the full scene within each cell. Leave space around the action and room in the direction of movement.` : orientationGuidance,
     `Use ${input.frameCount} clearly separated panels with consistent continuity across the board.`,
     isGridCount(input.frameCount) ? shotTimingLine(input.frameCount, input.durationSec, input.cuts) : null,
     visual ? VISUAL_BOARD_MARKER : null,
     visual && isGridCount(input.frameCount) ? visualBoardOrder(input.frameCount, orientation === 'portrait') : null,
+    visual && orientation === 'portrait'
+      ? 'Each picture is 9:16. Use the two-row template for the sheet. Recompose for the tall frame. Step back to include the setting, all participants and their actions. Stage movement in depth. Keep heads, hands and key objects clear of edges. Preserve a wide view of the location. Use a closer view only for a motivated detail or reaction. Never center-crop a wide reference.'
+      : null,
     input.templateReference && visual
       ? 'The first reference is an exact layout mask. Replace each grey rectangle with one edge-to-edge film still. Keep every divider in its original position, including the thin dark gutters. Use all the frames exactly once.'
       : input.templateReference
         ? `Use the first reference image as a blank ${orientation} storyboard structure template. Fill the ${STORYBOARD_THUMBNAIL_ASPECT_LABELS[orientation]} thumbnail area in every panel with artwork, preserve the panel count, grid, gutters, orientation, aspect ratio, board boundaries, and the metadata rows below each thumbnail.`
         : null,
     visual
-      ? 'Each frame captures the next decisive action. Advance the story, changing staging, scale or viewpoint between shots. Keep direction of travel consistent. No text, numbers, times, logos, captions, speech bubbles or empty space.'
+      ? 'Each frame captures the next decisive action. Advance the story, changing staging, scale or viewpoint between shots. Keep direction of travel consistent. No text, numbers, times, logos, captions, speech bubbles or blank panels.'
       : `Under every thumbnail, fill exactly these metadata rows: ${STORYBOARD_PANEL_METADATA_FIELDS.join(', ')}. Keep each row short, practical, and readable.`,
     `Subject: ${punctuate(subject)}`,
     action ? `Action: ${punctuate(action)}` : null,

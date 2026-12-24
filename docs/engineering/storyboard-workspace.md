@@ -29,8 +29,15 @@ Only those exact watch pages link back to this study.
 A fresh workspace opens a blank grid beside one Milo thread. Its controls
 and menu use the same shell and assistant components as Create. An explicit
 `?example=high-tide` loads the example. Adding `&revision=rescue&film=45`
-opens all three six-panel boards, in either format. The Key and Open Water
-illustrations come from the `--continue` mode of the same preparation script.
+opens all three six-panel boards. Add `&orientation=portrait` to open the
+vertical version. The landscape sequels come from `--continue key.png gate.png`.
+For portrait use `--portrait-sheets opening.png pair.png key.png gate.png four.png eight.png`.
+The source art is composed for each grid, with the two replacement stills
+side by side. The script checks aspect ratio before resizing a complete sheet.
+It never extracts the center of a landscape image to fill a phone frame.
+A lossless WebP retains the other four frames byte for byte after decoding.
+Only the pinned local illustrations may use the 3 MiB allowance in the
+Milo demonstration reader. The 16 MiB shared perception limit still applies.
 Local playback uses the actual cut positions. Browsing, retiming or comparing
 the illustrated edits never calls a generation endpoint. On an explicit login, `useStoryboardGuestDraft` stages only
 validated brief text and settings for one-time continuation. The login
@@ -72,10 +79,22 @@ in the editor. Milo retains its own existing status and approval flow.
 Storyboard Maker sends boards and edits to GPT Image 2.6 Sunburst
 through the direct OpenAI Images provider. A new board always requests
 one image. Choosing the destination cannot add an opening generation.
-HD four-shot boards use 2048 × 1152 or the transposed size.
-Six and eight-shot image-only sheets use 1920 × 800 or 3840 × 1600, transposed
-in portrait. The generation quote and request both use the same template and
-output size. The video format remains 16:9 or 9:16 independently of the sheet. The estimate and reservation both use the active
+The visible choices Standard, Detail and Ultra map to the existing internal
+tier keys `hd`, `4k` and `ultra`. Detail and Ultra use the same dimensions,
+with different provider quality settings. The pricing disclosure shows
+sheet and individual frame sizes. The sheet ratio depends on the shot count,
+while the film stays 16:9 or 9:16. Quote and generation use the same size.
+
+| Format and shots | Standard sheet | Detail or Ultra sheet | Standard / Detail single shot |
+| --- | --- | --- | --- |
+| 16:9 · 4 | 2048 × 1152 | 3840 × 2160 | 1024 × 576 / 1920 × 1080 |
+| 16:9 · 6 | 1920 × 800 | 3840 × 1600 | 640 × 400 / 1280 × 800 |
+| 16:9 · 8 | 1920 × 800 | 3840 × 1600 | 480 × 400 / 960 × 800 |
+| 9:16 · 4 | 1152 × 2048 | 2160 × 3840 | 576 × 1024 / 1080 × 1920 |
+| 9:16 · 6 | 1296 × 1536 | 2160 × 2560 | 432 × 768 / 720 × 1280 |
+| 9:16 · 8 | 1296 × 1152 | 2592 × 2304 | 324 × 576 / 648 × 1152 |
+
+The estimate and reservation both use the active
 native tariff cell and the Storyboarder product rule with the historical customer
 price as a floor. OpenAI's published output component is the pre-generation
 supplier estimate. Prompt and reference input tokens are recorded from the
@@ -103,17 +122,26 @@ pinned bundled template. The server verifies owned originals against storage
 before preparing their signed URLs. A historical Storyboard image can also be
 read from its completed, owned job if the original output projection is absent.
 Whole-sheet edits retain the historical price floor for the verified
-original. For smaller replacements, the compatibility floor follows the
-rendered region, capped at the original's floor. The native output tariff
-and the existing commercial edit policy apply independently. Both paths
-use one full original as a continuity reference.
+original. For grouped replacements, the compatibility floor takes the
+highest historical band among the selected group and its smaller subsets,
+capped at the full sheet's band. This prevents a square two-shot replacement
+from costing more than a three-shot strip because of the old aspect bands.
+Only the actual replacement raster enters the native output tariff.
+The historical comparison needs no new calls. Each path uses one full
+original as a continuity reference and the existing commercial edit policy.
 
 ## Grids, shot timing and review
 
 `frontend/lib/storyboard-grid.ts` owns all cell coordinates. Read left to
-right, top to bottom. Landscape has two rows, portrait has two columns. The
-`visual` layout creates equal full-bleed stills. The editor offers this
-layout for all new boards. Retain the `annotated` geometry for reading
+right, top to bottom. All new sheets have two rows and 2, 3 or 4 columns.
+Six phone shots make a 27:32 sheet. Eight phone shots yield a slightly
+horizontal 9:8 sheet. Always read the board metadata and native dimensions,
+including in the retouch path and opening crop. Height alone cannot identify
+the film format. A prior 5:12 vertical sheet retains its original two columns.
+Every viewer, video prompt, edit and export needs the same per-sheet map,
+including a series spanning both layouts. The preview displays the full
+cell. Its desktop monitor follows the playhead. Cut labels stay outside the
+image. The `visual` layout creates equal full-bleed stills for all new boards. Retain the `annotated` geometry for reading
 and editing historical boards without a visual marker. Regenerate the six visual masks with
 `pnpm --prefix frontend exec tsx scripts/prepare-storyboard-grids.ts`.
 The pinned template is a structural reference. A generated divider may
@@ -305,13 +333,11 @@ A clean, native 4, 6 or 8-shot result can supply the opening without
 another generation. `storyboard-opening.ts` computes the same centered
 rectangle for the export preview and for the server. It stays inside the
 first panel, excluding its inner dividers, and follows the requested 16:9
-or 9:16 format. Only an eight-shot HD sheet requires enlargement to meet
-the [300 px minimum](https://fal.ai/models/kling/v4.5-preview/image-to-video/api).
-The editor labels that case. Existing users can still explicitly purchase
-a separate HD image in Advanced. Opening Advanced requests the optional
-bundle for the selected tier. The surcharge comes from the same
-`storyboard_kling_first_frame_total_cents` metadata as the total when
-selected. This original takes priority if present.
+or 9:16 format. The eight-shot Standard landscape and older transposed
+versions require enlargement to meet the
+[300 px minimum](https://fal.ai/models/kling/v4.5-preview/image-to-video/api).
+The editor labels that case. A separate original included with an old
+purchase takes priority when present. New exports do not purchase a frame.
 
 Only confirming Open in Create can request a crop. `POST /api/tools/storyboard/frame`
 accepts one job ID. It uses the same reference consent and account checks as

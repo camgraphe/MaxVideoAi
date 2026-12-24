@@ -48,7 +48,7 @@ export function buildStoryboardFilmPreview({ boards, cut, outputs, review, demo,
   const playback = storyboardPlayback(boards);
   if (!playback) return;
   const sheets: StoryboardFilmSheet[] = [];
-  const parts: { cuts:number[]; portrait:boolean; prompt:string; suggested:string }[] = [];
+  const parts: { cuts:number[]; portrait:boolean; sheetAspect?:number; prompt:string; suggested:string }[] = [];
   let audio = false;
   const active = demo ? demo.sampleNumber : boards.length;
   const destination = isHappyWanEngineId(cut.target) ? cut.target : 'happywan';
@@ -64,7 +64,7 @@ export function buildStoryboardFilmPreview({ boards, cut, outputs, review, demo,
     } : output ? output.storyboard ?? undefined : undefined;
     if (!saved && row.number !== active) return;
     const board = storyboardSnapshot({ ...saved, frameCount:row.count, layout:'visual', orientation, directions:row.directions,
-      cuts:row.cuts, durationSec:row.end - row.start }, row.portrait);
+      cuts:row.cuts, durationSec:row.end - row.start }, row.portrait, row.sheetAspect);
     const edits = review.forBoard(version);
     const current = row.number === active;
     const script = current ? cut.savedScript : scriptForBoard(board, edits);
@@ -72,7 +72,7 @@ export function buildStoryboardFilmPreview({ boards, cut, outputs, review, demo,
       board, script, review:edits, destination, allowOpeningOnly:false,
     });
     audio ||= Boolean(section.generateAudio ?? section.includesSound);
-    parts.push({ cuts:row.cuts, portrait:row.portrait, prompt:section.prompt, suggested:section.suggested });
+    parts.push({ cuts:row.cuts, portrait:row.portrait, sheetAspect:row.sheetAspect, prompt:section.prompt, suggested:section.suggested });
     const dimensions = page ? storyboardSampleSheet(6, row.portrait) : output || undefined;
     sheets.push({ imageUrl:row.src, aspectRatio:row.portrait ? '9:16' : '16:9',
       frameCount:row.count, durationSec:row.end - row.start, width:dimensions?.width, height:dimensions?.height,

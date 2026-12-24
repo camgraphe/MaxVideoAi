@@ -5,7 +5,7 @@ import { isStoryboardDuration } from '@/lib/storyboard-timing';
 import { readStoryboardScript, type StoryboardScript } from '@/lib/storyboard-script';
 import { extractStoryboardGeneratorDraftFromPrompt } from '@/lib/storyboard-generator-handoff';
 import { storyboardRetouchLayout, type StoryboardRetouchLayout } from '@/lib/storyboard-retouch';
-import { isGridCount, type GridCount } from '@/lib/storyboard-grid';
+import { isGridCount, isPortraitStoryboardSize, type GridCount } from '@/lib/storyboard-grid';
 import { STORYBOARD_SOURCE, STORYBOARD_EDIT_SOURCE, STORYBOARD_IMAGE_ENGINE_ID } from '@/lib/storyboard-pricing';
 import { linkedStoryboardSequence, readStoryboardSequence, validBoardJobId, validStoryboardPanels, type StoryboardSequence } from '@/lib/storyboard-sequence';
 import type { StoredAssetInfo } from './image-reference-normalization';
@@ -91,7 +91,7 @@ export async function prepareStoryboardOperation({
   if (!validStoryboardPanels(operation.panels, count) || outputFormat !== 'png' || !info.storyboardDigest ||
     !outputSize || outputSize.width < info.width || outputSize.height < info.height ||
     outputSize.width * info.height !== outputSize.height * info.width ||
-    (prior.orientation && (prior.orientation === 'portrait') !== (info.height > info.width)) ||
+    (prior.orientation && (prior.orientation === 'portrait') !== isPortraitStoryboardSize(info.width, info.height)) ||
     info.width * info.height > 8_294_400) reject();
   const render = operation.render && prior.layout === 'visual'
     ? storyboardRetouchLayout(info, { frameCount: count, quantity: operation.panels.length }) : undefined;
