@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { buildSitemapIndexXml } from '@/lib/sitemapData';
+import { sitemapReleaseHeaders } from '@/server/sitemaps/release';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -22,6 +23,7 @@ export async function GET() {
       status: 200,
       headers: {
         'Content-Type': 'application/xml; charset=UTF-8',
+        ...sitemapReleaseHeaders(process.env.VERCEL_GIT_COMMIT_SHA),
         'Cache-Control': 'public, max-age=3600, stale-while-revalidate=86400',
         'CDN-Cache-Control': 'public, max-age=3600, stale-while-revalidate=86400',
         'X-Sitemap-Index-Count': String(sitemapCount),
