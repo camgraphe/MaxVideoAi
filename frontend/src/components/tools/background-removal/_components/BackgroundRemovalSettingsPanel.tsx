@@ -55,7 +55,9 @@ export function BackgroundRemovalSettingsPanel(props: {
 
   const hint = localize('Only WebM VP9 can keep the background transparent.', 'Seul WebM VP9 conserve la transparence.', 'Solo WebM VP9 conserva la transparencia.');
   const detail = transparent
-    ? localize('Other formats start with a green background.', 'Les autres formats passent sur fond vert par défaut.', 'Los otros formatos usan verde por defecto.')
+    ? props.isAuthenticated
+      ? localize('Players that ignore alpha may show the original background.', 'Un lecteur qui ignore le canal alpha peut afficher le fond d’origine.', 'Un reproductor que ignore el canal alfa puede mostrar el fondo original.')
+      : localize('Other formats start with a green background.', 'Les autres formats passent sur fond vert par défaut.', 'Los otros formatos usan verde por defecto.')
     : gif ? localize('GIF has no audio.', 'Le GIF est muet.', 'El GIF no tiene sonido.')
     : localize('The selected color stays in the video.', 'La couleur choisie reste dans la vidéo.', 'El color elegido queda en el video.');
   return <fieldset disabled={props.running} className="order-3 min-w-0 w-full">

@@ -92,6 +92,7 @@ export async function persistBackgroundRemovalOutput(params: Expected & {
     const createThumbnail = mime === 'image/gif' ? createUploadImageThumbnail : createUploadVideoThumbnail;
     const thumbUrl = await createThumbnail({
       data: buffer,
+      decodeVp9Alpha: params.transparent && outputCodec === 'webm_vp9',
       userId,
       fileName: `background-removal-${engineId}`,
     }).catch(() => null);
@@ -119,7 +120,7 @@ export async function persistBackgroundRemovalOutput(params: Expected & {
     return {
       ...output, width, height, durationSec,
       url: upload.url,
-      thumbUrl: thumbUrl ?? output.thumbUrl ?? null,
+      thumbUrl: thumbUrl ?? (params.transparent ? null : output.thumbUrl ?? null),
       mimeType: mime,
       assetId,
       source: 'background-removal',

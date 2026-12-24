@@ -388,6 +388,11 @@ the same settings. The local example does not call either paid endpoint.
   selected color. MP4, MOV, MKV and GIF require a solid background. GIF is
   silent. Verify the returned container, codec, alpha declaration, duration and
   sound before publishing. Retain the legacy ProRes cleanup rules.
+- For a transparent WebM, create the still with the libvpx VP9 decoder and
+  retain its alpha in a WebP thumbnail. A native VP9 decode or JPEG can
+  show the original scene. Never substitute the provider's opaque poster.
+  The original WebM is a compositing asset. Players ignoring alpha may
+  show the underlying video, so explain this before confirmation.
 - The photo result uses the Bria mask on the oriented original. Reject masks
   with mismatched dimensions or missing alpha, preserve source transparency and
   clear RGB under fully transparent pixels. Save only the processed PNG and

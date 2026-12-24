@@ -163,7 +163,9 @@ test('background removal shows a still when empty, while importing and after ren
     for (const option of await format.locator('option:not([value=webm_vp9])').allTextContents()) assert.match(option,/Fond uni/);
     await format.selectOption('webm_vp9');
     await expect(page.getByRole('button', {name:'Transparent',exact:true})).toHaveAttribute('aria-pressed','true');
+    await expect(page.locator('#cutout-export-note')).toContainText('canal alpha');
     await format.selectOption('webm_vp9_solid');
+    await expect(page.locator('#cutout-export-note')).not.toContainText('canal alpha');
     await expect(page.getByRole('button', {name:'Vert',exact:true})).toHaveAttribute('aria-pressed','true');
     assert.equal(await format.locator('option[value="avi_h264"]').count(), 0);
     await format.selectOption('gif');

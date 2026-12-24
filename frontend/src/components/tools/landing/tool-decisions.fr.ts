@@ -23,7 +23,7 @@ export const decisionsFr: Decisions = {
   },
   'background-removal': {
     question: 'Comment obtenir une vidéo sur fond transparent ?',
-    answer: 'Choisissez un fond transparent dans l’outil de détourage de MaxVideoAI et exportez en WebM avec alpha. Placez la vidéo sur un fond vif dans votre logiciel de montage. Certains lecteurs affichent le transparent en noir.',
+    answer: 'Choisissez un fond transparent dans l’outil de détourage de MaxVideoAI et exportez en WebM VP9 avec alpha. Testez la vidéo sur un fond vif dans votre logiciel de montage. Les lecteurs qui ignorent le canal alpha peuvent afficher du noir ou le décor d’origine. Choisissez un fond uni si le décor doit rester masqué.',
     cases: [
       ['Incrustation web', 'Testez le WebM sur le fond du site et dans le navigateur prévu. Regardez les cheveux et les gestes rapides.'],
       ['Livraison MP4 ou MOV', 'Choisissez une couleur absente du sujet. Supprimez cette couleur par incrustation au montage.'],

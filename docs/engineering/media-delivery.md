@@ -572,6 +572,13 @@ production cold/warm measurements and Safari/iOS playback remain rollout checks.
 
 ## Original, thumbnail and preview are different contracts
 
+For transparent WebM VP9 cutouts, opt into `decodeVp9Alpha` on
+`createUploadVideoThumbnail`. Decode the separate alpha plane with
+libvpx and store a WebP poster through the usual thumbnail destination.
+Keep the original video for the download. Ordinary uploads and solid
+background exports keep the existing JPEG path. See
+`tests/background-removal-poster.test.ts`.
+
 - Keep the durable original URL available for downloads, editing and precise inspection. A presentation optimization must not silently substitute a low-resolution derivative in these actions.
 - Use a thumbnail sized for a grid or reference slot. A missing thumbnail is a repair condition; do not eagerly fetch a large original for every small tile.
 - Angle and Character Builder image pickers request `kind=image` from `/api/media-library/assets` through the shared media-library client. They load 30 items initially and expose a localized load-more control while the response has another cursor page. Upscale uses the same 30-item saved-asset pages and keeps its complementary generated-video jobs request on the initial load; loading another saved-asset page does not refetch those jobs. `LibraryImageThumbnail.client.tsx` displays stored `thumbUrl` directly and lazily, with exact-original fallback for absent or failed thumbnails. It must not proxy private/signed thumbnails through the public image optimizer or replace the original asset passed to selection/generation. `isLibraryImageAsset` supports legacy responses while rejecting explicit video/audio kinds. Both page and modal layouts of `AssetLibraryBrowser` use this reader for stored images and video posters; a poster fallback remains an image and must never load the original video as an image.
