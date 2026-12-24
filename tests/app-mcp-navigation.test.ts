@@ -82,9 +82,25 @@ test('Connect opens one localized assistant list and restores its trigger after 
         Object.defineProperty(event, 'pointerType', { value: pointerType });
         target.dispatchEvent(event);
       };
-      await act(async () => pointer('pointerover', 'touch', wrapper));
-      assert.ok(panel.hidden, 'touch movement does not open a hover menu');
+      const hover = async () => {
+        pointer('pointermove', 'mouse', trigger);
+        await new Promise(resolve => setTimeout(resolve, 220));
+      };
+      await act(async () => {
+        pointer('pointerover', 'touch', wrapper);
+        pointer('pointermove', 'touch', trigger);
+        pointer('pointerover', 'mouse', wrapper);
+        await new Promise(resolve => setTimeout(resolve, 220));
+      });
+      assert.ok(panel.hidden, 'touch or uncovering the trigger under a stationary mouse should keep Connect closed');
+      await act(async () => {
+        pointer('pointermove', 'mouse', trigger);
+        pointer('pointerout', 'mouse', wrapper, dom.window.document.body);
+        await new Promise(resolve => setTimeout(resolve, 220));
+      });
+      assert.ok(panel.hidden, 'returning from a dialog can cross Connect without covering the next control');
       await act(async () => pointer('pointerover', 'mouse', wrapper));
+      await act(hover);
       assert.equal(panel.hidden, false, 'desktop hover reveals assistants');
       assert.notEqual(dom.window.document.activeElement, link, 'hover does not steal keyboard focus');
       await act(async () => trigger.click());
@@ -92,6 +108,7 @@ test('Connect opens one localized assistant list and restores its trigger after 
       await act(async () => trigger.click());
       assert.ok(panel.hidden, 'the next deliberate click toggles it closed');
       await act(async () => pointer('pointerover', 'mouse', wrapper));
+      await act(hover);
       await act(async () => pointer('pointerout', 'mouse', trigger, panel));
       assert.equal(panel.hidden, false, 'moving into the attached panel keeps it open');
       await act(async () => {

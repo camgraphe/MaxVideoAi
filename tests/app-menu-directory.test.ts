@@ -56,11 +56,9 @@ if (role === 'visitor') {
   createRoot(root).render(tree);
 }`;
 
-async function checkWalletAfterDialog(page: Page) {
-  const wallet = page.locator('.app-wallet-trigger');
-  const prompt = page.locator('#wallet');
-  // Closing a full-height viewer can expose the wallet beneath a stationary mouse.
-  const point = await wallet.evaluate(el => {
+async function uncoverTrigger(page: Page, selector: string) {
+  // The viewer's close button can land directly above either header menu.
+  const point = await page.locator(selector).evaluate(el => {
     const r = el.getBoundingClientRect();
     const dialog = document.createElement('dialog');
     dialog.style.cssText = 'margin:0;max-width:none;max-height:none;width:100vw;height:100vh';
@@ -70,18 +68,29 @@ async function checkWalletAfterDialog(page: Page) {
     return { x: r.x + r.width / 2, y: r.y + r.height / 2 };
   });
   await page.mouse.click(point.x, point.y);
-  await expect(page.locator('.app-wallet-trigger:hover')).toBeVisible();
-  await expect(prompt, 'closing the viewer should leave its play button accessible').toHaveCount(0, { timeout: 800 });
+  await expect(page.locator(selector + ':hover')).toBeVisible();
+  return point;
+}
+
+async function checkHeaderAfterDialog(page: Page) {
   const now = Date.now();
   await page.clock.install({ time: now });
   await page.clock.pauseAt(now + 1000);
-  await page.mouse.move(point.x + 2, point.y);
-  await page.clock.runFor(40);
-  assert.equal(await prompt.count(), 0, 'moving through the wallet should not cover the next control');
-  await page.mouse.move(900, 600);
-  await page.clock.runFor(500);
-  assert.equal(await prompt.count(), 0, 'leaving the wallet cancels the pending prompt');
+  const menus = page.locator('#wallet, #app-header-connect-panel:visible');
+  for (const selector of ['.app-wallet-trigger', '.app-connect-trigger']) {
+    const point = await uncoverTrigger(page, selector);
+    await page.clock.runFor(500);
+    assert.equal(await menus.count(), 0, 'closing the viewer keeps its play button accessible');
+    await page.mouse.move(point.x + 2, point.y);
+    await page.clock.runFor(40);
+    assert.equal(await menus.count(), 0, 'moving through the header should not cover the next control');
+    await page.mouse.move(900, 600);
+    await page.clock.runFor(500);
+    assert.equal(await menus.count(), 0, 'leaving the header cancels the pending menu');
+  }
   await page.clock.resume();
+  const wallet = page.locator('.app-wallet-trigger');
+  const prompt = page.locator('#wallet');
   await wallet.hover();
   await expect(prompt).toBeVisible();
   await page.mouse.move(900, 600);
@@ -91,6 +100,11 @@ async function checkWalletAfterDialog(page: Page) {
   await expect(wallet).toHaveAttribute('aria-describedby', 'wallet');
   await wallet.blur();
   await expect(prompt).toHaveCount(0);
+  const connect = page.locator('.app-connect-trigger');
+  await connect.hover();
+  await expect(connect).toHaveAttribute('aria-expanded', 'true');
+  await page.keyboard.press('Escape');
+  await expect(connect).toHaveAttribute('aria-expanded', 'false');
 }
 
 test('account opens directly, retains role and wallet, and returns focus to the right trigger', {timeout: 60_000}, async () => {
@@ -130,7 +144,7 @@ test('account opens directly, retains role and wallet, and returns focus to the 
         await expect(modal.locator('.app-site-auth a')).toHaveCount(2);
       } else {
         await expect(page.locator('.app-wallet-trigger')).toContainText('$12.34');
-        if (role === 'member') await checkWalletAfterDialog(page);
+        if (role === 'member') await checkHeaderAfterDialog(page);
         await account.click();
         await expect(groups.nth(1)).toHaveAttribute('aria-pressed','true');
         await expect(modal.locator('.app-site-auth button')).toBeVisible();

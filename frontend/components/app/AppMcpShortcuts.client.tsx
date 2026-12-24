@@ -3,6 +3,7 @@
 import { ChevronDown } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Locale } from '@/lib/i18n/types';
+import { useHeaderMenuHover } from '../header/useHeaderMenuHover';
 import { AppAssistantConnections, appMcpIntegrations } from './AppAssistantConnections';
 
 const panelId = 'app-header-connect-panel';
@@ -10,6 +11,7 @@ const titleId = 'app-header-connect-title';
 
 export function AppMcpShortcuts({ locale }: { locale: Locale }) {
   const [open, setOpen] = useState(false);
+  const { move, cancel } = useHeaderMenuHover(open, () => setOpen(true));
   const rootRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLElement>(null);
@@ -21,12 +23,13 @@ export function AppMcpShortcuts({ locale }: { locale: Locale }) {
     leaveTimer.current = null;
   }, []);
   const close = useCallback((restoreFocus = false) => {
+    cancel();
     cancelLeave();
     pendingFocus.current = null;
     pinned.current = false;
     setOpen(false);
     if (restoreFocus) triggerRef.current?.focus({ preventScroll: true });
-  }, [cancelLeave]);
+  }, [cancel, cancelLeave]);
 
   useEffect(() => cancelLeave, [cancelLeave]);
   useEffect(() => {
@@ -55,9 +58,14 @@ export function AppMcpShortcuts({ locale }: { locale: Locale }) {
 
   if (!appMcpIntegrations.length) return null;
   return <div ref={rootRef} className="app-connect"
-    onPointerEnter={event => { if (event.pointerType === 'mouse') { cancelLeave(); setOpen(true); } }}
+    onPointerEnter={event => { if (event.pointerType === 'mouse') cancelLeave(); }}
+    onPointerMove={move}
+    onPointerDownCapture={cancel}
+    onPointerCancel={cancel}
+    onFocusCapture={cancel}
     onPointerLeave={event => {
-      if (event.pointerType !== 'mouse') return;
+      cancel();
+      if (event.pointerType !== 'mouse' || !open) return;
       cancelLeave();
       leaveTimer.current = setTimeout(() => {
         if (!pinned.current && !rootRef.current?.contains(document.activeElement)) close();
