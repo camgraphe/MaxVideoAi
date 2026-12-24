@@ -23,6 +23,14 @@ export function storyboardContinuity({ scene, boards, outputs, review, milo, sav
   previous?: StoryboardRecentOutput | null;
 }) {
   const inputs = saved ? [{ ref:milo.boardRef, board:true }, ...milo.inputs] : [...milo.inputs];
+  // Next board can be opened before the new image reaches the library.
+  // Recover its owned identity without replacing the reviewed script or
+  // changing the position of any other reference attached in the meantime.
+  if (!saved && previous?.jobId && inputs[0] && !inputs[0].ref) {
+    const source = outputs.find(row => row.jobId === previous.jobId);
+    const ref = storyboardImageRef(source?.ref, previous.jobId);
+    if (ref) inputs[0] = { ...inputs[0], ref };
+  }
   const linkedBoards: LinkedBoards = [];
   const active = scene.board ?? 1;
   for (const row of boards.filter(b => b.number !== active).slice(-2)) {

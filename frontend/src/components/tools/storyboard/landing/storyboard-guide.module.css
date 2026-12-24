@@ -176,16 +176,31 @@
 .examples article span { display: block; color: #5b5e60; margin: 15px 0 6px; font-size: 14px; }
 .examples h3 svg { display: inline-block; vertical-align: middle; }
 .page .examples p { margin-top: 8px; line-height: 1.48; font-size: clamp(15px,1.12vw,18px); }
-.page .more { grid-template-columns: minmax(0,1.6fr) minmax(0,1fr); }
+.page .more {
+  grid-template-columns: minmax(0,1.6fr) minmax(0,1fr);
+  grid-template-areas: 'questions pricing' 'questions related';
+  grid-template-rows: auto 1fr;
+  row-gap: 32px;
+}
+.questions { grid-area: questions; }
+.related { grid-area: related; }
+.pricing { grid-area: pricing; min-width: 0; scroll-margin-top: calc(var(--header-height, 68px) + 22px); }
+.pricing p + p { margin-top: 12px; }
+.priceActions { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 20px; margin-top: 8px; }
+.priceActions > a {
+  display: inline-flex; align-items: center; gap: 5px;
+  min-height: 44px; font-size: 15px; font-weight: 620;
+}
 .page .more h2 { margin-bottom: 20px; }
-.more details, .more a { border-top: 1px solid var(--rule); }
-.more a, .more summary {
+.more details, .related a { border-top: 1px solid var(--rule); }
+.related a, .more summary {
   display: flex; align-items: center; justify-content: space-between; gap: 15px;
   min-height: 60px; padding-block: 14px; color: var(--ink); font-weight: 580;
   font-size: clamp(16px,1.32vw,20px); letter-spacing: -.026em; line-height: 1.29;
 }
 .page .more details[open] svg { transform: rotate(45deg); }
-.more details p { margin-bottom: 18px; max-width: 76ch; font-size: 16px; color: #404246; line-height: 1.53; }
+.more details p, .pricing p { max-width: 76ch; font-size: 16px; color: #404246; line-height: 1.53; }
+.more details p { margin-bottom: 18px; }
 
 /* Only the static cover can bleed behind the title. Once a viewer chooses
    a shot, show its entire cell from the same sheet as the strip and download. */
@@ -280,13 +295,14 @@
   .guide > div:first-child li::before { top: 14px; }
   .script li button { font-size: 14px; }
   .pair, .examples, .page .more { grid-template-columns: minmax(0,1fr); }
+  .page .more { grid-template-areas: 'pricing' 'questions' 'related'; grid-template-rows: auto; }
   .pair { gap: 19px; }
   .pair > svg { transform: rotate(90deg); margin: 0 auto; }
   .page .drawCaption p { min-height: 0; margin-top: 11px; }
   .drawIntro { gap: 19px; }
   .examples { gap: 26px; }
   .page .more h2 { margin-bottom: 14px; }
-  .more summary, .more a { min-height: 53px; }
+  .more summary, .related a { min-height: 53px; }
 }
 @media (max-width: 490px) {
   .script { padding: 15px 11px; }

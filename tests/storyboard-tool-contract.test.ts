@@ -437,6 +437,13 @@ test('storyboard tool is reachable from the tools hub as its own workspace', () 
   assert.match(stage, /storyboardGrid\(count, portrait, original\)/);
   assert.match(stage, /<StoryboardTiming/);
   assert.match(resultPanelSource, /StoryboardStage/);
+  const targeting = readFileSync(join(root, 'frontend/src/components/tools/storyboard/_hooks/useStoryboardSelection.ts'), 'utf8');
+  assert.match(resultPanelSource, /useStoryboardSelection\(/);
+  assert.match(targeting, /function inspect\(/);
+  assert.doesNotMatch(targeting, /onApplyEdit|onGenerate|runImageGeneration|authFetch/);
+  assert.match(stage, /<StoryboardDraftStage/);
+  assert.match(stage, /<StoryboardTiming [^>]+selected=\{editing\}/);
+  assert.doesNotMatch(resultPanelSource, /emptyFrames|emptyStage/);
   assert.match(resultPanelSource, /useStoryboardUndo/);
   assert.match(panelEditor, /selectedShotEdits/);
   assert.match(panelEditor, /onApply\(\{ instruction, panels, edits: changes \}\)/);

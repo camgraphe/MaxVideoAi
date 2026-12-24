@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { ArrowRight, Loader2 } from 'lucide-react';
+import { ArrowRight, ChevronDown, Loader2 } from 'lucide-react';
 import type { StoryboardScript } from '@/lib/storyboard-script';
 import type { AssetSlotAttachment } from '@/components/AssetDropzone';
 import type { EngineCaps, EngineInputField } from '@/types/engines';
@@ -62,19 +62,18 @@ export type StoryboardBuilderPanelProps = {
 
 
 export function StoryboardBuilderPanel({ copy, destination, output, submission, overCapacity,
-  script, planner, rates, saved, selection, estimate }: StoryboardBuilderPanelProps & {
+  script, planner, rates, saved, savedActions, planned, estimate }: StoryboardBuilderPanelProps & {
     destination: DestinationProps; script: StoryboardScript; planner: ReactNode; rates: ReactNode;
-    saved?: ReactNode; selection?: ReactNode; estimate?: ReactNode;
+    saved: boolean; savedActions?: ReactNode; planned: boolean; estimate?: ReactNode;
   }) {
   const tiers = { hd: copy.hdTier, '4k': copy.fourKTier, ultra: copy.ultraTier };
   return <div className={s.form}>
     {planner}
-    {selection}
     <div className={v.actions} data-sticky-quote>
       <div className={v.options}>
         <StoryboardModelPicker {...destination} waiting={submission.running} scene/>
         {!saved && <label className={v.quality}>
-          <span className="sr-only">{copy.tierLabel}</span>
+          <span aria-hidden>{tiers[output.storyboardTier]}<ChevronDown size={14}/></span>
           <select aria-label={copy.tierLabel} value={output.storyboardTier} disabled={submission.running}
             onChange={event => output.onTierChange(event.currentTarget.value as StoryboardTier)}>
             {STORYBOARD_TIER_OPTIONS.map(tier => <option key={tier} value={tier}>
@@ -86,8 +85,12 @@ export function StoryboardBuilderPanel({ copy, destination, output, submission, 
       {rates}
       {estimate}
       {overCapacity && <p className={s.warning} role="status">{copy.continuationRef}</p>}
-      {saved || <button type="button" disabled={!submission.canRun} onClick={() => submission.onGenerate(script)} className={s.primary}>
-        {submission.running ? copy.creatingPair : copy.createPair}
+      {saved ? savedActions : planned && <button type="button" disabled={!submission.canRun} onClick={() => submission.onGenerate(script)}
+        className={s.primary} data-create-storyboard>
+        {submission.running ? copy.creatingPair : <>
+          <span className={s.createLabel}>{copy.createPair}</span>
+          <span className={s.createUnchanged}>{copy.createUnchanged}</span>
+        </>}
         {!overCapacity && !submission.priceUnavailable && submission.activePrice !== '...' ? <span>· {submission.activePrice}</span> : null}
         {submission.running ? <Loader2 className="animate-spin" size={16} /> : <ArrowRight size={16}/>}
       </button>}

@@ -34,8 +34,10 @@ export function useStoryboardVideoTransfer({
   recentOutputs, selectedKlingFirstFrame, destination, onFailure,
 }: Props) {
   const router = useRouter();
-  const current = selectedRecentOutput ?? (selectedImageJobId ? recentOutputs.find(row => row.jobId === selectedImageJobId) : undefined);
-  const boardRef = storyboardImageRef(current?.ref, selectedImageJobId);
+  // Going back can restore a local snapshot taken before the library replied.
+  const listed = selectedImageJobId ? recentOutputs.find(row => row.jobId === selectedImageJobId) : undefined;
+  const current = selectedRecentOutput ?? listed;
+  const boardRef = storyboardImageRef(selectedRecentOutput?.ref ?? listed?.ref, selectedImageJobId);
   const persisted = current && buildKlingFirstFrameFromRecentOutput(current);
   const openingRef = selectedKlingFirstFrame ? storyboardImageRef(selectedKlingFirstFrame.ref ??
     (persisted && selectedKlingFirstFrame.jobId && persisted.jobId === selectedKlingFirstFrame.jobId ? persisted.ref : undefined),

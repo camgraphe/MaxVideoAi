@@ -2,9 +2,8 @@
 'use client';
 
 import { StoryboardDraftStage } from './StoryboardDraftStage.client';
-import type { StoryboardShot } from '../_lib/storyboard-shot-plan';
 import { useState, type CSSProperties, type ReactNode } from 'react';
-import { CheckCircle2, ChevronsLeftRight, Download, Expand, FileImage, LayoutGrid, Maximize2, MessageSquare, Pause, Pencil, Play, RectangleHorizontal, RectangleVertical } from 'lucide-react';
+import { Check, ChevronsLeftRight, Download, Expand, FileImage, LayoutGrid, Maximize2, MessageSquare, Pause, Pencil, Play, Plus, RectangleHorizontal, RectangleVertical } from 'lucide-react';
 import { storyboardSampleSheet } from '@/lib/storyboard-sample-sheet';
 import type { StoryboardExample } from '@/lib/storyboard-example';
 import { storyboardGrid, visualBoardSize, type GridCount } from '@/lib/storyboard-grid';
@@ -25,17 +24,17 @@ type Props = {
   example?: StoryboardExample; annotated: boolean; directions: string[];
   labels: string[];
   subject: string;
-  draftShots: StoryboardShot[];
-  editing?: number[];
+  editing: number[];
+  allowMultiple: boolean; onMilo: () => void;
   edit: (i: number, withSound: boolean) => void;
   inspect: (i: number, multiple: boolean) => void;
   onDownload: () => void;
   focused: boolean; setFocused: (value: boolean) => void;
-  notice?: ReactNode; onVideo: () => void; settings?: ReactNode; rail?: ReactNode; empty?: ReactNode;
+  notice?: ReactNode; onVideo: () => void; settings?: ReactNode; rail?: ReactNode; empty: boolean;
 };
 
 export function StoryboardStage({ copy, title, count, portrait, player, script, onCuts, disabled, timingLinked, onDrag,
-  output, example, annotated, directions, labels, subject, draftShots, editing, edit, inspect, onDownload, focused, setFocused, notice, onVideo, settings, rail, empty }: Props) {
+  output, example, annotated, directions, labels, subject, allowMultiple, onMilo, editing, edit, inspect, onDownload, focused, setFocused, notice, onVideo, settings, rail, empty }: Props) {
   const { cuts } = script;
   const [dialog, show] = useState(false);
   const [fullSheet, setSheet] = useState(annotated && Boolean(output));
@@ -58,20 +57,28 @@ export function StoryboardStage({ copy, title, count, portrait, player, script, 
     const active = selected === i;
     const label = labels[i] || copy.shotLabel;
     const asset = example?.shots[i];
-    const chosen = editing ? editing.includes(i + 1) : active;
+    const chosen = editing.includes(i + 1);
+    const toggleLabel = (chosen ? copy.removeFromEdit : copy.addToEdit).replace('{shot}', String(i + 1));
     return <article className={s.card} key={i} data-active={active} data-selected={chosen} data-revised={Boolean(example?.rescue && (i === 2 || i === 4))} data-editor-shot={i + 1}>
-      <button type="button" className={s.picture} aria-pressed={chosen}
+      <button type="button" className={s.picture} aria-pressed={chosen} aria-current={active ? 'step' : undefined}
         aria-label={`${copy.shotLabel} ${i + 1} · ${label}`} disabled={disabled}
         onClick={event => inspect(i, event.shiftKey || event.metaKey || event.ctrlKey)}>
         {frame(i, asset?.beat || label)}
       </button>
-      <button type="button" data-edit={i + 1} className={s.label} onClick={() => edit(i, false)} disabled={disabled}
-        title={directions[i] || copy.editShot} aria-label={`${copy.editShot} ${i + 1}`}>
-        <b>{shotNumber(i + 1)}</b><span>{label}</span>
-        {cues[i] && <MessageSquare className={s.bubble} size={15} aria-label={copy.dialogueSound}/>}
-        {editing && chosen && <CheckCircle2 size={15} className={s.bubble} aria-hidden />}
-        <Pencil size={14} aria-hidden />
-      </button>
+      <div className={s.caption}>
+        <button type="button" className={s.label} onClick={() => inspect(i, false)} disabled={disabled}
+          aria-pressed={chosen} title={directions[i] || label} aria-label={`${copy.miloAsk} · ${copy.shotLabel} ${i + 1}`}>
+          <b>{shotNumber(i + 1)}</b><span>{label}</span>
+          {cues[i] && <MessageSquare className={s.bubble} size={15} aria-label={copy.dialogueSound}/>}
+        </button>
+        <button type="button" data-edit={i + 1} onClick={() => edit(i, false)} disabled={disabled}
+          title={copy.editShot} aria-label={`${copy.editShot} ${i + 1}`}><Pencil size={14} aria-hidden/></button>
+      </div>
+      {allowMultiple && editing.length > 0 && !focused &&
+        <button type="button" className={s.include} disabled={disabled} aria-pressed={chosen}
+          aria-label={toggleLabel} title={toggleLabel} onClick={() => inspect(i, true)}>
+          {chosen ? <Check size={15}/> : <Plus size={15}/>}
+        </button>}
     </article>;
   };
   const canEnlarge = Boolean(output || example);
@@ -91,7 +98,7 @@ export function StoryboardStage({ copy, title, count, portrait, player, script, 
     </button>
     {cards}
   </div> : cards;
-  return <section className={s.stage} id="storyboard-render" data-paired-editor={paired} aria-label={copy.previewTitle}>
+  return <section className={s.stage} id="storyboard-render" data-paired-editor={paired} data-planning={!sheet} aria-label={copy.previewTitle}>
     <div className={s.top}>
       <div className={s.title}>{title}</div>
       <div className={s.toolbar}>
@@ -99,12 +106,7 @@ export function StoryboardStage({ copy, title, count, portrait, player, script, 
         {sheet ? <button type="button" className={s.sheetButton} title={copy.showBoard + ' · ' + copy.sheetHelp}
           aria-label={copy.showBoard} aria-pressed={fullSheet} onClick={() => { setSheet(true); setFocused(false); }}>
           <FileImage size={17}/><span>{summary}</span>
-        </button> : <span className={s.sheetHint} title={copy.sheetHelp} data-empty={Boolean(empty)}>
-          {empty && <span className={s.miniGrid} aria-hidden style={gridStyle}>
-            {grid.cells.map((_, i) => <i key={i}/>)}
-          </span>}
-          {summary}
-        </span>}
+        </button> : null}
         {!empty && <>
           <button type="button" title={copy.gridMode} aria-label={copy.gridMode} aria-pressed={!fullSheet && !focused}
             onClick={() => { setSheet(false); setFocused(false); }}><LayoutGrid size={18}/></button>
@@ -122,8 +124,9 @@ export function StoryboardStage({ copy, title, count, portrait, player, script, 
       {notice}
       <div className={s.mat} data-sheet={Boolean(sheet)} data-count={count} data-portrait={portrait} data-paired={paired}
         style={gridStyle}>
-        {empty || (!sheet ? <StoryboardDraftStage copy={copy} subject={subject} shots={draftShots} cues={cues}
-          cuts={cuts} index={selected} disabled={disabled} portrait={portrait} focused={focused} onEdit={edit}/>
+        {!sheet ? <StoryboardDraftStage copy={copy} subject={subject} directions={directions} cues={cues}
+          cuts={cuts} index={selected} disabled={disabled} portrait={portrait} focused={!empty && focused}
+          empty={empty} selected={editing} onMilo={onMilo} onSelect={i => inspect(i, false)}/>
         : fullSheet ? <div className={s.sheet}>
           <img src={sheet} alt={copy.showBoard} width={output?.width ?? size.width} height={output?.height ?? size.height}/>
         </div> : focused ? <div className={s.focus}>
@@ -132,13 +135,13 @@ export function StoryboardStage({ copy, title, count, portrait, player, script, 
             <span>{directions[selected]}</span>
             {cues[selected] && <button type="button" onClick={() => edit(selected, true)}><MessageSquare size={15}/> {cues[selected]}</button>}
           </div>
-        </div> : layout)}
+        </div> : layout}
       </div>
     </div>
     <div className={s.bottom}>
       {settings}
       <StoryboardTransport {...controls} format={portrait ? '9:16' : '16:9'}/>
-      <StoryboardTiming {...controls}/>
+      <StoryboardTiming {...controls} selected={editing} onSelect={i => inspect(i, false)}/>
       {!timingLinked && <button className={s.warning} type="button" onClick={onVideo}><ChevronsLeftRight size={14}/> {copy.manualWarning}</button>}
     </div>
     {dialog && (fullSheet && sheet ? <SheetViewer src={sheet} copy={copy} onClose={viewer.onClose}/> :

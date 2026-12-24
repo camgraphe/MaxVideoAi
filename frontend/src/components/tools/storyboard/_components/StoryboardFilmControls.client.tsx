@@ -21,7 +21,7 @@ export function StoryboardBoardCount({ copy, amount, current, onPlan, canSplit, 
   return <div className={v.choice}>
     <label className={v.picker}>
       <GalleryHorizontalEnd size={16} aria-hidden />
-      {boardCountLabel(copy, amount)}<ChevronDown size={14} aria-hidden />
+      {amount === 1 ? copy.longerStory : boardCountLabel(copy, amount)}<ChevronDown size={14} aria-hidden />
       <select aria-label={copy.planLabel} title={copy.planLabel} value={amount}
         onChange={event => {
           const value = event.currentTarget.value;
