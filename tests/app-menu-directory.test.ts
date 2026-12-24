@@ -72,7 +72,17 @@ async function checkWalletAfterDialog(page: Page) {
   await page.mouse.click(point.x, point.y);
   await expect(page.locator('.app-wallet-trigger:hover')).toBeVisible();
   await expect(prompt, 'closing the viewer should leave its play button accessible').toHaveCount(0, { timeout: 800 });
+  const now = Date.now();
+  await page.clock.install({ time: now });
+  await page.clock.pauseAt(now + 1000);
   await page.mouse.move(point.x + 2, point.y);
+  await page.clock.runFor(40);
+  assert.equal(await prompt.count(), 0, 'moving through the wallet should not cover the next control');
+  await page.mouse.move(900, 600);
+  await page.clock.runFor(500);
+  assert.equal(await prompt.count(), 0, 'leaving the wallet cancels the pending prompt');
+  await page.clock.resume();
+  await wallet.hover();
   await expect(prompt).toBeVisible();
   await page.mouse.move(900, 600);
   await expect(prompt).toHaveCount(0);

@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { useEffect, useState } from 'react';
 import { Wallet } from 'lucide-react';
 import { UIIcon } from '@/components/ui/UIIcon';
 import { AppGlyph } from '@/components/app/AppGlyph';
@@ -36,17 +37,24 @@ export function HeaderWalletStatus({
     : t('workspace.header.wallet.unavailable', 'Unavailable') ?? 'Unavailable';
   const walletLabel = localQa ? 'Wallet QA local — données de test' : `${walletBaseLabel}: ${wallet ? walletAmount : missingLabel}`;
   const billingHref = localQa ? 'https://maxvideoai.com/billing' : '/billing';
+  const [hovering, setHovering] = useState(false);
+  useEffect(() => {
+    if (!hovering || walletPromptOpen) return;
+    const timer = window.setTimeout(onOpenPrompt, 160);
+    return () => window.clearTimeout(timer);
+  }, [hovering, walletPromptOpen, onOpenPrompt]);
 
   return (
     <div
       className="relative shrink-0"
       // Dismissing a dialog can fire mouseenter under a stationary cursor.
-      // Movement opens the prompt. Re-entry only cancels a pending close.
-      onPointerMove={walletPromptOpen ? undefined : (event) => {
-        if (event.pointerType !== 'touch') onOpenPrompt();
+      // Wait for a hover so leaving the viewer can cross the wallet safely.
+      onPointerMove={walletPromptOpen || hovering ? undefined : (event) => {
+        if (event.pointerType !== 'touch' && !event.buttons) setHovering(true);
       }}
+      onFocusCapture={() => setHovering(false)}
       onMouseEnter={walletPromptOpen ? onOpenPrompt : undefined}
-      onMouseLeave={onSchedulePromptClose}
+      onMouseLeave={() => { setHovering(false); onSchedulePromptClose(); }}
     >
       <Link
         href={billingHref}
