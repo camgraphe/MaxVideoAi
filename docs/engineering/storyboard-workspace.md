@@ -69,8 +69,16 @@ keep each board's name and time range and hide the three chapter thumbnails
 to preserve the width of every shot. The film play button keeps its full
 localized accessible name when the screen shows only the icon and duration.
 Keep the actual navigation in the browser fixture to verify pointer
-hit targets and prices in the usable viewport. The
-loading shell cannot assume the orientation or number of frames.
+hit targets and prices in the usable viewport. The loading shell cannot
+assume the orientation or number of frames.
+
+The shared viewer fits each complete frame into the space left by the
+controls. Its caption area reserves the tallest direction while exposing
+only the active one. A short landscape phone puts the controls beside the
+frame. The film dialog sits inside the sequence navigation in the DOM.
+Limit tab styles to direct children of the navigation and its track.
+Test the painted segment as well as the touch target. An empty span
+inside a flex button can collapse to zero width while taps still succeed.
 
 ## Owned asynchronous actions
 

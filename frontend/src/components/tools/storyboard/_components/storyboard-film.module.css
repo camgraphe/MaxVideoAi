@@ -1,4 +1,4 @@
-.choice, .picker, .ranges, .ranges :is(span,button), .sequence, .track, .sequence button {
+.choice, .picker, .ranges, .ranges :is(span,button), .sequence, .track, .sequence > button, .track > button {
   display: flex; align-items: center; gap: 7px;
 }
 .choice { font-size: 13px; font-weight: 550; gap: 14px; }
@@ -26,16 +26,17 @@
 .full textarea { width: 100%; padding: 7px; color: var(--sb-text); font-size: 13px; line-height: 1.5; background: var(--sb-screen); border-radius: 6px; }
 .sequence { gap: 10px; flex-wrap: wrap; }
 .track { overflow-x:auto; min-width: 0; flex:1 1 270px; scrollbar-width:thin; padding: 2px; }
-.sequence button, .preceding button {
+/* The open viewer lives in this nav too. Its seek buttons have their own layout. */
+.sequence > button, .track > button, .preceding button {
   font-size: 12px; white-space: nowrap; flex-shrink: 0; font-weight: 550;
   padding: 4px 8px; min-height: 34px; border: 1px solid transparent;
   border-radius: 7px; color: var(--sb-text); gap: 7px;
 }
-.sequence button:hover:enabled, .preceding button:hover { background: var(--sb-shadow); }
-.sequence button[aria-current] { opacity:1; color:var(--sb-ink); background:var(--sb-tint); }
-.sequence button img { height: 30px; width: 51px; border-radius: 4px; object-fit: contain; }
-.sequence button span { display:grid; line-height: 1.25; text-align:left; }
-.sequence button small { font-size: 11px; font-weight: 400; }
+.sequence > button:hover:enabled, .track > button:hover:enabled, .preceding button:hover { background: var(--sb-shadow); }
+.track button[aria-current] { opacity:1; color:var(--sb-ink); background:var(--sb-tint); }
+.track button img { height: 30px; width: 51px; border-radius: 4px; object-fit: contain; }
+.track button span { display:grid; line-height: 1.25; text-align:left; }
+.track button small { font-size: 11px; font-weight: 400; }
 .sequence .play { border-color: var(--control); }
 .preceding { display: flex; gap: 10px; align-items: center; line-height: 1.35; }
 .previousImage { position: relative; border-radius: 4px; overflow:hidden; aspect-ratio: 16/9; height:54px; flex-shrink:0; }
@@ -45,8 +46,8 @@
 @media (max-width: 770px), (min-width: 881px) and (max-width: 1100px) {
   .sequence { gap: 5px; }
   .track { flex-basis: 210px; gap: 3px; }
-  .sequence button { gap: 4px; padding-inline: 5px; }
-  .sequence button img { width: 35px; }
+  .sequence > button, .track > button { gap: 4px; padding-inline: 5px; }
+  .track button img { width: 35px; }
   .sequence .play { margin-inline-start: auto; }
 }
 @media (max-width: 590px) {

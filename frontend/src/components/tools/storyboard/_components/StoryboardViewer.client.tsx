@@ -1,10 +1,11 @@
 'use client';
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { ChevronLeft, ChevronRight, Pause, Play, X } from 'lucide-react';
 import { shotTime, storyboardCuts } from '@/lib/storyboard-timing';
 import { storyboardCellAspect, storyboardGrid, type GridCount } from '@/lib/storyboard-grid';
 import type { storyboardPlayback } from '../_lib/storyboard-lineage';
 import type { StoryboardExample } from '@/lib/storyboard-example';
+import styles from './storyboard-viewer.module.css';
 
 export type ViewerCopy = Record<'exampleLabel' | 'close' | 'frameNotice' | 'outputTitle' | 'pause' | 'play' | 'shotLabel', string>;
 
@@ -12,7 +13,6 @@ type ViewerProps = {
   title: string;
   subtitle: string;
   shots: ReadonlyArray<{ label: string; beat: string; board?: number; aspect?: number }>;
-  portrait?: boolean;
   aspectRatio?: number;
   cuts: number[];
   renderFrame: (index: number, playing: boolean) => ReactNode;
@@ -43,7 +43,7 @@ export function VisualBoardViewer({ src, count, sheetAspect, portrait, direction
     beat: directions[i]?.trim() ?? '',
   }));
   return <StoryboardViewer {...controls} cuts={cuts} title={example?.title ?? copy.outputTitle} subtitle={example ? copy.exampleLabel : copy.frameNotice}
-    shots={shots} portrait={portrait} aspectRatio={storyboardCellAspect(count, portrait, sheetAspect)}
+    shots={shots} aspectRatio={storyboardCellAspect(count, portrait, sheetAspect)}
     renderFrame={index => <StoryboardFrame src={src} count={count} portrait={portrait} sheetAspect={sheetAspect} index={index} label={shots[index].label} />} />;
 }
 
@@ -84,7 +84,7 @@ export function StoryboardSceneViewer({ sequence, copy, onClose, start = 0, play
     }} />;
 }
 
-function StoryboardViewer({ title, subtitle, shots, portrait, cuts, aspectRatio = 16/9, copy, durationSec, start, play, onClose, renderFrame }: ViewerProps) {
+function StoryboardViewer({ title, subtitle, shots, cuts, aspectRatio = 16/9, copy, durationSec, start, play, onClose, renderFrame }: ViewerProps) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [index, setIndex] = useState(start);
   const [playing, setPlaying] = useState(play);
@@ -100,6 +100,7 @@ function StoryboardViewer({ title, subtitle, shots, portrait, cuts, aspectRatio 
   }, [index]);
   const current = shots[index];
   const ratio = current.aspect ?? aspectRatio;
+  const stageRatio = shots.every(shot => (shot.aspect ?? aspectRatio) === ratio) ? ratio : 1;
   useEffect(() => {
     if (!dialog.current?.open) dialog.current?.showModal();
     const hide = () => { if (document.hidden) setPlaying(false); };
@@ -135,7 +136,8 @@ function StoryboardViewer({ title, subtitle, shots, portrait, cuts, aspectRatio 
     setPlaying(value => !value);
   }
   return <dialog ref={dialog} onClose={onClose} aria-label={title}
-    className="m-auto w-[94vw] max-w-5xl rounded-2xl bg-surface p-3 text-text-primary shadow-float backdrop:bg-black/80"
+    className={`${styles.viewer} rounded-2xl bg-surface text-text-primary shadow-float backdrop:bg-black/80`}
+    style={{ '--stage-aspect': stageRatio, '--frame-aspect': ratio } as CSSProperties}
     onKeyDown={event => {
       if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
         event.preventDefault();
@@ -143,33 +145,42 @@ function StoryboardViewer({ title, subtitle, shots, portrait, cuts, aspectRatio 
         jump(index + (event.key === 'ArrowLeft' ? -1 : 1));
       }
     }}>
-    <div className="mb-2 flex items-center justify-between gap-3 pl-1">
-      <span className="text-sm font-semibold">{title} · {durationSec} s<small className="mt-0.5 block text-xs font-normal text-text-secondary">{subtitle}</small></span>
-      <button type="button" aria-label={copy.close} className="rounded-full p-2.5 hover:bg-surface-2" onClick={() => dialog.current?.close()}><X /></button>
+    <div className={styles.header}>
+      <div className="min-w-0 flex-1">
+        <div className="flex items-center justify-between gap-2 text-sm font-semibold">
+          <span>{title} · {durationSec} s</span>
+          <span className="whitespace-nowrap text-xs font-normal tabular-nums text-text-secondary">{index + 1} / {count}</span>
+        </div>
+        <small className="mt-0.5 block text-xs text-text-secondary">{subtitle}</small>
+      </div>
+      <button type="button" aria-label={copy.close} onClick={() => dialog.current?.close()}><X size={20}/></button>
     </div>
-    <div className="relative mx-auto w-full overflow-hidden rounded-xl bg-black"
-      style={{ aspectRatio: ratio, maxWidth: `${(portrait || ratio < 1 ? 60 : 62) * ratio}dvh` }}>
-      {renderFrame(index, playing)}
+    <div className={styles.screen}>
+      <div className={styles.picture}>{renderFrame(index, playing)}</div>
     </div>
-    <div className="flex items-center gap-2">
-      <button type="button" className="rounded-full p-3" aria-label={playing ? copy.pause : copy.play} onClick={toggle}>
+    <div className={styles.transport}>
+      <button type="button" className={styles.play} aria-label={playing ? copy.pause : copy.play} onClick={toggle}>
         {playing ? <Pause size={19} /> : <Play size={19} />}
       </button>
-      <div className="flex flex-1 gap-1">
+      <div className={styles.segments}>
         {shots.map((shot, i) => shot.board === current.board && (
           <button type="button" data-viewer-shot key={i} onClick={() => jump(i)} aria-pressed={i === index}
-            style={{ flex: cuts[i + 1] - cuts[i] }} className="group min-h-11" aria-label={shot.label + ' · ' + (i + 1) + ' / ' + count}>
-            <span className="block h-1.5 rounded-full bg-border group-hover:bg-text-secondary group-aria-pressed:bg-brand" />
+            style={{ flex: cuts[i + 1] - cuts[i] }} aria-label={shot.label + ' · ' + (i + 1) + ' / ' + count}>
+            <span/>
           </button>
         ))}
       </div>
-      <span className="px-1 text-xs tabular-nums">{index + 1} / {count}</span>
     </div>
-    <div className="flex items-center justify-between gap-3">
-      <button type="button" className="rounded-full border border-border p-2.5" onClick={() => jump(index - 1)}
+    <div className={styles.footer}>
+      <button type="button" onClick={() => jump(index - 1)}
         aria-label={copy.shotLabel + ' ' + ((index - 1 + count) % count + 1)}><ChevronLeft /></button>
-      <p className="min-w-0 break-words text-sm"><strong>{shotTime(cuts, index)} · {current.label}</strong>{current.beat && ' — ' + current.beat}</p>
-      <button type="button" className="rounded-full border border-border p-2.5" onClick={() => jump(index + 1)}
+      <div className={styles.captions}>
+        {shots.map((shot, i) => <p key={i} aria-hidden={i !== index}>
+          <strong>{shotTime(cuts, i)} · {shot.label}</strong>
+          {shot.beat && <span>{shot.beat}</span>}
+        </p>)}
+      </div>
+      <button type="button" onClick={() => jump(index + 1)}
         aria-label={copy.shotLabel + ' ' + ((index + 1) % count + 1)}><ChevronRight /></button>
     </div>
   </dialog>;

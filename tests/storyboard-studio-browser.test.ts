@@ -188,7 +188,7 @@ test('Storyboard Maker keeps shot timing, selected edits and prompt text togethe
           await scene.getByRole('button', { name:'Pause', exact:true }).click();
           await scene.getByRole('button', { name:/^Board 1 · Shot 6 ·/ }).click();
           await page.keyboard.press('ArrowRight');
-          await expect(scene).toContainText('10–12 s · Board 2 · Shot 1');
+          await expect(scene.locator('p:visible')).toContainText('10–12 s · Board 2 · Shot 1');
           await expect(scene.locator('[data-storyboard-frame="1"] img')).toHaveAttribute('src', original(2));
           const passenger = scene.locator('[data-storyboard-frame="1"] img');
           await expect.poll(() => passenger.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBe(1672);
@@ -196,7 +196,7 @@ test('Storyboard Maker keeps shot timing, selected edits and prompt text togethe
           assert.ok(rendered && Math.abs(rendered.width / rendered.height - 1672 / 941) < .02);
           await capture(page, 'link');
           await page.keyboard.press('ArrowLeft');
-          await expect(scene).toContainText('8–10 s · Board 1 · Shot 6');
+          await expect(scene.locator('p:visible')).toContainText('8–10 s · Board 1 · Shot 6');
           await expect(scene.locator('[data-storyboard-frame="6"] img')).toHaveAttribute('src', original(1));
           await page.keyboard.press('Escape');
           await expect(scene).toHaveCount(0);
@@ -314,7 +314,41 @@ test('three portrait boards and the film player share one mobile row above six f
       }
       await capture(page, 'film-rail');
       await full.tap();
-      await expect(page.getByRole('dialog', { name: 'Boards in this scene' })).toBeVisible();
+      const viewer = page.getByRole('dialog', { name: 'Boards in this scene' });
+      await viewer.getByRole('button', { name: 'Pause', exact: true }).tap();
+      const steps = viewer.locator('[data-viewer-shot]');
+      await expect(steps).toHaveCount(6);
+      const targets = await steps.evaluateAll(elements => elements.map(el => {
+        const { width, height } = el.getBoundingClientRect();
+        const bar = el.querySelector('span')!.getBoundingClientRect();
+        return { width, height, ink: bar.width, stroke: bar.height };
+      }));
+      assert.ok(targets.every(t => t.width >= 24 && t.height >= 40 && t.ink >= 20 && t.stroke >= 4),
+        JSON.stringify({ width, targets }));
+      const bounds = () => viewer.evaluate(dialog => {
+        const frame = dialog.querySelector('[data-storyboard-frame]')!.getBoundingClientRect();
+        const play = dialog.querySelector('[aria-label="Play"]')!.getBoundingClientRect();
+        return { top: frame.top, height: frame.height, ratio: frame.width / frame.height, play: play.top,
+          overflow: Math.max(dialog.scrollHeight - dialog.clientHeight, dialog.scrollWidth - dialog.clientWidth) };
+      });
+      const first = await bounds();
+      assert.ok(first.overflow < 2 && Math.abs(first.ratio - 9 / 16) < 0.001 && first.height > height / 2, JSON.stringify(first));
+      await steps.nth(4).tap();
+      await expect(viewer.locator('p:visible')).toContainText('9.8–12 s · Board 1 · Shot 5');
+      await expect(steps.nth(4)).toHaveAttribute('aria-pressed', 'true');
+      await capture(page, 'film-monitor');
+      await steps.last().tap();
+      await viewer.getByRole('button', { name: 'Shot 7', exact: true }).tap();
+      await expect(viewer.locator('p:visible')).toContainText('15–18 s · Board 2 · Shot 1');
+      assert.deepEqual(await bounds(), first, 'the camera and playback controls stay still when the caption changes');
+      await capture(page, 'film-key');
+      if (width === 320) {
+        await page.setViewportSize({ width: 568, height: 320 });
+        await expect.poll(async () => (await bounds()).height).toBeGreaterThan(256);
+        const turned = await bounds();
+        assert.ok(turned.overflow < 2 && Math.abs(turned.ratio - 9 / 16) < 0.001, JSON.stringify(turned));
+        await capture(page, 'film-turned');
+      }
       assert.deepEqual(errors, []);
       await page.close();
     }
