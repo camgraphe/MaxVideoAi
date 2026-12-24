@@ -3,6 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { execSync } from 'node:child_process';
+import { waitForPublishedSitemap } from './indexnow-release.mjs';
 import {
   addComparisonHubUrls,
   addComparisonUrls,
@@ -83,16 +84,17 @@ function addBestForUrl(urls, locale, slug) {
   if (locale === 'es') urls.add(toAbsoluteUrl(`/es/comparativa/best-for/${slug}`));
 }
 
+const CHILD_SITEMAPS = [
+  toAbsoluteUrl('/sitemap-video-pages.xml'),
+  toAbsoluteUrl('/sitemap-video.xml'),
+  toAbsoluteUrl('/sitemap-en.xml'),
+  toAbsoluteUrl('/sitemap-fr.xml'),
+  toAbsoluteUrl('/sitemap-es.xml'),
+  toAbsoluteUrl('/sitemap-models.xml'),
+];
+
 function collectUrlsFromChangedFiles(changedFiles) {
-  const urls = new Set([
-    toAbsoluteUrl('/sitemap.xml'),
-    toAbsoluteUrl('/sitemap-video-pages.xml'),
-    toAbsoluteUrl('/sitemap-video.xml'),
-    toAbsoluteUrl('/sitemap-en.xml'),
-    toAbsoluteUrl('/sitemap-fr.xml'),
-    toAbsoluteUrl('/sitemap-es.xml'),
-    toAbsoluteUrl('/sitemap-models.xml'),
-  ]);
+  const urls = new Set([toAbsoluteUrl('/sitemap.xml'), ...CHILD_SITEMAPS]);
 
   const changedModelSlugs = new Set();
   const indexableModelSlugs = new Set(
@@ -219,6 +221,11 @@ async function main() {
     return;
   }
 
+  if (process.env.GITHUB_ACTIONS === 'true') {
+    process.stdout.write('[indexnow] waiting for the published sitemap index\n');
+    await waitForPublishedSitemap({ site: SITE, sha: process.env.GITHUB_SHA, sitemaps: CHILD_SITEMAPS });
+    process.stdout.write('[indexnow] published sitemap matches the push\n');
+  }
   await submitUrls(urls);
 }
 
