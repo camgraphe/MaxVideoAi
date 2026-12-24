@@ -89,6 +89,25 @@ async function fixture(surface: 'recast' | 'dialog' | 'look') {
   };
 }
 
+test('Recast prioritizes the performance still and defers the desktop-only cast sheet', async () => {
+  const f = await fixture('recast');
+  const { w } = f;
+  try {
+    const sheet = w.document.querySelector('img[src*="casting.webp"]');
+    assert.ok(sheet, 'the desktop preview should still include the cast');
+    assert.equal(sheet.getAttribute('loading'), 'lazy');
+    const stills = [...w.document.querySelectorAll('img[src*="encore.webp"]')];
+    assert.ok(stills.some(image => image.getAttribute('loading') !== 'lazy'), 'prioritize the visible performance');
+    await f.act(() => {
+      w.active = false;
+      w.fx.render();
+    });
+    assert.equal(w.document.querySelectorAll('img[src*="casting.webp"], img[src*="encore.webp"]').length, 0);
+  } finally {
+    await f.close();
+  }
+});
+
 test('Recast handoff replaces only the portrait and preserves video/prompt through mode changes', async () => {
   const f = await fixture('recast');
   const { w } = f;

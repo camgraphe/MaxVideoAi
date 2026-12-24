@@ -29,7 +29,7 @@ export function RecastIllustration({ copy, onDirection, disabled, prompt, compac
       </div>
       <div className={`flex items-center gap-4 ${compact ? 'mt-2 justify-between' : 'flex-wrap'}`}>
         {!compact && <Image src="/assets/tools/atelier-v1/casting.webp" width={1120} height={630} sizes="260px"
-          className="w-[30%] max-w-64 rounded-xl" alt="" loading="eager" />}
+          className="w-[30%] max-w-64 rounded-xl" alt="" loading="lazy" />}
         <div>
           <p className="text-xs text-text-secondary">{text.example}</p>
           {!compact && <h3 className="mt-1 text-xl font-bold tracking-tight">{text.title}</h3>}

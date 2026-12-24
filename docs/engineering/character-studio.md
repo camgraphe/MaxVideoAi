@@ -416,6 +416,13 @@ New take route. A guest can stage validated settings during an explicit login,
 but needs to choose local files again. The tool does not read private jobs
 before authentication.
 
+The empty Recast preview uses the same responsive performance still in
+both layouts. The desktop preview stays mounted below the large-screen
+breakpoint, so its secondary casting sheet must stay lazy. In a fresh
+mobile session only the performance still should load. Widening the
+window to desktop should then request the sheet. Check both the initial
+request and the resize in Chromium and WebKit.
+
 - **New take** uses `method: 'direct'` or the legacy absent method. Wan 3
   Prime accepts a portrait, optional product, audio or video guides and written
   direction. Each selected track can be at most 15 seconds. The integer output
