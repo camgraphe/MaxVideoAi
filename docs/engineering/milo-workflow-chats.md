@@ -42,6 +42,10 @@ enabled. Only the current reviewed cut appears in the thread. Apply
 changes text or prepares an edit for review. It never submits media.
 The composer shows the selected shot and its current time range just
 above the message. Changing the selection keeps the unsent message.
+The optional thread help slot opens a localized guide in place of the
+transcript. It preserves the mounted conversation, current proposal,
+message and price. Opening help issues no request. The default help link
+remains in place on other surfaces.
 Plan the rest prepares a request scoped to the missing shots. The user
 can edit or discard it before sending. The response is still a proposal.
 Show a valid list directly in the transcript with the current cut ranges

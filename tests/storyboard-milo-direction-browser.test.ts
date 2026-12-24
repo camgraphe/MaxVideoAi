@@ -40,6 +40,16 @@ for (const mobile of [false, true]) {
         await expect(desk.locator('[data-sticky-quote]').getByRole('button', { name: /Create storyboard/ })).toHaveCount(0);
         await expect(desk.locator('[data-board-rates]')).toContainText('$0.27');
         const draftRates = (await desk.locator('[data-board-rates]').innerText()).trim();
+        const help = desk.locator('[data-assistance-help]');
+        const helpToggle = desk.locator('[data-storyboard-help]');
+        await button(page, 'How does it work?').click();
+        await expect(help).toContainText('6 shots for 10 seconds');
+        await expect(help).toContainText('Check the image price below the message box');
+        await expect(help).toContainText('Milo credits are separate');
+        await expect(helpToggle).toHaveAttribute('aria-expanded', 'true');
+        await page.keyboard.press('Escape');
+        await expect(help).toHaveCount(0);
+        await expect(helpToggle).toBeFocused();
         const longMessage = 'I want to change the light in the station without moving the camera. '.repeat(3);
         await input(page).fill(longMessage);
         for (const expanded of ['false', 'true']) {
@@ -83,6 +93,10 @@ for (const mobile of [false, true]) {
         await page.getByRole('slider', { name: 'Cut after shot 3' }).press('ArrowRight');
         await expect(scope(page)).toContainText('Shot 03 · 3.5–5.1 s');
         if (mobile) await page.locator('[data-mobile-target]').getByRole('button', { name: /Back to Milo/ }).tap();
+        await helpToggle.click();
+        await expect(help).toBeVisible();
+        await expect(scope(page)).toContainText('Shot 03 · 3.5–5.1 s');
+        await helpToggle.click();
         await expect(input(page)).toBeInViewport();
         await expect(input(page)).toHaveValue('Keep this idea as I browse');
         await ask(page, 'Show the conductor from the train.');
@@ -94,6 +108,11 @@ for (const mobile of [false, true]) {
         await expect(desk.locator('[data-inline-review]')).toContainText('Shot 3');
         await expect(desk.locator('[data-inline-review]')).toContainText('3.5–5.1 s');
         await expect(desk.locator('[data-inline-review]')).toContainText('conductor');
+        await helpToggle.click();
+        await expect(page.locator('[data-assistance-apply]')).not.toBeVisible();
+        await help.getByRole('button', { name: 'Back to Milo' }).click();
+        await expect(page.locator('[data-assistance-apply]')).toBeEnabled();
+        assert.equal(turns.length, 1, 'opening the help for a pending correction never sends another request');
         await expect(desk.locator('[data-assistance-preview-open]')).toHaveCount(0);
         await expect(cell(page, 3)).not.toContainText('conductor');
         await page.locator('[data-assistance-apply]').click();
@@ -241,6 +260,10 @@ test('ordinary image clicks replace a correction. Only an explicit addition expa
     await button(page, 'Add shot 5 to edit').click();
     await expect(scope(page)).toContainText('4, 5');
     await expect(page.locator('[data-board-rates]')).toContainText('$0.12');
+    await page.locator('[data-storyboard-help]').click();
+    await expect(page.locator('[data-assistance-help]')).toContainText('use + on another shot');
+    await expect(page.locator('[data-board-rates]')).toContainText('$0.12');
+    await page.locator('[data-storyboard-help]').click();
     await ask(page, 'Correct these shots.');
     assert.deepEqual(turns[1].draft.storyboard?.editor?.selected, [4, 5]);
     assert.doesNotMatch(JSON.stringify(turns[1].draft), /red suitcase/);

@@ -33,6 +33,14 @@ only. Viewing it in the welcome message never adds an image to the brief
 or to Milo's references. The title edits the name directly. History and
 New storyboard remain separate actions in the toolbar.
 
+The localized page explains the same sequence as the editor. Its
+`#storyboard-pricing` answer points to the live editor quote and illustrates
+the combined selection of shots 3 and 5. Keep amounts out of authored copy.
+The answer uses a link-only citation because `#storyboard-to-video` already
+owns the update date and WebPage schema for this URL. The three visible
+steps also supply HowTo. The localized action names are checked against the
+workspace messages in `tests/tools-public-answers.test.ts`.
+
 The controls and menu use the same shell and assistant components as Create. An explicit
 `?example=high-tide` loads the example. Adding `&revision=rescue&film=45`
 opens all three six-panel boards. The guide links each chapter to its

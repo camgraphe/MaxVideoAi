@@ -6,6 +6,7 @@ import { localizePathFromEnglish } from '@/lib/i18n/paths';
 import { buildMarketingServiceJsonLd } from '@/lib/seo/marketingServiceJsonLd';
 import { storyboardExample } from '@/lib/storyboard-example';
 import { ToolGuideBar } from '../../landing/ToolGuideBar';
+import { ToolCitation } from '../../landing/ToolCitation';
 import { buildToolBreadcrumbJsonLd, buildToolHowToJsonLd, serializeJsonLd } from '../../landing/tool-marketing-json-ld';
 import { isCreatorToolPublic } from '@/lib/toolbox/creator-availability';
 import { directoryCopy } from '../../tool-directory';
@@ -41,14 +42,28 @@ export function StoryboardLandingPage({ locale }: { locale: AppLocale }) {
     />
     <StoryboardStudy locale={locale} />
     <div className={styles.more}>
-      <section>
+      <section id="storyboard-pricing" className={styles.pricing} aria-labelledby="storyboard-price-title">
+        <h2 id="storyboard-price-title">{c.pricing.title}</h2>
+        <p>{c.pricing.sheet}</p>
+        <p>{c.pricing.pair}</p>
+        <p>{c.pricing.separate}</p>
+        <div className={styles.priceActions}>
+          <Link href={`/app/tools/storyboard?lang=${locale}`} prefetch={false}
+            data-analytics-event="tool_cta_click" data-analytics-tool-name="storyboard"
+            data-analytics-tool-surface="public" data-analytics-cta-location="storyboard_pricing">
+            {c.pricing.link} <ArrowUpRight size={17} aria-hidden />
+          </Link>
+          <ToolCitation locale={locale} id="storyboard" fragment="storyboard-pricing" linkOnly />
+        </div>
+      </section>
+      <section className={styles.questions}>
         <h2>{c.faq}</h2>
         {c.questions.map(([question, answer]) => <details key={question}>
           <summary>{question}<Plus size={19} aria-hidden /></summary>
           <p>{answer}</p>
         </details>)}
       </section>
-      <section>
+      <section className={styles.related}>
         <h2>{c.related}</h2>
         {(['character-builder', 'angle', 'motion-transfer'] as const).filter(id => id !== 'motion-transfer' || isCreatorToolPublic(id)).map(id => (
           <Link key={id} href={localizePathFromEnglish(locale, '/tools/' + id)} prefetch={false}>

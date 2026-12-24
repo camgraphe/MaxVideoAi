@@ -32,6 +32,7 @@ export type PromptAssistancePanelProps = {
   thread?: {
     welcome: ReactNode; result?: ReactNode; revision?: string; footer?: ReactNode;
     inputContext?: ReactNode; sendLabel?: string;
+    help?: { control: ReactNode; content?: ReactNode };
     describe?: (text: string) => { action: string; preview?: string; review?: ReactNode; inlineLabel?: string; error?: string };
   };
 
@@ -151,8 +152,15 @@ export function PromptAssistancePanel({ locale, dictationKey, modelLabel, messag
   const review=()=>{setExpanded(true);setReviewMode(true);onReview?.();};
   const togglePrompt=()=>{if(expanded){setExpanded(false);setReviewMode(false);}else if(settingsReview)review();else setExpanded(true);};
   return <div className={styles.panel} data-assistance-empty={!hasConversation || undefined}>
-    <div className={styles.assistant}><div className={styles.assistantIdentity}>{reasoningControl ?? <><Sparkles size={15} aria-hidden /><strong>Milo</strong></>}<span className={styles.assistantModel} title={identityStatus??modelLabel} role={identityStatus?'status':undefined} data-assistance-loading={identityStatus?true:undefined}>{identityStatus??<>{copy.forModel} {composerModelLabel(modelLabel)}</>}</span></div><span className={styles.assistanceActions}>{helpControl}{hasConversation || showConversationControl || previousText?.message || previousText?.proposal ? conversationControl : null}</span></div>
-    <section aria-label={copy.history} hidden={!hasConversation}>
+    <div className={styles.assistant}>
+      <div className={styles.assistantIdentity}>{reasoningControl ?? <><Sparkles size={15} aria-hidden /><strong>Milo</strong></>}<span className={styles.assistantModel} title={identityStatus??modelLabel} role={identityStatus?'status':undefined} data-assistance-loading={identityStatus?true:undefined}>{identityStatus??<>{copy.forModel} {composerModelLabel(modelLabel)}</>}</span></div>
+      <span className={styles.assistanceActions}>
+        {thread?.help?.control ?? helpControl}
+        {hasConversation || showConversationControl || previousText?.message || previousText?.proposal ? conversationControl : null}
+      </span>
+    </div>
+    {thread?.help?.content && <div className={styles.transcript} data-assistance-help>{thread.help.content}</div>}
+    <section aria-label={copy.history} hidden={!hasConversation || Boolean(thread?.help?.content)}>
     <div className={`${styles.conversationStage}${reviewMode&&expanded?` ${styles.reviewStage}`:''}`} hidden={!hasTranscript}>
       <div className={styles.transcript} data-assistance-transcript hidden={expanded} ref={transcript} tabIndex={0} aria-label={copy.history}>
         <div className={styles.messages} role="log" aria-live="polite" aria-relevant="additions">

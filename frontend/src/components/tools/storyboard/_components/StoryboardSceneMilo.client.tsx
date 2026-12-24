@@ -1,5 +1,5 @@
 'use client';
-import { useLayoutEffect, useState, type ReactNode } from 'react';
+import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import Image from 'next/image';
 import { ChevronRight, CircleHelp, Sparkles, X } from 'lucide-react';
 import type { StoryboardExample } from '@/lib/storyboard-example';
@@ -52,6 +52,16 @@ export function StoryboardSceneMilo({ copy, scene, milo, references, message, on
   result, directions, disabled, destination, onExample, illustration, onNew, selection, inputContext, onUseShot,
   onStory, onComplete, completing, revision }: Props) {
   const [help, setHelp] = useState(false);
+  const helpButton = useRef<HTMLButtonElement>(null);
+  const guide = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => { setHelp(false); }, [revision, scene.editor?.state]);
+  useLayoutEffect(() => {
+    if (help) guide.current?.focus({ preventScroll: true });
+  }, [help]);
+  function closeHelp() {
+    setHelp(false);
+    helpButton.current?.focus({ preventScroll: true });
+  }
   const [warning, setWarning] = useState('');
   const [applied, setApplied] = useState(0);
   const [waiting, setWaiting] = useState(false);
@@ -157,11 +167,30 @@ export function StoryboardSceneMilo({ copy, scene, milo, references, message, on
   const thread = {
     describe,
     inputContext,
+    help: {
+      control: <button type="button" ref={helpButton} className={styles.helpLink} data-storyboard-help
+        aria-label={copy.title + ' · ' + (help ? copy.miloShotBack : copy.howHere)}
+        title={help ? copy.miloShotBack : copy.howHere} aria-expanded={help}
+        onClick={() => help ? closeHelp() : setHelp(true)}>
+        {help ? <X size={16} aria-hidden/> : <CircleHelp size={16} aria-hidden/>}
+      </button>,
+      content: help && <div className={v.guide} ref={guide} tabIndex={-1} role="region" aria-label={copy.howHere}
+        onKeyDown={event => { if (event.key === 'Escape') closeHelp(); }}>
+        <strong>{copy.howHere}</strong>
+        <ol>
+          {!saved && !example && <li>{caption(copy.howSteps)}</li>}
+          <li>{copy.howChanges}</li>
+          <li>{copy.howPrice}</li>
+          <li>{copy.howFinish}</li>
+        </ol>
+        <button type="button" className={v.shortcut} onClick={closeHelp}>{copy.miloShotBack}<ChevronRight size={14} aria-hidden/></button>
+      </div>,
+    },
     sendLabel: PROMPT_ASSISTANCE_LIVE ? copy.miloAsk : undefined,
     welcome: !selection && <div className={v.welcome}>
       {!result && !scene.preceding && <strong>{copy.miloStart}</strong>}
       <p>{caption(welcome)}</p>
-      {!result && onExample && !help && <button type="button" className={v.example} onClick={onExample} disabled={disabled || waiting}>
+      {!result && onExample && <button type="button" className={v.example} onClick={onExample} disabled={disabled || waiting}>
         <span aria-hidden>
           {previewIndices.map(i =>
             <Image key={i} src={illustration.shots[i].src} alt="" width={128} height={72}
@@ -177,14 +206,11 @@ export function StoryboardSceneMilo({ copy, scene, milo, references, message, on
     </>,
     revision: [applied, revision, example, saved, Boolean(result), Boolean(selection)].join('/'),
     footer: !selection && <div className={v.support}>
-      {help && <div className={v.guide} role="status">
-        <p>{caption(copy.howSteps)}</p><p>{copy.howChanges}</p><p>{copy.howFinish}</p>
-      </div>}
       {example && <button type="button" className={v.shortcut} onClick={onNew} disabled={disabled || waiting}>
         {copy.miloTryOwn}<ChevronRight size={14} aria-hidden />
       </button>}
-      {!result && <button type="button" className={v.shortcut} aria-expanded={help} onClick={() => setHelp(!help)}>
-        {help ? <X size={14} aria-hidden/> : <CircleHelp size={14} aria-hidden/>}{copy.howHere}
+      {!result && <button type="button" className={v.shortcut} onClick={() => setHelp(true)}>
+        <CircleHelp size={14} aria-hidden/>{copy.howHere}
       </button>}
     </div>,
   };

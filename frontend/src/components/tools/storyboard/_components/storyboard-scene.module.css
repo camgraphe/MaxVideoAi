@@ -18,8 +18,11 @@
   color: var(--sb-ink); text-align: left;
 }
 .shortcut:hover { text-decoration: underline; text-underline-offset: 3px; }
-.guide { line-height: 1.55; }
-.guide p + p { margin-top: 8px; }
+.guide { line-height: 1.55; outline: none; }
+.guide > strong { display: block; font-size: 16px; }
+.guide ol { margin: 10px 0; list-style: decimal; padding-inline-start: 1.35em; }
+.guide li + li { margin-top: 10px; }
+.guide li::marker { color: var(--sb-ink); font-weight: 650; }
 .warning { color: var(--sb-danger); margin-top: 12px; }
 .prompt { min-width: 0; line-height: 1.45; }
 .prompt strong { font-weight: 610; font-size: 14px; }
