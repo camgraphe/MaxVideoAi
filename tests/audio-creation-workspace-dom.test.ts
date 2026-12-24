@@ -302,6 +302,14 @@ test('actual workspace handles local intent history and retires stale asynchrono
     assert.notEqual(review.runs.at(-1).body.submissionId,attempt,'a deliberate new take is available after completion');
     await act(async()=>review.runs.at(-1).resolve(generateResult('next-take')));
     await act(async()=>root.render(null));
+    await render('a'); await tick();
+    await click('Generate');
+    const beforeRejection = review.runs.length;
+    await act(async()=>review.runs.at(-1).resolve({ ...generateResult('rejected'), status:'failed', audioUrl:null,
+      failureCode:'voice_violence_flagged', paymentStatus:'refunded_wallet' }));
+    assert.match(dom.window.document.body.textContent!, /violence category.*returned to your wallet/i);
+    assert.equal(review.runs.length, beforeRejection);
+    await act(async()=>root.render(null));
     for(const transition of ['roundtrip','remount']) {
       localStorage.setItem('maxvideoai.audio.creation.v1:a',JSON.stringify({version:1,drafts:{voice:{...newAudioDraft('voice'),script:'An owned script'}}}));
       await render('a');await tick();

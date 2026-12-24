@@ -341,6 +341,7 @@ export type AudioGenerateResponse = {
   providers?: Record<string, unknown>;
   pricing: PricingSnapshot;
   paymentStatus: string;
+  failureCode?: string;
   sourceJobId?: string | null;
 };
 

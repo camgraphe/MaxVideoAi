@@ -1,3 +1,4 @@
+import { getVideoFailureCodeFromSettingsSnapshot } from '@/lib/video-failure-codes';
 import { createHash } from 'node:crypto';
 import { query, withDbTransaction, type QueryExecutor } from '@/lib/db';
 import type { AudioGenerateRequestBody, AudioGenerateResponse, AudioOutputKind } from '@/lib/audio-generation';
@@ -29,8 +30,10 @@ export async function readAudioWebSubmission(identity: Identity, executor: Query
   if (settings?.audioSubmissionInputHash !== identity.inputHash) {
     throw new AudioGenerationError('This Audio submission belongs to different settings.', { status: 409, code: 'audio_submission_conflict' });
   }
+  const failureCode = row.status === 'failed' ? getVideoFailureCodeFromSettingsSnapshot(settings) : null;
   const complete = row.status === 'completed';
   return { ok: true, jobId: row.job_id, status: complete ? 'completed' : row.status === 'failed' ? 'failed' : 'pending',
+    ...(failureCode ? { failureCode } : {}),
     audioUrl: complete ? row.audio_url : null, videoUrl: complete ? row.video_url : null, thumbUrl: row.thumb_url,
     ...(complete && settings.waveformPeaks ? { waveformPeaks: settings.waveformPeaks } : {}),
     outputKind: settings.outputKind, progress: row.progress ?? 0, durationSec: settings.measuredDurationSec ?? null,

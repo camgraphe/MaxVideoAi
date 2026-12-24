@@ -1,3 +1,4 @@
+import { rememberResultId, voiceRejection } from './voice-rejection';
 import { ApiError } from '@fal-ai/client';
 import { getFalClient } from '@/lib/fal-client';
 import { assertFalModelAllowed } from '@/lib/fal-model-policy';
@@ -27,7 +28,10 @@ export async function subscribeFalModel(model: string, input: Record<string, unk
   try {
     return await queue.result(model, options);
   } catch (error) {
-    if (error instanceof ApiError && [400, 422].includes(error.status)) throw error;
+    if (error instanceof ApiError && [400, 422].includes(error.status)) {
+      rememberResultId(error, requestId);
+      throw error;
+    }
     throw new AudioProviderOutcomeUnknownError();
   }
 }
@@ -98,10 +102,12 @@ export async function runAudioRoleWithFallback(
           ? { timestamps: result.data.timestamps } : {}),
       };
     } catch (error) {
+      const rejection = role === 'tts' ? voiceRejection(error) : undefined;
       failures.push({
+        ...(rejection ? { rejection } : {}),
         providerKey: candidate.key,
         model: candidate.model,
-        message: error instanceof Error ? error.message : 'Unknown provider failure',
+        message: rejection ? 'Voice request rejected.' : error instanceof Error ? error.message : 'Unknown provider failure',
       });
       if (error instanceof AudioProviderOutcomeUnknownError) throw new AudioProviderError(role, failures, true);
     }

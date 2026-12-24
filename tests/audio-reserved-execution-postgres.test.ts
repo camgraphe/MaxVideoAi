@@ -27,6 +27,8 @@ test('web Audio still reserves once then executes the same runtime, preserving o
     submitted: 0,
     persistCalls: 0,
     outputCalls: 0,
+    rejectVoice: null as null | 'submit' | 'result',
+    requestId: randomUUID(),
     outputFailure: false,
     failed: false,
     beforePersist: null as null | ((jobId: string) => Promise<void>),
@@ -40,7 +42,10 @@ test('web Audio still reserves once then executes the same runtime, preserving o
     assert.equal(input.voice, 'CwhRBWXzGAHq8TQ4Fs17');
     assert.equal('speed' in input || 'voice_setting' in input, false);
     fixture.submitted++;
-    return Response.json({ request_id: 'fal-eleven-existing' }, { status: 202 });
+    if (fixture.rejectVoice === 'submit') return Response.json({ detail: [
+      { loc: ['body', 'voice'], type: 'value_error', msg: 'PRIVATE', input: 'PRIVATE' },
+    ] }, { status: 422 });
+    return Response.json({ request_id: fixture.requestId }, { status: 202 });
   });
   let end: (() => Promise<void>) | undefined = undefined;
   t.after(async () => { await end?.(); if (previousUrl === undefined) delete process.env.DATABASE_URL; else process.env.DATABASE_URL = previousUrl;
@@ -61,14 +66,21 @@ test('web Audio still reserves once then executes the same runtime, preserving o
   const mocks: Record<string, string> = {
     './prepare-audio': `export const assertExpectedAudioQuote=globalThis.__audioWebFixture.assertExpectedAudioQuote; export const assertAudioProviderConfigured=()=>{}; export async function prepareAudioRun(){ return globalThis.__audioWebFixture.prepared; }`,
     '@/lib/fal-client': `
+      import { ValidationError } from '@fal-ai/client';
       function checkRead(model, options) {
-        if (model !== 'elevenlabs/tts/eleven-v4' || options.requestId !== 'fal-eleven-existing') throw new Error('Wrong Eleven queue identity');
+        if (model !== 'elevenlabs/tts/eleven-v4' || options.requestId !== globalThis.__audioWebFixture.requestId) throw new Error('Wrong Eleven queue identity');
       }
       export function getFalClient() {
         return { queue: {
           subscribeToStatus: async (model, options) => { checkRead(model, options); },
           result: async (model, options) => {
             checkRead(model, options);
+            if (globalThis.__audioWebFixture.rejectVoice === 'result') {
+              throw new ValidationError({ status: 422, message: 'Unprocessable Entity', body: { detail:
+                ['voice', 'language_code', 'text'].map(field => ({ type: 'content_policy_violation',
+                  categories: ['violence'], loc: ['body', field], msg: 'PRIVATE', input: 'PRIVATE' }))
+              } });
+            }
             return { requestId: options.requestId, data: { audio: { url: 'https://fixture.example/original.mp3' },
               timestamps: [{ characters: ['H'], character_start_times_seconds: [0], character_end_times_seconds: [0.3] }] } };
           },
@@ -164,7 +176,7 @@ test('web Audio still reserves once then executes the same runtime, preserving o
   const settings = (await database.pool.query('SELECT settings_snapshot FROM app_jobs WHERE job_id=$1', [eleven.jobId])).rows[0].settings_snapshot;
   assert.equal(settings.elevenVoiceId, 'CwhRBWXzGAHq8TQ4Fs17');
   assert.equal(settings.providers.tts.model, 'elevenlabs/tts/eleven-v4');
-  assert.equal(settings.providers.tts.requestId, 'fal-eleven-existing');
+  assert.equal(settings.providers.tts.requestId, fixture.requestId);
   assert.deepEqual(settings.providers.tts.timestamps, [{characters:['H'],character_start_times_seconds:[0],character_end_times_seconds:[0.3]}]);
 
   await t.test('two pending retries and a completed replay share one paid take and one library asset', async () => {
@@ -245,5 +257,32 @@ test('web Audio still reserves once then executes the same runtime, preserving o
     assert.equal((await database.pool.query("SELECT count(*)::int n FROM app_receipts WHERE job_id=$1 AND type='refund'", [reservation.execution.jobId])).rows[0].n, 0);
   });
 
-
+  for (const stage of ['submit', 'result'] as const) {
+    await t.test('voice rejection at ' + stage + ' and its web replay share one exact refund', async t => {
+      const before = fixture.submitted;
+      const body = {
+        pack: 'voice_only' as const, voiceModel: 'eleven-v4' as const,
+        elevenVoiceId: 'CwhRBWXzGAHq8TQ4Fs17', script: 'a'.repeat(1000), submissionId: randomUUID(),
+        expectedQuote: { inputKey: fixture.prepared.inputKey, totalCents: 25, currency: 'USD', expiresAt: Date.now() + 60_000 },
+      };
+      const logs = t.mock.method(console, 'warn', () => undefined);
+      fixture.rejectVoice = stage;
+      const rejected = await runtime.generateAudioRun({ userId, body });
+      fixture.rejectVoice = null;
+      assert.equal(rejected.status, 'failed');
+      assert.equal(rejected.failureCode, stage === 'result' ? 'voice_violence_flagged' : 'voice_request_rejected');
+      const diagnostic = logs.mock.calls[0].arguments[1];
+      assert.equal(diagnostic.stage, stage);
+      assert.equal(diagnostic.requestId, stage === 'result' ? fixture.requestId : undefined);
+      assert.equal(diagnostic.status, 422);
+      assert.doesNotMatch(JSON.stringify(diagnostic), /PRIVATE/);
+      assert.ok(!JSON.stringify(rejected).includes(fixture.requestId));
+      assert.equal(rejected.paymentStatus, 'refunded_wallet');
+      assert.doesNotMatch(JSON.stringify(rejected), /PRIVATE/);
+      assert.deepEqual(await runtime.generateAudioRun({ userId, body }), rejected);
+      assert.equal(fixture.submitted, before + 1);
+      const receipts = await database.pool.query('SELECT type,amount_cents FROM app_receipts WHERE job_id=$1 ORDER BY type', [rejected.jobId]);
+      assert.deepEqual(receipts.rows, [{ type: 'charge', amount_cents: 25 }, { type: 'refund', amount_cents: 25 }]);
+    });
+  }
 });

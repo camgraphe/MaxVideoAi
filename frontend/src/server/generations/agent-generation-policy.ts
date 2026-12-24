@@ -89,6 +89,9 @@ const FAILED_ATTEMPT_BOUNDARY =
 const SAFE_AGENT_FAILURE_CODES = new Set([
   CONTENT_POLICY_VIOLATION,
   GENERATION_SERVICE_ERROR,
+  'voice_request_rejected',
+  'voice_content_blocked',
+  'voice_violence_flagged',
   'reference_link_unsupported',
   'prompt_blocked',
   'reference_image_blocked',
@@ -367,6 +370,12 @@ function buildAgentMessage(
     return `${failureMessage} ${FAILED_ATTEMPT_BOUNDARY}`;
   }
   return null;
+}
+
+/** Confirmation replay uses the same safe reason and approval boundary as status recovery. */
+export function audioConfirmationFailure(settings: unknown, paymentStatus: string | null) {
+  const code = safeAgentFailureCode(settings);
+  return code ? buildAgentMessage('failed', null, 'failed', code, paymentStatus) : null;
 }
 
 export function mapGenerationStatusRecordToAgent(

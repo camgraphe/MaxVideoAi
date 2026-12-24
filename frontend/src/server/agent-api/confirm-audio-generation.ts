@@ -1,3 +1,4 @@
+import { audioConfirmationFailure } from '@/server/generations/agent-generation-policy';
 import { requireAgentReferenceRights } from './reference-rights';
 import { usesReferenceMedia } from '@/lib/reference-rights';
 import { generationClaimPlatform } from './native-generation-platform';
@@ -206,9 +207,9 @@ async function readAudioStatus(
   const paymentStatus = typeof row.payment_status === 'string' ? row.payment_status : null;
   const dispatch = audioDispatchObservation(row.settings_snapshot, status);
   const message = status === 'failed'
-    ? paymentStatus === 'refunded_wallet'
+    ? audioConfirmationFailure(row.settings_snapshot, paymentStatus) ?? (paymentStatus === 'refunded_wallet'
       ? 'MaxVideoAI could not complete this Audio attempt. The wallet charge was refunded. Prepare a fresh quote before trying again.'
-      : 'MaxVideoAI could not complete this Audio attempt. Wallet reconciliation may require review. Do not resubmit this quote.'
+      : 'MaxVideoAI could not complete this Audio attempt. Wallet reconciliation may require review. Do not resubmit this quote.')
     : typeof row.message === 'string' ? row.message : null;
   return {
     jobId: input.jobId,

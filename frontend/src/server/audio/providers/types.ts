@@ -20,6 +20,7 @@ export type AudioProviderAttemptFailure = {
   providerKey: string;
   model: string;
   message: string;
+  rejection?: ReturnType<typeof import('./voice-rejection').voiceRejection>;
 };
 
 export type AudioProviderSubscribe = (

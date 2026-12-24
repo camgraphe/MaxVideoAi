@@ -383,6 +383,33 @@ test('completed Audio recovery targets the Audio workspace and exposes the exact
 });
 
 for (const distributionProfile of ['direct', 'openai-directory'] as const) {
+  test(`${distributionProfile} recovers a voice rejection without leaking provider details or scheduling another take`, async t => {
+    const recovery = buildAgentGenerationRecovery(mapGenerationStatusRecordToAgent({
+      job_id: 'aud_test', engine_id: 'audio-voice-only', surface: 'audio', status: 'failed',
+      payment_status: 'paid_wallet', final_price_cents: 30, currency: 'USD', message: 'PRIVATE',
+      settings_snapshot: { script: 'PRIVATE', providerFailure: { failureCode: 'voice_violence_flagged' },
+        providers: { failures: [{ message: 'PRIVATE' }] } },
+    } as GenerationStatusRecord)!);
+    const session = await connected({
+      async getGenerationStatus() { return recovery; },
+      async listRecentGenerations() { return { items: [recovery], nextCursor: null }; },
+    }, { paidGeneration: true, referenceUploads: false, distributionProfile });
+    t.after(() => session.close());
+    for (const name of ['get_generation_status', 'list_recent_generations']) {
+      const result = await session.client.callTool({
+        name, arguments: name === 'get_generation_status' ? { jobId: recovery.jobId } : { surface: 'audio' },
+      });
+      assert.notEqual(result.isError, true);
+      const data = result.structuredContent as Record<string, unknown>;
+      const item = (name === 'get_generation_status' ? data : (data.items as unknown[])[0]) as AgentGenerationRecovery;
+      assert.equal(item.retry, null);
+      assert.equal(item.failureCode, 'voice_violence_flagged');
+      assert.match(item.message!, /violence category.*fresh exact quote.*explicit user approval/);
+      assert.doesNotMatch(JSON.stringify(result), /PRIVATE|returned to your wallet|moderation/);
+      assert.deepEqual(JSON.parse((result.content as Array<{ text: string }>)[0].text), data);
+    }
+  });
+
   test(`${distributionProfile} status and list preserve a typed refusal and stop polling without exposing diagnostics`, async t => {
     const recovery = buildAgentGenerationRecovery(mapGenerationStatusRecordToAgent({
       job_id: 'incident-30', engine_id: 'magi-2', surface: 'video', status: 'failed',

@@ -1,4 +1,6 @@
 import { insertAudioEnginePrice } from './helpers/audio-price-fixture';
+import { getFalClient } from '../frontend/src/lib/fal-client';
+import { ValidationError } from '@fal-ai/client';
 import { readOwnedVoiceSettings } from '../frontend/src/server/agent-api/audio-voice-reuse';
 import { acceptReferenceRights } from '../frontend/server/reference-rights';
 import assert from 'node:assert/strict';
@@ -422,6 +424,38 @@ test('Audio prepare/confirm services preserve exact quote and reservation semant
     assert.equal((await pg.pool.query('SELECT state FROM mcp_generation_quotes WHERE quote_id=$1', [quote.quoteId])).rows[0].state, 'prepared');
     assert.equal((await pg.pool.query("SELECT count(*)::int AS n FROM app_receipts WHERE user_id=$1 AND type='charge'", [principal.userId])).rows[0].n, 0);
     assert.equal((await pg.pool.query('SELECT count(*)::int AS n FROM app_jobs WHERE user_id=$1', [principal.userId])).rows[0].n, 0);
+  });
+
+  await t.test('a confirmed voice rejection stays actionable on replay with one execution', async t => {
+    const principal = identity('296');
+    await seedWallet(principal, 1000);
+    const quote = await prepare({ surface: 'audio', engineId: 'audio-voice-only', mode: 'voice_only',
+      prompt: '', settings: { script: 'A new line.' } }, principal);
+    const requestId = 'c712cc3c-301b-4ab1-966c-f7a45170871f';
+    const post = t.mock.method(globalThis, 'fetch', async () => Response.json({ request_id: requestId }, { status: 202 }));
+    const { queue } = getFalClient();
+    t.mock.method(queue, 'subscribeToStatus', async () => ({ status: 'COMPLETED', request_id: requestId }));
+    const result = t.mock.method(queue, 'result', async () => {
+      throw new ValidationError({ status: 422, message: 'Unprocessable Entity', body: { detail:
+        ['voice', 'language_code', 'text'].map(field => ({ type: 'content_policy_violation',
+          categories: ['violence'], loc: ['body', field], msg: 'PRIVATE', input: 'PRIVATE' }))
+      } });
+    });
+    const confirm = createConfirmAudioGenerationService('https://maxvideoai.com', {
+      paidGenerationEnabled: () => true, listCapabilities: capabilities,
+      ...createMcpAudioExecutionDependencies({ MCP_AUDIO_EXTENDED_ENABLED: 'true', MCP_AUDIO_EXECUTION_MODE: 'site' }),
+    });
+    const first = await confirm({ quoteId: quote.quoteId, confirmed: true }, principal);
+    assert.deepEqual(await confirm({ quoteId: quote.quoteId, confirmed: true }, principal), first);
+    assert.equal(post.mock.callCount(), 1);
+    assert.equal(result.mock.callCount(), 1);
+    assert.equal(first.status, 'failed');
+    assert.equal(first.paymentStatus, 'refunded_wallet');
+    assert.equal(first.retryAfterSeconds, null);
+    assert.match(first.message!, /violence category.*returned to your wallet.*explicit user approval/);
+    assert.doesNotMatch(JSON.stringify(first), /PRIVATE/);
+    const ledger = await pg.pool.query('SELECT type,amount_cents FROM app_receipts WHERE job_id=$1 ORDER BY type', [first.jobId]);
+    assert.deepEqual(ledger.rows, [{ type: 'charge', amount_cents: first.priceCents }, { type: 'refund', amount_cents: first.priceCents }]);
   });
 
   await t.test('provider failure is terminal, exactly refunded, and never retried by confirmation replay', async () => {

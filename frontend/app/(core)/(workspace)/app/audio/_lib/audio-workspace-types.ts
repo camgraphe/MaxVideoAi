@@ -72,6 +72,8 @@ export type AudioJobSettingsSnapshot = {
 };
 
 export type AudioJobDetail = {
+  paymentStatus?: string | null;
+  failureCode?: string;
   /** null means the server could not authorize the original for reuse. */
   voiceSampleAccess?: MediaReadAccess | null;
   mediaFacts?: { source: 'probe'; durationSec: number } | null;

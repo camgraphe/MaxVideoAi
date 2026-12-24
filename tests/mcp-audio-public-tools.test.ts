@@ -4,6 +4,7 @@ import test from 'node:test';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 
+import { audioConfirmationFailure } from '../frontend/src/server/generations/agent-generation-policy';
 import type { McpDistributionProfile } from '../frontend/src/server/mcp/distribution-profile';
 import type { AgentPrincipal } from '../frontend/src/server/agent-api/principal';
 import {
@@ -289,3 +290,24 @@ test('voice narration alone can reach preparation in French and English without 
     assert.deepEqual(seen, ['','','',''], 'missing required sound prompts must not reach the service');
   }
 });
+
+for (const profile of ['direct', 'openai-directory'] as const) {
+  test(profile + ' Audio confirmation delivers the safe voice failure in structured and text responses', async t => {
+    const message = audioConfirmationFailure({
+      providerFailure: { failureCode: 'voice_violence_flagged' }, script: 'PRIVATE',
+    }, 'refunded_wallet');
+    const { client, server } = await connected(true, true, profile, {
+      async confirmAudioGeneration() {
+        return { jobId: 'aud_test', surface: 'audio', status: 'failed', progress: 0, message,
+          priceCents: 30, currency: 'USD', paymentStatus: 'refunded_wallet', retryAfterSeconds: null };
+      },
+    });
+    t.after(async () => { await client.close(); await server.close(); });
+    const result = await client.callTool({ name: 'confirm_audio_generation',
+      arguments: { quoteId: '00000000-0000-4000-8000-000000000001', confirmed: true } });
+    assert.notEqual(result.isError, true);
+    assert.deepEqual(JSON.parse((result.content as Array<{ text: string }>)[0].text), result.structuredContent);
+    assert.match(JSON.stringify(result.structuredContent), /violence category.*returned to your wallet.*explicit user approval/);
+    assert.doesNotMatch(JSON.stringify(result), /PRIVATE|moderation/);
+  });
+}
