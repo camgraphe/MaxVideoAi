@@ -63,6 +63,7 @@ export function StoryboardSequenceNav({ copy, sequence, currentJobId, boards, ou
   if (boards.length < 2 && !previous && !next.length && !revisions) return null;
   const playable = boards.length > 1 && boards[0].number === 1 && boards.every(b => b.visual);
   const simple = playable && boards.length <= 3 && !previous && !revisions && !next.length;
+  const duration = boards.at(-1)?.end;
   return <nav className={v.sequence} data-board-rail={simple} aria-label={copy.series}>
     {boards.length > 1 && <div ref={scroller} className={v.track}>
       {boards.map(b => <button key={b.jobId} type="button" disabled={disabled || b.jobId === currentJobId}
@@ -73,8 +74,9 @@ export function StoryboardSequenceNav({ copy, sequence, currentJobId, boards, ou
       </button>)}
     </div>}
     {playable && <button className={v.play} disabled={disabled} type="button" aria-haspopup="dialog"
+      aria-label={`${copy.playBoards} · ${duration} s`}
       onClick={() => setPreview(storyboardPlayback(boards))}>
-      <Play size={14} />{copy.playBoards} · {boards[boards.length - 1].end} s
+      <Play size={14} /><span className={v.playCaption}>{copy.playBoards} ·</span>{duration} s
     </button>}
     {previous && <button type="button" disabled={disabled} onClick={() => onLocate(previous)}>
         <ArrowLeft size={14} />{copy.boardLabel} {(boards[0]?.number ?? sequence?.number ?? 2) - 1}

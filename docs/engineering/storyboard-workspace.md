@@ -63,8 +63,13 @@ generation against another account.
 
 On phones, playback and cut handles sit directly below the pictures. The
 settings follow the timeline once a reference is present. Focus scrolling
-reserves the app bars. Keep the actual navigation in the browser fixture
-to verify both pointer hit targets and prices in the usable viewport. The
+respects the app bars. Two or three linked boards and the film player fit
+on one row when there are no other navigation actions. The smallest screens
+keep each board's name and time range and hide the three chapter thumbnails
+to preserve the width of every shot. The film play button keeps its full
+localized accessible name when the screen shows only the icon and duration.
+Keep the actual navigation in the browser fixture to verify pointer
+hit targets and prices in the usable viewport. The
 loading shell cannot assume the orientation or number of frames.
 
 ## Owned asynchronous actions

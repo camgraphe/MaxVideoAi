@@ -284,6 +284,43 @@ test('both film formats keep mobile cut handles above app navigation, including 
   } finally { await browser.close(); await fixture.close(); }
 });
 
+test('three portrait boards and the film player share one mobile row above six full frames', { timeout: 60_000 }, async () => {
+  const fixture = await startStoryboardBrowser();
+  const browser = await webkit.launch();
+  try {
+    for (const [width, height] of [[320, 684], [390, 844], [430, 932]]) {
+      const page = await browser.newPage({ viewport: { width, height }, isMobile: true, hasTouch: true });
+      const { errors } = await storyboardBrowserNetwork(page);
+      await page.goto(fixture.url + '/?example=high-tide&revision=rescue&film=45&orientation=portrait&board=2');
+      const rail = page.getByRole('navigation', { name: 'Boards in this scene' });
+      await expect(button(page, 'Board 2')).toHaveAttribute('aria-current', 'step');
+      const full = button(page, 'Play boards · 45 s');
+      await expect(full).toBeVisible();
+      const row = await rail.getByRole('button').evaluateAll(buttons => buttons.map(button => {
+        const r = button.getBoundingClientRect();
+        return { center: r.top + r.height / 2, left: r.left, right: r.right };
+      }));
+      assert.equal(row.length, 4);
+      assert.ok(row.every(r => Math.abs(r.center - row[0].center) < 2 && r.left >= 0 && r.right <= width),
+        JSON.stringify({ width, row }));
+      const shots = page.locator('[data-editor-shot]');
+      await expect(shots).toHaveCount(6);
+      const nav = await page.locator('.app-navigation-mobile').boundingBox();
+      const last = await shots.last().boundingBox();
+      assert.ok(nav && last && last.y + last.height <= nav.y, JSON.stringify({ width, nav, last }));
+      if (width >= 390) {
+        const play = await button(page, 'Play').boundingBox();
+        assert.ok(play && play.y + play.height < nav.y, JSON.stringify({ width, nav, play }));
+      }
+      await capture(page, 'film-rail');
+      await full.tap();
+      await expect(page.getByRole('dialog', { name: 'Boards in this scene' })).toBeVisible();
+      assert.deepEqual(errors, []);
+      await page.close();
+    }
+  } finally { await browser.close(); await fixture.close(); }
+});
+
 test('Milo leaves the full creation price and button above the app menu on a short phone', async () => {
   const fixture = await startStoryboardBrowser();
   const browser = await webkit.launch();

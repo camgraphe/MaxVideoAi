@@ -60,8 +60,20 @@
   .preceding p { flex: 1 1 160px; }
   .sequence .track { flex: 1 1 100%; }
   .sequence .track button { justify-content:center; flex:1; }
+  /* Use one row for two or three linked boards. Keep the shot grid at full width. */
+  .sequence[data-board-rail=true] { flex-wrap: nowrap; gap: 4px; }
+  .sequence[data-board-rail=true] .track { flex-basis: 0; }
+  .sequence[data-board-rail=true] .track button { padding-inline: 3px; }
+  .sequence[data-board-rail=true] .play { min-height: 40px; padding-inline: 8px; }
   .picker { padding-inline: 2px; }
   .picker select { font-size:16px; }
+}
+@media (max-width: 520px) {
+  .sequence[data-board-rail=true] .play .playCaption { display: none; }
+  .sequence[data-board-rail=true] .track img { width: 25px; }
+}
+@media (max-width: 380px) {
+  .sequence[data-board-rail=true] .track:has(> :nth-child(3)) img { display: none; }
 }
 
 /* Keep all three boards within reach on short laptop screens. */
