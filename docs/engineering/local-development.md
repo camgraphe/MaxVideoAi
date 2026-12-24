@@ -118,7 +118,8 @@ The command writes `frontend/fixtures/fal-models.json` and `fixtures/fal-models.
 - On Vercel, the route accepts a matching route-specific `FAL_POLL_TOKEN`, or a Bearer `CRON_SECRET` when configured. Without `CRON_SECRET`, the fallback requires both `x-vercel-cron` and the exact `vercel-cron/1.0` user agent. A deployment ID mismatch is rejected when both deployment IDs are present.
 - Outside Vercel, a configured `CRON_SECRET` or `FAL_POLL_TOKEN` is required and may be sent through the supported authorization or route-specific header. When neither secret is configured, the shared helper deliberately permits local no-secret execution.
 - IndexNow is change-based. `.github/workflows/indexnow.yml` runs on pushes to `main` when relevant SEO or marketing files change, then submits sitemap URLs to `/api/indexnow`.
-- A qualifying push produces one IndexNow submission batch; there is no periodic six-hour IndexNow loop.
+- Before the first submission, the GitHub job checks that the public sitemap index has the release marker for the pushed commit and lists every expected child sitemap. It reads the index up to 60 times with a 20-second delay between attempts. If the deployment fails or another push supersedes it, a missing match stops the batch. Check the live deployment before retrying. The marker is an HTTP header and does not change the XML or its dates.
+- A qualifying push produces at most one batch. The `--dry-run` option remains offline.
 
 For an authorized manual Fal poll:
 
