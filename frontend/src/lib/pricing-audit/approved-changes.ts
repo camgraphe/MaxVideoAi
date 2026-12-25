@@ -49,4 +49,12 @@ export const APPROVED_PRICING_AUDIT_CHANGES: readonly ApprovedPricingAuditChange
       displayedAmount: { current: '$1.30', canonical: '$0.91' },
     },
   },
+  {
+    scenarioId: 'tool:background-removal:default',
+    reason: 'The 10-second Bria v3 video export costs $0.50 at $0.05 per started second. The approved 2× multiplier sets the fixed-product quote to $1.00.',
+    fieldDeltas: {
+      vendorSubtotalCents: { current: 9, canonical: 100 },
+      customerTotalCents: { current: 9, canonical: 100 },
+    },
+  },
 ];

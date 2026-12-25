@@ -8841,7 +8841,7 @@
         },
         {
           "q": "¿Cómo se estima el precio?",
-          "a": "Medimos la duración total del video y la redondeamos al segundo superior. Un clip de 7,5 segundos se factura como 8 segundos. Las fotos tienen un precio fijo por imagen. En ambos casos verás el precio antes de confirmar."
+          "a": "El precio del video se calcula por cada segundo iniciado. Por ejemplo, un clip de 7,5 segundos cuesta lo mismo que uno de 8 segundos. Las fotos tienen un precio fijo por imagen. En ambos casos verás el total antes de confirmar."
         },
         {
           "q": "¿Cuánto puede durar el video?",
