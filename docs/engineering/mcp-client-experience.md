@@ -1,3 +1,28 @@
+## 25 December 2026 — Milo in MaxVideoAI Desktop
+
+The direct resource accepts a versioned, text-only JSON-RPC extension,
+`com.maxvideoai/milo`, when the normal generation gate is open. It is absent
+from the directory profile and tool discovery. The authenticated OAuth user,
+active grant and verified client binding come from the standard transport.
+A client name conveys no trust. Desktop uses the same account session as quotes.
+It never copies browser cookies or presents that bearer at a mobile route.
+
+Version 1 accepts only `status`, `send`, `result` and `recover`. Each message
+carries an explicit Standard or Max level, the current account revision, offer
+identifier, funding choice and a credit ceiling. These checks complement the
+server ledger. The offer identifier is for concurrency and grants no access.
+A status response contains credit quantities and the active limit without
+wallet receipts or purchase history. The operation has no tools, media,
+top-up, account-setting, edit execution or generation authority. See
+[Milo levels](milo-levels.md#desktop-message-admission) for worker ownership.
+
+Local verification used the SDK over the HTTP handler with fixture identities,
+PostgreSQL 17 and a fixture supplier. `pnpm mcp:client:check` passed 282 tests.
+The maximum global instructions measured 1,991 UTF-8 bytes over 256 combinations.
+The direct transport fixture with generation enabled returned 18 descriptions
+with a maximum of 1,962 bytes. No descriptor or discovery instruction changed.
+These measurements do not certify a third-party host.
+
 ## 23 December 2026 — Creator profiles, local candidate
 
 Creator preparation accepts the shared product-photo model enum, including
