@@ -1,3 +1,5 @@
+import { getPlatformFeeCents } from '@maxvideoai/pricing';
+import { getUserPreferredCurrency } from '@/lib/currency';
 import { isDatabaseConfigured, query, type QueryExecutor, withDbTransaction } from '@/lib/db';
 import { getResultProviderMode } from '@/lib/result-provider';
 import { ensureBillingSchema } from '@/lib/schema';
@@ -35,7 +37,7 @@ export type CreateBackgroundRemovalInitialJobParams = {
   pricingSnapshotJson: string;
   applicationFeeCents: number | null;
   vendorAccountId: string | null;
-  engineId: BackgroundRemovalEngineId;
+  engineId: BackgroundRemovalEngineId | 'bria-image-background-removal-v3';
   engineLabel: string;
   durationSec: number;
   promptSummary: string;
@@ -46,10 +48,21 @@ export type CreateBackgroundRemovalInitialJobParams = {
 export async function recordBackgroundRemovalRefundReceipt(
   receipt: PendingBackgroundRemovalReceipt,
   label: string,
-  priceOnly: boolean
+  priceOnly: boolean,
+  failure: { message: string; providerJobId: string | null },
 ) {
-  try {
-    await query(
+  // A retry can only settle the still-pending debit belonging to this user.
+  // Never label a failed run as refunded without its matching ledger entry.
+  return withDbTransaction(async (executor) => {
+    const rows = await executor.query(
+      `SELECT job_id FROM app_jobs
+         WHERE job_id = $1 AND user_id = $2 AND surface = $3 AND billing_product_key = $4
+           AND final_price_cents = $5 AND currency = $6 AND payment_status = 'paid_wallet'
+           AND status = 'pending' AND provisional = TRUE FOR UPDATE`,
+      [receipt.jobId, receipt.userId, receipt.surface, receipt.billingProductKey, receipt.amountCents, receipt.currency]
+    );
+    if (!rows.length) return false;
+    await executor.query(
       `INSERT INTO app_receipts (
          user_id,
          type,
@@ -82,9 +95,18 @@ export async function recordBackgroundRemovalRefundReceipt(
         priceOnly ? null : receipt.vendorAccountId,
       ]
     );
-  } catch (error) {
-    console.warn('[tools/background-removal] failed to record refund receipt', error);
-  }
+    const refunded = await executor.query(
+      `UPDATE app_jobs SET status = 'failed', progress = 0, provisional = FALSE, updated_at = NOW(),
+         provider_job_id = COALESCE($2, provider_job_id), payment_status = 'refunded_wallet', message = $3
+       WHERE job_id = $1 AND EXISTS (
+         SELECT 1 FROM app_receipts WHERE job_id = $1 AND type = 'refund' AND user_id = $4
+           AND amount_cents = $5 AND currency = $6
+       ) RETURNING job_id`,
+      [receipt.jobId, failure.providerJobId, failure.message, receipt.userId, receipt.amountCents, receipt.currency]
+    );
+    if (!refunded.length) throw new Error('Unable to verify the background removal refund.');
+    return true;
+  });
 }
 
 async function insertProvisionalBackgroundRemovalJob(
@@ -125,7 +147,7 @@ async function insertProvisionalBackgroundRemovalJob(
       params.billingProductKey,
       params.engineId,
       params.engineLabel,
-      Math.max(1, Math.ceil(params.durationSec)),
+      params.engineId === 'bria-image-background-removal-v3' ? 0 : Math.max(1, Math.ceil(params.durationSec)),
       params.promptSummary,
       BACKGROUND_REMOVAL_PLACEHOLDER_THUMB,
       BACKGROUND_REMOVAL_PLACEHOLDER_THUMB,
@@ -203,6 +225,12 @@ export async function createAtomicInitialBackgroundRemovalJob(
   try {
     await withDbTransaction(async (executor) => {
       await executor.query(`SELECT pg_advisory_xact_lock(hashtext($1))`, [params.jobId]);
+      const existing = await executor.query('SELECT 1 FROM app_jobs WHERE job_id = $1', [params.jobId]);
+      if (existing.length) {
+        throw new BackgroundRemovalToolError('This quote has already been used. Check your recent results.', {
+          status: 409, code: 'quote_already_used',
+        });
+      }
       await createBackgroundRemovalInitialJobInExecutor(executor, params);
     });
   } catch (error) {
@@ -217,7 +245,7 @@ export async function createAtomicInitialBackgroundRemovalJob(
 
 export async function insertBackgroundRemovalToolEvent(params: {
   jobId: string;
-  engineId: BackgroundRemovalEngineId;
+  engineId: BackgroundRemovalEngineId | 'bria-image-background-removal-v3';
   providerJobId?: string | null;
   payload: Record<string, unknown>;
 }) {
@@ -239,4 +267,25 @@ export async function insertBackgroundRemovalToolEvent(params: {
   } catch (error) {
     console.warn('[tools/background-removal] failed to persist event log', error);
   }
+}
+
+/** One wallet reservation per accepted quote, shared by photo and video. */
+export async function reserveRemoval(params: {
+  userId: string; jobId: string; billingProductKey: string; pricing: PricingSnapshot;
+  priceOnly: boolean; engineId: CreateBackgroundRemovalInitialJobParams['engineId']; engineLabel: string;
+  description: string; promptSummary: string; durationSec: number; settings: unknown;
+}): Promise<PendingBackgroundRemovalReceipt> {
+  const { userId, jobId, pricing, billingProductKey, description } = params;
+  const receipt: PendingBackgroundRemovalReceipt = {
+    userId, jobId, description, amountCents: pricing.totalCents, currency: pricing.currency,
+    surface: BACKGROUND_REMOVAL_SURFACE, billingProductKey, snapshot: pricing,
+    applicationFeeCents: params.priceOnly ? null : getPlatformFeeCents(pricing),
+    vendorAccountId: pricing.vendorAccountId ?? null,
+  };
+  await createAtomicInitialBackgroundRemovalJob({
+    ...receipt, engineId: params.engineId, engineLabel: params.engineLabel, durationSec: params.durationSec,
+    promptSummary: params.promptSummary, pricingSnapshotJson: JSON.stringify(pricing),
+    settingsSnapshotJson: JSON.stringify(params.settings), preferredCurrency: await getUserPreferredCurrency(userId),
+  });
+  return receipt;
 }

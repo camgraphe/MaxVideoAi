@@ -13,9 +13,9 @@ test('video upscale applies the product coefficient without changing supplier un
 
 test('background removal preserves whole-second and four-decimal rounding with an edited coefficient', () => {
   const input = { unitPriceCents: 3, durationSec: 10.25, outputCodec: 'webm_vp9' };
-  assert.equal(buildBackgroundRemovalPricingPreview(input).totalCents, 10);
+  assert.equal(buildBackgroundRemovalPricingPreview(input).totalCents, 110);
   const edited = buildBackgroundRemovalPricingPreview({ ...input, priceMultiplier: 3 });
-  assert.equal(edited.totalCents, 15);
+  assert.equal(edited.totalCents, 165);
   assert.equal(edited.estimate?.durationSec, 11);
   assert.equal(edited.estimate?.priceMultiplier, 3);
 });

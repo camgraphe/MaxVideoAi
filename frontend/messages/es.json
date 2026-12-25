@@ -5584,7 +5584,7 @@
       "back": "Volver a herramientas",
       "eyebrow": "Limpieza de video",
       "title": "Video Background Remover",
-      "subtitle": "Elimina fondos de videos cortos, exporta WebM transparente o clips con fondo sólido, y reutiliza resultados desde Medios.",
+      "subtitle": "Usa WebM transparente para superponer el sujeto o MP4 con fondo sólido. Elige Imagen para descargar un PNG.",
       "sourceTitle": "Video fuente",
       "sourceBody": "Sube un clip corto, pega una URL HTTPS o reutiliza un video guardado en Medios.",
       "sourceStep": "1",
@@ -8703,13 +8703,13 @@
       "hero": {
         "badge": "Pantalla verde, alpha y rotoscopia IA",
         "title": "Elimina el fondo de tus videos.",
-        "body": "Aísla al sujeto en movimiento en un clip de hasta 60 segundos. Prueba los colores con el ejemplo y elige un fondo transparente o de un solo color para tu video.",
-        "primaryCta": "Abrir el editor",
+        "body": "Aísla un sujeto en movimiento sin pantalla verde. Exporta hasta 60 segundos de video en WebM transparente o MP4 con un fondo de color sólido.",
+        "primaryCta": "Abrir editor de video",
         "secondaryCta": "Ver herramientas",
         "assurances": [
           {
             "label": "Revisa el precio",
-            "body": "Consulta el costo de tu clip antes de procesarlo."
+            "body": "Verás el precio del video o de la foto antes de confirmar."
           },
           {
             "label": "Conserva la transparencia",
@@ -8789,7 +8789,7 @@
         "steps": [
           {
             "title": "Sube o selecciona un video",
-            "body": "Usa una URL MP4, MOV o WebM corta, sube un archivo o elige un video guardado."
+            "body": "Elige Video y sube un MP4, MOV o WebM, pega un enlace al archivo o selecciona un video de tu biblioteca."
           },
           {
             "title": "Elige salida alpha, pantalla verde o con color",
@@ -8797,7 +8797,7 @@
           },
           {
             "title": "Previsualiza, guarda y reutiliza",
-            "body": "Compara fuente y resultado, descarga el archivo o guárdalo en la biblioteca."
+            "body": "Revisa el precio y confirma. Compara el recorte con el original, descárgalo o vuelve a usarlo desde tu biblioteca."
           }
         ]
       },
@@ -8841,7 +8841,7 @@
         },
         {
           "q": "¿Cómo se estima el precio?",
-          "a": "El precio depende de la duración medida en el archivo original, redondeada al segundo superior. Puedes verlo antes de confirmar."
+          "a": "El precio del video se calcula por cada segundo iniciado. Por ejemplo, un clip de 7,5 segundos cuesta lo mismo que uno de 8 segundos. Las fotos tienen un precio fijo por imagen. En ambos casos verás el total antes de confirmar."
         },
         {
           "q": "¿Cuánto puede durar el video?",
@@ -8854,6 +8854,14 @@
         {
           "q": "¿Qué formato debo elegir para edición?",
           "a": "Usa WebM transparente cuando tu editor lo soporte. Si no, exporta una placa MP4/MOV con pantalla verde o color sólido y haz key o compositing en el editor."
+        },
+        {
+          "q": "¿Puedo quitar también el fondo de una foto?",
+          "a": "Sí. Selecciona Imagen y sube un archivo JPG, PNG o WebP o elige una foto de tu biblioteca. El fondo a cuadros permite obtener un PNG transparente. También puedes elegir un color sólido. El PNG mantiene las dimensiones originales. Revisa el precio y confirma para guardarlo."
+        },
+        {
+          "q": "¿Puedo probar la herramienta antes de iniciar sesión?",
+          "a": "Sí. Reproduce el ejemplo de dos segundos, mueve el deslizador y prueba distintos colores de fondo. Inicia sesión para subir tu archivo y revisar el precio. El procesamiento es de pago."
         }
       ],
       "finalCta": {
@@ -8875,7 +8883,7 @@
         "green": "Fondo verde",
         "solid": "Fondo sólido"
       },
-      "workspace": "Elige el color del fondo, el formato de exportación y si quieres conservar el sonido original. Tras el recorte, compara el resultado con el video original."
+      "workspace": "Elige el fondo y el formato de salida. Si el video tiene sonido, puedes conservarlo. Para una foto, selecciona Imagen y elige un PNG transparente o con un fondo de color sólido."
     },
     "journey": {
       "all": "Todas las herramientas",

@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { listUpscaleToolEngines } from '@/config/tools-upscale-engines';
 import type { UpscaleMediaType } from '@/types/tools-upscale';
-import { backgroundSettingsSchema, upscaleSettingsSchema } from './quick-formats';
+import { backgroundImageSettingsSchema, backgroundSettingsSchema, upscaleSettingsSchema } from './quick-formats';
 
 const upscaleDraft = upscaleSettingsSchema.extend({ engineId: z.string(), mediaType: z.enum(['image', 'video']) });
 
@@ -19,4 +19,10 @@ export function parseUpscaleSettings(value: unknown, kind: UpscaleMediaType) {
 export function parseBackgroundSettings(value: unknown) {
   const parsed = backgroundSettingsSchema.safeParse(value);
   return parsed.success ? parsed.data : null;
+}
+
+/** Separate from the server's video contract. Restore only the visible mode and its export settings. */
+export function parseCutoutDraft(value: unknown) {
+  const image = backgroundImageSettingsSchema.safeParse(value);
+  return image.success ? image.data : parseBackgroundSettings(value);
 }

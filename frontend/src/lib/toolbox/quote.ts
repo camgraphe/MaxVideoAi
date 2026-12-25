@@ -1,4 +1,4 @@
-export type AcceptedToolQuote = { totalCents: number; currency: string };
+export type AcceptedToolQuote = { totalCents: number; currency: string; quoteId?: string; inputKey?: string };
 /** Repricing is checked before any job/debit. Legacy callers can omit acceptance. */
 export function matchesAcceptedToolQuote(accepted: unknown, current: AcceptedToolQuote): boolean {
   if (accepted === undefined) return true;

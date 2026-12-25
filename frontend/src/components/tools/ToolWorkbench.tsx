@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { HeaderBar } from '@/components/HeaderBar';
 import { AppSidebar } from '@/components/AppSidebar';
 import { buildLoginHref } from '@/lib/auth-entry-href';
-import { ArrowUpRight, Upload } from 'lucide-react';
+import { ArrowUpRight, Images, Upload } from 'lucide-react';
 import { isQuickToolArtId, type QuickToolArtId } from './toolbox-art';
 import { finishingGuidance, relatedFinishes } from './finishing-guidance';
 import { toolDirectory, toolLanguage } from './tool-directory';
@@ -25,15 +25,15 @@ export function ToolWorkbench({ locale, visual, title, source, settings, preview
   if (embedded) return body;
   return <div className="flex min-h-screen flex-col bg-bg"><HeaderBar /><div className="flex min-w-0 flex-1 flex-col md:flex-row"><AppSidebar /><main className="app-scroll-surface min-w-0 flex-1 overflow-y-auto">{body}</main></div></div>;
 }
-export function ToolEmptyPreview({ locale, visual, children }: { locale: string; visual: ToolboxVisualId; children?: ReactNode }) {
+export function ToolEmptyPreview({ locale, visual, children, photo = false }: { locale: string; visual: ToolboxVisualId; photo?: boolean; children?: ReactNode }) {
   const copy = toolboxCopy(locale);
   return (
     <div className={styles.emptyPreview}>
       <div className={styles.scene}>
         {children ?? <ToolboxScene kind={visual} />}
-        <span>{copy.illustration}</span>
+        {visual !== 'background-removal' && <span>{copy.illustration}</span>}
       </div>
-      {isQuickToolArtId(visual) && <ToolPreviewGuide locale={locale} visual={visual} />}
+      {isQuickToolArtId(visual) && <ToolPreviewGuide locale={locale} visual={visual} photo={photo} />}
     </div>
   );
 }
@@ -43,7 +43,11 @@ export function ToolPreviewGuide({ locale, visual, photo = false }: { locale: st
   const related = photo ? ['upscale-image'] as const : relatedFinishes[visual];
   const options = toolDirectory(locale, visual === 'upscale-image' || photo ? 'image' : 'all');
   return <section className={styles.guide}>
-    <p>{hints.guide[visual][1]}</p>
+    <p>{photo && visual === 'background-removal'
+      ? (locale === 'fr' ? 'Essayez un fond clair et un fond sombre pour vérifier les contours et les cheveux.'
+        : locale === 'es' ? 'Prueba un fondo claro y otro oscuro para revisar los bordes y el pelo.'
+        : 'Try a light and a dark background to check edges and fine hair.')
+      : hints.guide[visual][1]}</p>
     <nav aria-label={hints.compare}>
       {related.map(id => {
         const tool = options.find(item => item.key === id) ?? (id === 'upscale-video' ? toolDirectory(locale, 'video').find(item => item.key === id) : undefined);
@@ -53,11 +57,18 @@ export function ToolPreviewGuide({ locale, visual, photo = false }: { locale: st
     </nav>
   </section>;
 }
-export function ToolSourceInput({ locale, kind, onKindChange, url, name, disabled, uploading, onUpload, onLibrary, onUrlChange, allowUrl = true }: { locale: string; kind: 'image' | 'video'; onKindChange?: (kind: 'image' | 'video') => void; url: string; name?: string | null; disabled?: boolean; uploading?: boolean; onUpload: ChangeEventHandler<HTMLInputElement>; onLibrary: () => void; onUrlChange: (url: string) => void; allowUrl?: boolean }) {
+export function ToolSourceInput({ locale, kind, onKindChange, url, name, disabled, uploading, onUpload, onLibrary, onUrlChange, allowUrl = true, accept, compact = false }: { locale: string; kind: 'image' | 'video'; onKindChange?: (kind: 'image' | 'video') => void; url: string; name?: string | null; disabled?: boolean; uploading?: boolean; onUpload: ChangeEventHandler<HTMLInputElement>; onLibrary: () => void; onUrlChange: (url: string) => void; allowUrl?: boolean; accept?: string; compact?: boolean }) {
   const copy = toolboxCopy(locale);
-  return <section className={styles.source}><div className={styles.sourceHeading}><h2 className="sr-only">{copy.source}</h2>{onKindChange ? <div className={styles.segments}>{(['image', 'video'] as const).map(value => <button key={value} type="button" aria-pressed={kind === value} onClick={() => onKindChange(value)} disabled={disabled || uploading}>{copy[value]}</button>)}</div> : <span>{copy[kind]}</span>}</div>
-    <div className={styles.sourceActions}><label className={styles.upload} aria-disabled={disabled || uploading}><input aria-label={copy.import} type="file" accept={`${kind}/*`} disabled={disabled || uploading} onChange={onUpload} /><span aria-hidden="true">↥</span><strong>{uploading ? '…' : copy.import}</strong></label>
-    <button type="button" className={styles.library} onClick={onLibrary} disabled={disabled || uploading}><span aria-hidden="true">▦</span>{copy.library}</button></div>
+  const media = locale === 'fr' ? 'Médias' : locale === 'es' ? 'Medios' : 'Media';
+  return <section data-tool-source className={styles.source}><div className={styles.sourceHeading}><h2 className="sr-only">{copy.source}</h2>{onKindChange ? <div className={styles.segments}>{(['image', 'video'] as const).map(value => <button key={value} type="button" aria-pressed={kind === value} onClick={() => onKindChange(value)} disabled={disabled || uploading}>{copy[value]}</button>)}</div> : <span>{copy[kind]}</span>}</div>
+    <div className={styles.sourceActions}><label className={styles.upload} aria-disabled={disabled || uploading}><input aria-label={copy.import} type="file" accept={accept ?? `${kind}/*`} disabled={disabled || uploading} onChange={onUpload} />{compact ? <Upload size={17} aria-hidden /> : <span aria-hidden="true">↥</span>}<strong>{uploading ? '…' : copy.import}</strong></label>
+    <button type="button" className={styles.library} onClick={onLibrary} disabled={disabled || uploading}>
+      {compact ? <>
+        <Images size={17} aria-hidden />
+        <strong aria-hidden className="text-[13px] font-[550]">{media}</strong>
+        <span className="sr-only">{copy.library}</span>
+      </> : <><span aria-hidden="true">▦</span>{copy.library}</>}
+    </button></div>
     {name ? <p className={styles.sourceName} title={name}>{name}</p> : null}
     {allowUrl ? <details className={styles.url}><summary>{copy.url}</summary><label><span className="sr-only">{copy.url}</span><input type="url" value={url} onChange={event => onUrlChange(event.target.value)} disabled={disabled || uploading} placeholder="https://…" /></label></details> : null}
   </section>;
@@ -68,7 +79,7 @@ export function ToolAuthNotice({ locale, path, kind, onKindChange }: {
   locale: string; path: string; kind?: 'image' | 'video'; onKindChange?: (kind: 'image' | 'video') => void;
 }) {
   const copy = toolboxCopy(locale);
-  return <div className={styles.entry}>
+  return <div data-tool-sign-in className={styles.entry}>
     {onKindChange && <div className={styles.segments}>
       {(['image', 'video'] as const).map(value =>
         <button key={value} type="button" aria-pressed={kind === value} onClick={() => onKindChange(value)}>{copy[value]}</button>)}

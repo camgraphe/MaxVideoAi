@@ -104,13 +104,18 @@ export function toolDirectory(locale: string, filter: ToolMediaKind | 'all' = 'a
     const tool = id === 'video-focus-fix' ? CREATOR_TOOLBOX.find(row => row.id === id && isCreatorToolPublic(row.id))
       : TOOLBOX.find(row => row.id === id && row.group === 'quick');
     if (!tool) continue;
-    const kind = key === 'upscale-image' || (id === 'video-focus-fix' && filter === 'image') ? 'image' : 'video';
+    const imageMode = (id === 'video-focus-fix' || id === 'background-removal') && filter === 'image';
+    const kind = key === 'upscale-image' || imageMode ? 'image' : 'video';
     if (!tool.inputKinds.includes(kind) || (filter !== 'all' && filter !== kind)) continue;
-    const href = id === 'upscale' || (id === 'video-focus-fix' && kind === 'image') ? `${tool.href}?kind=${kind}` : tool.href;
+    const href = id === 'upscale' || imageMode ? `${tool.href}?kind=${kind}` : tool.href;
     const guide = key === 'upscale-video' ? '/tools/upscale#upscale-video'
       : id === 'upscale' || id === 'background-removal' || id === 'video-focus-fix' ? `/tools/${id}`
       : `/tools/video-restoration#${id}`;
-    result.push({ id, key, kind, art, ...labels.tools[key], href, guide, section: 'finishing', terms: key });
+    const label = labels.tools[key];
+    const title = id === 'background-removal' && imageMode
+      ? { en: 'Image Background Remover', fr: 'Détourage photo', es: 'Quitar fondo de imagen' }[language] : label.title;
+    const terms = id === 'background-removal' ? key + ' remove bg png webm green screen alpha' : key;
+    result.push({ id, key, kind, art, ...label, title, href, guide, section: 'finishing', terms });
   }
   const tokens = normalize(search).trim().split(/\s+/).filter(Boolean);
   return tokens.length ? result.filter(item => {

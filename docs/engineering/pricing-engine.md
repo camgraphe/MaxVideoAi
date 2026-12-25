@@ -875,6 +875,8 @@ is historical offline evidence, not a current purchasable quote.
 
 Reviewed post-baseline price changes are recorded as exact scenario and field deltas in `frontend/src/lib/pricing-audit/approved-changes.ts`. The audit reports those rows separately as approved changes and still fails for any unlisted or altered delta. Gemini Omni 1.1's exact token price is the first such change: the historical 10-second 720p projection remains $1.30 while the reviewed canonical price is $1.32.
 
+The approved 10-second video background removal scenario keeps its original $0.09 fixture and now quotes $1.00. The fixed-product profile projects the sale price into both `vendorSubtotalCents` and `customerTotalCents`. Use `providerEstimateUsd` for the separate supplier estimate of $0.50. The dedicated image product is priced independently.
+
 Every current cross-surface difference is preserved and identified by a compatibility profile. Updating `frontend/config/pricing-policy.json` is a commercial change after this foundation batch and requires an intentional matrix review; it must never be bundled into an unrelated refactor.
 
 ## Foundation compatibility profiles

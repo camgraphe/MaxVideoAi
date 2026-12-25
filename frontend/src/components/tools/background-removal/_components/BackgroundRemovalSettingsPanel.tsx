@@ -1,5 +1,7 @@
-import { backgroundColorLabels, backgroundSwatch } from '../_lib/background-swatches';
-import { BACKGROUND_REMOVAL_OUTPUT_CODECS, BACKGROUND_REMOVAL_STUDIO_COLORS, formatBackgroundRemovalOutputCodecLabel } from '@/lib/tools-background-removal';
+import { CutoutPalette } from './CutoutPalette';
+import { CutoutRun, CutoutSaved } from './CutoutRun';
+import styles from './cutout.module.css';
+import { BACKGROUND_REMOVAL_OUTPUT_CODECS, formatBackgroundRemovalOutputCodecLabel } from '@/lib/tools-background-removal';
 import { useI18n } from '@/lib/i18n/I18nProvider';
 import { toolboxCopy } from '../../toolbox-copy';
 import type { BackgroundRemovalOutputCodec, BackgroundRemovalStudioBackgroundColor } from '@/types/tools-background-removal';
@@ -8,6 +10,8 @@ export function BackgroundRemovalSettingsPanel(props: {
   backgroundColor: BackgroundRemovalStudioBackgroundColor;
   isAuthenticated: boolean;
   canRun: boolean;
+  saved: boolean;
+  hasAudio?: boolean;
   copy: BackgroundRemovalWorkspaceCopy;
   error: string | null;
   message: string | null;
@@ -27,62 +31,65 @@ export function BackgroundRemovalSettingsPanel(props: {
   const { locale } = useI18n();
   const copy = toolboxCopy(locale);
   const localize = (en: string, fr: string, es: string) => locale === 'fr' ? fr : locale === 'es' ? es : en;
-  const labels = backgroundColorLabels(locale);
   const transparent = props.backgroundColor === 'Transparent';
-  const silent = props.outputCodec === 'gif';
+  const gif = props.outputCodec === 'gif';
+  const silent = gif || props.hasAudio === false;
   function selectColor(color: BackgroundRemovalStudioBackgroundColor) {
     if (color === 'Transparent') props.onOutputCodecChange('webm_vp9');
     else if (transparent) props.onOutputCodecChange('mp4_h264');
     props.onBackgroundColorChange(color);
   }
-  function selectCodec(codec: BackgroundRemovalOutputCodec) {
-    if (codec === 'gif') props.onPreserveAudioChange(false);
-    props.onOutputCodecChange(codec);
+
+  // Keep the two WebM finishes explicit. The virtual choice never leaves this control.
+  const solidWebm = 'webm_vp9_solid';
+  const selectedExport = props.outputCodec === 'webm_vp9' && !transparent ? solidWebm : props.outputCodec;
+  const alphaLabel = localize('Transparent', 'Transparent', 'Transparente');
+  const solidLabel = localize('Solid color', 'Fond uni', 'Color sólido');
+  function selectExport(value: string) {
+    const codec = BACKGROUND_REMOVAL_OUTPUT_CODECS.find(item => item === value);
+    if (!codec && value !== solidWebm) return;
+    if (value === 'webm_vp9') props.onBackgroundColorChange('Transparent');
+    else if (transparent) props.onBackgroundColorChange('Green');
+    props.onOutputCodecChange(codec ?? 'webm_vp9');
   }
+
+  const hint = localize('Only WebM VP9 can keep the background transparent.', 'Seul WebM VP9 conserve la transparence.', 'Solo WebM VP9 conserva la transparencia.');
+  const detail = transparent
+    ? props.isAuthenticated
+      ? localize('Players that ignore alpha may show the original background.', 'Un lecteur qui ignore le canal alpha peut afficher le fond d’origine.', 'Un reproductor que ignore el canal alfa puede mostrar el fondo original.')
+      : localize('Other formats start with a green background.', 'Les autres formats passent sur fond vert par défaut.', 'Los otros formatos usan verde por defecto.')
+    : gif ? localize('GIF has no audio.', 'Le GIF est muet.', 'El GIF no tiene sonido.')
+    : localize('The selected color stays in the video.', 'La couleur choisie reste dans la vidéo.', 'El color elegido queda en el video.');
   return <fieldset disabled={props.running} className="order-3 min-w-0 w-full">
     <legend className="sr-only">{copy.settings}</legend>
-    <div className="flex items-center justify-between gap-2 text-xs">
-      <span>{copy.background}</span>
-      <span aria-live="polite" className="font-semibold">{labels[props.backgroundColor]}</span>
-    </div>
-    <div className="mt-2 grid grid-cols-6" role="group" aria-label={copy.background}>
-      {BACKGROUND_REMOVAL_STUDIO_COLORS.map(color => (
-        <button type="button" className="grid min-h-11 place-items-center rounded-lg"
-          key={color} aria-pressed={props.backgroundColor === color} aria-label={labels[color]}
-          title={labels[color]} onClick={() => selectColor(color)}>
-          <span aria-hidden className={`block h-6 w-6 rounded-full border border-black/15 ${props.backgroundColor === color ? 'ring-2 ring-brand ring-offset-2 ring-offset-surface' : ''}`}
-            style={{ background: backgroundSwatch(color, 10) }} />
-        </button>
-      ))}
-    </div>
-    <p className="mt-2 text-xs leading-5 text-text-secondary" role="status">
-      {transparent
-        ? localize('WebM VP9 keeps transparency. Choose a color for MP4 or MOV.', 'WebM VP9 conserve la transparence. Choisissez une couleur pour un MP4 ou un MOV.', 'WebM VP9 conserva la transparencia. Elige un color para MP4 o MOV.')
-        : silent ? localize('GIF has no audio.', 'Le GIF est muet.', 'El GIF no tiene sonido.')
-        : localize('Solid color', 'Fond uni', 'Color sólido') + ' · ' + formatBackgroundRemovalOutputCodecLabel(props.outputCodec, true)}
-    </p>
-    <details className="my-3">
-      <summary className="flex min-h-11 cursor-pointer items-center text-xs text-text-secondary">+ {copy.advanced}</summary>
-      {!transparent && <label className="grid gap-2 text-xs">{copy.format}
-        <select className="w-full rounded-lg border border-border bg-surface px-3" value={props.outputCodec}
-          onChange={event => selectCodec(event.target.value as BackgroundRemovalOutputCodec)}>
+    <CutoutPalette locale={locale} color={props.backgroundColor} onChange={selectColor} />
+    <div className={styles.format}>
+      <label className="grid gap-2">
+        <span className={styles.label}>
+          {localize('Export', 'Export', 'Exportación')}
+          <strong>{transparent ? alphaLabel : solidLabel}</strong>
+        </span>
+        <select aria-label={copy.format} aria-describedby="cutout-export-note" value={selectedExport}
+          onChange={event => selectExport(event.target.value)}>
           {BACKGROUND_REMOVAL_OUTPUT_CODECS.map(codec => <option key={codec} value={codec}>
-            {formatBackgroundRemovalOutputCodecLabel(codec, true)}
+            {formatBackgroundRemovalOutputCodecLabel(codec, true)} · {codec === 'webm_vp9' ? alphaLabel : solidLabel}
           </option>)}
+          <option value={solidWebm}>WebM VP9 · {solidLabel}</option>
         </select>
-      </label>}
-      <label className="my-2 flex min-h-11 items-center gap-3 text-xs">
-        <input type="checkbox" className="h-4 w-4 accent-[var(--brand)]" disabled={silent} checked={!silent && props.preserveAudio}
-          onChange={event => props.onPreserveAudioChange(event.target.checked)} />
-        {copy.keepAudio}
       </label>
-    </details>
-    {props.isAuthenticated && <button type="button" onClick={props.onRun} disabled={!props.canRun}
-      className="min-h-12 w-full rounded-xl bg-brand px-4 text-sm font-semibold text-on-brand">
-      {props.running ? copy.processing : props.priceLoading ? copy.priceLoading : copy.removeBackground}
-      {!props.running && !props.priceLoading && props.priceLabel !== '—' ? ` · ${props.priceLabel}` : ''}
-    </button>}
-    {props.quoteError ? <button type="button" className="min-h-11 text-xs underline" onClick={props.onRefreshQuote}>{copy.retryPrice}</button> : null}
+      <p className={styles.note} role="status" id="cutout-export-note">{hint} {detail}</p>
+    </div>
+    <label className={styles.sound}>
+      <input type="checkbox" disabled={silent} checked={!silent && props.preserveAudio}
+        onChange={event => props.onPreserveAudioChange(event.target.checked)} />
+      {props.hasAudio === false && !gif
+        ? localize('No audio in this clip', 'Cette vidéo est muette', 'Este video no tiene sonido')
+        : copy.keepAudio}
+    </label>
+    {props.saved && <CutoutSaved label={props.copy.saved} />}
+    {props.isAuthenticated && !props.saved && <CutoutRun locale={locale} ready={props.canRun} running={props.running}
+      loading={props.priceLoading} price={props.priceLabel} error={props.quoteError ? props.priceHint : null}
+      onRetry={props.onRefreshQuote} onRun={props.onRun} />}
     {props.error ? <p role="alert" className="mt-3 text-xs text-danger">{props.error}</p> : null}
     {props.message ? <p role="status" className="mt-3 text-xs text-text-secondary">{props.message}</p> : null}
   </fieldset>;

@@ -70,10 +70,15 @@ test('dynamic tool edits persist through preview, stale rejection and rollback w
     assert.equal((draft as unknown as { dynamicPriceMultiplier: string }).dynamicPriceMultiplier, '2.5');
     assert.equal((buildBillingProductProposal(draft) as unknown as { dynamicPriceMultiplier: number }).dynamicPriceMultiplier, 2.5);
     const bgProposal = { operation: 'update', productKey: 'background-removal-video-v3', dynamicPriceMultiplier: 3 } as unknown as BillingProductChangeProposal;
-    assert.equal((await background()).pricing.totalCents, 10);
+    const baseRemoval = (await background()).pricing;
+    assert.equal(baseRemoval.totalCents, 110);
+    assert.equal(baseRemoval.meta?.providerEstimateUsd, 0.55);
     const bgPreview = await previewBillingProductChange(bgProposal, dependencies);
     await confirmBillingProductChange(bgProposal, bgPreview.previewFingerprint, actor, dependencies);
-    assert.equal((await background()).pricing.totalCents, 15);
+    const repricedRemoval = (await background()).pricing;
+    assert.equal(repricedRemoval.totalCents, 165);
+    assert.equal(repricedRemoval.meta?.providerEstimateUsd, 0.55);
+    assert.equal(matchesAcceptedToolQuote(baseRemoval, repricedRemoval), false);
     for (const value of [0, 0.99, 1001, null, '3', Number.NaN, Number.POSITIVE_INFINITY]) {
       await assert.rejects(previewBillingProductChange({ ...proposal, dynamicPriceMultiplier: value } as BillingProductChangeProposal, dependencies), /multiplier|coefficient/i);
     }

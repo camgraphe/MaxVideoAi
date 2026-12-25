@@ -17,7 +17,7 @@ export function supportsMediaDestination(asset: Pick<AssetBrowserAsset, 'kind'>,
   if (destination === 'product-photo-editor') return asset.kind === 'image';
   if (destination === 'motion-transfer') return asset.kind === 'image' || asset.kind === 'video';
   if (destination === 'image' || destination === 'angle') return asset.kind === 'image';
-  if (destination === 'upscale') return asset.kind === 'image' || asset.kind === 'video';
+  if (destination === 'upscale' || destination === 'background-removal') return asset.kind === 'image' || asset.kind === 'video';
   return MEDIA_TOOL_DESTINATIONS.includes(destination) && asset.kind === 'video';
 }
 export function discoverableMediaToolDestinations(asset: Pick<AssetBrowserAsset, 'kind'>): MediaToolDestination[] {
@@ -31,7 +31,8 @@ function writeMediaHandoff(storage: StorageLike, account: string, handoff: Media
   if (value.length > 32_000) throw new Error('Media handoff too large');
   storage.setItem(MEDIA_HANDOFF_KEY, value);
   const path = destination === 'image' ? '/app/image' : destination === 'video' ? '/app' : `/app/tools/${destination}`;
-  return `${path}?media=${encodeURIComponent(token)}${destination === 'upscale' ? `&kind=${asset.kind}` : ''}`;
+  const includeKind = destination === 'upscale' || (destination === 'background-removal' && asset.kind === 'image');
+  return `${path}?media=${encodeURIComponent(token)}${includeKind ? `&kind=${asset.kind}` : ''}`;
 }
 
 export function stageMediaHandoff(storage: StorageLike, account: string, asset: AssetBrowserAsset, destination: MediaDestination, token: string, now = Date.now()) {

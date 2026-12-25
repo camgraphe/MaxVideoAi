@@ -78,9 +78,12 @@ test('auth gates use the shared builder instead of rebuilding ambiguous login UR
 
 
 test('quick tool workspaces delegate sign-in to the shared localized auth notice', () => {
-  for (const name of ['UpscaleWorkspace', 'BackgroundRemovalWorkspace', 'FinishingWorkspace']) {
+  const removal = readFileSync('frontend/src/components/tools/BackgroundRemovalWorkspace.tsx', 'utf8');
+  assert.match(removal, /<CutoutSource locale=\{locale\} kind=\{kind\}/);
+  assert.doesNotMatch(removal, /\/login\?/);
+  for (const name of ['UpscaleWorkspace', 'background-removal/_components/CutoutSource', 'FinishingWorkspace']) {
     const source = readFileSync(`frontend/src/components/tools/${name}.tsx`, 'utf8');
-    assert.match(source, /<ToolAuthNotice/);
+    assert.match(source, /<ToolAuthNotice\s+locale=\{locale\}/, name);
     assert.doesNotMatch(source, /\/login\?/);
   }
 });

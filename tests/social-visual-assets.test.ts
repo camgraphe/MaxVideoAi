@@ -87,7 +87,8 @@ test('previously shared screenshot URLs redirect to their reviewed replacements'
 test('tool previews are real, bounded 1316 by 820 captures with fresh cache keys', () => {
   const source = readFileSync(path.join(root, 'frontend/src/components/tools/landing/tool-workspace-assets.ts'), 'utf8');
   for (const name of ['angle', 'background-removal', 'character-builder', 'upscale']) {
-    const file = `/assets/tools/redesign/${name}-workspace-v3.webp`;
+    const version = name === 'background-removal' ? 4 : 3;
+    const file = `/assets/tools/redesign/${name}-workspace-v${version}.webp`;
     assert.match(source, new RegExp(file.replaceAll('.', '\\.')));
     assert.deepEqual(webpSize(file), [1316, 820], file);
     assert.ok(readFileSync(path.join(publicRoot, file)).byteLength < 150_000, file);

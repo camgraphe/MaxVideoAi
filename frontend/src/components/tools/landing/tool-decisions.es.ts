@@ -23,7 +23,7 @@ export const decisionsEs: Decisions = {
   },
   'background-removal': {
     question: '¿Cómo quito el fondo de un video para que quede transparente?',
-    answer: 'En MaxVideoAI, elige un fondo transparente y exporta en WebM con canal alfa. Coloca el video sobre un color vivo en tu editor. Algunos reproductores muestran las zonas transparentes en negro.',
+    answer: 'En MaxVideoAI, elige un fondo transparente y exporta en WebM VP9 con canal alfa. Prueba el video sobre un color vivo en tu editor. Los reproductores que ignoran el canal alfa pueden mostrar negro o el fondo original. Elige un color sólido si necesitas ocultar la escena original.',
     cases: [
       ['Superposición web', 'Prueba el WebM en el navegador y sobre el fondo de la página. Fíjate en el pelo y los gestos rápidos.'],
       ['Entrega en MP4 o MOV', 'Elige un color que no aparezca en el sujeto. Elimínalo con la función de croma de tu editor si necesitas transparencia.'],

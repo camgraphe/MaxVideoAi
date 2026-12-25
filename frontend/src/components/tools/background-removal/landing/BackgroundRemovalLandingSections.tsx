@@ -42,22 +42,12 @@ function HeroSection({ content, locale = 'en' }: { content: BackgroundRemovalLan
   return (
     <section className="tool-cutout-intro border-b border-white/10 bg-slate-950 text-white">
       <div className="container-page grid max-w-[1240px] gap-6 py-8 lg:grid-cols-[minmax(0,0.78fr)_minmax(0,1.08fr)] lg:items-center lg:gap-10 lg:py-14">
-        <div>
+        <CutoutGuideDemo locale={locale} primary={content.hero.primaryCta} secondary={content.hero.secondaryCta}>
           <h1 className="max-w-2xl text-[40px] font-semibold leading-[1.03] tracking-tight text-white sm:text-5xl lg:text-[clamp(44px,4vw,62px)]">
             {content.hero.title}
           </h1>
-          <p className="mt-6 max-w-xl text-base leading-8 text-slate-300 sm:text-lg">{content.hero.body}</p>
-          <div className="mt-7 flex flex-wrap gap-3">
-            <ButtonLink href={`/app/tools/background-removal?lang=${locale}`} linkComponent={Link} size="lg" className="cutout-primary !bg-[#dab17b] !bg-none !text-slate-950 hover:!bg-[#e6c699]">
-              {content.hero.primaryCta}
-              <ArrowRight className="h-4 w-4" />
-            </ButtonLink>
-            <ButtonLink href="/tools" linkComponent={Link} size="lg" variant="outline" className="!border-white/18 !bg-white !text-slate-950 hover:!bg-slate-100">
-              {content.hero.secondaryCta}
-            </ButtonLink>
-          </div>
-        </div>
-        <CutoutGuideDemo locale={locale} />
+          <p className="mt-4 max-w-xl text-base leading-7 text-slate-300 sm:text-lg">{content.hero.body}</p>
+        </CutoutGuideDemo>
         <div className="tool-cutout-trust grid gap-2 sm:grid-cols-3 lg:col-span-2">
             {content.hero.assurances.map((item, index) => {
               const Icon = assuranceIcons[index] ?? CheckCircle2;

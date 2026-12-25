@@ -100,7 +100,9 @@ export async function createUploadImageThumbnail(params: UploadThumbnailParams):
   }
 }
 
-export async function createUploadVideoThumbnail(params: UploadThumbnailParams): Promise<string | null> {
+type VideoThumbnailParams = UploadThumbnailParams & { decodeVp9Alpha?: boolean };
+
+export async function renderUploadVideoThumbnail(params: Pick<VideoThumbnailParams, 'data' | 'signal' | 'decodeVp9Alpha'>) {
   if (!params.data.length) return null;
 
   const ffmpegPath = getFfmpegPath();
@@ -109,19 +111,33 @@ export async function createUploadVideoThumbnail(params: UploadThumbnailParams):
 
   const tempDir = await mkdtemp(path.join(tmpdir(), 'mv-upload-thumb-'));
   const inputPath = path.join(tempDir, 'source');
-  const outputPath = path.join(tempDir, 'thumb.jpg');
+  const outputPath = path.join(tempDir, params.decodeVp9Alpha ? 'thumb.png' : 'thumb.jpg');
 
   try {
     await writeFile(inputPath, params.data);
-    await runFfmpeg(executableFfmpegPath, inputPath, outputPath, params.signal);
+    await runFfmpeg(executableFfmpegPath, inputPath, outputPath, params.signal, params.decodeVp9Alpha);
     const thumb = await readFile(outputPath);
     if (!thumb.length) return null;
+    if (params.decodeVp9Alpha) {
+      const quality = normalizePositiveInt(DEFAULT_IMAGE_QUALITY, 76);
+      const data = await sharp(thumb).webp({ quality }).toBuffer();
+      return { data, mime: 'image/webp', extension: 'webp' } as const;
+    }
+    return { data: thumb, mime: 'image/jpeg', extension: 'jpg' } as const;
+  } finally {
+    await rm(tempDir, { recursive: true, force: true }).catch(() => {});
+  }
+}
 
+export async function createUploadVideoThumbnail(params: VideoThumbnailParams): Promise<string | null> {
+  try {
+    const thumb = await renderUploadVideoThumbnail(params);
+    if (!thumb) return null;
     const upload = await uploadImageToStorage({
-      data: thumb,
-      mime: 'image/jpeg',
+      data: thumb.data,
+      mime: thumb.mime,
       ...thumbnailDestination(params),
-      fileName: `${baseName(params.fileName)}-thumb.jpg`,
+      fileName: `${baseName(params.fileName)}-thumb.${thumb.extension}`,
       beforeUpload: params.beforeUpload,
       ...(params.signal ? { signal: params.signal } : {}),
     });
@@ -130,16 +146,20 @@ export async function createUploadVideoThumbnail(params: UploadThumbnailParams):
   } catch {
     console.warn('[upload-thumbnails] code=VIDEO_THUMBNAIL_FAILED');
     return null;
-  } finally {
-    await rm(tempDir, { recursive: true, force: true }).catch(() => {});
   }
 }
 
-async function runFfmpeg(ffmpegPath: string, inputPath: string, outputPath: string, signal?: AbortSignal) {
+async function runFfmpeg(ffmpegPath: string, inputPath: string, outputPath: string, signal?: AbortSignal, decodeVp9Alpha = false) {
+  // The native VP9 decoder can show the original scene behind WebM's separate alpha plane.
+  const decoder = decodeVp9Alpha ? ['-c:v', 'libvpx-vp9'] : [];
+  const scale = 'scale=640:640:force_original_aspect_ratio=decrease';
+  const frame = decodeVp9Alpha
+    ? [`${scale},format=rgba`]
+    : [`${scale}:out_range=full,format=yuvj420p`, '-q:v', '4'];
   // Very short clips can exit successfully without producing a frame at 750 ms.
   for (const seek of ['0.75', '0']) {
     signal?.throwIfAborted();
-    const args = ['-y', '-ss', seek, '-i', inputPath, '-frames:v', '1', '-vf', 'scale=640:640:force_original_aspect_ratio=decrease:out_range=full,format=yuvj420p', '-q:v', '4', outputPath];
+    const args = ['-y', '-ss', seek, ...decoder, '-i', inputPath, '-frames:v', '1', '-vf', ...frame, outputPath];
     await new Promise<void>((resolve, reject) => {
       execFile(ffmpegPath, args, { timeout: 30_000, signal }, error => error ? reject(error) : resolve());
     });

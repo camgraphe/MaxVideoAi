@@ -1,35 +1,28 @@
 import { matchesAcceptedToolQuote } from '@/lib/toolbox/quote';
-import { randomUUID } from 'crypto';
-import { ApiError, ValidationError } from '@fal-ai/client';
+import { requireRemovalQuote, videoRemovalQuoteKey } from './background-removal-quote';
+import { ValidationError } from '@fal-ai/client';
 import { getBackgroundRemovalToolEngine } from '@/config/tools-background-removal-engines';
-import { query } from '@/lib/db';
+import { completeBackgroundRemoval } from './background-removal-complete';
 import { getFalClient } from '@/lib/fal-client';
-import { getPlatformFeeCents } from '@maxvideoai/pricing';
-import { getUserPreferredCurrency } from '@/lib/currency';
 import { receiptsPriceOnlyEnabled } from '@/lib/env';
 import { buildBackgroundRemovalProviderInput } from '@/lib/tools-background-removal';
 import { prepareBackgroundRemoval } from './background-removal-prepare';
-import { ensureReusableAsset, upsertLegacyJobOutputs } from '@/server/media-library';
 import type { BackgroundRemovalToolRequest, BackgroundRemovalToolResponse } from '@/types/tools-background-removal';
 import { BackgroundRemovalToolError } from './background-removal-errors';
 export { BackgroundRemovalToolError } from './background-removal-errors';
 import {
-  BACKGROUND_REMOVAL_PLACEHOLDER_THUMB,
-  BACKGROUND_REMOVAL_SURFACE,
   BACKGROUND_REMOVAL_TOOL_EVENT_NAME,
   buildBackgroundRemovalPromptSummary,
   buildBackgroundRemovalSettingsSnapshot,
   extractBackgroundRemovalActualCostUsd,
   extractBackgroundRemovalOutput,
   parseBackgroundRemovalRequestId,
-  toBackgroundRemovalValidationMessage,
 } from './background-removal-request-utils';
 import { resolveBackgroundRemovalPricingContext } from './background-removal-pricing-context';
 import {
-  createAtomicInitialBackgroundRemovalJob,
+  reserveRemoval,
   insertBackgroundRemovalToolEvent,
   recordBackgroundRemovalRefundReceipt,
-  type PendingBackgroundRemovalReceipt,
 } from './background-removal-job-persistence';
 import {
   buildBackgroundRemovalOutputRetentionMetadata,
@@ -48,9 +41,9 @@ function usdToCredits(value: number | null | undefined): number | null {
 function assertAbsoluteVideoUrl(videoUrl: string): void {
   try {
     const parsed = new URL(videoUrl);
-    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') throw new Error('unsupported protocol');
+    if (parsed.protocol !== 'https:') throw new Error('unsupported protocol');
   } catch {
-    throw new BackgroundRemovalToolError('Add a valid HTTP(S) video URL before removing a background.', {
+    throw new BackgroundRemovalToolError('Add a valid HTTPS video URL before removing a background.', {
       status: 422,
       code: 'invalid_video_url',
     });
@@ -64,9 +57,9 @@ export async function runBackgroundRemovalToolBase(
 
   const engine = getBackgroundRemovalToolEngine(input.engineId);
   const engineId = 'bria-video-background-removal-v3' as const;
-  const { backgroundColor, outputCodec, preserveAudio, videoMetadata } =
-    await prepareBackgroundRemoval(input, input.userId, 'submit');
-  const jobId = `tool_background_removal_${randomUUID()}`;
+  const prepared = await prepareBackgroundRemoval(input, input.userId, 'submit');
+  const { backgroundColor, outputCodec, videoMetadata } = prepared;
+  const preserveAudio = prepared.preserveAudio && prepared.sourceHasAudio !== false;
   const billingProductKey = engine.billingProductKey;
   const priceOnlyReceipts = receiptsPriceOnlyEnabled();
   const { pricing, pricingEstimate } = await resolveBackgroundRemovalPricingContext({
@@ -76,6 +69,8 @@ export async function runBackgroundRemovalToolBase(
     videoMetadata,
   });
   if (!matchesAcceptedToolQuote(input.acceptedQuote, pricing)) throw new BackgroundRemovalToolError('The price changed. Review the current quote before running.', { status: 409, code: 'quote_changed' });
+  const quoteId = requireRemovalQuote(input.acceptedQuote, videoRemovalQuoteKey(input.userId, input.videoUrl, prepared), pricing);
+  const jobId = `tool_background_removal_${quoteId}`;
   const chargedUsd = Number((pricing.totalCents / 100).toFixed(4));
   const chargedCredits = usdToCredits(chargedUsd) ?? 1;
   const settingsSnapshot = buildBackgroundRemovalSettingsSnapshot({
@@ -94,53 +89,24 @@ export async function runBackgroundRemovalToolBase(
     outputCodec,
     preserveAudio,
   });
-  const pricingSnapshotJson = JSON.stringify(pricing);
-  const settingsSnapshotJson = JSON.stringify(settingsSnapshot);
-  const pendingReceipt: PendingBackgroundRemovalReceipt = {
-    userId: input.userId,
-    amountCents: pricing.totalCents,
-    currency: pricing.currency,
-    description: `${engine.label} background removal run`,
-    jobId,
-    surface: BACKGROUND_REMOVAL_SURFACE,
-    billingProductKey,
-    snapshot: pricing,
-    applicationFeeCents: priceOnlyReceipts ? null : getPlatformFeeCents(pricing),
-    vendorAccountId: pricing.vendorAccountId ?? null,
-  };
-
-  const preferredCurrency = await getUserPreferredCurrency(input.userId);
-  await createAtomicInitialBackgroundRemovalJob({
-    userId: input.userId,
-    jobId,
-    description: pendingReceipt.description,
-    amountCents: pricing.totalCents,
-    currency: pricing.currency,
-    billingProductKey,
-    pricingSnapshotJson,
-    applicationFeeCents: pendingReceipt.applicationFeeCents,
-    vendorAccountId: pendingReceipt.vendorAccountId,
-    engineId,
-    engineLabel: engine.label,
-    durationSec: videoMetadata.durationSec,
-    promptSummary,
-    settingsSnapshotJson,
-    preferredCurrency,
+  const pendingReceipt = await reserveRemoval({
+    userId: input.userId, jobId, billingProductKey, pricing, priceOnly: priceOnlyReceipts,
+    engineId, engineLabel: engine.label, durationSec: videoMetadata.durationSec,
+    description: 'Video background removal', promptSummary, settings: settingsSnapshot,
   });
 
   const providerInput = buildBackgroundRemovalProviderInput({
-    videoUrl: input.videoUrl,
+    videoUrl: prepared.downloadUrl,
     backgroundColor,
     outputCodec,
     preserveAudio,
   });
-  const falClient = getFalClient();
   let providerJobId: string | null = null;
   let lastQueueUpdate: unknown = null;
   const startedAt = Date.now();
 
   try {
-    const result = await falClient.subscribe(engine.falModelId, {
+    const result = await getFalClient().subscribe(engine.falModelId, {
       input: providerInput,
       mode: 'polling',
       onEnqueue(requestId) {
@@ -172,75 +138,14 @@ export async function runBackgroundRemovalToolBase(
       engineId,
       engineLabel: engine.label,
       outputCodec,
-      durationSec: videoMetadata.durationSec,
+      durationSec: prepared.sourceDuration,
+      transparent: backgroundColor === 'Transparent',
+      preserveAudio,
     });
     const outputRetention = buildBackgroundRemovalOutputRetentionMetadata(outputCodec);
-    const thumbUrl = persistedOutput.thumbUrl ?? BACKGROUND_REMOVAL_PLACEHOLDER_THUMB;
-
-    await query(
-      `UPDATE app_jobs
-       SET thumb_url = $2,
-           preview_frame = $3,
-           video_url = $4,
-           status = 'completed',
-           progress = 100,
-           provider_job_id = $5,
-           final_price_cents = $6,
-           pricing_snapshot = $7::jsonb,
-           cost_breakdown_usd = $8::jsonb,
-           settings_snapshot = $9::jsonb,
-           message = NULL,
-           payment_status = 'paid_wallet',
-           provisional = FALSE,
-           updated_at = NOW()
-       WHERE job_id = $1`,
-      [
-        jobId,
-        thumbUrl,
-        thumbUrl,
-        persistedOutput.url,
-        requestId,
-        pricing.totalCents,
-        pricingSnapshotJson,
-        JSON.stringify({ providerCostUsd }),
-        settingsSnapshotJson,
-      ]
-    );
-
-    await upsertLegacyJobOutputs({
-      job_id: jobId,
-      user_id: input.userId,
-      surface: BACKGROUND_REMOVAL_SURFACE,
-      video_url: persistedOutput.url,
-      audio_url: null,
-      thumb_url: thumbUrl,
-      preview_frame: thumbUrl,
-      render_ids: null,
-      duration_sec: videoMetadata.durationSec,
-      status: 'completed',
-    }).catch((outputError) => {
-      console.warn('[tools/background-removal] failed to persist job outputs', { jobId }, outputError);
-    });
-
-    await ensureReusableAsset({
-      userId: input.userId,
-      url: persistedOutput.url,
-      kind: 'video',
-      source: BACKGROUND_REMOVAL_SURFACE,
-      sourceJobId: jobId,
-      sourceOutputId: `${jobId}:video:0`,
-      mimeType: persistedOutput.mimeType ?? 'video/webm',
-      width: persistedOutput.width ?? null,
-      height: persistedOutput.height ?? null,
-      thumbUrl,
-      metadata: {
-        outputCodec,
-        premiumFormat: outputRetention.premiumFormat,
-        retentionDays: outputRetention.retentionDays,
-        expiresAt: outputRetention.expiresAt,
-      },
-    }).catch((assetError) => {
-      console.warn('[tools/background-removal] failed to persist media asset', { jobId }, assetError);
+    const saved = await completeBackgroundRemoval({
+      userId: input.userId, jobId, providerJobId: requestId, output: persistedOutput, providerCostUsd,
+      metadata: { outputCodec, ...outputRetention },
     });
 
     await insertBackgroundRemovalToolEvent({
@@ -296,53 +201,31 @@ export async function runBackgroundRemovalToolBase(
         billingProductKey,
         estimate: pricingEstimate,
       },
-      output: persistedOutput,
+      output: { ...persistedOutput, ...saved },
     };
   } catch (error) {
     const latencyMs = Date.now() - startedAt;
-    let message = error instanceof Error ? error.message : 'Background removal failed';
+    // Provider errors can echo the private, short-lived URL used to read the source.
+    let message = 'Video background removal could not be completed.';
     let status = 502;
-    let detail: unknown;
     let code = 'provider_error';
 
     if (error instanceof BackgroundRemovalToolError) {
       message = error.message;
       status = error.status;
-      detail = error.detail;
       code = error.code;
     } else if (error instanceof ValidationError) {
-      message = toBackgroundRemovalValidationMessage(error);
+      message = 'Check your video and export settings, then try again.';
       status = 422;
-      detail = error.fieldErrors;
       code = 'validation_error';
-    } else if (error instanceof ApiError) {
-      message = error.message || 'Provider request failed';
-      status = typeof error.status === 'number' ? error.status : 502;
-      detail = error.body;
-      code = 'provider_error';
     }
 
     await recordBackgroundRemovalRefundReceipt(
       pendingReceipt,
       `Refund ${engine.label} background removal run`,
-      priceOnlyReceipts
+      priceOnlyReceipts,
+      { providerJobId, message: 'Video background removal failed.' }
     );
-    try {
-      await query(
-        `UPDATE app_jobs
-         SET status = 'failed',
-             progress = 0,
-             provider_job_id = COALESCE($2, provider_job_id),
-             payment_status = 'refunded_wallet',
-             message = $3,
-             provisional = FALSE,
-             updated_at = NOW()
-         WHERE job_id = $1`,
-        [jobId, providerJobId, message]
-      );
-    } catch (updateError) {
-      console.warn('[tools/background-removal] failed to mark job as failed', updateError);
-    }
 
     await insertBackgroundRemovalToolEvent({
       jobId,
@@ -376,7 +259,6 @@ export async function runBackgroundRemovalToolBase(
         error: {
           code,
           message,
-          detail,
         },
       },
     });
@@ -384,7 +266,6 @@ export async function runBackgroundRemovalToolBase(
     throw new BackgroundRemovalToolError(message, {
       status,
       code,
-      detail,
     });
   }
 }

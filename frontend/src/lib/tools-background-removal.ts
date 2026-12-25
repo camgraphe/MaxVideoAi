@@ -106,7 +106,9 @@ export function buildBackgroundRemovalPricingPreview(params: {
 
   const priceMultiplier = getBackgroundRemovalPriceMultiplier(params.outputCodec, params.priceMultiplier);
   const estimatedCostUsd = estimateBackgroundRemovalCostUsd(durationSec, params.outputCodec, priceMultiplier);
-  const dynamicCents = Math.max(1, Math.ceil(estimatedCostUsd * 100));
+  // The estimate has four decimal places. Convert to whole ten-thousandths before
+  // rounding up to cents so 11 s at $0.10/s stays at 110 cents on every client.
+  const dynamicCents = Math.max(1, Math.ceil(Math.round(estimatedCostUsd * 10_000) / 100));
 
   return {
     totalCents: Math.max(unitPriceCents, dynamicCents),

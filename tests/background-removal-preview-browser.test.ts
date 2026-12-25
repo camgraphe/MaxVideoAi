@@ -3,6 +3,7 @@ import test from 'node:test';
 import { readFile } from 'node:fs/promises';
 import { chromium, expect } from '@playwright/test';
 import { bundleClientFlow } from './helpers/client-flow-dom';
+import { LIVE_PRICING_POLICY_REVISION, PRICING_POLICY_HEADER } from '../frontend/src/lib/membership-policy';
 
 const artwork = '/assets/tools/atelier-v1/derby.webp';
 const plate = '/assets/tools/atelier-v1/rink.webp';
@@ -22,17 +23,20 @@ test('background removal shows a still when empty, while importing and after ren
     '@/components/library/ToolMediaHandoff.client': 'export const ToolMediaHandoff=()=>null;',
     '@/components/library/MediaDestinationActions.client': 'export const MediaDestinationActions=()=>null;',
     '@/hooks/useRequireAuth': 'export const useRequireAuth=()=>({loading:false,user:null});',
-    '@/lib/i18n/I18nProvider': 'export const useI18n=()=>({locale:"fr",t:()=>null});',
+    '@/lib/i18n/I18nProvider': 'export const useI18n=()=>({locale:"fr",t:key=>key==="workspace.backgroundRemoval"?{saved:"Enregistré dans Médias."}:null});',
     'next/image': 'export default ({fill,fetchPriority,...props})=><img {...props} />;',
     'next/link': 'export default ({href,children})=><a href={href}>{children}</a>;',
     '@/lib/authFetch': 'export const authFetch=fetch;',
     '@/lib/owned-auth-fetch': 'export const ownedAuthFetch=(input,_owner,init)=>fetch(input,init);',
-    './background-removal/_hooks/useBackgroundRemovalPricingPreview':
-      'export const useBackgroundRemovalPricingPreview=()=>({pricePreview:{ready:true},priceLabel:"—"});',
     '@/lib/api': `
-      const stableJobs=location.search==='?history=1' ? [{
+      const history=new URLSearchParams(location.search).get('history');
+      const stableJobs=history==='1' ? [{
         jobId:'legacy-result', status:'completed', videoUrl:'/legacy-result.mp4',
         engineLabel:'Background removal', createdAt:'2026-01-01T00:00:00Z',
+      }] : history ? [{
+        jobId:'webm-result', status:'completed', videoUrl:'/result.webm', thumbUrl:'/result-thumb.webp',
+        engineLabel:'Background removal', createdAt:'2026-01-02T00:00:00Z',
+        settingsSnapshot:{ controls:{ outputCodec:'webm_vp9', backgroundColor:history, preserveAudio:true } },
       }] : [];
       const mutate=async()=>{};
       export const useInfiniteJobs=()=>({stableJobs,mutate});
@@ -40,6 +44,8 @@ test('background removal shows a still when empty, while importing and after ren
       export const saveAssetToLibrary=async()=>null;
       export const runBackgroundRemovalTool=async input=>{
         if(input.videoUrl!==location.origin+'/source.mp4') throw Error('Expected the canonical source URL');
+        if(input.acceptedQuote?.totalCents!==100 || input.acceptedQuote.inputKey!==input.outputContainerAndCodec) throw Error('Unconfirmed video price');
+        window.videoSubmits=(window.videoSubmits ?? 0)+1;
         return {ok:true,jobId:'result',output:{url:'/result.mp4',thumbUrl:'/result-thumb.webp'}};
       };
     `,
@@ -56,15 +62,48 @@ test('background removal shows a still when empty, while importing and after ren
   try {
     const page = await browser.newPage({ viewport: { width: 390, height: 900 } });
     const mediaRequests: string[] = [];
+    let provideAlpha = false;
     const errors: string[] = [];
+    const quotes: Array<Record<string, unknown>> = [];
+    const photoId = 'ma_' + 'a'.repeat(32);
+    const photoSubmits: Array<Record<string,unknown>> = [];
+    const policy: Array<string> = [];
+    let rejectNextQuote = false;
     page.on('pageerror', error => errors.push(error.message));
     await page.addInitScript(() => Object.defineProperty(window, 'process', { value: { env: {} } }));
-    await page.route('http://background-removal.test/**', async route => {
+    await page.route('https://background-removal.test/**', async route => {
       const url = new URL(route.request().url());
       if (url.pathname === '/app/tools/background-removal') {
         return route.fulfill({ contentType: 'text/html', body: '<div id="root"></div><script src="/fixture.js"></script>' });
       }
       if (url.pathname === '/fixture.js') return route.fulfill({ contentType: 'application/javascript', body: bundle });
+      if (url.pathname === '/api/uploads/image') return route.fulfill({json: {
+        ok:true,asset:{id:photoId,assetId:photoId,kind:'image',url:url.origin+'/photo.webp',mime:'image/webp',
+          readAccessOwnerId:'owner',readAccessRef:{type:'asset',assetId:photoId,kind:'image'},
+          accessUrl:url.origin+'/photo.webp?signature=preview',readAccessExpiresAt:new Date(Date.now()+300_000).toISOString()},
+      }});
+      if (url.pathname === '/photo.webp' && url.search) return route.fulfill({contentType:'image/webp',body:image});
+      if (url.pathname === '/api/tools/quote') {
+        const request = route.request().postDataJSON();
+        quotes.push(request);
+        if (rejectNextQuote) {
+          rejectNextQuote = false;
+          return route.fulfill({status:422,json:{ok:false,error:'invalid_input'}});
+        }
+        const photo = request.mediaType === 'image';
+        return route.fulfill({json:{ok:true,quote:{
+          totalCents:photo ? 5 : 100,currency:'USD',quoteId:'demo-quote-'+quotes.length,
+          inputKey:photo ? request.backgroundColor : request.outputContainerAndCodec,
+          ...(photo ? {} : {billableSeconds:10,hasAudio:true}),
+        }}});
+      }
+      if (url.pathname === '/api/tools/background-removal') {
+        photoSubmits.push(route.request().postDataJSON());
+        policy.push(route.request().headers()[PRICING_POLICY_HEADER]);
+        return route.fulfill({json:{ok:true,jobId:'cutout',mediaType:'image',output:{
+          url:url.origin+artwork,assetId:'ma_'+'b'.repeat(32),outputId:'cutout:image:0',width:1280,height:720,mimeType:'image/png',
+        }}});
+      }
       if (url.pathname === '/api/uploads/video') {
         await uploadPending;
         return route.fulfill({
@@ -89,6 +128,19 @@ test('background removal shows a still when empty, while importing and after ren
           },
         } });
       }
+      if (url.pathname.startsWith('/assets/tools/cutout/alpha-')) {
+        mediaRequests.push('alpha-probe');
+        if (provideAlpha) {
+          const sample = await readFile('frontend/public/assets/tools/cutout/alpha-e4cc3b12dd6e.webm');
+          return route.fulfill({ contentType: 'video/webm', body: sample });
+        }
+        // A decoded opaque frame models a browser that can play VP9 but ignores alpha.
+        return route.fulfill({ contentType: 'video/mp4', body: source });
+      }
+      if (url.pathname === '/result.webm') {
+        mediaRequests.push(url.pathname);
+        return route.fulfill({ contentType: 'video/mp4', body: result });
+      }
       if (url.pathname === plate) return route.fulfill({ contentType: 'image/webp', body: environment });
       if (url.pathname === artwork || url.pathname === '/result-thumb.webp' || url.pathname === '/source-thumb.webp') {
         mediaRequests.push(url.pathname + url.search);
@@ -101,12 +153,14 @@ test('background removal shows a still when empty, while importing and after ren
       return route.fulfill({ status: 404 });
     });
 
-    await page.goto('http://background-removal.test/app/tools/background-removal');
+    await page.goto('https://background-removal.test/app/tools/background-removal');
     const importInput = page.getByLabel('Importer');
+    await expect(page.getByRole('button', {name:'Choisir dans Médias', exact:true})).toBeEnabled();
     const original = page.getByRole('button', { name: 'Original', exact: true });
     const resultTab = page.getByRole('button', { name: 'Résultat', exact: true });
     const video = page.locator('video');
-    const render = page.getByRole('button', { name: 'Détourer', exact: true });
+    const render = page.locator('fieldset button').filter({ hasText: /Détourer|prix/i }).first();
+    const total = page.locator('[data-cutout-price]');
 
     const empty = page.locator(`img[src="${artwork}"]`);
     await expect(empty).toBeVisible().catch(async error => {
@@ -121,15 +175,24 @@ test('background removal shows a still when empty, while importing and after ren
     await comparison.press('Home');
     await expect(comparison).toHaveValue('0');
     await page.getByRole('button', { name: 'Vert', exact: true }).click();
-    await expect(page.getByText('Fond uni · MP4 H.264')).toBeVisible();
-    await page.locator('fieldset summary').click();
+    await expect(page.getByText('Fond uni', {exact:true})).toBeVisible();
     const format = page.locator('fieldset select');
+    await expect(format).toHaveValue('mp4_h264');
+    await expect(format.locator('option[value="webm_vp9"]')).toHaveText('WebM VP9 · Transparent');
+    for (const option of await format.locator('option:not([value=webm_vp9])').allTextContents()) assert.match(option,/Fond uni/);
+    await format.selectOption('webm_vp9');
+    await expect(page.getByRole('button', {name:'Transparent',exact:true})).toHaveAttribute('aria-pressed','true');
+    await expect(page.locator('#cutout-export-note')).toContainText('canal alpha');
+    await format.selectOption('webm_vp9_solid');
+    await expect(page.locator('#cutout-export-note')).not.toContainText('canal alpha');
+    await expect(page.getByRole('button', {name:'Vert',exact:true})).toHaveAttribute('aria-pressed','true');
     assert.equal(await format.locator('option[value="avi_h264"]').count(), 0);
     await format.selectOption('gif');
     await expect(page.getByRole('checkbox')).not.toBeChecked();
     await expect(page.getByRole('checkbox')).toBeDisabled();
     await page.getByRole('button', { name: 'Transparent', exact: true }).click();
-    await expect(format).toHaveCount(0);
+    await expect(format).toHaveValue('webm_vp9');
+    await expect(page.getByRole('checkbox')).toBeChecked();
     await expect(page.getByText(/WebM VP9 conserve/)).toBeVisible();
     await page.getByRole('checkbox').check();
 
@@ -146,12 +209,26 @@ test('background removal shows a still when empty, while importing and after ren
 
     finishUpload();
     await expect(render).toBeEnabled();
-    await expect(video).toHaveAttribute('src', 'http://background-removal.test' + signedSource);
+    await expect(total).toContainText('10 s facturées');
+    await expect(total).toContainText('1,00');
+    await expect(render).toContainText('1,00');
+    assert.equal(quotes.at(-1)?.videoUrl,'https://background-removal.test/source.mp4');
+    assert.doesNotMatch(JSON.stringify(quotes),/signature/);
+    assert.equal(await page.evaluate(() => Reflect.get(window,'videoSubmits')),undefined);
+    await format.selectOption('mp4_h264');
+    await expect(render).toBeDisabled();
+    await expect(render).toBeEnabled();
+    assert.equal(quotes.at(-1)?.outputContainerAndCodec,'mp4_h264');
+    await expect(video).toHaveAttribute('src', 'https://background-removal.test' + signedSource);
     await expect(video).toHaveAttribute('poster', signedThumbnail);
     await expect.poll(() => mediaRequests.includes(signedThumbnail)).toBe(true);
 
-    await render.click();
+    await render.evaluate((element: HTMLButtonElement) => { element.click(); element.click(); });
     await expect(resultTab).toHaveAttribute('aria-pressed', 'true');
+    assert.equal(await page.evaluate(() => Reflect.get(window,'videoSubmits')),1);
+    await expect(render).toHaveCount(0);
+    await expect(page.getByText('Enregistré dans Médias.')).toBeVisible();
+    await expect(total).toHaveCount(0);
     await expect(video).toHaveAttribute('poster', '/result-thumb.webp');
     await expect(video).toHaveAttribute('preload', 'none');
     await expect.poll(() => mediaRequests.includes('/result-thumb.webp')).toBe(true);
@@ -171,7 +248,41 @@ test('background removal shows a still when empty, while importing and after ren
     await resultTab.click();
     await expect(video).toHaveAttribute('poster', '/result-thumb.webp');
 
-    await page.goto('http://background-removal.test/app/tools/background-removal?history=1');
+    await page.locator('[data-cutout-kind] button').nth(1).click();
+    await expect(page.locator('[data-cutout-kind]')).toHaveAttribute('data-cutout-kind','image');
+    const photo = {name:'photo.webp',mimeType:'image/webp',buffer:image};
+    await importInput.setInputFiles(photo);
+    await expect(render).toBeEnabled();
+    await expect(total).toContainText('1 photo');
+    await expect(total).toContainText('0,05');
+    await expect(render).toContainText('0,05');
+    assert.deepEqual(quotes.at(-1),{toolId:'background-removal',mediaType:'image',
+      inputs:[{type:'asset',assetId:photoId,kind:'image'}],backgroundColor:'Transparent',outputFormat:'png'});
+    await expect(page.locator('img[src*="photo.webp?signature"]')).toBeVisible();
+    await importInput.setInputFiles({name:'invalid.gif',mimeType:'image/gif',buffer:image});
+    await expect(render).toBeDisabled();
+    await expect(total).not.toContainText('0,05');
+    await importInput.setInputFiles(photo);
+    await expect(render).toBeEnabled();
+    rejectNextQuote=true;
+    await page.getByRole('button',{name:'Vert',exact:true}).click();
+    await expect(page.getByText('Prix indisponible. Vérifiez la photo.')).toBeVisible();
+    await expect(render).toBeDisabled();
+    await expect(total).not.toContainText('0,05');
+    await page.locator('fieldset [role="alert"] button').click();
+    await expect(render).toBeEnabled();
+    assert.equal(quotes.at(-1)?.backgroundColor,'Green');
+    assert.deepEqual(photoSubmits,[]);
+    await render.evaluate((button: HTMLButtonElement) => { button.click(); button.click(); });
+    await expect(page.getByRole('button',{name:'Télécharger le PNG'})).toBeVisible();
+    await expect(page.getByText('Enregistré dans Médias.')).toBeVisible();
+    await expect(page.getByRole('slider',{name:'Comparer la photo'})).toBeVisible();
+    await expect(render).toHaveCount(0);
+    assert.deepEqual(photoSubmits,[{...quotes.at(-1),acceptedQuote:{
+      totalCents:5,currency:'USD',quoteId:'demo-quote-'+quotes.length,inputKey:'Green',
+    }}]);
+    assert.deepEqual(policy,[LIVE_PRICING_POLICY_REVISION]);
+    await page.goto('https://background-removal.test/app/tools/background-removal?history=1');
     await expect(resultTab).toHaveAttribute('aria-pressed', 'true');
     await expect(video).toHaveAttribute('src', '/legacy-result.mp4');
     assert.equal(await video.getAttribute('poster'), null);
@@ -179,6 +290,21 @@ test('background removal shows a still when empty, while importing and after ren
       const video = document.querySelector('video');
       return video && video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA && video.paused && video.currentTime === 0;
     });
+    assert.ok(!mediaRequests.includes('alpha-probe'));
+    await page.goto('https://background-removal.test/app/tools/background-removal?history=Transparent');
+    await expect(page.getByText(/Aperçu fixe dans ce navigateur/)).toBeVisible();
+    await expect(page.getByRole('img',{name:'Résultat',exact:true})).toHaveAttribute('src','/result-thumb.webp');
+    await expect(page.getByRole('button', {name:'Télécharger',exact:true}).first()).toBeEnabled();
+    await expect(video).toHaveCount(0);
+    assert.ok(!mediaRequests.includes('/result.webm'));
+    await page.goto('https://background-removal.test/app/tools/background-removal?history=Green');
+    await expect(video).toHaveAttribute('src','/result.webm');
+    assert.equal(mediaRequests.filter(entry => entry==='alpha-probe').length,1);
+    provideAlpha = true;
+    await page.goto('https://background-removal.test/app/tools/background-removal?history=Transparent');
+    await expect(video).toHaveAttribute('src','/result.webm');
+    await expect(video).toHaveAttribute('poster','/result-thumb.webp');
+    await expect(page.getByText(/Aperçu fixe dans ce navigateur/)).toHaveCount(0);
     assert.deepEqual(errors, []);
   } finally {
     finishUpload();

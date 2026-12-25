@@ -5592,7 +5592,7 @@
       "back": "Retour aux outils",
       "eyebrow": "Nettoyage vidéo",
       "title": "Video Background Remover",
-      "subtitle": "Supprimez l’arrière-plan de courtes vidéos, exportez en WebM transparent ou en clips à fond uni, puis réutilisez les résultats depuis Médias.",
+      "subtitle": "Choisissez un WebM transparent ou un MP4 sur fond uni. Passez sur Image pour obtenir un PNG.",
       "sourceTitle": "Vidéo source",
       "sourceBody": "Importez un clip court, collez une URL HTTPS ou réutilisez une vidéo de Médias.",
       "sourceStep": "1",
@@ -8711,13 +8711,13 @@
       "hero": {
         "badge": "Fond vert, alpha et rotoscopie IA",
         "title": "Supprimez le fond de vos vidéos.",
-        "body": "Isolez un sujet en mouvement sur un extrait de 60 secondes maximum. Testez les couleurs sur l’exemple, puis choisissez un fond uni ou transparent pour votre vidéo.",
-        "primaryCta": "Ouvrir l’éditeur",
+        "body": "Isolez un sujet en mouvement sans fond vert. Exportez jusqu’à 60 secondes de vidéo en WebM transparent ou en MP4 sur fond uni.",
+        "primaryCta": "Ouvrir l’éditeur vidéo",
         "secondaryCta": "Voir tous les outils",
         "assurances": [
           {
             "label": "Vérifier le prix",
-            "body": "Le prix de l’extrait s’affiche avant le traitement."
+            "body": "Le prix de la vidéo ou de la photo s’affiche avant validation."
           },
           {
             "label": "Garder la transparence",
@@ -8797,7 +8797,7 @@
         "steps": [
           {
             "title": "Importer ou sélectionner une vidéo",
-            "body": "Importez un court fichier MP4, MOV ou WebM, collez son URL ou choisissez une vidéo dans votre médiathèque."
+            "body": "Choisissez Vidéo, puis importez un MP4, MOV ou WebM, collez un lien vers le fichier ou choisissez une vidéo dans la bibliothèque."
           },
           {
             "title": "Choisir une sortie alpha, fond vert ou colorée",
@@ -8805,7 +8805,7 @@
           },
           {
             "title": "Prévisualiser, sauvegarder et réutiliser",
-            "body": "Comparez source et résultat, téléchargez le fichier ou sauvegardez-le dans la médiathèque."
+            "body": "Vérifiez le prix et confirmez. Comparez le détourage à l’original, puis téléchargez le fichier ou réutilisez-le depuis votre bibliothèque."
           }
         ]
       },
@@ -8849,7 +8849,7 @@
         },
         {
           "q": "Comment le prix est-il estimé ?",
-          "a": "Le prix dépend de la durée mesurée sur le fichier source, arrondie à la seconde supérieure. Vous le voyez avant de confirmer."
+          "a": "Nous mesurons la durée totale de la vidéo et l’arrondissons à la seconde supérieure. Un extrait de 7,5 secondes est facturé 8 secondes. Le tarif photo est fixe par image. Dans les deux cas, vous voyez le prix avant de confirmer."
         },
         {
           "q": "Quelle durée de vidéo puis-je traiter ?",
@@ -8862,6 +8862,14 @@
         {
           "q": "Quel format choisir pour le montage ?",
           "a": "Choisissez WebM transparent si votre logiciel le prend en charge. Sinon, exportez en MP4 ou MOV avec un fond vert ou uni, puis retirez ce fond dans votre logiciel de montage."
+        },
+        {
+          "q": "Puis-je aussi retirer le fond d’une photo ?",
+          "a": "Oui. Choisissez Image et importez un fichier JPG, PNG ou WebP, ou sélectionnez une photo dans votre bibliothèque. Le damier donne un PNG transparent. Vous pouvez aussi choisir un fond uni. Les dimensions d’origine sont conservées. Vérifiez le prix et confirmez pour enregistrer le PNG."
+        },
+        {
+          "q": "Puis-je essayer le détourage avant de me connecter ?",
+          "a": "Oui. Lancez l’exemple vidéo de deux secondes, déplacez le curseur et essayez plusieurs couleurs de fond. Connectez-vous pour importer votre fichier et vérifier le prix. Le traitement est payant."
         }
       ],
       "finalCta": {
@@ -8883,7 +8891,7 @@
         "green": "Fond vert",
         "solid": "Fond uni"
       },
-      "workspace": "Choisissez la couleur du fond, le format d’export et le son à conserver. Après le détourage, comparez le résultat avec la vidéo source."
+      "workspace": "Choisissez un fond et un format de sortie. Si la vidéo a du son, vous pouvez le conserver. Pour une photo, passez sur Image et choisissez un PNG transparent ou sur fond uni."
     },
     "journey": {
       "all": "Tous les outils",

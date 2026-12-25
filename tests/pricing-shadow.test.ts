@@ -130,13 +130,13 @@ test('registry publication shadow additions are reproducible through the canonic
   assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
 });
 
-test('the pricing audit reports the reviewed Gemini refresh without failing the release gate', () => {
+test('the pricing audit recognizes the reviewed Gemini and video background removal changes', () => {
   const result = spawnSync('pnpm', ['--silent', 'pricing:audit'], {
     cwd: process.cwd(),
     encoding: 'utf8',
   });
   assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
-  assert.match(result.stdout, /4 approved changes; 0 mismatches/u);
+  assert.match(result.stdout, /265 matches; 5 approved changes; 0 mismatches/u);
 });
 
 test('the real offline audit CLI replays every frozen Pika row while current admission remains closed', async () => {
@@ -172,7 +172,7 @@ test('the real offline audit CLI replays every frozen Pika row while current adm
   });
   assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
   const matrix = JSON.parse(result.stdout) as Matrix;
-  assert.deepEqual(matrix.summary, { scenarios: 270, matches: 266, approvedChanges: 4, mismatches: 0, compatibilityProfiles: 4 });
+  assert.deepEqual(matrix.summary, { scenarios: 270, matches: 265, approvedChanges: 5, mismatches: 0, compatibilityProfiles: 4 });
   assert.deepEqual(new Set(matrix.rows.map(row => row.scenarioId)), new Set(frozen.map(row => row.scenarioId)));
   for (const expected of historicalPika) {
     const actual = matrix.rows.find(row => row.scenarioId === expected.scenarioId)!;
@@ -209,7 +209,7 @@ test('historical Sora and Seedance 1.5 billing and estimator evidence remains in
   }
 });
 
-test('canonical shadow quotes match frozen outputs except the Omni 1.2 supplier-cost projection refresh', async () => {
+test('canonical shadow quotes match frozen outputs except the reviewed Omni 1.2 and video cutout deltas', async () => {
   const matrixPath = 'frontend/src/lib/pricing-audit/matrix.ts';
   assert.equal(existsSync(matrixPath), true, `${matrixPath} should exist`);
   const { buildPricingAuditMatrix } = await import('../frontend/src/lib/pricing-audit/matrix.ts');
@@ -220,7 +220,7 @@ test('canonical shadow quotes match frozen outputs except the Omni 1.2 supplier-
   ];
   const matrix = await buildPricingAuditMatrix(rows);
   assert.equal(matrix.rows.length > 0, true);
-  assert.equal(matrix.summary.approvedChanges, 4);
+  assert.equal(matrix.summary.approvedChanges, 5);
   assert.equal(matrix.summary.mismatches, 0);
   assert.deepEqual(
     matrix.rows
@@ -261,8 +261,31 @@ test('canonical shadow quotes match frozen outputs except the Omni 1.2 supplier-
         deltaCents: -39,
         status: 'approved-change',
       },
+      {
+        scenarioId: 'tool:background-removal:default',
+        currentTotalCents: 9,
+        canonicalTotalCents: 100,
+        deltaCents: 91,
+        status: 'approved-change',
+      },
     ]
   );
+});
+
+test('a one-cent change to the approved video cutout quote still fails the audit', async () => {
+  const { buildPricingAuditMatrixFromOutputs } = await import('../frontend/src/lib/pricing-audit/matrix.ts');
+  const { APPROVED_PRICING_AUDIT_CHANGES } = await import('../frontend/src/lib/pricing-audit/approved-changes.ts');
+  type BaselineRow = Parameters<typeof buildPricingAuditMatrixFromOutputs>[0][number];
+  const baseline = readFixtureRows<BaselineRow>(fixturePath).find(row => row.scenarioId === 'tool:background-removal:default');
+  assert.ok(baseline);
+  for (const cents of [99, 101]) {
+    const changed = {
+      ...baseline, engineId: 'background-removal', policySource: 'versioned' as const, policyRuleId: 'default',
+      vendorSubtotalCents: cents, customerTotalCents: cents,
+    };
+    const audit = buildPricingAuditMatrixFromOutputs([baseline], [changed], undefined, APPROVED_PRICING_AUDIT_CHANGES);
+    assert.equal(audit.rows[0]?.status, 'mismatch');
+  }
 });
 
 test('canonical audit delegates to the explicit historical projector without changing the live admin default', () => {

@@ -23,7 +23,7 @@ export const decisionsEn: Decisions = {
   },
   'background-removal': {
     question: 'How do I remove a video background and keep it transparent?',
-    answer: 'In MaxVideoAI Video Background Remover, choose a transparent background and export WebM with alpha. Test it over a bright color in your editor. Some players display transparent areas as black.',
+    answer: 'In MaxVideoAI Video Background Remover, choose a transparent background and export WebM VP9 with alpha. Test it over a bright color in your editor. Players that ignore alpha may show black or the original background. Choose a solid color if the original scene must stay hidden.',
     cases: [
       ['Website overlay', 'Choose transparent WebM. Test the actual browser and page background, especially around hair and fast motion.'],
       ['MP4 or MOV delivery', 'Choose a solid color your subject does not wear. Key that color out in your editor if you need transparency.'],
