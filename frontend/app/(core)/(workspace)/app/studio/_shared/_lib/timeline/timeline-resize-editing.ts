@@ -2,6 +2,7 @@ import { isWorkspaceTimelineVideoTrack } from '../workspace-timeline-tracks';
 import type { WorkspaceTimelineItem, WorkspaceTimelineTrack } from '../workspace-types';
 import {
   MIN_CLIP_DURATION_SEC,
+  TIMELINE_SECOND_PRECISION,
   clampTimelineValue,
   snapTimelineValue,
   workspaceTimelineItemEndSec as itemEndSec,
@@ -34,21 +35,31 @@ function primaryTrackItems(items: WorkspaceTimelineItem[], track: WorkspaceTimel
     .sort((left, right) => left.startSec - right.startSec);
 }
 
+// Imported cuts use frames / fps. A command can also read a saved start
+// and duration that were each rounded to a microsecond. Recover an exact
+// frame boundary only within that rounding error. Keep genuine gaps.
+function rippleTime(seconds: number, fps?: number): number {
+  if (fps) {
+    const frameTime = Math.round(seconds * fps) / fps;
+    if (Math.abs(frameTime - seconds) <= 2 / TIMELINE_SECOND_PRECISION) return frameTime;
+  }
+  return snapTimelineValue(seconds);
+}
+
 function contiguousTrackItemIdsAfter(
   items: WorkspaceTimelineItem[],
   track: WorkspaceTimelineTrack,
   afterSec: number,
-  ignoredIds: Set<string>
+  ignoredIds: Set<string>,
+  fps?: number
 ): Set<string> {
   const attachedIds = new Set<string>();
-  let nextStartSec = snapTimelineValue(afterSec);
+  let nextStartSec = rippleTime(afterSec, fps);
   primaryTrackItems(items, track).forEach((item) => {
     if (ignoredIds.has(item.id)) return;
-    const itemStartSec = snapTimelineValue(item.startSec);
-    if (itemStartSec < nextStartSec) return;
-    if (itemStartSec !== nextStartSec) return;
+    if (rippleTime(item.startSec, fps) !== nextStartSec) return;
     attachedIds.add(item.id);
-    nextStartSec = snapTimelineValue(itemEndSec(item));
+    nextStartSec = rippleTime(itemEndSec(item), fps);
   });
   return attachedIds;
 }
@@ -58,18 +69,19 @@ function shiftAttachedTrackItemsAfter(
   track: WorkspaceTimelineTrack,
   afterSec: number,
   deltaSec: number,
-  ignoredIds: Set<string>
+  ignoredIds: Set<string>,
+  fps?: number
 ): WorkspaceTimelineItem[] {
   if (deltaSec === 0) return items;
-  const attachedIds = contiguousTrackItemIdsAfter(items, track, afterSec, ignoredIds);
+  const attachedIds = contiguousTrackItemIdsAfter(items, track, afterSec, ignoredIds, fps);
   if (!attachedIds.size) return items;
   return syncLinkedAudioWithVideo(items.map((item) => {
     if (!attachedIds.has(item.id)) return item;
     return {
       ...item,
-      startSec: snapTimelineValue(Math.max(0, item.startSec + deltaSec)),
+      startSec: rippleTime(Math.max(0, item.startSec + deltaSec), fps),
     };
-  }));
+  }), fps ? attachedIds : undefined);
 }
 
 function nearestTrackItemAfter(items: WorkspaceTimelineItem[], item: WorkspaceTimelineItem): WorkspaceTimelineItem | null {
@@ -85,11 +97,12 @@ function nearestTrackItemBefore(items: WorkspaceTimelineItem[], item: WorkspaceT
 function maxRippleExpansionDurationBeforeBlocker(
   items: WorkspaceTimelineItem[],
   groupItems: WorkspaceTimelineItem[],
-  primaryItem: WorkspaceTimelineItem
+  primaryItem: WorkspaceTimelineItem,
+  fps?: number
 ): number | null {
   const ignoredIds = new Set(groupItems.map((groupItem) => groupItem.id));
   return groupItems.reduce<number | null>((maxDurationSec, groupItem) => {
-    const attachedIds = contiguousTrackItemIdsAfter(items, groupItem.track, itemEndSec(groupItem), ignoredIds);
+    const attachedIds = contiguousTrackItemIdsAfter(items, groupItem.track, itemEndSec(groupItem), ignoredIds, fps);
     const chainEndSec = items.reduce((endSec, candidate) => attachedIds.has(candidate.id) ? Math.max(endSec, itemEndSec(candidate)) : endSec, itemEndSec(groupItem));
     const blocker = primaryTrackItems(items, groupItem.track).find(
       (candidate) => !ignoredIds.has(candidate.id) && !attachedIds.has(candidate.id) && candidate.startSec >= chainEndSec
@@ -149,6 +162,7 @@ export function resizeWorkspaceTimelineItem(params: {
   nextStartSec: number;
   nextDurationSec: number;
   mode?: WorkspaceTimelineTrimMode;
+  rippleFps?: number;
 }): WorkspaceTimelineItem[] {
   const item = params.items.find((candidate) => candidate.id === params.itemId);
   if (!item) return params.items;
@@ -181,7 +195,7 @@ export function resizeWorkspaceTimelineItem(params: {
     let nextDurationSec = safeDurationSec;
     let durationDeltaSec = snapTimelineValue(nextDurationSec - primaryItem.durationSec);
     if (durationDeltaSec >= 0) {
-      const blockerDurationSec = maxRippleExpansionDurationBeforeBlocker(params.items, groupItems, primaryItem);
+      const blockerDurationSec = maxRippleExpansionDurationBeforeBlocker(params.items, groupItems, primaryItem, params.rippleFps);
       if (blockerDurationSec !== null && nextDurationSec > blockerDurationSec) {
         if (blockerDurationSec <= primaryItem.durationSec) return params.items;
         safeDurationSec = blockerDurationSec;
@@ -200,7 +214,13 @@ export function resizeWorkspaceTimelineItem(params: {
           : candidate.sourceStartSec,
     }));
     const ignoredIds = new Set(groupItems.map((groupItem) => groupItem.id));
-    const candidateItems = Array.from(new Set(groupItems.map(candidate => candidate.track))).reduce((current, track) => shiftAttachedTrackItemsAfter(current, track, itemEndSec(primaryItem), durationDeltaSec, ignoredIds), resizedItems);
+    const tracks = new Set(groupItems.map(candidate => candidate.track));
+    const candidateItems = Array.from(tracks).reduce(
+      (current, track) => shiftAttachedTrackItemsAfter(
+        current, track, itemEndSec(primaryItem), durationDeltaSec, ignoredIds, params.rippleFps
+      ),
+      resizedItems
+    );
     return commitTimelineItemsWithoutOverlap(params.items, candidateItems);
   }
 

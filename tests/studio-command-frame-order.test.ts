@@ -58,3 +58,78 @@ test('a genuine overlap of one frame is still rejected at the supported frame ra
     assert.equal(timelineTrackHasOverlap(row), true);
   }
 });
+
+test('moving on the first lane leaves a separate linked group and its locked audio intact', () => {
+  const overlay: WorkspaceTimelineItem = {
+    ...clip('overlay', 10, 60, 0), track: 'video-2', linkedGroupId: 'other-pair',
+  };
+  // The extracted track can carry independently measured source metadata.
+  const sound: WorkspaceTimelineItem = {
+    ...overlay, id: 'outside', track: 'audio-2', mediaKind: 'audio', sourceDurationSec: 12,
+  };
+  for (const locked of [false, true]) {
+    const next = edit([...before, overlay, sound], move, 24, locked ? ['audio-2'] : []);
+    assert.deepEqual(frames(next).map(x => x[0]), ['clock', 'impact', 'wide']);
+    assert.deepEqual(next.find(x => x.id === 'outside'), sound);
+    assert.deepEqual(next.find(x => x.id === 'overlay'), overlay);
+  }
+});
+
+test('moving a linked pair into an occupied audio range leaves the edit unchanged', () => {
+  const clock = {...before[2], linkedGroupId: 'pair'};
+  const audio: WorkspaceTimelineItem = {...clock, id: 'peer', track: 'audio', mediaKind: 'audio'};
+  const voice: WorkspaceTimelineItem = {...clip('voice', 0, 60, 0), track: 'audio', mediaKind: 'audio'};
+  const input = [before[0], before[1], clock, audio, voice];
+  assert.deepEqual(edit(input, move, 24, []), input);
+});
+
+test('inserting at an interior cut keeps a leading gap and survives a repeated command', () => {
+  const row = [before[2], before[0], before[1]].map(item => ({...item, startSec: item.startSec + 2}));
+  const middle = {...move, startFrame: 83};
+  const next = edit(row, middle, 24, []);
+  assert.deepEqual(frames(next), [['impact',48,35,85],['clock',83,48,193],['wide',131,48,145]]);
+  assert.deepEqual(edit(next, middle, 24, []), next);
+});
+
+test('command trims keep touching clips attached after microsecond rounding, and leave a real gap alone', () => {
+  for (const fps of [24, 25, 30, 60]) {
+    const start = fps + 1;
+    const length = 2 * fps + 1;
+    const end = start + length;
+    const packed = (frame: number) => Math.round(frame / fps * 1e6) / 1e6;
+    const input = [
+      { ...clip('first',start,length,0,fps), startSec:packed(start), durationSec:packed(length) },
+      { ...clip('next',end,2*fps,0,fps), startSec:packed(end) },
+      { ...clip('after-gap',end+2*fps+1,fps,0,fps), startSec:packed(end+2*fps+1) },
+    ];
+    const trimmed = edit(input, {kind:'trim',clipId:'first',edge:'end',durationFrames:fps}, fps, []);
+    assert.deepEqual(frames(trimmed,fps),[
+      ['first',start,fps,0],['next',start+fps,2*fps,0],['after-gap',end+2*fps+1,fps,0],
+    ]);
+  }
+});
+
+test('ripple trims leave the audio metadata of unrelated video tracks untouched', () => {
+  const overlay: WorkspaceTimelineItem = { ...clip('overlay', 10, 60, 0), track:'video-2', linkedGroupId:'overlay' };
+  const voice: WorkspaceTimelineItem = { ...overlay, id:'outside', track:'audio-2', mediaKind:'audio', sourceDurationSec:12 };
+  const trimmed = edit([...before,overlay,voice], {kind:'trim',clipId:'impact',edge:'end',durationFrames:30}, 24, ['audio-2']);
+  assert.deepEqual(frames(trimmed),[['impact',0,30,85],['wide',30,48,145],['clock',78,48,193]]);
+  assert.deepEqual(trimmed.find(item=>item.id==='outside'), voice);
+});
+
+test('repeated cuts stay on the frame grid across all Studio rates', () => {
+  for (const fps of [24, 25, 30, 60]) {
+    const row = Array.from({length: 8}, (_, i) => clip(String(i), i * (2 * fps + 1), 2 * fps + 1, 0, fps));
+    let current = row;
+    for (let i = 0; i < row.length; i++) {
+      const clipId = row[row.length - 1 - i].id;
+      current = edit(current, {kind:'move', clipId, startFrame:0}, fps, []);
+      current = edit(current, {kind:'trim', clipId, edge:'end', durationFrames:fps + i}, fps, []);
+      const result = frames(current, fps);
+      assert.deepEqual(result[0], [clipId,0,fps + i,0]);
+      for (let j = 1; j < result.length; j++) {
+        assert.equal(result[j][1], Number(result[j-1][1]) + Number(result[j-1][2]));
+      }
+    }
+  }
+});

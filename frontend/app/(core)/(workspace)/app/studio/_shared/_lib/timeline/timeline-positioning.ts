@@ -6,12 +6,13 @@ import {
 } from './timeline-collisions';
 import {
   snapTimelineValue,
+  TIMELINE_SECOND_PRECISION,
+  timelineFrameToSeconds,
   workspaceTimelineItemEndSec as itemEndSec,
 } from './timeline-frames';
 import {
   hasLinkedVideoPeer,
   primaryTimelineItemFor,
-  syncLinkedAudioWithVideo,
 } from './timeline-linked-audio';
 import { normalizeWorkspaceTimelineStarts } from './timeline-normalize';
 import {
@@ -37,15 +38,16 @@ export function positionTimelineItemAtCut(
   startFrame: number,
   fps: number
 ): WorkspaceTimelineItem[] {
-  const fallback = () => positionWorkspaceTimelineItem(items, item.id, snapTimelineValue(startFrame / fps));
+  const fallback = () => positionWorkspaceTimelineItem(items, item.id, timelineFrameToSeconds(startFrame, fps));
   if (!isWorkspaceTimelineVideoTrack(item.track)) return fallback();
   const track = items.filter(clip => clip.track === item.track).sort((a, b) => a.startSec - b.startSec);
   if (track.length < 2 || track.some(clip => clip.linkedGroupKind === 'manual')) return fallback();
   const firstFrame = Math.round(track[0].startSec * fps);
+  const tolerance = 1 / TIMELINE_SECOND_PRECISION;
   let cursor = firstFrame;
   for (const clip of track) {
-    if (Math.abs(clip.startSec - cursor / fps) > 0.000001 ||
-        Math.abs(clip.durationSec - Math.round(clip.durationSec * fps) / fps) > 0.000001) return fallback();
+    if (Math.abs(clip.startSec - cursor / fps) > tolerance ||
+        Math.abs(clip.durationSec - Math.round(clip.durationSec * fps) / fps) > tolerance) return fallback();
     cursor += Math.round(clip.durationSec * fps);
   }
   if (Math.round(item.startSec * fps) === startFrame) return items;
@@ -58,14 +60,25 @@ export function positionTimelineItemAtCut(
   if (cursor !== startFrame) return fallback();
   order.splice(index, 0, item);
   cursor = firstFrame;
+  // A move changes only the start. In particular, do not reconcile the
+  // source metadata of an unrelated extracted audio track during this edit.
+  const linkedStarts = new Map<string, number>();
   const video = order.map(clip => {
-    const startSec = cursor / fps;
+    const frame = cursor;
     cursor += Math.round(clip.durationSec * fps);
-    return {...clip, startSec};
+    if (frame === Math.round(clip.startSec * fps)) return clip;
+    const startSec = frame / fps;
+    if (clip.linkedGroupId) linkedStarts.set(clip.linkedGroupId, startSec);
+    return { ...clip, startSec };
   });
-  let i = 0;
-  const moved = items.map(clip => clip.track === item.track ? video[i++] : clip);
-  return commitTimelinePositionWithoutOverlap(items, syncLinkedAudioWithVideo(moved));
+  let videoIndex = 0;
+  const moved = items.map(clip => {
+    if (clip.track === item.track) return video[videoIndex++];
+    if (!isWorkspaceTimelineAudioTrack(clip.track) || !clip.linkedGroupId || clip.linkedGroupKind === 'manual') return clip;
+    const startSec = linkedStarts.get(clip.linkedGroupId);
+    return startSec === undefined ? clip : { ...clip, startSec };
+  });
+  return commitTimelinePositionWithoutOverlap(items, moved);
 }
 
 export function positionWorkspaceTimelineItem(

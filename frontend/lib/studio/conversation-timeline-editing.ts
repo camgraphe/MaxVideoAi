@@ -57,7 +57,7 @@ export function applyConversationTimelineEdit(items: WorkspaceTimelineItem[], ra
     case 'trim': {
       const durationSec = timelineFrameToSeconds(Math.min(edit.durationFrames,Math.floor(maxResizeDurationForTimelineItem(item,edit.edge)*fps+1e-6)), fps);
       if (durationSec < MIN_CLIP_DURATION_SEC) throw new Error('Clip duration must be at least one second.');
-      next = resizeWorkspaceTimelineItem({items, itemId: item.id, edge: edit.edge, nextStartSec: item.startSec, nextDurationSec: durationSec, mode: 'ripple'});
+      next = resizeWorkspaceTimelineItem({items, itemId: item.id, edge: edit.edge, nextStartSec: item.startSec, nextDurationSec: durationSec, mode: 'ripple', rippleFps: fps});
       break;
     }
     case 'move': next = positionTimelineItemAtCut(items, item, edit.startFrame, fps); break;
