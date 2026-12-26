@@ -55,7 +55,10 @@ export function AcademyGuides(props: Props) {
   if (!items.length) return null;
   const docs = source === 'docs' || source === 'account';
   return (
-    <section className="mx-auto w-full max-w-5xl border-y border-hairline py-5" data-academy-guides={source}>
+    <section
+      className="mx-auto w-full max-w-5xl border-y border-hairline py-5 [.editorial-blog-page_&]:w-auto"
+      data-academy-guides={source}
+    >
       <div className={docs ? 'space-y-3' : 'flex flex-wrap items-baseline justify-between gap-x-6 gap-y-3'}>
         <div>
           <Link className="text-sm font-medium text-brand hover:underline" currentLocale={locale} prefetch={false} href="/academy">

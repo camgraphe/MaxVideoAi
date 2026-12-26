@@ -49,3 +49,4 @@ private/
 # The review copies never ship with the frontend.
 frontend/public/academy-media/*/film.mp4
 frontend/public/academy-media/*/*.vtt
+frontend/public/academy-media/guides-*/??/medias/

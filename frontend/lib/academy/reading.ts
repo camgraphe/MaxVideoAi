@@ -6,6 +6,7 @@ import type { AcademyLesson } from './catalog';
 
 // One editorial relationship feeds the lesson, the source article and the portable guide.
 export const articleGuides = {
+  'storyboard-to-video-ai': ['33'],
   'change-camera-angle-with-ai': ['07', '10'],
   'multiple-camera-angles-from-one-image': ['07', '11'],
   'ai-character-sheet-generator': ['23', '24'],
@@ -24,6 +25,8 @@ export const articleGuides = {
 export const readingTitle = { en: 'Further reading', fr: 'Pour aller plus loin', es: 'Para saber más' };
 
 const titles: Record<keyof typeof articleGuides, Record<AppLocale, string>> = {
+  'storyboard-to-video-ai':
+    { en: 'Keep a character consistent and cut between two boards', fr: 'Garder le même personnage et raccorder deux planches', es: 'Mantener al mismo personaje y enlazar dos tableros' },
   'change-camera-angle-with-ai':
     { en: 'Changing the camera angle in one photo', fr: 'Changer l’angle de caméra à partir d’une photo', es: 'Cambiar el ángulo de cámara de una foto' },
   'multiple-camera-angles-from-one-image':
@@ -74,6 +77,8 @@ const pages: Reference[] = [
     label: { en: 'Compare video models side by side', fr: 'Comparer deux modèles vidéo côte à côte', es: 'Comparar dos modelos de video lado a lado' } },
   { path: '/examples/seedance', lessons: ['01', '10', '15', '17'],
     label: { en: 'Explore shots and their original prompts', fr: 'Explorer les plans et leurs prompts d’origine', es: 'Ver los planos y sus prompts originales' } },
+  { path: '/tools/background-removal', lessons: ['08'],
+    label: { en: 'See how a transparent PNG looks on different backgrounds', fr: 'Voir un PNG transparent sur différents fonds', es: 'Ver un PNG transparente sobre distintos fondos' } },
   { path: '/models/image', lessons: ['05', '08'],
     label: { en: 'Browse the image models', fr: 'Voir les modèles d’image', es: 'Explorar los modelos de imagen' } },
   { path: '/models/video', lessons: ['14'],
@@ -98,9 +103,11 @@ const pages: Reference[] = [
     label: { en: 'Check motion transfer inputs', fr: 'Voir les sources à préparer pour un transfert de mouvement', es: 'Preparar los archivos para transferir movimiento' } },
   { path: '/tools/lip-sync', lessons: ['26'],
     label: { en: 'Prepare a voice and face for lip sync', fr: 'Préparer un visage et une voix pour la synchronisation', es: 'Preparar una cara y una voz para la sincronización labial' } },
+  { path: '/tools/storyboard', lessons: ['33'],
+    label: { en: 'See an example of a storyboard and timed prompt', fr: 'Voir un exemple de storyboard avec son prompt minuté', es: 'Ver un ejemplo de guion gráfico con su prompt y tiempos' } },
   { path: '/studio#workflow', lessons: ['48'],
     label: { en: 'Plan a longer video in Studio', fr: 'Préparer un format long dans Studio', es: 'Planificar un video largo en Studio' } },
-  { path: '/studio', lessons: ['31', '32', '33', '34', '35', '46', '47'],
+  { path: '/studio', lessons: ['31', '32', '34', '35', '46', '47'],
     label: { en: 'See how Milo helps you edit in Studio', fr: 'Voir comment Milo vous aide à monter dans Studio', es: 'Descubrir cómo te ayuda Milo a montar en Studio' } },
   { path: '/docs/mcp', lessons: ['36', '38', '39'],
     label: { en: 'Read the connected assistants guide', fr: 'Lire le guide des assistants connectés', es: 'Leer la guía de asistentes conectados' } },

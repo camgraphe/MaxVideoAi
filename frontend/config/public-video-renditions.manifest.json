@@ -7470,9 +7470,9 @@
       "assetId": "academy-07",
       "role": "public-demo",
       "original": {
-        "url": "https://media.maxvideoai.com/academy-media/guides-20261220/07/film.mp4",
-        "sha256": "0c1ad5243fe3d4cad3ad5a913bfb0fb4b1de0a0313eb3b5319612509155060f3",
-        "bytes": 32903619,
+        "url": "https://media.maxvideoai.com/academy-media/guides-20261225/07/film.mp4",
+        "sha256": "003e645435e573ab4829cec08b27c4bd847570ac696fd648cc08e50346da46e4",
+        "bytes": 18163567,
         "probe": {
           "width": 1920,
           "height": 1080,
@@ -7499,7 +7499,7 @@
             "numerator": 1,
             "denominator": 1
           },
-          "colorTransfer": "bt709",
+          "colorTransfer": null,
           "rotationDegrees": 0,
           "audio": {
             "codec": "aac",
@@ -7507,7 +7507,7 @@
             "sampleRateHz": 48000,
             "durationSeconds": 67,
             "startSeconds": 0,
-            "packetPayloadSha256": "639923717bdadd730a2fb48e9e8e7a61547e2220b7ebf9552b4121943e13835c"
+            "packetPayloadSha256": "22fd4c95a890574e3b1955c9f5495f9fc1797c011900b1a1d40fbc1e3fa96046"
           },
           "fastStart": true,
           "decodeOk": true
@@ -7516,10 +7516,10 @@
       "renditions": {
         "desktop": {
           "profileVersion": "public-demo-v1",
-          "url": "https://media.maxvideoai.com/academy-media/guides-20261220/07/renditions/0c1ad5243fe3d4cad3ad5a913bfb0fb4b1de0a0313eb3b5319612509155060f3/public-demo-v1/desktop/9c242eba020bd8549daacee5e1a4eb4d0e670c218ac057b6a2194141fdfd9194.mp4",
-          "storageKey": "academy-media/guides-20261220/07/renditions/0c1ad5243fe3d4cad3ad5a913bfb0fb4b1de0a0313eb3b5319612509155060f3/public-demo-v1/desktop/9c242eba020bd8549daacee5e1a4eb4d0e670c218ac057b6a2194141fdfd9194.mp4",
-          "sha256": "9c242eba020bd8549daacee5e1a4eb4d0e670c218ac057b6a2194141fdfd9194",
-          "bytes": 16228577,
+          "url": "https://media.maxvideoai.com/academy-media/guides-20261225/07/renditions/003e645435e573ab4829cec08b27c4bd847570ac696fd648cc08e50346da46e4/public-demo-v1/desktop/b3184d520d26ea41cf3e569b4ac93635e48b917e8ff881014e6a57f566e330eb.mp4",
+          "storageKey": "academy-media/guides-20261225/07/renditions/003e645435e573ab4829cec08b27c4bd847570ac696fd648cc08e50346da46e4/public-demo-v1/desktop/b3184d520d26ea41cf3e569b4ac93635e48b917e8ff881014e6a57f566e330eb.mp4",
+          "sha256": "b3184d520d26ea41cf3e569b4ac93635e48b917e8ff881014e6a57f566e330eb",
+          "bytes": 10166288,
           "probe": {
             "width": 1920,
             "height": 1080,
@@ -7546,7 +7546,7 @@
               "numerator": 1,
               "denominator": 1
             },
-            "colorTransfer": "bt709",
+            "colorTransfer": null,
             "rotationDegrees": 0,
             "audio": {
               "codec": "aac",
@@ -7554,31 +7554,31 @@
               "sampleRateHz": 48000,
               "durationSeconds": 67,
               "startSeconds": 0,
-              "packetPayloadSha256": "639923717bdadd730a2fb48e9e8e7a61547e2220b7ebf9552b4121943e13835c"
+              "packetPayloadSha256": "22fd4c95a890574e3b1955c9f5495f9fc1797c011900b1a1d40fbc1e3fa96046"
             },
             "fastStart": true,
             "decodeOk": true
           },
           "visualReview": {
-            "reviewedAt": "2026-12-20T09:35:02.122Z",
-            "evidence": "Guides 06,07,08,09,10 (guides-20261220). Reviewed source, desktop and mobile at every chapter midpoint. Matched AAC packets and frame timestamps."
+            "reviewedAt": "2026-12-25T23:38:02.917Z",
+            "evidence": "Academy guides 2026-12-25. Compared interface text, action and result frames in both profiles. Complete frame counts and AAC payloads match the approved 1080p originals."
           },
           "httpCheck": {
-            "checkedAt": "2026-12-20T09:38:47.631Z",
+            "checkedAt": "2026-12-25T23:41:55.587Z",
             "contentType": "video/mp4",
-            "bytes": 16228577,
+            "bytes": 10166288,
             "rangeStart": 0,
             "rangeEnd": 31,
-            "totalBytes": 16228577
+            "totalBytes": 10166288
           },
-          "activatedAt": "2026-12-20T09:38:46.993Z"
+          "activatedAt": "2026-12-25T23:41:55.238Z"
         },
         "mobile": {
           "profileVersion": "public-demo-v1",
-          "url": "https://media.maxvideoai.com/academy-media/guides-20261220/07/renditions/0c1ad5243fe3d4cad3ad5a913bfb0fb4b1de0a0313eb3b5319612509155060f3/public-demo-v1/mobile/701072f478b2d037d8b4a162d905fb949fa9ac0d5f80716a6b4e7619a5bd47df.mp4",
-          "storageKey": "academy-media/guides-20261220/07/renditions/0c1ad5243fe3d4cad3ad5a913bfb0fb4b1de0a0313eb3b5319612509155060f3/public-demo-v1/mobile/701072f478b2d037d8b4a162d905fb949fa9ac0d5f80716a6b4e7619a5bd47df.mp4",
-          "sha256": "701072f478b2d037d8b4a162d905fb949fa9ac0d5f80716a6b4e7619a5bd47df",
-          "bytes": 6958709,
+          "url": "https://media.maxvideoai.com/academy-media/guides-20261225/07/renditions/003e645435e573ab4829cec08b27c4bd847570ac696fd648cc08e50346da46e4/public-demo-v1/mobile/40231e16bcbf6d9a69fef2a243b062b08a0eea83df314ca3aab30af9210d2a74.mp4",
+          "storageKey": "academy-media/guides-20261225/07/renditions/003e645435e573ab4829cec08b27c4bd847570ac696fd648cc08e50346da46e4/public-demo-v1/mobile/40231e16bcbf6d9a69fef2a243b062b08a0eea83df314ca3aab30af9210d2a74.mp4",
+          "sha256": "40231e16bcbf6d9a69fef2a243b062b08a0eea83df314ca3aab30af9210d2a74",
+          "bytes": 5368045,
           "probe": {
             "width": 1280,
             "height": 720,
@@ -7605,7 +7605,7 @@
               "numerator": 1,
               "denominator": 1
             },
-            "colorTransfer": "bt709",
+            "colorTransfer": null,
             "rotationDegrees": 0,
             "audio": {
               "codec": "aac",
@@ -7613,24 +7613,24 @@
               "sampleRateHz": 48000,
               "durationSeconds": 67,
               "startSeconds": 0,
-              "packetPayloadSha256": "639923717bdadd730a2fb48e9e8e7a61547e2220b7ebf9552b4121943e13835c"
+              "packetPayloadSha256": "22fd4c95a890574e3b1955c9f5495f9fc1797c011900b1a1d40fbc1e3fa96046"
             },
             "fastStart": true,
             "decodeOk": true
           },
           "visualReview": {
-            "reviewedAt": "2026-12-20T09:35:02.122Z",
-            "evidence": "Guides 06,07,08,09,10 (guides-20261220). Reviewed source, desktop and mobile at every chapter midpoint. Matched AAC packets and frame timestamps."
+            "reviewedAt": "2026-12-25T23:38:02.917Z",
+            "evidence": "Academy guides 2026-12-25. Compared interface text, action and result frames in both profiles. Complete frame counts and AAC payloads match the approved 1080p originals."
           },
           "httpCheck": {
-            "checkedAt": "2026-12-20T09:38:47.878Z",
+            "checkedAt": "2026-12-25T23:41:55.708Z",
             "contentType": "video/mp4",
-            "bytes": 6958709,
+            "bytes": 5368045,
             "rangeStart": 0,
             "rangeEnd": 31,
-            "totalBytes": 6958709
+            "totalBytes": 5368045
           },
-          "activatedAt": "2026-12-20T09:38:46.993Z"
+          "activatedAt": "2026-12-25T23:41:55.238Z"
         }
       },
       "pendingRenditions": {},
@@ -7641,24 +7641,24 @@
       "assetId": "academy-08",
       "role": "public-demo",
       "original": {
-        "url": "https://media.maxvideoai.com/academy-media/guides-20261220/08/film.mp4",
-        "sha256": "a24cd3f64b6a12ec998654ebf1a8eeb67eff1c039d6aebd31e04bdcd7e3933e5",
-        "bytes": 24871650,
+        "url": "https://media.maxvideoai.com/academy-media/guides-20261225/08/film.mp4",
+        "sha256": "5e1283ac4c8f27aa53dfa778885e3c8f2c24c422a37ec7eafc7cf43e15d81031",
+        "bytes": 15730988,
         "probe": {
           "width": 1920,
           "height": 1080,
-          "durationSeconds": 51,
-          "containerDurationSeconds": 51,
+          "durationSeconds": 47,
+          "containerDurationSeconds": 47,
           "videoStartSeconds": 0,
-          "videoFrameCount": 1224,
+          "videoFrameCount": 1128,
           "cadence": {
             "kind": "cfr",
-            "frameCount": 1224,
+            "frameCount": 1128,
             "firstTimestampSeconds": 0,
-            "lastTimestampSeconds": 50.958333,
+            "lastTimestampSeconds": 46.958333,
             "minDeltaSeconds": 0.041665999999999315,
             "maxDeltaSeconds": 0.04166700000000034,
-            "timestampsSha256": "62a400d6eb746b61d15650aa35b4319a2c72fc0674dc8176cbe4da33acede34f"
+            "timestampsSha256": "2abd46ed4b5cc8aa3a4bcf2b997d7bcb78060871587c5746fa154ecb252ed858"
           },
           "frameRate": {
             "numerator": 24,
@@ -7670,15 +7670,15 @@
             "numerator": 1,
             "denominator": 1
           },
-          "colorTransfer": "bt709",
+          "colorTransfer": null,
           "rotationDegrees": 0,
           "audio": {
             "codec": "aac",
             "channels": 2,
             "sampleRateHz": 48000,
-            "durationSeconds": 51,
+            "durationSeconds": 47,
             "startSeconds": 0,
-            "packetPayloadSha256": "a7f56c82c50eeb30756cbd8a7fa5e88a92cb7b25d73fbb9b7d1ad46bf10639dc"
+            "packetPayloadSha256": "a2614bc0af158fe887102dc89313528d2060ae348429795bb1474fc9b3ffe5f6"
           },
           "fastStart": true,
           "decodeOk": true
@@ -7687,25 +7687,25 @@
       "renditions": {
         "desktop": {
           "profileVersion": "public-demo-v1",
-          "url": "https://media.maxvideoai.com/academy-media/guides-20261220/08/renditions/a24cd3f64b6a12ec998654ebf1a8eeb67eff1c039d6aebd31e04bdcd7e3933e5/public-demo-v1/desktop/897f1155b7328b7f022ac5ca76d89cb6592ab7a63c3ba5702a62a49b177152c7.mp4",
-          "storageKey": "academy-media/guides-20261220/08/renditions/a24cd3f64b6a12ec998654ebf1a8eeb67eff1c039d6aebd31e04bdcd7e3933e5/public-demo-v1/desktop/897f1155b7328b7f022ac5ca76d89cb6592ab7a63c3ba5702a62a49b177152c7.mp4",
-          "sha256": "897f1155b7328b7f022ac5ca76d89cb6592ab7a63c3ba5702a62a49b177152c7",
-          "bytes": 12204633,
+          "url": "https://media.maxvideoai.com/academy-media/guides-20261225/08/renditions/5e1283ac4c8f27aa53dfa778885e3c8f2c24c422a37ec7eafc7cf43e15d81031/public-demo-v1/desktop/302165556e1905a5ac2d7981ed29c2c786e4486371a41f2c87f6bf7a5ff0d0a1.mp4",
+          "storageKey": "academy-media/guides-20261225/08/renditions/5e1283ac4c8f27aa53dfa778885e3c8f2c24c422a37ec7eafc7cf43e15d81031/public-demo-v1/desktop/302165556e1905a5ac2d7981ed29c2c786e4486371a41f2c87f6bf7a5ff0d0a1.mp4",
+          "sha256": "302165556e1905a5ac2d7981ed29c2c786e4486371a41f2c87f6bf7a5ff0d0a1",
+          "bytes": 9530430,
           "probe": {
             "width": 1920,
             "height": 1080,
-            "durationSeconds": 51,
-            "containerDurationSeconds": 51,
+            "durationSeconds": 47,
+            "containerDurationSeconds": 47,
             "videoStartSeconds": 0,
-            "videoFrameCount": 1224,
+            "videoFrameCount": 1128,
             "cadence": {
               "kind": "cfr",
-              "frameCount": 1224,
+              "frameCount": 1128,
               "firstTimestampSeconds": 0,
-              "lastTimestampSeconds": 50.958333,
+              "lastTimestampSeconds": 46.958333,
               "minDeltaSeconds": 0.041665999999999315,
               "maxDeltaSeconds": 0.04166700000000034,
-              "timestampsSha256": "62a400d6eb746b61d15650aa35b4319a2c72fc0674dc8176cbe4da33acede34f"
+              "timestampsSha256": "2abd46ed4b5cc8aa3a4bcf2b997d7bcb78060871587c5746fa154ecb252ed858"
             },
             "frameRate": {
               "numerator": 24,
@@ -7717,54 +7717,54 @@
               "numerator": 1,
               "denominator": 1
             },
-            "colorTransfer": "bt709",
+            "colorTransfer": null,
             "rotationDegrees": 0,
             "audio": {
               "codec": "aac",
               "channels": 2,
               "sampleRateHz": 48000,
-              "durationSeconds": 51,
+              "durationSeconds": 47,
               "startSeconds": 0,
-              "packetPayloadSha256": "a7f56c82c50eeb30756cbd8a7fa5e88a92cb7b25d73fbb9b7d1ad46bf10639dc"
+              "packetPayloadSha256": "a2614bc0af158fe887102dc89313528d2060ae348429795bb1474fc9b3ffe5f6"
             },
             "fastStart": true,
             "decodeOk": true
           },
           "visualReview": {
-            "reviewedAt": "2026-12-20T09:35:02.122Z",
-            "evidence": "Guides 06,07,08,09,10 (guides-20261220). Reviewed source, desktop and mobile at every chapter midpoint. Matched AAC packets and frame timestamps."
+            "reviewedAt": "2026-12-25T23:38:02.917Z",
+            "evidence": "Academy guides 2026-12-25. Compared interface text, action and result frames in both profiles. Complete frame counts and AAC payloads match the approved 1080p originals."
           },
           "httpCheck": {
-            "checkedAt": "2026-12-20T09:38:48.031Z",
+            "checkedAt": "2026-12-25T23:41:55.851Z",
             "contentType": "video/mp4",
-            "bytes": 12204633,
+            "bytes": 9530430,
             "rangeStart": 0,
             "rangeEnd": 31,
-            "totalBytes": 12204633
+            "totalBytes": 9530430
           },
-          "activatedAt": "2026-12-20T09:38:46.993Z"
+          "activatedAt": "2026-12-25T23:41:55.238Z"
         },
         "mobile": {
           "profileVersion": "public-demo-v1",
-          "url": "https://media.maxvideoai.com/academy-media/guides-20261220/08/renditions/a24cd3f64b6a12ec998654ebf1a8eeb67eff1c039d6aebd31e04bdcd7e3933e5/public-demo-v1/mobile/c419f6f79a72225e91948f12036c0213d73ebb3b564ab2043a1f7851898d8cd3.mp4",
-          "storageKey": "academy-media/guides-20261220/08/renditions/a24cd3f64b6a12ec998654ebf1a8eeb67eff1c039d6aebd31e04bdcd7e3933e5/public-demo-v1/mobile/c419f6f79a72225e91948f12036c0213d73ebb3b564ab2043a1f7851898d8cd3.mp4",
-          "sha256": "c419f6f79a72225e91948f12036c0213d73ebb3b564ab2043a1f7851898d8cd3",
-          "bytes": 5096559,
+          "url": "https://media.maxvideoai.com/academy-media/guides-20261225/08/renditions/5e1283ac4c8f27aa53dfa778885e3c8f2c24c422a37ec7eafc7cf43e15d81031/public-demo-v1/mobile/d2cf8e1e250054ce5e68f06c941a3531d2151366fc393084f2b877c305de850d.mp4",
+          "storageKey": "academy-media/guides-20261225/08/renditions/5e1283ac4c8f27aa53dfa778885e3c8f2c24c422a37ec7eafc7cf43e15d81031/public-demo-v1/mobile/d2cf8e1e250054ce5e68f06c941a3531d2151366fc393084f2b877c305de850d.mp4",
+          "sha256": "d2cf8e1e250054ce5e68f06c941a3531d2151366fc393084f2b877c305de850d",
+          "bytes": 4987968,
           "probe": {
             "width": 1280,
             "height": 720,
-            "durationSeconds": 51,
-            "containerDurationSeconds": 51,
+            "durationSeconds": 47,
+            "containerDurationSeconds": 47,
             "videoStartSeconds": 0,
-            "videoFrameCount": 1224,
+            "videoFrameCount": 1128,
             "cadence": {
               "kind": "cfr",
-              "frameCount": 1224,
+              "frameCount": 1128,
               "firstTimestampSeconds": 0,
-              "lastTimestampSeconds": 50.958333,
+              "lastTimestampSeconds": 46.958333,
               "minDeltaSeconds": 0.041665999999999315,
               "maxDeltaSeconds": 0.04166700000000034,
-              "timestampsSha256": "62a400d6eb746b61d15650aa35b4319a2c72fc0674dc8176cbe4da33acede34f"
+              "timestampsSha256": "2abd46ed4b5cc8aa3a4bcf2b997d7bcb78060871587c5746fa154ecb252ed858"
             },
             "frameRate": {
               "numerator": 24,
@@ -7776,32 +7776,32 @@
               "numerator": 1,
               "denominator": 1
             },
-            "colorTransfer": "bt709",
+            "colorTransfer": null,
             "rotationDegrees": 0,
             "audio": {
               "codec": "aac",
               "channels": 2,
               "sampleRateHz": 48000,
-              "durationSeconds": 51,
+              "durationSeconds": 47,
               "startSeconds": 0,
-              "packetPayloadSha256": "a7f56c82c50eeb30756cbd8a7fa5e88a92cb7b25d73fbb9b7d1ad46bf10639dc"
+              "packetPayloadSha256": "a2614bc0af158fe887102dc89313528d2060ae348429795bb1474fc9b3ffe5f6"
             },
             "fastStart": true,
             "decodeOk": true
           },
           "visualReview": {
-            "reviewedAt": "2026-12-20T09:35:02.122Z",
-            "evidence": "Guides 06,07,08,09,10 (guides-20261220). Reviewed source, desktop and mobile at every chapter midpoint. Matched AAC packets and frame timestamps."
+            "reviewedAt": "2026-12-25T23:38:02.917Z",
+            "evidence": "Academy guides 2026-12-25. Compared interface text, action and result frames in both profiles. Complete frame counts and AAC payloads match the approved 1080p originals."
           },
           "httpCheck": {
-            "checkedAt": "2026-12-20T09:38:48.177Z",
+            "checkedAt": "2026-12-25T23:41:55.977Z",
             "contentType": "video/mp4",
-            "bytes": 5096559,
+            "bytes": 4987968,
             "rangeStart": 0,
             "rangeEnd": 31,
-            "totalBytes": 5096559
+            "totalBytes": 4987968
           },
-          "activatedAt": "2026-12-20T09:38:46.993Z"
+          "activatedAt": "2026-12-25T23:41:55.238Z"
         }
       },
       "pendingRenditions": {},
@@ -7812,9 +7812,9 @@
       "assetId": "academy-09",
       "role": "public-demo",
       "original": {
-        "url": "https://media.maxvideoai.com/academy-media/guides-20261220/09/film.mp4",
-        "sha256": "1890f62f0d840ed962835f92b08fbe156b765ad3892daa930dc3765f1bb72b49",
-        "bytes": 25997480,
+        "url": "https://media.maxvideoai.com/academy-media/guides-20261225/09/film.mp4",
+        "sha256": "d2f39a8c603545c1f15b7a35040075a4bf0b0cc14719e14c1b133d986512dfc2",
+        "bytes": 16509526,
         "probe": {
           "width": 1920,
           "height": 1080,
@@ -7849,7 +7849,7 @@
             "sampleRateHz": 48000,
             "durationSeconds": 48,
             "startSeconds": 0,
-            "packetPayloadSha256": "0ad2346ba6f7dc6646ce8d4868228aaf09e2ba9b4597daf336056fdc9c5dd0f4"
+            "packetPayloadSha256": "c6c0fa16dfeaf2c3a97f8acaa82cb325bc637fc2878fc00ae796b51a5a331b1c"
           },
           "fastStart": true,
           "decodeOk": true
@@ -7858,10 +7858,10 @@
       "renditions": {
         "desktop": {
           "profileVersion": "public-demo-v1",
-          "url": "https://media.maxvideoai.com/academy-media/guides-20261220/09/renditions/1890f62f0d840ed962835f92b08fbe156b765ad3892daa930dc3765f1bb72b49/public-demo-v1/desktop/a543b6f12240d627fbfc8ba947e0dcf353c9c0b9f6870ee36140257f6255a826.mp4",
-          "storageKey": "academy-media/guides-20261220/09/renditions/1890f62f0d840ed962835f92b08fbe156b765ad3892daa930dc3765f1bb72b49/public-demo-v1/desktop/a543b6f12240d627fbfc8ba947e0dcf353c9c0b9f6870ee36140257f6255a826.mp4",
-          "sha256": "a543b6f12240d627fbfc8ba947e0dcf353c9c0b9f6870ee36140257f6255a826",
-          "bytes": 12865686,
+          "url": "https://media.maxvideoai.com/academy-media/guides-20261225/09/renditions/d2f39a8c603545c1f15b7a35040075a4bf0b0cc14719e14c1b133d986512dfc2/public-demo-v1/desktop/668287b691bd179e1d84d4a5fbf9b304845b7210b791a6a5484e9178f79ebd1a.mp4",
+          "storageKey": "academy-media/guides-20261225/09/renditions/d2f39a8c603545c1f15b7a35040075a4bf0b0cc14719e14c1b133d986512dfc2/public-demo-v1/desktop/668287b691bd179e1d84d4a5fbf9b304845b7210b791a6a5484e9178f79ebd1a.mp4",
+          "sha256": "668287b691bd179e1d84d4a5fbf9b304845b7210b791a6a5484e9178f79ebd1a",
+          "bytes": 8094570,
           "probe": {
             "width": 1920,
             "height": 1080,
@@ -7896,31 +7896,31 @@
               "sampleRateHz": 48000,
               "durationSeconds": 48,
               "startSeconds": 0,
-              "packetPayloadSha256": "0ad2346ba6f7dc6646ce8d4868228aaf09e2ba9b4597daf336056fdc9c5dd0f4"
+              "packetPayloadSha256": "c6c0fa16dfeaf2c3a97f8acaa82cb325bc637fc2878fc00ae796b51a5a331b1c"
             },
             "fastStart": true,
             "decodeOk": true
           },
           "visualReview": {
-            "reviewedAt": "2026-12-20T09:35:02.122Z",
-            "evidence": "Guides 06,07,08,09,10 (guides-20261220). Reviewed source, desktop and mobile at every chapter midpoint. Matched AAC packets and frame timestamps."
+            "reviewedAt": "2026-12-25T23:38:02.917Z",
+            "evidence": "Academy guides 2026-12-25. Compared interface text, action and result frames in both profiles. Complete frame counts and AAC payloads match the approved 1080p originals."
           },
           "httpCheck": {
-            "checkedAt": "2026-12-20T09:38:48.403Z",
+            "checkedAt": "2026-12-25T23:41:56.187Z",
             "contentType": "video/mp4",
-            "bytes": 12865686,
+            "bytes": 8094570,
             "rangeStart": 0,
             "rangeEnd": 31,
-            "totalBytes": 12865686
+            "totalBytes": 8094570
           },
-          "activatedAt": "2026-12-20T09:38:46.993Z"
+          "activatedAt": "2026-12-25T23:41:55.238Z"
         },
         "mobile": {
           "profileVersion": "public-demo-v1",
-          "url": "https://media.maxvideoai.com/academy-media/guides-20261220/09/renditions/1890f62f0d840ed962835f92b08fbe156b765ad3892daa930dc3765f1bb72b49/public-demo-v1/mobile/fecc8b83fd40e9e38527eea41212a6d002ba81eb7068d9f98490dd194e46decf.mp4",
-          "storageKey": "academy-media/guides-20261220/09/renditions/1890f62f0d840ed962835f92b08fbe156b765ad3892daa930dc3765f1bb72b49/public-demo-v1/mobile/fecc8b83fd40e9e38527eea41212a6d002ba81eb7068d9f98490dd194e46decf.mp4",
-          "sha256": "fecc8b83fd40e9e38527eea41212a6d002ba81eb7068d9f98490dd194e46decf",
-          "bytes": 5458283,
+          "url": "https://media.maxvideoai.com/academy-media/guides-20261225/09/renditions/d2f39a8c603545c1f15b7a35040075a4bf0b0cc14719e14c1b133d986512dfc2/public-demo-v1/mobile/31a68bdba39acff1ef5009649efbc42d3f2a460b290f575d3f9ecf1b3a957d32.mp4",
+          "storageKey": "academy-media/guides-20261225/09/renditions/d2f39a8c603545c1f15b7a35040075a4bf0b0cc14719e14c1b133d986512dfc2/public-demo-v1/mobile/31a68bdba39acff1ef5009649efbc42d3f2a460b290f575d3f9ecf1b3a957d32.mp4",
+          "sha256": "31a68bdba39acff1ef5009649efbc42d3f2a460b290f575d3f9ecf1b3a957d32",
+          "bytes": 4014729,
           "probe": {
             "width": 1280,
             "height": 720,
@@ -7955,24 +7955,24 @@
               "sampleRateHz": 48000,
               "durationSeconds": 48,
               "startSeconds": 0,
-              "packetPayloadSha256": "0ad2346ba6f7dc6646ce8d4868228aaf09e2ba9b4597daf336056fdc9c5dd0f4"
+              "packetPayloadSha256": "c6c0fa16dfeaf2c3a97f8acaa82cb325bc637fc2878fc00ae796b51a5a331b1c"
             },
             "fastStart": true,
             "decodeOk": true
           },
           "visualReview": {
-            "reviewedAt": "2026-12-20T09:35:02.122Z",
-            "evidence": "Guides 06,07,08,09,10 (guides-20261220). Reviewed source, desktop and mobile at every chapter midpoint. Matched AAC packets and frame timestamps."
+            "reviewedAt": "2026-12-25T23:38:02.917Z",
+            "evidence": "Academy guides 2026-12-25. Compared interface text, action and result frames in both profiles. Complete frame counts and AAC payloads match the approved 1080p originals."
           },
           "httpCheck": {
-            "checkedAt": "2026-12-20T09:38:48.546Z",
+            "checkedAt": "2026-12-25T23:41:56.320Z",
             "contentType": "video/mp4",
-            "bytes": 5458283,
+            "bytes": 4014729,
             "rangeStart": 0,
             "rangeEnd": 31,
-            "totalBytes": 5458283
+            "totalBytes": 4014729
           },
-          "activatedAt": "2026-12-20T09:38:46.993Z"
+          "activatedAt": "2026-12-25T23:41:55.238Z"
         }
       },
       "pendingRenditions": {},
@@ -9522,24 +9522,24 @@
       "assetId": "academy-19",
       "role": "public-demo",
       "original": {
-        "url": "https://media.maxvideoai.com/academy-media/guides-20261220/19/film.mp4",
-        "sha256": "3957389564f87e64ca3b3456009a2707472699f326eb9059d32d48f8146e3476",
-        "bytes": 23375742,
+        "url": "https://media.maxvideoai.com/academy-media/guides-20261225/19/film.mp4",
+        "sha256": "a461c29c3f8591fabe08dcbc0fde055d050aff4fe282b4dddfe9f99ceef06793",
+        "bytes": 21310550,
         "probe": {
           "width": 1920,
           "height": 1080,
-          "durationSeconds": 44,
-          "containerDurationSeconds": 44,
+          "durationSeconds": 52,
+          "containerDurationSeconds": 52,
           "videoStartSeconds": 0,
-          "videoFrameCount": 1056,
+          "videoFrameCount": 1248,
           "cadence": {
             "kind": "cfr",
-            "frameCount": 1056,
+            "frameCount": 1248,
             "firstTimestampSeconds": 0,
-            "lastTimestampSeconds": 43.958333,
+            "lastTimestampSeconds": 51.958333,
             "minDeltaSeconds": 0.041665999999999315,
             "maxDeltaSeconds": 0.04166700000000034,
-            "timestampsSha256": "16c3b23cf368dc69180b5485b39b358c60bf8791fb854d3495e1e362706b4555"
+            "timestampsSha256": "df4c81b0846a2cb8e6ef602b0c65766bc92b5de46c148510377246b6070f35da"
           },
           "frameRate": {
             "numerator": 24,
@@ -9551,15 +9551,15 @@
             "numerator": 1,
             "denominator": 1
           },
-          "colorTransfer": "bt709",
+          "colorTransfer": null,
           "rotationDegrees": 0,
           "audio": {
             "codec": "aac",
             "channels": 2,
             "sampleRateHz": 48000,
-            "durationSeconds": 44,
+            "durationSeconds": 52,
             "startSeconds": 0,
-            "packetPayloadSha256": "6dc93c1b06dfe755226c7f0d718159b538bc82ffd7427af72177cc30d6347dd9"
+            "packetPayloadSha256": "e6898948edf1edf6a9e47b5fe46cfb35650a34c105742c1d569b280a6daa7c60"
           },
           "fastStart": true,
           "decodeOk": true
@@ -9568,25 +9568,25 @@
       "renditions": {
         "desktop": {
           "profileVersion": "public-demo-v1",
-          "url": "https://media.maxvideoai.com/academy-media/guides-20261220/19/renditions/3957389564f87e64ca3b3456009a2707472699f326eb9059d32d48f8146e3476/public-demo-v1/desktop/8b5e00cbdd2dcc17b1a6da256c4d5c21d88406f110ed968dfc9113bd55a12d91.mp4",
-          "storageKey": "academy-media/guides-20261220/19/renditions/3957389564f87e64ca3b3456009a2707472699f326eb9059d32d48f8146e3476/public-demo-v1/desktop/8b5e00cbdd2dcc17b1a6da256c4d5c21d88406f110ed968dfc9113bd55a12d91.mp4",
-          "sha256": "8b5e00cbdd2dcc17b1a6da256c4d5c21d88406f110ed968dfc9113bd55a12d91",
-          "bytes": 11462224,
+          "url": "https://media.maxvideoai.com/academy-media/guides-20261225/19/renditions/a461c29c3f8591fabe08dcbc0fde055d050aff4fe282b4dddfe9f99ceef06793/public-demo-v1/desktop/9415ce42a09e5d91b0cc25a7a0b076a9874514984a178b12ce520ce076b3c600.mp4",
+          "storageKey": "academy-media/guides-20261225/19/renditions/a461c29c3f8591fabe08dcbc0fde055d050aff4fe282b4dddfe9f99ceef06793/public-demo-v1/desktop/9415ce42a09e5d91b0cc25a7a0b076a9874514984a178b12ce520ce076b3c600.mp4",
+          "sha256": "9415ce42a09e5d91b0cc25a7a0b076a9874514984a178b12ce520ce076b3c600",
+          "bytes": 10706100,
           "probe": {
             "width": 1920,
             "height": 1080,
-            "durationSeconds": 44,
-            "containerDurationSeconds": 44,
+            "durationSeconds": 52,
+            "containerDurationSeconds": 52,
             "videoStartSeconds": 0,
-            "videoFrameCount": 1056,
+            "videoFrameCount": 1248,
             "cadence": {
               "kind": "cfr",
-              "frameCount": 1056,
+              "frameCount": 1248,
               "firstTimestampSeconds": 0,
-              "lastTimestampSeconds": 43.958333,
+              "lastTimestampSeconds": 51.958333,
               "minDeltaSeconds": 0.041665999999999315,
               "maxDeltaSeconds": 0.04166700000000034,
-              "timestampsSha256": "16c3b23cf368dc69180b5485b39b358c60bf8791fb854d3495e1e362706b4555"
+              "timestampsSha256": "df4c81b0846a2cb8e6ef602b0c65766bc92b5de46c148510377246b6070f35da"
             },
             "frameRate": {
               "numerator": 24,
@@ -9598,54 +9598,54 @@
               "numerator": 1,
               "denominator": 1
             },
-            "colorTransfer": "bt709",
+            "colorTransfer": null,
             "rotationDegrees": 0,
             "audio": {
               "codec": "aac",
               "channels": 2,
               "sampleRateHz": 48000,
-              "durationSeconds": 44,
+              "durationSeconds": 52,
               "startSeconds": 0,
-              "packetPayloadSha256": "6dc93c1b06dfe755226c7f0d718159b538bc82ffd7427af72177cc30d6347dd9"
+              "packetPayloadSha256": "e6898948edf1edf6a9e47b5fe46cfb35650a34c105742c1d569b280a6daa7c60"
             },
             "fastStart": true,
             "decodeOk": true
           },
           "visualReview": {
-            "reviewedAt": "2026-12-20T09:37:49.253Z",
-            "evidence": "Guides 16,17,18,19,20 (guides-20261220). Reviewed source, desktop and mobile at every chapter midpoint. Matched AAC packets and frame timestamps."
+            "reviewedAt": "2026-12-25T23:38:02.917Z",
+            "evidence": "Academy guides 2026-12-25. Compared interface text, action and result frames in both profiles. Complete frame counts and AAC payloads match the approved 1080p originals."
           },
           "httpCheck": {
-            "checkedAt": "2026-12-20T09:41:00.956Z",
+            "checkedAt": "2026-12-25T23:41:56.453Z",
             "contentType": "video/mp4",
-            "bytes": 11462224,
+            "bytes": 10706100,
             "rangeStart": 0,
             "rangeEnd": 31,
-            "totalBytes": 11462224
+            "totalBytes": 10706100
           },
-          "activatedAt": "2026-12-20T09:40:59.010Z"
+          "activatedAt": "2026-12-25T23:41:55.238Z"
         },
         "mobile": {
           "profileVersion": "public-demo-v1",
-          "url": "https://media.maxvideoai.com/academy-media/guides-20261220/19/renditions/3957389564f87e64ca3b3456009a2707472699f326eb9059d32d48f8146e3476/public-demo-v1/mobile/88032c7c37dc797292b78f576a1433500a96e613b368c820183b35394e3d6292.mp4",
-          "storageKey": "academy-media/guides-20261220/19/renditions/3957389564f87e64ca3b3456009a2707472699f326eb9059d32d48f8146e3476/public-demo-v1/mobile/88032c7c37dc797292b78f576a1433500a96e613b368c820183b35394e3d6292.mp4",
-          "sha256": "88032c7c37dc797292b78f576a1433500a96e613b368c820183b35394e3d6292",
-          "bytes": 4994586,
+          "url": "https://media.maxvideoai.com/academy-media/guides-20261225/19/renditions/a461c29c3f8591fabe08dcbc0fde055d050aff4fe282b4dddfe9f99ceef06793/public-demo-v1/mobile/5c43897bcef4129baeb5973f8f27bd2bf9ea08a8a3856b61c6e7795501d01bb9.mp4",
+          "storageKey": "academy-media/guides-20261225/19/renditions/a461c29c3f8591fabe08dcbc0fde055d050aff4fe282b4dddfe9f99ceef06793/public-demo-v1/mobile/5c43897bcef4129baeb5973f8f27bd2bf9ea08a8a3856b61c6e7795501d01bb9.mp4",
+          "sha256": "5c43897bcef4129baeb5973f8f27bd2bf9ea08a8a3856b61c6e7795501d01bb9",
+          "bytes": 5202568,
           "probe": {
             "width": 1280,
             "height": 720,
-            "durationSeconds": 44,
-            "containerDurationSeconds": 44,
+            "durationSeconds": 52,
+            "containerDurationSeconds": 52,
             "videoStartSeconds": 0,
-            "videoFrameCount": 1056,
+            "videoFrameCount": 1248,
             "cadence": {
               "kind": "cfr",
-              "frameCount": 1056,
+              "frameCount": 1248,
               "firstTimestampSeconds": 0,
-              "lastTimestampSeconds": 43.958333,
+              "lastTimestampSeconds": 51.958333,
               "minDeltaSeconds": 0.041665999999999315,
               "maxDeltaSeconds": 0.04166700000000034,
-              "timestampsSha256": "16c3b23cf368dc69180b5485b39b358c60bf8791fb854d3495e1e362706b4555"
+              "timestampsSha256": "df4c81b0846a2cb8e6ef602b0c65766bc92b5de46c148510377246b6070f35da"
             },
             "frameRate": {
               "numerator": 24,
@@ -9657,32 +9657,32 @@
               "numerator": 1,
               "denominator": 1
             },
-            "colorTransfer": "bt709",
+            "colorTransfer": null,
             "rotationDegrees": 0,
             "audio": {
               "codec": "aac",
               "channels": 2,
               "sampleRateHz": 48000,
-              "durationSeconds": 44,
+              "durationSeconds": 52,
               "startSeconds": 0,
-              "packetPayloadSha256": "6dc93c1b06dfe755226c7f0d718159b538bc82ffd7427af72177cc30d6347dd9"
+              "packetPayloadSha256": "e6898948edf1edf6a9e47b5fe46cfb35650a34c105742c1d569b280a6daa7c60"
             },
             "fastStart": true,
             "decodeOk": true
           },
           "visualReview": {
-            "reviewedAt": "2026-12-20T09:37:49.253Z",
-            "evidence": "Guides 16,17,18,19,20 (guides-20261220). Reviewed source, desktop and mobile at every chapter midpoint. Matched AAC packets and frame timestamps."
+            "reviewedAt": "2026-12-25T23:38:02.917Z",
+            "evidence": "Academy guides 2026-12-25. Compared interface text, action and result frames in both profiles. Complete frame counts and AAC payloads match the approved 1080p originals."
           },
           "httpCheck": {
-            "checkedAt": "2026-12-20T09:41:01.240Z",
+            "checkedAt": "2026-12-25T23:41:56.633Z",
             "contentType": "video/mp4",
-            "bytes": 4994586,
+            "bytes": 5202568,
             "rangeStart": 0,
             "rangeEnd": 31,
-            "totalBytes": 4994586
+            "totalBytes": 5202568
           },
-          "activatedAt": "2026-12-20T09:40:59.010Z"
+          "activatedAt": "2026-12-25T23:41:55.238Z"
         }
       },
       "pendingRenditions": {},
@@ -9693,180 +9693,9 @@
       "assetId": "academy-20",
       "role": "public-demo",
       "original": {
-        "url": "https://media.maxvideoai.com/academy-media/guides-20261220/20/film.mp4",
-        "sha256": "d862cd9e54f736eab00fc77f375c6f88c72b7febbacb02727bcb5f5f69967292",
-        "bytes": 25156544,
-        "probe": {
-          "width": 1920,
-          "height": 1080,
-          "durationSeconds": 45,
-          "containerDurationSeconds": 45,
-          "videoStartSeconds": 0,
-          "videoFrameCount": 1080,
-          "cadence": {
-            "kind": "cfr",
-            "frameCount": 1080,
-            "firstTimestampSeconds": 0,
-            "lastTimestampSeconds": 44.958333,
-            "minDeltaSeconds": 0.041665999999999315,
-            "maxDeltaSeconds": 0.04166700000000034,
-            "timestampsSha256": "f52bb822cec7952fdebcfad985ede57fd4e3d6e414f05a31da7fafb78a356d79"
-          },
-          "frameRate": {
-            "numerator": 24,
-            "denominator": 1
-          },
-          "videoCodec": "h264",
-          "pixelFormat": "yuv420p",
-          "sampleAspectRatio": {
-            "numerator": 1,
-            "denominator": 1
-          },
-          "colorTransfer": "bt709",
-          "rotationDegrees": 0,
-          "audio": {
-            "codec": "aac",
-            "channels": 2,
-            "sampleRateHz": 48000,
-            "durationSeconds": 45,
-            "startSeconds": 0,
-            "packetPayloadSha256": "8c9968c3ef0d87ed0baf452e591e9b31bfd4a3c05adc8ac08639dfc40e1dd37c"
-          },
-          "fastStart": true,
-          "decodeOk": true
-        }
-      },
-      "renditions": {
-        "desktop": {
-          "profileVersion": "public-demo-v1",
-          "url": "https://media.maxvideoai.com/academy-media/guides-20261220/20/renditions/d862cd9e54f736eab00fc77f375c6f88c72b7febbacb02727bcb5f5f69967292/public-demo-v1/desktop/b37156467713321f7c6d5f99e2d31a23916e6ac966f3bf8955877b69f14d47e2.mp4",
-          "storageKey": "academy-media/guides-20261220/20/renditions/d862cd9e54f736eab00fc77f375c6f88c72b7febbacb02727bcb5f5f69967292/public-demo-v1/desktop/b37156467713321f7c6d5f99e2d31a23916e6ac966f3bf8955877b69f14d47e2.mp4",
-          "sha256": "b37156467713321f7c6d5f99e2d31a23916e6ac966f3bf8955877b69f14d47e2",
-          "bytes": 12118491,
-          "probe": {
-            "width": 1920,
-            "height": 1080,
-            "durationSeconds": 45,
-            "containerDurationSeconds": 45,
-            "videoStartSeconds": 0,
-            "videoFrameCount": 1080,
-            "cadence": {
-              "kind": "cfr",
-              "frameCount": 1080,
-              "firstTimestampSeconds": 0,
-              "lastTimestampSeconds": 44.958333,
-              "minDeltaSeconds": 0.041665999999999315,
-              "maxDeltaSeconds": 0.04166700000000034,
-              "timestampsSha256": "f52bb822cec7952fdebcfad985ede57fd4e3d6e414f05a31da7fafb78a356d79"
-            },
-            "frameRate": {
-              "numerator": 24,
-              "denominator": 1
-            },
-            "videoCodec": "h264",
-            "pixelFormat": "yuv420p",
-            "sampleAspectRatio": {
-              "numerator": 1,
-              "denominator": 1
-            },
-            "colorTransfer": "bt709",
-            "rotationDegrees": 0,
-            "audio": {
-              "codec": "aac",
-              "channels": 2,
-              "sampleRateHz": 48000,
-              "durationSeconds": 45,
-              "startSeconds": 0,
-              "packetPayloadSha256": "8c9968c3ef0d87ed0baf452e591e9b31bfd4a3c05adc8ac08639dfc40e1dd37c"
-            },
-            "fastStart": true,
-            "decodeOk": true
-          },
-          "visualReview": {
-            "reviewedAt": "2026-12-20T09:37:49.253Z",
-            "evidence": "Guides 16,17,18,19,20 (guides-20261220). Reviewed source, desktop and mobile at every chapter midpoint. Matched AAC packets and frame timestamps."
-          },
-          "httpCheck": {
-            "checkedAt": "2026-12-20T09:41:01.369Z",
-            "contentType": "video/mp4",
-            "bytes": 12118491,
-            "rangeStart": 0,
-            "rangeEnd": 31,
-            "totalBytes": 12118491
-          },
-          "activatedAt": "2026-12-20T09:40:59.010Z"
-        },
-        "mobile": {
-          "profileVersion": "public-demo-v1",
-          "url": "https://media.maxvideoai.com/academy-media/guides-20261220/20/renditions/d862cd9e54f736eab00fc77f375c6f88c72b7febbacb02727bcb5f5f69967292/public-demo-v1/mobile/9568f6448be06e5b91566bebad8a3bf1c2c636cca458618cbcbef01494f07c4d.mp4",
-          "storageKey": "academy-media/guides-20261220/20/renditions/d862cd9e54f736eab00fc77f375c6f88c72b7febbacb02727bcb5f5f69967292/public-demo-v1/mobile/9568f6448be06e5b91566bebad8a3bf1c2c636cca458618cbcbef01494f07c4d.mp4",
-          "sha256": "9568f6448be06e5b91566bebad8a3bf1c2c636cca458618cbcbef01494f07c4d",
-          "bytes": 5019397,
-          "probe": {
-            "width": 1280,
-            "height": 720,
-            "durationSeconds": 45,
-            "containerDurationSeconds": 45,
-            "videoStartSeconds": 0,
-            "videoFrameCount": 1080,
-            "cadence": {
-              "kind": "cfr",
-              "frameCount": 1080,
-              "firstTimestampSeconds": 0,
-              "lastTimestampSeconds": 44.958333,
-              "minDeltaSeconds": 0.041665999999999315,
-              "maxDeltaSeconds": 0.04166700000000034,
-              "timestampsSha256": "f52bb822cec7952fdebcfad985ede57fd4e3d6e414f05a31da7fafb78a356d79"
-            },
-            "frameRate": {
-              "numerator": 24,
-              "denominator": 1
-            },
-            "videoCodec": "h264",
-            "pixelFormat": "yuv420p",
-            "sampleAspectRatio": {
-              "numerator": 1,
-              "denominator": 1
-            },
-            "colorTransfer": "bt709",
-            "rotationDegrees": 0,
-            "audio": {
-              "codec": "aac",
-              "channels": 2,
-              "sampleRateHz": 48000,
-              "durationSeconds": 45,
-              "startSeconds": 0,
-              "packetPayloadSha256": "8c9968c3ef0d87ed0baf452e591e9b31bfd4a3c05adc8ac08639dfc40e1dd37c"
-            },
-            "fastStart": true,
-            "decodeOk": true
-          },
-          "visualReview": {
-            "reviewedAt": "2026-12-20T09:37:49.253Z",
-            "evidence": "Guides 16,17,18,19,20 (guides-20261220). Reviewed source, desktop and mobile at every chapter midpoint. Matched AAC packets and frame timestamps."
-          },
-          "httpCheck": {
-            "checkedAt": "2026-12-20T09:41:01.604Z",
-            "contentType": "video/mp4",
-            "bytes": 5019397,
-            "rangeStart": 0,
-            "rangeEnd": 31,
-            "totalBytes": 5019397
-          },
-          "activatedAt": "2026-12-20T09:40:59.010Z"
-        }
-      },
-      "pendingRenditions": {},
-      "omissions": [],
-      "failures": []
-    },
-    {
-      "assetId": "academy-21",
-      "role": "public-demo",
-      "original": {
-        "url": "https://media.maxvideoai.com/academy-media/guides-20261220/21/film.mp4",
-        "sha256": "2181f6e070778916be1be70e9870b9f6310f74e516497d3011410a526ae7fd66",
-        "bytes": 29445818,
+        "url": "https://media.maxvideoai.com/academy-media/guides-20261225/20/film.mp4",
+        "sha256": "d493093b10f453678c2bb8b42e521b97da251a433f23e802e7e03cf3d97bc1eb",
+        "bytes": 16860783,
         "probe": {
           "width": 1920,
           "height": 1080,
@@ -9901,7 +9730,7 @@
             "sampleRateHz": 48000,
             "durationSeconds": 47,
             "startSeconds": 0,
-            "packetPayloadSha256": "ac699bbdabb35b107694217d978f8f8d44dce7508de3f8b39f647fcb895aa3f6"
+            "packetPayloadSha256": "092ebdbf0971e0ad70749300defa69b140448c008d922255b26d39198cc11008"
           },
           "fastStart": true,
           "decodeOk": true
@@ -9910,10 +9739,10 @@
       "renditions": {
         "desktop": {
           "profileVersion": "public-demo-v1",
-          "url": "https://media.maxvideoai.com/academy-media/guides-20261220/21/renditions/2181f6e070778916be1be70e9870b9f6310f74e516497d3011410a526ae7fd66/public-demo-v1/desktop/563de4a3c8e432cd176de40038e5d3382ee16420038008d2d04d36a956f465e2.mp4",
-          "storageKey": "academy-media/guides-20261220/21/renditions/2181f6e070778916be1be70e9870b9f6310f74e516497d3011410a526ae7fd66/public-demo-v1/desktop/563de4a3c8e432cd176de40038e5d3382ee16420038008d2d04d36a956f465e2.mp4",
-          "sha256": "563de4a3c8e432cd176de40038e5d3382ee16420038008d2d04d36a956f465e2",
-          "bytes": 14249578,
+          "url": "https://media.maxvideoai.com/academy-media/guides-20261225/20/renditions/d493093b10f453678c2bb8b42e521b97da251a433f23e802e7e03cf3d97bc1eb/public-demo-v1/desktop/42c6e08d2d6be7f3611ff10a28597d564ee7445347a4459d027ce75248d1845b.mp4",
+          "storageKey": "academy-media/guides-20261225/20/renditions/d493093b10f453678c2bb8b42e521b97da251a433f23e802e7e03cf3d97bc1eb/public-demo-v1/desktop/42c6e08d2d6be7f3611ff10a28597d564ee7445347a4459d027ce75248d1845b.mp4",
+          "sha256": "42c6e08d2d6be7f3611ff10a28597d564ee7445347a4459d027ce75248d1845b",
+          "bytes": 7774497,
           "probe": {
             "width": 1920,
             "height": 1080,
@@ -9948,31 +9777,31 @@
               "sampleRateHz": 48000,
               "durationSeconds": 47,
               "startSeconds": 0,
-              "packetPayloadSha256": "ac699bbdabb35b107694217d978f8f8d44dce7508de3f8b39f647fcb895aa3f6"
+              "packetPayloadSha256": "092ebdbf0971e0ad70749300defa69b140448c008d922255b26d39198cc11008"
             },
             "fastStart": true,
             "decodeOk": true
           },
           "visualReview": {
-            "reviewedAt": "2026-12-20T09:39:19.051Z",
-            "evidence": "Guides 21,22,23,24 (guides-20261220). Reviewed source, desktop and mobile at every chapter midpoint. Matched AAC packets and frame timestamps."
+            "reviewedAt": "2026-12-25T23:38:02.917Z",
+            "evidence": "Academy guides 2026-12-25. Compared interface text, action and result frames in both profiles. Complete frame counts and AAC payloads match the approved 1080p originals."
           },
           "httpCheck": {
-            "checkedAt": "2026-12-20T09:41:03.154Z",
+            "checkedAt": "2026-12-25T23:41:56.766Z",
             "contentType": "video/mp4",
-            "bytes": 14249578,
+            "bytes": 7774497,
             "rangeStart": 0,
             "rangeEnd": 31,
-            "totalBytes": 14249578
+            "totalBytes": 7774497
           },
-          "activatedAt": "2026-12-20T09:41:02.727Z"
+          "activatedAt": "2026-12-25T23:41:55.238Z"
         },
         "mobile": {
           "profileVersion": "public-demo-v1",
-          "url": "https://media.maxvideoai.com/academy-media/guides-20261220/21/renditions/2181f6e070778916be1be70e9870b9f6310f74e516497d3011410a526ae7fd66/public-demo-v1/mobile/9c37835ea458646dada03c7ab8798809ce6bb043191276682cce591bf63d0efa.mp4",
-          "storageKey": "academy-media/guides-20261220/21/renditions/2181f6e070778916be1be70e9870b9f6310f74e516497d3011410a526ae7fd66/public-demo-v1/mobile/9c37835ea458646dada03c7ab8798809ce6bb043191276682cce591bf63d0efa.mp4",
-          "sha256": "9c37835ea458646dada03c7ab8798809ce6bb043191276682cce591bf63d0efa",
-          "bytes": 5912820,
+          "url": "https://media.maxvideoai.com/academy-media/guides-20261225/20/renditions/d493093b10f453678c2bb8b42e521b97da251a433f23e802e7e03cf3d97bc1eb/public-demo-v1/mobile/25a0342894cd61e4c305e305fd15f33018f7fcb8165f46c6cb3d9b2beb2030e4.mp4",
+          "storageKey": "academy-media/guides-20261225/20/renditions/d493093b10f453678c2bb8b42e521b97da251a433f23e802e7e03cf3d97bc1eb/public-demo-v1/mobile/25a0342894cd61e4c305e305fd15f33018f7fcb8165f46c6cb3d9b2beb2030e4.mp4",
+          "sha256": "25a0342894cd61e4c305e305fd15f33018f7fcb8165f46c6cb3d9b2beb2030e4",
+          "bytes": 3747654,
           "probe": {
             "width": 1280,
             "height": 720,
@@ -10007,24 +9836,195 @@
               "sampleRateHz": 48000,
               "durationSeconds": 47,
               "startSeconds": 0,
-              "packetPayloadSha256": "ac699bbdabb35b107694217d978f8f8d44dce7508de3f8b39f647fcb895aa3f6"
+              "packetPayloadSha256": "092ebdbf0971e0ad70749300defa69b140448c008d922255b26d39198cc11008"
             },
             "fastStart": true,
             "decodeOk": true
           },
           "visualReview": {
-            "reviewedAt": "2026-12-20T09:39:19.051Z",
-            "evidence": "Guides 21,22,23,24 (guides-20261220). Reviewed source, desktop and mobile at every chapter midpoint. Matched AAC packets and frame timestamps."
+            "reviewedAt": "2026-12-25T23:38:02.917Z",
+            "evidence": "Academy guides 2026-12-25. Compared interface text, action and result frames in both profiles. Complete frame counts and AAC payloads match the approved 1080p originals."
           },
           "httpCheck": {
-            "checkedAt": "2026-12-20T09:41:03.465Z",
+            "checkedAt": "2026-12-25T23:41:56.892Z",
             "contentType": "video/mp4",
-            "bytes": 5912820,
+            "bytes": 3747654,
             "rangeStart": 0,
             "rangeEnd": 31,
-            "totalBytes": 5912820
+            "totalBytes": 3747654
           },
-          "activatedAt": "2026-12-20T09:41:02.727Z"
+          "activatedAt": "2026-12-25T23:41:55.238Z"
+        }
+      },
+      "pendingRenditions": {},
+      "omissions": [],
+      "failures": []
+    },
+    {
+      "assetId": "academy-21",
+      "role": "public-demo",
+      "original": {
+        "url": "https://media.maxvideoai.com/academy-media/guides-20261225/21/film.mp4",
+        "sha256": "45128e0ebc45c1149151ab3e11594cb792f35e41e576cc9c40d1a36980fdbdb4",
+        "bytes": 28891315,
+        "probe": {
+          "width": 1920,
+          "height": 1080,
+          "durationSeconds": 47,
+          "containerDurationSeconds": 47,
+          "videoStartSeconds": 0,
+          "videoFrameCount": 1128,
+          "cadence": {
+            "kind": "cfr",
+            "frameCount": 1128,
+            "firstTimestampSeconds": 0,
+            "lastTimestampSeconds": 46.958333,
+            "minDeltaSeconds": 0.041665999999999315,
+            "maxDeltaSeconds": 0.04166700000000034,
+            "timestampsSha256": "2abd46ed4b5cc8aa3a4bcf2b997d7bcb78060871587c5746fa154ecb252ed858"
+          },
+          "frameRate": {
+            "numerator": 24,
+            "denominator": 1
+          },
+          "videoCodec": "h264",
+          "pixelFormat": "yuv420p",
+          "sampleAspectRatio": {
+            "numerator": 1,
+            "denominator": 1
+          },
+          "colorTransfer": "bt709",
+          "rotationDegrees": 0,
+          "audio": {
+            "codec": "aac",
+            "channels": 2,
+            "sampleRateHz": 48000,
+            "durationSeconds": 47,
+            "startSeconds": 0,
+            "packetPayloadSha256": "fb3080b7254f53eda7d270bbb956d7121781ad7049079e625dc1ff800c695b6e"
+          },
+          "fastStart": true,
+          "decodeOk": true
+        }
+      },
+      "renditions": {
+        "desktop": {
+          "profileVersion": "public-demo-v1",
+          "url": "https://media.maxvideoai.com/academy-media/guides-20261225/21/renditions/45128e0ebc45c1149151ab3e11594cb792f35e41e576cc9c40d1a36980fdbdb4/public-demo-v1/desktop/955b3688b3d0d09060613069c35aa29d2c568f7d7b16b2542c24eef699fdc18e.mp4",
+          "storageKey": "academy-media/guides-20261225/21/renditions/45128e0ebc45c1149151ab3e11594cb792f35e41e576cc9c40d1a36980fdbdb4/public-demo-v1/desktop/955b3688b3d0d09060613069c35aa29d2c568f7d7b16b2542c24eef699fdc18e.mp4",
+          "sha256": "955b3688b3d0d09060613069c35aa29d2c568f7d7b16b2542c24eef699fdc18e",
+          "bytes": 13668013,
+          "probe": {
+            "width": 1920,
+            "height": 1080,
+            "durationSeconds": 47,
+            "containerDurationSeconds": 47,
+            "videoStartSeconds": 0,
+            "videoFrameCount": 1128,
+            "cadence": {
+              "kind": "cfr",
+              "frameCount": 1128,
+              "firstTimestampSeconds": 0,
+              "lastTimestampSeconds": 46.958333,
+              "minDeltaSeconds": 0.041665999999999315,
+              "maxDeltaSeconds": 0.04166700000000034,
+              "timestampsSha256": "2abd46ed4b5cc8aa3a4bcf2b997d7bcb78060871587c5746fa154ecb252ed858"
+            },
+            "frameRate": {
+              "numerator": 24,
+              "denominator": 1
+            },
+            "videoCodec": "h264",
+            "pixelFormat": "yuv420p",
+            "sampleAspectRatio": {
+              "numerator": 1,
+              "denominator": 1
+            },
+            "colorTransfer": "bt709",
+            "rotationDegrees": 0,
+            "audio": {
+              "codec": "aac",
+              "channels": 2,
+              "sampleRateHz": 48000,
+              "durationSeconds": 47,
+              "startSeconds": 0,
+              "packetPayloadSha256": "fb3080b7254f53eda7d270bbb956d7121781ad7049079e625dc1ff800c695b6e"
+            },
+            "fastStart": true,
+            "decodeOk": true
+          },
+          "visualReview": {
+            "reviewedAt": "2026-12-25T23:38:02.917Z",
+            "evidence": "Academy guides 2026-12-25. Compared interface text, action and result frames in both profiles. Complete frame counts and AAC payloads match the approved 1080p originals."
+          },
+          "httpCheck": {
+            "checkedAt": "2026-12-25T23:41:57.018Z",
+            "contentType": "video/mp4",
+            "bytes": 13668013,
+            "rangeStart": 0,
+            "rangeEnd": 31,
+            "totalBytes": 13668013
+          },
+          "activatedAt": "2026-12-25T23:41:55.238Z"
+        },
+        "mobile": {
+          "profileVersion": "public-demo-v1",
+          "url": "https://media.maxvideoai.com/academy-media/guides-20261225/21/renditions/45128e0ebc45c1149151ab3e11594cb792f35e41e576cc9c40d1a36980fdbdb4/public-demo-v1/mobile/c9a9f6c1f09dbbc094b9f002d66a4490029276521127d31fef1e8c17a05414b4.mp4",
+          "storageKey": "academy-media/guides-20261225/21/renditions/45128e0ebc45c1149151ab3e11594cb792f35e41e576cc9c40d1a36980fdbdb4/public-demo-v1/mobile/c9a9f6c1f09dbbc094b9f002d66a4490029276521127d31fef1e8c17a05414b4.mp4",
+          "sha256": "c9a9f6c1f09dbbc094b9f002d66a4490029276521127d31fef1e8c17a05414b4",
+          "bytes": 5676241,
+          "probe": {
+            "width": 1280,
+            "height": 720,
+            "durationSeconds": 47,
+            "containerDurationSeconds": 47,
+            "videoStartSeconds": 0,
+            "videoFrameCount": 1128,
+            "cadence": {
+              "kind": "cfr",
+              "frameCount": 1128,
+              "firstTimestampSeconds": 0,
+              "lastTimestampSeconds": 46.958333,
+              "minDeltaSeconds": 0.041665999999999315,
+              "maxDeltaSeconds": 0.04166700000000034,
+              "timestampsSha256": "2abd46ed4b5cc8aa3a4bcf2b997d7bcb78060871587c5746fa154ecb252ed858"
+            },
+            "frameRate": {
+              "numerator": 24,
+              "denominator": 1
+            },
+            "videoCodec": "h264",
+            "pixelFormat": "yuv420p",
+            "sampleAspectRatio": {
+              "numerator": 1,
+              "denominator": 1
+            },
+            "colorTransfer": "bt709",
+            "rotationDegrees": 0,
+            "audio": {
+              "codec": "aac",
+              "channels": 2,
+              "sampleRateHz": 48000,
+              "durationSeconds": 47,
+              "startSeconds": 0,
+              "packetPayloadSha256": "fb3080b7254f53eda7d270bbb956d7121781ad7049079e625dc1ff800c695b6e"
+            },
+            "fastStart": true,
+            "decodeOk": true
+          },
+          "visualReview": {
+            "reviewedAt": "2026-12-25T23:38:02.917Z",
+            "evidence": "Academy guides 2026-12-25. Compared interface text, action and result frames in both profiles. Complete frame counts and AAC payloads match the approved 1080p originals."
+          },
+          "httpCheck": {
+            "checkedAt": "2026-12-25T23:41:57.231Z",
+            "contentType": "video/mp4",
+            "bytes": 5676241,
+            "rangeStart": 0,
+            "rangeEnd": 31,
+            "totalBytes": 5676241
+          },
+          "activatedAt": "2026-12-25T23:41:55.238Z"
         }
       },
       "pendingRenditions": {},
@@ -10035,9 +10035,9 @@
       "assetId": "academy-22",
       "role": "public-demo",
       "original": {
-        "url": "https://media.maxvideoai.com/academy-media/guides-20261220/22/film.mp4",
-        "sha256": "aef939f1c83d5495fc8d541cae19ad81dd064be5df436a0e31d3932f1229b28a",
-        "bytes": 37509861,
+        "url": "https://media.maxvideoai.com/academy-media/guides-20261225/22/film.mp4",
+        "sha256": "b15f6371eaecda2301307c8f8a08eaf8300c01456d4872decd537769192b8da2",
+        "bytes": 31843660,
         "probe": {
           "width": 1920,
           "height": 1080,
@@ -10072,7 +10072,7 @@
             "sampleRateHz": 48000,
             "durationSeconds": 54,
             "startSeconds": 0,
-            "packetPayloadSha256": "822158abe82425f161be25fad5b588ea82ed5c39a50a2c5d71c40cf104ad3d03"
+            "packetPayloadSha256": "c32b89a7e7df0a093c1b65ac7a5de2541abddc839496123c6c622ced67795810"
           },
           "fastStart": true,
           "decodeOk": true
@@ -10081,10 +10081,10 @@
       "renditions": {
         "desktop": {
           "profileVersion": "public-demo-v1",
-          "url": "https://media.maxvideoai.com/academy-media/guides-20261220/22/renditions/aef939f1c83d5495fc8d541cae19ad81dd064be5df436a0e31d3932f1229b28a/public-demo-v1/desktop/be8901a2646f001a22299411fc8ff3afba7d08233d621c3bd67c7fd48152b703.mp4",
-          "storageKey": "academy-media/guides-20261220/22/renditions/aef939f1c83d5495fc8d541cae19ad81dd064be5df436a0e31d3932f1229b28a/public-demo-v1/desktop/be8901a2646f001a22299411fc8ff3afba7d08233d621c3bd67c7fd48152b703.mp4",
-          "sha256": "be8901a2646f001a22299411fc8ff3afba7d08233d621c3bd67c7fd48152b703",
-          "bytes": 17899750,
+          "url": "https://media.maxvideoai.com/academy-media/guides-20261225/22/renditions/b15f6371eaecda2301307c8f8a08eaf8300c01456d4872decd537769192b8da2/public-demo-v1/desktop/58e60660d9ad5b011131fd89662b43a6931ff00041ea027b1f27c813e0c603f1.mp4",
+          "storageKey": "academy-media/guides-20261225/22/renditions/b15f6371eaecda2301307c8f8a08eaf8300c01456d4872decd537769192b8da2/public-demo-v1/desktop/58e60660d9ad5b011131fd89662b43a6931ff00041ea027b1f27c813e0c603f1.mp4",
+          "sha256": "58e60660d9ad5b011131fd89662b43a6931ff00041ea027b1f27c813e0c603f1",
+          "bytes": 13159755,
           "probe": {
             "width": 1920,
             "height": 1080,
@@ -10119,31 +10119,31 @@
               "sampleRateHz": 48000,
               "durationSeconds": 54,
               "startSeconds": 0,
-              "packetPayloadSha256": "822158abe82425f161be25fad5b588ea82ed5c39a50a2c5d71c40cf104ad3d03"
+              "packetPayloadSha256": "c32b89a7e7df0a093c1b65ac7a5de2541abddc839496123c6c622ced67795810"
             },
             "fastStart": true,
             "decodeOk": true
           },
           "visualReview": {
-            "reviewedAt": "2026-12-20T09:39:19.051Z",
-            "evidence": "Guides 21,22,23,24 (guides-20261220). Reviewed source, desktop and mobile at every chapter midpoint. Matched AAC packets and frame timestamps."
+            "reviewedAt": "2026-12-25T23:38:02.917Z",
+            "evidence": "Academy guides 2026-12-25. Compared interface text, action and result frames in both profiles. Complete frame counts and AAC payloads match the approved 1080p originals."
           },
           "httpCheck": {
-            "checkedAt": "2026-12-20T09:41:03.881Z",
+            "checkedAt": "2026-12-25T23:41:57.355Z",
             "contentType": "video/mp4",
-            "bytes": 17899750,
+            "bytes": 13159755,
             "rangeStart": 0,
             "rangeEnd": 31,
-            "totalBytes": 17899750
+            "totalBytes": 13159755
           },
-          "activatedAt": "2026-12-20T09:41:02.727Z"
+          "activatedAt": "2026-12-25T23:41:55.238Z"
         },
         "mobile": {
           "profileVersion": "public-demo-v1",
-          "url": "https://media.maxvideoai.com/academy-media/guides-20261220/22/renditions/aef939f1c83d5495fc8d541cae19ad81dd064be5df436a0e31d3932f1229b28a/public-demo-v1/mobile/116bb8a0e062d6e68040131258c220ca27338db122b842b7439cc82cc7fa84f2.mp4",
-          "storageKey": "academy-media/guides-20261220/22/renditions/aef939f1c83d5495fc8d541cae19ad81dd064be5df436a0e31d3932f1229b28a/public-demo-v1/mobile/116bb8a0e062d6e68040131258c220ca27338db122b842b7439cc82cc7fa84f2.mp4",
-          "sha256": "116bb8a0e062d6e68040131258c220ca27338db122b842b7439cc82cc7fa84f2",
-          "bytes": 7512666,
+          "url": "https://media.maxvideoai.com/academy-media/guides-20261225/22/renditions/b15f6371eaecda2301307c8f8a08eaf8300c01456d4872decd537769192b8da2/public-demo-v1/mobile/96d7ce90816fc1f12308634ddb4ff2e43d9641b621eb97123060a5a87ec10dab.mp4",
+          "storageKey": "academy-media/guides-20261225/22/renditions/b15f6371eaecda2301307c8f8a08eaf8300c01456d4872decd537769192b8da2/public-demo-v1/mobile/96d7ce90816fc1f12308634ddb4ff2e43d9641b621eb97123060a5a87ec10dab.mp4",
+          "sha256": "96d7ce90816fc1f12308634ddb4ff2e43d9641b621eb97123060a5a87ec10dab",
+          "bytes": 5861052,
           "probe": {
             "width": 1280,
             "height": 720,
@@ -10178,24 +10178,24 @@
               "sampleRateHz": 48000,
               "durationSeconds": 54,
               "startSeconds": 0,
-              "packetPayloadSha256": "822158abe82425f161be25fad5b588ea82ed5c39a50a2c5d71c40cf104ad3d03"
+              "packetPayloadSha256": "c32b89a7e7df0a093c1b65ac7a5de2541abddc839496123c6c622ced67795810"
             },
             "fastStart": true,
             "decodeOk": true
           },
           "visualReview": {
-            "reviewedAt": "2026-12-20T09:39:19.051Z",
-            "evidence": "Guides 21,22,23,24 (guides-20261220). Reviewed source, desktop and mobile at every chapter midpoint. Matched AAC packets and frame timestamps."
+            "reviewedAt": "2026-12-25T23:38:02.917Z",
+            "evidence": "Academy guides 2026-12-25. Compared interface text, action and result frames in both profiles. Complete frame counts and AAC payloads match the approved 1080p originals."
           },
           "httpCheck": {
-            "checkedAt": "2026-12-20T09:41:04.075Z",
+            "checkedAt": "2026-12-25T23:41:57.482Z",
             "contentType": "video/mp4",
-            "bytes": 7512666,
+            "bytes": 5861052,
             "rangeStart": 0,
             "rangeEnd": 31,
-            "totalBytes": 7512666
+            "totalBytes": 5861052
           },
-          "activatedAt": "2026-12-20T09:41:02.727Z"
+          "activatedAt": "2026-12-25T23:41:55.238Z"
         }
       },
       "pendingRenditions": {},
@@ -10206,24 +10206,24 @@
       "assetId": "academy-23",
       "role": "public-demo",
       "original": {
-        "url": "https://media.maxvideoai.com/academy-media/guides-20261220/23/film.mp4",
-        "sha256": "6838644ebbdc9b2f9b176d9bc4dff9ea8bf17e8c56c6e4843e27aa83e6a1dc2e",
-        "bytes": 25729958,
+        "url": "https://media.maxvideoai.com/academy-media/guides-20261225/23/film.mp4",
+        "sha256": "f9768649b2f5e4dd6e48e2d5af3f4413f11cdd68cb70de25c28283bb84c98447",
+        "bytes": 14757133,
         "probe": {
           "width": 1920,
           "height": 1080,
-          "durationSeconds": 35,
-          "containerDurationSeconds": 35,
+          "durationSeconds": 38,
+          "containerDurationSeconds": 38,
           "videoStartSeconds": 0,
-          "videoFrameCount": 840,
+          "videoFrameCount": 912,
           "cadence": {
             "kind": "cfr",
-            "frameCount": 840,
+            "frameCount": 912,
             "firstTimestampSeconds": 0,
-            "lastTimestampSeconds": 34.958333,
+            "lastTimestampSeconds": 37.958333,
             "minDeltaSeconds": 0.041665999999999315,
             "maxDeltaSeconds": 0.04166700000000034,
-            "timestampsSha256": "054aa63340cd6f76d682b9015cd2f7a3ce6d1deb7edec8a1e1624fcdc05f7289"
+            "timestampsSha256": "26da3852b95d04daf76c86c6de0a62619bae728a9aa58ec1413cade68f7237fb"
           },
           "frameRate": {
             "numerator": 24,
@@ -10241,9 +10241,9 @@
             "codec": "aac",
             "channels": 2,
             "sampleRateHz": 48000,
-            "durationSeconds": 35,
+            "durationSeconds": 38,
             "startSeconds": 0,
-            "packetPayloadSha256": "37fa5eb95915e8cabedcc7b546da040c51fc52fd62816b869ac46ef6bf92c796"
+            "packetPayloadSha256": "f092ff9b560aa528abd7fc5c1c1f4240a867d21002b69da24c41761d8610093a"
           },
           "fastStart": true,
           "decodeOk": true
@@ -10252,25 +10252,25 @@
       "renditions": {
         "desktop": {
           "profileVersion": "public-demo-v1",
-          "url": "https://media.maxvideoai.com/academy-media/guides-20261220/23/renditions/6838644ebbdc9b2f9b176d9bc4dff9ea8bf17e8c56c6e4843e27aa83e6a1dc2e/public-demo-v1/desktop/b1af0e3a7a831087a78ce4eca64c4722bbfd9599b32adb89fe8f433093cc2c65.mp4",
-          "storageKey": "academy-media/guides-20261220/23/renditions/6838644ebbdc9b2f9b176d9bc4dff9ea8bf17e8c56c6e4843e27aa83e6a1dc2e/public-demo-v1/desktop/b1af0e3a7a831087a78ce4eca64c4722bbfd9599b32adb89fe8f433093cc2c65.mp4",
-          "sha256": "b1af0e3a7a831087a78ce4eca64c4722bbfd9599b32adb89fe8f433093cc2c65",
-          "bytes": 12461623,
+          "url": "https://media.maxvideoai.com/academy-media/guides-20261225/23/renditions/f9768649b2f5e4dd6e48e2d5af3f4413f11cdd68cb70de25c28283bb84c98447/public-demo-v1/desktop/ddf3c82109a9f91f081b40ad893dc7bc2fd146339de6da80b29d7d4dab358723.mp4",
+          "storageKey": "academy-media/guides-20261225/23/renditions/f9768649b2f5e4dd6e48e2d5af3f4413f11cdd68cb70de25c28283bb84c98447/public-demo-v1/desktop/ddf3c82109a9f91f081b40ad893dc7bc2fd146339de6da80b29d7d4dab358723.mp4",
+          "sha256": "ddf3c82109a9f91f081b40ad893dc7bc2fd146339de6da80b29d7d4dab358723",
+          "bytes": 7058343,
           "probe": {
             "width": 1920,
             "height": 1080,
-            "durationSeconds": 35,
-            "containerDurationSeconds": 35,
+            "durationSeconds": 38,
+            "containerDurationSeconds": 38,
             "videoStartSeconds": 0,
-            "videoFrameCount": 840,
+            "videoFrameCount": 912,
             "cadence": {
               "kind": "cfr",
-              "frameCount": 840,
+              "frameCount": 912,
               "firstTimestampSeconds": 0,
-              "lastTimestampSeconds": 34.958333,
+              "lastTimestampSeconds": 37.958333,
               "minDeltaSeconds": 0.041665999999999315,
               "maxDeltaSeconds": 0.04166700000000034,
-              "timestampsSha256": "054aa63340cd6f76d682b9015cd2f7a3ce6d1deb7edec8a1e1624fcdc05f7289"
+              "timestampsSha256": "26da3852b95d04daf76c86c6de0a62619bae728a9aa58ec1413cade68f7237fb"
             },
             "frameRate": {
               "numerator": 24,
@@ -10288,48 +10288,48 @@
               "codec": "aac",
               "channels": 2,
               "sampleRateHz": 48000,
-              "durationSeconds": 35,
+              "durationSeconds": 38,
               "startSeconds": 0,
-              "packetPayloadSha256": "37fa5eb95915e8cabedcc7b546da040c51fc52fd62816b869ac46ef6bf92c796"
+              "packetPayloadSha256": "f092ff9b560aa528abd7fc5c1c1f4240a867d21002b69da24c41761d8610093a"
             },
             "fastStart": true,
             "decodeOk": true
           },
           "visualReview": {
-            "reviewedAt": "2026-12-20T09:39:19.051Z",
-            "evidence": "Guides 21,22,23,24 (guides-20261220). Reviewed source, desktop and mobile at every chapter midpoint. Matched AAC packets and frame timestamps."
+            "reviewedAt": "2026-12-25T23:38:02.917Z",
+            "evidence": "Academy guides 2026-12-25. Compared interface text, action and result frames in both profiles. Complete frame counts and AAC payloads match the approved 1080p originals."
           },
           "httpCheck": {
-            "checkedAt": "2026-12-20T09:41:04.296Z",
+            "checkedAt": "2026-12-25T23:41:57.686Z",
             "contentType": "video/mp4",
-            "bytes": 12461623,
+            "bytes": 7058343,
             "rangeStart": 0,
             "rangeEnd": 31,
-            "totalBytes": 12461623
+            "totalBytes": 7058343
           },
-          "activatedAt": "2026-12-20T09:41:02.727Z"
+          "activatedAt": "2026-12-25T23:41:55.238Z"
         },
         "mobile": {
           "profileVersion": "public-demo-v1",
-          "url": "https://media.maxvideoai.com/academy-media/guides-20261220/23/renditions/6838644ebbdc9b2f9b176d9bc4dff9ea8bf17e8c56c6e4843e27aa83e6a1dc2e/public-demo-v1/mobile/815b6fb0dcdfc431e77555ede79258dd6b99a0dc3809898c4d7f9b4d34c0c6bf.mp4",
-          "storageKey": "academy-media/guides-20261220/23/renditions/6838644ebbdc9b2f9b176d9bc4dff9ea8bf17e8c56c6e4843e27aa83e6a1dc2e/public-demo-v1/mobile/815b6fb0dcdfc431e77555ede79258dd6b99a0dc3809898c4d7f9b4d34c0c6bf.mp4",
-          "sha256": "815b6fb0dcdfc431e77555ede79258dd6b99a0dc3809898c4d7f9b4d34c0c6bf",
-          "bytes": 5222067,
+          "url": "https://media.maxvideoai.com/academy-media/guides-20261225/23/renditions/f9768649b2f5e4dd6e48e2d5af3f4413f11cdd68cb70de25c28283bb84c98447/public-demo-v1/mobile/d327dbe12244d4d5756cea69f03277db56229b704d4b9e3ade13e8f18e8d610f.mp4",
+          "storageKey": "academy-media/guides-20261225/23/renditions/f9768649b2f5e4dd6e48e2d5af3f4413f11cdd68cb70de25c28283bb84c98447/public-demo-v1/mobile/d327dbe12244d4d5756cea69f03277db56229b704d4b9e3ade13e8f18e8d610f.mp4",
+          "sha256": "d327dbe12244d4d5756cea69f03277db56229b704d4b9e3ade13e8f18e8d610f",
+          "bytes": 3404767,
           "probe": {
             "width": 1280,
             "height": 720,
-            "durationSeconds": 35,
-            "containerDurationSeconds": 35,
+            "durationSeconds": 38,
+            "containerDurationSeconds": 38,
             "videoStartSeconds": 0,
-            "videoFrameCount": 840,
+            "videoFrameCount": 912,
             "cadence": {
               "kind": "cfr",
-              "frameCount": 840,
+              "frameCount": 912,
               "firstTimestampSeconds": 0,
-              "lastTimestampSeconds": 34.958333,
+              "lastTimestampSeconds": 37.958333,
               "minDeltaSeconds": 0.041665999999999315,
               "maxDeltaSeconds": 0.04166700000000034,
-              "timestampsSha256": "054aa63340cd6f76d682b9015cd2f7a3ce6d1deb7edec8a1e1624fcdc05f7289"
+              "timestampsSha256": "26da3852b95d04daf76c86c6de0a62619bae728a9aa58ec1413cade68f7237fb"
             },
             "frameRate": {
               "numerator": 24,
@@ -10347,26 +10347,26 @@
               "codec": "aac",
               "channels": 2,
               "sampleRateHz": 48000,
-              "durationSeconds": 35,
+              "durationSeconds": 38,
               "startSeconds": 0,
-              "packetPayloadSha256": "37fa5eb95915e8cabedcc7b546da040c51fc52fd62816b869ac46ef6bf92c796"
+              "packetPayloadSha256": "f092ff9b560aa528abd7fc5c1c1f4240a867d21002b69da24c41761d8610093a"
             },
             "fastStart": true,
             "decodeOk": true
           },
           "visualReview": {
-            "reviewedAt": "2026-12-20T09:39:19.051Z",
-            "evidence": "Guides 21,22,23,24 (guides-20261220). Reviewed source, desktop and mobile at every chapter midpoint. Matched AAC packets and frame timestamps."
+            "reviewedAt": "2026-12-25T23:38:02.917Z",
+            "evidence": "Academy guides 2026-12-25. Compared interface text, action and result frames in both profiles. Complete frame counts and AAC payloads match the approved 1080p originals."
           },
           "httpCheck": {
-            "checkedAt": "2026-12-20T09:41:04.505Z",
+            "checkedAt": "2026-12-25T23:41:57.827Z",
             "contentType": "video/mp4",
-            "bytes": 5222067,
+            "bytes": 3404767,
             "rangeStart": 0,
             "rangeEnd": 31,
-            "totalBytes": 5222067
+            "totalBytes": 3404767
           },
-          "activatedAt": "2026-12-20T09:41:02.727Z"
+          "activatedAt": "2026-12-25T23:41:55.238Z"
         }
       },
       "pendingRenditions": {},
@@ -10548,24 +10548,24 @@
       "assetId": "academy-25",
       "role": "public-demo",
       "original": {
-        "url": "https://media.maxvideoai.com/academy-media/guides-20261220/25/film.mp4",
-        "sha256": "57eb9efcbc654c562cfb0f831ee6c25017b5ef0c58e7fedd8c392608f198ce60",
-        "bytes": 39693134,
+        "url": "https://media.maxvideoai.com/academy-media/guides-20261225/25/film.mp4",
+        "sha256": "353ce7f68d609699dce7701ec5fc02df3a214bd11c2b473445cd7420b58192fb",
+        "bytes": 32560256,
         "probe": {
           "width": 1920,
           "height": 1080,
-          "durationSeconds": 61,
-          "containerDurationSeconds": 61,
+          "durationSeconds": 65,
+          "containerDurationSeconds": 65,
           "videoStartSeconds": 0,
-          "videoFrameCount": 1464,
+          "videoFrameCount": 1560,
           "cadence": {
             "kind": "cfr",
-            "frameCount": 1464,
+            "frameCount": 1560,
             "firstTimestampSeconds": 0,
-            "lastTimestampSeconds": 60.958333,
-            "minDeltaSeconds": 0.041665999999999315,
-            "maxDeltaSeconds": 0.04166700000000034,
-            "timestampsSha256": "0cebaadba7cb976726df24d6a419c6e9aa11649e36addf7e9c072ad6c2c2c473"
+            "lastTimestampSeconds": 64.958333,
+            "minDeltaSeconds": 0.04166599999999221,
+            "maxDeltaSeconds": 0.041667000000003895,
+            "timestampsSha256": "c80aa1e07ec192080ad20f4ccbceec1a3ad835be602483f6792653ad88d96233"
           },
           "frameRate": {
             "numerator": 24,
@@ -10583,9 +10583,9 @@
             "codec": "aac",
             "channels": 2,
             "sampleRateHz": 48000,
-            "durationSeconds": 61,
+            "durationSeconds": 65,
             "startSeconds": 0,
-            "packetPayloadSha256": "983235703b20eb76ae966ebd00d96b76f39a140bc71ff6073580f58d29370a8b"
+            "packetPayloadSha256": "c9140fd5d39b26e260fe3e82e18eaabe0ec08aa9d9797fe49b0a5592b67644d9"
           },
           "fastStart": true,
           "decodeOk": true
@@ -10594,25 +10594,25 @@
       "renditions": {
         "desktop": {
           "profileVersion": "public-demo-v1",
-          "url": "https://media.maxvideoai.com/academy-media/guides-20261220/25/renditions/57eb9efcbc654c562cfb0f831ee6c25017b5ef0c58e7fedd8c392608f198ce60/public-demo-v1/desktop/6f562131abce84065847b3cb39e131fbccf82d0ed6870f1d7fe32e08a90a4281.mp4",
-          "storageKey": "academy-media/guides-20261220/25/renditions/57eb9efcbc654c562cfb0f831ee6c25017b5ef0c58e7fedd8c392608f198ce60/public-demo-v1/desktop/6f562131abce84065847b3cb39e131fbccf82d0ed6870f1d7fe32e08a90a4281.mp4",
-          "sha256": "6f562131abce84065847b3cb39e131fbccf82d0ed6870f1d7fe32e08a90a4281",
-          "bytes": 19040044,
+          "url": "https://media.maxvideoai.com/academy-media/guides-20261225/25/renditions/353ce7f68d609699dce7701ec5fc02df3a214bd11c2b473445cd7420b58192fb/public-demo-v1/desktop/004bd8c7aa1eeae37b124eb9114d7fb3063f148273716c02b06a5a3778fdc77e.mp4",
+          "storageKey": "academy-media/guides-20261225/25/renditions/353ce7f68d609699dce7701ec5fc02df3a214bd11c2b473445cd7420b58192fb/public-demo-v1/desktop/004bd8c7aa1eeae37b124eb9114d7fb3063f148273716c02b06a5a3778fdc77e.mp4",
+          "sha256": "004bd8c7aa1eeae37b124eb9114d7fb3063f148273716c02b06a5a3778fdc77e",
+          "bytes": 14124696,
           "probe": {
             "width": 1920,
             "height": 1080,
-            "durationSeconds": 61,
-            "containerDurationSeconds": 61,
+            "durationSeconds": 65,
+            "containerDurationSeconds": 65,
             "videoStartSeconds": 0,
-            "videoFrameCount": 1464,
+            "videoFrameCount": 1560,
             "cadence": {
               "kind": "cfr",
-              "frameCount": 1464,
+              "frameCount": 1560,
               "firstTimestampSeconds": 0,
-              "lastTimestampSeconds": 60.958333,
-              "minDeltaSeconds": 0.041665999999999315,
-              "maxDeltaSeconds": 0.04166700000000034,
-              "timestampsSha256": "0cebaadba7cb976726df24d6a419c6e9aa11649e36addf7e9c072ad6c2c2c473"
+              "lastTimestampSeconds": 64.958333,
+              "minDeltaSeconds": 0.04166599999999221,
+              "maxDeltaSeconds": 0.041667000000003895,
+              "timestampsSha256": "c80aa1e07ec192080ad20f4ccbceec1a3ad835be602483f6792653ad88d96233"
             },
             "frameRate": {
               "numerator": 24,
@@ -10630,48 +10630,48 @@
               "codec": "aac",
               "channels": 2,
               "sampleRateHz": 48000,
-              "durationSeconds": 61,
+              "durationSeconds": 65,
               "startSeconds": 0,
-              "packetPayloadSha256": "983235703b20eb76ae966ebd00d96b76f39a140bc71ff6073580f58d29370a8b"
+              "packetPayloadSha256": "c9140fd5d39b26e260fe3e82e18eaabe0ec08aa9d9797fe49b0a5592b67644d9"
             },
             "fastStart": true,
             "decodeOk": true
           },
           "visualReview": {
-            "reviewedAt": "2026-12-20T09:41:12.513Z",
-            "evidence": "Guides 25,26,27,28,29 (guides-20261220). Reviewed source, desktop and mobile at every chapter midpoint. Matched AAC packets and frame timestamps."
+            "reviewedAt": "2026-12-25T23:38:02.917Z",
+            "evidence": "Academy guides 2026-12-25. Compared interface text, action and result frames in both profiles. Complete frame counts and AAC payloads match the approved 1080p originals."
           },
           "httpCheck": {
-            "checkedAt": "2026-12-20T09:45:01.260Z",
+            "checkedAt": "2026-12-25T23:41:57.959Z",
             "contentType": "video/mp4",
-            "bytes": 19040044,
+            "bytes": 14124696,
             "rangeStart": 0,
             "rangeEnd": 31,
-            "totalBytes": 19040044
+            "totalBytes": 14124696
           },
-          "activatedAt": "2026-12-20T09:45:00.953Z"
+          "activatedAt": "2026-12-25T23:41:55.238Z"
         },
         "mobile": {
           "profileVersion": "public-demo-v1",
-          "url": "https://media.maxvideoai.com/academy-media/guides-20261220/25/renditions/57eb9efcbc654c562cfb0f831ee6c25017b5ef0c58e7fedd8c392608f198ce60/public-demo-v1/mobile/d4676fb0fa27da551fc663cc61ce799472ace619d90cad5b7df58adafa33e099.mp4",
-          "storageKey": "academy-media/guides-20261220/25/renditions/57eb9efcbc654c562cfb0f831ee6c25017b5ef0c58e7fedd8c392608f198ce60/public-demo-v1/mobile/d4676fb0fa27da551fc663cc61ce799472ace619d90cad5b7df58adafa33e099.mp4",
-          "sha256": "d4676fb0fa27da551fc663cc61ce799472ace619d90cad5b7df58adafa33e099",
-          "bytes": 7711571,
+          "url": "https://media.maxvideoai.com/academy-media/guides-20261225/25/renditions/353ce7f68d609699dce7701ec5fc02df3a214bd11c2b473445cd7420b58192fb/public-demo-v1/mobile/2df7b4ae5cb3922b705c8b60843d28c1d205a29b6d59de1dbc3e1759662cb04c.mp4",
+          "storageKey": "academy-media/guides-20261225/25/renditions/353ce7f68d609699dce7701ec5fc02df3a214bd11c2b473445cd7420b58192fb/public-demo-v1/mobile/2df7b4ae5cb3922b705c8b60843d28c1d205a29b6d59de1dbc3e1759662cb04c.mp4",
+          "sha256": "2df7b4ae5cb3922b705c8b60843d28c1d205a29b6d59de1dbc3e1759662cb04c",
+          "bytes": 6328589,
           "probe": {
             "width": 1280,
             "height": 720,
-            "durationSeconds": 61,
-            "containerDurationSeconds": 61,
+            "durationSeconds": 65,
+            "containerDurationSeconds": 65,
             "videoStartSeconds": 0,
-            "videoFrameCount": 1464,
+            "videoFrameCount": 1560,
             "cadence": {
               "kind": "cfr",
-              "frameCount": 1464,
+              "frameCount": 1560,
               "firstTimestampSeconds": 0,
-              "lastTimestampSeconds": 60.958333,
-              "minDeltaSeconds": 0.041665999999999315,
-              "maxDeltaSeconds": 0.04166700000000034,
-              "timestampsSha256": "0cebaadba7cb976726df24d6a419c6e9aa11649e36addf7e9c072ad6c2c2c473"
+              "lastTimestampSeconds": 64.958333,
+              "minDeltaSeconds": 0.04166599999999221,
+              "maxDeltaSeconds": 0.041667000000003895,
+              "timestampsSha256": "c80aa1e07ec192080ad20f4ccbceec1a3ad835be602483f6792653ad88d96233"
             },
             "frameRate": {
               "numerator": 24,
@@ -10689,26 +10689,26 @@
               "codec": "aac",
               "channels": 2,
               "sampleRateHz": 48000,
-              "durationSeconds": 61,
+              "durationSeconds": 65,
               "startSeconds": 0,
-              "packetPayloadSha256": "983235703b20eb76ae966ebd00d96b76f39a140bc71ff6073580f58d29370a8b"
+              "packetPayloadSha256": "c9140fd5d39b26e260fe3e82e18eaabe0ec08aa9d9797fe49b0a5592b67644d9"
             },
             "fastStart": true,
             "decodeOk": true
           },
           "visualReview": {
-            "reviewedAt": "2026-12-20T09:41:12.513Z",
-            "evidence": "Guides 25,26,27,28,29 (guides-20261220). Reviewed source, desktop and mobile at every chapter midpoint. Matched AAC packets and frame timestamps."
+            "reviewedAt": "2026-12-25T23:38:02.917Z",
+            "evidence": "Academy guides 2026-12-25. Compared interface text, action and result frames in both profiles. Complete frame counts and AAC payloads match the approved 1080p originals."
           },
           "httpCheck": {
-            "checkedAt": "2026-12-20T09:45:01.380Z",
+            "checkedAt": "2026-12-25T23:41:58.180Z",
             "contentType": "video/mp4",
-            "bytes": 7711571,
+            "bytes": 6328589,
             "rangeStart": 0,
             "rangeEnd": 31,
-            "totalBytes": 7711571
+            "totalBytes": 6328589
           },
-          "activatedAt": "2026-12-20T09:45:00.953Z"
+          "activatedAt": "2026-12-25T23:41:55.238Z"
         }
       },
       "pendingRenditions": {},
@@ -10719,24 +10719,24 @@
       "assetId": "academy-26",
       "role": "public-demo",
       "original": {
-        "url": "https://media.maxvideoai.com/academy-media/guides-20261220/26/film.mp4",
-        "sha256": "5ddef6bb3a0f8705a2bf844544a81e5809bda3ec15847584f2d43b34023d363f",
-        "bytes": 45050399,
+        "url": "https://media.maxvideoai.com/academy-media/guides-20261225/26/film.mp4",
+        "sha256": "0106ac8ec6fd83808f3bfa95b0d13111251c58b2ae4e737d05596bad2fb8596d",
+        "bytes": 36110566,
         "probe": {
           "width": 1920,
           "height": 1080,
-          "durationSeconds": 67,
-          "containerDurationSeconds": 67,
+          "durationSeconds": 73,
+          "containerDurationSeconds": 73,
           "videoStartSeconds": 0,
-          "videoFrameCount": 1608,
+          "videoFrameCount": 1752,
           "cadence": {
             "kind": "cfr",
-            "frameCount": 1608,
+            "frameCount": 1752,
             "firstTimestampSeconds": 0,
-            "lastTimestampSeconds": 66.958333,
+            "lastTimestampSeconds": 72.958333,
             "minDeltaSeconds": 0.04166599999999221,
             "maxDeltaSeconds": 0.041667000000003895,
-            "timestampsSha256": "4f771246e70f994b2f0aec6b6397086fbd114b69fc2c77f969044eccd168fe97"
+            "timestampsSha256": "159c75ae221ffd74e0b5263b9d81f6834a0a2baefbcb70f3a9af5196491b1c73"
           },
           "frameRate": {
             "numerator": 24,
@@ -10754,9 +10754,9 @@
             "codec": "aac",
             "channels": 2,
             "sampleRateHz": 48000,
-            "durationSeconds": 67,
+            "durationSeconds": 73,
             "startSeconds": 0,
-            "packetPayloadSha256": "ddb2167689b623f933b63a2b8ef996af1c711669b56756b176903ada6207c5f2"
+            "packetPayloadSha256": "5b574576d0482223cefa37c6463eff15e9d9a854c18a0db5114e3fae58aa5865"
           },
           "fastStart": true,
           "decodeOk": true
@@ -10765,25 +10765,25 @@
       "renditions": {
         "desktop": {
           "profileVersion": "public-demo-v1",
-          "url": "https://media.maxvideoai.com/academy-media/guides-20261220/26/renditions/5ddef6bb3a0f8705a2bf844544a81e5809bda3ec15847584f2d43b34023d363f/public-demo-v1/desktop/e558ce80a6ddaed60cfb7565b8fef96444369a9fd2c8d464517ee73cd77f59eb.mp4",
-          "storageKey": "academy-media/guides-20261220/26/renditions/5ddef6bb3a0f8705a2bf844544a81e5809bda3ec15847584f2d43b34023d363f/public-demo-v1/desktop/e558ce80a6ddaed60cfb7565b8fef96444369a9fd2c8d464517ee73cd77f59eb.mp4",
-          "sha256": "e558ce80a6ddaed60cfb7565b8fef96444369a9fd2c8d464517ee73cd77f59eb",
-          "bytes": 21994790,
+          "url": "https://media.maxvideoai.com/academy-media/guides-20261225/26/renditions/0106ac8ec6fd83808f3bfa95b0d13111251c58b2ae4e737d05596bad2fb8596d/public-demo-v1/desktop/5487cf1ff27eff1c9794b522b2ee7781523baa150fa46011d3b0341f679976ab.mp4",
+          "storageKey": "academy-media/guides-20261225/26/renditions/0106ac8ec6fd83808f3bfa95b0d13111251c58b2ae4e737d05596bad2fb8596d/public-demo-v1/desktop/5487cf1ff27eff1c9794b522b2ee7781523baa150fa46011d3b0341f679976ab.mp4",
+          "sha256": "5487cf1ff27eff1c9794b522b2ee7781523baa150fa46011d3b0341f679976ab",
+          "bytes": 16179301,
           "probe": {
             "width": 1920,
             "height": 1080,
-            "durationSeconds": 67,
-            "containerDurationSeconds": 67,
+            "durationSeconds": 73,
+            "containerDurationSeconds": 73,
             "videoStartSeconds": 0,
-            "videoFrameCount": 1608,
+            "videoFrameCount": 1752,
             "cadence": {
               "kind": "cfr",
-              "frameCount": 1608,
+              "frameCount": 1752,
               "firstTimestampSeconds": 0,
-              "lastTimestampSeconds": 66.958333,
+              "lastTimestampSeconds": 72.958333,
               "minDeltaSeconds": 0.04166599999999221,
               "maxDeltaSeconds": 0.041667000000003895,
-              "timestampsSha256": "4f771246e70f994b2f0aec6b6397086fbd114b69fc2c77f969044eccd168fe97"
+              "timestampsSha256": "159c75ae221ffd74e0b5263b9d81f6834a0a2baefbcb70f3a9af5196491b1c73"
             },
             "frameRate": {
               "numerator": 24,
@@ -10801,48 +10801,48 @@
               "codec": "aac",
               "channels": 2,
               "sampleRateHz": 48000,
-              "durationSeconds": 67,
+              "durationSeconds": 73,
               "startSeconds": 0,
-              "packetPayloadSha256": "ddb2167689b623f933b63a2b8ef996af1c711669b56756b176903ada6207c5f2"
+              "packetPayloadSha256": "5b574576d0482223cefa37c6463eff15e9d9a854c18a0db5114e3fae58aa5865"
             },
             "fastStart": true,
             "decodeOk": true
           },
           "visualReview": {
-            "reviewedAt": "2026-12-20T09:41:12.513Z",
-            "evidence": "Guides 25,26,27,28,29 (guides-20261220). Reviewed source, desktop and mobile at every chapter midpoint. Matched AAC packets and frame timestamps."
+            "reviewedAt": "2026-12-25T23:38:02.917Z",
+            "evidence": "Academy guides 2026-12-25. Compared interface text, action and result frames in both profiles. Complete frame counts and AAC payloads match the approved 1080p originals."
           },
           "httpCheck": {
-            "checkedAt": "2026-12-20T09:45:01.503Z",
+            "checkedAt": "2026-12-25T23:41:58.312Z",
             "contentType": "video/mp4",
-            "bytes": 21994790,
+            "bytes": 16179301,
             "rangeStart": 0,
             "rangeEnd": 31,
-            "totalBytes": 21994790
+            "totalBytes": 16179301
           },
-          "activatedAt": "2026-12-20T09:45:00.953Z"
+          "activatedAt": "2026-12-25T23:41:55.238Z"
         },
         "mobile": {
           "profileVersion": "public-demo-v1",
-          "url": "https://media.maxvideoai.com/academy-media/guides-20261220/26/renditions/5ddef6bb3a0f8705a2bf844544a81e5809bda3ec15847584f2d43b34023d363f/public-demo-v1/mobile/d43b6e2b0f9169d82e1695982f0ee4a70bf61ff8a5a44a7ce89b9be207a2f21e.mp4",
-          "storageKey": "academy-media/guides-20261220/26/renditions/5ddef6bb3a0f8705a2bf844544a81e5809bda3ec15847584f2d43b34023d363f/public-demo-v1/mobile/d43b6e2b0f9169d82e1695982f0ee4a70bf61ff8a5a44a7ce89b9be207a2f21e.mp4",
-          "sha256": "d43b6e2b0f9169d82e1695982f0ee4a70bf61ff8a5a44a7ce89b9be207a2f21e",
-          "bytes": 8951995,
+          "url": "https://media.maxvideoai.com/academy-media/guides-20261225/26/renditions/0106ac8ec6fd83808f3bfa95b0d13111251c58b2ae4e737d05596bad2fb8596d/public-demo-v1/mobile/323c9cdac97a451c81e69313886c6aa8be3c216eb3e00b8a4ab5878f37dbf54f.mp4",
+          "storageKey": "academy-media/guides-20261225/26/renditions/0106ac8ec6fd83808f3bfa95b0d13111251c58b2ae4e737d05596bad2fb8596d/public-demo-v1/mobile/323c9cdac97a451c81e69313886c6aa8be3c216eb3e00b8a4ab5878f37dbf54f.mp4",
+          "sha256": "323c9cdac97a451c81e69313886c6aa8be3c216eb3e00b8a4ab5878f37dbf54f",
+          "bytes": 7218327,
           "probe": {
             "width": 1280,
             "height": 720,
-            "durationSeconds": 67,
-            "containerDurationSeconds": 67,
+            "durationSeconds": 73,
+            "containerDurationSeconds": 73,
             "videoStartSeconds": 0,
-            "videoFrameCount": 1608,
+            "videoFrameCount": 1752,
             "cadence": {
               "kind": "cfr",
-              "frameCount": 1608,
+              "frameCount": 1752,
               "firstTimestampSeconds": 0,
-              "lastTimestampSeconds": 66.958333,
+              "lastTimestampSeconds": 72.958333,
               "minDeltaSeconds": 0.04166599999999221,
               "maxDeltaSeconds": 0.041667000000003895,
-              "timestampsSha256": "4f771246e70f994b2f0aec6b6397086fbd114b69fc2c77f969044eccd168fe97"
+              "timestampsSha256": "159c75ae221ffd74e0b5263b9d81f6834a0a2baefbcb70f3a9af5196491b1c73"
             },
             "frameRate": {
               "numerator": 24,
@@ -10860,26 +10860,26 @@
               "codec": "aac",
               "channels": 2,
               "sampleRateHz": 48000,
-              "durationSeconds": 67,
+              "durationSeconds": 73,
               "startSeconds": 0,
-              "packetPayloadSha256": "ddb2167689b623f933b63a2b8ef996af1c711669b56756b176903ada6207c5f2"
+              "packetPayloadSha256": "5b574576d0482223cefa37c6463eff15e9d9a854c18a0db5114e3fae58aa5865"
             },
             "fastStart": true,
             "decodeOk": true
           },
           "visualReview": {
-            "reviewedAt": "2026-12-20T09:41:12.513Z",
-            "evidence": "Guides 25,26,27,28,29 (guides-20261220). Reviewed source, desktop and mobile at every chapter midpoint. Matched AAC packets and frame timestamps."
+            "reviewedAt": "2026-12-25T23:38:02.917Z",
+            "evidence": "Academy guides 2026-12-25. Compared interface text, action and result frames in both profiles. Complete frame counts and AAC payloads match the approved 1080p originals."
           },
           "httpCheck": {
-            "checkedAt": "2026-12-20T09:45:01.700Z",
+            "checkedAt": "2026-12-25T23:41:58.451Z",
             "contentType": "video/mp4",
-            "bytes": 8951995,
+            "bytes": 7218327,
             "rangeStart": 0,
             "rangeEnd": 31,
-            "totalBytes": 8951995
+            "totalBytes": 7218327
           },
-          "activatedAt": "2026-12-20T09:45:00.953Z"
+          "activatedAt": "2026-12-25T23:41:55.238Z"
         }
       },
       "pendingRenditions": {},
@@ -11916,24 +11916,24 @@
       "assetId": "academy-33",
       "role": "public-demo",
       "original": {
-        "url": "https://media.maxvideoai.com/academy-media/guides-20261220/33/film.mp4",
-        "sha256": "e83cd2f408808c0bf0b66dd425d73df87e4537c42a615471fa5792a4f78185ff",
-        "bytes": 32286960,
+        "url": "https://media.maxvideoai.com/academy-media/guides-20261225/33/film.mp4",
+        "sha256": "489c7455249699d10943f74b68d05853974584541022053ab3622e428bda80c3",
+        "bytes": 22961472,
         "probe": {
           "width": 1920,
           "height": 1080,
-          "durationSeconds": 61,
-          "containerDurationSeconds": 61,
+          "durationSeconds": 84,
+          "containerDurationSeconds": 84,
           "videoStartSeconds": 0,
-          "videoFrameCount": 1464,
+          "videoFrameCount": 2016,
           "cadence": {
             "kind": "cfr",
-            "frameCount": 1464,
+            "frameCount": 2016,
             "firstTimestampSeconds": 0,
-            "lastTimestampSeconds": 60.958333,
-            "minDeltaSeconds": 0.041665999999999315,
-            "maxDeltaSeconds": 0.04166700000000034,
-            "timestampsSha256": "0cebaadba7cb976726df24d6a419c6e9aa11649e36addf7e9c072ad6c2c2c473"
+            "lastTimestampSeconds": 83.958333,
+            "minDeltaSeconds": 0.04166599999999221,
+            "maxDeltaSeconds": 0.041667000000003895,
+            "timestampsSha256": "7a0972694e4fb5587df790db2c4f46fd3798509d07685b1a77444362baa6d3aa"
           },
           "frameRate": {
             "numerator": 24,
@@ -11945,15 +11945,15 @@
             "numerator": 1,
             "denominator": 1
           },
-          "colorTransfer": "bt709",
+          "colorTransfer": null,
           "rotationDegrees": 0,
           "audio": {
             "codec": "aac",
             "channels": 2,
             "sampleRateHz": 48000,
-            "durationSeconds": 61,
+            "durationSeconds": 84,
             "startSeconds": 0,
-            "packetPayloadSha256": "0f84dd41fd7b5388fe428b5e3f5b6c2a65d754137ab276b4f6c08a904c08b080"
+            "packetPayloadSha256": "a9d6be417cf0280038bb02733af95c6cce76873108f99db715510f7f9540a4a7"
           },
           "fastStart": true,
           "decodeOk": true
@@ -11962,25 +11962,25 @@
       "renditions": {
         "desktop": {
           "profileVersion": "public-demo-v1",
-          "url": "https://media.maxvideoai.com/academy-media/guides-20261220/33/renditions/e83cd2f408808c0bf0b66dd425d73df87e4537c42a615471fa5792a4f78185ff/public-demo-v1/desktop/fe5ff56663949d8bf1944af0a679f3a7370ac65d88b3e748a6526721f284db49.mp4",
-          "storageKey": "academy-media/guides-20261220/33/renditions/e83cd2f408808c0bf0b66dd425d73df87e4537c42a615471fa5792a4f78185ff/public-demo-v1/desktop/fe5ff56663949d8bf1944af0a679f3a7370ac65d88b3e748a6526721f284db49.mp4",
-          "sha256": "fe5ff56663949d8bf1944af0a679f3a7370ac65d88b3e748a6526721f284db49",
-          "bytes": 14309376,
+          "url": "https://media.maxvideoai.com/academy-media/guides-20261225/33/renditions/489c7455249699d10943f74b68d05853974584541022053ab3622e428bda80c3/public-demo-v1/desktop/d6098dac9da93ff389af92a91710fcd7f1541a1693d4e65bebc0610039e5ab00.mp4",
+          "storageKey": "academy-media/guides-20261225/33/renditions/489c7455249699d10943f74b68d05853974584541022053ab3622e428bda80c3/public-demo-v1/desktop/d6098dac9da93ff389af92a91710fcd7f1541a1693d4e65bebc0610039e5ab00.mp4",
+          "sha256": "d6098dac9da93ff389af92a91710fcd7f1541a1693d4e65bebc0610039e5ab00",
+          "bytes": 14338120,
           "probe": {
             "width": 1920,
             "height": 1080,
-            "durationSeconds": 61,
-            "containerDurationSeconds": 61,
+            "durationSeconds": 84,
+            "containerDurationSeconds": 84,
             "videoStartSeconds": 0,
-            "videoFrameCount": 1464,
+            "videoFrameCount": 2016,
             "cadence": {
               "kind": "cfr",
-              "frameCount": 1464,
+              "frameCount": 2016,
               "firstTimestampSeconds": 0,
-              "lastTimestampSeconds": 60.958333,
-              "minDeltaSeconds": 0.041665999999999315,
-              "maxDeltaSeconds": 0.04166700000000034,
-              "timestampsSha256": "0cebaadba7cb976726df24d6a419c6e9aa11649e36addf7e9c072ad6c2c2c473"
+              "lastTimestampSeconds": 83.958333,
+              "minDeltaSeconds": 0.04166599999999221,
+              "maxDeltaSeconds": 0.041667000000003895,
+              "timestampsSha256": "7a0972694e4fb5587df790db2c4f46fd3798509d07685b1a77444362baa6d3aa"
             },
             "frameRate": {
               "numerator": 24,
@@ -11992,54 +11992,54 @@
               "numerator": 1,
               "denominator": 1
             },
-            "colorTransfer": "bt709",
+            "colorTransfer": null,
             "rotationDegrees": 0,
             "audio": {
               "codec": "aac",
               "channels": 2,
               "sampleRateHz": 48000,
-              "durationSeconds": 61,
+              "durationSeconds": 84,
               "startSeconds": 0,
-              "packetPayloadSha256": "0f84dd41fd7b5388fe428b5e3f5b6c2a65d754137ab276b4f6c08a904c08b080"
+              "packetPayloadSha256": "a9d6be417cf0280038bb02733af95c6cce76873108f99db715510f7f9540a4a7"
             },
             "fastStart": true,
             "decodeOk": true
           },
           "visualReview": {
-            "reviewedAt": "2026-12-20T09:42:33.738Z",
-            "evidence": "Guides 30,31,32,33 (guides-20261220). Reviewed source, desktop and mobile at every chapter midpoint. Matched AAC packets and frame timestamps."
+            "reviewedAt": "2026-12-25T23:38:02.917Z",
+            "evidence": "Academy guides 2026-12-25. Compared interface text, action and result frames in both profiles. Complete frame counts and AAC payloads match the approved 1080p originals."
           },
           "httpCheck": {
-            "checkedAt": "2026-12-20T09:45:04.880Z",
+            "checkedAt": "2026-12-25T23:41:58.582Z",
             "contentType": "video/mp4",
-            "bytes": 14309376,
+            "bytes": 14338120,
             "rangeStart": 0,
             "rangeEnd": 31,
-            "totalBytes": 14309376
+            "totalBytes": 14338120
           },
-          "activatedAt": "2026-12-20T09:45:03.622Z"
+          "activatedAt": "2026-12-25T23:41:55.238Z"
         },
         "mobile": {
           "profileVersion": "public-demo-v1",
-          "url": "https://media.maxvideoai.com/academy-media/guides-20261220/33/renditions/e83cd2f408808c0bf0b66dd425d73df87e4537c42a615471fa5792a4f78185ff/public-demo-v1/mobile/6e4835e7ddaf8de4a2bccdc08787b819d833d210c6f4ce4d7ed2aa3592c3c68f.mp4",
-          "storageKey": "academy-media/guides-20261220/33/renditions/e83cd2f408808c0bf0b66dd425d73df87e4537c42a615471fa5792a4f78185ff/public-demo-v1/mobile/6e4835e7ddaf8de4a2bccdc08787b819d833d210c6f4ce4d7ed2aa3592c3c68f.mp4",
-          "sha256": "6e4835e7ddaf8de4a2bccdc08787b819d833d210c6f4ce4d7ed2aa3592c3c68f",
-          "bytes": 6473799,
+          "url": "https://media.maxvideoai.com/academy-media/guides-20261225/33/renditions/489c7455249699d10943f74b68d05853974584541022053ab3622e428bda80c3/public-demo-v1/mobile/900762cb2843618534baa1e2733f14ad5b46b81f8e39bf1a5557a68edcfecc99.mp4",
+          "storageKey": "academy-media/guides-20261225/33/renditions/489c7455249699d10943f74b68d05853974584541022053ab3622e428bda80c3/public-demo-v1/mobile/900762cb2843618534baa1e2733f14ad5b46b81f8e39bf1a5557a68edcfecc99.mp4",
+          "sha256": "900762cb2843618534baa1e2733f14ad5b46b81f8e39bf1a5557a68edcfecc99",
+          "bytes": 7685247,
           "probe": {
             "width": 1280,
             "height": 720,
-            "durationSeconds": 61,
-            "containerDurationSeconds": 61,
+            "durationSeconds": 84,
+            "containerDurationSeconds": 84,
             "videoStartSeconds": 0,
-            "videoFrameCount": 1464,
+            "videoFrameCount": 2016,
             "cadence": {
               "kind": "cfr",
-              "frameCount": 1464,
+              "frameCount": 2016,
               "firstTimestampSeconds": 0,
-              "lastTimestampSeconds": 60.958333,
-              "minDeltaSeconds": 0.041665999999999315,
-              "maxDeltaSeconds": 0.04166700000000034,
-              "timestampsSha256": "0cebaadba7cb976726df24d6a419c6e9aa11649e36addf7e9c072ad6c2c2c473"
+              "lastTimestampSeconds": 83.958333,
+              "minDeltaSeconds": 0.04166599999999221,
+              "maxDeltaSeconds": 0.041667000000003895,
+              "timestampsSha256": "7a0972694e4fb5587df790db2c4f46fd3798509d07685b1a77444362baa6d3aa"
             },
             "frameRate": {
               "numerator": 24,
@@ -12051,32 +12051,32 @@
               "numerator": 1,
               "denominator": 1
             },
-            "colorTransfer": "bt709",
+            "colorTransfer": null,
             "rotationDegrees": 0,
             "audio": {
               "codec": "aac",
               "channels": 2,
               "sampleRateHz": 48000,
-              "durationSeconds": 61,
+              "durationSeconds": 84,
               "startSeconds": 0,
-              "packetPayloadSha256": "0f84dd41fd7b5388fe428b5e3f5b6c2a65d754137ab276b4f6c08a904c08b080"
+              "packetPayloadSha256": "a9d6be417cf0280038bb02733af95c6cce76873108f99db715510f7f9540a4a7"
             },
             "fastStart": true,
             "decodeOk": true
           },
           "visualReview": {
-            "reviewedAt": "2026-12-20T09:42:33.738Z",
-            "evidence": "Guides 30,31,32,33 (guides-20261220). Reviewed source, desktop and mobile at every chapter midpoint. Matched AAC packets and frame timestamps."
+            "reviewedAt": "2026-12-25T23:38:02.917Z",
+            "evidence": "Academy guides 2026-12-25. Compared interface text, action and result frames in both profiles. Complete frame counts and AAC payloads match the approved 1080p originals."
           },
           "httpCheck": {
-            "checkedAt": "2026-12-20T09:45:05.373Z",
+            "checkedAt": "2026-12-25T23:41:58.813Z",
             "contentType": "video/mp4",
-            "bytes": 6473799,
+            "bytes": 7685247,
             "rangeStart": 0,
             "rangeEnd": 31,
-            "totalBytes": 6473799
+            "totalBytes": 7685247
           },
-          "activatedAt": "2026-12-20T09:45:03.622Z"
+          "activatedAt": "2026-12-25T23:41:55.238Z"
         }
       },
       "pendingRenditions": {},

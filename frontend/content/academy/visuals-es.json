@@ -1,973 +1,4 @@
 {
-  "01": {
-    "1": [
-      {
-        "type": "capture",
-        "items": [
-          {
-            "title": "Crear · menú izquierdo",
-            "file": "01/medias/guide-v08-start.webp",
-            "w": 3840,
-            "h": 2160,
-            "alt": "Create está en la parte superior del menú izquierdo.",
-            "caption": "Create está en la parte superior del menú izquierdo.",
-            "focus": [
-              0.391,
-              2.083,
-              4.766,
-              7.546
-            ]
-          },
-          {
-            "title": "Video · pestaña superior",
-            "file": "01/medias/guide-v08-start.webp",
-            "w": 3840,
-            "h": 2160,
-            "alt": "Video es la primera pestaña, antes de Image y Audio.",
-            "caption": "Video es la primera pestaña, antes de Image y Audio.",
-            "focus": [
-              7.5,
-              0.0,
-              5.365,
-              5.093
-            ]
-          },
-          {
-            "title": "Crear · modo del editor",
-            "file": "01/medias/guide-v08-start.webp",
-            "w": 3840,
-            "h": 2160,
-            "alt": "El modo Create está seleccionado junto a Modify y Extend.",
-            "caption": "El modo Create está seleccionado junto a Modify y Extend.",
-            "focus": [
-              67.734,
-              48.889,
-              3.542,
-              4.63
-            ]
-          },
-          {
-            "title": "Elegir un modelo",
-            "file": "01/medias/guide-v08-start.webp",
-            "w": 3840,
-            "h": 2160,
-            "alt": "El nombre debajo del texto abre el selector de modelos.",
-            "caption": "El nombre debajo del texto abre el selector de modelos.",
-            "focus": [
-              8.464,
-              68.657,
-              10.312,
-              4.167
-            ]
-          },
-          {
-            "title": "Referencias",
-            "file": "01/medias/guide-v08-start.webp",
-            "w": 3840,
-            "h": 2160,
-            "alt": "References está debajo del texto, a la derecha del modelo.",
-            "caption": "References está debajo del texto, a la derecha del modelo.",
-            "focus": [
-              24.271,
-              68.194,
-              6.172,
-              5.093
-            ]
-          },
-          {
-            "title": "Ajustes de video",
-            "file": "01/medias/guide-v08-full.webp",
-            "w": 3840,
-            "h": 2160,
-            "alt": "Duration, Resolution, Format, Audio y Outputs se encuentran debajo del texto.",
-            "caption": "Duration, Resolution, Format, Audio y Outputs se encuentran debajo del texto.",
-            "focus": [
-              7.5,
-              81.389,
-              22.604,
-              5.093
-            ]
-          },
-          {
-            "title": "Número de resultados",
-            "file": "01/medias/guide-v08-full.webp",
-            "w": 3840,
-            "h": 2160,
-            "alt": "1x corresponde a un solo video.",
-            "caption": "1x corresponde a un solo video.",
-            "focus": [
-              27.656,
-              81.389,
-              2.448,
-              5.093
-            ]
-          }
-        ]
-      }
-    ],
-    "2": [
-      {
-        "type": "capture",
-        "items": [
-          {
-            "title": "Prompt",
-            "file": "01/medias/guide-v08-start.webp",
-            "w": 3840,
-            "h": 2160,
-            "alt": "Prompt permite escribir tu propia descripción.",
-            "caption": "Prompt permite escribir tu propia descripción.",
-            "focus": [
-              8.594,
-              48.657,
-              3.125,
-              5.093
-            ]
-          },
-          {
-            "title": "Asistente de IA",
-            "file": "01/medias/guide-v08-start.webp",
-            "w": 3840,
-            "h": 2160,
-            "alt": "AI assistant abre la conversación con Milo.",
-            "caption": "AI assistant abre la conversación con Milo.",
-            "focus": [
-              13.021,
-              48.657,
-              4.609,
-              5.093
-            ]
-          },
-          {
-            "title": "Mensaje a Milo",
-            "file": "01/medias/guide-v08-milo.webp",
-            "w": 3840,
-            "h": 2160,
-            "alt": "Escribe tu idea en Message Milo. El precio de Generate es el del video.",
-            "caption": "Escribe tu idea en Message Milo. El precio de Generate es el del video.",
-            "focus": [
-              8.464,
-              60.463,
-              70.443,
-              2.269
-            ]
-          },
-          {
-            "title": "Enviar a Milo",
-            "file": "01/medias/guide-v08-idea.webp",
-            "w": 3840,
-            "h": 2160,
-            "alt": "Envía tu idea con la flecha de la esquina inferior derecha del mensaje.",
-            "caption": "Envía tu idea con la flecha de la esquina inferior derecha del mensaje.",
-            "focus": [
-              76.432,
-              68.889,
-              2.474,
-              4.398
-            ]
-          },
-          {
-            "title": "View prompt · leer",
-            "file": "01/medias/guide-v08-proposal.webp",
-            "w": 3840,
-            "h": 2160,
-            "alt": "View prompt muestra el texto que propone Milo.",
-            "caption": "View prompt muestra el texto que propone Milo.",
-            "focus": [
-              65.833,
-              81.528,
-              6.979,
-              4.398
-            ]
-          },
-          {
-            "title": "Use prompt · usar",
-            "file": "01/medias/guide-v08-prompt.webp",
-            "w": 3840,
-            "h": 2160,
-            "alt": "Use prompt lleva el texto al editor. Aún puedes modificarlo.",
-            "caption": "Use prompt lleva el texto al editor. Aún puedes modificarlo.",
-            "focus": [
-              73.464,
-              81.528,
-              5.573,
-              4.398
-            ]
-          }
-        ]
-      }
-    ],
-    "3": [
-      {
-        "type": "capture",
-        "items": [
-          {
-            "title": "Generar · precio",
-            "file": "01/medias/guide-v08-full.webp",
-            "w": 3840,
-            "h": 2160,
-            "alt": "Revisa el monto de este borrador cada vez que cambies los ajustes.",
-            "caption": "Revisa el monto de este borrador cada vez que cambies los ajustes.",
-            "focus": [
-              66.328,
-              81.389,
-              13.542,
-              5.093
-            ]
-          },
-          {
-            "title": "En curso · demo",
-            "file": "01/medias/guide-v08-process.webp",
-            "w": 3840,
-            "h": 2160,
-            "alt": "Processing indica que el video se está creando. Elapsed muestra el tiempo transcurrido.",
-            "caption": "Processing indica que el video se está creando. Elapsed muestra el tiempo transcurrido.",
-            "focus": [
-              83.203,
-              8.102,
-              14.401,
-              14.398
-            ]
-          }
-        ]
-      }
-    ],
-    "4": [
-      {
-        "type": "capture",
-        "items": [
-          {
-            "title": "Actividad · galería derecha",
-            "file": "01/medias/guide-v08-result.webp",
-            "w": 3840,
-            "h": 2160,
-            "alt": "En el panel derecho, Activity reúne tus videos. Haz clic en una miniatura para verla.",
-            "caption": "En el panel derecho, Activity reúne tus videos. Haz clic en una miniatura para verla.",
-            "focus": [
-              83.203,
-              0.0,
-              2.839,
-              5.093
-            ]
-          },
-          {
-            "title": "Miniatura del resultado",
-            "file": "01/medias/guide-v08-result.webp",
-            "w": 3840,
-            "h": 2160,
-            "alt": "La primera miniatura muestra el dinosaurio que aparece en el reproductor.",
-            "caption": "La primera miniatura muestra el dinosaurio que aparece en el reproductor.",
-            "focus": [
-              83.203,
-              8.102,
-              14.401,
-              14.398
-            ]
-          },
-          {
-            "title": "Descargar · debajo del video",
-            "file": "01/medias/guide-v08-result.webp",
-            "w": 3840,
-            "h": 2160,
-            "alt": "Usa la flecha hacia abajo. La flecha diagonal abre el visor.",
-            "caption": "Usa la flecha hacia abajo. La flecha diagonal abre el visor.",
-            "focus": [
-              45.365,
-              41.574,
-              2.865,
-              5.093
-            ]
-          },
-          {
-            "title": "Medios · menú izquierdo",
-            "file": "01/medias/guide-v08-media.webp",
-            "w": 3840,
-            "h": 2160,
-            "alt": "Media está debajo de Create, en el menú lateral.",
-            "caption": "Media está debajo de Create, en el menú lateral.",
-            "focus": [
-              0.391,
-              10.787,
-              4.766,
-              7.546
-            ]
-          },
-          {
-            "title": "Media → Videos",
-            "file": "01/medias/guide-v08-media.webp",
-            "w": 3840,
-            "h": 2160,
-            "alt": "En Media, abre Videos para encontrar el video del dinosaurio.",
-            "caption": "En Media, abre Videos para encontrar el video del dinosaurio.",
-            "focus": [
-              14.661,
-              2.685,
-              5.0,
-              3.472
-            ]
-          },
-          {
-            "title": "Recientes · reutilizar un video",
-            "file": "01/medias/guide-v08-result.webp",
-            "w": 3840,
-            "h": 2160,
-            "alt": "Recents te permite elegir un video y revisar su función antes de adjuntarlo.",
-            "caption": "Recents te permite elegir un video y revisar su función antes de adjuntarlo.",
-            "focus": [
-              86.823,
-              0.0,
-              3.099,
-              5.093
-            ]
-          }
-        ]
-      }
-    ]
-  },
-  "02": {
-    "1": [
-      {
-        "type": "capture",
-        "items": [
-          {
-            "title": "Nombre",
-            "file": "02/medias/nom.webp",
-            "w": 1180,
-            "h": 920,
-            "alt": "MAGI-2 aparece debajo del campo Prompt, a la izquierda de References.",
-            "caption": "Haz clic en el nombre del modelo activo, en este caso MAGI-2."
-          },
-          {
-            "title": "Búsqueda",
-            "file": "02/medias/recherche.webp",
-            "w": 1356,
-            "h": 1000,
-            "alt": "Al buscar HappyWan aparecen dos filas. Cada precio corresponde a un plano de cuatro segundos en 1080p con sonido.",
-            "caption": "Aquí las dos estimaciones usan los mismos ajustes. Haz clic en la primera fila para elegir HappyWan."
-          },
-          {
-            "title": "Selección",
-            "file": "02/medias/version.webp",
-            "w": 1180,
-            "h": 920,
-            "alt": "Debajo de Prompt, el botón del modelo ahora muestra HappyWan. Aparece la opción Variant.",
-            "caption": "HappyWan ha sustituido a MAGI-2. El plano sigue configurado en 4 s y 1080p."
-          }
-        ]
-      }
-    ],
-    "2": [
-      {
-        "type": "capture",
-        "items": [
-          {
-            "title": "Resolución",
-            "file": "02/medias/resolution.webp",
-            "w": 1180,
-            "h": 920,
-            "alt": "El menú abierto encima del botón 1080p también ofrece 480p y 720p.",
-            "caption": "Con esta versión puedes pasar de 1080p a 720p."
-          },
-          {
-            "title": "Ajustes",
-            "file": "02/medias/choix.webp",
-            "w": 1180,
-            "h": 422,
-            "alt": "Debajo de HappyWan se ven 8 s, 720p, el formato vertical 9:16 y el sonido activado.",
-            "caption": "Aquí cambiamos la duración a 8 s y mantenemos el formato vertical."
-          }
-        ]
-      }
-    ],
-    "3": [
-      {
-        "type": "capture",
-        "items": [
-          {
-            "title": "Referencias",
-            "file": "02/medias/references.webp",
-            "w": 1840,
-            "h": 536,
-            "alt": "En References, la primera fila incluye Images, Videos y Audio. Debajo aparecen First frame y Last frame.",
-            "caption": "Para fijar el primer fotograma, elige First frame. Para orientar el estilo, usa Images."
-          },
-          {
-            "title": "Milo",
-            "file": "02/medias/milo.webp",
-            "w": 1320,
-            "h": 720,
-            "alt": "La pestaña AI assistant está abierta. Junto a Milo Lite se lee «for HappyWan». En Message Milo hay una idea para un vuelo con traje de alas.",
-            "caption": "El nombre junto a Milo indica para qué modelo va a preparar el texto."
-          }
-        ]
-      }
-    ],
-    "4": [
-      {
-        "type": "match",
-        "still": "02/medias/depart.jpg",
-        "poster": "02/medias/prise.jpg",
-        "movie": "02/medias/prise.mp4",
-        "ratio": "9/16",
-        "left": "Sobre las crestas",
-        "right": "Plano completo · 8 s",
-        "stillAlt": "Un piloto con un traje de alas rojo pasa entre dos crestas rocosas.",
-        "alt": "La cámara sigue al piloto mientras desciende hacia un auto de rally.",
-        "caption": "Sigue la carretera que pasa por debajo del piloto. El auto aparece en la curva."
-      }
-    ]
-  },
-  "03": {
-    "1": [
-      {
-        "type": "capture",
-        "items": [
-          {
-            "title": "Borrador",
-            "file": "03/medias/brouillon.webp",
-            "w": 2658,
-            "h": 1828,
-            "alt": "El plano de la grúa ya está en el reproductor. El botón Generate y su precio están abajo a la derecha, debajo de Prompt.",
-            "caption": "El reproductor muestra una toma anterior. El botón indica cuánto costaría una nueva."
-          },
-          {
-            "title": "Milo",
-            "file": "03/medias/milo.webp",
-            "w": 1436,
-            "h": 702,
-            "alt": "El campo Message Milo contiene una petición sencilla para poner en marcha una grúa en una gasolinera.",
-            "caption": "En AI assistant, cuéntale tu idea a Milo para que prepare el texto."
-          }
-        ]
-      }
-    ],
-    "2": [
-      {
-        "type": "capture",
-        "items": [
-          {
-            "title": "Ajustes",
-            "file": "03/medias/reglages.webp",
-            "w": 1136,
-            "h": 374,
-            "alt": "La fila de ajustes muestra 7 s, 720p, 16:9, sonido activado y un solo video.",
-            "caption": "Aquí se pide un video de 7 s en 720p con sonido."
-          },
-          {
-            "title": "Precio",
-            "file": "03/medias/devis.webp",
-            "w": 710,
-            "h": 204,
-            "alt": "El botón Generate muestra 1,57 USD para este borrador en 720p.",
-            "caption": "Anota el monto a la derecha de Generate. Deja el botón sin presionar mientras comparas los precios."
-          }
-        ]
-      }
-    ],
-    "3": [
-      {
-        "type": "capture",
-        "items": [
-          {
-            "title": "Menú",
-            "file": "03/medias/menu.webp",
-            "w": 1136,
-            "h": 660,
-            "alt": "La resolución actual es 720p. El menú también ofrece 480p y 1080p.",
-            "caption": "Para esta prueba, elige 480p en lugar de 720p."
-          },
-          {
-            "title": "480p",
-            "file": "03/medias/comparaison.webp",
-            "w": 2670,
-            "h": 182,
-            "alt": "En 480p, esta toma de 7 s cuesta 0,77 USD. El formato, el sonido y el número de videos se mantienen.",
-            "caption": "Solo ha cambiado la resolución. Mira el total al final de la fila."
-          },
-          {
-            "title": "Precio",
-            "file": "03/medias/autre.webp",
-            "w": 710,
-            "h": 204,
-            "alt": "El botón Generate ahora muestra 0,77 USD para este borrador en 480p.",
-            "caption": "En este caso, el precio es más bajo en 480p."
-          },
-          {
-            "title": "Volver a 720p",
-            "file": "03/medias/initial.webp",
-            "w": 2670,
-            "h": 182,
-            "alt": "Al volver a 720p, se ven de nuevo los 7 s, el formato 16:9, el sonido activado y el total inicial de 1,57 USD.",
-            "caption": "Vuelve a aparecer el primer monto. No se ha generado ningún video nuevo."
-          }
-        ]
-      }
-    ]
-  },
-  "04": {
-    "1": [
-      {
-        "type": "capture",
-        "items": [
-          {
-            "title": "Videos",
-            "file": "04/medias/videos.webp",
-            "w": 1134,
-            "h": 684,
-            "alt": "La sección Media está seleccionada en la barra izquierda y Videos está activo arriba. En la primera miniatura aparecen los dos dragones.",
-            "caption": "En Media, elige Videos en la parte superior para ver solo los videos."
-          },
-          {
-            "title": "Miniatura",
-            "file": "04/medias/vignette.webp",
-            "w": 460,
-            "h": 364,
-            "alt": "Debajo de los dos dragones se lee On-Three.mp4. La duración de 0:26 aparece abajo a la derecha y la casilla de selección, arriba a la izquierda.",
-            "caption": "Haz clic en la imagen de los dragones para abrir la toma de 26 s. La casilla de arriba a la izquierda sirve para seleccionarla."
-          },
-          {
-            "title": "Todos los medios",
-            "file": "04/medias/medias.webp",
-            "w": 2052,
-            "h": 684,
-            "alt": "Con All seleccionado, aparece una foto de la navegante entre los dos primeros videos.",
-            "caption": "Con All, la biblioteca muestra también las fotos."
-          }
-        ]
-      }
-    ],
-    "2": [
-      {
-        "type": "capture",
-        "items": [
-          {
-            "title": "Reproductor",
-            "file": "04/medias/lecteur.webp",
-            "w": 2036,
-            "h": 1672,
-            "alt": "En el segundo 0:13, el pequeño dragón dorado acerca la frente a la del grande. La barra de reproducción está debajo de la imagen.",
-            "caption": "A mitad del video, los dos dragones se tocan. Arrastra el cabezal de reproducción hacia el final."
-          },
-          {
-            "title": "Final del plano",
-            "file": "04/medias/passage.webp",
-            "w": 2036,
-            "h": 1672,
-            "alt": "El reproductor marca 0:24 de 0:26. El dragón pequeño ha retrocedido y los dos se miran de frente.",
-            "caption": "En 0:24, reproduce el video con sonido para oír la última frase."
-          }
-        ]
-      }
-    ],
-    "3": [
-      {
-        "type": "capture",
-        "items": [
-          {
-            "title": "Descargar",
-            "file": "04/medias/original.webp",
-            "w": 752,
-            "h": 588,
-            "alt": "La opción Download original aparece debajo de On-Three.mp4, a la izquierda de Share.",
-            "caption": "Download original descarga el archivo en tu dispositivo."
-          },
-          {
-            "title": "Ubicación",
-            "file": "04/medias/actions.webp",
-            "w": 2828,
-            "h": 2048,
-            "alt": "El enlace Download original está debajo del reproductor, abajo a la izquierda. Save to Media aparece en la columna derecha.",
-            "caption": "El botón Save to Media de la derecha conserva la toma en tu biblioteca."
-          }
-        ]
-      },
-      {
-        "type": "match",
-        "still": "04/medias/depart.jpg",
-        "poster": "04/medias/prise.jpg",
-        "movie": "04/medias/prise.mp4",
-        "ratio": "16/9",
-        "left": "Referencia · 0:13",
-        "right": "Toma completa · 26 s",
-        "stillAlt": "La frente del dragón pequeño toca la del grande.",
-        "alt": "On Three. Un dragón dorado se acerca a otro más grande y luego retrocede para contestarle.",
-        "caption": "Avanza hasta 0:24 en esta vista previa. Se oye «Two» justo antes del final."
-      }
-    ]
-  },
-  "05": {
-    "2": [
-      {
-        "type": "capture",
-        "items": [
-          {
-            "title": "Ajustes",
-            "file": "05/medias/reglages.webp",
-            "w": 1120,
-            "h": 800,
-            "alt": "Debajo de Prompt, el nombre del modelo aparece a la izquierda de References. Más abajo se ven Portrait 4:5, 2K y 1 imagen.",
-            "caption": "No hay fotos adjuntas en References. Los ajustes de la portada aparecen justo debajo."
-          },
-          {
-            "title": "Formato",
-            "file": "05/medias/format.webp",
-            "w": 1100,
-            "h": 930,
-            "alt": "La lista de formatos está abierta encima de Square 1:1. La opción Portrait 4:5 se ve al final de la lista.",
-            "caption": "Abre el formato actual y desplázate por la lista hasta Portrait 4:5."
-          },
-          {
-            "title": "Ayuda de Milo",
-            "file": "05/medias/milo.webp",
-            "w": 1560,
-            "h": 808,
-            "alt": "La pestaña AI assistant está seleccionada. El campo Message Milo contiene una idea para una portada y los ajustes siguen a la vista.",
-            "caption": "En AI assistant, cuéntale tu idea a Milo con tus propias palabras. Puede preparar el prompt para el formato elegido."
-          }
-        ]
-      }
-    ],
-    "4": [
-      {
-        "type": "capture",
-        "items": [
-          {
-            "title": "Descargar",
-            "file": "05/medias/telecharger.webp",
-            "w": 1212,
-            "h": 1080,
-            "alt": "La vista previa muestra a dos niños que cosen una luna de papel. El botón Download original está debajo de la imagen, a la izquierda.",
-            "caption": "Haz clic en la miniatura en Activity para abrir la vista previa. Download original guarda el archivo en tu dispositivo."
-          },
-          {
-            "title": "Ver la portada",
-            "file": "05/medias/lune.jpg",
-            "w": 960,
-            "h": 1200,
-            "alt": "Dos niños en un barco de papel cosen una luna turquesa con hilo rojo. La parte superior de la portada es de un solo color.",
-            "caption": "La parte superior de la portada queda libre para añadir el título al maquetarla."
-          }
-        ]
-      }
-    ]
-  },
-  "06": {
-    "1": [
-      {
-        "type": "capture",
-        "items": [
-          {
-            "title": "Vista previa",
-            "file": "06/medias/crayon.webp",
-            "w": 1360,
-            "h": 1140,
-            "alt": "Debajo del cartel NIGHT SIGNAL, el lápiz es el primer icono de la barra de acciones por la izquierda.",
-            "caption": "El lápiz Edit this image añade la imagen que ves a tus referencias y vacía el campo Prompt."
-          },
-          {
-            "title": "Archivo",
-            "file": "06/medias/import.webp",
-            "w": 1552,
-            "h": 970,
-            "alt": "En la ventana References, Upload aparece a la izquierda y Choose from Media a la derecha.",
-            "caption": "Elige Upload para subir un archivo de tu dispositivo o Choose from Media para usar una imagen guardada."
-          },
-          {
-            "title": "Imagen adjunta",
-            "file": "06/medias/original.webp",
-            "w": 1190,
-            "h": 792,
-            "alt": "La miniatura del cartel en inglés aparece en Image 1, justo a la derecha de References. El formato es Portrait 4:5.",
-            "caption": "Antes de escribir la corrección, verifica que la miniatura de Image 1 corresponde al original."
-          }
-        ]
-      }
-    ],
-    "4": [
-      {
-        "type": "capture",
-        "items": [
-          {
-            "title": "Comparar los carteles",
-            "file": "06/medias/affiches.jpg",
-            "w": 1616,
-            "h": 660,
-            "alt": "Tres carteles sobre papel marfil. De izquierda a derecha, NIGHT SIGNAL, SIGNAL NOCTURNE y SEÑAL NOCTURNA. Una onda negra atraviesa cada cartel.",
-            "caption": "Las dos adaptaciones parten del cartel en inglés de la izquierda. Compara los márgenes y los picos de la onda negra."
-          },
-          {
-            "title": "Revisar los títulos",
-            "file": "06/medias/titres.webp",
-            "w": 1604,
-            "h": 376,
-            "alt": "Detalle de los tres títulos. En francés, SIGNAL pasa a la primera línea. En español se ve la virgulilla de la Ñ de SEÑAL.",
-            "caption": "Verifica la posición de SIGNAL en francés y la virgulilla de la Ñ en español. Haz clic para ampliar la comparación."
-          }
-        ]
-      }
-    ]
-  },
-  "07": {
-    "2": [
-      {
-        "type": "capture",
-        "items": [
-          {
-            "title": "Girar la foto",
-            "file": "07/medias/rotation.webp",
-            "w": 1050,
-            "h": 1208,
-            "alt": "Al arrastrar la foto en 3D Angle Picker, se ve inclinada. Durante el giro, el valor llega a 44°. La casilla de los cuatro ángulos está sin marcar.",
-            "caption": "Arrastra la foto dentro del selector. A 90° se ve casi de canto."
-          },
-          {
-            "title": "Ajustar la vista",
-            "file": "07/medias/controles.webp",
-            "w": 1488,
-            "h": 480,
-            "alt": "En Camera controls, Rotation está en 92°, Tilt en 2° y Zoom en 1,2.",
-            "caption": "Para la primera vista solo se ha cambiado la rotación. Tilt y Zoom conservan sus valores iniciales."
-          },
-          {
-            "title": "Subir",
-            "file": "07/medias/source.webp",
-            "w": 954,
-            "h": 690,
-            "alt": "En Add a source image, los botones Upload y Choose from Media aparecen juntos.",
-            "caption": "Usa Upload para subir una foto de tu dispositivo o Choose from Media para elegir una imagen guardada."
-          }
-        ]
-      }
-    ],
-    "4": [
-      {
-        "type": "capture",
-        "items": [
-          {
-            "title": "Dos ángulos",
-            "file": "07/medias/angles.jpg",
-            "w": 1744,
-            "h": 644,
-            "alt": "A 92°, la mujer mira al hombre de la chaqueta azul, situado en primer plano. A 272°, el hombre queda frente a la mujer de la chaqueta color teja.",
-            "caption": "Dos vistas generadas a partir de la misma foto. A la izquierda, la de 92°. A la derecha, la de 272°. Compara también los vasos de la mesa."
-          },
-          {
-            "title": "Foto inicial",
-            "file": "07/medias/depart.jpg",
-            "w": 960,
-            "h": 720,
-            "alt": "Una mujer con chaqueta color teja y un hombre con chaqueta azul se miran de perfil, a ambos lados de una mesa redonda con dos vasos.",
-            "caption": "La foto original muestra los dos perfiles. Las partes del escenario que quedan fuera de campo se reconstruyen."
-          }
-        ]
-      }
-    ]
-  },
-  "08": {
-    "1": [
-      {
-        "type": "capture",
-        "items": [
-          {
-            "title": "Referencias",
-            "file": "08/medias/references.webp",
-            "w": 1110,
-            "h": 574,
-            "alt": "El botón References está a la derecha del modelo, debajo de Prompt.",
-            "caption": "Selecciona References junto al nombre del modelo."
-          },
-          {
-            "title": "Subir",
-            "file": "08/medias/importer.webp",
-            "w": 1576,
-            "h": 992,
-            "alt": "En References aparecen dos opciones debajo de Reference images.",
-            "caption": "Elige Upload para subir un archivo de tu dispositivo o Choose from Media para usar una imagen guardada."
-          },
-          {
-            "title": "Foto",
-            "file": "08/medias/photo.webp",
-            "w": 1576,
-            "h": 1152,
-            "alt": "La miniatura del bailarín aparece en la fila Image 1 junto a Replace y Remove.",
-            "caption": "La miniatura confirma que la foto está adjunta. Cierra la ventana con Close."
-          },
-          {
-            "title": "Formato",
-            "file": "08/medias/format.webp",
-            "w": 976,
-            "h": 928,
-            "alt": "El menú de formato está abierto. Vertical 9:16 aparece debajo de Horizontal 16:9.",
-            "caption": "La foto tiene el formato Vertical 9:16. En Prompt, pide que se conserve al bailarín, incluidos los dedos y los zapatos, y se elimine el decorado."
-          }
-        ]
-      }
-    ],
-    "2": [
-      {
-        "type": "capture",
-        "items": [
-          {
-            "title": "Opciones",
-            "file": "08/medias/options.webp",
-            "w": 1470,
-            "h": 682,
-            "alt": "El botón con dos controles deslizantes está activo entre la resolución y el número de imágenes. En Background se lee Opaque.",
-            "caption": "Abre Options con el icono de los controles deslizantes. Si no ves Background, desplázate hacia abajo."
-          },
-          {
-            "title": "Fondo",
-            "file": "08/medias/menu.webp",
-            "w": 1470,
-            "h": 682,
-            "alt": "El menú Background ofrece Opaque y, debajo, Transparent.",
-            "caption": "Elige Transparent en Background."
-          },
-          {
-            "title": "PNG",
-            "file": "08/medias/transparent.webp",
-            "w": 1470,
-            "h": 682,
-            "alt": "Debajo de los ajustes, Background ahora muestra Transparent.",
-            "caption": "Este modelo genera un PNG automáticamente. Si también aparece File format, elige PNG."
-          }
-        ]
-      }
-    ],
-    "3": [
-      {
-        "type": "capture",
-        "items": [
-          {
-            "title": "Otra imagen",
-            "file": "08/medias/fichier.webp",
-            "w": 1134,
-            "h": 882,
-            "alt": "En Media está abierta la sección Images. El anillo de Velarium y el bailarín aparecen en miniaturas distintas.",
-            "caption": "Para esta prueba, abre Velarium.png. El anillo se creó solo a partir de texto, independientemente de la foto del bailarín."
-          },
-          {
-            "title": "Original",
-            "file": "08/medias/lien.webp",
-            "w": 2042,
-            "h": 1650,
-            "alt": "El visor de Velarium.png indica 4 096 × 4 096. El botón Download original está debajo, a la izquierda.",
-            "caption": "Selecciona Download original debajo de la imagen para descargar el PNG."
-          },
-          {
-            "title": "Dos fondos",
-            "file": "08/medias/fonds.webp",
-            "w": 2560,
-            "h": 1280,
-            "alt": "Dos vistas del mismo anillo azul y naranja. Por el hueco central se ve el fondo marfil a la izquierda y el fondo ciruela a la derecha.",
-            "caption": "El fondo cambia de color alrededor del anillo y en el centro. Ambas zonas son transparentes."
-          }
-        ]
-      }
-    ]
-  },
-  "09": {
-    "1": [
-      {
-        "type": "capture",
-        "items": [
-          {
-            "title": "Imagen",
-            "file": "09/medias/image.webp",
-            "w": 956,
-            "h": 292,
-            "alt": "En Tools, el filtro Image está seleccionado entre All y Video.",
-            "caption": "Arriba a la derecha, en Tools, elige Image."
-          },
-          {
-            "title": "Herramienta",
-            "file": "09/medias/outil.webp",
-            "w": 1198,
-            "h": 1016,
-            "alt": "Tools está activo a la izquierda. La ficha Upscale image aparece en Quick tools.",
-            "caption": "Baja hasta Quick tools y abre Upscale image."
-          },
-          {
-            "title": "Importar",
-            "file": "09/medias/importer.webp",
-            "w": 884,
-            "h": 620,
-            "alt": "En Upscale image está activa la pestaña Image. Import y Choose from Media aparecen justo debajo.",
-            "caption": "Elige Import para una foto de tu dispositivo o Choose from Media para una imagen guardada."
-          },
-          {
-            "title": "Dimensiones",
-            "file": "09/medias/dimensions.webp",
-            "w": 1010,
-            "h": 616,
-            "alt": "La pestaña Original está activa. Source indica 2816 × 1584 y el zoom está en Fit.",
-            "caption": "En Original, la imagen mide 2 816 píxeles de ancho y 1 584 de alto."
-          }
-        ]
-      }
-    ],
-    "2": [
-      {
-        "type": "capture",
-        "items": [
-          {
-            "title": "Tamaño",
-            "file": "09/medias/taille.webp",
-            "w": 850,
-            "h": 762,
-            "alt": "El menú Size ofrece dos opciones, 2× y 4×. La primera está seleccionada.",
-            "caption": "Elige 2× en Size. En esta captura ya está seleccionado."
-          },
-          {
-            "title": "Opciones",
-            "file": "09/medias/options.webp",
-            "w": 858,
-            "h": 1020,
-            "alt": "El panel Options está abierto. Mode está en Factor y Format en JPG.",
-            "caption": "Para elegir 2× en lugar de una resolución, cambia Mode a Factor. Format permite elegir el tipo de archivo."
-          },
-          {
-            "title": "Ampliar",
-            "file": "09/medias/agrandir.webp",
-            "w": 852,
-            "h": 648,
-            "alt": "Debajo del ajuste de tamaño 2×, el botón Upscale muestra el precio del proceso.",
-            "caption": "El monto aparece en Upscale, debajo de Options. Haz clic en el botón si te parece bien el precio."
-          }
-        ]
-      }
-    ],
-    "3": [
-      {
-        "type": "capture",
-        "items": [
-          {
-            "title": "Vista completa",
-            "file": "09/medias/original.webp",
-            "w": 2578,
-            "h": 1542,
-            "alt": "Foto original del cine que anuncia THE LAST LIGHT en su letrero luminoso.",
-            "caption": "Este es el original completo con Fit. Busca la palabra LAST en la parte superior de la foto."
-          },
-          {
-            "title": "Detalle al 100 %",
-            "file": "09/medias/ampoules.webp",
-            "w": 2578,
-            "h": 1542,
-            "alt": "Con el zoom al 100 %, se distinguen las bombillas de la palabra LAST en la foto original.",
-            "caption": "Al 100 %, desplázate hacia arriba hasta las letras. Aquí seguimos viendo el original. Después verifica que las bombillas también se distingan en el resultado."
-          },
-          {
-            "title": "Tras el proceso",
-            "file": "09/medias/resultat.webp",
-            "w": 946,
-            "h": 228,
-            "alt": "Result y Compare están junto a Original. En esta vista previa al proceso aún están desactivados.",
-            "caption": "Result y Compare se activan al terminar el proceso. En Result, vuelve a Fit para ver las dimensiones del archivo obtenido."
-          }
-        ]
-      }
-    ]
-  },
   "10": {
     "2": [
       {
@@ -1464,20 +495,46 @@
         "type": "capture",
         "items": [
           {
-            "title": "Recorte",
-            "file": "19/medias/outil.webp",
-            "w": 844,
-            "h": 802,
-            "alt": "La ficha Remove background muestra una zapatilla sobre una cuadrícula.",
-            "caption": "En las herramientas rápidas, elige Remove background, la segunda ficha de la primera fila."
+            "title": "Herramienta",
+            "file": "guides-20261225/19/medias/videos-1-0-es.webp",
+            "w": 1512,
+            "h": 504,
+            "alt": "Selecciona Quitar fondo de video en Acabado.",
+            "caption": "Selecciona Quitar fondo de video en Acabado.",
+            "focus": [
+              10.185,
+              22.183,
+              84.815,
+              36.071
+            ]
           },
           {
             "title": "Importar",
-            "file": "19/medias/import.webp",
-            "w": 966,
-            "h": 304,
-            "alt": "El nombre Gesture.mp4 aparece debajo de Import y Choose from Media.",
-            "caption": "Import abre un archivo de tu dispositivo. Para usar un video de tu biblioteca, elige Choose from Media."
+            "file": "guides-20261225/19/medias/open-1-1-es.webp",
+            "w": 1058,
+            "h": 596,
+            "alt": "La pestaña Video está activa. Importa un clip o elige uno de Medios.",
+            "caption": "La pestaña Video está activa. Importa un clip o elige uno de Medios.",
+            "focus": [
+              20.038,
+              51.074,
+              28.166,
+              18.792
+            ]
+          },
+          {
+            "title": "Total",
+            "file": "guides-20261225/19/medias/ready-1-2-es.webp",
+            "w": 1020,
+            "h": 574,
+            "alt": "El precio para estos dos segundos es de USD 0,20 antes del procesamiento.",
+            "caption": "El precio para estos dos segundos es de USD 0,20 antes del procesamiento.",
+            "focus": [
+              13.529,
+              44.495,
+              58.431,
+              16.411
+            ]
           }
         ]
       }
@@ -1487,28 +544,60 @@
         "type": "capture",
         "items": [
           {
-            "title": "Fondo",
-            "file": "19/medias/fond.webp",
-            "w": 966,
-            "h": 450,
-            "alt": "El menú Background muestra Transparent justo encima de la fila Options.",
-            "caption": "Verifica que esté seleccionado Transparent y despliega Options."
+            "title": "WebM VP9",
+            "file": "guides-20261225/19/medias/ready-2-0-es.webp",
+            "w": 1076,
+            "h": 606,
+            "alt": "Para conservar el canal alfa, verifica que la exportación indique Transparente.",
+            "caption": "Para conservar el canal alfa, verifica que la exportación indique Transparente.",
+            "focus": [
+              16.729,
+              46.634,
+              55.39,
+              26.238
+            ]
           },
           {
-            "title": "Formato y sonido",
-            "file": "19/medias/webm.webp",
-            "w": 966,
-            "h": 520,
-            "alt": "El menú Format indica WebM VP9 + alpha (web). La casilla Keep audio está marcada.",
-            "caption": "El canal alfa conserva la transparencia. Keep audio mantiene la pista de sonido si la hay. En este ejemplo, el clip no tiene sonido."
+            "title": "MP4",
+            "file": "guides-20261225/19/medias/solid-2-1-es.webp",
+            "w": 1118,
+            "h": 628,
+            "alt": "La opción MP4 conserva el color sólido en el archivo.",
+            "caption": "La opción MP4 conserva el color sólido en el archivo.",
+            "focus": [
+              18.962,
+              56.783,
+              53.309,
+              25.318
+            ]
           },
           {
-            "title": "Iniciar",
-            "file": "19/medias/action.webp",
-            "w": 966,
-            "h": 372,
-            "alt": "El botón Remove background muestra el precio del clip debajo de la casilla Keep audio.",
-            "caption": "Revisa el monto de tu video en Remove background. Al presionar este botón se inicia el proceso."
+            "title": "Audio",
+            "file": "guides-20261225/19/medias/ready-2-2-es.webp",
+            "w": 1036,
+            "h": 582,
+            "alt": "Este WebM conserva el audio.",
+            "caption": "Este WebM conserva el audio.",
+            "focus": [
+              18.147,
+              54.158,
+              57.529,
+              17.869
+            ]
+          },
+          {
+            "title": "Confirmar",
+            "file": "guides-20261225/19/medias/ready-2-3-es.webp",
+            "w": 1096,
+            "h": 616,
+            "alt": "Verifica el total en el botón antes de iniciar el recorte.",
+            "caption": "Verifica el total en el botón antes de iniciar el recorte.",
+            "focus": [
+              19.161,
+              61.234,
+              54.38,
+              16.883
+            ]
           }
         ]
       }
@@ -1518,35 +607,51 @@
         "type": "capture",
         "items": [
           {
-            "title": "Elegir la salida",
-            "file": "19/medias/resultat.webp",
-            "w": 530,
-            "h": 214,
-            "alt": "Antes del proceso está activo Original y Result está desactivado.",
-            "caption": "Original sigue seleccionado hasta que termina el proceso. Espera a que se active Result y selecciónalo."
+            "title": "Vista previa",
+            "file": "guides-20261225/19/medias/result-3-0-es.webp",
+            "w": 2110,
+            "h": 1186,
+            "alt": "Los cuadros detrás de la presentadora indican las zonas transparentes.",
+            "caption": "Los cuadros detrás de la presentadora indican las zonas transparentes."
+          },
+          {
+            "title": "Original",
+            "file": "guides-20261225/19/medias/original-3-1-es.webp",
+            "w": 1412,
+            "h": 794,
+            "alt": "Vuelve a Original para ver la habitación.",
+            "caption": "Vuelve a Original para ver la habitación.",
+            "focus": [
+              16.714,
+              20.453,
+              11.431,
+              13.098
+            ]
           },
           {
             "title": "Descargar",
-            "file": "19/medias/fichier.webp",
-            "w": 398,
-            "h": 190,
-            "alt": "Una flecha hacia abajo a la derecha del icono de guardar indica la descarga.",
-            "caption": "El icono de la derecha descarga el archivo seleccionado. Verifica que estés en Result."
+            "file": "guides-20261225/19/medias/result-3-2-es.webp",
+            "w": 2056,
+            "h": 1156,
+            "alt": "Elige Resultado y usa la flecha de descarga a la derecha del visor.",
+            "caption": "Elige Resultado y usa la flecha de descarga a la derecha del visor.",
+            "focus": [
+              90.953,
+              22.18,
+              5.058,
+              8.997
+            ]
           }
         ]
       },
       {
-        "type": "match",
-        "ratio": "1/1",
-        "still": "19/medias/original.webp",
-        "poster": "19/medias/controle.webp",
-        "leftMovie": "19/medias/original.mp4",
-        "movie": "19/medias/controle.mp4",
-        "left": "Plano original",
-        "right": "Ejemplo local · Apple Visión",
-        "stillAlt": "Una mujer vestida de azul levanta las manos delante de una ventana iluminada.",
-        "alt": "El mismo gesto, recortado en local y colocado sobre un fondo de color.",
-        "caption": "Ejemplo independiente hecho con Apple Visión. El color se ve entre las manos. Al moverse, aparece un halo claro alrededor de algunos dedos. Fíjate en esos detalles al revisar tu propio archivo."
+        "type": "study",
+        "left": "Original",
+        "right": "Recorte",
+        "caption": "Observa el cabello sobre el fondo verde menta. Los mismos dos segundos se repiten a media velocidad sobre un fondo morado oscuro. Ambas vistas están recortadas para mostrar los bordes.",
+        "alt": "El mismo retrato en movimiento con el fondo original a la izquierda y otro color a la derecha.",
+        "movie": "guides-20261225/19/medias/edges.mp4",
+        "poster": "guides-20261225/19/medias/edges.webp"
       }
     ]
   },
@@ -1556,28 +661,40 @@
         "type": "capture",
         "items": [
           {
-            "title": "Ampliación",
-            "file": "20/medias/outil.webp",
-            "w": 852,
-            "h": 802,
-            "alt": "La ficha Upscale video muestra un auto bajo la lluvia.",
-            "caption": "En las herramientas rápidas, elige Upscale video."
+            "title": "Herramienta",
+            "file": "guides-20261225/20/medias/videos-1-0-es.webp",
+            "w": 1548,
+            "h": 870,
+            "alt": "Con el filtro Video, elige Ampliar video.",
+            "caption": "Con el filtro Video, elige Ampliar video.",
+            "focus": [
+              8.63,
+              39.517,
+              82.842,
+              20.897
+            ]
           },
           {
             "title": "Importar",
-            "file": "20/medias/import.webp",
-            "w": 864,
-            "h": 436,
-            "alt": "El selector Video está activo. Bow-Tie.mp4 aparece debajo de Import y Choose from Media.",
-            "caption": "Con Video activo, carga el clip desde el dispositivo o la biblioteca."
+            "file": "guides-20261225/20/medias/open-1-1-es.webp",
+            "w": 1106,
+            "h": 622,
+            "alt": "Importa un clip o elige un video de Medios.",
+            "caption": "Importa un clip o elige un video de Medios.",
+            "focus": [
+              19.168,
+              48.939,
+              26.944,
+              20.74
+            ]
           },
           {
-            "title": "Resolución",
-            "file": "20/medias/source.webp",
-            "w": 866,
-            "h": 506,
-            "alt": "Una etiqueta Source indica 1280 × 720 debajo del botón Original.",
-            "caption": "La etiqueta Source muestra las dimensiones del archivo. Aquí el original está en 720p."
+            "title": "Origen",
+            "file": "guides-20261225/20/medias/loaded-1-2-es.webp",
+            "w": 1136,
+            "h": 640,
+            "alt": "El clip original mide 1280 × 720 píxeles.",
+            "caption": "El clip original mide 1280 × 720 píxeles."
           }
         ]
       }
@@ -1587,28 +704,46 @@
         "type": "capture",
         "items": [
           {
-            "title": "Tamaño",
-            "file": "20/medias/taille.webp",
-            "w": 870,
-            "h": 810,
-            "alt": "El menú Size está abierto con las opciones 720p, 1080p, 1440p y 2160p.",
-            "caption": "En Size, elige 1080p como tamaño de salida."
+            "title": "Resolución",
+            "file": "guides-20261225/20/medias/size-2-0-es.webp",
+            "w": 1024,
+            "h": 576,
+            "alt": "Selecciona 1080p en la lista de resoluciones.",
+            "caption": "Selecciona 1080p en la lista de resoluciones.",
+            "focus": [
+              19.141,
+              62.569,
+              56.25,
+              18.056
+            ]
           },
           {
-            "title": "Modo",
-            "file": "20/medias/mode.webp",
-            "w": 870,
-            "h": 492,
-            "alt": "El menú Mode ofrece Factor y Target.",
-            "caption": "Si Size muestra 2×, selecciona Target en Mode y verifica que Size indique 1080p."
+            "title": "Factor",
+            "file": "guides-20261225/20/medias/factor-2-1-es.webp",
+            "w": 1120,
+            "h": 630,
+            "alt": "Con 2×, este video de 720p pasaría a 1440p.",
+            "caption": "Con 2×, este video de 720p pasaría a 1440p.",
+            "focus": [
+              18.929,
+              11.81,
+              26.607,
+              16.508
+            ]
           },
           {
             "title": "Formato",
-            "file": "20/medias/format.webp",
-            "w": 870,
-            "h": 440,
-            "alt": "Los controles Mode y Format muestran Target y MP4.",
-            "caption": "Con estos ajustes se pide un tamaño concreto y un archivo MP4."
+            "file": "guides-20261225/20/medias/options-2-2-es.webp",
+            "w": 1086,
+            "h": 610,
+            "alt": "Vuelve a Resolución y verifica el formato MP4 en Opciones.",
+            "caption": "Vuelve a Resolución y verifica el formato MP4 en Opciones.",
+            "focus": [
+              18.785,
+              51.541,
+              54.88,
+              23.934
+            ]
           }
         ]
       }
@@ -1618,20 +753,32 @@
         "type": "capture",
         "items": [
           {
-            "title": "Iniciar",
-            "file": "20/medias/bouton.webp",
-            "w": 870,
-            "h": 410,
-            "alt": "Debajo de Format, el botón Upscale muestra el precio de este fragmento.",
-            "caption": "El precio depende del archivo y los ajustes. Compruébalo antes de presionar Upscale."
+            "title": "Precio",
+            "file": "guides-20261225/20/medias/target-3-0-es.webp",
+            "w": 1150,
+            "h": 646,
+            "alt": "El precio corresponde a este clip en 1080p.",
+            "caption": "El precio corresponde a este clip en 1080p.",
+            "focus": [
+              18.435,
+              68.483,
+              51.826,
+              16.099
+            ]
           },
           {
-            "title": "Comparar",
-            "file": "20/medias/comparaison.webp",
-            "w": 440,
-            "h": 204,
-            "alt": "Antes del proceso, la pestaña Original está seleccionada y Result está desactivado.",
-            "caption": "Cuando el video esté listo, alterna entre estas dos vistas. Selecciona Result para descargar la versión ampliada."
+            "title": "Resultado",
+            "file": "guides-20261225/20/medias/loaded-3-1-es.webp",
+            "w": 1302,
+            "h": 732,
+            "alt": "En esta vista, Resultado está desactivado. Se activa al terminar.",
+            "caption": "En esta vista, Resultado está desactivado. Se activa al terminar.",
+            "focus": [
+              23.088,
+              20.546,
+              13.594,
+              14.208
+            ]
           }
         ]
       },
@@ -1656,19 +803,31 @@
         "items": [
           {
             "title": "Enfoque",
-            "file": "21/medias/outil.webp",
-            "w": 850,
-            "h": 870,
-            "alt": "La ficha Fix focus muestra el retrato de una mujer junto al agua.",
-            "caption": "En las herramientas rápidas, elige Fix focus. Fix motion blur se usa para el desenfoque de movimiento."
+            "file": "guides-20261225/21/medias/videos-1-0-es.webp",
+            "w": 1570,
+            "h": 884,
+            "alt": "Elige Corregir el enfoque para una imagen ligeramente borrosa.",
+            "caption": "Elige Corregir el enfoque para una imagen ligeramente borrosa.",
+            "focus": [
+              9.146,
+              42.014,
+              81.682,
+              20.566
+            ]
           },
           {
-            "title": "Subir",
-            "file": "21/medias/source.webp",
-            "w": 954,
-            "h": 532,
-            "alt": "El botón Video está activo, encima de Video to refocus y Upload a video.",
-            "caption": "Selecciona Video. En Video to refocus, sube el clip o elige un video guardado."
+            "title": "Video",
+            "file": "guides-20261225/21/medias/open-1-1-es.webp",
+            "w": 1070,
+            "h": 602,
+            "alt": "Selecciona Video y agrega la toma que quieres corregir.",
+            "caption": "Selecciona Video y agrega la toma que quieres corregir.",
+            "focus": [
+              20.748,
+              44.784,
+              27.29,
+              18.605
+            ]
           }
         ]
       }
@@ -1679,35 +838,47 @@
         "items": [
           {
             "title": "Fragmento",
-            "file": "21/medias/passage.webp",
-            "w": 956,
-            "h": 684,
-            "alt": "El botón Choose section aparece debajo del video Snow.mp4.",
-            "caption": "Selecciona Choose section debajo del nombre del video."
+            "file": "guides-20261225/21/medias/loaded-2-0-es.webp",
+            "w": 1056,
+            "h": 594,
+            "alt": "Elegir fragmento abre los controles de recorte.",
+            "caption": "Elegir fragmento abre los controles de recorte.",
+            "focus": [
+              20.076,
+              41.347,
+              29.697,
+              17.508
+            ]
+          },
+          {
+            "title": "Anillo",
+            "file": "guides-20261225/21/medias/ring-2-1-es.webp",
+            "w": 1434,
+            "h": 806,
+            "alt": "Al principio del fragmento, observa el anillo.",
+            "caption": "Al principio del fragmento, observa el anillo."
+          },
+          {
+            "title": "Ojos",
+            "file": "guides-20261225/21/medias/eyes-2-2-es.webp",
+            "w": 1434,
+            "h": 806,
+            "alt": "Cuando levanta la cabeza, el enfoque pasa a los ojos.",
+            "caption": "Cuando levanta la cabeza, el enfoque pasa a los ojos."
           },
           {
             "title": "Inicio y fin",
-            "file": "21/medias/temps.webp",
-            "w": 1050,
-            "h": 204,
-            "alt": "Los campos In y Out muestran 22.5 y 25 segundos.",
-            "caption": "Aquí, 25 indica el instante final. Por tanto, el fragmento dura 2,5 segundos."
-          },
-          {
-            "title": "Reproducción",
-            "file": "21/medias/lecture.webp",
-            "w": 478,
-            "h": 156,
-            "alt": "El botón Play section aparece debajo del video de selección.",
-            "caption": "Selecciona Play section para comprobar el inicio y el final en movimiento."
-          },
-          {
-            "title": "Confirmar",
-            "file": "21/medias/validation.webp",
-            "w": 616,
-            "h": 182,
-            "alt": "Use this section está a la derecha de Cancel.",
-            "caption": "Selecciona Use this section para volver a los ajustes de corrección."
+            "file": "guides-20261225/21/medias/eyes-2-3-es.webp",
+            "w": 1586,
+            "h": 892,
+            "alt": "Verifica el fragmento de 22,5 a 25 s y elige Usar este fragmento.",
+            "caption": "Verifica el fragmento de 22,5 a 25 s y elige Usar este fragmento.",
+            "focus": [
+              73.909,
+              69.91,
+              20.29,
+              11.659
+            ]
           }
         ]
       }
@@ -1717,25 +888,50 @@
         "type": "capture",
         "items": [
           {
-            "title": "Selección",
-            "file": "21/medias/selection.webp",
-            "w": 954,
-            "h": 442,
-            "alt": "Selected passage indica de 22.5 a 25 s entre Edit passage y Use whole video.",
-            "caption": "Verifica los dos tiempos. Si hace falta, selecciona Edit passage."
+            "title": "Intensidad",
+            "file": "guides-20261225/21/medias/passage-3-0-es.webp",
+            "w": 1024,
+            "h": 576,
+            "alt": "Empieza con Normal y verifica el fragmento seleccionado.",
+            "caption": "Empieza con Normal y verifica el fragmento seleccionado.",
+            "focus": [
+              19.922,
+              49.931,
+              58.203,
+              27.257
+            ]
           },
           {
-            "title": "Intensidad",
-            "file": "21/medias/force.webp",
-            "w": 954,
-            "h": 464,
-            "alt": "Correction strength muestra Normal. El botón See price está justo debajo.",
-            "caption": "Empieza con Normal y consulta el monto del fragmento con See price."
+            "title": "Precio",
+            "file": "guides-20261225/21/medias/passage-3-1-es.webp",
+            "w": 1086,
+            "h": 610,
+            "alt": "Consulta el precio solo para los 2,5 segundos elegidos.",
+            "caption": "Consulta el precio solo para los 2,5 segundos elegidos.",
+            "focus": [
+              17.864,
+              66.328,
+              54.88,
+              17.049
+            ]
           }
         ]
       }
     ],
     "4": [
+      {
+        "type": "capture",
+        "items": [
+          {
+            "title": "Original",
+            "file": "guides-20261225/21/medias/passage-4-0-es.webp",
+            "w": 1650,
+            "h": 928,
+            "alt": "Usa la toma original para ver si el cambio de enfoque es intencional.",
+            "caption": "Usa la toma original para ver si el cambio de enfoque es intencional."
+          }
+        ]
+      },
       {
         "type": "match",
         "ratio": "16/9",
@@ -1757,27 +953,45 @@
         "items": [
           {
             "title": "Subtítulos",
-            "file": "22/medias/outil.webp",
-            "w": 680,
-            "h": 820,
-            "alt": "La primera ficha de Create and edit muestra a una cantante con un micrófono y se llama Video subtitles.",
-            "caption": "En la sección Create and edit, abre Video subtitles."
+            "file": "guides-20261225/22/medias/videos-1-0-es.webp",
+            "w": 1310,
+            "h": 736,
+            "alt": "Busca Subtítulos en Edición y animación.",
+            "caption": "Busca Subtítulos en Edición y animación.",
+            "focus": [
+              30.718,
+              19.81,
+              38.55,
+              60.353
+            ]
           },
           {
-            "title": "Subir",
-            "file": "22/medias/source.webp",
-            "w": 824,
-            "h": 740,
-            "alt": "Video está activo y en el campo destaca Upload a video.",
-            "caption": "Elige Video o Audio según el archivo y sube la grabación."
+            "title": "Archivo",
+            "file": "guides-20261225/22/medias/open-1-1-es.webp",
+            "w": 1118,
+            "h": 628,
+            "alt": "Elige Video o Audio según la grabación.",
+            "caption": "Elige Video o Audio según la grabación.",
+            "focus": [
+              20.93,
+              45.924,
+              49.016,
+              24.841
+            ]
           },
           {
             "title": "Idioma",
-            "file": "22/medias/langue.webp",
-            "w": 814,
-            "h": 248,
-            "alt": "Debajo de Language aparece English.",
-            "caption": "Selecciona el idioma de la grabación. Para este diálogo, elige English."
+            "file": "guides-20261225/22/medias/quote-1-2-es.webp",
+            "w": 1050,
+            "h": 590,
+            "alt": "Los personajes de esta escena hablan inglés.",
+            "caption": "Los personajes de esta escena hablan inglés.",
+            "focus": [
+              17.333,
+              35.831,
+              57.143,
+              26.61
+            ]
           }
         ]
       }
@@ -1787,20 +1001,40 @@
         "type": "capture",
         "items": [
           {
-            "title": "Nueva transcripción",
-            "file": "22/medias/prix.webp",
-            "w": 814,
-            "h": 264,
-            "alt": "El botón See price está debajo de las opciones de transcripción.",
-            "caption": "Para una nueva transcripción, selecciona See price y revisa el monto antes de confirmar."
+            "title": "Transcripción",
+            "file": "guides-20261225/22/medias/quote-2-0-es.webp",
+            "w": 1094,
+            "h": 616,
+            "alt": "Ver precio muestra el monto antes de confirmar.",
+            "caption": "Ver precio muestra el monto antes de confirmar.",
+            "focus": [
+              19.744,
+              57.208,
+              54.845,
+              16.883
+            ]
           },
           {
-            "title": "Texto guardado",
-            "file": "22/medias/reprise.webp",
-            "w": 1086,
-            "h": 402,
-            "alt": "El panel Your saved subtitles de la parte inferior está abierto y muestra una versión guardada en inglés.",
-            "caption": "Para retomar un texto, abre Your saved subtitles y selecciona Open subtitles. Este documento contiene cuatro intervenciones."
+            "title": "Versión guardada",
+            "file": "guides-20261225/22/medias/drafts-2-1-es.webp",
+            "w": 1212,
+            "h": 682,
+            "alt": "La primera versión guardada contiene cuatro subtítulos.",
+            "caption": "La primera versión guardada contiene cuatro subtítulos."
+          },
+          {
+            "title": "Biblioteca",
+            "file": "guides-20261225/22/medias/quote-2-2-es.webp",
+            "w": 1080,
+            "h": 608,
+            "alt": "Mis subtítulos guardados abre la biblioteca de transcripciones.",
+            "caption": "Mis subtítulos guardados abre la biblioteca de transcripciones.",
+            "focus": [
+              13.704,
+              27.829,
+              26.13,
+              7.895
+            ]
           }
         ]
       }
@@ -1811,27 +1045,33 @@
         "items": [
           {
             "title": "Antes",
-            "file": "22/medias/ligne.webp",
-            "w": 894,
-            "h": 184,
-            "alt": "La cuarta línea empieza en el segundo 13.947 y contiene la palabra Please seguida de un punto.",
-            "caption": "La última frase es una pregunta. En el texto que vamos a corregir, la palabra termina en punto."
+            "file": "guides-20261225/22/medias/punctuation-3-0-es.webp",
+            "w": 972,
+            "h": 364,
+            "alt": "Al principio, la última frase termina con un punto.",
+            "caption": "Al principio, la última frase termina con un punto."
           },
           {
             "title": "Corrección",
-            "file": "22/medias/ponctuation.webp",
-            "w": 894,
-            "h": 184,
-            "alt": "La cuarta línea mantiene el mismo tiempo de inicio y ahora muestra un signo de interrogación después de Please.",
-            "caption": "Sustituye el punto por un signo de interrogación. Conserva los tiempos si la frase ya está sincronizada."
+            "file": "guides-20261225/22/medias/correction-3-1-es.webp",
+            "w": 972,
+            "h": 364,
+            "alt": "Solo cambia la puntuación. Los tiempos se conservan.",
+            "caption": "Solo cambia la puntuación. Los tiempos se conservan."
           },
           {
             "title": "Guardar",
-            "file": "22/medias/enregistrer.webp",
-            "w": 508,
-            "h": 184,
-            "alt": "El botón Save changes está activo encima de las líneas de texto.",
-            "caption": "Selecciona Save changes después de la última corrección."
+            "file": "guides-20261225/22/medias/correction-3-2-es.webp",
+            "w": 1372,
+            "h": 772,
+            "alt": "Guarda los cambios antes de descargar el archivo.",
+            "caption": "Guarda los cambios antes de descargar el archivo.",
+            "focus": [
+              68.513,
+              30.751,
+              24.636,
+              13.472
+            ]
           }
         ]
       }
@@ -1841,20 +1081,46 @@
         "type": "capture",
         "items": [
           {
-            "title": "Versión guardada",
-            "file": "22/medias/version.webp",
-            "w": 666,
-            "h": 184,
-            "alt": "En Edit the words, Saved versión 2 indica que se ha guardado una nueva versión.",
-            "caption": "Verifica que se haya guardado la nueva versión."
+            "title": "SRT",
+            "file": "guides-20261225/22/medias/saved-4-0-es.webp",
+            "w": 1442,
+            "h": 812,
+            "alt": "Descarga el texto y los tiempos guardados en formato SRT.",
+            "caption": "Descarga el texto y los tiempos guardados en formato SRT.",
+            "focus": [
+              9.293,
+              43.522,
+              20.499,
+              12.808
+            ]
           },
           {
-            "title": "Archivo SRT",
-            "file": "22/medias/fichier.webp",
-            "w": 798,
-            "h": 148,
-            "alt": "Download SRT y Download VTT aparecen uno junto al otro.",
-            "caption": "Elige Download SRT para descargar el texto y los tiempos de cada línea."
+            "title": "VTT",
+            "file": "guides-20261225/22/medias/saved-4-1-es.webp",
+            "w": 1442,
+            "h": 812,
+            "alt": "Para una pista WebVTT, usa el botón VTT junto a SRT.",
+            "caption": "Para una pista WebVTT, usa el botón VTT junto a SRT.",
+            "focus": [
+              29.376,
+              43.522,
+              20.402,
+              12.808
+            ]
+          },
+          {
+            "title": "MP4",
+            "file": "guides-20261225/22/medias/saved-4-2-es.webp",
+            "w": 1442,
+            "h": 812,
+            "alt": "Para ver el texto integrado en la imagen, prepara la exportación MP4.",
+            "caption": "Para ver el texto integrado en la imagen, prepara la exportación MP4.",
+            "focus": [
+              10.541,
+              56.33,
+              53.814,
+              12.808
+            ]
           }
         ]
       },
@@ -1878,28 +1144,40 @@
         "type": "capture",
         "items": [
           {
-            "title": "Herramienta",
-            "file": "23/medias/studio.webp",
-            "w": 1460,
-            "h": 1336,
-            "alt": "La sección Tools está activa. Character Studio es la primera ficha de Workshops.",
-            "caption": "En Tools, elige Character Studio."
+            "title": "Character Studio",
+            "file": "guides-20261225/23/medias/images-1-0-es.webp",
+            "w": 1372,
+            "h": 772,
+            "alt": "Encontrarás Character Studio en Escena y reparto.",
+            "caption": "Encontrarás Character Studio en Escena y reparto.",
+            "focus": [
+              26.88,
+              14.482,
+              46.297,
+              71.244
+            ]
           },
           {
             "title": "Mis imágenes",
-            "file": "23/medias/images.webp",
-            "w": 1050,
-            "h": 182,
-            "alt": "En la parte superior de la galería, My images está a la derecha de My characters.",
-            "caption": "Selecciona My images para ver tus retratos."
+            "file": "guides-20261225/23/medias/images-1-1-es.webp",
+            "w": 1410,
+            "h": 794,
+            "alt": "Busca tus retratos en Mis imágenes.",
+            "caption": "Busca tus retratos en Mis imágenes.",
+            "focus": [
+              37.404,
+              2.015,
+              16.709,
+              14.106
+            ]
           },
           {
             "title": "Retrato",
-            "file": "23/medias/portrait.webp",
-            "w": 2744,
-            "h": 1936,
-            "alt": "En la vista previa se ve el retrato completo de Vesper, una mantis con chaqueta roja. La cruz está arriba a la derecha.",
-            "caption": "Haz clic en la miniatura para ver el retrato completo. Después cierra la vista previa con la cruz."
+            "file": "guides-20261225/23/medias/images-1-2-es.webp",
+            "w": 972,
+            "h": 544,
+            "alt": "Verifica el retrato antes de guardar la identidad.",
+            "caption": "Verifica el retrato antes de guardar la identidad."
           }
         ]
       }
@@ -1909,20 +1187,40 @@
         "type": "capture",
         "items": [
           {
-            "title": "Dos acciones",
-            "file": "23/medias/actions.webp",
-            "w": 1254,
-            "h": 282,
-            "alt": "El botón Save character tiene un icono de una persona con un signo más. Los destellos están junto a la flecha de descarga.",
-            "caption": "Para reutilizar el personaje, selecciona Save character abajo a la izquierda. Los destellos junto a la flecha solo guardan la imagen."
+            "title": "Personaje",
+            "file": "guides-20261225/23/medias/images-2-0-es.webp",
+            "w": 1236,
+            "h": 696,
+            "alt": "El botón debajo de la imagen crea una identidad reutilizable.",
+            "caption": "El botón debajo de la imagen crea una identidad reutilizable.",
+            "focus": [
+              10.194,
+              57.184,
+              24.822,
+              13.793
+            ]
+          },
+          {
+            "title": "Solo imagen",
+            "file": "guides-20261225/23/medias/images-2-1-es.webp",
+            "w": 1236,
+            "h": 696,
+            "alt": "Los destellos guardan el archivo de imagen en Medios.",
+            "caption": "Los destellos guardan el archivo de imagen en Medios.",
+            "focus": [
+              75.566,
+              57.759,
+              7.12,
+              12.644
+            ]
           },
           {
             "title": "Ventana",
-            "file": "23/medias/fenetre.webp",
-            "w": 1272,
-            "h": 1216,
-            "alt": "La ventana Save character contiene el mismo retrato y un campo Name.",
-            "caption": "En Save character puedes ponerle un nombre a esta identidad."
+            "file": "guides-20261225/23/medias/save-2-2-es.webp",
+            "w": 1274,
+            "h": 716,
+            "alt": "Revisa el retrato en la ventana antes de guardarlo.",
+            "caption": "Revisa el retrato en la ventana antes de guardarlo."
           }
         ]
       }
@@ -1933,27 +1231,59 @@
         "items": [
           {
             "title": "Nombre",
-            "file": "23/medias/nom.webp",
-            "w": 1272,
-            "h": 1216,
-            "alt": "En el campo Name de la ventana se lee Vesper Velours. El botón Save está abajo a la derecha.",
-            "caption": "Escribe un nombre fácil de reconocer en Name y selecciona Save."
-          },
-          {
-            "title": "Identidad",
-            "file": "23/medias/identite.webp",
-            "w": 2600,
-            "h": 1378,
-            "alt": "My characters está activo. Original identity aparece junto al retrato de Vesper Velours.",
-            "caption": "La ficha se abre en el retrato original dentro de My characters."
+            "file": "guides-20261225/23/medias/name-3-0-es.webp",
+            "w": 1320,
+            "h": 742,
+            "alt": "Escribe el nombre que buscarás en Mis personajes.",
+            "caption": "Escribe el nombre que buscarás en Mis personajes.",
+            "focus": [
+              18.636,
+              45.553,
+              62.727,
+              21.024
+            ]
           },
           {
             "title": "Nuevo look",
-            "file": "23/medias/apparence.webp",
-            "w": 940,
-            "h": 1168,
-            "alt": "En My characters, la miniatura de Vesper Velours muestra su nombre y el botón New look.",
-            "caption": "Para volver a la lista, selecciona All characters. El botón New look está debajo del personaje."
+            "file": "guides-20261225/23/medias/library-3-1-es.webp",
+            "w": 1360,
+            "h": 766,
+            "alt": "Con Nuevo look puedes cambiar el atuendo del mismo personaje.",
+            "caption": "Con Nuevo look puedes cambiar el atuendo del mismo personaje.",
+            "focus": [
+              28.235,
+              73.76,
+              16.985,
+              12.533
+            ]
+          },
+          {
+            "title": "Recast",
+            "file": "guides-20261225/23/medias/library-3-2-es.webp",
+            "w": 1360,
+            "h": 766,
+            "alt": "Usar en Recast lleva el personaje guardado a una escena.",
+            "caption": "Usar en Recast lleva el personaje guardado a una escena.",
+            "focus": [
+              40.662,
+              73.76,
+              20.103,
+              12.533
+            ]
+          },
+          {
+            "title": "Reemplazo",
+            "file": "guides-20261225/23/medias/recast-3-3-es.webp",
+            "w": 1596,
+            "h": 898,
+            "alt": "Vesper Velours está seleccionada. Agrega el video de origen encima del retrato para usar una toma.",
+            "caption": "Vesper Velours está seleccionada. Agrega el video de origen encima del retrato para usar una toma.",
+            "focus": [
+              10.652,
+              43.987,
+              53.07,
+              37.416
+            ]
           }
         ]
       }
@@ -2061,27 +1391,53 @@
         "items": [
           {
             "title": "Herramienta",
-            "file": "25/medias/outil.jpg",
-            "w": 716,
-            "h": 710,
-            "alt": "La ficha Motion Transfer de la sección Create and edit muestra a una persona vestida de verde.",
-            "caption": "En Tools, baja hasta Create and edit y selecciona Motion Transfer."
+            "file": "guides-20261225/25/medias/videos-1-0-es.webp",
+            "w": 1330,
+            "h": 748,
+            "alt": "Elige Transferir movimiento con el filtro Video.",
+            "caption": "Elige Transferir movimiento con el filtro Video.",
+            "focus": [
+              17.414,
+              20.294,
+              37.97,
+              59.385
+            ]
           },
           {
-            "title": "Archivos",
-            "file": "25/medias/fichiers.webp",
-            "w": 974,
-            "h": 916,
-            "alt": "Upload a photo y Upload a video aparecen debajo de las etiquetas de sus respectivos archivos de origen.",
-            "caption": "Añade la foto en Your character photo y el clip en Movement video."
+            "title": "Foto",
+            "file": "guides-20261225/25/medias/open-1-1-es.webp",
+            "w": 1092,
+            "h": 614,
+            "alt": "La foto define la apariencia del personaje.",
+            "caption": "La foto define la apariencia del personaje.",
+            "focus": [
+              23.81,
+              35.896,
+              26.923,
+              18.241
+            ]
+          },
+          {
+            "title": "Video",
+            "file": "guides-20261225/25/medias/open-1-2-es.webp",
+            "w": 1092,
+            "h": 614,
+            "alt": "Elige un clip donde se vea el movimiento completo.",
+            "caption": "Elige un clip donde se vea el movimiento completo.",
+            "focus": [
+              23.81,
+              47.818,
+              26.923,
+              18.241
+            ]
           },
           {
             "title": "Personaje",
-            "file": "25/medias/photo.jpg",
-            "w": 1280,
-            "h": 720,
-            "alt": "Una mujer vestida de azul está de pie delante de una gran abertura circular roja.",
-            "caption": "Esta es la foto inicial. La ropa y el arco rojo reaparecen en el video final."
+            "file": "guides-20261225/25/medias/loaded-1-3-es.webp",
+            "w": 2004,
+            "h": 1128,
+            "alt": "La mujer de azul hará el movimiento.",
+            "caption": "La mujer de azul hará el movimiento."
           }
         ]
       }
@@ -2092,27 +1448,45 @@
         "items": [
           {
             "title": "Clip completo",
-            "file": "25/medias/passage.webp",
-            "w": 960,
-            "h": 760,
-            "alt": "Danse.mp4 está seleccionado. La casilla Choose a passage está sin marcar.",
-            "caption": "Deja Choose a passage sin marcar para usar el clip completo. El resultado que ves abajo conserva los ocho segundos."
+            "file": "guides-20261225/25/medias/loaded-2-0-es.webp",
+            "w": 1112,
+            "h": 626,
+            "alt": "Deja la casilla sin marcar para usar los ocho segundos.",
+            "caption": "Deja la casilla sin marcar para usar los ocho segundos.",
+            "focus": [
+              20.863,
+              47.859,
+              53.957,
+              14.058
+            ]
           },
           {
-            "title": "Marcas",
-            "file": "25/medias/reperes.webp",
-            "w": 960,
-            "h": 1092,
-            "alt": "Debajo de Choose a passage aparece un reproductor. Los botones Set start here y Set end here están justo debajo.",
-            "caption": "Para aislar un gesto, sitúa el cabezal de reproducción al principio y luego al final del gesto. Usa Set start here y después Set end here."
+            "title": "Inicio y fin",
+            "file": "guides-20261225/25/medias/trim-2-1-es.webp",
+            "w": 1178,
+            "h": 662,
+            "alt": "Busca un fotograma y marca el inicio o el final del gesto.",
+            "caption": "Busca un fotograma y marca el inicio o el final del gesto.",
+            "focus": [
+              21.222,
+              54.199,
+              25.467,
+              15.71
+            ]
           },
           {
-            "title": "Duración",
-            "file": "25/medias/secondes.webp",
-            "w": 954,
-            "h": 545,
-            "alt": "Los dos campos debajo de Play passage indican un segundo y cinco segundos.",
-            "caption": "Aquí probamos un fragmento de 1 a 5 s. Selecciona Play passage para ver esos cuatro segundos. Después desmarca la casilla para volver al clip completo."
+            "title": "Reproducción",
+            "file": "guides-20261225/25/medias/trim-2-2-es.webp",
+            "w": 1046,
+            "h": 588,
+            "alt": "Reproduce el movimiento del segundo 1 al 5 para revisar los cuatro segundos.",
+            "caption": "Reproduce el movimiento del segundo 1 al 5 para revisar los cuatro segundos.",
+            "focus": [
+              18.547,
+              27.687,
+              57.361,
+              17.687
+            ]
           }
         ]
       }
@@ -2122,20 +1496,60 @@
         "type": "capture",
         "items": [
           {
-            "title": "Método",
-            "file": "25/medias/methode.webp",
-            "w": 964,
-            "h": 468,
-            "alt": "En Advanced options, el campo How to guide the movement muestra Video inspiration.",
-            "caption": "En Advanced options, el método Video inspiration toma el movimiento como guía."
+            "title": "Gestos",
+            "file": "guides-20261225/25/medias/follow-3-0-es.webp",
+            "w": 1086,
+            "h": 610,
+            "alt": "Seguir los gestos guía la postura y el ritmo hasta 45 segundos.",
+            "caption": "Seguir los gestos guía la postura y el ritmo hasta 45 segundos.",
+            "focus": [
+              20.258,
+              25.836,
+              55.249,
+              25.738
+            ]
+          },
+          {
+            "title": "Inspiración",
+            "file": "guides-20261225/25/medias/inspiration-3-1-es.webp",
+            "w": 1086,
+            "h": 610,
+            "alt": "Inspiración en video admite de 2 a 15 segundos. Los gestos pueden variar.",
+            "caption": "Inspiración en video admite de 2 a 15 segundos. Los gestos pueden variar.",
+            "focus": [
+              20.258,
+              25.836,
+              55.249,
+              25.738
+            ]
+          },
+          {
+            "title": "Opciones avanzadas",
+            "file": "guides-20261225/25/medias/price-3-2-es.webp",
+            "w": 1250,
+            "h": 704,
+            "alt": "Las opciones avanzadas incluyen encuadre, resolución y sonido.",
+            "caption": "Las opciones avanzadas incluyen encuadre, resolución y sonido.",
+            "focus": [
+              20,
+              12.443,
+              48,
+              14.773
+            ]
           },
           {
             "title": "Sonido",
-            "file": "25/medias/son.webp",
-            "w": 964,
-            "h": 556,
-            "alt": "La resolución está en 480p y el ajuste Sound en No audio.",
-            "caption": "Elige la resolución y el sonido. Como el baile original no tiene sonido, elegimos No audio."
+            "file": "guides-20261225/25/medias/price-3-3-es.webp",
+            "w": 1108,
+            "h": 624,
+            "alt": "Elige Sin sonido para este baile sin audio.",
+            "caption": "Elige Sin sonido para este baile sin audio.",
+            "focus": [
+              20.036,
+              48.654,
+              54.152,
+              25.16
+            ]
           }
         ]
       }
@@ -2146,27 +1560,25 @@
         "items": [
           {
             "title": "Precio",
-            "file": "25/medias/prix.webp",
-            "w": 964,
-            "h": 386,
-            "alt": "El botón See price está debajo del recordatorio de duración, fotogramas por segundo y tamaño máximo.",
-            "caption": "Selecciona See price para consultar el monto. Si te parece bien, confirma la creación."
+            "file": "guides-20261225/25/medias/price-4-0-es.webp",
+            "w": 1096,
+            "h": 616,
+            "alt": "Revisa el precio con el sonido y la resolución elegidos.",
+            "caption": "Revisa el precio con el sonido y la resolución elegidos.",
+            "focus": [
+              19.891,
+              64.058,
+              54.745,
+              16.883
+            ]
           },
           {
-            "title": "Vistas",
-            "file": "25/medias/deux-vues.webp",
-            "w": 810,
-            "h": 352,
-            "alt": "Debajo de Your result is ready, el botón Result está activo junto a Original.",
-            "caption": "Abre Original para volver a ver los dos archivos de origen y Result para ver el movimiento obtenido."
-          },
-          {
-            "title": "Descarga",
-            "file": "25/medias/telecharger.webp",
-            "w": 848,
-            "h": 402,
-            "alt": "Debajo del reproductor del resultado, Download está a la izquierda de Use in Studio. El enlace Open Media aparece encima.",
-            "caption": "Selecciona Download para descargar el video u Open Media para encontrarlo en tu biblioteca."
+            "title": "Movimiento",
+            "file": "guides-20261225/25/medias/trim-4-1-es.webp",
+            "w": 2048,
+            "h": 1152,
+            "alt": "Busca el brazo que cruza la imagen en el baile original.",
+            "caption": "Busca el brazo que cruza la imagen en el baile original."
           }
         ]
       },
@@ -2191,28 +1603,54 @@
         "type": "capture",
         "items": [
           {
-            "title": "Herramienta",
-            "file": "26/medias/outil.webp",
-            "w": 716,
-            "h": 710,
-            "alt": "La ficha Lip Sync de la sección Create and edit muestra un retrato en azul y naranja.",
-            "caption": "En Tools, baja hasta Create and edit y abre Lip Sync."
+            "title": "Toma corta",
+            "file": "guides-20261225/26/medias/open-1-0-es.webp",
+            "w": 1084,
+            "h": 610,
+            "alt": "Elige Foto y Toma corta para esta frase de 10,37 segundos.",
+            "caption": "Elige Foto y Toma corta para esta frase de 10,37 segundos.",
+            "focus": [
+              19.742,
+              41.508,
+              55.351,
+              25.77
+            ]
           },
           {
-            "title": "Foto y voz",
-            "file": "26/medias/fichiers.webp",
-            "w": 974,
-            "h": 1144,
-            "alt": "El modo Photo está activo. Upload a photo y Upload audio aparecen debajo de los dos archivos de origen.",
-            "caption": "En Photo, añade el retrato con Upload a photo y luego la voz con Upload audio."
+            "title": "Toma larga",
+            "file": "guides-20261225/26/medias/long-1-1-es.webp",
+            "w": 1084,
+            "h": 610,
+            "alt": "Toma larga admite hasta 45 segundos de voz.",
+            "caption": "Toma larga admite hasta 45 segundos de voz.",
+            "focus": [
+              19.742,
+              31.344,
+              55.351,
+              45.836
+            ]
+          },
+          {
+            "title": "Retrato",
+            "file": "guides-20261225/26/medias/photo-1-2-es.webp",
+            "w": 1906,
+            "h": 1072,
+            "alt": "La boca se ve con claridad en este retrato.",
+            "caption": "La boca se ve con claridad en este retrato."
           },
           {
             "title": "Grabación",
-            "file": "26/medias/audio.webp",
-            "w": 974,
-            "h": 738,
-            "alt": "En Voice recording, el archivo Replique.wav dura 10,37 segundos.",
-            "caption": "La duración aparece debajo del nombre del archivo. Conserva toda la frase o elige un fragmento."
+            "file": "guides-20261225/26/medias/photo-1-3-es.webp",
+            "w": 1120,
+            "h": 630,
+            "alt": "Sube tu voz en MP3 o WAV.",
+            "caption": "Sube tu voz en MP3 o WAV.",
+            "focus": [
+              23.214,
+              41.079,
+              26.25,
+              17.778
+            ]
           }
         ]
       }
@@ -2222,28 +1660,54 @@
         "type": "capture",
         "items": [
           {
-            "title": "Reproductor",
-            "file": "26/medias/passage.webp",
-            "w": 962,
-            "h": 772,
-            "alt": "Al marcar Choose a passage aparecen Set start here, Set end here y Play passage.",
-            "caption": "Para aislar una frase, marca Choose a passage. Señala el inicio y el final con Set start here y Set end here."
+            "title": "Fragmento",
+            "file": "guides-20261225/26/medias/trim-2-0-es.webp",
+            "w": 1140,
+            "h": 642,
+            "alt": "Activa Elegir un fragmento para aislar una frase.",
+            "caption": "Activa Elegir un fragmento para aislar una frase.",
+            "focus": [
+              21.754,
+              23.178,
+              52.632,
+              13.707
+            ]
           },
           {
-            "title": "Límites",
-            "file": "26/medias/bornes.webp",
-            "w": 962,
-            "h": 536,
-            "alt": "Los campos Start y End indican 2,6 y 6,2 segundos. El reproductor muestra 3,6 segundos de voz.",
-            "caption": "Escribe 2.6 en Start y 6.2 en End. Selecciona Play passage para escuchar la frase desde «Then» hasta «happened»."
+            "title": "Escuchar",
+            "file": "guides-20261225/26/medias/trim-2-1-es.webp",
+            "w": 1120,
+            "h": 630,
+            "alt": "Escucha de 2,6 a 6,2 segundos para revisar ambos extremos.",
+            "caption": "Escucha de 2,6 a 6,2 segundos para revisar ambos extremos.",
+            "focus": [
+              22.321,
+              32.952,
+              53.571,
+              16.508
+            ]
           },
           {
-            "title": "Duración",
-            "file": "26/medias/duree.webp",
-            "w": 962,
+            "title": "Frase completa",
+            "file": "guides-20261225/26/medias/price-2-2-es.webp",
+            "w": 1104,
+            "h": 622,
+            "alt": "Desmarca la casilla para conservar los 10,37 segundos de voz.",
+            "caption": "Desmarca la casilla para conservar los 10,37 segundos de voz.",
+            "focus": [
+              22.645,
+              16.206,
+              54.348,
+              14.148
+            ]
+          },
+          {
+            "title": "11 segundos",
+            "file": "guides-20261225/26/medias/price-2-3-es.webp",
+            "w": 906,
             "h": 510,
-            "alt": "El resumen indica una generación de 11 segundos y una duración final prevista de 10,370612 segundos.",
-            "caption": "Desmarca Choose a passage para usar los 10,37 s de la voz. El generador prepara 11 s de imágenes y el servicio recorta el final del video para ajustarlo a la duración del audio."
+            "alt": "Se recorta el video sobrante para que dure lo mismo que la frase.",
+            "caption": "Se recorta el video sobrante para que dure lo mismo que la frase."
           }
         ]
       },
@@ -2260,28 +1724,40 @@
         "type": "capture",
         "items": [
           {
-            "title": "Ajustes",
-            "file": "26/medias/prix.webp",
-            "w": 962,
-            "h": 870,
-            "alt": "La resolución está en 480p y el botón See price aparece en la parte inferior del panel.",
-            "caption": "Elige la resolución. Selecciona See price para conocer el monto antes de confirmar."
+            "title": "Resolución",
+            "file": "guides-20261225/26/medias/price-3-0-es.webp",
+            "w": 1092,
+            "h": 614,
+            "alt": "Revisa la resolución antes de consultar el precio.",
+            "caption": "Revisa la resolución antes de consultar el precio.",
+            "focus": [
+              20.147,
+              30.423,
+              54.945,
+              25.57
+            ]
           },
           {
-            "title": "Resultado",
-            "file": "26/medias/vue.webp",
-            "w": 810,
-            "h": 356,
-            "alt": "Original y Result aparecen encima del reproductor. Result está activo.",
-            "caption": "En Result, escucha la frase mientras observas los labios. Vuelve a Original para escuchar solo la voz."
+            "title": "Precio",
+            "file": "guides-20261225/26/medias/price-3-1-es.webp",
+            "w": 1096,
+            "h": 616,
+            "alt": "Verifica el total antes de confirmar la toma.",
+            "caption": "Verifica el total antes de confirmar la toma.",
+            "focus": [
+              20.438,
+              64.253,
+              54.745,
+              16.883
+            ]
           },
           {
-            "title": "Archivo",
-            "file": "26/medias/telecharger.webp",
-            "w": 848,
-            "h": 402,
-            "alt": "Debajo del reproductor, el enlace Open Media aparece antes de los botones Download y Use in Studio.",
-            "caption": "Selecciona Download para descargar el video u Open Media para encontrarlo en tu biblioteca."
+            "title": "Labios",
+            "file": "guides-20261225/26/medias/loaded-3-2-es.webp",
+            "w": 1310,
+            "h": 736,
+            "alt": "Compara la posición de los labios en el retrato y en la toma con voz.",
+            "caption": "Compara la posición de los labios en el retrato y en la toma con voz."
           }
         ]
       },
@@ -2860,20 +2336,62 @@
         "type": "capture",
         "items": [
           {
-            "title": "Modo",
-            "file": "33/medias/mode.webp",
-            "w": 1044,
-            "h": 242,
-            "alt": "Milo Standard y una flecha aparecen en la esquina superior derecha de Studio.",
-            "caption": "Elige Standard o Max antes de describir el anuncio."
+            "title": "Duración",
+            "file": "guides-20261225/33/medias/idea-1-0-es.webp",
+            "w": 1228,
+            "h": 690,
+            "alt": "Empieza con diez segundos, seis planos y un formato de 16:9.",
+            "caption": "Empieza con diez segundos, seis planos y un formato de 16:9."
           },
           {
-            "title": "Petición",
-            "file": "33/medias/demande.webp",
-            "w": 2100,
-            "h": 532,
-            "alt": "Se pide un anuncio de nueve segundos en tres planos para un refresco de naranja.",
-            "caption": "La petición de ejemplo se dirige a quienes patinan en monopatín y destaca la frescura del refresco. Envíala con la flecha."
+            "title": "Idea",
+            "file": "guides-20261225/33/medias/idea-1-1-es.webp",
+            "w": 1150,
+            "h": 646,
+            "alt": "Describe la carrera hacia el último tren. El signo más agrega imágenes de referencia.",
+            "caption": "Describe la carrera hacia el último tren. El signo más agrega imágenes de referencia.",
+            "focus": [
+              23.757,
+              19.598,
+              67.6,
+              29.102
+            ]
+          },
+          {
+            "title": "Planos",
+            "file": "guides-20261225/33/medias/answer-1-2-es.webp",
+            "w": 1228,
+            "h": 690,
+            "alt": "Lee los seis planos en orden y acepta la propuesta de Milo.",
+            "caption": "Lee los seis planos en orden y acepta la propuesta de Milo.",
+            "focus": [
+              78.469,
+              63.565,
+              15.57,
+              11.594
+            ]
+          },
+          {
+            "title": "Precio del tablero",
+            "file": "guides-20261225/33/medias/script-1-3-es.webp",
+            "w": 1198,
+            "h": 674,
+            "alt": "Revisa el precio de dibujar el tablero completo antes de continuar.",
+            "caption": "Revisa el precio de dibujar el tablero completo antes de continuar.",
+            "focus": [
+              24.641,
+              74.866,
+              69.232,
+              13.947
+            ]
+          },
+          {
+            "title": "Seis viñetas",
+            "file": "guides-20261225/33/medias/board-1-4-es.webp",
+            "w": 1124,
+            "h": 978,
+            "alt": "Las seis imágenes forman un solo tablero guardado.",
+            "caption": "Las seis imágenes forman un solo tablero guardado."
           }
         ]
       }
@@ -2883,20 +2401,68 @@
         "type": "capture",
         "items": [
           {
-            "title": "Planos",
-            "file": "33/medias/plans.webp",
-            "w": 1178,
-            "h": 294,
-            "alt": "La lista empieza con el sorbo. Luego la patinadora levanta la lata. El primer plano del producto aparece al final.",
-            "caption": "Tres planos de tres segundos suman nueve segundos. El primer plano del producto lleva el número 3."
+            "title": "Primer corte",
+            "file": "guides-20261225/33/medias/cut-2-0-es.webp",
+            "w": 1150,
+            "h": 646,
+            "alt": "Ahora el primer plano dura 2,5 segundos y el segundo dura un segundo.",
+            "caption": "Ahora el primer plano dura 2,5 segundos y el segundo dura un segundo.",
+            "focus": [
+              40.139,
+              73.437,
+              5.565,
+              21.672
+            ]
           },
           {
-            "title": "Cambio de orden",
-            "file": "33/medias/deplacer.webp",
-            "w": 2094,
-            "h": 476,
-            "alt": "Un mensaje nuevo pide colocar el plano 3 al principio y devolver el storyboard actualizado.",
-            "caption": "Para empezar con el detalle del producto, pídele a Milo que coloque el plano 3 en primer lugar."
+            "title": "Selección",
+            "file": "guides-20261225/33/medias/two-2-1-es.webp",
+            "w": 1126,
+            "h": 1002,
+            "alt": "Los planos 3 y 5 están seleccionados. Usa el signo más para agregar otra viñeta.",
+            "caption": "Los planos 3 y 5 están seleccionados. Usa el signo más para agregar otra viñeta."
+          },
+          {
+            "title": "Retoque",
+            "file": "guides-20261225/33/medias/review-2-2-es.webp",
+            "w": 1172,
+            "h": 660,
+            "alt": "Una instrucción común se aplica a los dos planos seleccionados.",
+            "caption": "Una instrucción común se aplica a los dos planos seleccionados.",
+            "focus": [
+              22.969,
+              41.061,
+              70.768,
+              31.121
+            ]
+          },
+          {
+            "title": "Precio del retoque",
+            "file": "guides-20261225/33/medias/review-2-3-es.webp",
+            "w": 1148,
+            "h": 646,
+            "alt": "El precio incluye dos viñetas. En el ejemplo no se solicitó el retoque.",
+            "caption": "El precio incluye dos viñetas. En el ejemplo no se solicitó el retoque.",
+            "focus": [
+              21.359,
+              73.777,
+              72.247,
+              14.551
+            ]
+          },
+          {
+            "title": "Diálogo",
+            "file": "guides-20261225/33/medias/cue-2-4-es.webp",
+            "w": 1200,
+            "h": 676,
+            "alt": "En el plano 2, agrega el personaje, la frase y el silbato. Guarda el guion.",
+            "caption": "En el plano 2, agrega el personaje, la frase y el silbato. Guarda el guion.",
+            "focus": [
+              24.767,
+              32.012,
+              69.117,
+              48.876
+            ]
           }
         ]
       }
@@ -2906,44 +2472,70 @@
         "type": "capture",
         "items": [
           {
-            "title": "Después",
-            "file": "33/medias/revision.webp",
-            "w": 1178,
-            "h": 304,
-            "alt": "El primer plano de la lata aparece ahora al principio. Le siguen el sorbo y el gesto hacia la cámara.",
-            "caption": "En esta respuesta simulada, la lata pasa del plano 3 al plano 1. La duración total sigue siendo de nueve segundos."
+            "title": "Prompt",
+            "file": "guides-20261225/33/medias/export-3-0-es.webp",
+            "w": 1044,
+            "h": 588,
+            "alt": "La segunda línea vincula las palabras y el silbato al intervalo de 2,5 a 3,5 segundos.",
+            "caption": "La segunda línea vincula las palabras y el silbato al intervalo de 2,5 a 3,5 segundos."
           },
           {
-            "title": "Comparar",
-            "file": "33/medias/ordre.webp",
-            "w": 2074,
-            "h": 948,
-            "alt": "La conversación muestra las dos versiones de la lista separadas por una petición de cambio.",
-            "caption": "Identifica el plano por su contenido. Los otros números también cambian."
+            "title": "Referencia",
+            "file": "guides-20261225/33/medias/export-3-1-es.webp",
+            "w": 1148,
+            "h": 1042,
+            "alt": "El tablero cuenta como una referencia. Este ejemplo usa HappyWan a 720p.",
+            "caption": "El tablero cuenta como una referencia. Este ejemplo usa HappyWan a 720p."
           },
           {
-            "title": "Referencias",
-            "file": "33/medias/ordre-illustre.jpg",
-            "w": 1280,
-            "h": 1080,
-            "alt": "Una lata gira sobre un fondo azul. Debajo, una patinadora bebe y acerca la lata a la cámara.",
-            "caption": "Estas tres imágenes proceden de dos tomas ya existentes. Ilustran el nuevo orden propuesto en el texto."
+            "title": "Abrir en Create",
+            "file": "guides-20261225/33/medias/export-3-2-es.webp",
+            "w": 1290,
+            "h": 726,
+            "alt": "Este botón transfiere los ajustes. El video aún no se genera.",
+            "caption": "Este botón transfiere los ajustes. El video aún no se genera.",
+            "focus": [
+              54.264,
+              52.893,
+              33.798,
+              12.948
+            ]
           },
           {
-            "title": "Lámina",
-            "file": "33/medias/planche.webp",
-            "w": 1188,
-            "h": 408,
-            "alt": "Storyboard in images aparece debajo del último plano.",
-            "caption": "Para pedir una lámina ilustrada, selecciona Storyboard in images si aparece debajo de la respuesta."
+            "title": "En Create",
+            "file": "guides-20261225/33/medias/detail-3-3-es.webp",
+            "w": 1460,
+            "h": 822,
+            "alt": "La referencia aparece debajo del prompt. Revisa la duración, la resolución y el formato.",
+            "caption": "La referencia aparece debajo del prompt. Revisa la duración, la resolución y el formato.",
+            "focus": [
+              10.548,
+              51.533,
+              12.849,
+              12.652
+            ]
           },
           {
-            "title": "Presupuesto",
-            "file": "33/medias/devis.webp",
-            "w": 2082,
-            "h": 500,
-            "alt": "El campo del mensaje ahora contiene una petición de presupuesto para ilustrar el storyboard.",
-            "caption": "El botón prepara un mensaje. Envíalo para obtener un presupuesto y verifica el precio antes de confirmar."
+            "title": "Precio del video",
+            "file": "guides-20261225/33/medias/detail-3-4-es.webp",
+            "w": 1326,
+            "h": 746,
+            "alt": "El video tiene su propio precio. Revísalo antes de seleccionar Generar.",
+            "caption": "El video tiene su propio precio. Revísalo antes de seleccionar Generar.",
+            "focus": [
+              57.421,
+              60,
+              31.418,
+              13.941
+            ]
+          },
+          {
+            "title": "45 segundos",
+            "file": "guides-20261225/33/medias/long-3-5-es.webp",
+            "w": 1964,
+            "h": 284,
+            "alt": "Para una historia más larga, divide los 45 segundos en tres tableros de 15 segundos. Aprueba uno a la vez.",
+            "caption": "Para una historia más larga, divide los 45 segundos en tres tableros de 15 segundos. Aprueba uno a la vez."
           }
         ]
       }
@@ -4223,6 +3815,1209 @@
             "h": 516,
             "alt": "Borrador de un mensaje que pide dividir los 53 segundos restantes en capítulos.",
             "caption": "Con 3,5 segundos útiles por plano, pídele a Milo que distribuya los 53 segundos restantes en capítulos. Indica que primero quieres una lista de planos."
+          }
+        ]
+      }
+    ]
+  },
+  "01": {
+    "1": [
+      {
+        "type": "capture",
+        "items": [
+          {
+            "title": "Crear · menú izquierdo",
+            "file": "01/medias/guide-v08-start.webp",
+            "w": 3840,
+            "h": 2160,
+            "alt": "Create está en la parte superior del menú izquierdo.",
+            "caption": "Create está en la parte superior del menú izquierdo.",
+            "focus": [
+              0.391,
+              2.083,
+              4.766,
+              7.546
+            ]
+          },
+          {
+            "title": "Video · pestaña superior",
+            "file": "01/medias/guide-v08-start.webp",
+            "w": 3840,
+            "h": 2160,
+            "alt": "Video es la primera pestaña, antes de Image y Audio.",
+            "caption": "Video es la primera pestaña, antes de Image y Audio.",
+            "focus": [
+              7.5,
+              0,
+              5.365,
+              5.093
+            ]
+          },
+          {
+            "title": "Crear · modo del editor",
+            "file": "01/medias/guide-v08-start.webp",
+            "w": 3840,
+            "h": 2160,
+            "alt": "El modo Create está seleccionado junto a Modify y Extend.",
+            "caption": "El modo Create está seleccionado junto a Modify y Extend.",
+            "focus": [
+              67.734,
+              48.889,
+              3.542,
+              4.63
+            ]
+          },
+          {
+            "title": "Elegir un modelo",
+            "file": "01/medias/guide-v08-start.webp",
+            "w": 3840,
+            "h": 2160,
+            "alt": "El nombre debajo del texto abre el selector de modelos.",
+            "caption": "El nombre debajo del texto abre el selector de modelos.",
+            "focus": [
+              8.464,
+              68.657,
+              10.312,
+              4.167
+            ]
+          },
+          {
+            "title": "Referencias",
+            "file": "01/medias/guide-v08-start.webp",
+            "w": 3840,
+            "h": 2160,
+            "alt": "References está debajo del texto, a la derecha del modelo.",
+            "caption": "References está debajo del texto, a la derecha del modelo.",
+            "focus": [
+              24.271,
+              68.194,
+              6.172,
+              5.093
+            ]
+          },
+          {
+            "title": "Ajustes de video",
+            "file": "01/medias/guide-v08-full.webp",
+            "w": 3840,
+            "h": 2160,
+            "alt": "Duration, Resolution, Format, Audio y Outputs se encuentran debajo del texto.",
+            "caption": "Duration, Resolution, Format, Audio y Outputs se encuentran debajo del texto.",
+            "focus": [
+              7.5,
+              81.389,
+              22.604,
+              5.093
+            ]
+          },
+          {
+            "title": "Número de resultados",
+            "file": "01/medias/guide-v08-full.webp",
+            "w": 3840,
+            "h": 2160,
+            "alt": "1x corresponde a un solo video.",
+            "caption": "1x corresponde a un solo video.",
+            "focus": [
+              27.656,
+              81.389,
+              2.448,
+              5.093
+            ]
+          }
+        ]
+      }
+    ],
+    "2": [
+      {
+        "type": "capture",
+        "items": [
+          {
+            "title": "Prompt",
+            "file": "01/medias/guide-v08-start.webp",
+            "w": 3840,
+            "h": 2160,
+            "alt": "Prompt permite escribir tu propia descripción.",
+            "caption": "Prompt permite escribir tu propia descripción.",
+            "focus": [
+              8.594,
+              48.657,
+              3.125,
+              5.093
+            ]
+          },
+          {
+            "title": "Asistente de IA",
+            "file": "01/medias/guide-v08-start.webp",
+            "w": 3840,
+            "h": 2160,
+            "alt": "AI assistant abre la conversación con Milo.",
+            "caption": "AI assistant abre la conversación con Milo.",
+            "focus": [
+              13.021,
+              48.657,
+              4.609,
+              5.093
+            ]
+          },
+          {
+            "title": "Mensaje a Milo",
+            "file": "01/medias/guide-v08-milo.webp",
+            "w": 3840,
+            "h": 2160,
+            "alt": "Escribe tu idea en Message Milo. El precio de Generate es el del video.",
+            "caption": "Escribe tu idea en Message Milo. El precio de Generate es el del video.",
+            "focus": [
+              8.464,
+              60.463,
+              70.443,
+              2.269
+            ]
+          },
+          {
+            "title": "Enviar a Milo",
+            "file": "01/medias/guide-v08-idea.webp",
+            "w": 3840,
+            "h": 2160,
+            "alt": "Envía tu idea con la flecha de la esquina inferior derecha del mensaje.",
+            "caption": "Envía tu idea con la flecha de la esquina inferior derecha del mensaje.",
+            "focus": [
+              76.432,
+              68.889,
+              2.474,
+              4.398
+            ]
+          },
+          {
+            "title": "View prompt · leer",
+            "file": "01/medias/guide-v08-proposal.webp",
+            "w": 3840,
+            "h": 2160,
+            "alt": "View prompt muestra el texto que propone Milo.",
+            "caption": "View prompt muestra el texto que propone Milo.",
+            "focus": [
+              65.833,
+              81.528,
+              6.979,
+              4.398
+            ]
+          },
+          {
+            "title": "Use prompt · usar",
+            "file": "01/medias/guide-v08-prompt.webp",
+            "w": 3840,
+            "h": 2160,
+            "alt": "Use prompt lleva el texto al editor. Aún puedes modificarlo.",
+            "caption": "Use prompt lleva el texto al editor. Aún puedes modificarlo.",
+            "focus": [
+              73.464,
+              81.528,
+              5.573,
+              4.398
+            ]
+          }
+        ]
+      }
+    ],
+    "3": [
+      {
+        "type": "capture",
+        "items": [
+          {
+            "title": "Generar · precio",
+            "file": "01/medias/guide-v08-full.webp",
+            "w": 3840,
+            "h": 2160,
+            "alt": "Revisa el monto de este borrador cada vez que cambies los ajustes.",
+            "caption": "Revisa el monto de este borrador cada vez que cambies los ajustes.",
+            "focus": [
+              66.328,
+              81.389,
+              13.542,
+              5.093
+            ]
+          },
+          {
+            "title": "En curso · demo",
+            "file": "01/medias/guide-v08-process.webp",
+            "w": 3840,
+            "h": 2160,
+            "alt": "Processing indica que el video se está creando. Elapsed muestra el tiempo transcurrido.",
+            "caption": "Processing indica que el video se está creando. Elapsed muestra el tiempo transcurrido.",
+            "focus": [
+              83.203,
+              8.102,
+              14.401,
+              14.398
+            ]
+          }
+        ]
+      }
+    ],
+    "4": [
+      {
+        "type": "capture",
+        "items": [
+          {
+            "title": "Actividad · galería derecha",
+            "file": "01/medias/guide-v08-result.webp",
+            "w": 3840,
+            "h": 2160,
+            "alt": "En el panel derecho, Activity reúne tus videos. Haz clic en una miniatura para verla.",
+            "caption": "En el panel derecho, Activity reúne tus videos. Haz clic en una miniatura para verla.",
+            "focus": [
+              83.203,
+              0,
+              2.839,
+              5.093
+            ]
+          },
+          {
+            "title": "Miniatura del resultado",
+            "file": "01/medias/guide-v08-result.webp",
+            "w": 3840,
+            "h": 2160,
+            "alt": "La primera miniatura muestra el dinosaurio que aparece en el reproductor.",
+            "caption": "La primera miniatura muestra el dinosaurio que aparece en el reproductor.",
+            "focus": [
+              83.203,
+              8.102,
+              14.401,
+              14.398
+            ]
+          },
+          {
+            "title": "Descargar · debajo del video",
+            "file": "01/medias/guide-v08-result.webp",
+            "w": 3840,
+            "h": 2160,
+            "alt": "Usa la flecha hacia abajo. La flecha diagonal abre el visor.",
+            "caption": "Usa la flecha hacia abajo. La flecha diagonal abre el visor.",
+            "focus": [
+              45.365,
+              41.574,
+              2.865,
+              5.093
+            ]
+          },
+          {
+            "title": "Medios · menú izquierdo",
+            "file": "01/medias/guide-v08-media.webp",
+            "w": 3840,
+            "h": 2160,
+            "alt": "Media está debajo de Create, en el menú lateral.",
+            "caption": "Media está debajo de Create, en el menú lateral.",
+            "focus": [
+              0.391,
+              10.787,
+              4.766,
+              7.546
+            ]
+          },
+          {
+            "title": "Media → Videos",
+            "file": "01/medias/guide-v08-media.webp",
+            "w": 3840,
+            "h": 2160,
+            "alt": "En Media, abre Videos para encontrar el video del dinosaurio.",
+            "caption": "En Media, abre Videos para encontrar el video del dinosaurio.",
+            "focus": [
+              14.661,
+              2.685,
+              5,
+              3.472
+            ]
+          },
+          {
+            "title": "Recientes · reutilizar un video",
+            "file": "01/medias/guide-v08-result.webp",
+            "w": 3840,
+            "h": 2160,
+            "alt": "Recents te permite elegir un video y revisar su función antes de adjuntarlo.",
+            "caption": "Recents te permite elegir un video y revisar su función antes de adjuntarlo.",
+            "focus": [
+              86.823,
+              0,
+              3.099,
+              5.093
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "02": {
+    "1": [
+      {
+        "type": "capture",
+        "items": [
+          {
+            "title": "Nombre",
+            "file": "02/medias/nom.webp",
+            "w": 1180,
+            "h": 920,
+            "alt": "MAGI-2 aparece debajo del campo Prompt, a la izquierda de References.",
+            "caption": "Haz clic en el nombre del modelo activo, en este caso MAGI-2."
+          },
+          {
+            "title": "Búsqueda",
+            "file": "02/medias/recherche.webp",
+            "w": 1356,
+            "h": 1000,
+            "alt": "Al buscar HappyWan aparecen dos filas. Cada precio corresponde a un plano de cuatro segundos en 1080p con sonido.",
+            "caption": "Aquí las dos estimaciones usan los mismos ajustes. Haz clic en la primera fila para elegir HappyWan."
+          },
+          {
+            "title": "Selección",
+            "file": "02/medias/version.webp",
+            "w": 1180,
+            "h": 920,
+            "alt": "Debajo de Prompt, el botón del modelo ahora muestra HappyWan. Aparece la opción Variant.",
+            "caption": "HappyWan ha sustituido a MAGI-2. El plano sigue configurado en 4 s y 1080p."
+          }
+        ]
+      }
+    ],
+    "2": [
+      {
+        "type": "capture",
+        "items": [
+          {
+            "title": "Resolución",
+            "file": "02/medias/resolution.webp",
+            "w": 1180,
+            "h": 920,
+            "alt": "El menú abierto encima del botón 1080p también ofrece 480p y 720p.",
+            "caption": "Con esta versión puedes pasar de 1080p a 720p."
+          },
+          {
+            "title": "Ajustes",
+            "file": "02/medias/choix.webp",
+            "w": 1180,
+            "h": 422,
+            "alt": "Debajo de HappyWan se ven 8 s, 720p, el formato vertical 9:16 y el sonido activado.",
+            "caption": "Aquí cambiamos la duración a 8 s y mantenemos el formato vertical."
+          }
+        ]
+      }
+    ],
+    "3": [
+      {
+        "type": "capture",
+        "items": [
+          {
+            "title": "Referencias",
+            "file": "02/medias/references.webp",
+            "w": 1840,
+            "h": 536,
+            "alt": "En References, la primera fila incluye Images, Videos y Audio. Debajo aparecen First frame y Last frame.",
+            "caption": "Para fijar el primer fotograma, elige First frame. Para orientar el estilo, usa Images."
+          },
+          {
+            "title": "Milo",
+            "file": "02/medias/milo.webp",
+            "w": 1320,
+            "h": 720,
+            "alt": "La pestaña AI assistant está abierta. Junto a Milo Lite se lee «for HappyWan». En Message Milo hay una idea para un vuelo con traje de alas.",
+            "caption": "El nombre junto a Milo indica para qué modelo va a preparar el texto."
+          }
+        ]
+      }
+    ],
+    "4": [
+      {
+        "type": "match",
+        "still": "02/medias/depart.jpg",
+        "poster": "02/medias/prise.jpg",
+        "movie": "02/medias/prise.mp4",
+        "ratio": "9/16",
+        "left": "Sobre las crestas",
+        "right": "Plano completo · 8 s",
+        "stillAlt": "Un piloto con un traje de alas rojo pasa entre dos crestas rocosas.",
+        "alt": "La cámara sigue al piloto mientras desciende hacia un auto de rally.",
+        "caption": "Sigue la carretera que pasa por debajo del piloto. El auto aparece en la curva."
+      }
+    ]
+  },
+  "03": {
+    "1": [
+      {
+        "type": "capture",
+        "items": [
+          {
+            "title": "Borrador",
+            "file": "03/medias/brouillon.webp",
+            "w": 2658,
+            "h": 1828,
+            "alt": "El plano de la grúa ya está en el reproductor. El botón Generate y su precio están abajo a la derecha, debajo de Prompt.",
+            "caption": "El reproductor muestra una toma anterior. El botón indica cuánto costaría una nueva."
+          },
+          {
+            "title": "Milo",
+            "file": "03/medias/milo.webp",
+            "w": 1436,
+            "h": 702,
+            "alt": "El campo Message Milo contiene una petición sencilla para poner en marcha una grúa en una gasolinera.",
+            "caption": "En AI assistant, cuéntale tu idea a Milo para que prepare el texto."
+          }
+        ]
+      }
+    ],
+    "2": [
+      {
+        "type": "capture",
+        "items": [
+          {
+            "title": "Ajustes",
+            "file": "03/medias/reglages.webp",
+            "w": 1136,
+            "h": 374,
+            "alt": "La fila de ajustes muestra 7 s, 720p, 16:9, sonido activado y un solo video.",
+            "caption": "Aquí se pide un video de 7 s en 720p con sonido."
+          },
+          {
+            "title": "Precio",
+            "file": "03/medias/devis.webp",
+            "w": 710,
+            "h": 204,
+            "alt": "El botón Generate muestra 1,57 USD para este borrador en 720p.",
+            "caption": "Anota el monto a la derecha de Generate. Deja el botón sin presionar mientras comparas los precios."
+          }
+        ]
+      }
+    ],
+    "3": [
+      {
+        "type": "capture",
+        "items": [
+          {
+            "title": "Menú",
+            "file": "03/medias/menu.webp",
+            "w": 1136,
+            "h": 660,
+            "alt": "La resolución actual es 720p. El menú también ofrece 480p y 1080p.",
+            "caption": "Para esta prueba, elige 480p en lugar de 720p."
+          },
+          {
+            "title": "480p",
+            "file": "03/medias/comparaison.webp",
+            "w": 2670,
+            "h": 182,
+            "alt": "En 480p, esta toma de 7 s cuesta 0,77 USD. El formato, el sonido y el número de videos se mantienen.",
+            "caption": "Solo ha cambiado la resolución. Mira el total al final de la fila."
+          },
+          {
+            "title": "Precio",
+            "file": "03/medias/autre.webp",
+            "w": 710,
+            "h": 204,
+            "alt": "El botón Generate ahora muestra 0,77 USD para este borrador en 480p.",
+            "caption": "En este caso, el precio es más bajo en 480p."
+          },
+          {
+            "title": "Volver a 720p",
+            "file": "03/medias/initial.webp",
+            "w": 2670,
+            "h": 182,
+            "alt": "Al volver a 720p, se ven de nuevo los 7 s, el formato 16:9, el sonido activado y el total inicial de 1,57 USD.",
+            "caption": "Vuelve a aparecer el primer monto. No se ha generado ningún video nuevo."
+          }
+        ]
+      }
+    ]
+  },
+  "04": {
+    "1": [
+      {
+        "type": "capture",
+        "items": [
+          {
+            "title": "Videos",
+            "file": "04/medias/videos.webp",
+            "w": 1134,
+            "h": 684,
+            "alt": "La sección Media está seleccionada en la barra izquierda y Videos está activo arriba. En la primera miniatura aparecen los dos dragones.",
+            "caption": "En Media, elige Videos en la parte superior para ver solo los videos."
+          },
+          {
+            "title": "Miniatura",
+            "file": "04/medias/vignette.webp",
+            "w": 460,
+            "h": 364,
+            "alt": "Debajo de los dos dragones se lee On-Three.mp4. La duración de 0:26 aparece abajo a la derecha y la casilla de selección, arriba a la izquierda.",
+            "caption": "Haz clic en la imagen de los dragones para abrir la toma de 26 s. La casilla de arriba a la izquierda sirve para seleccionarla."
+          },
+          {
+            "title": "Todos los medios",
+            "file": "04/medias/medias.webp",
+            "w": 2052,
+            "h": 684,
+            "alt": "Con All seleccionado, aparece una foto de la navegante entre los dos primeros videos.",
+            "caption": "Con All, la biblioteca muestra también las fotos."
+          }
+        ]
+      }
+    ],
+    "2": [
+      {
+        "type": "capture",
+        "items": [
+          {
+            "title": "Reproductor",
+            "file": "04/medias/lecteur.webp",
+            "w": 2036,
+            "h": 1672,
+            "alt": "En el segundo 0:13, el pequeño dragón dorado acerca la frente a la del grande. La barra de reproducción está debajo de la imagen.",
+            "caption": "A mitad del video, los dos dragones se tocan. Arrastra el cabezal de reproducción hacia el final."
+          },
+          {
+            "title": "Final del plano",
+            "file": "04/medias/passage.webp",
+            "w": 2036,
+            "h": 1672,
+            "alt": "El reproductor marca 0:24 de 0:26. El dragón pequeño ha retrocedido y los dos se miran de frente.",
+            "caption": "En 0:24, reproduce el video con sonido para oír la última frase."
+          }
+        ]
+      }
+    ],
+    "3": [
+      {
+        "type": "capture",
+        "items": [
+          {
+            "title": "Descargar",
+            "file": "04/medias/original.webp",
+            "w": 752,
+            "h": 588,
+            "alt": "La opción Download original aparece debajo de On-Three.mp4, a la izquierda de Share.",
+            "caption": "Download original descarga el archivo en tu dispositivo."
+          },
+          {
+            "title": "Ubicación",
+            "file": "04/medias/actions.webp",
+            "w": 2828,
+            "h": 2048,
+            "alt": "El enlace Download original está debajo del reproductor, abajo a la izquierda. Save to Media aparece en la columna derecha.",
+            "caption": "El botón Save to Media de la derecha conserva la toma en tu biblioteca."
+          }
+        ]
+      },
+      {
+        "type": "match",
+        "still": "04/medias/depart.jpg",
+        "poster": "04/medias/prise.jpg",
+        "movie": "04/medias/prise.mp4",
+        "ratio": "16/9",
+        "left": "Referencia · 0:13",
+        "right": "Toma completa · 26 s",
+        "stillAlt": "La frente del dragón pequeño toca la del grande.",
+        "alt": "On Three. Un dragón dorado se acerca a otro más grande y luego retrocede para contestarle.",
+        "caption": "Avanza hasta 0:24 en esta vista previa. Se oye «Two» justo antes del final."
+      }
+    ]
+  },
+  "05": {
+    "2": [
+      {
+        "type": "capture",
+        "items": [
+          {
+            "title": "Ajustes",
+            "file": "05/medias/reglages.webp",
+            "w": 1120,
+            "h": 800,
+            "alt": "Debajo de Prompt, el nombre del modelo aparece a la izquierda de References. Más abajo se ven Portrait 4:5, 2K y 1 imagen.",
+            "caption": "No hay fotos adjuntas en References. Los ajustes de la portada aparecen justo debajo."
+          },
+          {
+            "title": "Formato",
+            "file": "05/medias/format.webp",
+            "w": 1100,
+            "h": 930,
+            "alt": "La lista de formatos está abierta encima de Square 1:1. La opción Portrait 4:5 se ve al final de la lista.",
+            "caption": "Abre el formato actual y desplázate por la lista hasta Portrait 4:5."
+          },
+          {
+            "title": "Ayuda de Milo",
+            "file": "05/medias/milo.webp",
+            "w": 1560,
+            "h": 808,
+            "alt": "La pestaña AI assistant está seleccionada. El campo Message Milo contiene una idea para una portada y los ajustes siguen a la vista.",
+            "caption": "En AI assistant, cuéntale tu idea a Milo con tus propias palabras. Puede preparar el prompt para el formato elegido."
+          }
+        ]
+      }
+    ],
+    "4": [
+      {
+        "type": "capture",
+        "items": [
+          {
+            "title": "Descargar",
+            "file": "05/medias/telecharger.webp",
+            "w": 1212,
+            "h": 1080,
+            "alt": "La vista previa muestra a dos niños que cosen una luna de papel. El botón Download original está debajo de la imagen, a la izquierda.",
+            "caption": "Haz clic en la miniatura en Activity para abrir la vista previa. Download original guarda el archivo en tu dispositivo."
+          },
+          {
+            "title": "Ver la portada",
+            "file": "05/medias/lune.jpg",
+            "w": 960,
+            "h": 1200,
+            "alt": "Dos niños en un barco de papel cosen una luna turquesa con hilo rojo. La parte superior de la portada es de un solo color.",
+            "caption": "La parte superior de la portada queda libre para añadir el título al maquetarla."
+          }
+        ]
+      }
+    ]
+  },
+  "06": {
+    "1": [
+      {
+        "type": "capture",
+        "items": [
+          {
+            "title": "Vista previa",
+            "file": "06/medias/crayon.webp",
+            "w": 1360,
+            "h": 1140,
+            "alt": "Debajo del cartel NIGHT SIGNAL, el lápiz es el primer icono de la barra de acciones por la izquierda.",
+            "caption": "El lápiz Edit this image añade la imagen que ves a tus referencias y vacía el campo Prompt."
+          },
+          {
+            "title": "Archivo",
+            "file": "06/medias/import.webp",
+            "w": 1552,
+            "h": 970,
+            "alt": "En la ventana References, Upload aparece a la izquierda y Choose from Media a la derecha.",
+            "caption": "Elige Upload para subir un archivo de tu dispositivo o Choose from Media para usar una imagen guardada."
+          },
+          {
+            "title": "Imagen adjunta",
+            "file": "06/medias/original.webp",
+            "w": 1190,
+            "h": 792,
+            "alt": "La miniatura del cartel en inglés aparece en Image 1, justo a la derecha de References. El formato es Portrait 4:5.",
+            "caption": "Antes de escribir la corrección, verifica que la miniatura de Image 1 corresponde al original."
+          }
+        ]
+      }
+    ],
+    "4": [
+      {
+        "type": "capture",
+        "items": [
+          {
+            "title": "Comparar los carteles",
+            "file": "06/medias/affiches.jpg",
+            "w": 1616,
+            "h": 660,
+            "alt": "Tres carteles sobre papel marfil. De izquierda a derecha, NIGHT SIGNAL, SIGNAL NOCTURNE y SEÑAL NOCTURNA. Una onda negra atraviesa cada cartel.",
+            "caption": "Las dos adaptaciones parten del cartel en inglés de la izquierda. Compara los márgenes y los picos de la onda negra."
+          },
+          {
+            "title": "Revisar los títulos",
+            "file": "06/medias/titres.webp",
+            "w": 1604,
+            "h": 376,
+            "alt": "Detalle de los tres títulos. En francés, SIGNAL pasa a la primera línea. En español se ve la virgulilla de la Ñ de SEÑAL.",
+            "caption": "Verifica la posición de SIGNAL en francés y la virgulilla de la Ñ en español. Haz clic para ampliar la comparación."
+          }
+        ]
+      }
+    ]
+  },
+  "07": {
+    "1": [
+      {
+        "type": "capture",
+        "items": [
+          {
+            "title": "Ángulos de cámara",
+            "file": "guides-20261225/07/medias/images-1-0-es.webp",
+            "w": 1376,
+            "h": 774,
+            "alt": "Busca Ángulos de cámara en Escena y reparto.",
+            "caption": "Busca Ángulos de cámara en Escena y reparto.",
+            "focus": [
+              48.343,
+              14.444,
+              46.163,
+              71.059
+            ]
+          },
+          {
+            "title": "Subir",
+            "file": "guides-20261225/07/medias/open-1-1-es.webp",
+            "w": 1170,
+            "h": 658,
+            "alt": "Sube la foto o elige la que guardaste en Medios.",
+            "caption": "Sube la foto o elige la que guardaste en Medios.",
+            "focus": [
+              24.513,
+              54.043,
+              14.974,
+              13.374
+            ]
+          },
+          {
+            "title": "Foto",
+            "file": "guides-20261225/07/medias/loaded-1-2-es.webp",
+            "w": 1320,
+            "h": 742,
+            "alt": "La foto de origen muestra a las dos personas.",
+            "caption": "La foto de origen muestra a las dos personas."
+          }
+        ]
+      }
+    ],
+    "2": [
+      {
+        "type": "capture",
+        "items": [
+          {
+            "title": "Contraplano",
+            "file": "guides-20261225/07/medias/loaded-2-0-es.webp",
+            "w": 1432,
+            "h": 806,
+            "alt": "Contraplano aplica una posición de cámara. La vista es un ejemplo.",
+            "caption": "Contraplano aplica una posición de cámara. La vista es un ejemplo.",
+            "focus": [
+              48.883,
+              50.273,
+              22.416,
+              34.169
+            ]
+          },
+          {
+            "title": "Encuadre",
+            "file": "guides-20261225/07/medias/first-2-1-es.webp",
+            "w": 1368,
+            "h": 770,
+            "alt": "Inclinación completa permite usar el contrapicado.",
+            "caption": "Inclinación completa permite usar el contrapicado.",
+            "focus": [
+              7.895,
+              61.558,
+              84.211,
+              12.468
+            ]
+          },
+          {
+            "title": "Ajustes",
+            "file": "guides-20261225/07/medias/first-2-2-es.webp",
+            "w": 1360,
+            "h": 766,
+            "alt": "Empieza con 92° de rotación, 2° de inclinación y 1,2 de zoom.",
+            "caption": "Empieza con 92° de rotación, 2° de inclinación y 1,2 de zoom.",
+            "focus": [
+              7.647,
+              16.449,
+              84.706,
+              49.347
+            ]
+          }
+        ]
+      }
+    ],
+    "3": [
+      {
+        "type": "capture",
+        "items": [
+          {
+            "title": "Una vista",
+            "file": "guides-20261225/07/medias/first-3-0-es.webp",
+            "w": 1350,
+            "h": 760,
+            "alt": "Deja Generar cuatro vistas sin marcar para obtener una sola imagen.",
+            "caption": "Deja Generar cuatro vistas sin marcar para obtener una sola imagen.",
+            "focus": [
+              47.407,
+              46.316,
+              42.074,
+              7.368
+            ]
+          },
+          {
+            "title": "Precio",
+            "file": "guides-20261225/07/medias/first-3-1-es.webp",
+            "w": 1360,
+            "h": 766,
+            "alt": "Revisa el precio estimado junto a Generar para esta vista.",
+            "caption": "Revisa el precio estimado junto a Generar para esta vista.",
+            "focus": [
+              72.897,
+              62.663,
+              17.118,
+              13.577
+            ]
+          },
+          {
+            "title": "Resultado",
+            "file": "guides-20261225/07/medias/result-3-2-es.webp",
+            "w": 1494,
+            "h": 840,
+            "alt": "En esta toma anterior, la cámara mira sobre el hombro de él.",
+            "caption": "En esta toma anterior, la cámara mira sobre el hombro de él."
+          }
+        ]
+      }
+    ],
+    "4": [
+      {
+        "type": "capture",
+        "items": [
+          {
+            "title": "Descargar",
+            "file": "guides-20261225/07/medias/result-4-0-es.webp",
+            "w": 1240,
+            "h": 698,
+            "alt": "La flecha de descarga guarda la primera vista.",
+            "caption": "La flecha de descarga guarda la primera vista.",
+            "focus": [
+              84.839,
+              65.616,
+              6.452,
+              11.461
+            ]
+          },
+          {
+            "title": "Rotación",
+            "file": "guides-20261225/07/medias/second-4-1-es.webp",
+            "w": 1350,
+            "h": 760,
+            "alt": "Conserva la foto y ajusta la rotación a 272°.",
+            "caption": "Conserva la foto y ajusta la rotación a 272°.",
+            "focus": [
+              7.259,
+              35.263,
+              85.333,
+              13.684
+            ]
+          },
+          {
+            "title": "Otro lado",
+            "file": "guides-20261225/07/medias/other-4-2-es.webp",
+            "w": 1494,
+            "h": 840,
+            "alt": "Mira por encima del hombro de ella. Los clientes no se veían en la foto original.",
+            "caption": "Mira por encima del hombro de ella. Los clientes no se veían en la foto original."
+          }
+        ]
+      }
+    ]
+  },
+  "08": {
+    "1": [
+      {
+        "type": "capture",
+        "items": [
+          {
+            "title": "Imagen",
+            "file": "guides-20261225/08/medias/open-1-0-es.webp",
+            "w": 1140,
+            "h": 642,
+            "alt": "Elige Imagen para recortar una foto.",
+            "caption": "Elige Imagen para recortar una foto.",
+            "focus": [
+              31.842,
+              32.461,
+              25.877,
+              16.199
+            ]
+          },
+          {
+            "title": "Herramienta",
+            "file": "guides-20261225/08/medias/images-1-1-es.webp",
+            "w": 1512,
+            "h": 536,
+            "alt": "Busca Quitar fondo de imagen en Acabado con el filtro Imagen.",
+            "caption": "Busca Quitar fondo de imagen en Acabado con el filtro Imagen.",
+            "focus": [
+              10.185,
+              17.873,
+              84.815,
+              33.918
+            ]
+          },
+          {
+            "title": "Importar",
+            "file": "guides-20261225/08/medias/open-1-2-es.webp",
+            "w": 1044,
+            "h": 588,
+            "alt": "Importa un archivo o elige una imagen de Medios.",
+            "caption": "Importa un archivo o elige una imagen de Medios.",
+            "focus": [
+              20.307,
+              44.626,
+              28.544,
+              19.048
+            ]
+          },
+          {
+            "title": "Precio",
+            "file": "guides-20261225/08/medias/ready-1-3-es.webp",
+            "w": 1020,
+            "h": 574,
+            "alt": "El total corresponde a una imagen. El procesamiento aún no empieza.",
+            "caption": "El total corresponde a una imagen. El procesamiento aún no empieza.",
+            "focus": [
+              12.549,
+              34.739,
+              58.431,
+              16.411
+            ]
+          }
+        ]
+      }
+    ],
+    "2": [
+      {
+        "type": "capture",
+        "items": [
+          {
+            "title": "Transparente",
+            "file": "guides-20261225/08/medias/ready-2-0-es.webp",
+            "w": 1010,
+            "h": 568,
+            "alt": "Elige el patrón de cuadros para conservar la transparencia alrededor del sujeto.",
+            "caption": "Elige el patrón de cuadros para conservar la transparencia alrededor del sujeto.",
+            "focus": [
+              20.99,
+              31.092,
+              11.149,
+              18.31
+            ]
+          },
+          {
+            "title": "Color sólido",
+            "file": "guides-20261225/08/medias/solid-2-1-es.webp",
+            "w": 1010,
+            "h": 568,
+            "alt": "Si eliges esta muestra, el verde quedará en la foto.",
+            "caption": "Si eliges esta muestra, el verde quedará en la foto.",
+            "focus": [
+              60.337,
+              30.387,
+              11.149,
+              18.31
+            ]
+          },
+          {
+            "title": "PNG",
+            "file": "guides-20261225/08/medias/ready-2-2-es.webp",
+            "w": 994,
+            "h": 560,
+            "alt": "Vuelve a Transparente. Verifica el PNG y el precio antes de empezar.",
+            "caption": "Vuelve a Transparente. Verifica el PNG y el precio antes de empezar.",
+            "focus": [
+              17.103,
+              63,
+              59.96,
+              18.571
+            ]
+          }
+        ]
+      }
+    ],
+    "3": [
+      {
+        "type": "capture",
+        "items": [
+          {
+            "title": "Comparar",
+            "file": "guides-20261225/08/medias/split48-3-0-es.webp",
+            "w": 2180,
+            "h": 1226,
+            "alt": "El separador muestra el original de un lado y el recorte del otro.",
+            "caption": "El separador muestra el original de un lado y el recorte del otro."
+          },
+          {
+            "title": "Cabello",
+            "file": "guides-20261225/08/medias/split16-3-1-es.webp",
+            "w": 1440,
+            "h": 810,
+            "alt": "Observa el espacio entre los cabellos sueltos y el casco.",
+            "caption": "Observa el espacio entre los cabellos sueltos y el casco."
+          },
+          {
+            "title": "Descargar",
+            "file": "guides-20261225/08/medias/result-3-2-es.webp",
+            "w": 1206,
+            "h": 678,
+            "alt": "Usa Descargar PNG para conservar la transparencia.",
+            "caption": "Usa Descargar PNG para conservar la transparencia.",
+            "focus": [
+              69.585,
+              24.248,
+              25.771,
+              15.339
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "09": {
+    "1": [
+      {
+        "type": "capture",
+        "items": [
+          {
+            "title": "Herramienta",
+            "file": "guides-20261225/09/medias/images-1-0-es.webp",
+            "w": 1560,
+            "h": 878,
+            "alt": "Elige Ampliar imagen con el filtro Imagen.",
+            "caption": "Elige Ampliar imagen con el filtro Imagen.",
+            "focus": [
+              8.949,
+              39.613,
+              82.205,
+              20.706
+            ]
+          },
+          {
+            "title": "Importar",
+            "file": "guides-20261225/09/medias/open-1-1-es.webp",
+            "w": 1144,
+            "h": 644,
+            "alt": "Usa Importar para elegir un archivo de tu dispositivo.",
+            "caption": "Usa Importar para elegir un archivo de tu dispositivo.",
+            "focus": [
+              18.531,
+              40.124,
+              26.049,
+              20.031
+            ]
+          },
+          {
+            "title": "Dimensiones",
+            "file": "guides-20261225/09/medias/loaded-1-2-es.webp",
+            "w": 1180,
+            "h": 664,
+            "alt": "El original mide 2816 × 1584 píxeles.",
+            "caption": "El original mide 2816 × 1584 píxeles."
+          },
+          {
+            "title": "Zoom",
+            "file": "guides-20261225/09/medias/window-1-3-es.webp",
+            "w": 1496,
+            "h": 842,
+            "alt": "El visor está al 100 %. El archivo conserva su tamaño.",
+            "caption": "El visor está al 100 %. El archivo conserva su tamaño.",
+            "focus": [
+              34.505,
+              20,
+              11.23,
+              12.352
+            ]
+          }
+        ]
+      }
+    ],
+    "2": [
+      {
+        "type": "capture",
+        "items": [
+          {
+            "title": "Factor",
+            "file": "guides-20261225/09/medias/loaded-2-0-es.webp",
+            "w": 1020,
+            "h": 574,
+            "alt": "Factor multiplica el ancho y la altura.",
+            "caption": "Factor multiplica el ancho y la altura.",
+            "focus": [
+              20.784,
+              24.46,
+              29.216,
+              18.118
+            ]
+          },
+          {
+            "title": "2×",
+            "file": "guides-20261225/09/medias/size-2-1-es.webp",
+            "w": 1020,
+            "h": 574,
+            "alt": "Elige 2× en el menú Tamaño.",
+            "caption": "Elige 2× en el menú Tamaño.",
+            "focus": [
+              21.765,
+              39.094,
+              56.471,
+              18.118
+            ]
+          },
+          {
+            "title": "Formato",
+            "file": "guides-20261225/09/medias/options-2-2-es.webp",
+            "w": 1112,
+            "h": 626,
+            "alt": "Abre Opciones para revisar el tipo de archivo.",
+            "caption": "Abre Opciones para revisar el tipo de archivo.",
+            "focus": [
+              19.065,
+              36.805,
+              53.597,
+              23.323
+            ]
+          },
+          {
+            "title": "Precio",
+            "file": "guides-20261225/09/medias/loaded-2-3-es.webp",
+            "w": 986,
+            "h": 554,
+            "alt": "El botón muestra el precio para este tamaño.",
+            "caption": "El botón muestra el precio para este tamaño.",
+            "focus": [
+              17.647,
+              63.971,
+              60.446,
+              18.773
+            ]
+          }
+        ]
+      }
+    ],
+    "3": [
+      {
+        "type": "capture",
+        "items": [
+          {
+            "title": "Resultado",
+            "file": "guides-20261225/09/medias/loaded-3-0-es.webp",
+            "w": 1348,
+            "h": 758,
+            "alt": "Resultado y Comparar se activan al terminar el procesamiento.",
+            "caption": "Resultado y Comparar se activan al terminar el procesamiento.",
+            "focus": [
+              25.267,
+              17.203,
+              13.131,
+              13.72
+            ]
+          },
+          {
+            "title": "Detalle al 100 %",
+            "file": "guides-20261225/09/medias/window-3-1-es.webp",
+            "w": 1380,
+            "h": 776,
+            "alt": "Usa las luces de LAST como referencia al revisar el archivo ampliado.",
+            "caption": "Usa las luces de LAST como referencia al revisar el archivo ampliado."
+          },
+          {
+            "title": "Ajustar",
+            "file": "guides-20261225/09/medias/loaded-3-2-es.webp",
+            "w": 1370,
+            "h": 770,
+            "alt": "Ajustar vuelve a mostrar las dimensiones de la imagen.",
+            "caption": "Ajustar vuelve a mostrar las dimensiones de la imagen.",
+            "focus": [
+              37.679,
+              19.273,
+              12.263,
+              13.506
+            ]
           }
         ]
       }

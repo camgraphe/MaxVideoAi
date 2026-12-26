@@ -378,40 +378,42 @@
     "group": "image",
     "slug": "camera-angle",
     "title": "Change the camera angle in a photo",
-    "searchQuestion": "How do I create a new camera angle from a single photo?",
-    "answer": "In **Tools** → **Angle**, upload the photo and rotate it in the **3D Angle Picker**. Adjust the view, then click **Generate**. The new image appears in **Output**.",
+    "searchQuestion": "How do I get two over-the-shoulder views from one photo?",
+    "answer": "Open **Tools → Image → Camera angles**. Start with one photo, choose a view in **Shot explorer** and fine-tune **Rotation**. Save the first result before you switch sides.",
     "steps": [
       {
-        "title": "Choose the photo",
-        "body": "Select a **Model**. Under **Source image**, click **Upload** or **Choose from Media**. If another image is already there, click **Replace**."
+        "title": "Choose the source photo",
+        "body": "Under **Source image**, click **Upload** or **Choose from Media**. For a conversation, use a photo where you can see both people. The original stays in the camera controls."
       },
       {
-        "title": "Position the camera",
-        "body": "Drag the photo horizontally in the **3D Angle Picker**. Under **Camera controls**, fine-tune the angle with **Rotation**, adjust the vertical angle with **Tilt** and frame the shot with **Zoom**."
+        "title": "Set up the first view",
+        "body": "Try **Reverse**, then **Over shoulder**. The example shows how the camera moves. Drag the card in **3D camera** or use the controls for a precise angle.",
+        "more": "To follow the film, choose **Full tilt range** under **Framing**. Set **Tilt** to 2°, **Rotation** to 92° and **Zoom** to 1.2. These values suit this photo. Watch where the camera points as you adjust yours."
       },
       {
         "title": "Generate one view",
-        "body": "To get just the angle you chose, leave **Generate from 4 best angles** unchecked. Check the price and click **Generate**. Wait for processing to finish, then look at **Output**."
+        "body": "Leave **Generate four views** unchecked. Check the estimated price and click **Generate**. When the image appears under **Your new angle**, look over the man’s shoulder toward the woman."
       },
       {
-        "title": "Save the image and switch sides",
-        "body": "Click **Download** at the bottom right of the new image. To get the reverse angle, keep the same **Source image**, change **Rotation** and generate a second view."
+        "title": "Save and reverse the angle",
+        "body": "Click the download arrow. Keep the same photo and change **Rotation** to 272°. Check the price again and generate the reverse view. Now you’re looking over her shoulder.",
+        "more": "Each generation is a separate purchase. Compare the faces, the eyelines and the space between the actors before cutting from one view to the other."
       }
     ],
     "helpTitle": "Troubleshooting",
     "help": [
       [
         "tranche",
-        "The photo almost disappears at 90°. Is that normal?",
-        "Yes. At 90°, you’re looking at the edge of the photo in the picker. The new view appears in **Output** after generation. The model fills in areas outside the original frame, so they may differ from the actual scene."
+        "Why does the picture almost disappear at 90°?",
+        "The card turns edge-on in the 3D view. The generated picture comes later. Details hidden in the source have to be filled in and may change between views."
       ],
       [
         "modele-modifie",
-        "Why did the model change?",
-        "A negative **Tilt** value can switch the model. Check the name and price again before clicking **Generate**."
+        "Why did the price change when I tilted the camera?",
+        "Tilting below eye level switches **Framing** to **Full tilt range**. Check the framing and the number of views before you generate."
       ]
     ],
-    "cta": "Open Angle",
+    "cta": "Open Camera angles",
     "href": "/app/tools/angle",
     "related": [
       "05",
@@ -427,7 +429,12 @@
       "change perspective",
       "product photo",
       "side view of the same product",
-      "reverse angle shot"
+      "reverse angle shot",
+      "over the shoulder",
+      "shot reverse shot",
+      "reverse angle",
+      "camera angles",
+      "full tilt range"
     ]
   },
   {
@@ -435,37 +442,39 @@
     "group": "image",
     "slug": "remove-image-background",
     "title": "Remove the background from an image",
-    "searchQuestion": "How do I remove a photo’s background and download a transparent PNG?",
-    "answer": "In **Create** → **Image**, add the photo to **References**. Ask to remove the background in **Prompt**, then open **Options** and set **Background** to **Transparent**. If **File format** appears, choose **PNG**.",
+    "searchQuestion": "How do I cut out a photo and download a transparent PNG?",
+    "answer": "Open **Tools → Image → Image Background Remover**. Import your photo, pick **Transparent** and review the total. Download the PNG at its original size.",
     "steps": [
       {
-        "title": "Add the photo",
-        "body": "Click **References**, then **Upload** or **Choose from Media**. Close the window once the thumbnail appears. Match the aspect ratio to the photo. In **Prompt**, say what to keep and what to remove."
+        "title": "Import a photo and check the price",
+        "body": "Sign in, click **Import** and choose a JPG, PNG or WebP file. Already saved it? Choose **Media**. If the tool opens on a video, switch to **Image**.",
+        "more": "The total is for one photo. In this example the quote is $0.05. Importing the photo does not start processing."
       },
       {
-        "title": "Turn on transparency",
-        "body": "Click the **Options** sliders icon. Under **Background**, choose **Transparent**. Some models select PNG automatically. If the settings bar includes **File format**, choose **PNG**. Check the price, then click **Generate**."
+        "title": "Choose a transparent PNG",
+        "body": "Under **Background**, select the checkerboard. Look for **Transparent** and **PNG**. Click **Remove background** once the button shows the price you expect.",
+        "more": "A solid swatch fills the background with that color. Switch back to the checkerboard if you want to place the subject over another picture."
       },
       {
-        "title": "Check the downloaded PNG",
-        "body": "In **Media** → **Images**, open the result and click **Download original**. In an image editor, place the PNG on a light background, then a dark one. The color should change around the subject and through any openings. We demonstrate this check with **Velarium**, a separate image generated from text alone."
+        "title": "Compare the edges and download",
+        "body": "Drag the divider across the hair and helmet. On the result side you should see the checkerboard between the loose strands. Click **Download PNG**. The cutout is also saved to **Media**."
       }
     ],
     "helpTitle": "Troubleshooting",
     "help": [
       [
         "fond-blanc",
-        "Why does the background still look white?",
-        "Some viewers display PNGs against white. Place the image on a dark background. If the white stays visible, check that you selected **Transparent** and downloaded the original."
+        "Why does my PNG look white?",
+        "Place the file on a dark layer. If the layer shows through, the image is transparent. If the white stays, check whether you chose a white swatch or converted the file to JPEG."
       ],
       [
         "format",
-        "What if I don’t see File format?",
-        "With some models, choosing **Transparent** is enough to get a PNG. If **Background** or **Transparent** is missing, click the model name below **Prompt** and choose another version."
+        "Do I need a prompt or a model?",
+        "No. This tool isolates the subject in an existing photo. To invent a new setting around it, [edit the photo](/academy/image-edit). For a moving subject, [remove a video background](/academy/video-cutout)."
       ]
     ],
-    "cta": "Open the image generator",
-    "href": "/app/image",
+    "cta": "Open Image Background Remover",
+    "href": "/app/tools/background-removal?kind=image",
     "related": [
       "06",
       "19"
@@ -478,9 +487,14 @@
       "remove background",
       "transparent png",
       "image cutout",
-      "GPT Image",
       "transparent logo",
-      "Velarium"
+      "remove background from photo",
+      "transparent PNG",
+      "photo cutout",
+      "image background remover",
+      "image with alpha",
+      "cut out hair",
+      "PNG without background"
     ]
   },
   {
@@ -488,38 +502,40 @@
     "group": "image",
     "slug": "upscale-image",
     "title": "Upscale an image by 2×",
-    "searchQuestion": "How do I double an image’s width and height and check the result?",
-    "answer": "In **Tools** → **Upscale image**, choose **2×** under **Size** to double the width and height. **Zoom** only changes how the image looks on screen.",
+    "searchQuestion": "How do I double the width and height of a photo?",
+    "answer": "In **Tools → Image → Upscale image**, choose **Factor** above **Size**, then **2×**. The zoom menu changes only the preview. Check the dimensions on the downloaded file.",
     "steps": [
       {
-        "title": "Check the original dimensions",
-        "body": "In **Tools**, click the **Image** filter, then **Upscale image** under **Quick tools**. Click **Import** or **Choose from Media**. On the **Original** tab, note the width and height in pixels at the top left of the image."
+        "title": "Read the original dimensions",
+        "body": "Click **Import** or **Choose from Media**. In **Original**, note the width and height. In the film, the picture is 2,816 × 1,584 pixels.",
+        "more": "Set the viewer to **100%** and find the bulbs in the word LAST. Return to **Fit** to see the entire picture."
       },
       {
-        "title": "Choose 2×",
-        "body": "Under **Size**, choose **2×** if it isn’t already selected. To choose the file type, open **Options** → **Format**. Once the price appears, click **Upscale** below the options."
+        "title": "Set the size to 2×",
+        "body": "Click **Factor** and choose **2×** under **Size**. Open **Options** to check the file format. Review the price on **Upscale**, then click it to start.",
+        "more": "Doubling each side gives four times as many pixels. For this photo, expect 5,632 × 3,168 pixels."
       },
       {
         "title": "Check the new file",
-        "body": "When processing finishes, open **Result** and compare the dimensions with the original. If they’re missing, check the downloaded file’s properties. At **2×**, a 2,816 × 1,584 px image should measure 5,632 × 3,168 px. Use **Compare** or **Zoom** → **100%** to inspect a detail, then click **Download**."
+        "body": "After processing, open **Result**. Use **Compare** to inspect the edges of the same letters. Click **Download** and verify the dimensions in the file properties."
       }
     ],
     "helpTitle": "Troubleshooting",
     "help": [
       [
         "taille",
-        "Why does Size show a resolution like 1080p?",
-        "In **Options** → **Mode**, choose **Factor**. Go back to **Size** and select **2×**."
+        "Why do I see 1080p instead of 2×?",
+        "You’re choosing a target resolution. Click **Factor** just above **Size** to switch back to multipliers."
       ],
       [
         "devis-incomplet",
-        "Why is the Upscale button grayed out?",
-        "Make sure you’re signed in and the file has finished loading. If you see a pricing error, click **Retry price**."
+        "Why can’t I click Upscale?",
+        "Sign in and let the file finish loading. If the price fails to load, click **Retry price**. Check the new total before starting."
       ],
       [
         "zoom",
-        "Where did the dimensions go when I zoomed in?",
-        "Choose **Fit** from the menu next to the magnifying glass to see the entire image and its dimensions at the top left."
+        "Did zoom change the image size?",
+        "No. Switch back to **Fit** to bring the dimensions into view. Only processing the image creates a larger file."
       ]
     ],
     "cta": "Open the image upscaler",
@@ -538,7 +554,11 @@
       "2x",
       "resize a photo",
       "enlarge a photo x2",
-      "The Last Light"
+      "The Last Light",
+      "2× image",
+      "factor vs target",
+      "double photo dimensions",
+      "image resolution"
     ]
   },
   {
@@ -1057,7 +1077,7 @@
     "slug": "video-background",
     "title": "Change the background of a video",
     "searchQuestion": "How do I replace a video’s background and keep the original dialogue?",
-    "answer": "In **Create** → **Video**, click **Modify**, attach the clip under **Video to modify** and describe the new setting in **Prompt**. To keep the exact voices, use the original audio track when you edit the video.",
+    "answer": "To create a new setting, open **Create → Video → Modify**. Attach the clip under **Video to modify** and describe the setting in **Prompt**. Keep the original audio track for the edit if you need the exact voices.",
     "steps": [
       {
         "title": "Add the video to edit",
@@ -1090,16 +1110,16 @@
       ],
       [
         "sujet",
-        "What if the person changes too?",
-        "To keep the original person in the foreground, [cut them out of the background](/academy/video-cutout) and place the new setting on a track behind them in your editor."
+        "What if I want to keep the person exactly as filmed?",
+        "Use [Video Background Remover](/academy/video-cutout) to isolate the person. Choose **WebM VP9 · Transparent** to place a separate video behind them, or choose a solid color to save the clip with a plain backdrop."
       ]
     ],
     "cta": "Open the video generator",
     "href": "/app",
     "related": [
+      "19",
       "17",
-      "14",
-      "04"
+      "14"
     ],
     "aliases": [
       "change a video background",
@@ -1111,7 +1131,10 @@
       "change a room",
       "Modify",
       "Wan 3",
-      "photographer backdrop"
+      "photographer backdrop",
+      "replace the backdrop",
+      "preserve dialogue",
+      "keep the original audio"
     ]
   },
   {
@@ -1119,36 +1142,38 @@
     "group": "edit",
     "slug": "video-cutout",
     "title": "Remove a video background and keep transparency",
-    "searchQuestion": "How do I remove a video’s background and keep it transparent in my editor?",
-    "answer": "In **Tools** → **Remove background**, import the clip, set the background to **Transparent** and choose **WebM VP9 + alpha (web)** as the format. The alpha channel lets the track below the subject show through in your editor.",
+    "searchQuestion": "How do I remove a video background and export a transparent WebM?",
+    "answer": "In **Video Background Remover**, choose **WebM VP9 · Transparent** under **Export**. This is the only video option here that preserves the alpha channel.",
     "steps": [
       {
-        "title": "Import the clip",
-        "body": "Sign in. In **Tools**, select the **Video** filter. Under **Quick tools**, open **Remove background**, then click **Import** or **Choose from Media**. Use a clip up to 60 seconds long. In this example, watch the edges of the fingers against the bright window."
+        "title": "Import the clip and check the total",
+        "body": "Open **Tools → Video → Video Background Remover** and sign in. Select **Import** for an MP4, MOV or WebM up to 60 seconds. Use **Media** for a saved clip.",
+        "more": "Check the billed seconds and the total. Each started second counts. The two-second clip here is quoted at $0.20. Importing it does not start processing."
       },
       {
-        "title": "Choose the background and format",
-        "body": "Set **Background** to **Transparent**. Expand **Options** and check that **Format** reads **WebM VP9 + alpha (web)**. Leave **Keep audio** checked if the clip has a soundtrack you want to keep. Check the price on **Remove background**, then click it to start processing."
+        "title": "Choose transparency or a solid color",
+        "body": "For an overlay, select the checkerboard and check **Export → WebM VP9 · Transparent**. Leave **Keep audio** on to retain the sound. Review the price and click **Remove background**.",
+        "more": "For a solid background, choose a color and an export marked **Solid color**. MP4, MOV, MKV and GIF use a solid background here. GIF is silent. WebM VP9 also has a solid option, so read the whole label."
       },
       {
-        "title": "Download and check the edges",
-        "body": "When processing finishes, select **Result**, then click **Download**. If **Original** is selected, you’ll download the source file. In your editor, place the video on a track above a colored background. Check that the color shows between the moving fingers. We made this separate test example with Apple Vision."
+        "title": "Download and test the result",
+        "body": "Compare **Original** and **Result**. Keep **Result** selected and click the download arrow. Place the WebM above a colored layer in an editor that reads VP9 alpha. Play the clip and check the edges of the hair as the subject moves."
       }
     ],
     "helpTitle": "Troubleshooting",
     "help": [
       [
         "fond-noir",
-        "The background looks black. How do I check transparency?",
-        "Try the file in an editor that supports WebM VP9 with alpha. For vertical clips, you may already see a checkerboard in the margins of the original preview. Look inside the frame to judge how well the background was removed."
+        "Why do I see black or the old background?",
+        "Some players ignore alpha or show a still preview. Open the downloaded WebM in an editor that supports VP9 transparency. If the layer below shows through, the cutout works. A checkerboard beside the original frame alone proves nothing."
       ],
       [
         "format",
-        "Why does my video still have a solid background?",
-        "Open **Options** and check the format. MP4 options marked **solid background** bake the background into the video. To let the track below show through, choose **Transparent** and **WebM VP9 + alpha (web)** before processing."
+        "Can I use a different backdrop?",
+        "Use **Solid color** for a flat background. For a new setting with lighting and scenery, [change the video background](/academy/video-background). For a photo, [export a transparent PNG](/academy/remove-image-background)."
       ]
     ],
-    "cta": "Open the video background remover",
+    "cta": "Open Video Background Remover",
     "href": "/app/tools/background-removal",
     "related": [
       "18",
@@ -1162,7 +1187,14 @@
       "video background remover",
       "remove video background",
       "webm with alpha",
-      "hand cutout"
+      "hand cutout",
+      "video background removal",
+      "remove background from video",
+      "WebM VP9 alpha",
+      "green screen",
+      "MP4 solid color",
+      "video cutout",
+      "keep audio"
     ]
   },
   {
@@ -1170,33 +1202,34 @@
     "group": "edit",
     "slug": "video-upscale",
     "title": "Upscale a video to 1080p",
-    "searchQuestion": "How do I upscale a 720p video to 1080p?",
-    "answer": "In **Tools**, select the **Video** filter and open **Upscale video**. Import the clip and choose **1080p** under **Size**. If you only see multipliers, open **Options** and choose **Target** under **Mode**.",
+    "searchQuestion": "How do I turn a 720p video into a 1080p MP4?",
+    "answer": "Open **Tools → Video → Upscale video**. Choose **Target** above **Size**, select **1080p** and check **MP4** under **Options**. On a 720p clip, **2×** would take you past 1080p.",
     "steps": [
       {
-        "title": "Check the original resolution",
-        "body": "Sign in and make sure **Video** is selected. Click **Import** or **Choose from Media**. Note the original dimensions in the preview. This clip measures **1,280 × 720** pixels. Pick a moving detail to follow, like the groom’s bow tie."
+        "title": "Read the original resolution",
+        "body": "Click **Import** or **Choose from Media** and open **Original**. This 16:9 clip measures 1,280 × 720 pixels. Pick a detail that moves, like the groom’s bow tie."
       },
       {
-        "title": "Set the target to 1080p",
-        "body": "Choose **1080p** under **Size**. In **Options**, check **Mode** and **Format**. For this 16:9 clip, **Target** and **1080p** aim for 1,920 × 1,080 pixels. In **Factor** mode, **2×** would double both dimensions to 2,560 × 1,440. Here, keep **Target** and **MP4**."
+        "title": "Choose 1080p and MP4",
+        "body": "Select **Target**, then **1080p** in **Size**. For this shot, that requests 1,920 × 1,080 pixels. Open **Options** and check **Format**.",
+        "more": "Try **Factor → 2×** before you start. It doubles both sides to 2,560 × 1,440 and changes the price. Return to **Target → 1080p** for a Full HD export."
       },
       {
-        "title": "Upscale and compare",
-        "body": "Check the price on **Upscale**, then click it. When the video is ready, switch between **Original** and **Result** at the same point in the clip. Watch the edges of the bow tie as it moves. Select **Result**, click **Download** and check the file dimensions."
+        "title": "Check the price and the moving edges",
+        "body": "Review the price on **Upscale**, then click it to start. When the file is ready, play **Original** and **Result** at the same point. In **Result**, click **Download** and check the file dimensions."
       }
     ],
     "helpTitle": "Troubleshooting",
     "help": [
       [
         "facteur",
-        "How do I switch back to a specific resolution?",
-        "In **Options**, switch from **Factor** to **Target** under **Mode**. If you still see only multipliers, change the **Processing method**. Check the size, format and price again."
+        "Where do I switch from 2× to 1080p?",
+        "Click **Target** directly above **Size**. If the resolution you need is missing, check **Processing method** in **Options**. Review the size, format and price again."
       ],
       [
         "detail",
-        "What should I compare in the two files?",
-        "Watch the same part of the shot at the same display size. Here, follow the dark edge of the bow tie, then the wood splinters against the sky. A larger image won’t necessarily give you steadier edges."
+        "What should I compare in motion?",
+        "Keep the same display size. Follow the dark edge of the bow tie, then the wood splinters against the sky. Watch for flicker or a bright outline that wasn’t in the source."
       ]
     ],
     "cta": "Open the video upscaler",
@@ -1214,7 +1247,11 @@
       "upscale video",
       "720p to 1080p",
       "upscale my clip to 1080p",
-      "bow tie"
+      "bow tie",
+      "1080p MP4",
+      "Full HD video",
+      "target or factor",
+      "720p to 1440p"
     ]
   },
   {
@@ -1222,8 +1259,8 @@
     "group": "edit",
     "slug": "video-focus",
     "title": "Fix focus in part of a video",
-    "searchQuestion": "How do I correct just the blurry part of a video?",
-    "answer": "In **Tools**, open **Fix focus** and select **Video**. Upload your clip and click **Choose section**. Set **In** and **Out**, then click **Play section**. Click **Use this section** to confirm. Select **See price** to check the cost for that section.",
+    "searchQuestion": "How can I refocus just a few seconds of a video?",
+    "answer": "Open **Tools → Video → Fix focus** and select **Video**. Upload your clip, click **Choose section** and set **In** and **Out**. Preview the passage before you request a price for it.",
     "steps": [
       {
         "title": "Upload the shot",
@@ -1231,7 +1268,8 @@
       },
       {
         "title": "Select the section to fix",
-        "body": "Click **Choose section**. For this example, enter 22.5 seconds under **In** and 25 under **Out**. Click **Play section** to review those 2.5 seconds, then **Use this section**. Check the times under **Selected passage**. A section can last 1 to 30 seconds. For videos longer than 60 seconds, you must select a section."
+        "body": "Click **Choose section**. Set **In** to 22.5 and **Out** to 25. Click **Play section** and watch the ring, then the eyes. Click **Use this section**. Check that **Selected passage** shows 22.5–25 s.",
+        "more": "You can select 1 to 30 seconds. For videos longer than a minute, select a passage. Use the arrow keys to move a handle by a tenth of a second."
       },
       {
         "title": "Check the focus and price",
@@ -1251,8 +1289,8 @@
       ],
       [
         "acces",
-        "Why is focus correction unavailable?",
-        "Processing may be temporarily unavailable for your account even when the tool appears in **Tools**."
+        "Should I correct a shot where focus moves?",
+        "Watch where your eye goes. Here, the ring goes soft as the face comes into focus. Keep that shift if it tells the story. If the problem is a streak behind a fast-moving subject, try **Fix motion blur** in **Tools** instead."
       ]
     ],
     "cta": "Open Fix focus",
@@ -1267,7 +1305,11 @@
       "fix a blurry section",
       "fix blurry video",
       "fix focus",
-      "select a section"
+      "select a section",
+      "soft focus",
+      "select a passage",
+      "focus on eyes",
+      "focus shift"
     ]
   },
   {
@@ -1275,8 +1317,8 @@
     "group": "edit",
     "slug": "subtitles",
     "title": "Download subtitles as an SRT file",
-    "searchQuestion": "How do I transcribe a recording and download editable subtitles?",
-    "answer": "In **Tools**, open **Video subtitles** under **Create and edit**. Upload a recording, choose the spoken language, check the price and confirm the transcription. Review the text, save your edits and click **Download SRT** to get the words and timing in a separate file.",
+    "searchQuestion": "How do I correct a subtitle and save the timing in an SRT file?",
+    "answer": "In **Tools → Video**, open **Subtitles** under **Edit & animate**. Transcribe the recording or open a saved draft, correct the line, save your changes and click **Download SRT**.",
     "steps": [
       {
         "title": "Upload a video or audio file",
@@ -1284,15 +1326,16 @@
       },
       {
         "title": "Start or reopen a transcript",
-        "body": "To resume work, expand **Your saved subtitles** at the bottom of the tool and click **Open subtitles**. For a new transcript, click **See price**, then **Confirm price and create** if the amount works for you."
+        "body": "For a new transcript, click **See price**, then **Confirm price and create** if the amount works for you. To resume an existing draft, expand **Your saved subtitles** at the bottom and click **Open subtitles**.",
+        "more": "The film reopens version 1. You can also find older transcripts through **My saved subtitles** at the top."
       },
       {
         "title": "Review and save your edits",
         "body": "Under **Edit the words**, read each line while listening to the recording. Here the last word rises like a question. Change “Please.” to “Please?” The **Start** and **End** times already match the voice. Adjust them in seconds if needed, then click **Save changes**."
       },
       {
-        "title": "Download the SRT file",
-        "body": "Once your changes are saved, click **Download SRT**. Load the file alongside the video in your player or editor. Check that the final question appears at the right moment. The SRT contains the text and timing of each line."
+        "title": "Save and download the SRT",
+        "body": "Once saved, click **Download SRT**. Load it alongside the video in your player. The fourth cue should read “Please?” from 13.947 to 14.810 seconds. Use **Download VTT** if your web player needs WebVTT."
       }
     ],
     "helpTitle": "Troubleshooting",
@@ -1304,11 +1347,11 @@
       ],
       [
         "export",
-        "How do I keep the subtitles’ on-screen style?",
-        "For a video, adjust the appearance and save your changes. Click **Prepare MP4 export**, then **Create the MP4**. This export is included with the transcription. When the video is ready, click **Download**. For an audio source, you can export SRT and VTT files."
+        "How do I keep the on-screen style?",
+        "SRT and VTT contain text and timing. For styled captions on a video, choose a style and position, save, then click **Prepare MP4 export** and **Create the MP4**. This export is included with the transcription. Once ready, click **Download**. Audio sources support SRT and VTT."
       ]
     ],
-    "cta": "Open Video subtitles",
+    "cta": "Open Subtitles",
     "href": "/app/tools/subtitles",
     "related": [
       "35",
@@ -1323,7 +1366,12 @@
       "caption generator",
       "SRT",
       "WebVTT",
-      "CC"
+      "CC",
+      "subtitle editor",
+      "saved transcript",
+      "captioned MP4",
+      "download VTT",
+      "SRT timestamps"
     ]
   },
   {
@@ -1331,20 +1379,21 @@
     "group": "character",
     "slug": "create-character",
     "title": "Save a character to use again",
-    "searchQuestion": "How do I create a character and find it again for another scene?",
-    "answer": "In **Tools** → **Character Studio** → **My images**, click **Save character** below the portrait. Give the character a name so you can find it in **My characters**.",
+    "searchQuestion": "How do I reuse the same character in a new scene?",
+    "answer": "Open **Tools → Character Studio → My images**. Click **Save character** under a portrait and name it. You can now reuse that identity from **My characters**.",
     "steps": [
       {
         "title": "Find the portrait",
-        "body": "In **Character Studio**, click **My images** at the top of the gallery. Open the thumbnail to see the full portrait, then close the preview."
+        "body": "In **My images**, click a portrait to see it in full, then close the preview. In the film we use Vesper Velours."
       },
       {
         "title": "Choose what to save",
-        "body": "Click **Save character** below the portrait. The sparkles icon, **Save to My media**, saves only the image file."
+        "body": "Click **Save character** below the portrait. The sparkles icon, **Save to My media**, saves just the image file."
       },
       {
         "title": "Name the character",
-        "body": "Enter the character’s name under **Name**, then click **Save**. **My characters** opens with the original portrait and name. Choose **New look** to create another outfit."
+        "body": "Enter a **Name** and click **Save**. **My characters** opens with the original portrait and name. **New look** creates another outfit for the same character.",
+        "more": "Have a take you like? Click **Use in Recast**. Check the name under **Replacement character**, then add the source video. To start from a still instead, [animate the portrait](/academy/use-character)."
       }
     ],
     "helpTitle": "Troubleshooting",
@@ -1381,7 +1430,12 @@
       "consistent AI characters",
       "same character across shots",
       "keep one character across scenes",
-      "Vesper Velours"
+      "Vesper Velours",
+      "use in recast",
+      "save character",
+      "my characters",
+      "create a look",
+      "replacement character"
     ]
   },
   {
@@ -1389,12 +1443,17 @@
     "group": "character",
     "slug": "use-character",
     "title": "Animate a saved character",
-    "searchQuestion": "How do I use a saved character as the first frame of my video?",
-    "answer": "In **Media** → **Characters**, open the portrait you want and click **Animate this image**. The video editor opens with that portrait.",
+    "searchQuestion": "How do I use a saved character as the first frame of a video?",
+    "answer": "Go to **Media → Characters**, open a portrait and click **Animate this image**. Choose **Start frame** to begin the new video on that image.",
     "steps": [
       {
         "title": "Choose the look",
-        "body": "Click the character, then select **Identity** for the original portrait or choose a saved look. In the preview, click **Animate this image**."
+        "body": "Select the character, then **Identity** for the original portrait or a saved look for another outfit. Click **Animate this image**.",
+        "more": "To reuse an existing take, open **Character Studio → My characters**, then **Use in Recast**. Add the clip under **Source video** and check the replacement portrait. To guide gestures with a separate clip, try [Motion Transfer](/academy/motion-transfer).",
+        "link": [
+          "/tools/recast",
+          "See how to replace a character with Recast"
+        ]
       },
       {
         "title": "Set the first frame",
@@ -1433,7 +1492,10 @@
       "same face",
       "consistent character",
       "animate this image",
-      "Vesper Velours"
+      "Vesper Velours",
+      "start frame from a portrait",
+      "Recast or animate",
+      "saved look"
     ]
   },
   {
@@ -1441,37 +1503,39 @@
     "group": "character",
     "slug": "motion-transfer",
     "title": "Transfer motion to a character",
-    "searchQuestion": "How do I animate a character using movement from a video?",
-    "answer": "In **Tools**, scroll down to **Create and edit** and open **Motion Transfer**. The photo sets the character’s appearance. The video guides the movement.",
+    "searchQuestion": "How do I make a character in a photo follow a dance video?",
+    "answer": "In **Tools → Motion Transfer**, add a character photo and a movement video. Choose how closely the video guides the action under **How to guide the movement**. Check the framing, sound and price before you start.",
     "steps": [
       {
-        "title": "Add the character and the movement",
-        "body": "Under **Your character photo**, click **Upload a photo**. Under **Movement video**, click **Upload a video**. For a saved file, use **Choose from Media**."
+        "title": "Add the photo and movement video",
+        "body": "Click **Upload a photo** under **Your character photo** and **Upload a video** under **Movement video**. For files you’ve saved, use **Choose from Media**. The woman in blue supplies the look. The dancer in white supplies the movement."
       },
       {
         "title": "Keep the whole clip or isolate a gesture",
-        "body": "To use the full clip, leave **Choose a passage** unchecked. To isolate one gesture, check the box and mark the boundaries with **Set start here** and **Set end here**. With **Video inspiration**, use whole seconds for both times. Click **Play passage** to check the gesture."
+        "body": "Check **Choose a passage** to try part of the dance. Use **Set start here** at 1 second and **Set end here** at 5 seconds. Click **Play passage** to check the four-second move. Clear the box to use all eight seconds as in the film."
       },
       {
-        "title": "Set the motion and sound",
-        "body": "In **Advanced options** → **How to guide the movement**, choose **Video inspiration**. The character follows the gesture loosely, so the movement may differ. Choose the **Resolution**, then under **Sound**, select **No audio** or **Keep original audio** if the track covers the entire passage."
+        "title": "Choose the movement and sound",
+        "body": "Open **How to guide the movement**. **Follow the performance** uses the pose and pace of the clip. **Video inspiration** gives the character more freedom. The film uses the second option.",
+        "more": "Open **Advanced options** for framing, resolution and sound. Choose **No audio** for this silent clip. Choose **Keep original audio** only if the soundtrack covers the passage."
       },
       {
-        "title": "Compare the original movement and the result",
-        "body": "Click **See price**. If the amount works for you, click **Confirm price and create**. When the video is ready, open **Original** to replay the movement below the photo, then open **Result** to compare. Click **Download**."
+        "title": "Compare the two performances",
+        "body": "Click **See price** and review the total. If you’re ready, click **Confirm price and create**. After processing, switch between **Original** and **Result**. Compare the arm sweep, then the low lunge. Click **Download**.",
+        "more": "The film shows an earlier take made with these files. Look for the timing of the move. Individual steps can vary."
       }
     ],
     "helpTitle": "Troubleshooting",
     "help": [
       [
         "limites",
-        "What are the limits for Video inspiration?",
-        "Choose a passage lasting 2 to 15 seconds, with start and end times in whole seconds. The video must be at least 16 frames per second and no larger than 100 MB."
+        "Which clips work with Video inspiration?",
+        "Choose 2 to 15 seconds. Both the start and end must fall on whole seconds. Use a video of at least 16 frames per second, up to 100 MB."
       ],
       [
         "duree",
-        "How long can a clip be with Motion control?",
-        "If **Motion control** is available, the length depends on **Match character orientation to**. Choose **Photo** for 2 to 10 seconds or **Video** for 2 to 30 seconds."
+        "How do I use more than 15 seconds?",
+        "Choose **Follow the performance** for a passage of 2 to 45 seconds. The source must run at 24 to 60 frames per second and be no larger than 100 MB. Check the price again after switching."
       ]
     ],
     "cta": "Open Motion Transfer",
@@ -1489,41 +1553,48 @@
       "video inspiration",
       "transfer a dance",
       "Wan 3",
-      "dancer in blue"
+      "dancer in blue",
+      "follow the performance",
+      "45 second motion transfer",
+      "copy gestures",
+      "dance reference",
+      "movement video"
     ]
   },
   {
     "id": "26",
     "group": "character",
     "slug": "lip-sync",
-    "title": "Make a photo talk",
-    "searchQuestion": "How do I sync the lips in a portrait to a recorded voice?",
-    "answer": "In **Tools** → **Create and edit**, open **Lip Sync** and choose **Photo**. The recording supplies the words and voice. If you have only text, start by [creating a voice-over](/academy/voice-over).",
+    "title": "Make a photo talk with Lip Sync",
+    "searchQuestion": "How do I make a portrait speak with my own voice?",
+    "answer": "Open **Tools → Lip Sync → Photo**. Choose **Short take** for 2–15 seconds or **Long take** for 2–45 seconds. Add the portrait and a voice recording. If you have only text, [create a voice-over](/academy/voice-over) first.",
     "steps": [
       {
-        "title": "Add the face and voice",
-        "body": "Under **The face to animate**, click **Upload a photo**. Choose a sharp portrait with the mouth visible. Under **Voice recording**, click **Upload audio** for an MP3 or WAV up to 15 MB, or click **Choose from Media**."
+        "title": "Choose the take and add your files",
+        "body": "Under **Performance length**, select **Short take** for the line in the film. Click **Upload a photo** and pick a sharp face with the mouth clearly visible. Under **Voice recording**, click **Upload audio** or **Choose from Media**.",
+        "more": "Use an MP3 or WAV up to 15 MB. To start from a moving face, switch to **Video** and select audio and video passages of equal length."
       },
       {
-        "title": "Listen to the passage",
-        "body": "Use 2 to 15 seconds of audio. To isolate a sentence, check **Choose a passage**, adjust **Start** and **End**, then click **Play passage**. Listen for the first and last words. To use the whole recording, uncheck **Choose a passage** if the length allows it."
+        "title": "Listen to the selected words",
+        "body": "Check **Choose a passage**, set **Start** and **End**, then click **Play passage**. Listen for the first and last words. Clear the box to keep the whole recording if it fits the take.",
+        "more": "In the film, the full line lasts 10.37 seconds. On **Short take**, the tool prepares 11 seconds of video and trims the extra picture at the end. You keep the full line."
       },
       {
-        "title": "Check the result",
-        "body": "Choose the **Resolution**. Click **See price**, then **Confirm price and create** if the amount works for you. Play the **Result** with sound to compare the lip movements with the voice. Click **Download** or **Open Media**."
+        "title": "Check the price and the lip sync",
+        "body": "Choose **Resolution**, click **See price** and review the total. If you’re ready, click **Confirm price and create**. Play **Result** with the sound on. In the film, watch the mouth on the word “tonight.” Click **Download** or **Open Media**."
       }
     ],
     "helpTitle": "Troubleshooting",
     "help": [
       [
         "duree",
-        "Why do I see two durations?",
-        "The length of the generated video is rounded up to the next whole second. The **Target final duration** matches the audio passage you selected. Only the extra video at the end is trimmed."
+        "How do I use a 30-second recording?",
+        "Switch **Performance length** to **Long take**. Check **Selected duration** before you request a price. For a recording over 45 seconds, choose a shorter passage."
       ],
       [
         "format-archive",
-        "Why is the demo video wider than the portrait?",
-        "This earlier example was made in 16:9 from a 4:3 portrait. The tool now chooses the available aspect ratio closest to your photo. Check the framing of the face in the result."
+        "Why is the example wider than the portrait?",
+        "The film uses an earlier 16:9 result made from this 4:3 portrait. Check the framing around the face in your own result, especially at the edges of the frame."
       ]
     ],
     "cta": "Open Lip Sync",
@@ -1540,7 +1611,12 @@
       "talking photo",
       "photo to talking video",
       "lip sync AI",
-      "last train"
+      "last train",
+      "short take",
+      "long take",
+      "45 second talking photo",
+      "30 second lip sync",
+      "speaking photo"
     ]
   },
   {
@@ -1864,33 +1940,41 @@
     "id": "33",
     "group": "studio",
     "slug": "storyboard",
-    "title": "Plan a storyboard for an ad",
-    "searchQuestion": "How do I ask Milo for a written storyboard and reorder the scenes before making the shots?",
-    "answer": "In **Studio**, ask Milo **Standard** or **Max** for a written storyboard for your ad. You can revise the scenes in the chat before ordering any images or video.",
+    "title": "Make a storyboard and a timed video prompt with Milo",
+    "searchQuestion": "How do I turn a scene into a storyboard and send it to Create?",
+    "answer": "Open **Tools → Storyboard Maker**. Tell Milo what happens, review the shots and create one illustrated board. Adjust the cuts on the timeline, then send the board, timed prompt and video settings to **Create**.",
     "steps": [
       {
-        "title": "Describe the ad",
-        "body": "In **Studio**, name the product, audience and message. Include the total length and ask Milo for a numbered storyboard with a duration for each shot. You can also [start from a product page](/academy/product-page-to-video)."
+        "title": "Turn a sentence into six shots",
+        "body": "Set **Duration** to 10 seconds, **Shots** to 6 and the frame to **16:9**. Choose a video model or leave it for later. Try “A courier races for the last train in a flooded station. A giant manta ray glides overhead.” Click **Ask Milo**.",
+        "more": "Add images with **+** if you have references. Read the suggested shots and click **Use shots**. Check the price, then click **Create storyboard**. You get one image with six panels. Reopen it later in **My storyboards**."
       },
       {
-        "title": "Check the shot list",
-        "body": "Add up the durations and find the first appearance of the product. If a detail is missing, ask Milo to clarify that shot."
+        "title": "Move a cut and add a line",
+        "body": "Press **Play**. Drag the first cut from 2 to 2.5 seconds. Shot 2 now runs from 2.5 to 3.5 seconds. Select that shot, open **Dialogue & sound** and add “Wait!” and a whistle. Click **Save script**. The scene still lasts 10 seconds.",
+        "more": "Timing and dialogue edits keep your pictures. To change a picture, select it. Use **+** to add another, then **Retouch image**. In the film, shots 3 and 5 share one edit price and the other four stay intact. Review the price before approving."
       },
       {
-        "title": "Reorder the scenes",
-        "body": "In the same chat, give the number of the shot you want to move and its new position. Ask Milo for the updated list. Check the new order and total length before asking for a quote."
+        "title": "Check the prompt in Create",
+        "body": "Click **Export to Create**. Check the second panel’s time, line and sound. Choose a compatible model and resolution, then **Open in Create**. The board travels as one reference. Review the prompt and the separate video price before generating.",
+        "more": "For a longer story, try **Longer story → 45 s · 3 × 15 s · HappyWan**. Approve one board at a time and continue with **Next board**. You can also download the board as an image."
       }
     ],
     "helpTitle": "Troubleshooting",
     "help": [
       [
         "storyboard-visuel",
-        "Why aren’t there any images yet?",
-        "A written storyboard describes the shots. If **Storyboard in images** appears below the reply, click it. Send the quote request that appears in the message field. Check the price before confirming the illustrated storyboard."
+        "Why do I only see a shot list?",
+        "**Use shots** accepts the plan. **Create storyboard** is the paid step that draws the panels. If you’re writing an ad in Studio, you can [start with a product page](/academy/product-page-to-video), then bring the scene description to Storyboard Maker."
+      ],
+      [
+        "create-price",
+        "Why does Create show “Price unavailable” for HappyWan?",
+        "Sign in so Create can check your references. The HappyWan link in the article opens reference mode. Add your board under **References**. To send the board and timed prompt together, use **Export to Create** in Storyboard Maker. Check the video price before generating."
       ]
     ],
-    "cta": "Plan an ad in Studio",
-    "href": "/app/studio",
+    "cta": "Open Storyboard Maker",
+    "href": "/app/tools/storyboard",
     "related": [
       "34",
       "35",
@@ -1904,7 +1988,18 @@
       "video script",
       "Milo",
       "product photo",
-      "skateboard ad"
+      "skateboard ad",
+      "Storyboard Maker",
+      "shot by shot",
+      "timed prompt",
+      "storyboard to video",
+      "dialogue",
+      "retouch a frame",
+      "multi-shot",
+      "continue a storyboard",
+      "45 seconds",
+      "High Tide",
+      "Milo storyboard"
     ]
   },
   {

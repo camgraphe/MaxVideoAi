@@ -1,7 +1,8 @@
 import { ArrowDown, ArrowRight, ArrowUpRight, ChevronRight } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
 import type { AppLocale } from '@/i18n/locales';
-import { academyAction, academyReviewed, isAcademyWorkspaceAction, type AcademyLesson } from '@/lib/academy/catalog';
+import { academyReviewDay } from '@/config/review-days';
+import { academyAction, isAcademyWorkspaceAction, type AcademyLesson } from '@/lib/academy/catalog';
 import { academyCopy } from '@/lib/academy/copy';
 import { lessonReading, readingTitle } from '@/lib/academy/reading';
 import { lessonCard } from '../_lib/cards';
@@ -27,6 +28,7 @@ export function Lesson({ lesson, lessons, locale, video }: Props) {
   const related = lesson.related.flatMap(id => lessons.filter(item => item.id === id));
   const reading = lessonReading(locale, lesson);
   const next = lessons[lessons.indexOf(lesson) + 1];
+  const academyReviewed = academyReviewDay(lesson.slug);
   const review = new Intl.DateTimeFormat(locale, { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(academyReviewed));
 
   const cta = (

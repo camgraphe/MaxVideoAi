@@ -1,5 +1,6 @@
 import { localizeMarketingHref } from '@/lib/i18n/marketing-locale-switch';
 import type { AppLocale } from '@/i18n/locales';
+import { CANONICAL_PRODUCTION_ORIGIN } from '@/lib/siteOrigin';
 import { isCreatorPublicPathAvailable } from '@/lib/toolbox/creator-availability';
 import mcpPublication from '@/config/mcp-publication.json';
 import { getMcpPublicationState, isMcpPublicSourcePath } from '@/lib/mcp-publication';
@@ -91,8 +92,11 @@ export function academyPath(lesson?: Pick<AcademyLesson, 'slug'>) {
   return lesson ? `/academy/${lesson.slug}` : '/academy';
 }
 
+const updatedPosters = new Set(['07', '08', '19', '33']);
+
 export function lessonPoster(id: string) {
-  return `/academy-media/guides-20261220-${id}/poster.webp`;
+  const edition = updatedPosters.has(id) ? 'guides-20261225' : 'guides-20261220';
+  return `/academy-media/${edition}-${id}/poster.webp`;
 }
 
 export function isAcademyWorkspaceAction(href: string) {
@@ -100,5 +104,11 @@ export function isAcademyWorkspaceAction(href: string) {
 }
 
 export function academyAction(locale: AppLocale, href: string) {
+  // Copied links and the downloadable guide have no same-origin referrer.
+  if (href.startsWith('/app/tools/')) {
+    const target = new URL(href, CANONICAL_PRODUCTION_ORIGIN);
+    target.searchParams.set('lang', locale);
+    return target.pathname + target.search + target.hash;
+  }
   return href === '/billing' || href === '/jobs' || isAcademyWorkspaceAction(href) ? href : localizeMarketingHref(href, locale);
 }

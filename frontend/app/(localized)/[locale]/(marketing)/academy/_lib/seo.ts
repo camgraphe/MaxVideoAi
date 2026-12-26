@@ -7,6 +7,7 @@ import { academyCopy } from '@/lib/academy/copy';
 import { academyQuestions } from '@/lib/academy/questions';
 import { lessonReading } from '@/lib/academy/reading';
 import { filmStudy } from '@/lib/academy/studies';
+import { academyReviewDay } from '@/config/review-days';
 import { stepImage } from '@/lib/academy/visuals';
 import { chapterLink } from '@/lib/academy/time-link';
 import { chapterNames } from './chapters';
@@ -99,7 +100,7 @@ export function lessonSchemas(locale: AppLocale, lesson: AcademyLesson, video: L
   const studyUrl = url + '#case-study';
   const steps = lesson.steps.map((step, index) => {
     const part = url + '#step-' + (index + 1);
-    const illustration = stepImage(lesson.id, index + 1);
+    const illustration = stepImage(lesson.id, index + 1, locale);
     return {
       '@type': 'WebPageElement', '@id': part, url: part,
       name: step.title, position: index + 1, inLanguage: locale,
@@ -142,7 +143,7 @@ export function lessonSchemas(locale: AppLocale, lesson: AcademyLesson, video: L
     }] : sections,
     ...(study ? { citation: SITE_BASE_URL + study.source } : {}),
     author: publisher, publisher,
-    dateModified: academyReviewed,
+    dateModified: academyReviewDay(lesson.slug),
     ...(movie ? { video: movie } : {}),
   }];
 }

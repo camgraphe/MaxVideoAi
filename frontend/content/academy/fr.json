@@ -379,41 +379,43 @@
     "id": "07",
     "group": "image",
     "slug": "camera-angle",
-    "title": "Changer l’angle d’une photo",
-    "searchQuestion": "Comment changer de point de vue à partir d’une seule photo ?",
-    "answer": "Dans **Outils** → **Angle**, importez la photo et faites-la pivoter dans le **Sélecteur d’angle 3D**. Réglez la vue, puis cliquez sur **Générer**. La nouvelle image apparaît dans **Sortie**.",
+    "title": "Changer l’angle de caméra d’une photo",
+    "searchQuestion": "Comment obtenir un champ et un contrechamp à partir d’une seule photo ?",
+    "answer": "Ouvrez **Outils → Image → Angles de caméra**. Choisissez un cadrage dans **Plans de référence**, ajustez la **Rotation** et enregistrez la première vue avant de changer de côté.",
     "steps": [
       {
-        "title": "Choisir la photo",
-        "body": "Choisissez un **Modèle**. Dans **Image source**, cliquez sur **Importer** ou sur **Choisir dans Médias**. Si une autre image est affichée, cliquez sur **Remplacer**."
+        "title": "Choisir la photo de départ",
+        "body": "Dans **Image source**, cliquez sur **Importer** ou sur **Choisir dans Médias**. Pour un dialogue, partez d’une photo où les deux personnes sont visibles. La photo reste dans les contrôles de la caméra."
       },
       {
-        "title": "Placer la caméra",
-        "body": "Faites glisser la photo horizontalement dans le **Sélecteur d’angle 3D**. Sous **Contrôles caméra**, affinez la **Rotation**, l’inclinaison avec **Tilt** et le cadrage avec **Zoom**."
+        "title": "Cadrer le premier plan",
+        "body": "Essayez **Contrechamp**, puis **Champ**. L’exemple illustre le mouvement de caméra. Faites pivoter la photo dans **Caméra 3D** ou réglez l’angle avec les curseurs.",
+        "more": "Pour suivre la vidéo, ouvrez **Cadrage** et choisissez **Inclinaison complète**. Réglez l’**Inclinaison** à 2°, la **Rotation** à 92° et le **Zoom** à 1,2. Ces valeurs conviennent à cette scène. Adaptez-les à votre photo."
       },
       {
-        "title": "Générer une vue",
-        "body": "Pour obtenir l’angle choisi, laissez **Générer depuis les 4 meilleurs angles** décoché. Vérifiez le montant et cliquez sur **Générer**. Attendez la fin du calcul avant de lire le résultat dans **Sortie**."
+        "title": "Générer une seule vue",
+        "body": "Laissez **Générer quatre vues** décoché. Vérifiez le prix estimé et cliquez sur **Générer**. Dans **Votre nouveau point de vue**, on regarde la femme par-dessus l’épaule de l’homme."
       },
       {
-        "title": "Enregistrer et changer de côté",
-        "body": "Cliquez sur **Télécharger** en bas à droite de la nouvelle image. Pour obtenir le champ inverse, gardez la même **Image source**, modifiez **Rotation** et lancez une deuxième génération."
+        "title": "Enregistrer le champ et passer au contrechamp",
+        "body": "Cliquez sur la flèche de téléchargement. Gardez la même photo et passez la **Rotation** à 272°. Vérifiez le prix et générez le contrechamp. On regarde maintenant par-dessus l’épaule de la femme.",
+        "more": "Chaque génération est facturée séparément. Avant de monter les deux plans, vérifiez les visages, la direction des regards et la distance entre les personnages."
       }
     ],
     "helpTitle": "Si vous êtes bloqué",
     "help": [
       [
         "tranche",
-        "La photo disparaît presque à 90°. Est-ce normal ?",
-        "Oui. Le sélecteur montre alors la photo par la tranche. La nouvelle vue apparaît dans **Sortie** après la génération. Les parties hors champ sont reconstituées et peuvent différer de la scène réelle."
+        "Pourquoi l’image disparaît-elle presque à 90° ?",
+        "Dans la vue 3D, la photo se présente de profil. Le résultat apparaît après la génération. Les détails invisibles sur l’original sont reconstitués et peuvent changer d’une vue à l’autre."
       ],
       [
         "modele-modifie",
-        "Pourquoi le modèle a-t-il changé ?",
-        "Une valeur négative de **Tilt** peut faire passer à un autre modèle. Relisez le nom et le montant avant de cliquer sur **Générer**."
+        "Pourquoi le prix change-t-il quand j’incline la caméra ?",
+        "La contre-plongée active **Inclinaison complète** dans **Cadrage**. Vérifiez le cadrage et le nombre de vues avant de lancer la génération."
       ]
     ],
-    "cta": "Ouvrir Angle",
+    "cta": "Ouvrir Angles de caméra",
     "href": "/app/tools/angle",
     "related": [
       "05",
@@ -429,45 +431,51 @@
       "rotation du produit",
       "angle caméra",
       "voir le même produit de côté",
-      "champ contrechamp"
+      "champ contrechamp",
+      "plan par-dessus l’épaule",
+      "contre-plongée",
+      "angles de caméra",
+      "inclinaison complète"
     ]
   },
   {
     "id": "08",
     "group": "image",
     "slug": "remove-image-background",
-    "title": "Retirer le fond d’une image",
-    "searchQuestion": "Comment supprimer le fond d’une photo et télécharger un PNG transparent ?",
-    "answer": "Dans **Créer** → **Image**, ajoutez la photo à **Références**. Demandez de retirer le fond dans **Prompt**, puis ouvrez **Options** et réglez **Arrière-plan** sur **Transparent**. Si **Format du fichier** apparaît, choisissez **PNG**.",
+    "title": "Détourer une photo et garder un fond transparent",
+    "searchQuestion": "Comment retirer le fond d’une image et télécharger un PNG transparent ?",
+    "answer": "Ouvrez **Outils → Image → Détourage photo**. Importez l’image, choisissez **Transparent** et vérifiez le total. Le PNG garde les dimensions d’origine.",
     "steps": [
       {
-        "title": "Ajouter la photo",
-        "body": "Cliquez sur **Références**, puis sur **Importer** ou **Choisir dans Médias**. Quand la miniature apparaît, fermez la fenêtre. Choisissez le même format que la photo. Dans **Prompt**, précisez ce que vous voulez garder et ce qu’il faut retirer."
+        "title": "Importer la photo et vérifier le prix",
+        "body": "Connectez-vous, cliquez sur **Importer** et choisissez un fichier JPG, PNG ou WebP. Si la photo est déjà dans votre bibliothèque, ouvrez **Médias**. Si vous arrivez sur la vidéo, passez sur **Image**.",
+        "more": "Le total porte sur une photo. Dans l’exemple, le devis est de 0,05 $US. L’import seul ne lance aucun traitement."
       },
       {
-        "title": "Régler la transparence",
-        "body": "Cliquez sur l’icône des curseurs **Options**. Sous **Arrière-plan**, choisissez **Transparent**. Certains modèles sélectionnent automatiquement le PNG. Si la barre de réglages propose **Format du fichier**, choisissez **PNG**. Vérifiez le prix puis cliquez sur **Générer**."
+        "title": "Choisir un PNG transparent",
+        "body": "Dans **Fond**, cliquez sur le damier. Vérifiez les mentions **Transparent** et **PNG**. Cliquez sur **Détourer** quand le bouton affiche le montant attendu.",
+        "more": "Une pastille de couleur ajoute un fond uni au fichier. Revenez au damier pour pouvoir placer le sujet sur une autre image."
       },
       {
-        "title": "Vérifier le PNG téléchargé",
-        "body": "Dans **Médias** → **Images**, ouvrez le résultat et cliquez sur **Télécharger l’original**. Dans un éditeur, placez le PNG sur un fond clair puis foncé. La couleur doit changer autour du sujet et dans les ouvertures. Ici, le test porte sur **Velarium**, une autre image créée à partir d’un texte seul."
+        "title": "Vérifier les contours et télécharger",
+        "body": "Faites glisser le séparateur sur les cheveux et le casque. Côté résultat, on doit voir le damier entre les mèches. Cliquez sur **Télécharger le PNG**. Vous retrouverez aussi le détourage dans **Médias**."
       }
     ],
     "helpTitle": "Si vous êtes bloqué",
     "help": [
       [
         "fond-blanc",
-        "Pourquoi le fond paraît-il encore blanc ?",
-        "Certains lecteurs affichent le PNG sur du blanc. Posez-le sur un fond foncé. Si le blanc reste visible, vérifiez que vous avez choisi **Transparent** et téléchargé l’original."
+        "Pourquoi le fond de mon PNG paraît-il blanc ?",
+        "Posez le fichier sur un calque sombre. Si la couleur du calque passe à travers, l’image est transparente. Si le blanc reste visible, vérifiez que vous n’avez pas choisi la pastille blanche ou converti le fichier en JPEG."
       ],
       [
         "format",
-        "Je ne vois pas « Format du fichier ». Que faire ?",
-        "Avec certains modèles, **Transparent** suffit pour obtenir un PNG. Si c’est **Arrière-plan** ou **Transparent** qui manque, cliquez sur le nom du modèle sous **Prompt** et choisissez une autre version."
+        "Faut-il écrire un prompt ou choisir un modèle ?",
+        "Non. L’outil isole le sujet de la photo existante. Pour inventer un décor, [retouchez la photo](/fr/academy/image-edit). Pour un sujet en mouvement, consultez le guide du [détourage vidéo](/fr/academy/video-cutout)."
       ]
     ],
-    "cta": "Ouvrir le générateur d’images",
-    "href": "/app/image",
+    "cta": "Ouvrir Détourage photo",
+    "href": "/app/tools/background-removal?kind=image",
     "related": [
       "06",
       "19"
@@ -481,9 +489,14 @@
       "retirer l’arrière-plan",
       "détourage png",
       "image transparente",
-      "GPT Image",
       "logo transparent",
-      "Velarium"
+      "enlever le fond d’une photo",
+      "PNG transparent",
+      "détourer une image",
+      "supprimer un fond blanc",
+      "détourage photo",
+      "canal alpha",
+      "cheveux"
     ]
   },
   {
@@ -491,41 +504,43 @@
     "group": "image",
     "slug": "upscale-image",
     "title": "Agrandir une image en 2×",
-    "searchQuestion": "Comment doubler la largeur et la hauteur d’une image et vérifier le résultat ?",
-    "answer": "Dans **Outils** → **Agrandir une image**, choisissez **2×** sous **Taille** pour doubler la largeur et la hauteur. **Zoom** change seulement l’affichage.",
+    "searchQuestion": "Comment doubler la largeur et la hauteur d’une photo ?",
+    "answer": "Dans **Outils → Image → Agrandir une image**, choisissez **Facteur** au-dessus de **Taille**, puis **2×**. Le zoom agit seulement sur l’aperçu. Vérifiez les dimensions du fichier téléchargé.",
     "steps": [
       {
-        "title": "Relever les dimensions de l’original",
-        "body": "Dans **Outils**, cliquez sur le filtre **Image** puis sur **Agrandir une image** sous **Outils rapides**. Cliquez sur **Importer** ou **Choisir dans Médias**. Dans **Original**, relevez la largeur et la hauteur en pixels en haut à gauche de l’image."
+        "title": "Relever les dimensions d’origine",
+        "body": "Cliquez sur **Importer** ou sur **Choisir dans Médias**. Dans **Original**, notez la largeur et la hauteur. L’image du film mesure 2 816 × 1 584 pixels.",
+        "more": "Passez à **100%** et repérez les ampoules dans le mot LAST. Revenez sur **Adapter** pour retrouver la photo entière."
       },
       {
-        "title": "Choisir la taille 2×",
-        "body": "Sous **Taille**, choisissez **2×** si ce réglage n’est pas déjà sélectionné. Pour définir le type de fichier, ouvrez **Options** → **Format**. Une fois le prix affiché, cliquez sur **Agrandir** sous les options."
+        "title": "Régler la taille sur 2×",
+        "body": "Cliquez sur **Facteur** et choisissez **2×** dans **Taille**. Ouvrez **Options** pour vérifier le format du fichier. Lisez le prix sur **Agrandir**, puis cliquez sur ce bouton pour lancer le traitement.",
+        "more": "Doubler chaque côté multiplie par quatre le nombre de pixels. Pour cette photo, on vise 5 632 × 3 168 pixels."
       },
       {
-        "title": "Contrôler le fichier obtenu",
-        "body": "Après le traitement, ouvrez **Résultat** et comparez les dimensions à celles de l’original. Si elles manquent, ouvrez les propriétés du fichier téléchargé. Avec **2×**, une image de 2 816 × 1 584 px doit atteindre 5 632 × 3 168 px. Utilisez **Comparer** ou **Zoom** → **100%** pour examiner un détail, puis cliquez sur **Télécharger**."
+        "title": "Vérifier le nouveau fichier",
+        "body": "Après le traitement, ouvrez **Résultat**. Avec **Comparer**, observez le bord des mêmes lettres. Cliquez sur **Télécharger** et vérifiez les dimensions dans les propriétés du fichier."
       }
     ],
     "helpTitle": "Si vous êtes bloqué",
     "help": [
       [
         "taille",
-        "Pourquoi Taille propose-t-elle une résolution comme 1080p ?",
-        "Dans **Options** → **Mode**, choisissez **Factor**, puis revenez à **Taille** pour sélectionner **2×**."
+        "Pourquoi la taille indique-t-elle 1080p au lieu de 2× ?",
+        "Vous avez choisi une résolution cible. Cliquez sur **Facteur** juste au-dessus de **Taille** pour retrouver les multiplicateurs."
       ],
       [
         "devis-incomplet",
-        "Pourquoi le bouton Agrandir reste-t-il grisé ?",
-        "Vérifiez que vous êtes connecté et que le fichier a fini de charger. Si une erreur de prix apparaît, cliquez sur **Actualiser le prix**."
+        "Pourquoi le bouton Agrandir reste-t-il grisé ?",
+        "Connectez-vous et attendez la fin de l’import. Si le prix ne se charge pas, cliquez sur **Actualiser le prix** et vérifiez le total avant de lancer le traitement."
       ],
       [
         "zoom",
-        "Où sont passées les dimensions quand je zoome ?",
-        "Choisissez **Adapter** dans le menu à côté de la loupe pour revoir l’image entière et les dimensions en haut à gauche."
+        "Le zoom a-t-il changé la taille de l’image ?",
+        "Non. Revenez sur **Adapter** pour revoir les dimensions. Seul le traitement produit un fichier plus grand."
       ]
     ],
-    "cta": "Ouvrir l’outil d’agrandissement",
+    "cta": "Ouvrir Agrandir une image",
     "href": "/app/tools/upscale?kind=image",
     "related": [
       "20",
@@ -541,7 +556,10 @@
       "2x",
       "améliorer la définition",
       "passer une photo en x2",
-      "The Last Light"
+      "The Last Light",
+      "image 2×",
+      "facteur ou résolution",
+      "résolution d’image"
     ]
   },
   {
@@ -1063,8 +1081,8 @@
     "group": "edit",
     "slug": "video-background",
     "title": "Changer le décor d’une vidéo",
-    "searchQuestion": "Comment changer le fond d’une vidéo sans perdre le dialogue ?",
-    "answer": "Dans **Créer** → **Vidéo**, cliquez sur **Modifier**, joignez le clip dans **Vidéo à modifier** et décrivez le nouveau décor dans **Prompt**. Pour garder les voix à l’identique, conservez la piste audio d’origine au montage.",
+    "searchQuestion": "Comment changer le fond d’une vidéo sans perdre le dialogue ?",
+    "answer": "Pour créer un nouveau décor, ouvrez **Créer → Vidéo → Modifier**. Ajoutez le clip dans **Vidéo à modifier** et décrivez le décor dans **Prompt**. Pour retrouver les voix à l’identique, conservez la piste audio d’origine au montage.",
     "steps": [
       {
         "title": "Ajouter la vidéo à modifier",
@@ -1097,16 +1115,16 @@
       ],
       [
         "sujet",
-        "Et si la personne change aussi ?",
-        "Pour conserver la prise d’origine au premier plan, [détourez la personne](/fr/academy/video-cutout) et placez le nouveau décor sur une piste derrière elle au montage."
+        "Comment garder la personne telle qu’elle a été filmée ?",
+        "Isolez la personne avec [Détourage vidéo](/fr/academy/video-cutout). Choisissez **WebM VP9 · Transparent** pour placer une autre vidéo à l’arrière-plan ou une couleur unie pour enregistrer le plan sur un fond simple."
       ]
     ],
     "cta": "Ouvrir le générateur vidéo",
     "href": "/app",
     "related": [
+      "19",
       "17",
-      "14",
-      "04"
+      "14"
     ],
     "aliases": [
       "changer le fond d’une vidéo",
@@ -1118,44 +1136,49 @@
       "changer de lieu",
       "Modify",
       "Wan 3",
-      "photographe décor"
+      "photographe décor",
+      "remplacer le décor",
+      "préserver le dialogue",
+      "garder le son d’origine"
     ]
   },
   {
     "id": "19",
     "group": "edit",
     "slug": "video-cutout",
-    "title": "Détourer une vidéo sur fond transparent",
-    "searchQuestion": "Comment retirer le fond d’une vidéo et conserver la transparence au montage ?",
-    "answer": "Dans **Outils** → **Détourer une vidéo**, importez le clip, choisissez **Transparent** pour le fond et **WebM VP9 + alpha (web)** pour le format. Le canal alpha laisse apparaître la piste située sous le sujet au montage.",
+    "title": "Détourer une vidéo et garder la transparence",
+    "searchQuestion": "Comment enlever le fond d’une vidéo et exporter un WebM transparent ?",
+    "answer": "Dans **Détourage vidéo**, choisissez **WebM VP9 · Transparent** sous **Export**. C’est la seule sortie vidéo de cet outil qui conserve le canal alpha.",
     "steps": [
       {
-        "title": "Importer le plan à détourer",
-        "body": "Connectez-vous. Dans **Outils**, filtrez par **Vidéo**. Sous **Outils rapides**, ouvrez **Détourer une vidéo**, puis cliquez sur **Importer** ou **Choisir dans Médias**. Utilisez un clip de 60 secondes maximum. Dans cet exemple, vérifiez le contour des doigts devant la fenêtre claire."
+        "title": "Importer la vidéo et vérifier le total",
+        "body": "Ouvrez **Outils → Vidéo → Détourage vidéo** et connectez-vous. Cliquez sur **Importer** pour choisir un MP4, MOV ou WebM de 60 secondes maximum. Pour un clip déjà enregistré, ouvrez **Médias**.",
+        "more": "Vérifiez la durée facturée et le total. Chaque seconde entamée compte. Le devis pour les deux secondes de l’exemple est de 0,20 $US. L’import seul ne lance pas le traitement."
       },
       {
-        "title": "Choisir le fond et le format",
-        "body": "Dans **Fond**, choisissez **Transparent**. Dépliez **Options** et vérifiez que **Format** indique **WebM VP9 + alpha (web)**. Laissez **Garder le son** coché si le clip contient une piste à conserver. Vérifiez le montant affiché sur **Détourer**, puis cliquez sur ce bouton pour lancer le traitement."
+        "title": "Choisir entre transparence et fond uni",
+        "body": "Pour une incrustation, sélectionnez le damier et vérifiez **Export → WebM VP9 · Transparent**. Laissez **Garder le son** coché si vous souhaitez conserver l’audio. Vérifiez le prix puis cliquez sur **Détourer**.",
+        "more": "Pour un fond uni, choisissez une couleur et une sortie marquée **Fond uni**. Les formats MP4, MOV, MKV et GIF ont ici un fond uni. Le GIF est muet. WebM VP9 existe aussi en version unie, vérifiez donc le libellé complet."
       },
       {
-        "title": "Télécharger et vérifier le détourage",
-        "body": "Une fois le traitement terminé, sélectionnez **Résultat**, puis cliquez sur **Télécharger**. Si **Original** est actif, vous récupérez la source. Au montage, placez le fichier sur une piste au-dessus d’un fond coloré. Vérifiez que la couleur apparaît entre les doigts en mouvement. L’exemple de contrôle a été détouré séparément avec Apple Vision."
+        "title": "Télécharger et tester le résultat",
+        "body": "Comparez **Original** et **Résultat**. Laissez **Résultat** sélectionné puis cliquez sur la flèche de téléchargement. Dans un logiciel qui lit le canal alpha du VP9, posez le WebM au-dessus d’un calque de couleur. Lancez la lecture et observez le contour des cheveux en mouvement."
       }
     ],
     "helpTitle": "Si vous êtes bloqué",
     "help": [
       [
         "fond-noir",
-        "Le fond semble noir. Où vérifier la transparence ?",
-        "Essayez le fichier dans un logiciel compatible avec le canal alpha du WebM VP9. Dans l’aperçu d’un clip vertical, le damier peut déjà occuper les marges autour de l’original. Seule la partie située à l’intérieur de l’image permet de juger du détourage."
+        "Pourquoi le fond apparaît-il noir ou identique à l’original ?",
+        "Certains lecteurs ignorent le canal alpha ou affichent un aperçu fixe. Ouvrez le WebM téléchargé dans un logiciel compatible. Si vous voyez la couleur du calque placé dessous, le détourage fonctionne. Un damier à côté de la vidéo d’origine ne suffit pas à le vérifier."
       ],
       [
         "format",
-        "Pourquoi la vidéo garde-t-elle un fond uni ?",
-        "Ouvrez **Options** et vérifiez le format. Les choix MP4 marqués **solid background** aplatissent le fond. Pour laisser passer la piste du dessous, choisissez **Transparent** et **WebM VP9 + alpha (web)** avant de lancer le traitement."
+        "Comment remplacer le décor ?",
+        "Pour un aplat, choisissez **Fond uni**. Pour recréer un lieu avec sa lumière, [changez le décor de la vidéo](/fr/academy/video-background). Pour une photo, [exportez un PNG transparent](/fr/academy/remove-image-background)."
       ]
     ],
-    "cta": "Ouvrir le détourage vidéo",
+    "cta": "Ouvrir Détourage vidéo",
     "href": "/app/tools/background-removal",
     "related": [
       "18",
@@ -1170,7 +1193,14 @@
       "supprimer le fond d’une vidéo",
       "canal alpha",
       "WEBM",
-      "détourer une main"
+      "détourer une main",
+      "détourage vidéo",
+      "enlever le fond d’une vidéo",
+      "WebM VP9 alpha",
+      "fond vert",
+      "MP4 fond uni",
+      "supprimer arrière-plan",
+      "garder le son"
     ]
   },
   {
@@ -1178,36 +1208,37 @@
     "group": "edit",
     "slug": "video-upscale",
     "title": "Agrandir une vidéo en 1080p",
-    "searchQuestion": "Comment passer une vidéo de 720p à 1080p ?",
-    "answer": "Dans **Outils**, filtrez par **Vidéo** et ouvrez **Agrandir une vidéo**. Importez votre clip et choisissez **1080p** dans **Taille**. Si seuls des multiplicateurs sont proposés, ouvrez **Options** et choisissez **Target** dans **Mode**.",
+    "searchQuestion": "Comment passer d’une vidéo 720p à un MP4 en 1080p ?",
+    "answer": "Ouvrez **Outils → Vidéo → Agrandir une vidéo**. Choisissez **Résolution** au-dessus de **Taille**, puis **1080p** et vérifiez le format **MP4** dans **Options**. Avec une source 720p, le facteur **2×** dépasse le 1080p.",
     "steps": [
       {
-        "title": "Vérifier la définition de départ",
-        "body": "Connectez-vous et vérifiez que **Vidéo** est sélectionné. Cliquez sur **Importer** ou **Choisir dans Médias**. Relevez les dimensions de l’original dans l’aperçu. Ici, le clip mesure **1 280 × 720** pixels. Repérez un détail qui bouge, comme le nœud papillon du marié."
+        "title": "Lire la résolution d’origine",
+        "body": "Cliquez sur **Importer** ou sur **Choisir dans Médias**, puis ouvrez **Original**. Cet extrait en 16:9 mesure 1 280 × 720 pixels. Repérez un détail qui bouge, comme le nœud papillon du marié."
       },
       {
-        "title": "Viser 1080p",
-        "body": "Choisissez **1080p** dans **Taille**. Dans **Options**, vérifiez le **Mode** et le **Format**. Pour cet extrait 16:9, **Target** et **1080p** visent 1 920 × 1 080 pixels. Avec **Factor**, le choix **2×** doublerait les deux dimensions, soit 2 560 × 1 440. Ici, gardez **Target** et **MP4**."
+        "title": "Choisir 1080p et MP4",
+        "body": "Cliquez sur **Résolution**, puis sur **1080p** dans **Taille**. Pour ce plan, on vise 1 920 × 1 080 pixels. Ouvrez **Options** et vérifiez le **Format**.",
+        "more": "Avant de lancer le traitement, essayez **Facteur → 2×**. Les deux côtés doublent, soit 2 560 × 1 440 pixels. Le prix change aussi. Revenez sur **Résolution → 1080p** pour un export Full HD."
       },
       {
-        "title": "Lancer l’agrandissement et comparer",
-        "body": "Vérifiez le prix sur **Agrandir**, puis cliquez sur ce bouton. Une fois la vidéo prête, alternez entre **Original** et **Résultat** au même instant. Observez les bords du nœud pendant le mouvement. Sélectionnez **Résultat**, cliquez sur **Télécharger** et contrôlez les dimensions du fichier."
+        "title": "Vérifier le prix et les contours en mouvement",
+        "body": "Lisez le prix sur **Agrandir**, puis cliquez dessus pour lancer le traitement. Une fois le fichier prêt, lisez **Original** et **Résultat** au même instant du plan. Dans **Résultat**, cliquez sur **Télécharger** et vérifiez les dimensions."
       }
     ],
     "helpTitle": "Si vous êtes bloqué",
     "help": [
       [
         "facteur",
-        "Comment retrouver les tailles en pixels ?",
-        "Dans **Options**, passez de **Factor** à **Target** sous **Mode**. Si la méthode ne propose que des facteurs, changez de **Méthode de traitement**. Revérifiez ensuite la taille, le format et le prix."
+        "Comment passer de 2× à 1080p ?",
+        "Cliquez sur **Résolution** juste au-dessus de **Taille**. S’il manque une résolution, vérifiez la **Méthode de traitement** dans **Options**. Revérifiez ensuite la taille, le format et le prix."
       ],
       [
         "detail",
-        "Que faut-il comparer entre les deux fichiers ?",
-        "Comparez la même portion du plan à la même taille d’affichage. Ici, suivez le bord sombre du nœud, puis les éclats de bois sur le ciel. Une image plus grande ne garantit pas des contours plus stables."
+        "Quels détails comparer en mouvement ?",
+        "Gardez la même taille d’affichage. Suivez le bord sombre du nœud papillon, puis les éclats de bois sur le ciel. Cherchez un scintillement ou un liseré clair qui n’apparaissait pas dans l’original."
       ]
     ],
-    "cta": "Ouvrir l’agrandissement vidéo",
+    "cta": "Ouvrir Agrandir une vidéo",
     "href": "/app/tools/upscale?kind=video",
     "related": [
       "21",
@@ -1221,7 +1252,11 @@
       "augmenter la définition",
       "720p en 1080p",
       "passer un clip en 1080p",
-      "nœud papillon"
+      "nœud papillon",
+      "MP4 1080p",
+      "vidéo Full HD",
+      "résolution ou facteur",
+      "de 720p à 1440p"
     ]
   },
   {
@@ -1229,8 +1264,8 @@
     "group": "edit",
     "slug": "video-focus",
     "title": "Corriger la mise au point d’une vidéo",
-    "searchQuestion": "Comment corriger seulement un passage flou dans une vidéo ?",
-    "answer": "Dans **Outils**, ouvrez **Corriger la mise au point** et choisissez **Vidéo**. Importez le plan et cliquez sur **Choisir un passage**. Réglez **Début** et **Fin**, puis cliquez sur **Lire le passage**. Validez avec **Utiliser ce passage**. Le bouton **Voir le prix** vous donne le montant pour cet extrait.",
+    "searchQuestion": "Comment corriger la mise au point sur quelques secondes seulement ?",
+    "answer": "Ouvrez **Outils → Vidéo → Corriger la mise au point** et choisissez **Vidéo**. Importez le plan, cliquez sur **Choisir un passage** et réglez **Début** et **Fin**. Regardez l’extrait avant de demander son prix.",
     "steps": [
       {
         "title": "Importer le plan",
@@ -1238,7 +1273,8 @@
       },
       {
         "title": "Délimiter le passage à corriger",
-        "body": "Cliquez sur **Choisir un passage**. Ici, saisissez 22,5 s dans **Début** et 25 s dans **Fin**. Cliquez sur **Lire le passage** pour examiner ces 2,5 secondes, puis sur **Utiliser ce passage**. Vérifiez les temps sous **Passage sélectionné**. Un extrait dure de 1 à 30 secondes. Au-delà de 60 secondes de vidéo, la sélection est obligatoire."
+        "body": "Cliquez sur **Choisir un passage**. Saisissez 22,5 s dans **Début** et 25 s dans **Fin**. Cliquez sur **Lire le passage** et regardez la bague, puis les yeux. Validez avec **Utiliser ce passage**. Vérifiez que **Passage sélectionné** indique bien 22,5–25 s.",
+        "more": "Un extrait dure de 1 à 30 secondes. Au-delà d’une minute de vidéo, la sélection est obligatoire. Sur une poignée, les flèches du clavier déplacent la limite d’un dixième de seconde."
       },
       {
         "title": "Vérifier la mise au point et le prix",
@@ -1258,11 +1294,11 @@
       ],
       [
         "acces",
-        "Pourquoi la correction est-elle indiquée comme indisponible ?",
-        "Le traitement peut être temporairement indisponible pour votre compte, même si l’outil apparaît dans **Outils**."
+        "Faut-il corriger un changement de mise au point ?",
+        "Observez ce qui attire le regard. Ici, la bague devient floue au moment où le visage devient net. Gardez cette bascule si elle sert le récit. Si un sujet rapide laisse une traînée, essayez **Corriger le flou de mouvement** dans **Outils**."
       ]
     ],
-    "cta": "Ouvrir la correction de mise au point",
+    "cta": "Ouvrir Corriger la mise au point",
     "href": "/app/tools/video-focus-fix",
     "related": [
       "20"
@@ -1274,7 +1310,11 @@
       "corriger un passage flou",
       "améliorer la netteté",
       "vidéo floue",
-      "revoir la mise au point"
+      "revoir la mise au point",
+      "mauvais point",
+      "choisir un passage",
+      "netteté des yeux",
+      "bascule de point"
     ]
   },
   {
@@ -1282,8 +1322,8 @@
     "group": "edit",
     "slug": "subtitles",
     "title": "Télécharger des sous-titres en SRT",
-    "searchQuestion": "Comment transcrire un fichier et télécharger des sous-titres modifiables ?",
-    "answer": "Dans **Outils**, ouvrez **Sous-titres vidéo** sous **Créer et retoucher**. Importez un enregistrement, choisissez la langue parlée, vérifiez le prix et confirmez la transcription. Après relecture, enregistrez vos corrections et cliquez sur **Télécharger le SRT** pour obtenir le texte et les minutages dans un fichier séparé.",
+    "searchQuestion": "Comment corriger un sous-titre et conserver son minutage dans un fichier SRT ?",
+    "answer": "Dans **Outils → Vidéo**, ouvrez **Sous-titres** sous **Retouche et animation**. Transcrivez le fichier ou rouvrez une version enregistrée. Corrigez la réplique, enregistrez et cliquez sur **Télécharger le SRT**.",
     "steps": [
       {
         "title": "Importer la vidéo ou l’audio",
@@ -1291,15 +1331,16 @@
       },
       {
         "title": "Lancer ou rouvrir une transcription",
-        "body": "Pour reprendre une transcription, dépliez **Vos sous-titres enregistrés** en bas de l’outil et cliquez sur **Ouvrir les sous-titres**. Pour une nouvelle transcription, cliquez sur **Voir le prix**, puis sur **Confirmer le prix et créer** si le montant vous convient."
+        "body": "Pour une nouvelle transcription, cliquez sur **Voir le prix**, puis sur **Confirmer le prix et créer** si le montant vous convient. Pour reprendre un texte, dépliez **Vos sous-titres enregistrés** en bas et cliquez sur **Ouvrir les sous-titres**.",
+        "more": "Le film reprend la version 1. Le lien **Mes sous-titres enregistrés**, en haut, vous donne aussi accès aux anciennes transcriptions."
       },
       {
         "title": "Relire et enregistrer les corrections",
         "body": "Dans **Modifiez le texte**, relisez chaque ligne en écoutant la réplique. Ici, le dernier mot monte comme une question. Remplacez « Please. » par « Please? ». Les temps **Début** et **Fin** correspondent déjà à la voix. Modifiez-les en secondes si nécessaire, puis cliquez sur **Enregistrer les modifications**."
       },
       {
-        "title": "Télécharger le SRT",
-        "body": "Une fois les corrections enregistrées, cliquez sur **Télécharger le SRT**. Importez ce fichier à côté de la vidéo dans votre lecteur ou logiciel de montage. Vérifiez que la dernière question apparaît au bon moment. Le SRT conserve le texte et les temps de chaque réplique."
+        "title": "Enregistrer et télécharger le SRT",
+        "body": "Une fois les corrections enregistrées, cliquez sur **Télécharger le SRT**. Chargez le fichier avec la vidéo dans votre lecteur. La quatrième réplique, « Please? », doit apparaître de 13,947 à 14,810 secondes. Si votre lecteur web demande du WebVTT, cliquez sur **Télécharger le VTT**."
       }
     ],
     "helpTitle": "Si vous êtes bloqué",
@@ -1311,11 +1352,11 @@
       ],
       [
         "export",
-        "Comment garder le style des sous-titres à l’écran ?",
-        "Avec une vidéo, réglez l’apparence et enregistrez les modifications. Cliquez sur **Préparer l’export MP4**, puis sur **Créer le MP4**. Cet export est inclus dans la transcription. Une fois le rendu prêt, cliquez sur **Télécharger**. Pour une source audio, les exports disponibles sont le SRT et le VTT."
+        "Comment conserver le style à l’écran ?",
+        "Le SRT et le VTT contiennent le texte et les minutages. Pour une vidéo, réglez le style et la position, enregistrez puis cliquez sur **Préparer l’export MP4** et **Créer le MP4**. Cet export est inclus avec la transcription. Une fois la vidéo prête, cliquez sur **Télécharger**. Pour un fichier audio, les exports sont le SRT et le VTT."
       ]
     ],
-    "cta": "Ouvrir les sous-titres",
+    "cta": "Ouvrir Sous-titres",
     "href": "/app/tools/subtitles",
     "related": [
       "35",
@@ -1330,7 +1371,12 @@
       "sous-titrage",
       "SRT",
       "WebVTT",
-      "transcription"
+      "transcription",
+      "éditeur de sous-titres",
+      "transcription enregistrée",
+      "MP4 sous-titré",
+      "télécharger le VTT",
+      "minutage SRT"
     ]
   },
   {
@@ -1338,20 +1384,21 @@
     "group": "character",
     "slug": "create-character",
     "title": "Enregistrer un personnage réutilisable",
-    "searchQuestion": "Comment créer un personnage et le retrouver pour une autre scène ?",
-    "answer": "Dans **Outils** → **Character Studio** → **Mes images**, cliquez sur **Garder ce personnage** sous le portrait. Donnez-lui un nom pour le retrouver dans **Mes personnages**.",
+    "searchQuestion": "Comment retrouver le même personnage pour une autre scène ?",
+    "answer": "Ouvrez **Outils → Character Studio → Mes images**. Cliquez sur **Garder ce personnage** sous le portrait et donnez-lui un nom. Vous retrouverez cette identité dans **Mes personnages**.",
     "steps": [
       {
         "title": "Retrouver le portrait",
-        "body": "Dans **Character Studio**, cliquez sur **Mes images** en haut de la galerie. Ouvrez la miniature pour voir le portrait entier, puis fermez l’aperçu."
+        "body": "Dans **Mes images**, cliquez sur le portrait pour le voir en entier, puis fermez l’aperçu. Le personnage du film s’appelle Vesper Velours."
       },
       {
         "title": "Choisir ce que vous enregistrez",
-        "body": "Sous le portrait, cliquez sur **Garder ce personnage**. L’icône en forme d’étincelles, **Enregistrer dans Mes médias**, conserve uniquement le fichier image."
+        "body": "Cliquez sur **Garder ce personnage** sous le portrait. L’icône à étincelles, **Enregistrer dans Mes médias**, conserve uniquement le fichier image."
       },
       {
         "title": "Nommer le personnage",
-        "body": "Dans **Nom**, saisissez le nom du personnage puis cliquez sur **Enregistrer**. **Mes personnages** s’ouvre sur le portrait d’origine et son nom. Choisissez **Nouveau look** pour lui créer une autre tenue."
+        "body": "Saisissez un **Nom** et cliquez sur **Enregistrer**. **Mes personnages** s’ouvre sur le portrait d’origine et son nom. **Nouveau look** permet de créer une autre tenue pour le même personnage.",
+        "more": "Vous avez déjà une bonne prise ? Cliquez sur **Utiliser dans Recast**. Vérifiez le nom sous **Personnage de remplacement**, puis ajoutez la vidéo source. Pour partir d’une image fixe, [animez le portrait](/fr/academy/use-character)."
       }
     ],
     "helpTitle": "Si vous êtes bloqué",
@@ -1385,7 +1432,12 @@
       "sauvegarder un personnage",
       "fiche personnage",
       "le même personnage sur plusieurs plans",
-      "Vesper Velours"
+      "Vesper Velours",
+      "utiliser dans Recast",
+      "garder ce personnage",
+      "mes personnages",
+      "nouveau look",
+      "personnage de remplacement"
     ]
   },
   {
@@ -1393,12 +1445,17 @@
     "group": "character",
     "slug": "use-character",
     "title": "Animer un personnage enregistré",
-    "searchQuestion": "Comment utiliser un personnage enregistré comme première image de ma vidéo ?",
-    "answer": "Dans **Médias** → **Personnages**, ouvrez le portrait voulu et cliquez sur **Animer cette image**. Le créateur vidéo s’ouvre avec ce portrait.",
+    "searchQuestion": "Comment utiliser un personnage enregistré comme première image de ma vidéo ?",
+    "answer": "Dans **Médias → Personnages**, ouvrez le portrait et cliquez sur **Animer cette image**. Choisissez **Image de début** pour que la vidéo commence sur ce portrait.",
     "steps": [
       {
         "title": "Choisir l’apparence",
-        "body": "Cliquez sur le personnage, puis sur **Identité** pour retrouver son portrait d’origine ou sur un look enregistré. Dans l’aperçu, cliquez sur **Animer cette image**."
+        "body": "Sélectionnez le personnage, puis **Identité** pour le portrait d’origine ou un look enregistré pour une autre tenue. Cliquez sur **Animer cette image**.",
+        "more": "Pour reprendre une prise existante, ouvrez **Character Studio → Mes personnages**, puis **Utiliser dans Recast**. Ajoutez le clip dans **Vidéo source** et vérifiez le portrait de remplacement. Pour guider les gestes avec un autre clip, essayez le [transfert de mouvement](/fr/academy/motion-transfer).",
+        "link": [
+          "/fr/outils/recast",
+          "Voir comment remplacer un personnage avec Recast"
+        ]
       },
       {
         "title": "Placer l’image au début",
@@ -1437,7 +1494,10 @@
       "garder le même visage",
       "animer un personnage",
       "cohérence du personnage",
-      "Vesper Velours"
+      "Vesper Velours",
+      "portrait en image de départ",
+      "Recast ou animation",
+      "look enregistré"
     ]
   },
   {
@@ -1445,40 +1505,42 @@
     "group": "character",
     "slug": "motion-transfer",
     "title": "Transférer un mouvement à un personnage",
-    "searchQuestion": "Comment animer un personnage à partir du mouvement d’une vidéo ?",
-    "answer": "Dans **Outils**, descendez jusqu’à **Créer et retoucher** et ouvrez **Motion Transfer**. La photo donne l’apparence du personnage. La vidéo guide ses gestes.",
+    "searchQuestion": "Comment faire danser le personnage d’une photo à partir d’une vidéo ?",
+    "answer": "Dans **Outils → Transfert de mouvement**, ajoutez la photo du personnage et une vidéo du geste. Choisissez **Comment guider le mouvement**. Vérifiez le cadrage, le son et le prix avant de commencer.",
     "steps": [
       {
-        "title": "Ajouter le personnage et le mouvement",
-        "body": "Dans **La photo du personnage**, cliquez sur **Importer une photo**. Dans **Vidéo du mouvement**, cliquez sur **Importer une vidéo**. Pour un fichier déjà enregistré, utilisez **Choisir dans Médias**."
+        "title": "Ajouter la photo et la vidéo du mouvement",
+        "body": "Cliquez sur **Importer une photo** sous **La photo du personnage**, puis sur **Importer une vidéo** sous **Vidéo du mouvement**. Pour un fichier déjà enregistré, utilisez **Choisir dans Médias**. La femme en bleu donne l’apparence, le danseur en blanc le mouvement."
       },
       {
-        "title": "Garder tout le clip ou isoler un geste",
-        "body": "Pour utiliser le clip entier, laissez **Choisir un passage** décoché. Pour isoler un geste, cochez cette case et placez les repères **Début ici** et **Fin ici**. Avec **Inspiration vidéo**, vérifiez que les deux temps sont en secondes entières. Cliquez sur **Lire le passage** pour contrôler le geste."
+        "title": "Garder tout le plan ou isoler un geste",
+        "body": "Cochez **Choisir un passage**. Placez **Début ici** à 1 seconde et **Fin ici** à 5 secondes. Cliquez sur **Lire le passage** pour vérifier ces quatre secondes. Décochez la case pour garder les huit secondes du film."
       },
       {
-        "title": "Régler le mouvement et le son",
-        "body": "Dans **Options avancées** → **Comment guider le mouvement**, choisissez **Inspiration vidéo**. Le personnage s’inspire du geste sans le copier à l’identique. Sélectionnez la **Résolution**, puis sous **Son**, choisissez **Sans son** ou **Garder le son original** si la piste couvre tout le passage."
+        "title": "Choisir le mouvement et le son",
+        "body": "Ouvrez **Comment guider le mouvement**. **Suivre la gestuelle** prend la pose et le rythme de la vidéo comme repères. **Inspiration vidéo** laisse plus de liberté au personnage. Le film utilise ce deuxième choix.",
+        "more": "Ouvrez **Options avancées** pour régler le cadrage, la résolution et le son. Choisissez **Sans son** pour cet extrait muet. Choisissez **Garder le son original** si la piste couvre tout le passage."
       },
       {
-        "title": "Comparer le geste et le résultat",
-        "body": "Cliquez sur **Voir le prix**. Si le montant vous convient, cliquez sur **Confirmer le prix et créer**. Une fois la vidéo prête, ouvrez **Original** pour revoir le mouvement sous la photo, puis **Résultat** pour le comparer. Cliquez sur **Télécharger**."
+        "title": "Comparer les deux interprétations",
+        "body": "Cliquez sur **Voir le prix** et vérifiez le total. Si le montant vous convient, cliquez sur **Confirmer le prix et créer**. Après traitement, passez d’**Original** à **Résultat**. Comparez le mouvement du bras, puis la fente. Cliquez sur **Télécharger**.",
+        "more": "Le film montre une prise déjà réalisée avec ces fichiers. Repérez le moment où le mouvement commence. Les pas peuvent varier."
       }
     ],
     "helpTitle": "Si vous êtes bloqué",
     "help": [
       [
         "limites",
-        "Quelles sont les limites en mode Inspiration vidéo ?",
-        "Choisissez un passage de 2 à 15 secondes avec des repères en secondes entières. La vidéo doit contenir au moins 16 images par seconde et peser au plus 100 Mo."
+        "Quelles vidéos utiliser avec Inspiration vidéo ?",
+        "Choisissez 2 à 15 secondes, avec un début et une fin en secondes entières. La vidéo doit faire au moins 16 images par seconde et peser au maximum 100 Mo."
       ],
       [
         "duree",
-        "Quelle durée choisir avec « Contrôle du mouvement » ?",
-        "Si **Contrôle du mouvement** est proposé, la durée dépend du réglage **Orienter le personnage comme**. Choisissez **Photo** pour un passage de 2 à 10 secondes ou **Vidéo** pour 2 à 30 secondes."
+        "Comment utiliser plus de 15 secondes ?",
+        "Choisissez **Suivre la gestuelle** pour un passage de 2 à 45 secondes. La vidéo source doit faire de 24 à 60 images par seconde et peser au maximum 100 Mo. Vérifiez à nouveau le prix."
       ]
     ],
-    "cta": "Ouvrir Motion Transfer",
+    "cta": "Ouvrir Transfert de mouvement",
     "href": "/app/tools/motion-transfer",
     "related": [
       "13",
@@ -1493,41 +1555,48 @@
       "video inspiration",
       "transfer a dance",
       "Wan 3",
-      "danse en bleu"
+      "danse en bleu",
+      "suivre la gestuelle",
+      "transfert de mouvement 45 secondes",
+      "reproduire des gestes",
+      "vidéo de danse",
+      "vidéo du mouvement"
     ]
   },
   {
     "id": "26",
     "group": "character",
     "slug": "lip-sync",
-    "title": "Faire parler une photo",
-    "searchQuestion": "Comment synchroniser les lèvres d’un portrait avec une voix enregistrée ?",
-    "answer": "Dans **Outils** → **Créer et retoucher**, ouvrez **Lip Sync** et choisissez **Photo**. L’enregistrement fournit les paroles et la voix. Si vous avez seulement un texte, commencez par [créer une voix off](/fr/academy/voice-over).",
+    "title": "Faire parler une photo avec Lip Sync",
+    "searchQuestion": "Comment faire parler un portrait avec ma voix ?",
+    "answer": "Ouvrez **Outils → Lip Sync → Photo**. Choisissez **Prise courte** pour 2 à 15 secondes ou **Prise longue** pour 2 à 45 secondes. Ajoutez le portrait et votre voix. Si vous avez seulement un texte, [créez une voix off](/fr/academy/voice-over).",
     "steps": [
       {
-        "title": "Ajouter le visage et la voix",
-        "body": "Dans **Le visage à animer**, cliquez sur **Importer une photo**. Choisissez un portrait net où la bouche est visible. Sous **Enregistrement vocal**, cliquez sur **Importer un audio** pour un MP3 ou WAV de 15 Mo maximum, ou sur **Choisir dans Médias**."
+        "title": "Choisir la prise et importer les fichiers",
+        "body": "Dans **Durée de la prise**, choisissez **Prise courte** pour la réplique du film. Cliquez sur **Importer une photo** et choisissez un visage net, bouche dégagée. Dans **Enregistrement vocal**, cliquez sur **Importer un audio** ou **Choisir dans Médias**.",
+        "more": "Utilisez un MP3 ou WAV de 15 Mo maximum. Pour partir d’un visage en mouvement, passez sur **Vidéo** et sélectionnez deux passages audio et vidéo de même durée."
       },
       {
-        "title": "Écouter le passage",
-        "body": "Gardez entre 2 et 15 secondes d’audio. Pour isoler une phrase, cochez **Choisir un passage**, ajustez **Début** et **Fin**, puis cliquez sur **Lire le passage**. Écoutez le premier et le dernier mot. Pour reprendre l’enregistrement entier, décochez **Choisir un passage** si sa durée le permet."
+        "title": "Écouter les mots retenus",
+        "body": "Cochez **Choisir un passage**, réglez **Début** et **Fin**, puis cliquez sur **Lire le passage**. Écoutez le premier et le dernier mot. Décochez la case pour garder tout l’enregistrement si sa durée le permet.",
+        "more": "Dans le film, la réplique dure 10,37 secondes. En **Prise courte**, l’outil prépare 11 secondes de vidéo puis retire les images en trop à la fin. La réplique reste entière."
       },
       {
-        "title": "Contrôler le résultat",
-        "body": "Choisissez la **Résolution**. Cliquez sur **Voir le prix**, puis sur **Confirmer le prix et créer** si le montant vous convient. Lisez le **Résultat** avec le son pour comparer les mouvements des lèvres à la voix. Cliquez sur **Télécharger** ou **Ouvrir Médias**."
+        "title": "Vérifier le prix et la synchronisation",
+        "body": "Choisissez la **Résolution**, cliquez sur **Voir le prix** et vérifiez le total. Si le prix vous convient, cliquez sur **Confirmer le prix et créer**. Lisez le **Résultat** avec le son. Dans le film, regardez la bouche sur le mot « tonight ». Cliquez sur **Télécharger** ou **Ouvrir Médias**."
       }
     ],
     "helpTitle": "Si vous êtes bloqué",
     "help": [
       [
         "duree",
-        "Pourquoi deux durées s’affichent-elles ?",
-        "La génération vidéo est arrondie à la seconde supérieure. La **Durée finale visée** suit le passage audio choisi. Seule la fin de vidéo excédentaire est retirée."
+        "Comment utiliser une voix de 30 secondes ?",
+        "Dans **Durée de la prise**, passez sur **Prise longue**. Vérifiez la **Durée sélectionnée** avant de demander le prix. Au-delà de 45 secondes, sélectionnez un passage plus court."
       ],
       [
         "format-archive",
-        "Pourquoi la vidéo de démonstration est-elle plus large que le portrait ?",
-        "Cette prise d’archive a été créée en 16:9 à partir d’un portrait en 4:3. Aujourd’hui, l’outil choisit le format proposé le plus proche de celui de la photo. Vérifiez le cadrage du visage sur le résultat."
+        "Pourquoi l’exemple est-il plus large que le portrait ?",
+        "Le film reprend un résultat antérieur en 16:9 obtenu avec ce portrait en 4:3. Vérifiez le cadrage autour du visage sur votre propre résultat, surtout sur les bords de l’image."
       ]
     ],
     "cta": "Ouvrir Lip Sync",
@@ -1544,7 +1613,12 @@
       "faire parler une image",
       "animer un visage",
       "lip sync",
-      "dernier train"
+      "dernier train",
+      "prise courte",
+      "prise longue",
+      "photo parlante 45 secondes",
+      "synchronisation labiale 30 secondes",
+      "faire parler un portrait"
     ]
   },
   {
@@ -1870,33 +1944,41 @@
     "id": "33",
     "group": "studio",
     "slug": "storyboard",
-    "title": "Préparer le storyboard d’une publicité",
-    "searchQuestion": "Comment demander à Milo un storyboard écrit et changer l’ordre des scènes avant de créer les plans ?",
-    "answer": "Dans **Studio**, demandez à Milo **Standard** ou **Max** un storyboard écrit de votre publicité. Vous pouvez ajuster les scènes dans la conversation avant de commander les images ou les vidéos.",
+    "title": "Créer un storyboard et un prompt vidéo minuté avec Milo",
+    "searchQuestion": "Comment découper une scène en plans et envoyer le storyboard dans Create ?",
+    "answer": "Ouvrez **Outils → Storyboard Maker**. Décrivez la scène à Milo, vérifiez les plans et créez la planche. Ajustez les coupes sur la timeline, puis envoyez la planche, le prompt minuté et les réglages vidéo dans **Create**.",
     "steps": [
       {
-        "title": "Décrire la publicité",
-        "body": "Dans **Studio**, indiquez le produit, le public visé et le message à faire passer. Ajoutez la durée souhaitée et demandez à Milo un storyboard numéroté avec une durée par plan. Vous pouvez aussi [partir d’une fiche produit](/fr/academy/product-page-to-video)."
+        "title": "Passer d’une phrase à six plans",
+        "body": "Réglez la **Durée** sur 10 secondes, **Plans** sur 6 et le format sur **16:9**. Choisissez un modèle vidéo ou décidez plus tard. Essayez « Une coursière tente de prendre le dernier train dans une gare inondée. Une raie manta géante passe au-dessus d’elle. » Cliquez sur **Demander à Milo**.",
+        "more": "Ajoutez vos images de référence avec **+**. Relisez le découpage et cliquez sur **Utiliser les plans**. Vérifiez le prix puis cliquez sur **Créer le storyboard**. Vous obtenez une image de six cases que vous pourrez rouvrir dans **Mes storyboards**."
       },
       {
-        "title": "Vérifier le découpage",
-        "body": "Additionnez les durées et repérez la première apparition du produit. Si un détail manque, demandez à Milo de préciser le plan concerné."
+        "title": "Déplacer une coupe et ajouter une réplique",
+        "body": "Cliquez sur **Lire**. Faites glisser la première coupe de 2 à 2,5 secondes. Le plan 2 va maintenant de 2,5 à 3,5 secondes. Sélectionnez-le, ouvrez **Dialogue et son** et ajoutez « Attendez ! » et un coup de sifflet. Cliquez sur **Enregistrer le script**. La scène dure toujours 10 secondes.",
+        "more": "Les changements de durée ou de dialogue conservent les images. Pour modifier une case, sélectionnez-la. Ajoutez-en une autre avec **+**, puis cliquez sur **Retoucher l’image**. Le film montre le prix d’une retouche groupée des cases 3 et 5. Les quatre autres restent intactes. Vérifiez le prix avant de valider."
       },
       {
-        "title": "Changer l’ordre des scènes",
-        "body": "Dans la même conversation, indiquez le numéro du plan à déplacer et sa nouvelle position. Demandez à Milo la liste mise à jour. Relisez le nouvel ordre et la durée totale avant de demander un devis."
+        "title": "Vérifier le prompt dans Create",
+        "body": "Cliquez sur **Exporter vers Create**. Vérifiez le minutage, la réplique et le son de la deuxième case. Choisissez un modèle compatible et une résolution, puis **Ouvrir dans Create**. La planche arrive en une seule référence. Relisez le prompt et vérifiez le prix de la vidéo avant de la lancer.",
+        "more": "Pour un récit plus long, essayez **Prolonger → 45 s · 3 × 15 s · HappyWan**. Validez une planche à la fois et poursuivez avec **Planche suivante**. Vous pouvez aussi télécharger la planche en image."
       }
     ],
     "helpTitle": "Si vous êtes bloqué",
     "help": [
       [
         "storyboard-visuel",
-        "Pourquoi n’y a-t-il pas encore d’images ?",
-        "Le storyboard écrit décrit les plans. Si **Storyboard en images** apparaît sous la réponse, cliquez dessus. Envoyez la demande de devis qui s’inscrit dans le message. Vérifiez le prix avant de confirmer la création de la planche."
+        "Pourquoi n’ai-je qu’une liste de plans ?",
+        "**Utiliser les plans** valide le découpage. **Créer le storyboard** est l’étape payante qui dessine les cases. Pour une publicité dans Studio, vous pouvez [partir d’une fiche produit](/fr/academy/product-page-to-video), puis reprendre la description de la scène dans Storyboard Maker."
+      ],
+      [
+        "create-price",
+        "Pourquoi Create affiche-t-il « Prix indisponible » avec HappyWan ?",
+        "Connectez-vous pour que Create puisse vérifier vos références. Le lien HappyWan de l’article ouvre le mode **Références**. Ajoutez-y votre planche. Pour envoyer la planche et le prompt minuté ensemble, utilisez **Exporter vers Create** dans Storyboard Maker. Vérifiez le prix avant de lancer la vidéo."
       ]
     ],
-    "cta": "Préparer une publicité dans Studio",
-    "href": "/app/studio",
+    "cta": "Ouvrir Storyboard Maker",
+    "href": "/app/tools/storyboard",
     "related": [
       "34",
       "35",
@@ -1911,7 +1993,18 @@
       "script",
       "photo produit",
       "Milo",
-      "publicité skate"
+      "publicité skate",
+      "Storyboard Maker",
+      "découpage plan par plan",
+      "prompt minuté",
+      "storyboard en vidéo",
+      "dialogue",
+      "retoucher une case",
+      "multi-shot",
+      "continuer un storyboard",
+      "45 secondes",
+      "Marée haute",
+      "storyboard avec Milo"
     ]
   },
   {

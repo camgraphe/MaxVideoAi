@@ -22,15 +22,21 @@ type VisualIndex = Record<string, Record<string, Visual[]>>;
 const visuals = { en, es, fr } as Record<AppLocale, VisualIndex>;
 
 export function detailUrl(file: string) {
-  return 'https://media.maxvideoai.com/academy-media/guides-20261220/' + file;
+  // New editions carry their own prefix. A guide may reuse a previous
+  // comparison alongside new translated captures without copying either.
+  const versioned = /^guides-\d{8}\//.test(file);
+  if (versioned && process.env.NODE_ENV === 'development' && process.env.ACADEMY_VIDEO_MODE === 'local') {
+    return '/academy-media/' + file;
+  }
+  return 'https://media.maxvideoai.com/academy-media/' + (versioned ? file : 'guides-20261220/' + file);
 }
 
 export function stepVisuals(id: string, step: number, locale: AppLocale) {
   return visuals[locale][id]?.[step] ?? [];
 }
 
-export function stepImage(id: string, step: number) {
-  for (const visual of stepVisuals(id, step, 'en')) {
+export function stepImage(id: string, step: number, locale: AppLocale) {
+  for (const visual of stepVisuals(id, step, locale)) {
     if (visual.type === 'capture') return detailUrl(visual.items[0].file);
     if (visual.type !== 'audio') return detailUrl(visual.poster);
   }

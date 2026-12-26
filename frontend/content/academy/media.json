@@ -377,186 +377,186 @@
   "07": {
     "width": 1920,
     "height": 1080,
-    "duration": 67.0,
+    "duration": 67,
     "chapters": [
-      0.0,
-      4.0,
-      15.333333333333334,
-      32.916666666666664,
-      40.083333333333336,
-      58.0
+      0,
+      4,
+      12.625,
+      30.667,
+      38.583,
+      58
     ],
     "transcripts": {
       "en": [
         "Can one photo show both sides of this conversation?",
-        "Open Tools and choose Angle. Pick a model under Engine. Under Source image, click Upload or choose a photo from Media.",
-        "Drag the photo sideways in the angle picker. It turns like a card. You’ll see the new view after you generate. Under Camera controls, use Rotation to fine tune the angle. I’ll leave Tilt and Zoom as they are. For a single view, leave the box for four angles unchecked.",
-        "Check the price, then click Generate.",
-        "In Output, we’re looking over his shoulder. Click Download in the bottom right before you try another angle. Keep the same source image. Move Rotation to the opposite side. Click Generate again. That’s a second run.",
+        "In Tools, choose Image, then Camera angles. Under Source image, upload your photo or pick one from Media.",
+        "In Shot explorer, try Reverse. That picture is an example. Click Over shoulder. Watch the card turn as the camera moves. Under Framing, I’ll choose Full tilt range for these two views. Set Tilt to 2° and Rotation to 92°. Leave Zoom at 1.2.",
+        "For one picture, leave Generate four views unchecked. Check the price and click Generate.",
+        "Here’s an earlier result with those settings. We’re looking over his shoulder. Click the download arrow before you change sides. Keep the photo. Slide Rotation to 272°. Check the price again. Each click on Generate starts a separate run.",
         "Now we’re looking over her shoulder. See the diners behind her? The model imagined what was outside the frame."
       ],
       "fr": [
         "Une seule photo suffit pour voir les deux côtés de la scène ?",
-        "Ouvrez Tools et choisissez Angle. Choisissez le modèle dans Engine. Sous Source image, cliquez sur Upload ou choisissez dans Media.",
-        "Faites glisser la photo de côté dans le sélecteur d’angle. Elle pivote à plat. La nouvelle vue arrive après la génération. Dans Camera controls, ajustez l’angle avec Rotation. Je garde Tilt et Zoom. Pour une seule vue, laissez décochée la case des quatre angles.",
-        "Vérifiez le prix puis cliquez sur Generate.",
-        "Dans Output, on voit la femme de face. Cliquez sur Download en bas à droite avant de changer d’angle. Gardez la même photo. Avec Rotation, passez de l’autre côté. Relancez avec Generate. C’est une autre génération.",
+        "Dans Tools, choisissez Image, puis Camera angles. Dans Source image, importez la photo ou choisissez-la dans Media.",
+        "Dans Shot explorer, essayez Reverse. L’image sert d’exemple. Cliquez sur Over shoulder. La photo pivote avec la caméra. Dans Framing, je choisis Full tilt range pour les deux vues. Réglez Tilt à 2° et Rotation à 92°. Gardez le zoom à 1,2.",
+        "Pour une image, laissez Generate four views décoché. Vérifiez le prix et cliquez sur Generate.",
+        "Sur cette prise, on regarde par-dessus l’épaule de l’homme. Téléchargez la vue avant de changer de côté. Gardez la photo. Déplacez Rotation jusqu’à 272°. Revérifiez le prix. Chaque clic sur Generate lance un autre calcul.",
         "On voit l’homme de face. Les clients derrière elle ? Le modèle a imaginé le hors-champ."
       ],
       "es": [
         "¿Podemos ver los dos lados de la escena con una sola foto?",
-        "Abre Tools y elige Angle. Elige el modelo en Engine. En Source image, selecciona Upload o elige una foto en Media.",
-        "Arrastra la foto de lado en el selector de ángulo. Gira como una tarjeta. Verás la nueva toma al generarla. En Camera controls, afina el ángulo con Rotation. Mantengo Tilt y Zoom. Para una sola vista, deja sin marcar la casilla de cuatro ángulos.",
-        "Verifica el precio y selecciona Generate.",
-        "En Output, vemos a la mujer de frente. Selecciona Download abajo a la derecha antes de probar otro ángulo. Usa la misma foto. Pasa al lado opuesto con Rotation. Selecciona Generate de nuevo. Es otra generación.",
+        "En Tools, elige Image y luego Camera angles. En Source image, sube tu foto o elige una de Media.",
+        "En Shot explorer, prueba Reverse. La imagen es un ejemplo. Elige Over shoulder. La foto gira con la cámara. En Framing, elijo Full tilt range para las dos vistas. Ajusta Tilt a 2° y Rotation a 92°. Deja el zoom en 1,2.",
+        "Para una sola imagen, no marques Generate four views. Revisa el precio y elige Generate.",
+        "Con estos ajustes, la toma anterior mira sobre el hombro de él. Descarga la imagen antes de cambiar de lado. Conserva la foto. Mueve Rotation hasta los 272°. Revisa el precio. Cada clic en Generate inicia otro proceso.",
         "Vemos al hombre de frente. ¿Ves a los clientes detrás? El modelo imaginó lo que quedaba fuera."
       ]
     },
     "chapterLabels": {
       "en": [
         "Change the camera angle in a photo",
-        "Choose the photo",
-        "Position the camera",
+        "Choose the source photo",
+        "Set up the first view",
         "Generate one view",
-        "Save the image and switch sides",
+        "Save and reverse the angle",
         "Compare the two views"
       ],
       "fr": [
-        "Changer l’angle d’une photo",
-        "Choisir la photo",
-        "Placer la caméra",
-        "Générer une vue",
-        "Enregistrer et changer de côté",
+        "Changer l’angle de caméra d’une photo",
+        "Choisir la photo de départ",
+        "Cadrer le premier plan",
+        "Générer une seule vue",
+        "Enregistrer le champ et passer au contrechamp",
         "Comparer les deux points de vue"
       ],
       "es": [
-        "Cambiar el ángulo de una foto",
-        "Elegir la foto",
-        "Colocar la cámara",
-        "Generar una vista",
-        "Guardar y cambiar de lado",
+        "Cambiar el ángulo de cámara de una foto",
+        "Elige la foto de origen",
+        "Encuadra el primer plano",
+        "Genera una sola vista",
+        "Guarda la vista y cambia de lado",
         "Comparar los dos ángulos"
       ]
     },
-    "sourceSha256": "0c1ad5243fe3d4cad3ad5a913bfb0fb4b1de0a0313eb3b5319612509155060f3"
+    "sourceSha256": "003e645435e573ab4829cec08b27c4bd847570ac696fd648cc08e50346da46e4"
   },
   "08": {
     "width": 1920,
     "height": 1080,
-    "duration": 51.0,
+    "duration": 47,
     "chapters": [
-      0.0,
-      4.0,
-      20.541666666666668,
-      35.208333333333336,
-      46.625
+      0,
+      4,
+      16,
+      31.75,
+      39
     ],
     "transcripts": {
       "en": [
-        "Where do I turn off the background behind this dancer?",
-        "In Create, choose Image. Click References, then upload your photo. Match the format to your photo. Mine is vertical. In Prompt, say what to keep and what to remove.",
-        "Open Options. Under Background, choose Transparent. This model saves a PNG automatically. If you see File format, choose PNG. Check the price, then click Generate.",
-        "For this check, I’m using a different image, created from text. Open Media, choose Images and click the thumbnail. Under the picture, click Download original.",
-        "Watch the opening in the middle as I change the color behind it."
+        "Can we lose the rink and keep those loose strands of hair?",
+        "In Tools, choose Image. Open Image Background Remover. Sign in, then click Import and choose your photo. You’ll see the price as soon as the photo loads.",
+        "Pick the checkerboard for a transparent background. Pick a color instead, and that color becomes part of the picture. I’ll switch back to Transparent. The PNG keeps the original dimensions. Check the total, then click Remove background.",
+        "Here’s the result. Drag the divider across her hair. Click Download PNG.",
+        "Now put the file over a light background, then a dark one. Look along the helmet and between the braids."
       ],
       "fr": [
-        "Où retirer le fond derrière ce danseur ?",
-        "Dans Create, choisissez Image. Cliquez sur References et importez la photo. Gardez le format de la photo. Ici, elle est verticale. Dans Prompt, indiquez ce qu’il faut garder et retirer.",
-        "Ouvrez Options. Dans Background, choisissez Transparent. Ce modèle choisit le PNG d’office. Si File format apparaît, choisissez PNG. Vérifiez le prix puis cliquez sur Generate.",
-        "Pour le test, je prends une autre image créée à partir d’un texte. Ouvrez Media, puis Images, et cliquez sur la miniature. Sous l’image, cliquez sur Download original.",
-        "Regardez le centre quand je change la couleur du fond."
+        "Peut-on retirer le décor sans perdre ces mèches ?",
+        "Dans Tools, choisissez Image, puis Image Background Remover. Connectez-vous. Cliquez sur Import et choisissez la photo. Le prix s’affiche dès l’import.",
+        "Le damier donne un fond transparent. Si vous choisissez une couleur, elle fera partie de la photo. Je reviens sur Transparent. Le PNG garde les dimensions d’origine. Vérifiez le total et cliquez sur Remove background.",
+        "Voici le résultat. Faites glisser la barre sur les cheveux. Cliquez sur Download PNG.",
+        "Placez le fichier sur un fond clair, puis sur un fond sombre. Regardez le casque et les tresses."
       ],
       "es": [
-        "¿Dónde quito el fondo detrás de este bailarín?",
-        "En Create, elige Image. Selecciona References y sube la foto. Respeta el formato de la foto. Esta es vertical. En Prompt, indica qué conservar y qué quitar.",
-        "Abre Options. En Background, elige Transparent. Este modelo guarda en PNG por defecto. Si ves File format, elige PNG. Verifica el precio y selecciona Generate.",
-        "Para la prueba, uso otra imagen creada a partir de texto. Abre Media, elige Images y haz clic en la miniatura. Bajo la imagen, selecciona Download original.",
-        "Mira el centro cuando cambie el color del fondo."
+        "¿Se puede quitar la pista sin perder esos cabellos?",
+        "En Tools, elige Image y abre Image Background Remover. Inicia sesión. Haz clic en Import y elige la foto. El precio aparece al cargar la foto.",
+        "Los cuadros indican transparencia. Si eliges un color, quedará en la foto. Vuelvo a Transparent. El PNG mantiene el tamaño original. Revisa el total y elige Remove background.",
+        "Este es el resultado. Mueve la barra sobre el cabello. Elige Download PNG.",
+        "Prueba el archivo sobre un fondo claro y luego uno oscuro. Mira el casco y el espacio entre las trenzas."
       ]
     },
     "chapterLabels": {
       "en": [
         "Remove the background from an image",
-        "Add the photo",
-        "Turn on transparency",
-        "Check the downloaded PNG",
-        "Inspect the opening in the PNG"
+        "Import a photo and check the price",
+        "Choose a transparent PNG",
+        "Compare the edges and download",
+        "Check the hair against light and dark"
       ],
       "fr": [
-        "Retirer le fond d’une image",
-        "Ajouter la photo",
-        "Régler la transparence",
-        "Vérifier le PNG téléchargé",
-        "Inspecter l’ouverture dans le PNG"
+        "Détourer une photo et garder un fond transparent",
+        "Importer la photo et vérifier le prix",
+        "Choisir un PNG transparent",
+        "Vérifier les contours et télécharger",
+        "Contrôler les mèches sur fond clair et sombre"
       ],
       "es": [
-        "Quitar el fondo de una imagen",
-        "Añadir la foto",
-        "Activar la transparencia",
-        "Comprobar el PNG descargado",
-        "Revisar la abertura en el PNG"
+        "Quitar el fondo de una imagen y descargar un PNG transparente",
+        "Importa la foto y revisa el precio",
+        "Elige un PNG transparente",
+        "Revisa los bordes y descarga la imagen",
+        "Revisar el cabello sobre fondos claros y oscuros"
       ]
     },
-    "sourceSha256": "a24cd3f64b6a12ec998654ebf1a8eeb67eff1c039d6aebd31e04bdcd7e3933e5"
+    "sourceSha256": "5e1283ac4c8f27aa53dfa778885e3c8f2c24c422a37ec7eafc7cf43e15d81031"
   },
   "09": {
     "width": 1920,
     "height": 1080,
-    "duration": 48.0,
+    "duration": 48,
     "chapters": [
-      0.0,
-      4.0,
-      28.708333333333332,
-      37.041666666666664,
-      44.958333333333336
+      0,
+      4,
+      28.708,
+      40.5,
+      44.958
     ],
     "transcripts": {
       "en": [
         "What’s the difference between Zoom and Size?",
-        "In Tools, choose Image, then scroll to Upscale image. Click Import and pick your photo. On Original, the numbers at the top left are the width and height in pixels. Set Zoom to 100% and scroll up. See the bulbs in the word LAST? That only changes the view. Switch back to Fit.",
-        "Under Size, choose 2×. Here it’s already selected. That asks for twice the width and twice the height.",
-        "Once the price appears, click Upscale to start. After processing, open Result and check both numbers.",
+        "In Tools, choose Image. Open Upscale image. Click Import and pick your photo. On Original, the numbers at the top left are the width and height in pixels. Set Zoom to 100% and scroll up. See the bulbs in the word LAST? That only changes the view. Switch back to Fit.",
+        "To double both dimensions, click Factor. Under Size, choose 2×. That’s twice the width and twice the height. Check the price before you click Upscale.",
+        "When it’s ready, open Result. Check the new dimensions.",
         "Then check those same lights at 100%."
       ],
       "fr": [
         "Quelle différence entre Zoom et Size ?",
-        "Dans Tools, choisissez Image et descendez jusqu’à Upscale image. Cliquez sur Import et choisissez la photo. Dans Original, lisez en haut à gauche la largeur et la hauteur en pixels. Dans Zoom, réglez sur 100 % puis remontez. Vous voyez les ampoules de LAST ? Seul l’affichage change. Revenez à Fit.",
-        "Dans Size, choisissez 2×. Ici, c’est déjà le cas. La largeur et la hauteur doublent.",
-        "Une fois le prix affiché, cliquez sur Upscale. Après le traitement, ouvrez Result et vérifiez les deux nombres.",
+        "Dans Tools, ouvrez Image, puis Upscale image. Cliquez sur Import et choisissez la photo. Dans Original, lisez en haut à gauche la largeur et la hauteur en pixels. Dans Zoom, réglez sur 100 % puis remontez. Vous voyez les ampoules de LAST ? Seul l’affichage change. Revenez à Fit.",
+        "Pour doubler les dimensions, cliquez sur Factor. Dans Size, choisissez 2×. La largeur et la hauteur doublent. Vérifiez le prix avant de cliquer sur Upscale.",
+        "Ouvrez Result une fois le fichier prêt. Vérifiez ses dimensions.",
         "Comparez ces ampoules à 100 %."
       ],
       "es": [
         "¿Qué diferencia hay entre Zoom y Size?",
-        "En Tools, elige Image y baja hasta Upscale image. Selecciona Import y elige una foto. En Original, arriba a la izquierda, verás el ancho y el alto en píxeles. En Zoom, elige 100 % y desplázate hacia arriba. ¿Ves las bombillas de LAST? Solo cambia la vista. Vuelve a Fit.",
-        "En Size, elige 2×. Aquí ya está seleccionado. Se duplican el ancho y el alto.",
-        "Cuando veas el precio, selecciona Upscale. Cuando termine, abre Result y verifica ambas cifras.",
+        "En Tools, elige Image y abre Upscale image. Usa Import y elige una foto. En Original, arriba a la izquierda, verás el ancho y el alto en píxeles. En Zoom, elige 100 % y desplázate hacia arriba. ¿Ves las bombillas de LAST? Solo cambia la vista. Vuelve a Fit.",
+        "Para duplicar ambas dimensiones, elige Factor. En Size, elige 2×. Se duplican el ancho y la altura. Revisa el precio antes de elegir Upscale.",
+        "Cuando esté listo, abre Result y verifica las dimensiones.",
         "Compara estas luces al 100 %."
       ]
     },
     "chapterLabels": {
       "en": [
         "Upscale an image by 2×",
-        "Check the original dimensions",
-        "Choose 2×",
+        "Read the original dimensions",
+        "Set the size to 2×",
         "Check the new file",
         "Find the bulbs in the original at 100%"
       ],
       "fr": [
         "Agrandir une image en 2×",
-        "Relever les dimensions de l’original",
-        "Choisir la taille 2×",
-        "Contrôler le fichier obtenu",
+        "Relever les dimensions d’origine",
+        "Régler la taille sur 2×",
+        "Vérifier le nouveau fichier",
         "Repérer les ampoules de l’original à 100 %"
       ],
       "es": [
-        "Ampliar una imagen a 2×",
-        "Anotar las dimensiones del original",
-        "Elegir el tamaño 2×",
-        "Comprobar el archivo obtenido",
+        "Ampliar una imagen al doble",
+        "Revisa las dimensiones originales",
+        "Elige el tamaño 2×",
+        "Verifica el archivo nuevo",
         "Localizar las bombillas del original al 100 %"
       ]
     },
-    "sourceSha256": "1890f62f0d840ed962835f92b08fbe156b765ad3892daa930dc3765f1bb72b49"
+    "sourceSha256": "d2f39a8c603545c1f15b7a35040075a4bf0b0cc14719e14c1b133d986512dfc2"
   },
   "10": {
     "width": 1920,
@@ -1148,132 +1148,132 @@
   "19": {
     "width": 1920,
     "height": 1080,
-    "duration": 44.0,
+    "duration": 52,
     "chapters": [
-      0.0,
-      4.0,
-      15.666666666666666,
-      33.166666666666664,
-      37.625
+      0,
+      4,
+      17,
+      38,
+      43
     ],
     "transcripts": {
       "en": [
-        "See the checkerboard beside her? This is still the original.",
-        "Open Tools and select the Video filter. Under Quick tools, click Remove background. Import your clip. It can be up to a minute long.",
-        "Set Background to Transparent, then open Options. Choose the WebM format with alpha. Alpha lets the layer underneath show through. Leave Keep audio on for a clip with sound. Check the price before you click Remove background.",
-        "When it’s ready, select Result before you download.",
-        "Here’s a separate example we cut out locally. Watch the color between her hands."
+        "How do you keep the background transparent when you download a video?",
+        "Open Tools, choose Video, then Video Background Remover. Sign in and import a clip up to a minute long. Check the duration and the price. This clip is 2 seconds long.",
+        "Under Export, choose WebM VP9 · Transparent. That’s the only option here that keeps the alpha channel. Need an MP4 instead? Pick a solid color. It stays in the video. I’ll go back to Transparent and leave Keep audio on. Review the total, then click Remove background.",
+        "When it’s ready, compare Original and Result. Download the result.",
+        "Some players ignore alpha. Try the file over a colored layer in your editor. Watch the space around her hair as the color changes."
       ],
       "fr": [
-        "Vous voyez le damier ? C’est encore l’original.",
-        "Ouvrez Tools et sélectionnez le filtre Video. Dans Quick tools, ouvrez Remove background. Importez le clip. Il peut durer une minute.",
-        "Dans Background, choisissez Transparent, puis ouvrez Options. Choisissez le format WebM avec alpha. Le canal alpha révèle la piste en dessous. Pour garder le son, cochez Keep audio. Vérifiez le prix puis cliquez sur Remove background.",
-        "À la fin, sélectionnez Result avant de télécharger.",
-        "Autre exemple, détouré en local. Regardez entre ses mains."
+        "Comment garder la transparence en téléchargeant la vidéo ?",
+        "Ouvrez Tools, puis Video et Video Background Remover. Connectez-vous et importez jusqu’à une minute de vidéo. Vérifiez la durée et le prix. Cet extrait dure deux secondes.",
+        "Dans Export, choisissez WebM VP9 · Transparent. Seule cette option conserve le canal alpha. Besoin d’un MP4 ? Choisissez un fond uni. Il reste dans la vidéo. Je reviens sur Transparent et garde Keep audio activé. Vérifiez le total et cliquez sur Remove background.",
+        "Comparez Original et Result une fois le clip prêt. Téléchargez-le.",
+        "Certains lecteurs ignorent l’alpha. Essayez un calque de couleur au montage. Regardez les cheveux quand la couleur change."
       ],
       "es": [
-        "¿Ves los cuadros? Sigue siendo el original.",
-        "Abre Tools y elige el filtro Video. En Quick tools, selecciona Remove background. Importa el video. Puede durar hasta un minuto.",
-        "En Background, elige Transparent y abre Options. Elige el formato WebM con alfa. El canal alfa deja ver la capa inferior. Para conservar el sonido, marca Keep audio. Revisa el precio y selecciona Remove background.",
-        "Al terminar, elige Result antes de descargar el archivo.",
-        "Otro ejemplo con un recorte local. Fíjate en el color entre las manos."
+        "¿Cómo mantienes la transparencia al descargar el video?",
+        "Abre Tools, elige Video y luego Video Background Remover. Inicia sesión y sube un clip de hasta un minuto. Revisa la duración y el precio. El clip dura dos segundos.",
+        "En Export, elige WebM VP9 · Transparent. Solo esta opción conserva el canal alfa. ¿Necesitas un MP4? Elige un color sólido. Quedará en el video. Vuelvo a Transparent y dejo Keep audio activado. Revisa el total y elige Remove background.",
+        "Cuando esté listo, compara Original y Result. Descarga el resultado.",
+        "Algunos reproductores ignoran el canal alfa. Prueba con una capa de color. Mira el borde del cabello al cambiar el color."
       ]
     },
     "chapterLabels": {
       "en": [
         "Remove a video background and keep transparency",
-        "Import the clip",
-        "Choose the background and format",
-        "Download and check the edges",
-        "Check the edges of a separate local cutout"
+        "Import the clip and check the total",
+        "Choose transparency or a solid color",
+        "Download and test the result",
+        "Check transparency in motion"
       ],
       "fr": [
-        "Détourer une vidéo sur fond transparent",
-        "Importer le plan à détourer",
-        "Choisir le fond et le format",
-        "Télécharger et vérifier le détourage",
-        "Vérifier les contours sur un détourage local distinct"
+        "Détourer une vidéo et garder la transparence",
+        "Importer la vidéo et vérifier le total",
+        "Choisir entre transparence et fond uni",
+        "Télécharger et tester le résultat",
+        "Vérifier la transparence en mouvement"
       ],
       "es": [
         "Quitar el fondo de un video y conservar la transparencia",
-        "Importar el plano",
-        "Elegir el fondo y el formato",
-        "Descargar y revisar el recorte",
-        "Revisar los bordes en un recorte local aparte"
+        "Importa el video y revisa el total",
+        "Elige transparencia o un color sólido",
+        "Descarga y prueba el resultado",
+        "Verificar la transparencia en movimiento"
       ]
     },
-    "sourceSha256": "3957389564f87e64ca3b3456009a2707472699f326eb9059d32d48f8146e3476"
+    "sourceSha256": "a461c29c3f8591fabe08dcbc0fde055d050aff4fe282b4dddfe9f99ceef06793"
   },
   "20": {
     "width": 1920,
     "height": 1080,
-    "duration": 45.0,
+    "duration": 47,
     "chapters": [
-      0.0,
-      4.0,
-      16.041666666666668,
-      30.75,
-      37.666666666666664
+      0,
+      4,
+      16.042,
+      32.667,
+      39.667
     ],
     "transcripts": {
       "en": [
         "Follow the bow tie as the wood flies past.",
         "Open Tools and select the Video filter. Choose Upscale video and import the original clip. Under Source, you can see this clip starts at 720p.",
-        "Open Size and choose 1080p. Seeing a multiplier instead? Open Options. Switch Mode from Factor to Target, then check Size again. Under Format, choose the file type you want.",
-        "Wait for the price, then check it before you click Upscale. Download the result when it’s ready.",
-        "Check the dimensions in the file properties. Compare the knot at the same moment in both clips."
+        "For a specific resolution, click Target above Size. Choose 1080p. Here’s why the setting matters. With Factor at 2×, this clip would go all the way to 1440p. Go back to Target. Open Options and choose MP4 under Format.",
+        "Check the price for this size before you click Upscale. Download the result when it’s ready. Check the dimensions in the file properties.",
+        "Compare the knot at the same moment in both clips."
       ],
       "fr": [
         "Suivez le nœud malgré les éclats de bois.",
         "Ouvrez Tools et sélectionnez le filtre Video. Choisissez Upscale video et importez l’original. Sous Source, le clip est en 720p.",
-        "Ouvrez Size et choisissez 1080p. Vous voyez plutôt 2× ? Ouvrez Options. Dans Mode, passez de Factor à Target et revérifiez Size. Dans Format, choisissez le type de fichier.",
-        "Attendez le prix et vérifiez-le avant de cliquer sur Upscale. Téléchargez le résultat.",
-        "Lisez la définition dans les propriétés. Comparez le nœud au même instant dans les deux clips."
+        "Pour une résolution précise, cliquez sur Target au-dessus de Size. Choisissez 1080p. Voici pourquoi ce réglage compte. Avec Factor sur 2×, ce plan passerait à 1440p. Revenez sur Target. Ouvrez Options et choisissez MP4 sous Format.",
+        "Vérifiez le prix avant de cliquer sur Upscale. Téléchargez le résultat. Lisez la définition dans les propriétés.",
+        "Comparez le nœud au même instant dans les deux clips."
       ],
       "es": [
         "Sigue la pajarita entre las astillas.",
         "Abre Tools y elige el filtro Video. Elige Upscale video e importa el original. En Source, el video está en 720p.",
-        "En Size, elige 1080p. ¿Ves un multiplicador? Abre Options. En Mode, cambia Factor por Target y revisa Size. En Format, elige el tipo de archivo.",
-        "Espera a ver el precio y revísalo antes de presionar Upscale. Descarga el resultado.",
-        "Revisa sus dimensiones en las propiedades. Compara el nudo en ambas tomas en el mismo instante."
+        "Para fijar la resolución, elige Target sobre Size. Elige 1080p. Veamos por qué importa el ajuste. Con Factor en 2×, este video llegaría a 1440p. Vuelve a Target. Abre Options y elige MP4 en Format.",
+        "Revisa el precio antes de elegir Upscale. Descarga el resultado. Revisa sus dimensiones en las propiedades.",
+        "Compara el nudo en ambas tomas en el mismo instante."
       ]
     },
     "chapterLabels": {
       "en": [
         "Upscale a video to 1080p",
-        "Check the original resolution",
-        "Set the target to 1080p",
-        "Upscale and compare",
+        "Read the original resolution",
+        "Choose 1080p and MP4",
+        "Check the price and the moving edges",
         "Find a moving edge in the original"
       ],
       "fr": [
         "Agrandir une vidéo en 1080p",
-        "Vérifier la définition de départ",
-        "Viser 1080p",
-        "Lancer l’agrandissement et comparer",
+        "Lire la résolution d’origine",
+        "Choisir 1080p et MP4",
+        "Vérifier le prix et les contours en mouvement",
         "Repérer un contour en mouvement dans l’original"
       ],
       "es": [
         "Ampliar un video a 1080p",
-        "Comprobar la resolución inicial",
-        "Elegir 1080p",
-        "Ampliar y comparar",
+        "Revisa la resolución original",
+        "Elige 1080p y MP4",
+        "Revisa el precio y los bordes en movimiento",
         "Localizar un borde en movimiento en el original"
       ]
     },
-    "sourceSha256": "d862cd9e54f736eab00fc77f375c6f88c72b7febbacb02727bcb5f5f69967292"
+    "sourceSha256": "d493093b10f453678c2bb8b42e521b97da251a433f23e802e7e03cf3d97bc1eb"
   },
   "21": {
     "width": 1920,
     "height": 1080,
-    "duration": 47.0,
+    "duration": 47,
     "chapters": [
-      0.0,
-      4.0,
-      11.583333333333334,
-      30.833333333333332,
-      42.208333333333336,
-      44.541666666666664
+      0,
+      4,
+      11.583,
+      30.833,
+      42.208,
+      43.833
     ],
     "transcripts": {
       "en": [
@@ -1295,8 +1295,8 @@
       "es": [
         "El foco pasa del anillo a los ojos.",
         "Abre Tools y elige el filtro Video. Elige Fix Focus y sube el video.",
-        "Para un fragmento, selecciona Choose section. En In, escribe 22,5 segundos. En Out, escribe 25. Selecciona Play section. Fíjate en cuándo se enfocan los ojos. Selecciona Use this section y revisa el fragmento elegido.",
-        "En Correction strength, elige Normal. Selecciona See price para ver el precio de esos 2,5 segundos. Antes de confirmar, decide si quieres conservar el cambio de foco.",
+        "Para un fragmento, elige Choose section. En In, escribe 22,5 segundos. En Out, escribe 25. Elige Play section. Fíjate en cuándo se enfocan los ojos. Elige Use this section y revisa el fragmento elegido.",
+        "En Correction strength, elige Normal. Elige See price para ver el precio de esos 2,5 segundos. Antes de confirmar, decide si quieres conservar el cambio de foco.",
         "¿Vas a corregir el enfoque?",
         "Antes de descargar, busca destellos en los ojos."
       ]
@@ -1321,49 +1321,49 @@
       "es": [
         "Corregir el enfoque de un video",
         "Subir el plano",
-        "Delimitar el fragmento que quieres corregir",
+        "Delimita el fragmento que quieres corregir",
         "Comprobar el enfoque y el precio",
         "Revisar el archivo obtenido",
         "Detectar parpadeos alrededor de los ojos"
       ]
     },
-    "sourceSha256": "2181f6e070778916be1be70e9870b9f6310f74e516497d3011410a526ae7fd66"
+    "sourceSha256": "45128e0ebc45c1149151ab3e11594cb792f35e41e576cc9c40d1a36980fdbdb4"
   },
   "22": {
     "width": 1920,
     "height": 1080,
-    "duration": 54.0,
+    "duration": 54,
     "chapters": [
-      0.0,
-      4.0,
-      14.208333333333334,
+      0,
+      4,
+      16.875,
       29.25,
       41.625,
-      46.291666666666664
+      46.292
     ],
     "transcripts": {
       "en": [
         "Listen to the last word. Please?",
-        "Open Tools and select the Video filter. Scroll down to Create and edit. Choose Video subtitles. Upload a clip with speech.",
-        "Under Language, choose the language you hear. Check the cost with See price. Confirm if the amount looks right. Let's open a saved draft of this scene. At the bottom, click Your saved subtitles, then Open subtitles.",
+        "Open Tools and select the Video filter. Under Edit & animate, choose Subtitles. Upload a clip with speech. Under Language, choose the language you hear.",
+        "Check the cost with See price. Confirm if the amount looks right. Let's open a saved draft of this scene. At the bottom, click Your saved subtitles, then Open subtitles.",
         "Listen again. Get him to blow out the candles. Please? She’s asking a question. Under Edit the words, replace the period with a question mark.",
         "Check the start and end times. Then click Save changes.",
         "Click Download SRT for a separate file with the words and timing."
       ],
       "fr": [
         "Écoutez le dernier mot. S’il te plaît ?",
-        "Ouvrez Tools et sélectionnez le filtre Video. Descendez à Create and edit. Choisissez Video subtitles. Importez un extrait parlé.",
-        "Dans Language, choisissez la langue parlée. Vérifiez le prix avec See price. Confirmez si le montant vous convient. Ouvrons un brouillon de cette scène. En bas, cliquez sur Your saved subtitles, puis Open subtitles.",
+        "Ouvrez Tools et sélectionnez le filtre Video. Dans Edit & animate, choisissez Subtitles. Importez un extrait parlé. Dans Language, choisissez la langue parlée.",
+        "Vérifiez le prix avec See price. Confirmez si le montant vous convient. Ouvrons un brouillon de cette scène. En bas, cliquez sur Your saved subtitles, puis Open subtitles.",
         "Réécoutez. Fais-lui souffler les bougies. S’il te plaît ? Elle pose une question. Dans Edit the words, remplacez le point par un point d’interrogation.",
         "Vérifiez le début et la fin. Cliquez sur Save changes.",
         "Download SRT exporte le texte et les temps dans un fichier séparé."
       ],
       "es": [
         "Escucha la última palabra. ¿Por favor?",
-        "Abre Tools y elige el filtro Video. Baja a Create and edit. Elige Video subtitles. Sube un video con voz.",
-        "En Language, elige el idioma que oyes. Mira el costo en See price. Confirma si te parece bien. Abramos un borrador de esta escena. Abajo, selecciona Your saved subtitles y después Open subtitles.",
+        "Abre Tools y elige el filtro Video. En Edit & animate, elige Subtitles. Sube un video con voz. En Language, elige el idioma que oyes.",
+        "Mira el costo en See price. Confirma si te parece bien. Abramos un borrador de esta escena. Abajo, elige Your saved subtitles y después Open subtitles.",
         "Escucha de nuevo. Haz que sople las velas. ¿Por favor? Lo dice como pregunta. En Edit the words, cambia el punto por un signo de interrogación.",
-        "Revisa el inicio y el final. Selecciona Save changes.",
+        "Revisa el inicio y el final. Elige Save changes.",
         "Download SRT guarda el texto y los tiempos en un archivo aparte."
       ]
     },
@@ -1373,38 +1373,38 @@
         "Upload a video or audio file",
         "Start or reopen a transcript",
         "Review and save your edits",
-        "Download the SRT file",
-        "Download and check the SRT file"
+        "Save and download the SRT",
+        "Check the text and timing in the SRT"
       ],
       "fr": [
         "Télécharger des sous-titres en SRT",
         "Importer la vidéo ou l’audio",
         "Lancer ou rouvrir une transcription",
         "Relire et enregistrer les corrections",
-        "Télécharger le SRT",
-        "Télécharger et vérifier le fichier SRT"
+        "Enregistrer et télécharger le SRT",
+        "Vérifier le texte et les temps du SRT"
       ],
       "es": [
         "Descargar subtítulos en SRT",
         "Subir el video o el audio",
-        "Iniciar o volver a abrir una transcripción",
+        "Inicia o abre una transcripción",
         "Revisar y guardar las correcciones",
-        "Descargar el SRT",
-        "Descargar y revisar el archivo SRT"
+        "Guarda y descarga el SRT",
+        "Revisar el texto y los tiempos del SRT"
       ]
     },
-    "sourceSha256": "aef939f1c83d5495fc8d541cae19ad81dd064be5df436a0e31d3932f1229b28a"
+    "sourceSha256": "b15f6371eaecda2301307c8f8a08eaf8300c01456d4872decd537769192b8da2"
   },
   "23": {
     "width": 1920,
     "height": 1080,
-    "duration": 35.0,
+    "duration": 38,
     "chapters": [
-      0.0,
-      4.0,
-      15.916666666666666,
-      23.458333333333332,
-      27.041666666666668
+      0,
+      4,
+      15.917,
+      23.458,
+      27.042
     ],
     "transcripts": {
       "en": [
@@ -1412,21 +1412,21 @@
         "In Tools, open Character Studio. Choose My images to find a portrait you’ve already made. Click the picture to see the whole character. Then close the preview.",
         "The sparkles save the image to Media. To reuse the character, click Save character below the portrait.",
         "Give her a name and click Save.",
-        "My characters opens with her original portrait and her name. Next time, choose New look to change her outfit."
+        "My characters opens with her original portrait and her name. For another outfit, click New look. To put her in an existing clip, choose Use in Recast."
       ],
       "fr": [
         "Comment garder ce personnage pour une autre scène ?",
         "Dans Tools, ouvrez Character Studio. Dans My images, retrouvez un portrait déjà créé. Cliquez pour voir le portrait entier. Fermez l’aperçu.",
         "Les étincelles gardent l’image dans Media. Pour réutiliser le personnage, cliquez sur Save character sous le portrait.",
         "Donnez-lui un nom et cliquez sur Save.",
-        "My characters affiche le portrait et son nom. Pour changer sa tenue, choisissez New look."
+        "My characters affiche le portrait et son nom. Pour changer de tenue, choisissez New look. Pour une vidéo existante, Use in Recast."
       ],
       "es": [
         "¿Cómo guardo este personaje para otra escena?",
         "En Tools, abre Character Studio. En My images, busca un retrato que ya hayas creado. Haz clic para ver el retrato entero. Cierra la vista previa.",
-        "Las estrellas guardan la imagen en Media. Para reutilizar el personaje, selecciona Save character bajo el retrato.",
-        "Dale un nombre y selecciona Save.",
-        "My characters muestra el retrato y su nombre. Para cambiar su ropa, elige New look."
+        "Las estrellas guardan la imagen en Media. Para reutilizar el personaje, elige Save character bajo el retrato.",
+        "Dale un nombre y elige Save.",
+        "My characters muestra el retrato y su nombre. Para otro atuendo, elige New look. Para un video existente, usa Use in Recast."
       ]
     },
     "chapterLabels": {
@@ -1435,24 +1435,24 @@
         "Find the portrait",
         "Choose what to save",
         "Name the character",
-        "Find the saved character"
+        "Choose New look or Recast"
       ],
       "fr": [
         "Enregistrer un personnage réutilisable",
         "Retrouver le portrait",
         "Choisir ce que vous enregistrez",
         "Nommer le personnage",
-        "Retrouver le personnage enregistré"
+        "Choisir entre Nouveau look et Recast"
       ],
       "es": [
         "Guardar un personaje para reutilizarlo",
-        "Buscar el retrato",
-        "Elegir qué guardar",
-        "Poner nombre al personaje",
-        "Encontrar el personaje guardado"
+        "Busca el retrato",
+        "Elige qué guardar",
+        "Ponle nombre al personaje",
+        "Elegir entre Nuevo look y Recast"
       ]
     },
-    "sourceSha256": "6838644ebbdc9b2f9b176d9bc4dff9ea8bf17e8c56c6e4843e27aa83e6a1dc2e"
+    "sourceSha256": "f9768649b2f5e4dd6e48e2d5af3f4413f11cdd68cb70de25c28283bb84c98447"
   },
   "24": {
     "width": 1920,
@@ -1516,127 +1516,127 @@
   "25": {
     "width": 1920,
     "height": 1080,
-    "duration": 61.0,
+    "duration": 65,
     "chapters": [
-      0.0,
-      4.0,
-      15.916666666666666,
+      0,
+      4,
+      15.917,
       32.5,
-      43.0,
-      47.041666666666664
+      47,
+      51.042
     ],
     "transcripts": {
       "en": [
         "Watch the dancer’s arm. Now watch hers.",
-        "In Tools, scroll down to Motion Transfer. Upload the character photo first. That’s who you’ll see. Under Movement video, add the clip with the motion you want.",
+        "Open Tools, then Motion Transfer. Upload the character photo first. That’s who you’ll see. Under Movement video, add the clip with the motion you want.",
         "If you only need part of it, check Choose a passage. Set the start and end, then play the passage. Here, I’ll use all 8 seconds.",
-        "In Advanced options, choose Video inspiration. It guides the movement without copying every step. This clip is silent, so I’ll choose No audio.",
+        "Under How to guide the movement, look at the two options. Follow the performance can take a longer clip. I’ll use Video inspiration. The gestures can vary. In Advanced options, I’ll choose No audio for this silent clip.",
         "Click See price. Review it before you confirm.",
         "Here’s an earlier result with those same files. Look at the arm sweep, then the low lunge."
       ],
       "fr": [
         "Voyez le bras du danseur. Puis celui de la danseuse.",
-        "Dans Tools, descendez jusqu’à Motion Transfer. Importez sa photo. Ce sera votre personnage. Dans Movement video, ajoutez la vidéo qui montre le geste.",
+        "Ouvrez Tools, puis Motion Transfer. Importez sa photo. Ce sera votre personnage. Dans Movement video, ajoutez la vidéo qui montre le geste.",
         "Pour garder un extrait, cochez Choose a passage. Fixez le début et la fin, puis lisez l’extrait. Ici, je garde les 8 secondes.",
-        "Dans Advanced options, choisissez Video inspiration. La vidéo guide le geste sans imposer chaque pas. La vidéo est muette, je choisis No audio.",
+        "Dans How to guide the movement, comparez les deux options. Follow the performance accepte un plan plus long. J’utilise Video inspiration. Les gestes peuvent varier. Dans Advanced options, je choisis No audio pour ce plan muet.",
         "Cliquez sur See price. Vérifiez le prix avant de confirmer.",
         "Voici un résultat obtenu avec ces mêmes fichiers. Voyez le geste du bras, puis la fente."
       ],
       "es": [
         "Mira el brazo del bailarín. Y ahora el de ella.",
-        "En Tools, baja hasta Motion Transfer. Sube primero la foto. Ese será tu personaje. En Movement video, añade el video con el movimiento deseado.",
+        "Abre Tools y luego Motion Transfer. Sube primero la foto. Ese será tu personaje. En Movement video, añade el video con el movimiento deseado.",
         "Para usar un fragmento, marca Choose a passage. Marca el inicio y el fin, y reproduce el fragmento. Aquí voy a usar los 8 segundos.",
-        "En Advanced options, elige Video inspiration. El video guía el gesto sin copiar cada paso. El video es mudo. Elijo No audio.",
-        "Selecciona See price. Revisa el precio antes de confirmar.",
+        "En How to guide the movement, compara las dos opciones. Follow the performance admite más duración. Elijo Video inspiration. Los gestos pueden variar. En Advanced options, elijo No audio para este clip mudo.",
+        "Elige See price. Revisa el precio antes de confirmar.",
         "Ya usamos estos archivos. Este fue el resultado. Mira el giro del brazo y la zancada."
       ]
     },
     "chapterLabels": {
       "en": [
         "Transfer motion to a character",
-        "Add the character and the movement",
+        "Add the photo and movement video",
         "Keep the whole clip or isolate a gesture",
-        "Set the motion and sound",
-        "Compare the original movement and the result",
+        "Choose the movement and sound",
+        "Compare the two performances",
         "Compare the arm sweep in an earlier take"
       ],
       "fr": [
         "Transférer un mouvement à un personnage",
-        "Ajouter le personnage et le mouvement",
-        "Garder tout le clip ou isoler un geste",
-        "Régler le mouvement et le son",
-        "Comparer le geste et le résultat",
+        "Ajouter la photo et la vidéo du mouvement",
+        "Garder tout le plan ou isoler un geste",
+        "Choisir le mouvement et le son",
+        "Comparer les deux interprétations",
         "Comparer le geste du bras sur une prise antérieure"
       ],
       "es": [
         "Transferir un movimiento a un personaje",
-        "Añadir el personaje y el movimiento",
-        "Conservar el clip entero o aislar un gesto",
-        "Ajustar el movimiento y el sonido",
-        "Comparar el gesto con el resultado",
+        "Agrega la foto y el video del movimiento",
+        "Usa todo el clip o aísla un gesto",
+        "Elige el movimiento y el sonido",
+        "Compara las dos interpretaciones",
         "Comparar el movimiento del brazo con una toma anterior"
       ]
     },
-    "sourceSha256": "57eb9efcbc654c562cfb0f831ee6c25017b5ef0c58e7fedd8c392608f198ce60"
+    "sourceSha256": "353ce7f68d609699dce7701ec5fc02df3a214bd11c2b473445cd7420b58192fb"
   },
   "26": {
     "width": 1920,
     "height": 1080,
-    "duration": 67.0,
+    "duration": 73,
     "chapters": [
-      0.0,
-      4.0,
-      19.541666666666668,
-      42.416666666666664,
-      47.833333333333336
+      0,
+      4,
+      25.542,
+      48.417,
+      53.833
     ],
     "transcripts": {
       "en": [
         "How do you make a photo talk? I was going to take the last train tonight.",
-        "In Tools, scroll down to Lip Sync. Choose Photo, then upload a portrait with the mouth clearly visible. Under Voice recording, add an MP3 or a WAV file. Use between 2 and 15 seconds of speech.",
+        "Open Tools and choose Lip Sync. Choose Photo. For this 10-second line, I’ll use Short take. For more than 15 seconds, choose Long take, up to 45. Back on Short take, upload a portrait with the mouth clearly visible. Under Voice recording, add your MP3 or WAV file.",
         "To isolate one line, tick the box marked Choose a passage. Set the start and end, then click Play passage. Listen for the first and last words. Then you walked in, smiling like nothing had happened. Why does it say 11 seconds? That’s the video length before trimming. You keep the whole line.",
         "Choose a resolution. Click See price, then review it before you confirm.",
         "Here’s an earlier result with this photo and voice. Watch her lips as she says tonight. I was going to take the last train tonight. Then you walked in, smiling like nothing had happened. And suddenly, leaving didn’t feel like such a good idea."
       ],
       "fr": [
         "Faire parler une photo ? Je devais prendre le dernier train ce soir.",
-        "Dans Tools, descendez jusqu’à Lip Sync. Choisissez Photo. Importez un portrait où la bouche est bien visible. Dans Voice recording, ajoutez un MP3 ou un WAV. Gardez entre 2 et 15 secondes de voix.",
+        "Dans Tools, ouvrez Lip Sync. Choisissez Photo. Pour ces dix secondes, j’utilise Short take. Au-delà de 15 secondes, choisissez Long take, jusqu’à 45 secondes. Avec Short take, importez un portrait où la bouche est bien visible. Dans Voice recording, ajoutez votre MP3 ou WAV.",
         "Pour isoler une phrase, cochez Choose a passage. Fixez le début et la fin. Cliquez sur Play passage. Écoutez le premier et le dernier mot. Puis tu es entré, souriant comme si de rien n’était. Pourquoi 11 secondes ? C’est la durée vidéo avant la coupe. La réplique reste entière.",
         "Fixez la résolution. Cliquez sur See price et vérifiez le prix avant de confirmer.",
         "Voici le résultat obtenu avec cette photo et cette voix. Regardez ses lèvres sur « tonight ». Je devais prendre le dernier train ce soir. Puis tu es entré, souriant comme si de rien n’était. Et tout à coup, partir ne semblait plus une si bonne idée."
       ],
       "es": [
         "¿Cómo hacer hablar una foto? Iba a tomar el último tren esta noche.",
-        "En Tools, baja hasta Lip Sync. Elige Photo y sube un retrato donde se vea bien la boca. En Voice recording, añade un MP3 o un WAV. Usa entre 2 y 15 segundos de voz.",
-        "Para aislar una frase, marca Choose a passage. Marca el inicio y el fin. Selecciona Play passage. Escucha la primera y la última palabra. Entonces entraste, sonriendo como si no hubiera pasado nada. ¿Por qué indica 11 segundos? Es la duración del video antes del corte. La frase queda entera.",
-        "Elige la resolución. Selecciona See price y revisa el precio antes de confirmar.",
+        "En Tools, abre Lip Sync. Elige Photo. Para esta frase de diez segundos, uso Short take. Para más de 15 segundos, elige Long take. Admite hasta 45. Vuelve a Short take y sube un retrato con la boca bien visible. En Voice recording, agrega tu MP3 o WAV.",
+        "Para aislar una frase, marca Choose a passage. Marca el inicio y el fin. Elige Play passage. Escucha la primera y la última palabra. Entonces entraste, sonriendo como si no hubiera pasado nada. ¿Por qué indica 11 segundos? Es la duración del video antes del corte. La frase queda entera.",
+        "Elige la resolución. Elige See price y revisa el precio antes de confirmar.",
         "Este fue el resultado con esa foto y esa voz. Fíjate en sus labios al decir «tonight». Iba a tomar el último tren esta noche. Entonces entraste, sonriendo como si no hubiera pasado nada. Y de repente, irme ya no parecía tan buena idea."
       ]
     },
     "chapterLabels": {
       "en": [
-        "Make a photo talk",
-        "Add the face and voice",
-        "Listen to the passage",
-        "Check the result",
+        "Make a photo talk with Lip Sync",
+        "Choose the take and add your files",
+        "Listen to the selected words",
+        "Check the price and the lip sync",
         "Check the lip sync on a previous take"
       ],
       "fr": [
-        "Faire parler une photo",
-        "Ajouter le visage et la voix",
-        "Écouter le passage",
-        "Contrôler le résultat",
+        "Faire parler une photo avec Lip Sync",
+        "Choisir la prise et importer les fichiers",
+        "Écouter les mots retenus",
+        "Vérifier le prix et la synchronisation",
         "Vérifier les lèvres sur une prise antérieure"
       ],
       "es": [
-        "Hacer hablar a una foto",
-        "Añadir el rostro y la voz",
-        "Escuchar el fragmento",
-        "Revisar el resultado",
+        "Hacer hablar a una foto con Lip Sync",
+        "Elige la toma y sube los archivos",
+        "Escucha el fragmento",
+        "Revisa el precio y la sincronización",
         "Revisar los labios en una toma anterior"
       ]
     },
-    "sourceSha256": "5ddef6bb3a0f8705a2bf844544a81e5809bda3ec15847584f2d43b34023d363f"
+    "sourceSha256": "0106ac8ec6fd83808f3bfa95b0d13111251c58b2ae4e737d05596bad2fb8596d"
   },
   "27": {
     "width": 1920,
@@ -2002,61 +2002,61 @@
   "33": {
     "width": 1920,
     "height": 1080,
-    "duration": 61.0,
+    "duration": 84,
     "chapters": [
-      0.0,
-      4.0,
-      21.083333333333332,
-      24.5,
-      35.25
+      0,
+      4,
+      35,
+      67.67,
+      80.17
     ],
     "transcripts": {
       "en": [
-        "How do you reorder a storyboard in Studio?",
-        "Open Studio and choose Milo Standard or Max. Tell him what you’re selling and who it’s for. Here, it’s orange soda for skaters. Ask for a storyboard with three shots in nine seconds.",
-        "Click the arrow. The label comes last.",
-        "Let’s put it first. In the same chat, ask Milo to move shot three to the start. Ask for the revised list and send the message.",
-        "Now it’s the can, the sip, then the toast. Three seconds each. Still nine seconds in total. [Music and a splash] [She takes a sip] [She sighs] For a visual board, click Storyboard in images. That fills in a request for a quote. You decide whether to send it."
+        "How do you turn six pictures into a timed video prompt?",
+        "Open Tools, then Storyboard Maker. Set the length of the scene. We have 10 seconds and six shots. Choose the frame shape and the video model, if you know it. Tell Milo what happens. A courier races for the last train in a flooded station. Click Ask Milo. Here’s one way to break it into shots. Read them, then click Use shots. Check the price and click Create storyboard. One image holds all six shots.",
+        "Press Play to preview the timing. Drag the first cut half a second to the right. Shot 2 starts later. The whole scene still lasts 10 seconds. Need to fix a picture? Select the shot. Use the plus to include another. Open Retouch image. Describe the change and check the price for those two shots. For dialogue, select just one shot. Open Dialogue & sound. Give the courier one word. “Wait!” Add a whistle, then save the script.",
+        "Click Export to Create. Look at shot 2. The line and the whistle now start at 2.5 seconds. Choose Open in Create to take the board, prompt and settings with you.",
+        "Review the video price there before you generate."
       ],
       "fr": [
-        "Comment réordonner les plans dans Studio ?",
-        "Ouvrez Studio et choisissez Milo Standard ou Max. Indiquez le produit et le public visé. Ici, un soda à l’orange pour les skateurs. Demandez un storyboard de trois plans en neuf secondes.",
-        "Cliquez sur la flèche. L’étiquette arrive à la fin.",
-        "Mettons-la au début. Dans le même fil, demandez à Milo de placer le plan 3 en tête. Demandez la nouvelle liste et envoyez le message.",
-        "La canette, une gorgée, puis elle trinque. Trois secondes par plan. Toujours neuf au total. [Musique et éclaboussure] [Elle boit une gorgée] [Elle soupire] Pour l’illustrer, cliquez sur Storyboard in images. Une demande de devis est préremplie. À vous de l’envoyer ou non."
+        "Comment passer de six images à un prompt vidéo minuté ?",
+        "Ouvrez Tools, puis Storyboard Maker. Réglez la durée de la scène. Ici, six plans en dix secondes. Choisissez le format et, si vous le connaissez, le modèle vidéo. Décrivez la scène à Milo. Une coursière court vers le dernier train dans une gare inondée. Cliquez sur Ask Milo. Voici un découpage possible. Relisez les plans et cliquez sur Use shots. Vérifiez le prix et cliquez sur Create storyboard. Une image réunit les six plans.",
+        "Cliquez sur Play pour juger le rythme. Décalez la première coupe de 0,5 s vers la droite. Le plan 2 commence plus tard. La scène dure toujours dix secondes. Une image à corriger ? Sélectionnez le plan. Le plus permet d’en ajouter un autre. Ouvrez Retouch image. Décrivez la retouche et vérifiez le prix pour ces deux plans. Pour une réplique, sélectionnez un seul plan. Ouvrez Dialogue & sound. La coursière crie « Attendez ! ». Ajoutez un coup de sifflet et enregistrez le script.",
+        "Cliquez sur Export to Create. Regardez le plan 2. La réplique et le sifflet commencent à 2,5 secondes. Open in Create transfère la planche, le prompt et les réglages.",
+        "Vérifiez le prix de la vidéo avant de la lancer."
       ],
       "es": [
-        "¿Cómo se cambia el orden de los planos en Studio?",
-        "Abre Studio y elige Milo Standard o Max. Dile qué vendes y a quién. Un refresco de naranja para skaters. Pide un guion gráfico de tres planos en nueve segundos.",
-        "Haz clic en la flecha. La etiqueta sale al final.",
-        "Pasémosla al inicio. En el mismo chat, pide a Milo que ponga el plano 3 al principio. Pide la lista revisada y envía el mensaje.",
-        "La lata, un sorbo y, por último, el brindis. Tres segundos cada uno. Siguen siendo nueve en total. [Música y salpicadura] [Da un sorbo] [Suspira] Para ilustrarlo, selecciona Storyboard in images. Se prepara una solicitud de presupuesto. Tú decides si la envías."
+        "¿Cómo pasas de seis imágenes a un prompt con tiempos?",
+        "Abre Tools y luego Storyboard Maker. Fija la duración. Aquí son seis planos en diez segundos. Elige el formato y, si ya lo sabes, el modelo de video. Cuéntale la escena a Milo. Una mensajera corre al último tren en una estación inundada. Elige Ask Milo. Esta es una forma de dividir la escena. Revisa los planos y elige Use shots. Revisa el precio y elige Create storyboard. Los seis planos quedan en una imagen.",
+        "Usa Play para revisar el ritmo. Mueve el primer corte 0,5 s a la derecha. El plano 2 empieza más tarde. La escena aún dura diez segundos. ¿Quieres corregir una imagen? Elige el plano. Agrega otro con el signo más. Abre Retouch image. Describe el cambio y revisa el precio por los dos planos. Para el diálogo, elige un solo plano. Abre Dialogue & sound. La mensajera grita «¡Espera!». Agrega un silbato y guarda el guion.",
+        "Elige Export to Create. Mira el plano 2. La frase y el silbato empiezan a los 2,5 segundos. Open in Create transfiere el tablero, el prompt y los ajustes.",
+        "Revisa el precio del video antes de generarlo."
       ]
     },
     "chapterLabels": {
       "en": [
-        "Plan a storyboard for an ad",
-        "Describe the ad",
-        "Check the shot list",
-        "Reorder the scenes",
-        "Check the new shot order"
+        "Make a storyboard and a timed video prompt with Milo",
+        "Turn a sentence into six shots",
+        "Move a cut and add a line",
+        "Check the prompt in Create",
+        "Review the video price in Create"
       ],
       "fr": [
-        "Préparer le storyboard d’une publicité",
-        "Décrire la publicité",
-        "Vérifier le découpage",
-        "Changer l’ordre des scènes",
-        "Vérifier le nouvel ordre des plans"
+        "Créer un storyboard et un prompt vidéo minuté avec Milo",
+        "Passer d’une phrase à six plans",
+        "Déplacer une coupe et ajouter une réplique",
+        "Vérifier le prompt dans Create",
+        "Vérifier le prix de la vidéo dans Create"
       ],
       "es": [
-        "Preparar el storyboard de un anuncio",
-        "Describir el anuncio",
-        "Revisar la lista de planos",
-        "Cambiar el orden de las escenas",
-        "Comprobar el nuevo orden de los planos"
+        "Crear un storyboard y definir los tiempos del video con Milo",
+        "Pasa de una frase a seis planos",
+        "Mueve un corte y agrega una frase",
+        "Revisa el prompt en Create",
+        "Revisar el precio del video en Create"
       ]
     },
-    "sourceSha256": "e83cd2f408808c0bf0b66dd425d73df87e4537c42a615471fa5792a4f78185ff"
+    "sourceSha256": "489c7455249699d10943f74b68d05853974584541022053ab3622e428bda80c3"
   },
   "34": {
     "width": 1920,
