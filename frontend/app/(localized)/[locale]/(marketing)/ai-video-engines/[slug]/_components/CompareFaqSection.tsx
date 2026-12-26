@@ -1,4 +1,5 @@
 import { Plus, ArrowUpRight } from 'lucide-react';
+import { Link } from '@/i18n/navigation';
 import type { AppLocale } from '@/i18n/locales';
 import { getCompareDetailActions } from '../_lib/compare-editorial-copy';
 import type { ComparePageCopy } from '../_lib/compare-page-copy';
@@ -66,6 +67,16 @@ export function CompareFaqSection({
               </ul>
             ) : (
               <p className="mt-2 text-sm text-text-secondary">{item.answer}</p>
+            )}
+            {item.referencePromptLabel && (
+              <Link
+                href={{ pathname: '/ai-video-engines/best-for/[usecase]', params: { usecase: 'reference-to-video' }, hash: 'try-a-prompt' }}
+                prefetch={false}
+                className="-mt-4 mb-3 flex min-h-11 w-fit max-w-full items-center gap-2 text-sm font-semibold text-brand underline underline-offset-4 hover:text-brandHover"
+              >
+                {item.referencePromptLabel}
+                <ArrowUpRight size={16} aria-hidden="true" className="shrink-0" />
+              </Link>
             )}
           </details>
         ))}

@@ -42,6 +42,7 @@ const primaryLinkSchema = z.object({
 const faqItemSchema = z.object({
   question: nonEmptyString,
   answer: z.union([nonEmptyString, z.array(nonEmptyString).min(1)]),
+  referencePromptLabel: nonEmptyString.optional(),
 }).strict();
 
 const faqSchema = z.object({

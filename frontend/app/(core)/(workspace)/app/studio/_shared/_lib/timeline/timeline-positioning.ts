@@ -6,6 +6,8 @@ import {
 } from './timeline-collisions';
 import {
   snapTimelineValue,
+  TIMELINE_SECOND_PRECISION,
+  timelineFrameToSeconds,
   workspaceTimelineItemEndSec as itemEndSec,
 } from './timeline-frames';
 import {
@@ -23,6 +25,60 @@ function commitTimelinePositionWithoutOverlap(
   candidateItems: WorkspaceTimelineItem[]
 ): WorkspaceTimelineItem[] {
   return timelineTrackHasOverlap(candidateItems) ? originalItems : candidateItems;
+}
+
+/** A command names a start, while pointer drags cross the neighbour's centre.
+ * Resolve exact cut boundaries on a continuous video lane without reflowing
+ * the other video or audio lanes. Preserve the existing free-position path
+ * for gaps and non-boundary requests.
+ */
+export function positionTimelineItemAtCut(
+  items: WorkspaceTimelineItem[],
+  item: WorkspaceTimelineItem,
+  startFrame: number,
+  fps: number
+): WorkspaceTimelineItem[] {
+  const fallback = () => positionWorkspaceTimelineItem(items, item.id, timelineFrameToSeconds(startFrame, fps));
+  if (!isWorkspaceTimelineVideoTrack(item.track)) return fallback();
+  const track = items.filter(clip => clip.track === item.track).sort((a, b) => a.startSec - b.startSec);
+  if (track.length < 2 || track.some(clip => clip.linkedGroupKind === 'manual')) return fallback();
+  const firstFrame = Math.round(track[0].startSec * fps);
+  const tolerance = 1 / TIMELINE_SECOND_PRECISION;
+  let cursor = firstFrame;
+  for (const clip of track) {
+    if (Math.abs(clip.startSec - cursor / fps) > tolerance ||
+        Math.abs(clip.durationSec - Math.round(clip.durationSec * fps) / fps) > tolerance) return fallback();
+    cursor += Math.round(clip.durationSec * fps);
+  }
+  if (Math.round(item.startSec * fps) === startFrame) return items;
+  const order = track.filter(clip => clip.id !== item.id);
+  cursor = firstFrame;
+  let index = 0;
+  while (index < order.length && cursor < startFrame) {
+    cursor += Math.round(order[index++].durationSec * fps);
+  }
+  if (cursor !== startFrame) return fallback();
+  order.splice(index, 0, item);
+  cursor = firstFrame;
+  // A move changes only the start. In particular, do not reconcile the
+  // source metadata of an unrelated extracted audio track during this edit.
+  const linkedStarts = new Map<string, number>();
+  const video = order.map(clip => {
+    const frame = cursor;
+    cursor += Math.round(clip.durationSec * fps);
+    if (frame === Math.round(clip.startSec * fps)) return clip;
+    const startSec = frame / fps;
+    if (clip.linkedGroupId) linkedStarts.set(clip.linkedGroupId, startSec);
+    return { ...clip, startSec };
+  });
+  let videoIndex = 0;
+  const moved = items.map(clip => {
+    if (clip.track === item.track) return video[videoIndex++];
+    if (!isWorkspaceTimelineAudioTrack(clip.track) || !clip.linkedGroupId || clip.linkedGroupKind === 'manual') return clip;
+    const startSec = linkedStarts.get(clip.linkedGroupId);
+    return startSec === undefined ? clip : { ...clip, startSec };
+  });
+  return commitTimelinePositionWithoutOverlap(items, moved);
 }
 
 export function positionWorkspaceTimelineItem(

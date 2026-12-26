@@ -1,12 +1,16 @@
 import type { WorkspaceTimelineItem, WorkspaceTimelineTrack } from '../workspace-types';
-import { workspaceTimelineItemEndSec } from './timeline-frames';
+import { TIMELINE_SECOND_PRECISION, workspaceTimelineItemEndSec } from './timeline-frames';
 
 export function timelineRangeOverlapsItem(
   item: WorkspaceTimelineItem,
   rangeStartSec: number,
   rangeEndSec: number
 ): boolean {
-  return workspaceTimelineItemEndSec(item) > rangeStartSec && item.startSec < rangeEndSec;
+  // Montage imports use frames / fps. Ripple edits round to microseconds.
+  // Two representations of the very same cut can differ by one rounding unit.
+  const tolerance = 1 / TIMELINE_SECOND_PRECISION;
+  return workspaceTimelineItemEndSec(item) - rangeStartSec > tolerance &&
+    rangeEndSec - item.startSec > tolerance;
 }
 
 export function timelineItemsOverlapOnSameTrack(

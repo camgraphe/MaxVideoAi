@@ -32,11 +32,14 @@ export function hasLinkedVideoPeer(items: WorkspaceTimelineItem[], item: Workspa
   )));
 }
 
-export function syncLinkedAudioWithVideo(items: WorkspaceTimelineItem[]): WorkspaceTimelineItem[] {
+export function syncLinkedAudioWithVideo(
+  items: WorkspaceTimelineItem[],
+  affectedIds?: ReadonlySet<string>
+): WorkspaceTimelineItem[] {
   return items.map((item) => {
     if (!shouldMirrorLinkedVideo(item, items)) return item;
     const videoItem = items.find((candidate) => candidate.linkedGroupId === item.linkedGroupId && isWorkspaceTimelineVideoTrack(candidate.track));
-    if (!videoItem) return item;
+    if (!videoItem || (affectedIds && !affectedIds.has(item.id) && !affectedIds.has(videoItem.id))) return item;
     return {
       ...item,
       startSec: videoItem.startSec,

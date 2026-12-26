@@ -16,6 +16,11 @@
     "faq": {
       "items": [
         {
+          "question": "Can I use three reference images in Kling 4.5 Preview?",
+          "answer": "No. For image-to-video on MaxVideoAI, Kling 4.5 Preview needs a first frame and accepts an optional last frame. You can combine your photos into that first frame, or use HappyWan References to upload a portrait, a product photo and a storyboard separately.",
+          "referencePromptLabel": "See the three-image product video prompt"
+        },
+        {
           "question": "Do both models accept an opening and a closing image?",
           "answer": "Yes. In Kling, add the first frame and optionally the last. HappyWan also lets you supply just the final image. That helps when the shot has to land on an exact composition but you want to explore how it starts."
         },
@@ -54,6 +59,11 @@
     "faq": {
       "items": [
         {
+          "question": "Puis-je utiliser trois images de référence avec Kling 4.5 Preview ?",
+          "answer": "Non. Sur MaxVideoAI, le mode Image vers vidéo de Kling 4.5 Preview demande une image de départ. L’image de fin est facultative. Vous pouvez composer la première image à partir de vos photos ou importer séparément un portrait, une photo du produit et un storyboard dans le mode Références de HappyWan.",
+          "referencePromptLabel": "Voir le prompt vidéo avec trois images"
+        },
+        {
           "question": "Puis-je fixer les images de début et de fin avec les deux modèles ?",
           "answer": "Oui. Dans Kling, ajoutez la première image et éventuellement la dernière. HappyWan accepte aussi la dernière image seule. C’est utile quand vous avez en tête le cadrage final et que vous cherchez encore l’ouverture."
         },
@@ -91,6 +101,11 @@
     },
     "faq": {
       "items": [
+        {
+          "question": "¿Puedo usar tres imágenes de referencia con Kling 4.5 Preview?",
+          "answer": "No. En MaxVideoAI, el modo Imagen a video de Kling 4.5 Preview requiere un fotograma inicial. El último es opcional. Puedes combinar las fotos en el primer fotograma o subir por separado un retrato, una foto del producto y un storyboard en el modo Referencias de HappyWan.",
+          "referencePromptLabel": "Ver el prompt de video con tres imágenes"
+        },
         {
           "question": "¿Puedo elegir el primer y el último fotograma en ambos modelos?",
           "answer": "Sí. En Kling, agrega la imagen inicial y, si quieres, la final. HappyWan también acepta solo la imagen final. Es útil cuando ya conoces el encuadre de cierre y quieres probar distintas formas de abrir la escena."

@@ -1,4 +1,5 @@
 import test from 'node:test';
+import {get} from 'node:http';
 import assert from 'node:assert/strict';
 import {readFile,mkdir,writeFile} from 'node:fs/promises';
 import {join} from 'node:path';
@@ -31,9 +32,21 @@ test('mobile chat keeps reading space, references and navigation without changin
   let releaseTimelineReads=()=>{};
   try{
     const session=runtime.auth.createSession(STUDIO_FIXTURE_OWNERS[0],{clientId:'mobile-chat-fixture'});
-    // Compile the owned route before the bounded MCP command timeout starts.
-    const warm=await fetch(runtime.origin+'/mcp',{headers:{Host:runtime.mcpHost},signal:AbortSignal.timeout(90000)});
-    await warm.arrayBuffer();
+    // Compile the protected handler directly. Node fetch drops our Host
+    // header and the dev rewrite can time out during a cold build. The
+    // authenticated command below still exercises the public /mcp URL.
+    const warmStatus = await new Promise<number | undefined>((resolve, reject) => {
+      const warm = get(runtime.origin + '/api/mcp', {
+        headers: { Host: runtime.mcpHost, Accept: 'application/json, text/event-stream' },
+        signal: AbortSignal.timeout(90_000),
+      }, response => {
+        response.once('error', reject);
+        response.once('end', () => resolve(response.statusCode));
+        response.resume();
+      });
+      warm.once('error', reject);
+    });
+    assert.equal(warmStatus, 401, 'The fixture must reach the protected MCP route before the command');
     const created=await postStudioMcpRequest(runtime,{jsonrpc:'2.0',id:1,method:'tools/call',params:{name:'create_studio_montage',arguments:STUDIO_CONNECTED_MONTAGE_INPUT}},{token:session.access_token}).then(readStudioMcpResponse);
     assert.notEqual(created.result.isError,true,JSON.stringify(created.result));
     const {projectId}=created.result.structuredContent;
