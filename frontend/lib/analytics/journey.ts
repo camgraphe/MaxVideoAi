@@ -9,6 +9,7 @@ import {
 } from './journey-contract';
 import { academyRedirectTarget } from '@/lib/academy/redirects';
 import { academyCampaignFor, academyEntry, academyVideoTouch, hasAcademyFields } from './academy';
+import { storedYoutubeFilmTouch, youtubeFilmTouch } from './youtube-film';
 import { getPublicVideoRenditionAssetIds } from '@/lib/public-video-renditions';
 import { getMcpDirectoryGuidePaths, getMcpPublicIntegrationPaths } from '@/lib/mcp-integration-registry';
 
@@ -293,6 +294,16 @@ export function projectAnalyticsTouch(value: unknown): AnalyticsTouch | null {
     return null;
   }
 
+  // Both approved film links and Academy lessons use organic_video.
+  // Keep the two contracts disjoint, including when reloading saved journeys.
+  if (mediumInput === 'organic_video' && referrerHost === undefined) {
+    const film = storedYoutubeFilmTouch({
+      source: sourceInput, medium: mediumInput, campaign: campaignInput, content: contentInput,
+      landingRouteFamily: routeFamilyInput, landingSurface: savedSurface, locale: localeInput,
+    });
+    if (film) return film;
+  }
+
   // A stored Academy campaign must still belong to this exact public lesson.
   // Never recover a different identifier by trimming or normalizing its case.
   if (hasAcademyFields(medium, campaign, content)) {
@@ -331,6 +342,8 @@ export function resolveAnalyticsTouch(input: AnalyticsTouchInput): AnalyticsTouc
   const pageUrl = safeUrl(input.href);
   const videoTouch = pageUrl && academyVideoTouch(pageUrl, input);
   if (videoTouch) return videoTouch;
+  const film = pageUrl && youtubeFilmTouch(pageUrl, input);
+  if (film) return film;
   const source = pageUrl && sanitizeAttributionFieldValue(pageUrl.searchParams.get('utm_source'), { lowercase: true });
   const medium = pageUrl && sanitizeAttributionFieldValue(pageUrl.searchParams.get('utm_medium'), { lowercase: true });
 
