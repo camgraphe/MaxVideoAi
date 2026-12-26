@@ -1,7 +1,8 @@
 import {z} from 'zod';
 import {toolAssetRefSchema} from '@/lib/toolbox/contract';
 import type {WorkspaceTimelineItem, WorkspaceTimelineTrack} from '@/app/(core)/(workspace)/app/studio/_shared/_lib/workspace-types';
-import {deleteWorkspaceTimelineItem, positionWorkspaceTimelineItem, resizeWorkspaceTimelineItem, timelineEditTouchesLockedTracks} from '@/app/(core)/(workspace)/app/studio/_shared/_lib/workspace-timeline-editing';
+import {deleteWorkspaceTimelineItem, resizeWorkspaceTimelineItem, timelineEditTouchesLockedTracks} from '@/app/(core)/(workspace)/app/studio/_shared/_lib/workspace-timeline-editing';
+import {positionTimelineItemAtCut} from '@/app/(core)/(workspace)/app/studio/_shared/_lib/timeline/timeline-positioning';
 import {MIN_CLIP_DURATION_SEC, timelineFrameToSeconds, workspaceTimelineSourceTime} from '@/app/(core)/(workspace)/app/studio/_shared/_lib/timeline/timeline-frames';
 import {maxResizeDurationForTimelineItem} from '@/app/(core)/(workspace)/app/studio/_shared/_lib/timeline/timeline-trim';
 import {readMediaFacts} from '@/lib/media-identity';
@@ -59,7 +60,7 @@ export function applyConversationTimelineEdit(items: WorkspaceTimelineItem[], ra
       next = resizeWorkspaceTimelineItem({items, itemId: item.id, edge: edit.edge, nextStartSec: item.startSec, nextDurationSec: durationSec, mode: 'ripple'});
       break;
     }
-    case 'move': next = positionWorkspaceTimelineItem(items, item.id, timelineFrameToSeconds(edit.startFrame, fps)); break;
+    case 'move': next = positionTimelineItemAtCut(items, item, edit.startFrame, fps); break;
     case 'subtitles':
       if(edit.documentId&&!edit.revision)throw new Error('SUBTITLE_REVISION_INVALID');
       next=items.map(candidate=>candidate.id===item.id?{...candidate,subtitle:edit.documentId?{documentId:edit.documentId,revision:edit.revision!}:undefined,subtitleDocument:undefined}:candidate);break;

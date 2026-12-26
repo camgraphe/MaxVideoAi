@@ -11,6 +11,7 @@ import {
 import {
   hasLinkedVideoPeer,
   primaryTimelineItemFor,
+  syncLinkedAudioWithVideo,
 } from './timeline-linked-audio';
 import { normalizeWorkspaceTimelineStarts } from './timeline-normalize';
 import {
@@ -23,6 +24,48 @@ function commitTimelinePositionWithoutOverlap(
   candidateItems: WorkspaceTimelineItem[]
 ): WorkspaceTimelineItem[] {
   return timelineTrackHasOverlap(candidateItems) ? originalItems : candidateItems;
+}
+
+/** A command names a start, while pointer drags cross the neighbour's centre.
+ * Resolve exact cut boundaries on a continuous video lane without reflowing
+ * the other video or audio lanes. Preserve the existing free-position path
+ * for gaps and non-boundary requests.
+ */
+export function positionTimelineItemAtCut(
+  items: WorkspaceTimelineItem[],
+  item: WorkspaceTimelineItem,
+  startFrame: number,
+  fps: number
+): WorkspaceTimelineItem[] {
+  const fallback = () => positionWorkspaceTimelineItem(items, item.id, snapTimelineValue(startFrame / fps));
+  if (!isWorkspaceTimelineVideoTrack(item.track)) return fallback();
+  const track = items.filter(clip => clip.track === item.track).sort((a, b) => a.startSec - b.startSec);
+  if (track.length < 2 || track.some(clip => clip.linkedGroupKind === 'manual')) return fallback();
+  const firstFrame = Math.round(track[0].startSec * fps);
+  let cursor = firstFrame;
+  for (const clip of track) {
+    if (Math.abs(clip.startSec - cursor / fps) > 0.000001 ||
+        Math.abs(clip.durationSec - Math.round(clip.durationSec * fps) / fps) > 0.000001) return fallback();
+    cursor += Math.round(clip.durationSec * fps);
+  }
+  if (Math.round(item.startSec * fps) === startFrame) return items;
+  const order = track.filter(clip => clip.id !== item.id);
+  cursor = firstFrame;
+  let index = 0;
+  while (index < order.length && cursor < startFrame) {
+    cursor += Math.round(order[index++].durationSec * fps);
+  }
+  if (cursor !== startFrame) return fallback();
+  order.splice(index, 0, item);
+  cursor = firstFrame;
+  const video = order.map(clip => {
+    const startSec = cursor / fps;
+    cursor += Math.round(clip.durationSec * fps);
+    return {...clip, startSec};
+  });
+  let i = 0;
+  const moved = items.map(clip => clip.track === item.track ? video[i++] : clip);
+  return commitTimelinePositionWithoutOverlap(items, syncLinkedAudioWithVideo(moved));
 }
 
 export function positionWorkspaceTimelineItem(
