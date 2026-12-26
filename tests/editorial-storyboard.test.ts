@@ -81,6 +81,10 @@ for (const locale of ['en', 'fr', 'es'] as const) {
       assert.equal(d.querySelectorAll('#short video').length, 0, 'extra player only mounts on demand');
       assert.equal(d.querySelectorAll('#short .sb-switch button').length, 4);
       assert.equal(d.querySelectorAll('#short .sb-cut-controls button').length, 2);
+      const create = d.querySelector<HTMLAnchorElement>('#settings a[href^="/app?"]');
+      assert.ok(create && create.relList.contains('noreferrer'));
+      const destination = new URL(create.href, 'https://maxvideoai.com');
+      assert.deepEqual(Object.fromEntries(destination.searchParams), { engine: 'happywan', mode: 'ref2v', lang: locale });
       assert.ok(existsSync('frontend/public/assets/editorial/storyboard/voice-' + locale + '.vtt'));
       for (const asset of d.querySelectorAll('.sb-angle-frame img, video[poster]')) {
         const path = asset.getAttribute('poster') || asset.getAttribute('src');
