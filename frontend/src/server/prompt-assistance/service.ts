@@ -4,8 +4,9 @@ import {withDbTransaction} from '@/lib/db';
 import {promptReferenceLocationSchema,promptAssistanceRequestSchema,type PromptAssistanceRequest,type PromptAssistanceResult} from '@/lib/prompt-assistance/contract';
 import {studioAssistancePolicy,type StudioAssistancePolicy} from '@/server/studio/assistance-policy';
 import {readStudioAssistanceStatus,settleStudioAssistanceCall} from '@/server/studio/assistance-ledger';
-import {claimPromptRequest,readPromptRequest,promptScopeValues,promptRequestPhase,type PromptRequestRow} from './repository';
+import {claimPromptRequest,readPromptRequest,promptScopeValues,promptRequestPhase,type PromptRequestRow,type PromptAdmission} from './repository';
 import {closeUnansweredPromptRequest,closeExpiredPromptRequests} from './unanswered';
+import {validateDesktopReply} from './desktop';
 import {parsePromptProviderReply} from './reply-format';
 import {refundInvalidPromptOutput} from '@/server/studio/assistance-output-refund';
 
@@ -73,6 +74,7 @@ export async function finishRecorded(row:PromptRequestRow,policy:StudioAssistanc
       if(response.status!=='completed')throw new Error('OUTPUT_INVALID');
       if(response.output?.some(item=>item.type==='message'&&item.content.some(part=>part.type==='refusal')))throw new Error('OUTPUT_REFUSED');
       reply=parsePromptProviderReply(response.output_text,row.context_json,row.input_json.draft.references);
+      validateDesktopReply(reply,row.context_json);
       const maxChars=(row.context_json as {maxChars:number}).maxChars;
       if(reply.text&&reply.text.length>maxChars)throw new Error('OUTPUT_TOO_LONG');
     }catch(cause){
@@ -88,11 +90,11 @@ export async function finishRecorded(row:PromptRequestRow,policy:StudioAssistanc
     return saved;
   }).then(saved=>projectPromptResult(saved,policy));
 }
-export async function sendPromptAssistance(userId:string,raw:PromptAssistanceRequest,deps:{policy?:StudioAssistancePolicy;workersEnabled?:boolean;executionOwner?:string;clientSurface?:'mobile'}={}) {
+export async function sendPromptAssistance(userId:string,raw:PromptAssistanceRequest,deps:{policy?:StudioAssistancePolicy;workersEnabled?:boolean}&PromptAdmission={}) {
   const input=promptAssistanceRequestSchema.parse(raw),policy=deps.policy??studioAssistancePolicy();
   if(!policy.enabled)throw new Error('ASSISTANCE_DISABLED');
   // A disabled/unmigrated new worker must not mutate financial closeouts.
   if((deps.workersEnabled??promptWorkersEnabled())&&await promptWorkersReady())await closeExpiredPromptRequests(userId);
-  const {row}=await claimPromptRequest(userId,input,policy,{enabled:deps.workersEnabled,executionOwner:deps.executionOwner,clientSurface:deps.clientSurface});
+  const {row}=await claimPromptRequest(userId,input,policy,{...deps,enabled:deps.workersEnabled});
   return row.response_json?finishRecorded(row,policy):projectPromptResult(row,policy);
 }

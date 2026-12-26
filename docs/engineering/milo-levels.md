@@ -62,3 +62,36 @@ Focused PostgreSQL tests cover selection, frozen calls, both paid tariffs, share
 Final validation on the committed candidate: 1,451 Studio/editor/export checks passed, 0 failures, 1 optional real-render check skipped, on a clean environment-free checkout. The 6 focused dialog/composer browser checks passed, including Chromium and WebKit at 320/390/1440 widths. TypeScript and exposure checks passed; ESLint reported no errors and 7 existing warnings. The independent review found a v2 video-fingerprint compatibility regression; a persisted historical fixture reproduced the permission stop, then passed after preserving the v2 recipe for v2 and v3. No critical or minor findings were recorded.
 
 Review boundaries: malformed database model/tariff pairs remain guarded by normal reservation validation; no manual-history repair was added. Terra task extension is supported server-side; the legacy budget-pause button remains Sol-only because no reachable Terra budget pause was established under the current completion/fallback path. A future caller introducing those pauses must expose the same explicit extension control. The subsequent [live check](milo-live-check-2026-10-29.md) covers project access, a bounded set of real composer replies and isolated accounting. Production deployment, parent migrations and broad comparative quality evaluation remain outside that validation.
+
+## Desktop message admission
+
+`frontend/src/server/mcp/desktop-milo.ts` owns the authenticated protocol and
+the minimal account projection. Only a verified, client-bound direct OAuth
+principal can send or retrieve text. Current legal consent and account
+restrictions apply. The session and request IDs are namespaced by user and
+OAuth client. Clients must generate unpredictable UUIDs, keep the same IDs
+across a lost response and isolate each project, editor target and account.
+The server never lists sessions or imports an offline conversation.
+
+`prompt-assistance/desktop.ts` owns destination-specific text instructions.
+Only the server sets the Desktop admission marker. The worker skips reference
+perception for this text-only context. The same saved parameters drive counting
+and dispatch. The standard request deadline, queue, evidence checkpoint,
+invalid-output refund, scoped recovery and monthly credit ledger remain in
+effect. The client should use `result` for polling and `recover` with the same
+IDs for an ambiguous send. Recovering a missing request fences its late admission.
+An error or disconnect is never permission to resubmit.
+
+Admission validates the account revision under lock, freezes Standard or Max
+on the individual turn and leaves the Create preference alone. Included-only
+turns narrow any prior pack permission. A per-message opt-in can use only
+already enabled purchased credits. The reservation must fit the acknowledged
+ceiling before provider dispatch. Desktop cannot purchase a pack, resume paid
+use or access the media wallet through this method. Existing tariffs and the
+active offer determine actual usage. A completed receipt uses settled credit
+funding for that call, independent of concurrent balance changes.
+
+Run `tests/desktop-milo-postgres.test.ts` with the disposable PostgreSQL helper.
+The tests cover duplicate delivery, account isolation, closed attempts, active
+and expired offers, both reasoning levels, funding restrictions and unchanged
+web preferences. No migration or new worker deployment is required.

@@ -50,6 +50,7 @@ export type McpHttpHandlerDeps = {
   accountStatusDeps?: AgentAccountStatusWalletDeps;
   services?: MaxVideoAiMcpServices;
   runtimeCapabilities?: McpRuntimeCapabilities;
+  desktopMilo?: Parameters<typeof import('./desktop-milo').registerDesktopMilo>[2];
 };
 
 function jsonRpcError(status: number, code: number, message: string, headers?: HeadersInit): Response {
@@ -461,6 +462,11 @@ export async function handleMcpHttpRequest(
   });
 
   try {
+    if (distributionProfile === 'direct' && (serverOptions.paidGeneration ?? capabilities.paidGeneration)
+      && protocolMethod(parsedBody) === 'com.maxvideoai/milo') {
+      const { registerDesktopMilo } = await import('./desktop-milo');
+      registerDesktopMilo(server, principal, injectedDeps?.desktopMilo);
+    }
     await server.connect(transport);
     const startedAt = performance.now();
     const response = await transport.handleRequest(request, { parsedBody });
