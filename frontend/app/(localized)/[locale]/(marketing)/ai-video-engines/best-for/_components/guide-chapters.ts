@@ -14,7 +14,7 @@ export const chapters: Record<string, { cover: string; label: LocalizedText }> =
     label: text('Keep a character consistent', 'Garder le même personnage', 'Mantén el mismo personaje'),
   },
   'reference-to-video': {
-    cover: '/reference-study/modify.jpg',
+    cover: '/assets/reference-study/modify.jpg',
     label: text('Use several references', 'Combiner des références', 'Combina referencias'),
   },
   'multi-shot-video': {

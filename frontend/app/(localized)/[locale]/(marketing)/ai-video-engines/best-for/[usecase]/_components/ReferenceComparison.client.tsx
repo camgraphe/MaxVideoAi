@@ -13,7 +13,7 @@ const cuts = [98, 209];
 const names = ['source', 'modify'];
 const heading = ['Original edit', 'HappyWan Modify'];
 const caption = ['3 shots · AI-generated', '1 video + 1 image'];
-const media = '/reference-study/';
+const media = '/assets/reference-study/';
 const clamp = (n: number) => Math.min(last, Math.max(0, Math.round(n)));
 const frameAt = (v: HTMLVideoElement) => clamp(Math.floor(v.currentTime * fps + 0.0001));
 const atFrame = (n: number) => (n + 0.2) / fps;

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
+import { localizePathFromEnglish } from '../frontend/lib/i18n/paths';
 import { listRuntimeModels } from '../frontend/config/model-runtime';
 import { buildMarketingModelMenu, buildMarketingCompareMenu } from '../frontend/config/navigation';
 import { FOOTER_MODELS, FOOTER_COMPARISONS } from '../frontend/config/marketing-footer';
@@ -70,12 +71,22 @@ test('menus, footer and PAYG make Flash reachable while retaining standard Seeda
 });
 
 test('Best for adds a workflow option to eight uses without a 4K or measured-quality recommendation', () => {
-  assert.deepEqual(BEST_FOR_PAGES.filter(entry => entry.topPicks?.includes(flash)).map(entry => entry.slug).sort(), [...uses].sort());
+  const rankedUses = uses.filter(use => use !== 'reference-to-video');
+  assert.deepEqual(BEST_FOR_PAGES.filter(entry => entry.topPicks?.includes(flash)).map(entry => entry.slug).sort(), rankedUses.sort());
   for (const use of uses) {
     const entry = BEST_FOR_PAGES.find(entry => entry.slug === use)!;
-    assert.equal(entry.topPicks!.at(use === 'fast-drafts' ? 0 : -1), flash, 'Flash leads draft tests and stays an alternative elsewhere');
+    if (use === 'reference-to-video') {
+      assert.equal(entry.topPicks?.includes(flash), false, 'Flash appears in the draft advice outside the shortlist');
+    } else {
+      assert.equal(entry.topPicks!.at(use === 'fast-drafts' ? 0 : -1), flash, 'Flash leads draft tests and stays an alternative elsewhere');
+    }
     assert.ok(entry.relatedComparisons?.some(pair => pairs.includes(pair)));
     for (const locale of ['en', 'fr', 'es'] as const) {
+      if (use === 'reference-to-video') {
+        const source = readFileSync(`content/${locale}/best-for/${use}.mdx`, 'utf8');
+        assert.ok(source.includes(`[Seedance 2.5 Flash](${localizePathFromEnglish(locale, '/models/' + flash)})`));
+        assert.ok(source.includes(`](${localizePathFromEnglish(locale, '/ai-video-engines/' + pairs[0])})`));
+      }
       const guidance = getModelGuidance(flash, locale, use)!;
       assert.match(guidance.reason, /480p|720p/);
       assert.match(guidance.limit, /4K/);

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
+import { localizePathFromEnglish } from '../frontend/lib/i18n/paths';
 
 import scores from '../data/benchmarks/engine-scores.v1.json' with { type: 'json' };
 import compareHubConfig from '../frontend/config/compare-hub.json' with { type: 'json' };
@@ -145,7 +146,17 @@ test('H3 is fully linked from the six required Best For decision pages', () => {
   for (const slug of REQUIRED_BEST_FOR) {
     const page = pages.get(slug);
     assert.ok(page, `${slug} Best For page`);
-    assert.ok(page.topPicks?.includes('minimax-h3'), `${slug} should rank H3`);
+    if (slug === 'reference-to-video') {
+      // The reference guide covers H3 in its 4K workflow, outside the six ranked models.
+      assert.equal(page.topPicks?.includes('minimax-h3'), false);
+      for (const locale of LOCALES) {
+        const source = readFileSync(path.join(REPO_ROOT, 'content', locale, 'best-for', `${slug}.mdx`), 'utf8');
+        assert.ok(source.includes(`[MiniMax H3](${localizePathFromEnglish(locale, '/models/minimax-h3')})`));
+        assert.ok(source.includes(`](${COMPARISON_PREFIX[locale]}/minimax-h3-vs-seedance-2-5)`));
+      }
+    } else {
+      assert.ok(page.topPicks?.includes('minimax-h3'), `${slug} should rank H3`);
+    }
     assert.ok(
       page.relatedComparisons?.some((comparison) => COMPARISONS.includes(comparison as (typeof COMPARISONS)[number])),
       `${slug} should link an H3 comparison`,
