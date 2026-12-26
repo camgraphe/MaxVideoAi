@@ -2,13 +2,14 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { execSync } from 'node:child_process';
+import { execFileSync, execSync } from 'node:child_process';
 import { waitForPublishedSitemap } from './indexnow-release.mjs';
 import {
   addComparisonHubUrls,
   addComparisonUrls,
   getPublishedComparisonSlugs,
   getPublishedComparisonSlugsForModels,
+  getRevisedGuideSlugs,
 } from './indexnow-url-selection.mjs';
 
 const SITE = (process.env.SITE || 'https://maxvideoai.com').replace(/\/+$/, '');
@@ -31,6 +32,17 @@ function readJson(filePath, fallback = {}) {
     return JSON.parse(fs.readFileSync(filePath, 'utf8'));
   } catch {
     return fallback;
+  }
+}
+
+function comparisonConfigAt(ref) {
+  if (!/^(?:HEAD|[0-9a-f]{40})$/i.test(ref) || /^0+$/.test(ref)) return null;
+  try {
+    return JSON.parse(execFileSync('git', ['show', ref + ':frontend/config/compare-config.json'], {
+      encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'],
+    }));
+  } catch {
+    return null;
   }
 }
 
@@ -144,16 +156,20 @@ function collectUrlsFromChangedFiles(changedFiles) {
       return;
     }
 
-    if (
-      filePath === 'frontend/config/engine-catalog.json' ||
-      filePath === 'frontend/config/compare-config.json' ||
-      filePath === 'frontend/config/compare-hub.json'
-    ) {
-      comparisonPublicationTouched = true;
+    if (filePath === 'frontend/config/compare-config.json') {
+      const guides = getRevisedGuideSlugs(comparisonConfigAt(BEFORE), comparisonConfigAt(AFTER));
+      if (guides === null) {
+        comparisonPublicationTouched = true;
+      } else {
+        addBestForHubUrls(urls);
+        for (const slug of guides) {
+          for (const locale of ['en', 'fr', 'es']) addBestForUrl(urls, locale, slug);
+        }
+      }
     }
 
-    if (filePath.startsWith('frontend/app/(localized)/[locale]/(marketing)/ai-video-engines/')) {
-      addComparisonHubUrls(urls, SITE);
+    if (filePath === 'frontend/config/engine-catalog.json' || filePath === 'frontend/config/compare-hub.json') {
+      comparisonPublicationTouched = true;
     }
 
     if (
@@ -161,6 +177,8 @@ function collectUrlsFromChangedFiles(changedFiles) {
       filePath.startsWith('frontend/app/ai-video-engines/best-for/')
     ) {
       addBestForHubUrls(urls);
+    } else if (filePath.startsWith('frontend/app/(localized)/[locale]/(marketing)/ai-video-engines/')) {
+      addComparisonHubUrls(urls, SITE);
     }
 
     if (filePath.startsWith('frontend/app/(localized)/[locale]/(marketing)/models/')) {

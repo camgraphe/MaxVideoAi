@@ -16,6 +16,23 @@ const {
   getPublishedComparisonSlugsForModels,
 } = indexNowSelection;
 
+test('an edit to existing guides alone does not announce every model comparison', () => {
+  const { getRevisedGuideSlugs } = indexNowSelection;
+  const guide = { slug: 'reference-to-video', topPicks: ['magi-2'] };
+  const sibling = { slug: 'ads', topPicks: ['wan-3'] };
+  const before = { bestForPages: [guide, sibling], showdowns: ['pair'] };
+  const changed = { ...guide, topPicks: ['happywan'], relatedComparisons: ['happywan-vs-kling-v4'] };
+  const after = { ...before, bestForPages: [changed, sibling] };
+  assert.deepEqual(getRevisedGuideSlugs(before, after), [guide.slug]);
+  assert.deepEqual(getRevisedGuideSlugs(before, { ...after, bestForPages: [changed, { ...sibling, title: 'Ads' }] }),
+    [guide.slug, sibling.slug]);
+  assert.equal(getRevisedGuideSlugs(before, { ...after, showdowns: ['new-pair'] }), null);
+  assert.equal(getRevisedGuideSlugs(before, { ...after, bestForPages: [changed] }), null);
+  assert.equal(getRevisedGuideSlugs(before, { ...after, bestForPages: [sibling, changed] }), null);
+  assert.equal(getRevisedGuideSlugs(null, after), null);
+  assert.equal(getRevisedGuideSlugs({}, after), null);
+});
+
 test('IndexNow comparison slugs are exactly the sitemap publication set', () => {
   assert.deepEqual(getPublishedComparisonSlugs(engineCatalog), getHubComparisonSlugsForSitemap());
 });
