@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { overviewTrends, trendIntervals, trendCsv, trendScale, deltaText, trendValue } from '../frontend/lib/admin/overview-trends';
+import { activeAccountStats, overviewTrends, trendIntervals, trendCsv, trendScale, deltaText, trendValue } from '../frontend/lib/admin/overview-trends';
 import { buildMetricsBuckets, resolveRange } from '../frontend/server/admin-metrics/admin-metrics-helpers';
 
 test('daily and rolling hourly buckets cover the real number of hours in Madrid', () => {
@@ -39,4 +39,24 @@ test('money is rounded only for display and CSV preserves cents, missing interva
     const scale = trendScale(max);
     assert.ok(scale.max > 0 && scale.max >= max && scale.ticks.length <= 5 && scale.ticks.every(Number.isInteger));
   }
+});
+
+test('active accounts can fall while daily activity rises, independently of chart grouping', () => {
+  function series(total: number, days: number[]) {
+    return { total, points: days.map((value, i) => ({ from: String(i), to: String(i + 1), value })), weekly: [1, 2, 3, 4, 5] };
+  }
+  const current = activeAccountStats(series(80, [...Array(29).fill(10), 11]), 30)!;
+  const previous = activeAccountStats(series(100, [...Array(29).fill(9), 8]), 30)!;
+  assert.equal(current.unique, 80);
+  assert.equal(current.daily, 301 / 30);
+  assert.equal(current.daysPerAccount, 301 / 80);
+  assert.equal(previous.daysPerAccount, 269 / 100);
+  assert.match(deltaText(current.unique, previous.unique), /^20/);
+  assert.match(deltaText(current.daily, previous.daily), /^11,9/);
+  assert.ok(current.daily > previous.daily && current.unique < previous.unique);
+  assert.deepEqual(activeAccountStats(series(3, [0, 3, 0]), 3), { unique: 3, daily: 1, daysPerAccount: 1 });
+  assert.deepEqual(activeAccountStats(series(0, [0, 0]), 2), { unique: 0, daily: 0, daysPerAccount: null });
+  assert.equal(activeAccountStats(null, 30), null);
+  assert.equal(activeAccountStats(series(2, [1, 2]), 1), null);
+  assert.equal(activeAccountStats(series(2, [1, 2]), 7), null);
 });
