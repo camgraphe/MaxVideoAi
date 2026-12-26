@@ -8,7 +8,8 @@ import { buildSlugMap } from '@/lib/i18nSlugs';
 import { buildSeoMetadata } from '@/lib/seo/metadata';
 import { ObfuscatedEmailLink } from '@/components/marketing/ObfuscatedEmailLink';
 import { Handshake, LifeBuoy, Newspaper } from 'lucide-react';
-import { Button } from '@/components/ui/Button';
+import { getPublicTurnstileConfiguration } from '@/server/turnstile-widgets';
+import { ContactForm } from './_components/ContactForm.client';
 import { Input, Textarea } from '@/components/ui/Input';
 import { TextLink } from '@/components/ui/TextLink';
 
@@ -165,7 +166,14 @@ export default async function ContactPage(
               {errorText}
             </div>
           ) : null}
-          <form className="stack-gap" method="post" action="/api/contact" aria-label={content.hero.title}>
+          <ContactForm
+            title={content.hero.title}
+            locale={locale}
+            siteKey={getPublicTurnstileConfiguration().activeSiteKey}
+            submit={content.form.submit}
+            success={successText}
+            sendError={errorText}
+          >
             <input type="hidden" name="locale" value={locale} />
             <div>
               <label htmlFor="name" className="block text-sm font-medium text-text-secondary">
@@ -174,6 +182,7 @@ export default async function ContactPage(
               <Input
                 id="name"
                 name="name"
+                maxLength={120}
                 autoComplete="name"
                 type="text"
                 required
@@ -187,6 +196,7 @@ export default async function ContactPage(
               <Input
                 id="email"
                 name="email"
+                maxLength={200}
                 autoComplete="email"
                 type="email"
                 required
@@ -221,15 +231,14 @@ export default async function ContactPage(
               <Textarea
                 id="message"
                 name="message"
+                minLength={5}
+                maxLength={2000}
                 rows={4}
                 required
                 className="mt-2"
               />
             </div>
-            <Button type="submit" className="shadow-card">
-              {content.form.submit}
-            </Button>
-          </form>
+          </ContactForm>
           <div className="mt-6 rounded-card border border-dashed border-hairline bg-bg px-4 py-3 text-sm text-text-secondary">
             {content.form.alt.split('{email}')[0]}
             <ObfuscatedEmailLink user="support" domain="maxvideoai.com" label="support@maxvideoai.com" />
