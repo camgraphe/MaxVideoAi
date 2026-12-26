@@ -440,8 +440,13 @@ controls. `OverviewPlot.client.tsx` provides mouse, keyboard and touch inspectio
 Today uses the Madrid calendar with 23 or 25 hours at DST transitions. The last
 24 hours always span 24 elapsed hours. Custom ranges cover 2–90 days. Daily and
 weekly charts preserve time bounds and partial intervals. Distinct accounts are
-counted over the requested interval, never by summing daily unique counts. Export
-and detail links use the same period, cutoff and internal activity selection.
+counted over the requested interval, never by summing daily unique counts.
+For multi-day reports, `ActiveAccountSummary` uses `activeAccountStats` on the
+original daily series, including zero days and the partial final day. Divide the
+sum of daily counts by calendar days for daily average, or by distinct accounts
+for mean active days per account (undefined with no accounts). Weekly grouping
+affects only the plot. Compare unrounded values across the same report windows.
+Export and detail links use the same period, cutoff and internal activity selection.
 
 `/admin/insights` owns historical reports and loads only the requested view.
 Daily and wallet tables use the comparison reader. Monthly totals, activation

@@ -16,6 +16,7 @@ import { buildActivityReceiptsHref } from '@/lib/admin/transaction-history';
 import { buildAdminUsersHref } from '@/lib/admin/registration-reporting';
 import { CustomPeriod } from '@/components/admin/reports/CustomPeriod.client';
 import { buildInsightsHref } from '../insights/_lib/insights-navigation';
+import { ActiveAccountSummary } from './ActiveAccountSummary';
 import { OverviewPlot, OverviewSpark } from './OverviewPlot.client';
 
 type Props = {
@@ -62,7 +63,10 @@ function Metric({ metric, compare, selected, select }: {
   const Icon = icons[key];
   const direction = current && previous ? Math.sign(current.total - previous.total) : 0;
   return <button type="button" className="ov-metric" data-metric={key} aria-pressed={selected} onClick={select}>
-    <span><Icon size={16} strokeWidth={1.7}/>{trendNames[key]}<OverviewSpark data={current}/></span>
+    <span>
+      <Icon size={16} strokeWidth={1.7}/>
+      {key === 'active' ? 'Comptes actifs uniques' : <>{trendNames[key]}<OverviewSpark data={current}/></>}
+    </span>
     <span>
       {current ? <strong>{trendValue(key, current.total)}</strong> : <strong className="ov-unavailable">Indisponible</strong>}
       {compare && current && previous ? <small data-direction={direction}
@@ -175,11 +179,14 @@ export function DashboardActivity({ range, prior, trends, excludeInternal, asOf,
         </div>
       </div>
     </fieldset>
+    {key === 'active' && <ActiveAccountSummary trend={trend} days={range.days} compare={compare}/>}
     {key === 'active' ? <p className="ov-muted" role="note" aria-label="Calcul des comptes actifs">
-      Un compte est actif s’il a lancé au moins une génération réussie. Il compte une fois par {trendUnits[grain]} et une seule fois dans le total.
+      Un compte avec au moins une génération réussie apparaît une fois par {trendUnits[grain]} sur le graphique et une seule fois dans le total.
+      {range.days > 1 && ' La moyenne quotidienne inclut les jours sans activité et la journée en cours.'}
     </p> : null}
     {info ? <div className="ov-method">
       <p>{descriptions[key]} {excludeInternal ? exclusionLabel : 'Activité interne comprise.'}</p>
+      {key === 'active' && range.days > 1 && <p>Si un compte est actif trois jours, il contribue aux trois totaux quotidiens. On additionne ces totaux puis on divise par le nombre de jours de la période pour obtenir la moyenne quotidienne, ou par le nombre de comptes uniques pour obtenir la fréquence moyenne.</p>}
       <p>{periodCaption(range,true)}{compare ? ' · Comparaison du ' + periodCaption(prior,true) : ''}</p>
       {range.label !== '24h' ? <p>La dernière journée est en cours. Les deux périodes sont arrêtées à durée écoulée comparable.</p> : null}
       {grain === 'week' && range.days % 7 ? <p>Premier groupe de {range.days % 7} j, puis tranches de 7 jours.</p> : null}
