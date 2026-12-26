@@ -57,6 +57,11 @@ for (const locale of locales) {
       localizePathFromEnglish(locale, '/blog/storyboard-to-video-ai'),
       localizePathFromEnglish(locale, '/tools/storyboard'),
     ]);
+    const priceHelp = storyboard.help.find(([key]) => key === 'create-price');
+    assert.ok(priceHelp);
+    const unavailable = { en: 'Price unavailable', fr: 'Prix indisponible', es: 'Precio no disponible' };
+    assert.ok(priceHelp[1].includes(unavailable[locale]));
+    assert.ok(priceHelp[2].includes('HappyWan') && priceHelp[2].includes('Storyboard Maker'));
     const character = lessons.find(lesson => lesson.id === '24');
     assert.ok(character);
     assert.equal(character.steps[0].link?.[0], localizePathFromEnglish(locale, '/tools/recast'));

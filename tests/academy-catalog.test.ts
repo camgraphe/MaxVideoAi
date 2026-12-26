@@ -25,7 +25,7 @@ test('all 48 guides share a single identity, real product destination and at lea
     const rows = localized[locale];
     assert.deepEqual(rows.map(identity), en.map(identity));
     assert.equal(rows.reduce((n, item) => n + item.steps.length, 0), 168);
-    assert.equal(rows.reduce((n, item) => n + item.help.length, 0), 98);
+    assert.equal(rows.reduce((n, item) => n + item.help.length, 0), 99);
     assert.deepEqual(rows.filter(item => item.actionHref).map(item => [item.id, item.href, item.actionHref]),
       [['40', '/docs/mcp', '/jobs']]);
     for (const [index, item] of rows.entries()) {

@@ -1970,6 +1970,11 @@
         "storyboard-visuel",
         "Pourquoi n’ai-je qu’une liste de plans ?",
         "**Utiliser les plans** valide le découpage. **Créer le storyboard** est l’étape payante qui dessine les cases. Pour une publicité dans Studio, vous pouvez [partir d’une fiche produit](/fr/academy/product-page-to-video), puis reprendre la description de la scène dans Storyboard Maker."
+      ],
+      [
+        "create-price",
+        "Pourquoi Create affiche-t-il « Prix indisponible » avec HappyWan ?",
+        "Connectez-vous pour que Create puisse vérifier vos références. Le lien HappyWan de l’article ouvre le mode **Références**. Ajoutez-y votre planche. Pour envoyer la planche et le prompt minuté ensemble, utilisez **Exporter vers Create** dans Storyboard Maker. Vérifiez le prix avant de lancer la vidéo."
       ]
     ],
     "cta": "Ouvrir Storyboard Maker",

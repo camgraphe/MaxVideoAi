@@ -1964,6 +1964,11 @@
         "storyboard-visuel",
         "¿Por qué solo veo una lista de planos?",
         "**Usar planos** acepta la propuesta. **Crear storyboard** es el paso de pago que dibuja las viñetas. Para un anuncio en Studio, puedes [partir de una página de producto](/es/academy/product-page-to-video) y llevar la descripción de la escena a Storyboard Maker."
+      ],
+      [
+        "create-price",
+        "¿Por qué aparece «Precio no disponible» en Create con HappyWan?",
+        "Inicia sesión para que Create pueda verificar tus referencias. El enlace a HappyWan del artículo abre el modo **Referencias**. Añade ahí tu tablero. Para enviar el tablero junto con el prompt con tiempos, usa **Exportar a Create** en Storyboard Maker. Revisa el precio antes de generar el video."
       ]
     ],
     "cta": "Abrir Storyboard Maker",

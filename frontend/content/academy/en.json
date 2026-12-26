@@ -1966,6 +1966,11 @@
         "storyboard-visuel",
         "Why do I only see a shot list?",
         "**Use shots** accepts the plan. **Create storyboard** is the paid step that draws the panels. If you’re writing an ad in Studio, you can [start with a product page](/academy/product-page-to-video), then bring the scene description to Storyboard Maker."
+      ],
+      [
+        "create-price",
+        "Why does Create show “Price unavailable” for HappyWan?",
+        "Sign in so Create can check your references. The HappyWan link in the article opens reference mode. Add your board under **References**. To send the board and timed prompt together, use **Export to Create** in Storyboard Maker. Check the video price before generating."
       ]
     ],
     "cta": "Open Storyboard Maker",

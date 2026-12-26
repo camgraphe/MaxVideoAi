@@ -86,7 +86,7 @@ export function storyboardLayout(article: PublicEditorialArticle, byline?: React
                 <div className="sb-actions">
                   <a className="sb-btn sb-pale" href={files.kit6}>6 · {c.zip1} ↓</a>
                   <a className="sb-btn sb-pale" href={files.kit12}>12 · {c.zip} ↓</a>
-                  <Link href="/app?engine=happywan&amp;mode=ref2v" prefetch={false} target="_blank" rel="noopener noreferrer">{extra.open} ↗</Link>
+                  <Link href={`/app?engine=happywan&mode=ref2v&lang=${locale}`} prefetch={false} target="_blank" rel="noopener noreferrer">{extra.open} ↗</Link>
                 </div>
                 {render(find('recovery')!)}
               </div>
