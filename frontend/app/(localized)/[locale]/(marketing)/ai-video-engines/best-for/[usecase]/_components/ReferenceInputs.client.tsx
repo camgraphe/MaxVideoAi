@@ -29,7 +29,7 @@ export function ReferenceInputs({ assets, name, locale }: { assets: ReferenceAss
   if (!ordered.length) return null;
   return <div className="rg-inputs">
     {ordered.map((item, index) => <a key={item.url + index} href={item.url} aria-haspopup="dialog"
-      aria-label={[labels.open[locale], label(index), '·', name].join(' ')}
+      aria-label={[labels.open[locale], item.alt ?? label(index), '·', name].join(' ')}
       onClick={event => {
         if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
         event.preventDefault();
@@ -37,7 +37,7 @@ export function ReferenceInputs({ assets, name, locale }: { assets: ReferenceAss
         dialog.current?.showModal();
       }}>
         {item.kind === 'image'
-          ? <Image fill sizes="68px" alt="" src={item.url} />
+          ? <Image fill sizes="68px" alt={item.alt ?? label(index)} src={item.url} />
           : <AudioLines aria-hidden size={21}/>}
     </a>)}
     <dialog ref={dialog} aria-labelledby={title} className="rg-viewer"
@@ -55,7 +55,7 @@ export function ReferenceInputs({ assets, name, locale }: { assets: ReferenceAss
           <button type="button" aria-label={labels.close[locale]} onClick={() => dialog.current?.close()}><X size={21} /></button>
         </header>
         {current && active !== null && (current.kind === 'image'
-          ? <div className="rg-large"><Image key={current.url} fill src={current.url} alt={label(active)} sizes="(max-width: 1030px) 94vw, 950px" /></div>
+          ? <div className="rg-large"><Image key={current.url} fill src={current.url} alt={current.alt ?? label(active)} sizes="(max-width: 1030px) 94vw, 950px" /></div>
           : <div className="rg-audio"><audio src={current.url} aria-label={label(active)} controls preload="none" /></div>)}
         {ordered.length > 1 && <div className="rg-controls">
           <button type="button" aria-label={labels.prev[locale]} onClick={() => step(-1)}><ArrowLeft size={20} /></button>

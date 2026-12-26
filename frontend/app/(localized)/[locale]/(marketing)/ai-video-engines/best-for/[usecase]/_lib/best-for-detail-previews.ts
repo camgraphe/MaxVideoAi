@@ -5,6 +5,7 @@ import { galleryWatchPath } from '@/lib/examples/gallery-watch-path';
 import { recordedMarketingWatchRecipe, readPublicMarketingWatchReferences } from '@/server/marketing-media/public-watch-references';
 import { isLocalPublicExamplesEnabled } from '@/server/local-public-examples';
 import { getPublicVideosByIds, getSeoVideosByIds, type GalleryVideo } from '@/server/videos';
+import { referenceImageDescription } from './reference-image-descriptions';
 import { BEST_FOR_SCENES } from './best-for-scenes';
 import { ENGINE_BY_SLUG, type ExamplePreviewPick, type RankedPick, type ReferenceAsset } from './best-for-detail-config';
 
@@ -62,9 +63,10 @@ export async function resolveGuideScenes(picks: RankedPick[], locale: AppLocale,
         if (!video) return;
         try {
           const inputs = await readPublicMarketingWatchReferences(video, recordedMarketingWatchRecipe(video));
-          pick.referenceAssets = inputs.flatMap<ReferenceAsset>(({ kind, url }) =>
-            kind === 'image' || kind === 'audio' ? [{ kind, url }] : []
-          );
+          pick.referenceAssets = inputs.flatMap<ReferenceAsset>(({ kind, url }) => {
+            if (kind === 'image') return [{ kind, url, alt: referenceImageDescription(url, locale) }];
+            return kind === 'audio' ? [{ kind, url }] : [];
+          });
         } catch {
           // A reference outage must not remove the independently public film.
           pick.referenceAssets = [];

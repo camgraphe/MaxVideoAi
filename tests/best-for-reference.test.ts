@@ -1,3 +1,4 @@
+import { referenceImageDescription } from '../frontend/app/(localized)/[locale]/(marketing)/ai-video-engines/best-for/[usecase]/_lib/reference-image-descriptions';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { guide, referenceLimits } from '../frontend/app/(localized)/[locale]/(marketing)/ai-video-engines/best-for/[usecase]/_lib/reference-guide';
@@ -101,4 +102,13 @@ test('localized structured data connects the actual shortlist, breadcrumbs and p
       assert.ok(!('relatedLink' in noFilms));
     }
   }
+});
+
+test('an image keeps its translated description by digest, never by position in a film', () => {
+  const file = 'https://media.maxvideoai.com/marketing-media/copy/1aa841176945e0be2dc529e5a9de53611413420983aaa0ca152cea9f0ae4d7c3.png';
+  assert.match(referenceImageDescription(file, 'en')!, /receipt printer/);
+  assert.match(referenceImageDescription(file, 'fr')!, /imprimante/);
+  assert.match(referenceImageDescription(file, 'es')!, /impresora/);
+  assert.equal(referenceImageDescription(file.replace(/[a-f0-9]{64}/, 'a'.repeat(64)), 'en'), undefined);
+  assert.equal(referenceImageDescription('https://example.com/other.jpg', 'fr'), undefined);
 });
