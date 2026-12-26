@@ -113,9 +113,14 @@ export function BestForContent({ content, contentComing, locale, mcpPublication 
       // review instructions outside the text sent to the clipboard.
       const id = 'guide-prompt-' + index;
       const isShot = row.body.includes('<blockquote>');
-      const body = isShot ? row.body.replace('<blockquote>', '<blockquote id="' + id + '">') : row.body;
+      const isReferenceExercise = isShot && content.slug === 'reference-to-video';
+      const prose = isReferenceExercise
+        ? row.body.replace(/<blockquote>\s*<p>([\s\S]*?)<\/p>\s*<\/blockquote>/, '<blockquote><p>$1</p></blockquote>')
+        : row.body;
+      const body = isShot ? prose.replace('<blockquote>', '<blockquote id="' + id + '">') : prose;
       return (
-        <details key={index} className={isShot ? 'bf-shot' : undefined}>
+        <details key={index} className={isShot ? 'bf-shot' : undefined}
+          open={isReferenceExercise || undefined}>
           <summary><h3 dangerouslySetInnerHTML={{ __html: row.heading }} /></summary>
           <div className="public-prose prose" dangerouslySetInnerHTML={{ __html: body }} />
           {isShot && <CopyPromptButton

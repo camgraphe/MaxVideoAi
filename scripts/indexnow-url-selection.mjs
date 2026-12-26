@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import { isDeepStrictEqual } from 'node:util';
 
 const COMPARISON_PATH_BY_LOCALE = {
   en: '/ai-video-engines',
@@ -45,6 +46,23 @@ function canonicalizeComparisonSlug(slug) {
 function toAbsoluteUrl(site, pathname) {
   const normalizedSite = site.replace(/\/+$/, '');
   return `${normalizedSite}${pathname.startsWith('/') ? pathname : `/${pathname}`}`;
+}
+
+// compare-config.json also owns the editorial guides. Narrow the batch only
+// when only the content of existing guides has changed.
+// Missing history, structural changes and pair changes keep the full selection.
+export function getRevisedGuideSlugs(before, after) {
+  const { bestForPages: previous, ...oldComparisons } = before ?? {};
+  const { bestForPages: current, ...newComparisons } = after ?? {};
+  if (!Array.isArray(previous) || !Array.isArray(current) || previous.length !== current.length ||
+      !isDeepStrictEqual(oldComparisons, newComparisons)) return null;
+  const changed = [];
+  for (const [i, guide] of current.entries()) {
+    const slug = guide?.slug;
+    if (typeof slug !== 'string' || !/^[a-z0-9-]+$/.test(slug) || previous[i]?.slug !== slug) return null;
+    if (!isDeepStrictEqual(previous[i], guide)) changed.push(slug);
+  }
+  return changed;
 }
 
 export function getPublishedComparisonSlugs(catalog, publicationModels = runtimeModels) {

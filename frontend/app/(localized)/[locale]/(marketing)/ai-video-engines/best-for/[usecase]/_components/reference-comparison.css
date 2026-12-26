@@ -1,0 +1,78 @@
+.bf-editorial .ref-study { min-width:0; color:var(--text-primary); scroll-margin-top:5.7rem }
+.ref-study h2 { text-wrap:balance }
+.ref-study .ref-intro, .ref-study .ref-result { color:var(--text-secondary); font-size:1.04rem; line-height:1.55; margin: .68rem 0 0; max-width:90ch }
+.ref-study .ref-inline, .ref-study a, .bf-editorial .ref-jump { color:var(--text-primary); text-decoration:underline; text-underline-offset:.2em; text-decoration-color:currentColor; font:inherit }
+.ref-study .ref-inline { padding:0; background:none; display:inline; text-align:left }
+.ref-study button, .ref-study input { cursor:pointer; touch-action:manipulation }
+.ref-study button:disabled { opacity:.42; cursor:default }
+.ref-study button:focus-visible, .ref-study input:focus-visible {outline:2px solid currentColor;outline-offset:3px}
+.ref-pair { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:clamp(.65rem,1.5vw,1.3rem); margin:1.35rem 0 .45rem }
+.ref-pair figure { padding:0; margin:0; min-width:0 }
+.ref-pair figcaption { display:flex; align-items:baseline; gap:.3rem; justify-content:space-between; margin-bottom:.52rem }
+.ref-pair figcaption strong { font-size:1rem; letter-spacing:-.02em; font-weight:600 }
+.ref-pair figcaption span, .ref-strip output { font-size:.8rem; color:var(--text-secondary); font-variant-numeric:tabular-nums }
+.ref-film,.ref-film video { width:100%; display:block; padding:0; border:0; aspect-ratio:16/9; border-radius:.72rem; object-fit:contain; overflow:hidden; background:#181b1a }
+.ref-film video { pointer-events:none }
+.ref-strip { display:flex; align-items:center; gap:1.12rem; margin:.4rem 0 0; padding:.45rem 0 .95rem; border-bottom:1px solid var(--hairline) }
+.ref-strip button { height:2.55rem; min-width:2.55rem; display:inline-flex; align-items:center; justify-content:center; gap:.52rem; white-space:nowrap; border-radius:999px; font-size:.87rem; font-weight:550; color:var(--text-primary); border:1px solid var(--hairline); padding-inline:.83rem }
+.ref-go { width:7.45rem }
+.ref-strip button.ref-go,.ref-strip button[aria-pressed=true] { color:var(--surface); background:var(--text-primary);border-color:transparent }
+.ref-strip button:not(:disabled):hover { box-shadow:inset 0 0 0 1px var(--text-primary); filter:brightness(1.13) }
+.ref-clock { flex:1; position:relative; isolation:isolate; display:grid; align-items:center; min-width:4rem;height:2.55rem }
+.ref-track { z-index:-1; position:absolute; inset-inline:7px; height:4px; background:color-mix(in srgb,var(--text-secondary) 22%,transparent); border-radius:4px; pointer-events:none }
+.ref-track i { display:block; height:100%; border-radius:inherit; background:var(--text-primary) }
+.ref-track b { position:absolute; width:2px; height:14px; background:var(--text-primary); border-radius:2px; top:-5px }
+.ref-clock input { appearance:none; padding:0; margin:0; width:100%; height:100%; border:0; border-radius:0; background:none; box-shadow:none; accent-color:var(--text-primary); min-width:0 }
+.ref-clock input::-webkit-slider-thumb { appearance:none; background:var(--text-primary); border-radius:50%; width:14px; height:14px; box-shadow:0 0 0 2px var(--surface) }
+.ref-clock input::-moz-range-thumb { background:var(--text-primary); border-radius:50%; width:14px; height:14px; border:none }
+.ref-strip output { min-width:8.1rem; white-space:nowrap; color:var(--text-primary); text-align:center }
+.ref-strip output span { color:var(--text-secondary) }
+.ref-nav { display:flex; align-items:center; gap:.38rem }
+.ref-nav button[aria-label] { padding:0; border-radius:50% }
+.ref-study .ref-result { font-size:.95rem; margin-top:.98rem; max-width:104ch }
+.ref-result strong { color:var(--text-primary);font-weight:600 }
+.ref-location { margin:auto; width:min(940px,94vw); max-height:93dvh; border:none; padding:0; color:var(--text-primary); background:var(--surface); border-radius:1rem; overflow:hidden}
+.ref-location::backdrop { background:#01100fd6 }
+.ref-location header { display:flex; align-items:center; justify-content:space-between; gap:.65rem; padding:.55rem .7rem .55rem 1rem; font-weight:600 }
+.ref-location header button { display:grid; place-items:center; width:44px; height:44px; flex:none }
+.ref-location img { width:100%; max-height:calc(90dvh - 76px); object-fit:contain }
+.bf-editorial .ref-jump { display:inline-flex; margin-inline-start:1.3rem; font-size:.85rem; font-weight:550; text-decoration:none; align-items:center; gap:.45rem }
+.bf-editorial .ref-jump:hover { text-decoration:underline }
+.bf-editorial .ref-practice { max-width:100%; margin-top: -.85rem; border-top:1px solid var(--hairline);padding-top:2rem }
+.ref-practice #full-analysis { max-width:100% }
+.bf-editorial .ref-practice > h2 { margin-bottom:.35rem }
+.ref-practice #full-analysis > .public-prose { max-width:90ch }
+.ref-practice #full-analysis > .public-prose p { margin:0 }
+.ref-practice #full-analysis > .bf-shot { margin:.6rem 0 1rem; border:1px solid var(--hairline); border-radius:.85rem; background:var(--surface) }
+.ref-practice #full-analysis > .bf-shot summary h3 { font-size:1.06rem }
+.ref-practice #full-analysis > .bf-shot .public-prose p { margin:0 }
+.ref-practice #full-analysis > .bf-shot .public-prose { max-width:92ch }
+@media (max-width:890px) {
+  .ref-strip { gap:.6rem }
+  .ref-strip output { min-width:5rem; font-size:.78rem }
+  .ref-strip output span { display:none }
+  .ref-pair figcaption span { font-size:.73rem }
+}
+@media (max-width:720px) {
+  .bf-editorial .ref-study { scroll-margin-top:4.7rem }
+  .ref-study .ref-intro { font-size:.96rem; line-height:1.48 }
+  .ref-study .ref-result { font-size:.9rem; line-height:1.5 }
+  .ref-pair { margin:.9rem 0 0; grid-template-columns:minmax(0,1fr); gap:.72rem }
+  .ref-pair figcaption { margin-bottom:.3rem }
+  .ref-pair figcaption strong { font-size:.87rem }
+  .ref-strip { display:grid; grid-template-columns:auto minmax(0,1fr); row-gap:0; column-gap:.3rem; margin:0; padding:0 0 .78rem }
+  .ref-strip button { font-size:.78rem; min-width:2.42rem; height:2.52rem; padding:0 .72rem; gap:.32rem }
+  .ref-go { grid-row:2; justify-self:start; width:6.25rem }
+  .ref-strip output { grid-column:1;grid-row:1; text-align:left; font-size:.74rem; min-width:5.1rem }
+  .ref-clock { grid-row:1; grid-column:2; height:2.45rem }
+  .ref-nav { grid-row:2;grid-column:2;justify-content:end;gap:.32rem }
+  .ref-strip .ref-nav button[aria-pressed] { padding-inline:.65rem }
+  .bf-editorial .ref-practice { padding-top:1.55rem; margin-top:-1.6rem }
+  .bf-editorial .ref-jump { margin-inline-start:.85rem; }
+}
+@media (max-width:370px) {
+  .ref-strip button { min-width:2.22rem; padding-inline:.35rem }
+  .ref-go { width:5.65rem }
+  .ref-nav { gap:.18rem }
+  .ref-strip .ref-nav button[aria-pressed] {padding-inline:.38rem}
+}

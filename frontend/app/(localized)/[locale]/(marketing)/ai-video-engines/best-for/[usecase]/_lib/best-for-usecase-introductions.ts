@@ -18,9 +18,9 @@ const introductions: Record<string, LocalizedText> = {
     'Empieza con un retrato en Seedance 2.5. Si ya tienes el video, MAGI-2 puede cambiar al personaje en varias tomas.',
   ),
   'reference-to-video': text(
-    'Try Seedance 2.5 with a photo for the subject, a clip for the movement and audio for the rhythm.',
-    'Essayez Seedance 2.5 avec une photo pour le sujet, une vidéo pour le mouvement et un son pour le rythme.',
-    'Prueba Seedance 2.5 con una foto para el sujeto, un clip para el movimiento y audio para el ritmo.',
+    'Reference-to-video lets you combine a portrait, a camera move from a clip and a recorded voice in a new scene. Open the source files below each film.',
+    'Un portrait pour le personnage, un extrait vidéo pour le mouvement de caméra, un enregistrement pour la voix. Avec ces références, vous gardez le choix du premier plan.',
+    'Usa un retrato para el personaje, un video para el movimiento de cámara o una grabación para la voz. Con estas referencias, aún puedes decidir cómo empieza la toma.',
   ),
   'multi-shot-video': text(
     'Kling 4.0 lets you time each shot. HappyWan gives you up to 45 seconds for the whole sequence.',

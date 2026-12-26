@@ -11,7 +11,10 @@ import { CompareCard, RelatedGuidesCard } from './BestForSidebarCards';
 import { ExamplesPreview } from './BestForExamplesPreview';
 import { BestForModelChoices } from './BestForModelChoices';
 import { BestForCreatePaths } from './BestForCreatePaths';
+import { ReferenceComparison } from './ReferenceComparison.client';
 import './best-for-editorial.css';
+import { ReferenceOpening, ReferenceTable } from './ReferenceGuide';
+import { guide as reference } from '../_lib/reference-guide';
 
 type BestForDetailViewProps = {
   alsoAvailable: EngineCatalogEntry[];
@@ -31,6 +34,19 @@ type BestForDetailViewProps = {
 };
 
 export function BestForDetailView({ alsoAvailable, content, copy, entry, examplePicks, relatedFilms, heroDescription, heroTitle, locale, rankedPicks, relatedComparisons, relatedGuides }: BestForDetailViewProps) {
+  if (entry.slug === 'reference-to-video') {
+    return <div className="bf-editorial rg-guide">
+      <ReferenceOpening locale={locale} eyebrow={copy.eyebrow} title={heroTitle} description={heroDescription} films={examplePicks} />
+      <ReferenceTable picks={rankedPicks} locale={locale} />
+      {locale === 'en' && <ReferenceComparison />}
+      <section id="try-a-prompt" className="bf-reading ref-practice" aria-labelledby="rg-practice-title">
+        <h2 id="rg-practice-title">{reference.exercise[locale]}</h2>
+        <BestForContent content={content} contentComing={copy.contentComing} locale={locale} />
+      </section>
+      <BestForCreatePaths locale={locale} usecase={entry.slug} />
+      <div className="bf-next"><CompareCard comparisons={relatedComparisons.slice(0, 4)} copy={copy} /><RelatedGuidesCard guides={relatedGuides.slice(0, 4)} copy={copy} /></div>
+    </div>;
+  }
   return <div className="bf-editorial">
     <header className="bf-hero">
       <nav className="bf-breadcrumb" aria-label="Breadcrumb"><Link href="/ai-video-engines/best-for">{copy.eyebrow}</Link><ChevronRight size={13} aria-hidden /><span>{heroTitle}</span></nav>

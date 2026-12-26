@@ -110,3 +110,21 @@ test('each localized guide includes one original test prompt with viewing instru
     }
   }
 });
+
+test('reference-to-video compares distinct model examples even when only one model is available', () => {
+  const page = BEST_FOR_PAGES.find(entry => entry.slug === 'reference-to-video')!;
+  const picks = resolveTopPicks(page).map((slug, index) => pick(slug, index + 1));
+  const films = BEST_FOR_SCENES.filter(f => f.usecases.includes(page.slug));
+  const clips = new Map(films.map(film => [film.id, { ...valid, id: film.id, engineId: film.model }]));
+  for (const locale of ['en', 'fr', 'es'] as const) {
+    const featured = selectBestForScenes(picks, clips, locale, page.slug);
+    assert.deepEqual(featured.map(item => item.slug), ['seedance-2-6','happywan','kling-v4']);
+    assert.equal(new Set(featured.map(item => item.example!.watchPath)).size, 3);
+    const reduced = new Map([...clips].filter(([, film]) => ['magi-2', 'kling-v4'].includes(film.engineId)));
+    assert.ok([...reduced.values()].filter(f => f.engineId === 'magi-2').length >= 2);
+    assert.deepEqual(selectBestForScenes(picks, reduced, locale, page.slug).map(item => item.slug), ['kling-v4','magi-2']);
+    for (const film of reduced.values()) if (film.engineId === 'kling-v4') film.indexable = false;
+    assert.deepEqual(selectBestForScenes(picks, reduced, locale, page.slug).map(item => item.slug), ['magi-2']);
+    for (const film of reduced.values()) film.indexable = true;
+  }
+});

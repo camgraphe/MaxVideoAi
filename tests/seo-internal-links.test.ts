@@ -44,7 +44,7 @@ const BEST_FOR_LEADERS: Record<(typeof SEEDANCE_25_BEST_FOR_SLUGS)[number], stri
   ads: 'magi-2',
   'cinematic-realism': 'seedance-2-5',
   'image-to-video': 'wan-3',
-  'reference-to-video': 'seedance-2-5',
+  'reference-to-video': 'seedance-2-6',
   'multi-shot-video': 'kling-v4',
   'product-videos': 'magi-2',
   'ugc-ads': 'minimax-h3',

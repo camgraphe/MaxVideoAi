@@ -1,4 +1,4 @@
-import Image from 'next/image';
+import Image, { type ImageProps } from 'next/image';
 import clsx from 'clsx';
 import type { EngineCaps } from '@/types/engines';
 import { getPartnerBrandMark } from '@/lib/brand-partners';
@@ -14,6 +14,7 @@ interface EngineIconProps {
   rounded?: 'full' | 'xl';
   framed?: boolean;
   imageAlt?: string;
+  imageOptions?: Pick<ImageProps, 'loading' | 'unoptimized'>;
 }
 
 function computeFontSize(size: number) {
@@ -50,6 +51,7 @@ export function EngineIcon({
   rounded = 'xl',
   framed = true,
   imageAlt,
+  imageOptions,
 }: EngineIconProps) {
   const explicitLabel = label ?? engine?.label ?? 'Engine';
   const resolvedBrandMark = getPartnerBrandMark({
@@ -101,6 +103,7 @@ export function EngineIcon({
       {brandMark ? (
         <>
           <Image
+            {...imageOptions}
             src={brandMark.light.src}
             alt={imageAlt ?? ''}
             aria-hidden={imageAlt ? undefined : 'true'}
@@ -122,6 +125,7 @@ export function EngineIcon({
           />
           {hasDistinctDarkMark ? (
             <Image
+              {...imageOptions}
               src={brandMark.dark.src}
               alt={imageAlt ?? ''}
               aria-hidden={imageAlt ? undefined : 'true'}

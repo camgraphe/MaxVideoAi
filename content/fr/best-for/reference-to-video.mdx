@@ -1,39 +1,37 @@
 ---
-title: Générer une vidéo IA à partir de références
-description: Créez une vidéo à partir de références avec Seedance 2.5, MAGI-2 ou Wan 3. Combinez une photo produit, un mouvement filmé et un repère sonore.
+title: Les meilleurs modèles vidéo IA avec références
+description: Comparez Seedance 2.6, HappyWan, Kling 4.0 et trois autres modèles. Retrouvez les images de référence, un extrait de voix et les prompts de trois films.
 date: 2026-09-16
-updatedAt: 2026-12-12
+updatedAt: 2026-12-26
 slug: reference-to-video
 ---
 
-## Tester deux références dans un plan
-Ajoutez d’abord un portrait, puis une photo d’un sac. Choisissez un modèle qui accepte les deux fichiers.
+Pour créer une vidéo à partir de trois images, donnez un rôle à chacune. Dans le mode Références de [HappyWan](/fr/modeles/happywan#capability-references), utilisez un portrait pour le visage et la tenue, une photo du produit pour les détails et un [storyboard](/fr/blog/transformer-un-storyboard-en-video-ia) pour le geste.
 
-> La personne du premier cliché pose le sac de la deuxième photo sur un banc. Elle ouvre la poche avant et sort une carte pliée. Plan moyen, lumière de fin de journée.
+## Comment raccorder un geste entre deux plans ?
+Pour une présentation de produit, ajoutez les trois images dans cet ordre. Surveillez la main au changement de plan. Si elle revient à la table, raccourcissez le début du gros plan pour retrouver la bonne position.
 
-Vérifiez le visage, l’ouverture de la poche et la sangle lorsque la main passe devant le sac.
+> Garde la personne et la tenue de l’image 1. Le produit de l’image 2 doit être identique dans les deux plans. Suis les poses de l’image 3, un plan plein écran à la fois. Commence en plan large quand la personne soulève le produit. À mi-hauteur, passe en gros plan et poursuis le geste vers le haut.
 
-## La sélection en détail
-1. **[Seedance 2.5](/fr/modeles/seedance-2-5)** — Combinez images, vidéo et son pour guider une scène de 4 à 30 secondes. Validez un brouillon natif en 480p, puis finalisez la prise en 1080p ou en 4K.
-2. **[MAGI-2](/fr/modeles/magi-2)** — Créez une scène de 4 à 30 secondes en 1080p avec son natif. Précisez le rôle de chaque image ou remplacez un sujet dans un plan existant.
-3. **[Wan 3](/fr/modeles/wan-3)** — Animez une photo pendant 2 à 30 secondes. Ajoutez une image de fin pour guider le mouvement ou utilisez plusieurs références pour composer la scène.
-4. **[Kling 4.0](/fr/modeles/kling-v4)** — Découpez une séquence de 3 à 30 secondes en donnant à chaque plan une durée et un prompt. Indiquez les dialogues et l’ambiance sonore.
-5. **[MiniMax H3](/fr/modeles/minimax-h3)** — Générez des clips de 5 à 15 secondes avec son, jusqu’en 4K, avec des références image, vidéo et audio.
-6. **[Seedance 2.5 Flash](/fr/modeles/seedance-2-5-flash)** — Testez 4 à 30 secondes en 480p ou 720p avec son facultatif et références image, vidéo ou audio. Modifiez un seul détail entre deux prises.
+## Quand privilégier l’animation d’une image ?
+Si vous avez déjà cadré la première image du film, choisissez [image vers vidéo](/fr/comparatif/best-for/image-to-video). Le mode Références vous laisse choisir un autre angle. Un portrait de face peut servir à tourner un plan qui commence de dos et se termine au moment où le personnage se retourne.
 
-## Questions avant de créer
-### Quel est le meilleur modèle référence-vers-vidéo ?
-Avec Seedance 2.5, combinez une photo produit, un mouvement de caméra et un repère sonore. MAGI-2 convient aussi à une scène guidée par deux références. Précisez ce que chaque fichier doit apporter.
+## Peut-on reprendre uniquement le mouvement de caméra d’une vidéo ?
+Oui. Isolez le mouvement et précisez ce que le modèle doit conserver. Essayez « Reprends la vitesse et la trajectoire de la vidéo 1 dans le décor de l’image 1. » Le [prompt vidéo de Seedance 2.5](/video/seedance-2-5-video-reference-giant-duck-vfx) illustre cette approche. Pour garder les coupes d’un montage, partez du montage lui-même en mode Modifier.
 
-### Est-ce la même chose qu’image-vers-vidéo ?
-Non. Une référence peut guider identité, style, mouvement ou voix sans devenir obligatoirement la première image.
+## Comment garder le même personnage au fil des plans ?
+Réutilisez le portrait et le prénom du personnage à chaque plan. Si sa tenue change, regardez la photo de décor. Un figurant portant une autre tenue peut brouiller la consigne. Essayez une vue du lieu vide.
 
-### Quelle place pour Seedance 2.5 Flash dans cette sélection ?
-Utilisez Flash pour tester un rythme ou un cadrage en 480p ou 720p. Pour finaliser un brouillon natif en 1080p ou en 4K, commencez avec Seedance 2.5.
+## Quels modèles acceptent un fichier audio ?
+Seedance 2.6, HappyWan, Seedance 2.5, MAGI-2 et Wan 3 acceptent des références audio. Indiquez si l’enregistrement guide le timbre, le rythme ou l’ambiance. Kling 4.0 génère du son à partir du prompt. Si une réplique doit rester intacte, gardez la prise originale sur une piste séparée au montage.
 
-## Autres comparatifs de modèles
-- [MiniMax H3 vs Seedance 2.5](/fr/comparatif/minimax-h3-vs-seedance-2-5)
-- [Kling 3.0 Omni Pro vs MiniMax H3](/fr/comparatif/kling-o3-pro-vs-minimax-h3)
-- [Wan 3 vs Wan 3 Prime](/fr/comparatif/wan-3-vs-wan-3-prime)
-- [Seedance 2.5 vs Flash](/fr/comparatif/seedance-2-5-vs-seedance-2-5-flash)
-- [MiniMax H3 vs Seedance 2.5 Flash](/fr/comparatif/minimax-h3-vs-seedance-2-5-flash)
+## Peut-on tester un mouvement de caméra en 480p et finaliser la même prise en 4K ?
+Oui. Commencez en [mode brouillon avec Seedance 2.5](/fr/comparatif/seedance-2-5-vs-seedance-2-5-flash), puis finalisez la prise qui vous plaît. [Seedance 2.5 Flash](/fr/modeles/seedance-2-5-flash) convient aux essais rapides, mais sa sortie se limite au 720p. Pour un plan de 5 à 15 secondes avec du son, [MiniMax H3](/fr/modeles/minimax-h3) permet de tourner directement en 4K. [Comparer H3 et Seedance 2.5](/fr/comparatif/minimax-h3-vs-seedance-2-5).
+
+## Que changer si la première prise ne convient pas ?
+1. **[Seedance 2.6](/fr/modeles/seedance-2-6)** — Si le storyboard provoque des coupes, demandez un mouvement continu et indiquez où la caméra s’arrête.
+2. **[HappyWan](/fr/modeles/happywan)** — Si un accessoire change de forme, donnez-lui une photo sur fond uni.
+3. **[Kling 4.0](/fr/modeles/kling-v4)** — Si une réaction disparaît, réservez-lui un plan et précisez sa durée.
+4. **[Seedance 2.5](/fr/modeles/seedance-2-5)** — Si le rythme du brouillon natif vous plaît, finalisez cette prise depuis la bibliothèque. Une nouvelle génération peut changer le rythme.
+5. **[MAGI-2](/fr/modeles/magi-2)** — Si un objet passe trop tôt de main en main, précisez qui le tient au début et à la fin du plan.
+6. **[Wan 3](/fr/modeles/wan-3)** — Si la vidéo de départ laisse trop peu de temps pour le nouveau plan, réduisez-la au mouvement utile. [Comparer Wan 3 et Wan 3 Prime](/fr/comparatif/wan-3-vs-wan-3-prime).

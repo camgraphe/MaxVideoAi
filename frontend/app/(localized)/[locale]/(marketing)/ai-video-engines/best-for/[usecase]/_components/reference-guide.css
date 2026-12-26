@@ -1,0 +1,157 @@
+/* Reference-to-video only. Leave the other guides and the synchronized player alone. */
+#top[data-guide="reference-to-video"] { padding-top:clamp(1.35rem,2.7vw,2.5rem) }
+.rg-guide.bf-editorial { grid-template-columns:minmax(0,1fr); gap:clamp(2.6rem,4.2vw,4.3rem) }
+.rg-guide .rg-meta, .rg-viewer header, .rg-guide .rg-under {
+  display:flex; align-items:center; justify-content:space-between; gap:.6rem
+}
+.rg-guide .rg-meta { color:var(--text-secondary); font-size:.78rem; line-height:1.55 }
+.rg-guide .bf-breadcrumb { color:inherit; font-size:inherit }
+.rg-guide .bf-breadcrumb a:hover { text-decoration:underline }
+.rg-guide .bf-hero { gap:clamp(1rem,1.8vw,1.6rem) }
+.rg-intro { display:grid; grid-template-columns:1.1fr 1fr; gap:4vw; align-items:center }
+.rg-guide .bf-hero h1 {
+  font-size:clamp(2.3rem,4.45vw,4.1rem); line-height:1.045; letter-spacing:-.052em;
+  text-wrap:balance; margin:0; max-width:20ch
+}
+.rg-intro p { font-size:clamp(1rem,1.3vw,1.12rem); line-height:1.5; color:var(--text-secondary); text-wrap:pretty; max-width:57ch }
+.rg-jumps { display:flex; align-items:center; flex-wrap:wrap; gap:.45rem 1.4rem; margin-top:.98rem }
+.rg-guide .rg-jumps a {
+  font-size:.9rem; font-weight:550; letter-spacing:-.01em; min-height:42px; display:inline-flex; align-items:center; gap:.55rem; margin:0;
+  white-space:nowrap; line-height:1.2
+}
+.rg-jumps a:first-child { padding:.64rem 1.08rem; background:#24352e; color:white; border-radius:10rem }
+.rg-jumps a:hover { text-decoration:underline; text-underline-offset:.2em }
+.rg-guide #examples { margin-top:clamp(1.6rem,2.6vw,2.55rem) }
+.rg-guide .bf-scene-grid { gap:clamp(1.15rem,1.8vw,1.75rem) }
+.rg-guide .bf-scene { background:transparent; padding:0; border-top:1px solid var(--hairline); border-radius:0; overflow:visible }
+.rg-guide .bf-scene h3 { margin:.52rem 0 .58rem; font-size:clamp(1.13rem,1.55vw,1.44rem) }
+.rg-guide .rg-model {
+  display:inline-flex; align-items:center; gap:.62rem; min-height:42px; line-height:1.2; color:var(--text-primary);
+  font-weight:600; letter-spacing:-.024em
+}
+.rg-model > svg:last-child { color:var(--text-secondary); margin-inline-start:-.16rem }
+.rg-model:hover, .rg-prompt:hover { text-decoration:underline; text-underline-offset:.22em }
+.rg-guide .bf-scene-cover { border-radius:.8rem; aspect-ratio:16/9; background:#1b2221; isolation:isolate }
+.rg-guide .bf-scene-cover:after { position:absolute; inset:auto 0 0; height:40%; content:""; background:linear-gradient(transparent,#0004); pointer-events:none; z-index:1 }
+.rg-guide .bf-play,.rg-guide .bf-duration { z-index:2 }
+.rg-guide .bf-play { background:#fffffff5; width:41px; height:41px; left:.85rem; bottom:.85rem }
+.rg-guide .bf-play svg { width:17px }
+.rg-guide .bf-duration { bottom:1rem; right:.85rem; font-weight:550; font-variant-numeric:tabular-nums }
+.rg-film-head { display:flex; align-items:center; justify-content:space-between; gap:.5rem }
+.rg-guide .rg-under { margin:.63rem 0 .4rem; flex-wrap:wrap; gap:.32rem .4rem }
+.rg-guide .rg-under > span { font-size:.785rem; color:var(--text-secondary); font-variant-numeric:tabular-nums }
+.rg-guide .rg-no-upload { font-weight:480; font-size:.86rem }
+.rg-guide .bf-scene-cover + p { margin-top:.75rem }
+.rg-guide .bf-scene .rg-prompt { flex-shrink:0 }
+.rg-guide .rg-viewer [aria-live] { margin:0 }
+@media (min-width:768px) and (max-width:950px) {
+  .rg-guide .bf-scene h3 { font-size:1.04rem }
+  .rg-guide .bf-scene .rg-model { gap:.36rem }
+  .rg-guide .bf-scene .rg-model > svg:last-child { display:none }
+  .rg-guide .bf-scene .rg-prompt { font-size:.76rem; gap:.14rem }
+}
+.rg-inputs { display:flex; align-items:center; gap:5px; min-width:0 }
+.rg-inputs a {
+  display:grid; place-items:center; position:relative; flex:none; height:43px; width:clamp(43px,3.8vw,52px);
+  color:var(--text-primary); cursor:zoom-in; border-radius:.37rem; overflow:hidden
+}
+.rg-inputs a img { object-fit:cover }
+.rg-inputs a:has(svg) { width:42px; border:1px solid var(--hairline); background:var(--surface) }
+.rg-inputs a:is(:hover,:focus-visible) { outline:2px solid currentColor; outline-offset:1px }
+.rg-prompt { display:inline-flex; align-items:center; gap:.22rem; font-size:.8rem; line-height:1.35; min-height:44px; font-weight:600 }
+.rg-guide .bf-scene > p { font-size:.956rem; line-height:1.53; color:var(--text-secondary); text-wrap:pretty }
+.rg-viewer { width:min(940px,94vw); max-height:94dvh; padding:0; margin:auto; border:0; color:var(--text-primary); background:var(--surface); border-radius:.95rem; overflow:auto }
+.rg-viewer::backdrop { background:#07100ff0 }
+.rg-guide .rg-viewer header { padding:.55rem .8rem .55rem 1.1rem }
+.rg-guide .rg-viewer h2 { font-size:1.025rem; letter-spacing:-.02em; text-wrap:balance }
+.rg-viewer button { height:44px; width:44px; display:grid; place-items:center; border-radius:50%; cursor:pointer }
+.rg-viewer button:hover { background:var(--surface-2) }
+.rg-viewer .rg-large { position:relative; height:min(72dvh,53vw); background:#101312 }
+.rg-viewer .rg-large img { object-fit:contain }
+.rg-viewer .rg-audio { display:grid; place-items:center; width:100%; min-height:140px; background:var(--surface-2) }
+.rg-viewer audio { width:min(80vw,460px) }
+.rg-controls { display:flex; gap:1.5rem; justify-content:center; align-items:center; font-size:.88rem; font-variant-numeric:tabular-nums; padding:.45rem 0 }
+body:has(.rg-viewer[open]) { overflow:hidden }
+.rg-guide .rg-table { padding-top:clamp(1.6rem,2.8vw,2.5rem); border-top:1px solid var(--hairline) }
+.rg-guide .rg-table > p { margin:.57rem 0 1.3rem; font-size:1rem; line-height:1.5; color:var(--text-secondary) }
+.rg-table table { width:100%; border-collapse:separate; border-spacing:0; font-size:.94rem; line-height:1.5; text-align:left }
+.rg-table :is(th,td) { text-align:inherit; padding:1.1rem .7rem; border-bottom:1px solid var(--hairline); vertical-align:middle }
+.rg-table thead th { background:var(--surface-2); padding-block:.81rem; font-size:.8rem; font-weight:600 }
+.rg-table tr :is(th,td):first-child { padding-left:1.15rem; width:23% }
+.rg-table tr :is(th,td):last-child { padding-right:1.15rem }
+.rg-table thead th:first-child { border-top-left-radius:.72rem }
+.rg-table thead th:last-child { border-top-right-radius:.72rem }
+.rg-table :is(th,td):nth-child(n+2):nth-child(-n+4) { width:10%; text-align:center }
+.rg-table .rg-count { font-variant-numeric:tabular-nums; line-height:1.3; font-weight:560; font-size:1.04rem }
+.rg-count em,.rg-count small { font-style:normal; color:var(--text-secondary); font-size:.76rem; font-weight:400; margin-top:.16rem; display:block }
+.rg-count small { display:none }
+.rg-table .rg-reason { color:var(--text-secondary); text-wrap:pretty; padding-inline-start:1.4rem }
+.rg-table th:last-child { padding-inline-start:1.4rem }
+.rg-guide .rg-table .rg-model { font-size:1.04rem }
+.rg-table tbody tr:focus-within,.rg-table tbody tr:hover { background:var(--surface) }
+.rg-guide .rg-table .bf-method { border-bottom:0; margin:0; padding:0 }
+.rg-guide .rg-table .bf-method summary { padding:.92rem 0; font-size:.88rem; display:list-item }
+.rg-guide .rg-table .bf-method p { margin:0; padding:.2rem 0 .6rem; font-size:.96rem; line-height:1.6 }
+.rg-guide .ref-practice #full-analysis > .public-prose { max-width:85ch; font-size:1.015rem }
+.rg-guide .ref-practice #full-analysis details:not(.bf-shot) { padding-inline:0 }
+.rg-guide .ref-practice #full-analysis details[open]:not(.bf-shot) { background:none }
+.rg-guide .bf-reading .public-prose { max-width:85ch }
+.rg-guide .bf-reading .bf-shot blockquote { max-width:76ch; font-size:1.12rem; line-height:1.54 }
+.rg-guide .bf-reading .bf-shot summary { padding-bottom:.6rem }
+.rg-guide .bf-create { background:var(--surface); padding:1.7rem 2rem; border-radius:1rem }
+@media(min-width:768px) and (max-width:1150px) {
+  .rg-guide .rg-jumps a { font-size:.84rem }
+  .rg-guide .rg-jumps { gap:.25rem .82rem }
+  .rg-guide .rg-jumps a:first-child { padding-inline:.8rem }
+  .rg-guide .bf-scene-grid { gap:1rem }
+  .rg-guide .rg-under { display:grid; justify-items:start; gap:.32rem }
+  .rg-guide .rg-inputs a { width:clamp(37px,5.25vw,59px); height:41px }
+  .rg-guide .rg-inputs a:has(svg) { width:39px }
+  .rg-guide .rg-prompt { min-height:40px }
+  .rg-table tr :is(th,td):first-child { padding-left:.55rem; width:24% }
+  .rg-guide .rg-table .rg-model { font-size:.95rem; gap:.42rem }
+  .rg-table :is(th,td) { padding-inline:.38rem }
+}
+@media(max-width:900px) {
+  .rg-guide .rg-table table, .rg-table tbody { display:block }
+  .rg-table thead { clip-path:inset(100%); position:absolute; width:1px; height:1px; overflow:hidden }
+  .rg-table tbody { border-top:1px solid var(--hairline) }
+  .rg-table .rg-row { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); padding:1rem 0 1.12rem; border-bottom:1px solid var(--hairline); gap:.5rem }
+  .rg-guide .rg-table .rg-row :is(th,td) { width:auto; padding:0; border:0 }
+  .rg-row th,.rg-row .rg-reason { grid-column:1/-1 }
+  .rg-table .rg-reason { grid-row:2 }
+  .rg-table .rg-row .rg-count { text-align:left; font-size:1.06rem }
+  .rg-count small { display:block; font-size:.79rem; margin-bottom:.2rem; line-height:1.4 }
+  .rg-count em { display:inline; margin-left:.36rem; font-size:.72rem; white-space:nowrap }
+}
+@media(max-width:767px) {
+  .rg-guide .rg-meta { font-size:.73rem }
+  .rg-guide .bf-breadcrumb>span,.rg-guide .bf-breadcrumb>svg { display:inline }
+  .rg-guide .bf-breadcrumb { gap:.26rem }
+  .rg-intro { grid-template-columns:1fr; gap:1rem }
+  .rg-guide .bf-hero h1 { font-size:clamp(2.02rem,8.95vw,3rem) }
+  .rg-guide .rg-jumps { gap:.4rem 1rem; margin-top:.92rem }
+  .rg-guide .rg-jumps a { font-size:.835rem; gap:.32rem }
+  .rg-guide .rg-jumps a:first-child { padding-inline:.88rem }
+  .rg-guide .bf-scene-grid { grid-template-columns:minmax(0,1fr); gap:1.35rem }
+  .rg-guide .bf-scene h3 { font-size:1.23rem; margin:.42rem 0 }
+  .rg-guide .rg-inputs a { width:clamp(37px,10.75vw,57px) }
+  .rg-guide .rg-inputs a:has(svg) { width:39px }
+  .rg-guide .rg-under { margin:.45rem 0 .37rem }
+  .rg-guide .bf-create { padding:1.35rem }
+  .rg-guide .bf-create-grid { gap:.5rem; margin-top:1rem }
+  .rg-guide .bf-model-credit { font-size:.84rem }
+  .rg-guide .rg-table { padding-top:1.45rem }
+  .rg-guide .bf-next { grid-template-columns:minmax(0,1fr) }
+}
+@media(max-width:389px) {
+  .rg-guide .rg-meta > span { display:none }
+  .rg-guide .rg-jumps { gap:.24rem .76rem }
+  .rg-guide .rg-jumps a { font-size:.78rem }
+  .rg-guide .rg-jumps a:first-child { padding-inline:.76rem }
+  .rg-guide .rg-count em { display:block; margin-inline-start:0 }
+  .rg-guide .rg-under { display:grid; justify-items:start }
+  .rg-guide .rg-jumps { gap:.4rem .67rem }
+  .rg-guide .rg-jumps a { font-size:.76rem; gap:.2rem }
+  .rg-guide .rg-jumps a:first-child { padding-inline:.62rem }
+}

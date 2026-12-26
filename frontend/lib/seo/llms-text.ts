@@ -1,6 +1,7 @@
 import { toolGuideDiscovery } from './tool-guide-discovery';
 import { versionChoices } from '@/lib/compare-hub/version-choices';
 import { locales } from '@/i18n/locales';
+import { localizePathFromEnglish } from '@/lib/i18n/paths';
 import { assistantGuides } from '@/lib/academy/assistant-guides';
 import { CANONICAL_PRODUCTION_ORIGIN } from '@/lib/siteOrigin';
 import { promptStudyLinks } from '@/lib/examples/prompt-films';
@@ -215,6 +216,17 @@ export function buildLlmsModelDiscoveryProjection(
   return { currentModels, families: publicFamilies, primaryComparisons };
 }
 
+// The three editions share the same model table. Only English includes the paired video study.
+const referenceGuideLinks = locales.map(locale => {
+  const path = localizePathFromEnglish(locale, '/ai-video-engines/best-for/reference-to-video');
+  const [label, description] = {
+    en: ['Reference-to-video AI models', 'Compare image, video and audio input limits. Inspect the prompts and compare the same three shots before and after a video edit.'],
+    fr: ['Vidéo IA avec références', 'Comparer les modèles selon les images, les extraits vidéo et les voix à importer. Consulter les prompts et les références des films.'],
+    es: ['Video con referencias e IA', 'Compara los modelos según las imágenes, los clips y las voces que puedes subir. Consulta los prompts y las referencias de cada video.'],
+  }[locale];
+  return '* [' + label + '](' + CANONICAL_PRODUCTION_ORIGIN + path + '): ' + description;
+}).join('\n');
+
 const BASE_LLMS_TEXT = `# MaxVideoAI - llms.txt
 
 > MaxVideoAI is a multi-model AI video production service available through its web application, with current model comparisons, exact pre-generation prices, an account media library, and pay-as-you-go generation without a subscription.
@@ -293,7 +305,7 @@ const GUIDES_AND_POLICIES_SECTION = `## French and Spanish resources
 
 ## Use-case guides
 
-* [Video from reference images or clips](https://maxvideoai.com/ai-video-engines/best-for/reference-to-video)
+${referenceGuideLinks}
 * [Multi-shot AI video](https://maxvideoai.com/ai-video-engines/best-for/multi-shot-video)
 * [Stylized and anime video](https://maxvideoai.com/ai-video-engines/best-for/stylized-anime)
 

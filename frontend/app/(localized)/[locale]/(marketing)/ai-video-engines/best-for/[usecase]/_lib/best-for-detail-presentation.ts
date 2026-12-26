@@ -26,9 +26,9 @@ export const BEST_FOR_SERP_SNIPPETS: Record<string, { title: string; description
       'Compare Seedance 2.5, Kling 4.0 and MAGI-2 for consistent AI characters. Use portraits, wardrobe references and video to check a face across shots.',
   },
   'reference-to-video': {
-    title: 'Best AI Video Engines for Reference-to-Video',
+    title: 'Best Reference-to-Video AI | Seedance 2.6, HappyWan, Kling 4',
     description:
-      'Compare Seedance 2.5, MAGI-2 and Wan 3 for reference-to-video. See how to combine a product photo, motion from a clip and an audio cue.',
+      'Compare Seedance 2.6, HappyWan, Kling 4.0 and three more AI video models. See the reference images, listen to a voice sample and try the prompts.',
   },
   'multi-shot-video': {
     title: 'Best AI Video Engines for Multi-Shot Videos',

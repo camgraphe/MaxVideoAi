@@ -35,6 +35,7 @@ export {
   resolveRelatedBestForGuides,
 } from './best-for-detail-related';
 export {
+  buildBestForDetailSchemas,
   buildBestForItemListJsonLd,
   buildBestForWebPageJsonLd,
   buildBreadcrumbJsonLd,
