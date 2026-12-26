@@ -16,6 +16,7 @@ import {
 export type CompareFaqItem = {
   question: string;
   answer: string | string[];
+  referencePromptLabel?: string;
 };
 
 type CompareStatusLabels = {

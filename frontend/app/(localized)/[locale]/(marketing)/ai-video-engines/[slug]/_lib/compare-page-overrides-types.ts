@@ -36,6 +36,7 @@ export type ComparePageOverride = {
     items: Array<{
       question: string;
       answer: string | string[];
+      referencePromptLabel?: string;
     }>;
   };
 };
