@@ -1,0 +1,441 @@
+{
+  "schemaVersion": 1,
+  "canonicalSlug": "storyboard-to-video-ai",
+  "publication": {
+    "articleId": "f4639aee-d3b2-4b4b-a2c4-4fe6663a9025",
+    "version": 1,
+    "digest": "444265c13f324fc5252fd2051e2aba8e0589010c613fe5f5968063f2926621a7",
+    "publishedAt": "2026-12-25T23:25:18.190Z"
+  },
+  "article": {
+    "locale": "en",
+    "audience": "en",
+    "slug": "storyboard-to-video-ai",
+    "title": "How to direct AI video with a storyboard",
+    "description": "Keep a character recognizable when the camera moves. Compare storyboard panels with two AI videos, check the cuts and adapt the prompts to your own shots.",
+    "keywords": [
+      "storyboard to video AI",
+      "character consistency in AI video",
+      "multi-shot AI video",
+      "storyboard reference",
+      "shot continuity",
+      "HappyWan",
+      "Seedance storyboard"
+    ],
+    "blocks": [
+      {
+        "id": "first-watch",
+        "type": "text",
+        "heading": "Storyboards for AI video",
+        "paragraphs": [
+          {
+            "text": "Use the storyboard as an image reference. It shows the video model where to place your character, how close the camera gets and which way they’re looking. Use the prompt to direct the movement and time the cuts.",
+            "sourceIds": []
+          }
+        ]
+      },
+      {
+        "id": "board-one",
+        "type": "media",
+        "assetId": "pit-stop-board",
+        "heading": "The same character, three angles",
+        "presentation": "single",
+        "alt": "Six panels in three rows. The driver, the crew chief, the wheel, the signal, the van and the stopwatch.",
+        "caption": "Compare shots 2, 4 and 6. The video prompt never describes the face."
+      },
+      {
+        "id": "board-a",
+        "type": "media",
+        "assetId": "happywan-storyboard-01",
+        "heading": "One cut across two boards",
+        "presentation": "single",
+        "alt": "First six vertical shots in a three-column grid. The last panel sets up the cut to the second board.",
+        "caption": "Image 1 · Shots 1 to 6"
+      },
+      {
+        "id": "board-b",
+        "type": "media",
+        "assetId": "happywan-storyboard-02",
+        "presentation": "single",
+        "alt": "Second grid of six vertical shots, numbered 7 to 12 in the video.",
+        "caption": "Compare shots 6 and 7. The angle holds, but the size changes at the cut."
+      },
+      {
+        "id": "project",
+        "type": "text",
+        "heading": "How to keep a character consistent across shots",
+        "paragraphs": [
+          {
+            "text": "For each new angle, go back to the same face reference. Pick a feature you can still recognize in a wide shot. The shape of a pair of glasses works better than eye color.",
+            "sourceIds": []
+          },
+          {
+            "text": "To bring your character back after a cutaway, reuse the face from an earlier shot and the location from the latest one. Here, those two images became panel 6. HappyWan only saw the finished grid.",
+            "sourceIds": []
+          },
+          {
+            "text": "In the first wide shot, a second person picked up the lead’s features. We corrected that still before animating. Check background faces as well as your lead.",
+            "sourceIds": []
+          }
+        ]
+      },
+      {
+        "id": "starter",
+        "type": "prompt",
+        "heading": "Character direction",
+        "template": "Follow the framing and eyelines in each panel. In shots [2, 4 and 6], keep [the presenter] recognizable by [short curls and square glasses]. Keep these features unique to this person.",
+        "note": "The two stills here guide the image for panel 6. For the video, attach the completed board as one reference.",
+        "sourceIds": []
+      },
+      {
+        "id": "continuation",
+        "type": "text",
+        "heading": "How to cut from one storyboard to the next",
+        "paragraphs": [
+          {
+            "text": "For a product demo, you might cut from a close-up of a hand to a wide shot of the presenter. Pick one point of contact. Put it in the same part of both frames, then let the new angle show the result.",
+            "sourceIds": []
+          },
+          {
+            "text": "The framing jumps tighter between shots 6 and 7. It’s easy to miss on the two grids. Cutting from 5 to 7 removes the repeated close-up.",
+            "sourceIds": []
+          }
+        ]
+      },
+      {
+        "id": "second-brief",
+        "type": "prompt",
+        "heading": "Direction for the cut",
+        "template": "End shot 6 on [the hand lifting the lid]. Match that detail at the same size and position in shot 7. [Pull back] to reveal [what’s inside].",
+        "note": "Keep the start of the next action in shot 7. That gives you another place to cut if shot 6 doesn’t match.",
+        "sourceIds": []
+      },
+      {
+        "id": "clock",
+        "type": "text",
+        "heading": "A storyboard-to-video prompt you can adapt",
+        "paragraphs": [
+          {
+            "text": "Use each board as an image reference. Number the shots across all boards. We asked for shot 7 at 10 s, starting on panel 1 of the second board. HappyWan cut five frames early, at 9.79 s. With a third board, shot 13 starts at 20 seconds.",
+            "sourceIds": []
+          }
+        ]
+      },
+      {
+        "id": "board-times",
+        "type": "comparison",
+        "heading": "The cut from board 1 to 2",
+        "columns": [
+          "Time in video",
+          "Reference",
+          "Panel",
+          "Shot"
+        ],
+        "rows": [
+          [
+            "8–10 s",
+            "Image 1",
+            "6",
+            "6"
+          ],
+          [
+            "10–12 s",
+            "Image 2",
+            "1",
+            "7"
+          ],
+          [
+            "12–13.5 s",
+            "Image 2",
+            "2",
+            "8"
+          ]
+        ]
+      },
+      {
+        "id": "bridge",
+        "type": "prompt",
+        "heading": "Video prompt",
+        "template": "Make a 20-second 9:16 video. Read each board left to right, then down. Match the framing and eyelines. One full-screen shot per panel. Hide the grid.\nImage 1 · shots 1–6 · start each shot at 0, 2, 3.5, 5, 6.5, 8 s.\nImage 2 · shots 7–12 · start each shot at 10, 12, 13.5, 15, 16.5, 18 s.\n\nIn shots [2, 4 and 6], keep [the presenter] recognizable by [short curls and square glasses]. Keep those features unique to this person.\n\n[10–12 s · Image 2, panel 1] Shot 7. Match [the hand lifting the lid] in shot 6 at the same size and position. [Pull back] to reveal [what’s inside].",
+        "note": "If your model only accepts a first frame, crop one panel per clip and cut the clips together.",
+        "sourceIds": [
+          "grid-guide"
+        ]
+      },
+      {
+        "id": "models",
+        "type": "text",
+        "heading": "Which video model can use a storyboard?",
+        "paragraphs": [
+          {
+            "spans": [
+              {
+                "text": "HappyWan",
+                "href": "/models/happywan"
+              },
+              {
+                "text": " produced both clips above. Use the grid as an image reference and leave the first frame empty."
+              }
+            ],
+            "sourceIds": [
+              "happywan-en",
+              "grid-guide"
+            ]
+          },
+          {
+            "spans": [
+              {
+                "text": "Seedance 2.5",
+                "href": "/models/seedance-2-5"
+              },
+              {
+                "text": " can use a storyboard for shot order and a separate image for the character. "
+              },
+              {
+                "text": "See the BytePlus example",
+                "href": "https://ai.byteplus.com/resources/storyboard-to-video-seedance-2-5?lang=en"
+              },
+              {
+                "text": "."
+              }
+            ],
+            "sourceIds": [
+              "seedance-en",
+              "seed-grid"
+            ]
+          },
+          {
+            "spans": [
+              {
+                "text": "Making a product demo? "
+              },
+              {
+                "text": "See a 10-second Seedance 2.0 Fast ad and its storyboard",
+                "href": "https://maxvideoai.com/video/seedance-2-0-fast-storyboard-to-video-vertical-tech-ad-example-46cfbb66"
+              },
+              {
+                "text": "."
+              }
+            ],
+            "sourceIds": [
+              "seed-ad"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "render",
+        "type": "steps",
+        "heading": "Check before you generate",
+        "note": "In the 20-second test, the two boards cost $0.27 each and the video cost $1.60 on December 25, 2026. Total $2.14 before sound and editing.",
+        "steps": [
+          {
+            "title": "Check the inputs.",
+            "body": "If the grid appears in your film, move the sheet from the first-frame slot to References."
+          },
+          {
+            "title": "Read the last line.",
+            "body": "Make sure the prompt includes the entire final shot and the model supports the duration."
+          },
+          {
+            "title": "Review the quote.",
+            "body": "The two sample videos used 480p with audio off. Compare your settings before you confirm."
+          }
+        ]
+      },
+      {
+        "id": "recovery",
+        "type": "text",
+        "heading": "If Create can’t verify a board",
+        "paragraphs": [
+          {
+            "text": "Reattach both original PNGs in order and check the preview. In this test, importing the two files again through the MaxVideoAI connector resolved the failed quote.",
+            "sourceIds": []
+          }
+        ]
+      },
+      {
+        "id": "trim",
+        "type": "text",
+        "heading": "Fix a jump without another render",
+        "paragraphs": [
+          {
+            "text": "The close-up changes size between shots 6 and 7. Compare it with the cut from 5 straight to 7.",
+            "sourceIds": []
+          },
+          {
+            "text": "Start the move in shot 7 so it still works if you drop shot 6. If you need both shots, try trimming the start of 7.",
+            "sourceIds": []
+          },
+          {
+            "text": "All twelve shots appeared in order. Board two started at 9.79 seconds, five frames early at 24 fps. Adjust the edit if you need to hit a beat.",
+            "sourceIds": []
+          }
+        ]
+      },
+      {
+        "id": "maker",
+        "type": "text",
+        "heading": "Already have your boards?",
+        "paragraphs": [
+          {
+            "spans": [
+              {
+                "text": "You can use your own stills, sketches or boards made in "
+              },
+              {
+                "text": "ChatGPT",
+                "href": "https://help.openai.com/en/articles/11084440-chatgpt-images-faq"
+              },
+              {
+                "text": ". For a longer sequence, "
+              },
+              {
+                "text": "Storyboard Maker",
+                "href": "/tools/storyboard"
+              },
+              {
+                "text": " reuses the previous board as a reference and combines the shot timings for you."
+              }
+            ],
+            "sourceIds": [
+              "chatgpt-images",
+              "storyboard-en"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "try",
+        "type": "conclusion",
+        "heading": "Try it in Storyboard Maker",
+        "paragraphs": [
+          "Choose two boards in Longer story. Review the first shot list with Milo and select Use shots. Check each image quote. Save the first PNG, then choose Next board. Review Full video prompt and both references before confirming a separate video quote."
+        ],
+        "cta": {
+          "label": "Open Storyboard Maker",
+          "href": "/app/tools/storyboard?lang=en&target=happywan"
+        }
+      }
+    ]
+  },
+  "sources": [
+    {
+      "id": "storyboard-en",
+      "title": "AI Storyboard Maker for Video | MaxVideoAI",
+      "publisher": "MaxVideoAI",
+      "url": "https://maxvideoai.com/tools/storyboard",
+      "retrievedAt": "2026-12-24"
+    },
+    {
+      "id": "happywan-en",
+      "title": "HappyWan | AI Video Generator & Editing | MaxVideoAI",
+      "publisher": "MaxVideoAI",
+      "url": "https://maxvideoai.com/models/happywan",
+      "retrievedAt": "2026-12-24"
+    },
+    {
+      "id": "storyboard-fr",
+      "title": "Générateur de storyboard IA pour la vidéo | MaxVideoAI",
+      "publisher": "MaxVideoAI",
+      "url": "https://maxvideoai.com/fr/outils/storyboard",
+      "retrievedAt": "2026-12-24"
+    },
+    {
+      "id": "happywan-fr",
+      "title": "HappyWan | Générateur et éditeur vidéo IA | MaxVideoAI",
+      "publisher": "MaxVideoAI",
+      "url": "https://maxvideoai.com/fr/modeles/happywan",
+      "retrievedAt": "2026-12-24"
+    },
+    {
+      "id": "storyboard-es",
+      "title": "Generador de storyboard con IA para video | MaxVideoAI",
+      "publisher": "MaxVideoAI",
+      "url": "https://maxvideoai.com/es/herramientas/storyboard",
+      "retrievedAt": "2026-12-24"
+    },
+    {
+      "id": "happywan-es",
+      "title": "HappyWan | Generador y editor de video IA | MaxVideoAI",
+      "publisher": "MaxVideoAI",
+      "url": "https://maxvideoai.com/es/modelos/happywan",
+      "retrievedAt": "2026-12-24"
+    },
+    {
+      "id": "chatgpt-images",
+      "title": "Images in ChatGPT",
+      "publisher": "OpenAI",
+      "url": "https://help.openai.com/en/articles/11084440-chatgpt-images-faq",
+      "retrievedAt": "2026-12-25"
+    },
+    {
+      "id": "grid-guide",
+      "title": "HappyWan video generation prompt writing and reference guide",
+      "publisher": "Alibaba Cloud",
+      "url": "https://www.alibabacloud.com/help/en/model-studio/happywan-video-generation-prompt-guide",
+      "retrievedAt": "2026-12-25"
+    },
+    {
+      "id": "seed-grid",
+      "title": "Turn a Storyboard into a Consistent Video with Seedance 2.5",
+      "publisher": "BytePlus",
+      "url": "https://ai.byteplus.com/resources/storyboard-to-video-seedance-2-5?lang=en",
+      "retrievedAt": "2026-12-25"
+    },
+    {
+      "id": "seed-ad",
+      "title": "Seedance 2.0 Fast storyboard-to-video vertical tech ad example",
+      "publisher": "MaxVideoAI",
+      "url": "https://maxvideoai.com/video/seedance-2-0-fast-storyboard-to-video-vertical-tech-ad-example-46cfbb66",
+      "retrievedAt": "2026-12-25"
+    },
+    {
+      "id": "seedance-en",
+      "title": "Seedance 2.5",
+      "publisher": "MaxVideoAI",
+      "url": "https://maxvideoai.com/models/seedance-2-5",
+      "retrievedAt": "2026-12-25"
+    },
+    {
+      "id": "seedance-fr",
+      "title": "Seedance 2.5",
+      "publisher": "MaxVideoAI",
+      "url": "https://maxvideoai.com/fr/modeles/seedance-2-5",
+      "retrievedAt": "2026-12-25"
+    },
+    {
+      "id": "seedance-es",
+      "title": "Seedance 2.5",
+      "publisher": "MaxVideoAI",
+      "url": "https://maxvideoai.com/es/modelos/seedance-2-5",
+      "retrievedAt": "2026-12-25"
+    }
+  ],
+  "assets": [
+    {
+      "id": "pit-stop-board",
+      "kind": "generated-illustration",
+      "width": 1366,
+      "height": 1152,
+      "sha256": "7f476d2c6d9c11d70a549f04eb63cbf2322a193b0bd63ee8b825248867e112c1",
+      "url": "https://media.maxvideoai.com/editorial/published/7f476d2c6d9c11d70a549f04eb63cbf2322a193b0bd63ee8b825248867e112c1.webp"
+    },
+    {
+      "id": "happywan-storyboard-01",
+      "kind": "generated-illustration",
+      "width": 2160,
+      "height": 2560,
+      "sha256": "db9a9f80dec381ee46c00e361a7e9fb7d70e0f87367d49778d614d16cb137ed6",
+      "url": "https://media.maxvideoai.com/editorial/published/db9a9f80dec381ee46c00e361a7e9fb7d70e0f87367d49778d614d16cb137ed6.webp"
+    },
+    {
+      "id": "happywan-storyboard-02",
+      "kind": "generated-illustration",
+      "width": 2160,
+      "height": 2560,
+      "sha256": "9592e33627a22863955dcbd1fae2e34b6b985e52f4e696d4b4a5b4f4328723c7",
+      "url": "https://media.maxvideoai.com/editorial/published/9592e33627a22863955dcbd1fae2e34b6b985e52f4e696d4b4a5b4f4328723c7.webp"
+    }
+  ]
+}
