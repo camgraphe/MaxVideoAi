@@ -333,6 +333,15 @@ captions requires their original document revision explicitly.
 It never starts paid generation. Product Video comparison uses manual synchronized
 readers, with the selected source offset and refreshed private URLs.
 
+Completed transcription operations return `result.documentId` and
+`result.revision`. The transcription job and document have different IDs.
+Web document GET, sidecar downloads, MCP document reads and text exports opt
+into `document-or-job` lookup. The repository uses the stored
+`(user_id, transcription_job_id)` mapping. It selects the exact owned document
+first and then checks the requested revision. Callers must use the returned
+canonical ID for edits, rendering and pinned Studio references. Those operations
+retain exact lookup. Recovery needs no provider call or new charge.
+
 The transcript library is `/app/library/subtitles`, with an account-filtered
 cursor list and exact-revision edit/download links. Source removal does not erase
 saved text. Studio uses the conversational shelf/timeline and reversible commands;

@@ -11,12 +11,22 @@ function requireOwner(userId:string){if(!userId)throw new Error('UNAUTHORIZED');
 const requestHash=timelineExportManifestHash;
 /** No schema bootstrap: migration 70 is explicit deployment ownership. */
 export function createSubtitleRepository(dependencies:SubtitleRepositoryDependencies=defaultDependencies){
-  async function read(userId:string,id:string,revision?:number):Promise<SubtitleDocument|null>{
+  async function read(
+    userId: string, id: string, revision?: number, lookup: 'document' | 'document-or-job' = 'document',
+  ): Promise<SubtitleDocument | null> {
     requireOwner(userId);
-    if(revision!==undefined&&(!Number.isSafeInteger(revision)||revision<1))throw new Error('SUBTITLE_REVISION_INVALID');
-    const rows=await dependencies.query<{document:unknown}>(`SELECT r.document FROM subtitle_documents d JOIN subtitle_document_revisions r
-      ON r.document_id=d.id AND r.revision=COALESCE($3::integer,d.current_revision) WHERE d.id=$1 AND d.user_id=$2`,[id,userId,revision??null]);
-    return rows[0]?parseSubtitleDocument(rows[0].document):null;
+    if (revision !== undefined && (!Number.isSafeInteger(revision) || revision < 1)) throw new Error('SUBTITLE_REVISION_INVALID');
+    // Resolve the owned identity before joining revisions. A missing revision must
+    // never fall through to a different transcript with a matching job ID.
+    const rows = await dependencies.query<{ document: unknown }>(`
+      SELECT r.document FROM (
+        SELECT id, current_revision FROM subtitle_documents
+        WHERE user_id = $2 AND (id = $1 OR transcription_job_id = $4)
+        ORDER BY (id = $1) DESC LIMIT 1
+      ) d JOIN subtitle_document_revisions r
+        ON r.document_id = d.id AND r.revision = COALESCE($3::integer, d.current_revision)
+    `, [id, userId, revision ?? null, lookup === 'document-or-job' ? id : null]);
+    return rows[0] ? parseSubtitleDocument(rows[0].document) : null;
   }
   async function create(userId:string,value:SubtitleDocument,transcriptionJobId:string):Promise<SubtitleDocument>{
     requireOwner(userId);const document=parseSubtitleDocument(value);
