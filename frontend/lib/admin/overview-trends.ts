@@ -37,6 +37,17 @@ export function overviewTrends(comparison: AdminMetricsComparison | null): Overv
   return overviewKeys.map(key => ({ key, current: period(key, comparison, 'current'), previous: period(key, comparison, 'previous') }));
 }
 
+/** Use the original zero-filled calendar days, even when the plot groups them by week. */
+export function activeAccountStats(period: TrendPeriod | null, days: number) {
+  if (!period || days <= 1 || period.points.length !== days) return null;
+  const activeDays = period.points.reduce((sum, point) => sum + point.value, 0);
+  return {
+    unique: period.total,
+    daily: activeDays / days,
+    daysPerAccount: period.total ? activeDays / period.total : null,
+  };
+}
+
 export function trendIntervals(data: TrendPeriod | null, grain: TrendGrain): Interval[] {
   if (!data) return [];
   if (grain !== 'week') return data.points;

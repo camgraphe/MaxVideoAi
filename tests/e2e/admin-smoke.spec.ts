@@ -211,14 +211,26 @@ test.describe('admin smoke', () => {
     await openAdminRoute(page, '/admin?range=30d&focus=charges');
     const activeNote = page.getByRole('note', { name: 'Calcul des comptes actifs' });
     await expect(activeNote).toHaveCount(0);
-    await page.getByRole('button', { name: /Comptes actifs/ }).click();
+    await page.getByRole('button', { name: /Comptes actifs uniques/ }).click();
+    const summary = page.getByLabel('Activité des comptes');
+    const hasActivity = await page.getByRole('slider').count();
+    if (hasActivity) {
+      await expect(summary).toContainText('Comptes actifs par jour en moyenne');
+      await expect(summary).toContainText('Jours actifs par compte en moyenne');
+      await expect(summary).toContainText('contre');
+      await page.setViewportSize({ width: 320, height: 900 });
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+    }
+    const daily = hasActivity ? await summary.textContent() : null;
     await expect(activeNote).toContainText('génération réussie');
     await expect(activeNote).toContainText('une fois par jour');
     await expect(activeNote).toContainText('une seule fois dans le total');
     await page.getByLabel('Regrouper les valeurs').selectOption('week');
     await expect(activeNote).toContainText('une fois par semaine');
+    if (daily) await expect(summary).toHaveText(daily);
     const comparison = page.getByRole('button', { name: 'Comparer avec la période précédente' });
     await comparison.click();
+    if (hasActivity) await expect(summary).not.toContainText('contre');
     await page.getByRole('button', { name: 'Barres', exact: true }).click();
     await expect(page).toHaveURL(url => url.searchParams.get('focus') === 'active'
       && url.searchParams.get('grain') === 'weekly' && url.searchParams.get('compare') === '0'
