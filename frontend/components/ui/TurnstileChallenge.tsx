@@ -11,6 +11,8 @@ const recoveryCopy = {
 
 type TurnstileRenderOptions = {
   sitekey: string;
+  action?: string;
+  size?: 'compact' | 'flexible';
   theme?: 'auto' | 'light' | 'dark';
   callback?: (token: string) => void;
   'error-callback'?: () => void;
@@ -34,12 +36,14 @@ export function TurnstileChallenge({
   onError,
   resetGeneration,
   locale = 'en',
+  action,
 }: {
   siteKey: string;
   onToken: (token: string | null) => void;
   onError: () => void;
   resetGeneration: number;
   locale?: string;
+  action?: 'contact';
 }) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const refreshConfigurationRef = useRef<(() => void) | null>(null);
@@ -122,6 +126,7 @@ export function TurnstileChallenge({
       try {
         widgetId = window.turnstile.render(container, {
           sitekey: siteKey,
+          ...(action ? { action, size: container.clientWidth < 300 ? 'compact' as const : 'flexible' as const } : {}),
           theme: 'auto',
           callback: (token) => { if (currentInstance()) onToken(token); },
           'expired-callback': () => { if (currentInstance()) onToken(null); },
@@ -195,7 +200,7 @@ export function TurnstileChallenge({
       script?.removeEventListener('error', scriptError);
       if (widgetId && window.turnstile?.remove) window.turnstile.remove(widgetId);
     };
-  }, [configurationGeneration, onError, onToken, resetGeneration, siteKey]);
+  }, [action, configurationGeneration, onError, onToken, resetGeneration, siteKey]);
 
   return <div>
     <div ref={containerRef} className="min-h-[65px]" hidden={status === 'reload' || status === 'unavailable'} />

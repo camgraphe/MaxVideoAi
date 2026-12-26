@@ -19,6 +19,12 @@ async function loadContact() {
   const directory = await mkdtemp(join(tmpdir(), 'contact-return-'));
   const output = join(directory, 'fixture.cjs');
   const boundaries: Record<string, string> = {
+    '@/lib/db': 'export async function query(){return [{allowed:true}]}',
+    '@/server/turnstile-widgets': `
+      export const getPublicTurnstileConfiguration = () => ({ activeSiteKey: 'fixture' });
+      export const getTurnstileConfiguration = () => ({ kind:'ready', activeSiteKey:'fixture' });
+      export const selectTurnstileWidget = () => ({secret:'offline-only'});
+    `,
     '@/server/mailer': `export const getDefaultFromAddress=()=> 'fixture@example.invalid'; export const getMailer=()=>({sendMail:async()=>{if(globalThis.contactFixture.fail)throw Error('Synthetic failure');globalThis.contactFixture.sent++}});`,
     '@/server/slack': 'export const postSlackMessage=async()=>{};',
     '../default-marketing-layout': 'export default ({children})=>children;',
@@ -51,17 +57,41 @@ async function renderPage(module: Awaited<ReturnType<typeof loadContact>>['modul
   return renderToStaticMarkup(element);
 }
 
-test('native contact submits return a GET with the visible result in EN/FR/ES; JSON clients retain their contract',async()=>{
+test('native contact submits return a GET with the visible result in EN/FR/ES; JSON clients retain their contract',async t=>{
+ t.mock.method(Date, 'now', () => 1800000000000);
+ const originalFetch = globalThis.fetch;
+ globalThis.fetch = async (url, init) => {
+   assert.equal(url, 'https://challenges.cloudflare.com/turnstile/v0/siteverify');
+   const token = (init?.body as URLSearchParams).get('response');
+   return Response.json({success: token === 'verified', hostname:'maxvideoai.test', action:'contact'});
+ };
  const fixture=await loadContact(); const previous=process.env.CONTACT_RECIPIENT_EMAIL;
  const oldFixture=Object.getOwnPropertyDescriptor(globalThis,'contactFixture');
  const adapter={fail:false,sent:0}; Object.defineProperty(globalThis,'contactFixture',{value:adapter,configurable:true});
  process.env.CONTACT_RECIPIENT_EMAIL='fixture@example.invalid';
  try {
+  for (const token of ['', 'expired', 'x'.repeat(2049)]) {
+    const response = await fixture.module.POST(new NextRequest(origin+'/api/contact', {
+      method:'POST', headers:{accept:'application/json','content-type':'application/json','x-vercel-forwarded-for':'192.0.2.1'},
+      body:JSON.stringify({name:'Test',email:'test@example.com',message:'Example', 'cf-turnstile-response':token}),
+    }));
+    assert.equal(response.status,403);
+    assert.equal(adapter.sent,0);
+  }
+  for (let i=0; i<3; i++) {
+    const response = await fixture.module.POST(new NextRequest(origin+'/api/contact', {
+      method:'POST', headers:{accept:'application/json','x-vercel-forwarded-for':'192.0.2.1','cf-connecting-ip':'192.0.2.'+(33+i)},
+      body: new URLSearchParams({name:'Test',email:'test@example.com',message:'Example'}),
+    }));
+    assert.equal(response.status, i===2 ? 429 : 403);
+    if(i===2) assert.ok(Number(response.headers.get('retry-after'))>0);
+    assert.equal(adapter.sent,0);
+  }
   for(const locale of ['en','fr','es']) for(const failure of [false,true]) {
    adapter.fail=failure;
    const page=locale==='en'?'/contact':`/${locale}/contact`;
-   const body=new URLSearchParams({name:'Synthetic',email:'synthetic@example.invalid',message:'Offline fixture only',locale});
-   const response=await fixture.module.POST(new NextRequest(origin+'/api/contact',{method:'POST',headers:{accept:'text/html',referer:origin+page+(failure?'?submitted=1':'?error=1&error_code=send_failed')},body}));
+   const body=new URLSearchParams({name:'Synthetic',email:'synthetic@example.invalid',message:'Offline fixture only','cf-turnstile-response':'verified',locale});
+   const response=await fixture.module.POST(new NextRequest(origin+'/api/contact',{method:'POST',headers:{accept:'text/html','x-vercel-forwarded-for':'192.0.2.'+(10+adapter.sent),referer:origin+page+(failure?'?submitted=1':'?error=1&error_code=send_failed')},body}));
    assert.equal(response.status,303, 'native submission must use Post/Redirect/Get');
    const location=new URL(response.headers.get('location')!);
    assert.equal(location.pathname,page);
@@ -78,13 +108,14 @@ test('native contact submits return a GET with the visible result in EN/FR/ES; J
    assert.ok(view.querySelector(failure ? '[role="alert"]' : '[role="status"]'));
    const metadata=await fixture.module.generateMetadata({params:Promise.resolve({locale})});
    assert.ok(!String(metadata.alternates.canonical).includes('?'));
-   const json=await fixture.module.POST(new NextRequest(origin+'/api/contact',{method:'POST',headers:{accept:'application/json'},body}));
+   const json=await fixture.module.POST(new NextRequest(origin+'/api/contact',{method:'POST',headers:{accept:'application/json','x-vercel-forwarded-for':'192.0.2.'+(20+adapter.sent)},body}));
    assert.equal(json.status,failure?500:200); assert.deepEqual(await json.json(),failure?{ok:false,error:'send_failed'}:{ok:true});
   }
   adapter.fail=false;
-  const missingReferer=await fixture.module.POST(new NextRequest(origin+'/api/contact',{method:'POST',body:new URLSearchParams({name:'Synthetic',email:'synthetic@example.invalid',message:'Offline fixture only',locale:'en'})}));
+  const missingReferer=await fixture.module.POST(new NextRequest(origin+'/api/contact',{method:'POST',headers:{'x-vercel-forwarded-for':'192.0.2.50'},body:new URLSearchParams({name:'Synthetic',email:'synthetic@example.invalid',message:'Offline fixture only','cf-turnstile-response':'verified',locale:'en'})}));
   assert.equal(new URL(missingReferer.headers.get('location')!).pathname,'/contact');
  }finally{
+  globalThis.fetch = originalFetch;
   if(previous===undefined)delete process.env.CONTACT_RECIPIENT_EMAIL;else process.env.CONTACT_RECIPIENT_EMAIL=previous;
   if(oldFixture)Object.defineProperty(globalThis,'contactFixture',oldFixture);else Reflect.deleteProperty(globalThis,'contactFixture');
   await fixture.dispose();
