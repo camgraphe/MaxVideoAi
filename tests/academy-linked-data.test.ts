@@ -70,7 +70,7 @@ for (const locale of locales) {
         assert.equal(part.url, part['@id']);
         assert.deepEqual(part.text, lessonPlainText([s.body, ...(s.choices ?? []).flat(), s.more].filter(Boolean).join('\n')));
         assert.ok(text.includes(part.url));
-        assert.equal(part.image, stepImage(lesson.id, i + 1));
+        assert.equal(part.image, stepImage(lesson.id, i + 1, locale));
       });
       lesson.help.forEach(([key, title, answer], i) => {
         const part = article.hasPart[lesson.steps.length + i];

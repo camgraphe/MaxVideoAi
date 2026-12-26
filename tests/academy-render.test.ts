@@ -88,7 +88,7 @@ for (const locale of locales) {
       for (const [i, step] of item.steps.entries()) {
         const node = page.getElementById('step-' + (i + 1));
         assert.ok(node?.textContent?.includes(lessonPlainText(step.body)), item.slug);
-        const firstImage = stepImage(item.id, i + 1);
+        const firstImage = stepImage(item.id, i + 1, locale);
         if (firstImage) assert.ok(node?.querySelector('img[src="' + firstImage + '"],video[poster="' + firstImage + '"]'), item.slug);
         for (const asset of stepVisuals(item.id, i + 1, locale)) {
           if (asset.type !== 'capture') continue;
@@ -117,7 +117,10 @@ for (const locale of locales) {
       }
       if (item.id === '43') assert.ok(page.querySelector('#step-1 > p + .academy-cta'));
       if (item.id === '40') assert.equal(page.querySelector('.academy-cta')?.getAttribute('href'), '/jobs');
-      const destination = item.href.startsWith('/app') || ['/billing', '/jobs'].includes(item.href) ? item.href : localize(item.href);
+      const appLink = item.href.startsWith('/app') || ['/billing', '/jobs'].includes(item.href);
+      const destination = item.href.startsWith('/app/tools/')
+        ? item.href + (item.href.includes('?') ? '&' : '?') + 'lang=' + locale
+        : appLink ? item.href : localize(item.href);
       assert.equal(page.querySelector('.academy-cta')?.getAttribute('href'), destination, item.slug);
       const tracked = page.querySelectorAll<HTMLElement>('[data-analytics-event]');
       assert.equal(tracked.length, item.href.startsWith('/app') ? 1 : 0);

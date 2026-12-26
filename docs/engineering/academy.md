@@ -20,6 +20,8 @@ The implementation lives in `frontend/app/(localized)/[locale]/(marketing)/acade
 
 `/academy/download/en.md`, `/academy/download/fr.md` and `/academy/download/es.md` are static attachments. The server builds them from the same eligible lessons as the directory. All links inside each file point to the official website so they survive downloads and local previews. The steps, evidence captions and troubleshooting answers come from the same localized records as the HTML. No recording paths, draft video URLs or automation instructions are added.
 
+Workspace tool actions in both the lesson and its downloadable guide use `academyAction`. The app reads `lang` even when a shared link has no referrer. Preserve the media selection (`kind=image` or `kind=video`) when building the link and when checking its final destination. Keep the unlocalized action in each lesson record.
+
 Each file carries its own language, an HTTP canonical link to its directory and `X-Robots-Tag: noindex, follow`. Only the HTML routes appear in the sitemap. The directory download link works without JavaScript.
 
 Both the HTML directory and the three Markdown guides use the 17 answers in `frontend/lib/academy/questions.ts`. Preserve the deliberate reading order of each list of lessons. The entire answer disappears if one required lesson is unavailable. The illustrated steps use `frontend/lib/academy/visuals.ts` and the three visuals JSON files. Use the same step numbers, sources and localized captions in the portable guide and the HTML. Never expose a private link.
@@ -39,6 +41,10 @@ Studio links to the relevant tutorial alongside each example. In the reverse dir
 ## Prepare illustrations
 
 Keep the immutable public prefix for each set of reviewed examples in sync with its release. The 2026-12-20 publication uses 414 distinct CDN assets for screenshots, comparisons and audio. The standalone illustrated examples use manual controls and no media preload. Verify hashes, media types, byte ranges, cache headers and caption CORS for each release. Confirm native and assistive links in every locale. Always use new poster URLs to avoid stale optimized images.
+
+The visual indexes can mix editions within one step. Unprefixed files belong to `guides-20261220`. For replacements, store the complete relative path `guides-YYYYMMDD/<id>/medias/<filename>` in each locale’s index. Preserve the old paths for retained comparisons. Pass the current locale to `stepImage` so article data uses the same screenshot as the reader.
+
+For a private review, stage versioned illustrations under `frontend/public/academy-media/guides-YYYYMMDD/<id>/medias/` on the local development server. Keep the originals in the external media project. The staged copies are excluded from Git and Vercel. Only development with `ACADEMY_VIDEO_MODE=local` uses these files. Before release, publish and check all new illustrations at the matching paths on the media origin. Keep the lightweight lesson posters in Git under the separate `guides-YYYYMMDD-<id>` directories. Set the date only for the guides actually reviewed in `frontend/config/review-days.ts`.
 
 ### Archived single-capture workflow
 
@@ -71,6 +77,8 @@ ACADEMY_VIDEO_MODE=local pnpm --dir frontend exec next dev -H 127.0.0.1 -p 4789
 ```
 
 For each authorized release, use a unique immutable path at `https://media.maxvideoai.com/academy-media/<edition>/<id>/` for the original MP4 and all three VTT files. Check the actual MP4 content type, a byte-range GET returning 206 with the expected total length, `text/vtt` responses and anonymous CORS for playback and captions from the site. Check playback and seeking on mobile and desktop. Preserve earlier editions.
+
+The media distribution applies the existing `maxvideoai-public-guide-playback-v1` response headers policy per public edition. Check the exact `academy-media/<edition>/*` behavior and public object inventory. Keep previous editions, the default behavior and unrelated media unchanged. After propagation, test with a browser and with both compressed and identity requests. A hit for one encoding can mask a missing cross-origin header in another cache entry. Check the actual VTT cues, a range request on each video profile and playback after a seek.
 
 Only after verifying the published files, add the lesson ID to `frontend/content/academy/published.json` with `edition` and `uploadedAt`. The edition starts with a lowercase ASCII letter or digit and contains at most 63 lowercase letters, digits or hyphens. Use the actual UTC upload timestamp with seconds and optional three-digit milliseconds. A missing, invalid or future timestamp keeps the player and video markup off. Enabling the published mode requires an explicit build setting. Local or draft movies never receive a public video schema.
 

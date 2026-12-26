@@ -41,9 +41,9 @@ const questions = [
   {
     anchor: 'answer-long-video',
     ids: ['48', '33', '16', '35'],
-    en: ['How do I make a longer video from several AI clips?', 'Tell Milo your subject in Studio. He can suggest a length, write a storyboard and prepare the prompts. Review each new clip before moving on. Extend a shot that ends early, then ask Milo to assemble the clips and play the edit in Studio.'],
-    fr: ['Comment faire une vidéo plus longue avec plusieurs clips IA ?', 'Donnez votre sujet à Milo dans Studio. Il peut proposer une durée, préparer un storyboard et écrire les prompts. Regardez chaque plan avant de passer au suivant. Si une scène se termine trop tôt, prolongez-la. Demandez ensuite à Milo d’assembler les plans et regardez le montage dans Studio.'],
-    es: ['¿Cómo hacer un video más largo con varios clips de IA?', 'Cuéntale el tema a Milo en Studio. Puede proponer una duración, preparar un guion gráfico y escribir los prompts. Revisa cada plano. Si uno termina pronto, prolóngalo. Pide a Milo que monte los clips y reproduce el resultado en Studio.'],
+    en: ['How do I make a longer video from several AI clips?', 'In Storyboard Maker, plan the shots with Milo. For a 45-second story, try three 15-second boards. Send each board and its timed prompt to Create and check the video price there. Review each clip, extend any shot that ends early and assemble the clips in Studio.'],
+    fr: ['Comment faire une vidéo plus longue avec plusieurs clips IA ?', 'Dans Storyboard Maker, préparez les plans avec Milo. Pour 45 secondes, essayez trois planches de 15 secondes. Envoyez chaque planche et son prompt minuté vers Create et vérifiez le prix de la vidéo. Regardez chaque extrait, prolongez les plans trop courts et assemblez le tout dans Studio.'],
+    es: ['¿Cómo hacer un video más largo con varios clips de IA?', 'En Storyboard Maker, prepara los planos con Milo. Para 45 segundos, prueba tres tableros de 15 segundos. Envía cada tablero y su prompt con tiempos a Create y revisa el precio del video. Reproduce cada clip, extiende los planos cortos y une los clips en Studio.'],
   },
   {
     anchor: 'answer-three-minutes',
