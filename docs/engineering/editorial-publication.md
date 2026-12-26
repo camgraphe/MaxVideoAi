@@ -143,3 +143,22 @@ check or a working watch URL does not establish embedded playback: check the
 actual player before releasing a video-led article.
 
 Reference: https://developers.google.com/youtube/terms/required-minimum-functionality#embedded-player-api-client-identity
+
+## Storyboard guide
+
+The public reader for `storyboard-to-video-ai` uses the ordinary CMS article and a scoped layout in
+`frontend/components/editorial/storyboard/StoryboardExamples.tsx`. The layout checks all three board
+hashes and the expected block IDs and types. It falls back to the standard reader for other content.
+Review the rendered blog route in each locale. The editorial inbox alone does not show the interactive reader.
+
+The asset list in `sources.json` includes the six source and edited films, the three input PNGs and two ZIP
+kits. A URL in the code does not establish that the object is public. Before release, check the permissions
+and authorizations for the exact media, stage the immutable files, and verify digests, anonymous reads,
+MP4 byte ranges, ZIP contents and filenames. Never publish a private storage reference.
+Compare a clip's 24 fps boundaries in `Film.client.tsx` with its actual edit before replacing a film.
+The first two players use manual playback. Other players mount only after the reader opens their section.
+Do not collect text from the prompt editor or send it to a model. The user can copy or save it locally.
+
+Run `pnpm exec tsx --tsconfig frontend/tsconfig.json --test tests/editorial-storyboard.test.ts`
+and check the live route after release, including language alternates, sitemaps and the reciprocal link on
+the Storyboard Maker landing page. The article, media and site code require separate checks.

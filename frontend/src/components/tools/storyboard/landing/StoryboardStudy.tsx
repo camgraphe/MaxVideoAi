@@ -2,6 +2,7 @@ import React from 'react';
 import { ArrowUpRight } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
+import { resolveLocalizedBlogSlug } from '@/config/blog-slugs';
 import { storyboardExample } from '@/lib/storyboard-example';
 import type { AppLocale } from '@/i18n/locales';
 import { StoryboardContinuationDemo } from './StoryboardContinuationDemo.client';
@@ -15,6 +16,7 @@ import styles from './storyboard-guide.module.css';
 
 const copy = {
   en: {
+    article: 'How to keep a character consistent across shots and match two storyboards',
     filmTitle: 'How do I plan a 45-second AI video?',
     filmBody: 'Split the story into three 15-second boards. In High Tide, a conductor pulls the courier aboard. She takes his key and opens the gates. The 18 shots share one video prompt. Each cut names its reference image and panel.',
     filmAction: 'Open the 45-second storyboard',
@@ -29,6 +31,7 @@ const copy = {
     ],
   },
   fr: {
+    article: 'Comment garder le même personnage au fil des plans et raccorder deux planches',
     filmTitle: 'Comment préparer une vidéo IA de 45 secondes ?',
     filmBody: 'Découpez le récit en trois planches de 15 secondes. Dans Marée haute, la coursière monte dans le train, reçoit la clé et ouvre les portes du barrage. Un seul prompt vidéo relie chacun des 18 plans à son image et à sa case.',
     filmAction: 'Ouvrir les 45 secondes',
@@ -43,6 +46,7 @@ const copy = {
     ],
   },
   es: {
+    article: 'Cómo mantener al mismo personaje entre planos y unir dos storyboards',
     filmTitle: '¿Cómo preparo un video de 45 segundos con IA?',
     filmBody: 'Divide la historia en tres tableros de 15 segundos. En Marea alta, la mensajera sube al tren, recibe la llave y abre las compuertas. Un solo prompt de video vincula cada uno de los 18 planos con su imagen y su viñeta.',
     filmAction: 'Abrir los 45 segundos',
@@ -88,6 +92,7 @@ function StoryboardFilmStudy({ locale }: { locale: AppLocale }) {
 export function StoryboardStudy({ locale }: { locale: AppLocale }) {
   const c = copy[locale];
   const guide = storyboardGuide(locale);
+  const slug = resolveLocalizedBlogSlug('storyboard-to-video-ai', locale);
   const story = drawExample(locale);
   return <>
     <StoryboardFilmStudy locale={locale} />
@@ -110,6 +115,8 @@ export function StoryboardStudy({ locale }: { locale: AppLocale }) {
           <p>{c.cues[i]}</p>
         </article>)}
       </div>
+      {slug && <p><Link className="underline underline-offset-4" prefetch={false}
+        href={`${locale === 'en' ? '' : '/' + locale}/blog/${slug}`}>{c.article}</Link></p>}
     </section>
   </>;
 }

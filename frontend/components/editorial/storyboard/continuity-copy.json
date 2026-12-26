@@ -1,0 +1,173 @@
+{
+  "en": {
+    "enlarge": "Enlarge",
+    "close": "Close",
+    "ingredients": [
+      {
+        "name": "wide",
+        "alt": "Reference 1 · Vehicle",
+        "caption": "5 · Setting"
+      },
+      {
+        "name": "chief",
+        "alt": "Reference 2 · Character",
+        "caption": "2 · Character"
+      },
+      {
+        "name": "watch",
+        "alt": "Still used for panel 6",
+        "caption": "6 · New angle"
+      }
+    ],
+    "tryDirection": "Try this direction",
+    "tryCut": "Try this cut",
+    "angleGroup": "Check the character in three shots",
+    "angleLabels": [
+      "Shot 2",
+      "Shot 4",
+      "Shot 6"
+    ],
+    "replay": "Play in film",
+    "panel": "Panel",
+    "video": "Video",
+    "observations": [
+      "Check the eyeline. The framing gives the character room to look off-screen.",
+      "The panel gives you a pose. Is the hand going up or down? “Cut on extension” tells HappyWan when to end the gesture. Here the hand briefly leaves the frame.",
+      "Compare the glasses and hairline with shot 2. Both carry over even though the face now turns the other way."
+    ],
+    "correction": "See how we fixed a duplicate face",
+    "fixes": [
+      {
+        "name": "reveal",
+        "alt": "First wide shot with a mechanic resembling the crew chief on the left.",
+        "caption": "First pass · The portrait influenced a second character"
+      },
+      {
+        "name": "wide",
+        "alt": "Corrected wide shot with a blond mechanic and exposed center-lock wheels.",
+        "caption": "Revised still · We replaced the duplicate before generating video"
+      }
+    ],
+    "match": "Shots 6 and 7",
+    "rawLabel": "Play the cut from 6 to 7",
+    "compare": "Compare the two cuts",
+    "cutLabels": [
+      "Shot 6 ends",
+      "Shot 7 starts"
+    ]
+  },
+  "fr": {
+    "enlarge": "Agrandir",
+    "close": "Fermer",
+    "ingredients": [
+      {
+        "name": "wide",
+        "alt": "Référence 1 · Véhicule",
+        "caption": "5 · Décor"
+      },
+      {
+        "name": "chief",
+        "alt": "Référence 2 · Personnage",
+        "caption": "2 · Personnage"
+      },
+      {
+        "name": "watch",
+        "alt": "Image prévue pour la case 6",
+        "caption": "6 · Autre angle"
+      }
+    ],
+    "tryDirection": "Essayer cette consigne",
+    "tryCut": "Essayer ce raccord",
+    "angleGroup": "Comparer le personnage sur trois plans",
+    "angleLabels": [
+      "Plan 2",
+      "Plan 4",
+      "Plan 6"
+    ],
+    "replay": "Revoir dans le film",
+    "panel": "Case",
+    "video": "Vidéo",
+    "observations": [
+      "Vérifiez la direction du regard et l’espace laissé devant le visage.",
+      "La case donne une pose. La main monte ou descend ? « Couper en pleine extension » précise quand finir le geste. Ici, la main sort un instant du cadre.",
+      "Comparez avec le plan 2. Malgré le changement d’angle, on retrouve la forme des lunettes et la même ligne de cheveux."
+    ],
+    "correction": "Voir comment on a corrigé un visage en double",
+    "fixes": [
+      {
+        "name": "reveal",
+        "alt": "Premier essai du plan large. Le mécanicien à gauche ressemble au chef de stand.",
+        "caption": "Premier essai · Même visage pour deux rôles"
+      },
+      {
+        "name": "wide",
+        "alt": "Plan large corrigé. Un mécanicien blond tient la clé et les roues portent un écrou central.",
+        "caption": "Correction ciblée sur le personnage de gauche"
+      }
+    ],
+    "match": "Plans 6 et 7",
+    "rawLabel": "Lire le raccord du 6 au 7",
+    "compare": "Comparer les deux coupes",
+    "cutLabels": [
+      "Fin du plan 6",
+      "Début du plan 7"
+    ]
+  },
+  "es": {
+    "enlarge": "Ampliar",
+    "close": "Cerrar",
+    "ingredients": [
+      {
+        "name": "wide",
+        "alt": "Referencia 1 · Vehículo",
+        "caption": "5 · Entorno"
+      },
+      {
+        "name": "chief",
+        "alt": "Referencia 2 · Personaje",
+        "caption": "2 · Personaje"
+      },
+      {
+        "name": "watch",
+        "alt": "Imagen para la viñeta 6",
+        "caption": "6 · Otro ángulo"
+      }
+    ],
+    "tryDirection": "Probar la instrucción",
+    "tryCut": "Probar este corte",
+    "angleGroup": "Ver al personaje en tres planos",
+    "angleLabels": [
+      "Plano 2",
+      "Plano 4",
+      "Plano 6"
+    ],
+    "replay": "Ver en el video",
+    "panel": "Viñeta",
+    "video": "Video",
+    "observations": [
+      "Comprueba hacia dónde mira y cuánto espacio queda delante del rostro.",
+      "La viñeta da una pose. ¿La mano sube o baja? «Corta al extender el brazo» precisa cuándo termina el gesto. Aquí la mano se sale un instante del encuadre.",
+      "Compara con el plano 2. Aunque cambia el ángulo, se conservan la forma de las gafas y el nacimiento del pelo."
+    ],
+    "correction": "Cómo corregimos una cara duplicada",
+    "fixes": [
+      {
+        "name": "reveal",
+        "alt": "En el primer plano general, el mecánico de la izquierda se parece al jefe de mecánicos.",
+        "caption": "Primer intento · Un rostro para dos personajes"
+      },
+      {
+        "name": "wide",
+        "alt": "Plano corregido con un mecánico rubio y ruedas con tuerca central.",
+        "caption": "Corrección del personaje a la izquierda"
+      }
+    ],
+    "match": "Planos 6 y 7",
+    "rawLabel": "Ver el corte del 6 al 7",
+    "compare": "Comparar los dos cortes",
+    "cutLabels": [
+      "Fin del plano 6",
+      "Inicio del plano 7"
+    ]
+  }
+}

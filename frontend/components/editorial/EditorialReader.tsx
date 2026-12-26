@@ -58,9 +58,10 @@ function renderBlock(block: EditorialBlock, draft: EditorialReaderContent, local
 }
 
 /** Shared by the public blog, authenticated admin and the local phone reader. */
-export function EditorialReader({content,locale,mediaUrl,eyebrow,byline,renderImage,leadVideoBlockId}: {
+export function EditorialReader({content,locale,mediaUrl,eyebrow,byline,renderImage,leadVideoBlockId,layout}: {
   content:EditorialReaderContent;locale:Locale;mediaUrl:MediaUrl;eyebrow:string;byline?:React.ReactNode;
   renderImage?:RenderImage;leadVideoBlockId?:string;
+  layout?: (render: (block: EditorialBlock) => React.ReactNode) => React.ReactNode;
 }) {
   const variant=content.article;
   // React 18 (local phone reader) still forwards the lowercase HTML attribute.
@@ -73,7 +74,9 @@ export function EditorialReader({content,locale,mediaUrl,eyebrow,byline,renderIm
   const cover = video && variant.blocks[0]?.type === 'media' ? variant.blocks[0] : undefined;
   const heroId = video ? undefined : variant.blocks.find(b => b.type === 'media')?.id;
   const deck = <p className="ed-deck">{variant.description}</p>;
-  return <article lang={locale === 'es' ? 'es-419' : locale === 'fr' ? 'fr-FR' : 'en'} className="ed-article" data-video-first={video ? 'true' : undefined}>
+  const render = (block: EditorialBlock) => renderBlock(block, content, locale, mediaUrl, image, heroId);
+  return <article lang={locale === 'es' ? 'es-419' : locale === 'fr' ? 'fr-FR' : 'en'} className={layout ? 'ed-article sb-article' : 'ed-article'} data-video-first={video ? 'true' : undefined}>
+    {layout ? layout(render) : <>
     <header><span className="ed-eyebrow">{eyebrow}</span><h1>{variant.title}</h1>{!video && deck}{byline}</header>
     {video && <>
       <EditorialVisual block={video} sources={content.sources} locale={locale} featured />
@@ -82,8 +85,9 @@ export function EditorialReader({content,locale,mediaUrl,eyebrow,byline,renderIm
     {variant.blocks.map(block => {
       if (block === cover) return null;
       const current = block === video ? cover : block;
-      return current ? renderBlock(current, content, locale, mediaUrl, image, heroId) : null;
+      return current ? render(current) : null;
     })}
+    </>}
     {content.sources.length > 0 && <details className="ed-sources"><summary>{labels[locale].sources} · {content.sources.length}</summary><ol>{content.sources.map((source,i)=><li key={source.id} id={`source-${source.id}`}><a href={source.url} rel="noopener noreferrer">[{i+1}] {source.title}</a><p>{source.publisher} · {source.retrievedAt}</p></li>)}</ol></details>}
   </article>;
 }

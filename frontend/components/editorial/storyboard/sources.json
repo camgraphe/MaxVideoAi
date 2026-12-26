@@ -1,0 +1,18 @@
+{
+  "one": "https://media.maxvideoai.com/editorial/published/ba9b8d883c8e963367a7c5b805061f2a1a943e7f3f8e9bf2994b0999f7c11e97.mp4",
+  "two": "https://media.maxvideoai.com/editorial/published/903ec19c63163447bba5d6b7af550da2c4dd12695abf79fcfd7b969eff9d9908.mp4",
+  "oneEdit": "https://media.maxvideoai.com/editorial/published/b872aa4facda1e89d5e3566eeac5e602608fdb9af419ddf4d26a382f83780f7d.mp4",
+  "twoEdit": "https://media.maxvideoai.com/editorial/published/a034a13f4124fff58472e7cdc7be127d0b0eddd6ab4aefd574bd2c63ecd2bdfe.mp4",
+  "kit6": "https://media.maxvideoai.com/editorial/published/29d0e2247dd82828926f4b16ab5c6496ed4350fa1db30ee03a84a5a90c0174de/HappyWan-6.zip",
+  "kit12": "https://media.maxvideoai.com/editorial/published/1c4dd9d6e69424d39185bfbf276cdbd0fd3dcd878f3a6973aac4e3252ba503a1/HappyWan-12.zip",
+  "boards": {
+    "pit-stop-board": "7f476d2c6d9c11d70a549f04eb63cbf2322a193b0bd63ee8b825248867e112c1",
+    "happywan-storyboard-01": "db9a9f80dec381ee46c00e361a7e9fb7d70e0f87367d49778d614d16cb137ed6",
+    "happywan-storyboard-02": "9592e33627a22863955dcbd1fae2e34b6b985e52f4e696d4b4a5b4f4328723c7"
+  },
+  "sheet0": "https://media.maxvideoai.com/editorial/published/ad1b932ee85507d94baad4946b1eb2687d28db20c280b0217fa7f62779ff61d5.png",
+  "sheet1": "https://media.maxvideoai.com/editorial/published/e9efaf59be12e61dd51c0e0d2368573550b40ee4eabf8e5ced058c3bc671311e.png",
+  "sheet2": "https://media.maxvideoai.com/editorial/published/82300556cc599b202610810c89720e6f4fd1af603c0395645ff4636164f05d40.png",
+  "twoSound": "https://media.maxvideoai.com/editorial/published/ec73b404de36e66c66a332fb3eb1b4d5bc8d88e69039e36356357b0f3c3b8e7e.mp4",
+  "twoVoice": "https://media.maxvideoai.com/editorial/published/dc5dba5ee5ebf8046f268f8198825ba5ddb2e515ed8eca35e3db66bcd34d4b85.mp4"
+}
