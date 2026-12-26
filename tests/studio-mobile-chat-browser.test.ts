@@ -32,10 +32,11 @@ test('mobile chat keeps reading space, references and navigation without changin
   let releaseTimelineReads=()=>{};
   try{
     const session=runtime.auth.createSession(STUDIO_FIXTURE_OWNERS[0],{clientId:'mobile-chat-fixture'});
-    // Node fetch replaces Host with the connection address. Use the same
-    // loopback address and MCP authority as the actual command, not the public page.
+    // Compile the protected handler directly. Node fetch drops our Host
+    // header and the dev rewrite can time out during a cold build. The
+    // authenticated command below still exercises the public /mcp URL.
     const warmStatus = await new Promise<number | undefined>((resolve, reject) => {
-      const warm = get(runtime.origin + '/mcp', {
+      const warm = get(runtime.origin + '/api/mcp', {
         headers: { Host: runtime.mcpHost, Accept: 'application/json, text/event-stream' },
         signal: AbortSignal.timeout(90_000),
       }, response => {
