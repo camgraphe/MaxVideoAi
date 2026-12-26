@@ -1,4 +1,4 @@
-import {MILO_ASTRA,MILO_ASTRA_STANDARD,MILO_LAUNCH_MAX_CREDITS,MILO_LAUNCH_VERSION,isAstraTariff,type MiloProviderModel} from '@/lib/studio/assistance-contract';
+import {STUDIO_SOL_CREDITS_PER_DOLLAR,MILO_ASTRA,MILO_ASTRA_STANDARD,MILO_LAUNCH_MAX_CREDITS,MILO_LAUNCH_VERSION,isAstraTariff,type MiloProviderModel} from '@/lib/studio/assistance-contract';
 import {launchRuntime,launchBudget,cappedLaunchCost,launchHold,settleLaunchHold} from './milo-launch';
 import {readStudioAnalysisExposure} from './media-analysis/exposure';
 import {readStudioTaskBudget,enforceStudioTaskBounds,enforceStudioTaskQuote} from './tasks/budget';
@@ -134,11 +134,16 @@ export async function chooseStudioAssistance(userId:string,raw:StudioAssistanceC
 }
 /** Authorized assistance owner. projectId is a Studio project or a persisted `composer:<session UUID>` scope; never a generation actor. */
 export type AssistanceScope = {userId:string;projectId:string};
-export async function openStudioAssistanceTurn(actor:AssistanceScope,requestId:string,policy=studioAssistancePolicy(),executor?:TransactionQueryExecutor,frozenModel?:StudioAssistantModel,previousSegmentId?:string):Promise<AssistanceTurn>{
+export async function openStudioAssistanceTurn(actor:AssistanceScope,requestId:string,policy=studioAssistancePolicy(),executor?:TransactionQueryExecutor,frozenModel?:StudioAssistantModel,previousSegmentId?:string,funding?:'included'|'allow_purchased'):Promise<AssistanceTurn>{
   requireEnabled(policy);
   const open=async(tx:TransactionQueryExecutor)=>{
     const account=await lockAccount(tx,actor.userId,policy);
     if(frozenModel)account.selected_model=frozenModel;
+    // A one-message choice can narrow the account's existing credit permission.
+    // It never enables paid use, edits account settings or authorizes wallet charges.
+    if(funding && (!policy.credits || (funding==='allow_purchased'&&!paidEnabled(account,policy))))
+      throw new Error('ASSISTANCE_SELECTION_CHANGED');
+    if(funding==='included')account.paid_enabled=false;
     const readTurn=async(id:string)=>(await tx.query<AssistanceTurn>('SELECT * FROM studio_assistance_turns WHERE user_id=$1 AND project_id=$2 AND request_id=$3',[actor.userId,actor.projectId,id]))[0];
     const existing=await readTurn(requestId);
     if(existing)return existing;
@@ -172,7 +177,7 @@ async function creditTurnBasis(tx:QueryExecutor,call:{user_id:string;project_id:
     return {basis:total.basis+Number(row.basis),charged:total.charged+row.charged,accounted:total.accounted+row.charged+(completion?.giftCents??0),sponsored:total.sponsored||row.sponsored};
   },{basis:0,charged:0,accounted:0,sponsored:false});
 }
-export async function reserveStudioAssistanceCall(input:{userId:string;projectId:string;requestId:string;leaseId:string;index:number;inputTokens:number;outputTokens:number;lunaFallback?:StudioLunaFallback;allowCreditCompletion?:boolean},policy=studioAssistancePolicy(),executor?:TransactionQueryExecutor):Promise<AssistanceCall>{
+export async function reserveStudioAssistanceCall(input:{userId:string;projectId:string;requestId:string;leaseId:string;index:number;inputTokens:number;outputTokens:number;maxMessageCredits?:number;lunaFallback?:StudioLunaFallback;allowCreditCompletion?:boolean},policy=studioAssistancePolicy(),executor?:TransactionQueryExecutor):Promise<AssistanceCall>{
   requireEnabled(policy);
   const reserve=async(tx:TransactionQueryExecutor)=>{
     if(await getActiveAccountRestrictionInExecutor(input.userId,tx)) {
@@ -267,6 +272,9 @@ export async function reserveStudioAssistanceCall(input:{userId:string;projectId
       // The monetary ceiling caps the customer's charge; sponsored Lite may finish at zero.
       if(provider!==MILO_ASTRA&&!input.allowCreditCompletion)enforceStudioTaskQuote(task,total.charged+increment);
       if(!creditPlan)fail(turn.mode==='paid_sol'?'paid_budget_exhausted':'included_exhausted','The next model call exceeds your available Milo credits.');
+      if(input.maxMessageCredits!==undefined && (!Number.isSafeInteger(input.maxMessageCredits) || input.maxMessageCredits<0 ||
+        (total.charged+creditPlan!.quotedCents)*STUDIO_SOL_CREDITS_PER_DOLLAR/100>input.maxMessageCredits))
+        fail('policy_changed','Review the current Milo message limit before sending.');
       if(creditPlan!.sponsoredNanoUsd>0&&creditPlan!.sponsoredNanoUsd>await campaignRemaining(tx,policy))fail('campaign_exhausted','Free Studio assistance is temporarily unavailable.');
     }else if(turn.mode==='paid_sol'){
       if(!paidEnabled(account,policy))fail('paid_budget_exhausted','Enable a Studio budget before continuing paid assistance.');

@@ -7,6 +7,7 @@ import {buildPromptAssistanceContext} from './context';
 import {buildAssistantReviewContext} from '../assistant-review/context';
 import {composerScope,readPromptHistory,readPromptRequest,promptScopeValues,type PromptRequestRow} from './repository';
 import {countPromptTokens,createPromptResponse,promptResponseParams,promptProviderTimeout,promptProviderFailure} from './provider';
+import {desktopContext} from './desktop';
 import {preparePromptPerception} from './perception';
 import {closeUnansweredPromptRequest} from './unanswered';
 import {AgentApiError} from '@/server/agent-api/errors';
@@ -23,9 +24,12 @@ export async function executePromptAssistance(row:PromptRequestRow,deps:PromptEx
   try {
     if(!policy.enabled)throw new Error('ASSISTANCE_DISABLED');
     promptProviderTimeout(deadline);
-    const context=await withinDeadline(()=>(deps.buildContext??buildPromptAssistanceContext)(userId,input),deadline);
-    promptProviderTimeout(deadline);
-    const perceived=await withinDeadline(()=>(deps.perception??preparePromptPerception)(userId,input,row.model,context),deadline);
+    const desktop=desktopContext(row);
+    const perceived=desktop?{context:desktop,content:[]}:await withinDeadline(async()=>{
+      const context=await (deps.buildContext??buildPromptAssistanceContext)(userId,input);
+      promptProviderTimeout(deadline);
+      return (deps.perception??preparePromptPerception)(userId,input,row.model,context);
+    },deadline);
     const params=promptResponseParams(row,perceived.context,await readPromptHistory(row),perceived.content);
     reviewContext={...perceived.context,replyFormat:PROMPT_REPLY_FORMAT,reviewInput:buildAssistantReviewContext(params)};
     const inputTokens=await withinDeadline(()=>(deps.count??countPromptTokens)(params,promptProviderTimeout(deadline,15_000)),deadline,15_000);
@@ -36,7 +40,8 @@ export async function executePromptAssistance(row:PromptRequestRow,deps:PromptEx
       const live=(await tx.query<{live:boolean}>('SELECT lease_expires_at>clock_timestamp() AND execution_deadline_at>clock_timestamp() live FROM prompt_assistance_requests WHERE user_id=$1 AND session_id=$2 AND request_id=$3 FOR UPDATE',promptScopeValues(row)))[0]?.live;
       if(current.state!=='preparing'||current.call_id||current.lease_id!==row.lease_id||!live)throw new Error('REQUEST_INTERRUPTED');
       promptProviderTimeout(deadline);
-      const reserved=await reserveStudioAssistanceCall({...composerScope(userId,input.sessionId),requestId:input.requestId,leaseId:row.lease_id,index:0,inputTokens,outputTokens:params.max_output_tokens??2200},policy,tx);
+      const reserved=await reserveStudioAssistanceCall({...composerScope(userId,input.sessionId),requestId:input.requestId,leaseId:row.lease_id,index:0,inputTokens,outputTokens:params.max_output_tokens??2200,
+        ...(desktop?{maxMessageCredits:desktop.maxMessageCredits}:{})},policy,tx);
       if(reserved.model!==params.model)throw new Error('ASSISTANCE_SELECTION_CHANGED');
       await tx.query("UPDATE prompt_assistance_requests SET state='calling',call_id=$4,context_json=$5::jsonb,updated_at=clock_timestamp() WHERE user_id=$1 AND session_id=$2 AND request_id=$3",[...promptScopeValues(row),reserved.id,JSON.stringify(reviewContext)]);
       promptProviderTimeout(deadline); // Exhaustion here rolls back the call and its hold.
