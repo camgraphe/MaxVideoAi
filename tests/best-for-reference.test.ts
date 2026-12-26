@@ -6,7 +6,7 @@ import { getLocalizedUrl } from '../frontend/lib/metadataUrls';
 import { BEST_FOR_PAGES, DETAIL_COPY } from '../frontend/app/(localized)/[locale]/(marketing)/ai-video-engines/best-for/[usecase]/_lib/best-for-detail-config';
 import { resolveTopPicks, buildRankedPick } from '../frontend/app/(localized)/[locale]/(marketing)/ai-video-engines/best-for/[usecase]/_lib/best-for-detail-ranking';
 import { buildBestForDetailSchemas, buildBestForItemListJsonLd, buildBreadcrumbJsonLd, buildBestForWebPageJsonLd, serializeJsonLd } from '../frontend/app/(localized)/[locale]/(marketing)/ai-video-engines/best-for/[usecase]/_lib/best-for-detail-schema';
-import { publicPageDate } from '../frontend/lib/seo/public-dates';
+import { contributesToCollectionDate, publicPageDate } from '../frontend/lib/seo/public-dates';
 import { HAPPYWAN_FAL_ENGINE_REGISTRY } from '../frontend/src/config/fal-engines/happywan';
 import { MAGI_2_ENGINE_REGISTRY } from '../frontend/src/config/fal-engines/magi-2';
 import { KLING_V4_ENGINE } from '../frontend/src/config/fal-engines/kling-v4';
@@ -40,6 +40,19 @@ test('guide upload limits agree with ref2v input fields independently of generat
   }
   assert.equal(KLING_V4_ENGINE.audio,true);
   assert.equal(referenceLimits['kling-v4'].audio,0);
+});
+
+test('pair comparisons still update their hub, while guide reviews stay in their own collection', () => {
+  const hub = '/ai-video-engines';
+  const directory = hub + '/best-for';
+  assert.equal(contributesToCollectionDate(hub, directory), false);
+  assert.equal(contributesToCollectionDate(hub, directory + '/reference-to-video'), false);
+  assert.equal(contributesToCollectionDate(hub, hub + '/happywan-vs-kling-v4'), true);
+  assert.equal(contributesToCollectionDate(directory, directory + '/reference-to-video'), true);
+  assert.equal(contributesToCollectionDate('/blog', '/blog/best-for-creators'), true);
+  assert.equal(contributesToCollectionDate('/examples', '/examples/happywan'), true);
+  assert.equal(contributesToCollectionDate('/docs', '/docs/pricing'), true);
+  assert.equal(contributesToCollectionDate('/docs', '/docs-old/pricing'), false);
 });
 
 test('the revised guide and directory share a review date without changing sibling guides', () => {

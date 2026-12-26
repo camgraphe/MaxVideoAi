@@ -1,7 +1,7 @@
 import { defaultLocale, type AppLocale } from '@/i18n/locales';
 import modelRoster from '@/config/model-roster.json';
 import { localizePathFromEnglish } from '@/lib/i18n/paths';
-import { publicPageDate } from '@/lib/seo/public-dates';
+import { contributesToCollectionDate, publicPageDate } from '@/lib/seo/public-dates';
 import { HREFLANG_VARIANTS } from '@/lib/seo/alternateLocales';
 import { getCanonicalPathEntries } from './sitemap/route-discovery';
 import {
@@ -66,7 +66,7 @@ function projectLocaleEntries(locale: AppLocale, canonicalEntries: Awaited<Retur
   for (const root of ['/docs', '/blog', '/examples', '/ai-video-engines']) {
     const hub = entries.find((entry) => entry.englishPath === root);
     if (hub) hub.lastModified = getLatestEntryDate(entries.filter((entry) =>
-      entry === hub || entry.englishPath.startsWith(`${root}/`)
+      entry === hub || contributesToCollectionDate(root, entry.englishPath)
     ));
   }
   return entries;

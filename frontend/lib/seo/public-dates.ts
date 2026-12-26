@@ -9,13 +9,25 @@ import { latestEditorialDay } from './iso-date';
 type RevisionIndex = Record<string, Partial<Record<AppLocale, string[]>>>;
 const reviewed: RevisionIndex = revisions;
 
+const guideDirectory = '/ai-video-engines/best-for';
+
+function isGuidePath(path: string) {
+  return path === guideDirectory || path.startsWith(guideDirectory + '/');
+}
+
+// Guides have their own dated directory. The comparison hub lists pairs and
+// links to the directory without republishing its individual guides.
+export function contributesToCollectionDate(root: string, path: string) {
+  return path.startsWith(root + '/') && !(root === '/ai-video-engines' && isGuidePath(path));
+}
+
 export function publicPageDate(englishPath: string, locale: AppLocale, contentDay?: string) {
-  const sectionDay = englishPath === '/ai-video-engines/best-for' || englishPath.startsWith('/ai-video-engines/best-for/')
-    ? bestForReviewDay(englishPath.slice('/ai-video-engines/best-for/'.length))
+  const sectionDay = isGuidePath(englishPath)
+    ? bestForReviewDay(englishPath.slice(guideDirectory.length + 1))
     : englishPath === '/academy' ? ACADEMY_REVIEWED
     : englishPath.startsWith('/academy/') ? academyReviewDay(englishPath.slice('/academy/'.length)) : undefined;
   const childDays = englishPath === '/ai-video-engines' || englishPath === '/examples'
-    ? Object.entries(reviewed).filter(([path]) => path.startsWith(englishPath + '/')).map(([, row]) => row[locale]?.[0])
+    ? Object.entries(reviewed).filter(([path]) => contributesToCollectionDate(englishPath, path)).map(([, row]) => row[locale]?.[0])
     : [];
   return latestEditorialDay(
     SITEMAP_MANUAL_TIMESTAMPS.routes?.[englishPath],
