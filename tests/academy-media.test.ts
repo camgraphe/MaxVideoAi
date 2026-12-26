@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { statSync } from 'node:fs';
 import test from 'node:test';
 import { createRequire } from 'node:module';
 import { academyLessons, lessonPoster } from '../frontend/lib/academy/catalog';
@@ -59,6 +60,17 @@ test('preview films do not create a public VideoObject, published films use the 
   assert.equal(article.video.duration, 'PT35.25S');
   assert.equal(article.video.inLanguage, 'en');
   assert.equal(article.video.transcript, media.transcripts.en.join(' '));
+});
+
+test('the four refreshed tool posters use fresh URLs and fit their original transfer sizes', () => {
+  for (const id of ['07', '08', '19', '33']) {
+    const first = `/academy-media/guides-20261220-${id}/poster.webp`;
+    const current = lessonPoster(id);
+    assert.notEqual(current, first);
+    const originalBytes = statSync('frontend/public' + first).size;
+    const deliveredBytes = statSync('frontend/public' + current).size;
+    assert.ok(deliveredBytes <= originalBytes, `Guide ${id} poster grew from ${originalBytes} to ${deliveredBytes} bytes`);
+  }
 });
 
 test('prepared clips and published screen captures carry only reviewed public fields', async () => {
