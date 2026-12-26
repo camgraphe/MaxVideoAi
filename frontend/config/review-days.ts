@@ -1,4 +1,8 @@
 export const BEST_FOR_REVIEWED = '2026-12-12';
+// The reference guide and its directory entry were reviewed independently.
+export function bestForReviewDay(slug: string) {
+  return slug === 'reference-to-video' || slug === '' ? '2026-12-26' : BEST_FOR_REVIEWED;
+}
 export const ACADEMY_REVIEWED = '2026-12-25';
 
 // An updated directory doesn't change the review date on unrelated lessons.

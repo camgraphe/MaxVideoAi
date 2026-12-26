@@ -308,8 +308,8 @@
       "title": "Best reference-to-video AI generator",
       "description": "Best AI video models for guiding output with reference images, video clips, audio, or approved visual material.",
       "tier": 1,
-      "topPicks": ["seedance-2-5", "magi-2", "wan-3", "kling-v4", "minimax-h3", "seedance-2-5-flash"],
-      "relatedComparisons": ["magi-2-vs-seedance-2-5", "kling-v4-vs-seedance-2-5", "minimax-h3-vs-seedance-2-5", "kling-o3-pro-vs-minimax-h3", "wan-3-vs-wan-3-prime", "seedance-2-5-vs-seedance-2-5-flash", "minimax-h3-vs-seedance-2-5-flash"]
+      "topPicks": ["seedance-2-6", "happywan", "kling-v4", "seedance-2-5", "magi-2", "wan-3"],
+      "relatedComparisons": ["happywan-vs-seedance-2-6", "kling-v4-vs-seedance-2-6", "happywan-vs-kling-v4", "seedance-2-5-vs-seedance-2-6", "seedance-2-5-vs-seedance-2-5-flash"]
     },
     {
       "slug": "multi-shot-video",

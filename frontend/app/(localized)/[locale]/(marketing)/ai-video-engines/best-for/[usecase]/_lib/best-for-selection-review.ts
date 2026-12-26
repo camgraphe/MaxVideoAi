@@ -1,6 +1,6 @@
 import { text, type LocalizedText } from './best-for-editorial-copy';
 
-export { BEST_FOR_REVIEWED as SELECTION_REVIEWED_AT } from '@/config/review-days';
+export { BEST_FOR_REVIEWED as SELECTION_REVIEWED_AT, bestForReviewDay as selectionReviewDay } from '@/config/review-days';
 export const SELECTION_RATIONALE: Record<string, LocalizedText> = {
   'image-to-video': text(
     'We checked whether you can supply the opening frame, specify the last frame and control the time between them.',

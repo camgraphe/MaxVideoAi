@@ -6,6 +6,11 @@ type ModelGuidance = { tag: LocalizedText; reason: LocalizedText; limit: Localiz
 // Editorial interpretation of live model contracts, updated for the featured models on 2026-12-12.
 // These are workflow differences, not measured quality or speed rankings.
 export const MODEL_GUIDANCE: Record<string, ModelGuidance> = {
+  'seedance-2-6': {
+    tag: text('Direct a new scene from several files', 'Diriger une scène à partir de plusieurs fichiers', 'Dirigir una escena con varios archivos'),
+    reason: text('Pair a portrait with a voice sample and use a clip to guide the camera. Describe where the camera starts and ends.', 'Associez un portrait à une voix et un extrait vidéo au mouvement de caméra. Précisez où commence et où finit le plan.', 'Combina un retrato con una voz y usa un clip para guiar la cámara. Indica dónde empieza y termina la toma.'),
+    limit: text('Each render is a new take. Use Seedance 2.5 for a native Draft you can finalize.', 'Chaque rendu donne une nouvelle prise. Seedance 2.5 permet de finaliser un brouillon natif.', 'Cada generación es una toma nueva. Seedance 2.5 permite finalizar un borrador nativo.'),
+  },
   'magi-2': {
     tag: text("Direct picture and sound together", "Diriger l’image et le son", "Dirige la imagen y el sonido"),
     reason: text("Build a 4–30 second scene at 1080p with native sound. Assign roles to reference images or change a subject in an existing clip.", "Créez une scène de 4 à 30 secondes en 1080p avec son natif. Précisez le rôle de chaque image ou remplacez un sujet dans un plan existant.", "Crea una escena de 4 a 30 segundos en 1080p con sonido nativo. Define la función de cada imagen o cambia un sujeto en un clip existente."),
@@ -143,8 +148,36 @@ export const MODEL_GUIDANCE: Record<string, ModelGuidance> = {
   },
 };
 
+const REFERENCE_GUIDANCE: Record<string, ModelGuidance> = {
+  happywan: {
+    tag: text('Keep a cast and props together', 'Réunir personnages et accessoires', 'Combinar personajes y objetos'),
+    reason: text('Give each character and prop its own photo. Use References for a new scene or Modify to restage a cut you already like.', 'Séparez les photos des personnages et des accessoires. Choisissez Références pour créer une scène ou Modifier pour reprendre un montage existant.', 'Usa fotos separadas para cada personaje y objeto. Elige Referencias para crear una escena o Modificar para cambiar un montaje existente.'),
+    limit: MODEL_GUIDANCE.happywan.limit,
+  },
+  'kling-v4': {
+    tag: text('Time each shot', 'Régler la durée de chaque plan', 'Ajustar la duración de cada toma'),
+    reason: text('Reuse the same portraits across a shot list. Set a duration for each angle and write the sound cues into the prompt.', 'Gardez les mêmes portraits sur tous les plans. Fixez la durée de chaque angle et indiquez les sons dans le prompt.', 'Reutiliza los retratos en todas las tomas. Fija la duración de cada ángulo y describe el sonido en el prompt.'),
+    limit: MODEL_GUIDANCE['kling-v4'].limit,
+  },
+  'seedance-2-5': {
+    tag: text('Approve a take before finishing', 'Valider une prise avant la finition', 'Aprobar una toma antes del acabado'),
+    reason: text('Test the camera move in a 480p Draft. Finish the take you choose in 1080p or 4K from your library.', 'Testez le mouvement de caméra en brouillon 480p. Finalisez la prise choisie en 1080p ou en 4K depuis la bibliothèque.', 'Prueba el movimiento de cámara en un borrador de 480p. Finaliza la toma elegida en 1080p o 4K desde la biblioteca.'),
+    limit: MODEL_GUIDANCE['seedance-2-5'].limit,
+  },
+  'magi-2': {
+    tag: text('Shoot a product close-up', 'Tourner un gros plan produit', 'Grabar un primer plano de producto'),
+    reason: text('Assign one photo to the product and one to the presenter. Check the label in the 1080p close-up as the product turns.', 'Réservez une photo au produit et une autre au présentateur. Vérifiez la lisibilité de l’étiquette en gros plan 1080p pendant la rotation.', 'Asigna una foto al producto y otra al presentador. Comprueba la etiqueta en el primer plano a 1080p cuando gire el producto.'),
+    limit: MODEL_GUIDANCE['magi-2'].limit,
+  },
+  'wan-3': {
+    tag: text('Bring a brief into the shot', 'Joindre un brief à la scène', 'Incluir las instrucciones del proyecto'),
+    reason: text('Add a link to a supported document or public page for context. Leave room for the new shot in the 30 seconds shared by input and output video.', 'Ajoutez un lien vers un document compatible ou une page publique. Les vidéos fournies et la vidéo générée se partagent 30 secondes.', 'Añade un enlace a un documento compatible o una página pública. El video de entrada y el resultado comparten un máximo de 30 segundos.'),
+    limit: MODEL_GUIDANCE['wan-3'].limit,
+  },
+};
+
 export function getModelGuidance(slug: string, locale: AppLocale, usecase?: string) {
-  const value = MODEL_GUIDANCE[slug];
+  const value = (usecase === 'reference-to-video' && REFERENCE_GUIDANCE[slug]) || MODEL_GUIDANCE[slug];
   if (!value) return null;
   const candidate = usecase ? USECASE_GUIDANCE[usecase] : undefined;
   const task = candidate?.model === slug ? candidate : undefined;

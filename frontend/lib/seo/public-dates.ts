@@ -1,4 +1,4 @@
-import { ACADEMY_REVIEWED, BEST_FOR_REVIEWED, academyReviewDay } from '@/config/review-days';
+import { ACADEMY_REVIEWED, bestForReviewDay, academyReviewDay } from '@/config/review-days';
 import type { AppLocale } from '@/i18n/locales';
 import revisions from '@/config/public-content-revisions.json';
 import { SITEMAP_MANUAL_TIMESTAMPS } from '@/config/sitemap-timestamps';
@@ -11,7 +11,7 @@ const reviewed: RevisionIndex = revisions;
 
 export function publicPageDate(englishPath: string, locale: AppLocale, contentDay?: string) {
   const sectionDay = englishPath === '/ai-video-engines/best-for' || englishPath.startsWith('/ai-video-engines/best-for/')
-    ? BEST_FOR_REVIEWED
+    ? bestForReviewDay(englishPath.slice('/ai-video-engines/best-for/'.length))
     : englishPath === '/academy' ? ACADEMY_REVIEWED
     : englishPath.startsWith('/academy/') ? academyReviewDay(englishPath.slice('/academy/'.length)) : undefined;
   const childDays = englishPath === '/ai-video-engines' || englishPath === '/examples'

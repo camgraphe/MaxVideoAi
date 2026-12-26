@@ -11,11 +11,9 @@ import {
 } from './_lib/best-for-detail-config';
 import {
   buildBestForHeroDescription,
-  buildBestForItemListJsonLd,
+  buildBestForDetailSchemas,
   buildBestForKeywords,
   buildBestForMetaDescription,
-  buildBestForWebPageJsonLd,
-  buildBreadcrumbJsonLd,
   buildRankedPick,
   getAlsoAvailableModels,
   getBestForDisplayTitle,
@@ -31,6 +29,7 @@ import {
   resolveTopPicks,
   serializeJsonLd,
 } from './_lib/best-for-detail-helpers';
+import { guide as reference } from './_lib/reference-guide';
 import { getUsecaseIntroduction } from './_lib/best-for-usecase-introductions';
 import { BestForDetailView } from './_components/BestForDetailView';
 
@@ -102,18 +101,20 @@ export default async function BestForDetailPage(props: { params: Promise<Params>
     })
   );
   const { featured: examplePicks, more: relatedFilms } = await resolveGuideScenes(rankedPicks, locale, entry.slug);
-  const heroTitle = getBestForDisplayTitle(locale, entry, content?.title);
+  const heroTitle = entry.slug === 'reference-to-video'
+    ? reference.title[locale]
+    : getBestForDisplayTitle(locale, entry, content?.title);
   const heroDescription = getUsecaseIntroduction(entry.slug, locale) ?? buildBestForHeroDescription(locale, entry, content?.description);
   const chips = getUsecaseChips(locale, entry.slug, criteria);
   const alsoAvailable = getAlsoAvailableModels(entry.slug, topPicks);
   const relatedComparisons = getPublishedRelatedComparisons(entry, locale);
   const canonicalUrl = getLocalizedUrl(locale, `/ai-video-engines/best-for/${entry.slug}`);
-  const breadcrumbJsonLd = buildBreadcrumbJsonLd(locale, entry, heroTitle, canonicalUrl);
-  const itemListJsonLd = buildBestForItemListJsonLd(locale, rankedPicks, canonicalUrl);
-  const webPageJsonLd = buildBestForWebPageJsonLd(heroTitle, heroDescription, canonicalUrl);
+  const [breadcrumbJsonLd, itemListJsonLd, webPageJsonLd] = buildBestForDetailSchemas(
+    locale, entry, heroTitle, heroDescription, canonicalUrl, rankedPicks, examplePicks,
+  );
 
   return (
-    <div id="top" className="container-page max-w-7xl section pt-8 sm:pt-10">
+    <div id="top" className="container-page max-w-7xl section pt-8 sm:pt-10" data-guide={entry.slug === 'reference-to-video' ? entry.slug : undefined}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbJsonLd) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(itemListJsonLd) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(webPageJsonLd) }} />

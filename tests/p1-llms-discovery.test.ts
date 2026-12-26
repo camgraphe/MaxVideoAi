@@ -202,3 +202,18 @@ test('model discovery names the new video families without losing the source pag
   assert.equal(filtered.families.some(({ id }) => id === 'magi'), false);
   assert.equal(filtered.primaryComparisons.some(({ slug }) => slug.split('-vs-').includes('magi-2')), false);
 });
+
+test('each reference guide has one canonical discovery link with a description specific to the edition', () => {
+  const links = buildLlmsText(mcpPublication).split('\n').filter(line => line.includes('/best-for/reference-to-video'));
+  assert.equal(links.length, 3);
+  const variants = [
+    ['/ai-video-engines', 'before and after'],
+    ['/fr/comparatif', 'les références des films'],
+    ['/es/comparativa', 'las referencias de cada video'],
+  ];
+  for (const [prefix, detail] of variants) {
+    const matches = links.filter(line => line.includes('](https://maxvideoai.com' + prefix + '/best-for/reference-to-video)'));
+    assert.equal(matches.length, 1, prefix);
+    assert.ok(matches[0].includes(detail), prefix);
+  }
+});

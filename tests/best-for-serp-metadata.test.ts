@@ -58,9 +58,9 @@ const BEST_FOR_EXPECTED_SNIPPETS = [
   {
     path: '/ai-video-engines/best-for/reference-to-video',
     slug: 'reference-to-video',
-    title: 'Best AI Video Engines for Reference-to-Video',
+    title: 'Best Reference-to-Video AI | Seedance 2.6, HappyWan, Kling 4',
     description:
-      'Compare Seedance 2.5, MAGI-2 and Wan 3 for reference-to-video. See how to combine a product photo, motion from a clip and an audio cue.',
+      'Compare Seedance 2.6, HappyWan, Kling 4.0 and three more AI video models. See the reference images, listen to a voice sample and try the prompts.',
   },
   {
     path: '/ai-video-engines/best-for/multi-shot-video',

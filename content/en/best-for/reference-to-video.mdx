@@ -1,42 +1,34 @@
 ---
-title: Best reference-to-video AI generator
-description: Compare Seedance 2.5, MAGI-2 and Wan 3 for reference-to-video. See how to combine a product photo, motion from a clip and an audio cue.
+title: Best AI models for reference-to-video
+description: Compare Seedance 2.6, HappyWan, Kling 4.0 and three more AI video models. See the reference images, listen to a voice sample and try the prompts.
 date: 2026-09-16
-updatedAt: 2026-12-12
+updatedAt: 2026-12-26
 slug: reference-to-video
 ---
 
-## Test two references in one shot
-Add a portrait first and a separate photo of a bag second. Use a model that supports both inputs.
+To turn three images into one AI video, give each image a different job. In [HappyWan](/models/happywan#capability-references) References, use a cast photo for faces and wardrobe, a product photo for details, and a [storyboard](/blog/storyboard-to-video-ai) for the action.
 
-> The person in the first photo puts the bag from the second photo on the bench, opens the front pocket and takes out a folded map. Medium shot, late afternoon.
+## How do I keep a gesture going across two shots?
+Try a product reveal. Upload the images in that order. Watch the hand at the cut. If it drops back to the table, trim the start of the close-up until the movement lines up.
 
-Check the face, the pocket opening and the strap as the hand passes over the bag.
+> Match the person and wardrobe in image 1. Keep the product from image 2 identical in both shots. Follow the poses in image 3, one full-screen shot at a time. Start wide as the person lifts the product off the table. Cut to a close-up halfway through the lift and continue the same upward movement.
 
-## The shortlist, in detail
-1. **[Seedance 2.5](/models/seedance-2-5)** — Combine images, video and audio to direct a 4–30 second scene. Review a native 480p Draft and finish the selected take in 1080p or 4K.
-2. **[MAGI-2](/models/magi-2)** — Build a 4–30 second scene at 1080p with native sound. Assign roles to reference images or change a subject in an existing clip.
-3. **[Wan 3](/models/wan-3)** — Animate a photo for 2–30 seconds. Add an end frame to guide the reveal or use a mix of references to guide the scene.
-4. **[Kling 4.0](/models/kling-v4)** — Plan a 3–30 second sequence with a separate prompt and duration for each shot. Direct dialogue and ambience in the prompt.
-5. **[MiniMax H3](/models/minimax-h3)** — Generate 5–15 second clips with audio, with output options up to 4K and support for image, video and audio references.
-6. **[Seedance 2.5 Flash](/models/seedance-2-5-flash)** — Try 4–30 seconds at 480p or 720p with optional sound and image, video or audio references. Change one detail between takes.
+## When should I use image-to-video instead?
+Choose [image-to-video](/ai-video-engines/best-for/image-to-video) if the first frame already looks exactly right. Choose reference-to-video if you want to open on a different angle. For example, a front-facing portrait can guide a shot that starts behind the actor and ends as they turn.
 
-## Questions before you create
-### What is the best reference-to-video model?
-Use Seedance 2.5 to combine a product photo, a camera move and an audio cue. Try MAGI-2 for a scene built around two named references. Tell the model which details to take from each one.
+## Can I use a video just for the camera move?
+Yes. Trim the clip to the move you want and say which parts to carry over. Try “Follow the speed and path of video 1. Replace the street with the location in image 1.” See the [Seedance 2.5 video reference prompt](/video/seedance-2-5-video-reference-giant-duck-vfx) for a moving shot with a new subject. If the exact cuts matter, [start from your edit](#keep-the-edit).
 
-### Is reference-to-video the same as image-to-video?
-No. Image-to-video usually anchors the first frame. Reference-to-video can guide identity, style, motion, voice, or camera language without forcing every reference into the opening frame.
+## How do I keep the same character across shots?
+Reuse the same portrait. Call the character by the same name in each shot and let a separate image define the location. If the wardrobe changes by accident, check whether someone in the location photo is wearing a different outfit. A clean view of the empty set can solve that conflict. [Compare models for character consistency](/ai-video-engines/best-for/character-reference).
 
-### Which model is best for product references?
-Use MAGI-2 with one clean product photo and a second reference for the setting. Check the shape, color and label when the object turns.
+## Which models let me upload audio?
+Seedance 2.6, HappyWan, Seedance 2.5, MAGI-2 and Wan 3 accept audio references. Specify whether the recording should guide the voice, the rhythm or the atmosphere. Kling 4.0 can generate sound from a written cue. If a line of dialogue must stay identical, keep the original recording on its own track in the edit.
 
-### How does Seedance 2.5 Flash fit this shortlist?
-Use Flash to try a change in timing or framing at 480p or 720p. To finish a native Draft in 1080p or 4K, start with Seedance 2.5.
-
-## More model comparisons
-- [MiniMax H3 vs Seedance 2.5](/ai-video-engines/minimax-h3-vs-seedance-2-5)
-- [Kling 3.0 Omni Pro vs MiniMax H3](/ai-video-engines/kling-o3-pro-vs-minimax-h3)
-- [Wan 3 vs Wan 3 Prime](/ai-video-engines/wan-3-vs-wan-3-prime)
-- [Seedance 2.5 vs Flash](/ai-video-engines/seedance-2-5-vs-seedance-2-5-flash)
-- [MiniMax H3 vs Seedance 2.5 Flash](/ai-video-engines/minimax-h3-vs-seedance-2-5-flash)
+## What should I change if the first take misses?
+1. **[Seedance 2.6](/models/seedance-2-6)** — If a storyboard turns into separate shots, ask for a continuous camera move and give it an end point.
+2. **[HappyWan](/models/happywan)** — If a small prop changes shape, give it a separate photo against a plain background.
+3. **[Kling 4.0](/models/kling-v4)** — If a reaction disappears, give it a shot of its own and set its duration.
+4. **[Seedance 2.5](/models/seedance-2-5)** — If you like the timing of a native Draft, finalize that take from the library. Generating again can change it.
+5. **[MAGI-2](/models/magi-2)** — If two people swap an object too early, name who holds it at the start and who has it at the cut.
+6. **[Wan 3](/models/wan-3)** — If a long input clip leaves too little time for the new shot, trim the reference to the movement you need.

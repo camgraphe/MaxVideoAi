@@ -65,7 +65,10 @@ export type RankedPick = {
   bullets: string[];
 };
 
+export type ReferenceAsset = { kind: 'image' | 'audio'; url: string };
+
 export type ExamplePreviewPick = RankedPick & {
+  referenceAssets?: ReferenceAsset[];
   examplesSlug: string;
   heroThumbUrl?: string | null;
   example?: { id: string; watchPath?: string; videoUrl: string; poster: string; duration: number; title: string; watchFor: string };

@@ -31,12 +31,12 @@ const EXPECTED_SHORTLISTS: Record<string, string[]> = {
     "seedance-2-5-flash"
   ],
   "reference-to-video": [
+    "seedance-2-6",
+    "happywan",
+    "kling-v4",
     "seedance-2-5",
     "magi-2",
-    "wan-3",
-    "kling-v4",
-    "minimax-h3",
-    "seedance-2-5-flash"
+    "wan-3"
   ],
   "multi-shot-video": [
     "kling-v4",
