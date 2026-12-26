@@ -94,6 +94,11 @@ test('subtitle descriptors disclose included processing and retain exact-price a
   try {
     const tools = (await connection.client.listTools()).tools;
     const description = (name: string) => tools.find(tool => tool.name === name)?.description ?? '';
+    for (const name of ['get_creator_tool_operation', 'export_subtitle_text']) {
+      assert.match(description(name), /result\.documentId and result\.revision/);
+    }
+    assert.match(description('get_creator_tool_operation'), /result\.openUrl/);
+    assert.match(description('get_subtitle_document'), /jobId.*document\.id for edits/);
     assert.match(description('prepare_creator_tool'), /burn-in.*included/i);
     assert.match(description('prepare_subtitle_export'), /burn-in.*included|included.*burn-in/i);
     assert.doesNotMatch(description('prepare_subtitle_export'), /paid burn-in/i);

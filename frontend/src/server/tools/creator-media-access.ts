@@ -27,6 +27,17 @@ export async function withCreatorMediaReadAccess<T extends object>(userId: strin
   if (subtitle?.source) presented = {...presented,subtitle:{...subtitle,sourceMedia:await access(subtitle.source)}};
   if (!value.result || typeof value.result !== 'object') return presented;
   const result = value.result as Record<string, unknown>;
+  if (delivery?.principal.userId === userId && value.state === 'completed'
+      && (value.kind === 'transcribe' || value.kind === 'mix-transcribe')
+      && typeof result.documentId === 'string' && result.documentId
+      && typeof result.revision === 'number' && Number.isSafeInteger(result.revision) && result.revision > 0) {
+    // The web reader checks the signed-in account. An OAuth operation ID cannot
+    // be resumed through a browser session, so link to the saved revision.
+    const url = new URL('/app/tools/subtitles', delivery.origin);
+    url.searchParams.set('document', result.documentId);
+    url.searchParams.set('revision', String(result.revision));
+    return { ...presented, result: { ...result, openUrl: url.href } };
+  }
   if (Array.isArray(result.outputs)) {
     const outputs = await Promise.all(result.outputs.map(async output => ({ ...output, ...await access(output.asset) })));
     return { ...presented, result: { ...result, outputs } };
