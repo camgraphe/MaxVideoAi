@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { buildOptimizedPosterUrl } from '@/lib/media-helpers';
 import { Link } from '@/i18n/navigation';
 import Image from 'next/image';
 import { ChevronFirst, ChevronLast, Pause, Play, RotateCcw, X } from 'lucide-react';
@@ -14,6 +15,10 @@ const names = ['source', 'modify'];
 const heading = ['Original edit', 'HappyWan Modify'];
 const caption = ['3 shots · AI-generated', '1 video + 1 image'];
 const media = '/assets/reference-study/';
+const posters = names.map(name => {
+  const src = media + name + '.jpg';
+  return buildOptimizedPosterUrl(src, { width: 1200, quality: 80 }) ?? src;
+});
 const clamp = (n: number) => Math.min(last, Math.max(0, Math.round(n)));
 const frameAt = (v: HTMLVideoElement) => clamp(Math.floor(v.currentTime * fps + 0.0001));
 const atFrame = (n: number) => (n + 0.2) / fps;
@@ -31,6 +36,24 @@ export function ReferenceComparison() {
   const playing = useRef(false);
   const position = useRef(0);
   const failed = original.terminalError || modified.terminalError;
+
+  const [showPosters, setShowPosters] = useState(false);
+  useEffect(() => {
+    const node = block.current;
+    if (!node) return;
+    if (typeof IntersectionObserver === 'undefined') {
+      setShowPosters(true);
+      return;
+    }
+    const observer = new IntersectionObserver(entries => {
+      if (entries.some(entry => entry.isIntersecting)) {
+        setShowPosters(true);
+        observer.disconnect();
+      }
+    }, { rootMargin: '350px 0px' });
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
 
   function moveTo(n: number) {
     const next = clamp(n);
@@ -107,19 +130,24 @@ export function ReferenceComparison() {
         if (playing.current) flip();
         setShowRef(true);
         reference.current?.showModal();
-      }}>one location board</button> and ask the model to keep your cuts and the timing of each gesture.</p>
+      }}>one location board</button><noscript><a href={media + 'locations.webp'}>one location board</a></noscript> and ask the model to keep your cuts and the timing of each gesture.</p>
+      <noscript><style>{'.ref-study button.ref-film, .ref-study .ref-strip, .ref-study .ref-intro button { display: none; }'}</style></noscript>
       <div ref={block} className="ref-pair">
         {pair.map((player, index) => (
           <figure key={names[index]}>
             <figcaption><strong>{heading[index]}</strong><span>{caption[index]}</span></figcaption>
             <button type="button" tabIndex={-1} aria-label={(running ? 'Pause' : 'Play') + ' both videos from ' + heading[index]} className="ref-film" onClick={flip}>
               <video ref={player.videoRef} src={media + names[index] + '.mp4'} preload="none" muted playsInline
-                poster={media + names[index] + '.jpg'} aria-label={heading[index]} {...player.events}
+                poster={showPosters ? posters[index] : undefined} aria-label={heading[index]} {...player.events}
                 onLoadedMetadata={event => {
                   player.events.onLoadedMetadata(event);
                   if (!playing.current || position.current > 0) event.currentTarget.currentTime = atFrame(position.current);
                 }} />
             </button>
+            <noscript>
+              <video className="ref-film" src={media + names[index] + '.mp4'} poster={posters[index]}
+                controls preload="none" muted playsInline aria-label={heading[index]} />
+            </noscript>
           </figure>
         ))}
       </div>
