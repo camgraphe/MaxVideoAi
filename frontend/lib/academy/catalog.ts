@@ -92,10 +92,15 @@ export function academyPath(lesson?: Pick<AcademyLesson, 'slug'>) {
   return lesson ? `/academy/${lesson.slug}` : '/academy';
 }
 
-const updatedPosters = new Set(['07', '08', '19', '33']);
+const posterEditions = new Map([
+  ['07', 'guides-20261225'],
+  ['08', 'guides-20261226'],
+  ['19', 'guides-20261226'],
+  ['33', 'guides-20261226'],
+]);
 
 export function lessonPoster(id: string) {
-  const edition = updatedPosters.has(id) ? 'guides-20261225' : 'guides-20261220';
+  const edition = posterEditions.get(id) ?? 'guides-20261220';
   return `/academy-media/${edition}-${id}/poster.webp`;
 }
 
