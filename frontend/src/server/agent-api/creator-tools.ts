@@ -40,7 +40,7 @@ export function createAgentCreatorToolsService(options: { enabled: boolean; acco
     if (await getActiveAccountRestriction(principal.userId)) throw new AgentApiError('ACCOUNT_RESTRICTED', 'This account cannot run paid tools.');
   }
   async function readDocument(input: { documentId: string; revision?: number }, principal: AgentPrincipal) {
-    const document = await subtitleRepository.read(principal.userId, input.documentId, input.revision);
+    const document = await subtitleRepository.read(principal.userId, input.documentId, input.revision, 'document-or-job');
     if (!document) throw new AgentApiError('REFERENCE_NOT_FOUND', 'Subtitle document unavailable.');
     return document;
   }

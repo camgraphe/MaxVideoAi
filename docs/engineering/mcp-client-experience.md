@@ -1,3 +1,20 @@
+## 26 December 2026 — Recovering a completed transcription
+
+Use `result.documentId` and `result.revision` from the creator operation.
+A completed transcription now includes `result.openUrl` for the saved web
+revision, which requires the owner's session. The operation retains its
+OAuth client scope. Account-owned reads and SRT/VTT exports can also resolve
+the stored transcription job ID. Edits use the returned document ID.
+
+The PostgreSQL 17 regression in `tests/subtitles-recovery-postgres.test.ts`
+reproduced `REFERENCE_NOT_FOUND` before the fix. In-memory SDK calls now
+recover the pinned revision on both distribution profiles with spending
+disabled. The three changed descriptions measure 712 bytes for
+`get_creator_tool_operation`, 419 for `get_subtitle_document` and 349 for
+`export_subtitle_text`. Global instructions peak at 1,991 UTF-8 bytes over
+256 gate combinations. Offline `pnpm mcp:client:check` passed 282 tests
+with one skip. This does not certify external host selection or session refresh.
+
 ## 25 December 2026 — Milo in MaxVideoAI Desktop
 
 The direct resource accepts a versioned, text-only JSON-RPC extension,

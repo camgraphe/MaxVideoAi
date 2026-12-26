@@ -11,7 +11,7 @@ export async function GET(request: NextRequest, props: Props) {
   return runCreatorHttp(request, async actor => {
     const revision = request.nextUrl.searchParams.get('revision');
     const document = await subtitleRepository.read(actor.userId, documentId.parse((await props.params).id),
-      revision === null ? undefined : z.coerce.number().int().positive().parse(revision));
+      revision === null ? undefined : z.coerce.number().int().positive().parse(revision), 'document-or-job');
     if (!document) throw new Error('SUBTITLE_NOT_FOUND');
     let sourceMedia: { url: string; thumbnailUrl?: string; name?: string; expiresAt: string | null } | null = null;
     try {
