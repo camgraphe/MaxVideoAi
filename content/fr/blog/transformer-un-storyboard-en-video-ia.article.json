@@ -1,0 +1,441 @@
+{
+  "schemaVersion": 1,
+  "canonicalSlug": "storyboard-to-video-ai",
+  "publication": {
+    "articleId": "f4639aee-d3b2-4b4b-a2c4-4fe6663a9025",
+    "version": 1,
+    "digest": "444265c13f324fc5252fd2051e2aba8e0589010c613fe5f5968063f2926621a7",
+    "publishedAt": "2026-12-25T23:25:18.190Z"
+  },
+  "article": {
+    "locale": "fr",
+    "audience": "fr-FR",
+    "slug": "transformer-un-storyboard-en-video-ia",
+    "title": "Comment diriger une vidéo IA avec un storyboard",
+    "description": "Gardez un personnage reconnaissable quand la caméra change d’angle. Comparez les planches à deux vidéos IA, vérifiez les raccords et adaptez les prompts.",
+    "keywords": [
+      "storyboard vidéo IA",
+      "cohérence de personnage en vidéo IA",
+      "vidéo IA multi-plans",
+      "storyboard en référence",
+      "raccord entre deux plans",
+      "HappyWan",
+      "Seedance storyboard"
+    ],
+    "blocks": [
+      {
+        "id": "first-watch",
+        "type": "text",
+        "heading": "Storyboard et vidéo IA",
+        "paragraphs": [
+          {
+            "text": "Donnez le storyboard en référence au modèle vidéo. Chaque case lui indique où placer le personnage, à quelle distance filmer et dans quelle direction orienter le regard. Le prompt sert à diriger le mouvement et à préciser quand couper.",
+            "sourceIds": []
+          }
+        ]
+      },
+      {
+        "id": "board-one",
+        "type": "media",
+        "assetId": "pit-stop-board",
+        "heading": "Un personnage, trois angles",
+        "presentation": "single",
+        "alt": "Six cases sur trois rangées. La pilote, le chef de stand, la roue, le signal, le camion et le chronomètre.",
+        "caption": "Comparez les plans 2, 4 et 6. Le prompt vidéo ne décrit jamais le visage."
+      },
+      {
+        "id": "board-a",
+        "type": "media",
+        "assetId": "happywan-storyboard-01",
+        "heading": "Un raccord entre deux planches",
+        "presentation": "single",
+        "alt": "Les six premiers plans verticaux sur trois colonnes. La dernière case prépare le raccord.",
+        "caption": "Image 1 · Plans 1 à 6"
+      },
+      {
+        "id": "board-b",
+        "type": "media",
+        "assetId": "happywan-storyboard-02",
+        "presentation": "single",
+        "alt": "Deuxième grille de six plans verticaux, numérotés de 7 à 12 dans la vidéo.",
+        "caption": "Comparez les plans 6 et 7. L’angle tient, mais la taille change à la coupe."
+      },
+      {
+        "id": "project",
+        "type": "text",
+        "heading": "Garder un personnage reconnaissable d’un plan à l’autre",
+        "paragraphs": [
+          {
+            "text": "À chaque changement d’angle, repartez de la même référence pour le visage. Choisissez un trait qu’on reconnaît encore en plan large. La forme des lunettes fonctionne mieux que la couleur des yeux.",
+            "sourceIds": []
+          },
+          {
+            "text": "Vous retrouvez le personnage après un plan de coupe ? Reprenez son visage dans un plan précédent et le décor dans le dernier plan. Ces deux images ont servi à créer la case 6. HappyWan a reçu la planche complète comme seule référence.",
+            "sourceIds": []
+          },
+          {
+            "text": "Sur la première version du plan large, un second personnage avait hérité des traits du premier. La correction a été faite sur l’image avant l’animation. Vérifiez aussi les visages au second plan.",
+            "sourceIds": []
+          }
+        ]
+      },
+      {
+        "id": "starter",
+        "type": "prompt",
+        "heading": "Consigne pour le personnage",
+        "template": "Respecte les cadrages et les directions de regard de chaque case. Aux plans [2, 4 et 6], garde [la présentatrice] reconnaissable grâce à [ses boucles courtes et ses lunettes carrées]. Réserve ces traits à cette personne.",
+        "note": "Les deux images servent à préparer la case 6. Pour la vidéo, joignez la planche terminée en une seule référence.",
+        "sourceIds": []
+      },
+      {
+        "id": "continuation",
+        "type": "text",
+        "heading": "Réussir le raccord entre deux planches",
+        "paragraphs": [
+          {
+            "text": "Dans une démo produit, vous pouvez passer d’un gros plan sur la main à un plan large sur la présentatrice. Choisissez un point de contact. Gardez-le au même endroit dans les deux cadres, puis utilisez le nouvel angle pour montrer le résultat.",
+            "sourceIds": []
+          },
+          {
+            "text": "La première image du plan 7 est plus serrée que la dernière du plan 6. Sur les planches, l’écart se remarque peu. À la lecture, ça saute. Passer du plan 5 au 7 supprime la répétition du gros plan.",
+            "sourceIds": []
+          }
+        ]
+      },
+      {
+        "id": "second-brief",
+        "type": "prompt",
+        "heading": "Consigne pour le raccord",
+        "template": "Termine le plan 6 sur [la main qui soulève le couvercle]. Reprends ce détail au même endroit et à la même échelle au plan 7. [Recule] pour révéler [le contenu de la boîte].",
+        "note": "Faites démarrer le mouvement au plan 7. Vous pourrez alors retirer le plan 6 si les cadrages raccordent mal.",
+        "sourceIds": []
+      },
+      {
+        "id": "clock",
+        "type": "text",
+        "heading": "Un prompt vidéo à adapter à vos planches",
+        "paragraphs": [
+          {
+            "text": "Ajoutez chaque planche en référence. Numérotez les plans en continu. Pour le plan 7, on a demandé la première case de la deuxième planche à 10 s. HappyWan a coupé cinq images plus tôt, à 9,79 s. Sur une troisième planche, le plan 13 commencerait à 20 secondes.",
+            "sourceIds": []
+          }
+        ]
+      },
+      {
+        "id": "board-times",
+        "type": "comparison",
+        "heading": "Raccord entre les planches 1 et 2",
+        "columns": [
+          "Temps dans la vidéo",
+          "Référence",
+          "Case",
+          "Plan"
+        ],
+        "rows": [
+          [
+            "8–10 s",
+            "Image 1",
+            "6",
+            "6"
+          ],
+          [
+            "10–12 s",
+            "Image 2",
+            "1",
+            "7"
+          ],
+          [
+            "12–13,5 s",
+            "Image 2",
+            "2",
+            "8"
+          ]
+        ]
+      },
+      {
+        "id": "bridge",
+        "type": "prompt",
+        "heading": "Prompt vidéo",
+        "template": "Crée une vidéo de 20 s en 9:16. Lis chaque planche de gauche à droite, puis de haut en bas. Respecte les cadrages et les regards. Un plan plein écran par case. Masque la grille.\nImage 1 · plans 1 à 6 · débuts des plans à 0 · 2 · 3,5 · 5 · 6,5 · 8 s.\nImage 2 · plans 7 à 12 · débuts des plans à 10 · 12 · 13,5 · 15 · 16,5 · 18 s.\n\nAux plans [2, 4 et 6], garde [la présentatrice] reconnaissable grâce à [ses boucles courtes et ses lunettes carrées]. Réserve ces traits à cette personne.\n\n[10–12 s · Image 2, case 1] Plan 7. Reprends [la main qui soulève le couvercle] du plan 6 au même endroit et à la même échelle. [Recule] pour révéler [le contenu de la boîte].",
+        "note": "Si le modèle accepte seulement une image de départ, recadrez chaque case et assemblez les clips au montage.",
+        "sourceIds": [
+          "grid-guide"
+        ]
+      },
+      {
+        "id": "models",
+        "type": "text",
+        "heading": "Quel modèle vidéo accepte un storyboard ?",
+        "paragraphs": [
+          {
+            "spans": [
+              {
+                "text": "HappyWan",
+                "href": "/fr/modeles/happywan"
+              },
+              {
+                "text": " a généré les deux vidéos ci-dessus. Ajoutez la planche aux références et laissez vide le champ de l’image de départ."
+              }
+            ],
+            "sourceIds": [
+              "happywan-fr",
+              "grid-guide"
+            ]
+          },
+          {
+            "spans": [
+              {
+                "text": "Seedance 2.5",
+                "href": "/fr/modeles/seedance-2-5"
+              },
+              {
+                "text": " peut suivre l’ordre de la planche avec une image séparée pour le personnage. "
+              },
+              {
+                "text": "Voir l’exemple de BytePlus",
+                "href": "https://ai.byteplus.com/resources/storyboard-to-video-seedance-2-5?lang=en"
+              },
+              {
+                "text": "."
+              }
+            ],
+            "sourceIds": [
+              "seedance-fr",
+              "seed-grid"
+            ]
+          },
+          {
+            "spans": [
+              {
+                "text": "Une démo produit à préparer ? "
+              },
+              {
+                "text": "Voir une pub de 10 s créée avec Seedance 2.0 Fast et sa planche",
+                "href": "https://maxvideoai.com/video/seedance-2-0-fast-storyboard-to-video-vertical-tech-ad-example-46cfbb66"
+              },
+              {
+                "text": "."
+              }
+            ],
+            "sourceIds": [
+              "seed-ad"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "render",
+        "type": "steps",
+        "heading": "Avant de générer la vidéo",
+        "note": "Le 25 décembre 2026, les deux planches ont coûté 0,27 $US chacune et la vidéo de 20 s a coûté 1,60 $US. Total de 2,14 $US hors son et montage.",
+        "steps": [
+          {
+            "title": "Vérifiez les fichiers.",
+            "body": "Si la grille apparaît dans la vidéo, placez la planche dans les références et laissez vide le champ de l’image de départ."
+          },
+          {
+            "title": "Relisez la dernière ligne.",
+            "body": "Vérifiez que le dernier plan est complet et que le modèle accepte la durée totale."
+          },
+          {
+            "title": "Vérifiez le devis.",
+            "body": "Les deux essais ont été réalisés en 480p sans son. Vérifiez vos réglages avant de confirmer."
+          }
+        ]
+      },
+      {
+        "id": "recovery",
+        "type": "text",
+        "heading": "Si Create ne reconnaît pas une planche",
+        "paragraphs": [
+          {
+            "text": "Ajoutez à nouveau les deux PNG dans l’ordre et contrôlez l’aperçu. Pour cet essai, la réimportation des fichiers via le connecteur MaxVideoAI a permis d’obtenir le devis.",
+            "sourceIds": []
+          }
+        ]
+      },
+      {
+        "id": "trim",
+        "type": "text",
+        "heading": "Corriger une saute sans relancer le rendu",
+        "paragraphs": [
+          {
+            "text": "Le gros plan change d’échelle entre les plans 6 et 7. Comparez avec le passage direct du plan 5 au plan 7.",
+            "sourceIds": []
+          },
+          {
+            "text": "Amorcez le mouvement dans le plan 7 pour garder la possibilité de supprimer le 6. Si les deux sont indispensables, essayez de raccourcir le début du 7.",
+            "sourceIds": []
+          },
+          {
+            "text": "Les douze plans apparaissent dans l’ordre. Le plan 7 commence à 9,79 s, cinq images en avance à 24 i/s. Recalez la coupe au montage si elle doit tomber sur un temps précis.",
+            "sourceIds": []
+          }
+        ]
+      },
+      {
+        "id": "maker",
+        "type": "text",
+        "heading": "Vous avez déjà vos planches ?",
+        "paragraphs": [
+          {
+            "spans": [
+              {
+                "text": "Vos dessins, vos photos ou vos planches créées dans "
+              },
+              {
+                "text": "ChatGPT",
+                "href": "https://help.openai.com/en/articles/11084440-chatgpt-images-faq"
+              },
+              {
+                "text": " conviennent. Pour une séquence plus longue, "
+              },
+              {
+                "text": "Storyboard Maker",
+                "href": "/fr/outils/storyboard"
+              },
+              {
+                "text": " reprend la planche précédente en référence et réunit les minutages des plans."
+              }
+            ],
+            "sourceIds": [
+              "chatgpt-images",
+              "storyboard-fr"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "try",
+        "type": "conclusion",
+        "heading": "Essayer dans Storyboard Maker",
+        "paragraphs": [
+          "Choisissez deux planches et vérifiez le découpage avec Milo. Ajoutez les plans à la timeline. Vérifiez le prix de chaque image. Enregistrez le premier PNG avant de passer à la planche suivante. Relisez le prompt complet et contrôlez les deux références avant de valider le devis vidéo séparé."
+        ],
+        "cta": {
+          "label": "Ouvrir Storyboard Maker",
+          "href": "/app/tools/storyboard?lang=fr&target=happywan"
+        }
+      }
+    ]
+  },
+  "sources": [
+    {
+      "id": "storyboard-en",
+      "title": "AI Storyboard Maker for Video | MaxVideoAI",
+      "publisher": "MaxVideoAI",
+      "url": "https://maxvideoai.com/tools/storyboard",
+      "retrievedAt": "2026-12-24"
+    },
+    {
+      "id": "happywan-en",
+      "title": "HappyWan | AI Video Generator & Editing | MaxVideoAI",
+      "publisher": "MaxVideoAI",
+      "url": "https://maxvideoai.com/models/happywan",
+      "retrievedAt": "2026-12-24"
+    },
+    {
+      "id": "storyboard-fr",
+      "title": "Générateur de storyboard IA pour la vidéo | MaxVideoAI",
+      "publisher": "MaxVideoAI",
+      "url": "https://maxvideoai.com/fr/outils/storyboard",
+      "retrievedAt": "2026-12-24"
+    },
+    {
+      "id": "happywan-fr",
+      "title": "HappyWan | Générateur et éditeur vidéo IA | MaxVideoAI",
+      "publisher": "MaxVideoAI",
+      "url": "https://maxvideoai.com/fr/modeles/happywan",
+      "retrievedAt": "2026-12-24"
+    },
+    {
+      "id": "storyboard-es",
+      "title": "Generador de storyboard con IA para video | MaxVideoAI",
+      "publisher": "MaxVideoAI",
+      "url": "https://maxvideoai.com/es/herramientas/storyboard",
+      "retrievedAt": "2026-12-24"
+    },
+    {
+      "id": "happywan-es",
+      "title": "HappyWan | Generador y editor de video IA | MaxVideoAI",
+      "publisher": "MaxVideoAI",
+      "url": "https://maxvideoai.com/es/modelos/happywan",
+      "retrievedAt": "2026-12-24"
+    },
+    {
+      "id": "chatgpt-images",
+      "title": "Images in ChatGPT",
+      "publisher": "OpenAI",
+      "url": "https://help.openai.com/en/articles/11084440-chatgpt-images-faq",
+      "retrievedAt": "2026-12-25"
+    },
+    {
+      "id": "grid-guide",
+      "title": "HappyWan video generation prompt writing and reference guide",
+      "publisher": "Alibaba Cloud",
+      "url": "https://www.alibabacloud.com/help/en/model-studio/happywan-video-generation-prompt-guide",
+      "retrievedAt": "2026-12-25"
+    },
+    {
+      "id": "seed-grid",
+      "title": "Turn a Storyboard into a Consistent Video with Seedance 2.5",
+      "publisher": "BytePlus",
+      "url": "https://ai.byteplus.com/resources/storyboard-to-video-seedance-2-5?lang=en",
+      "retrievedAt": "2026-12-25"
+    },
+    {
+      "id": "seed-ad",
+      "title": "Seedance 2.0 Fast storyboard-to-video vertical tech ad example",
+      "publisher": "MaxVideoAI",
+      "url": "https://maxvideoai.com/video/seedance-2-0-fast-storyboard-to-video-vertical-tech-ad-example-46cfbb66",
+      "retrievedAt": "2026-12-25"
+    },
+    {
+      "id": "seedance-en",
+      "title": "Seedance 2.5",
+      "publisher": "MaxVideoAI",
+      "url": "https://maxvideoai.com/models/seedance-2-5",
+      "retrievedAt": "2026-12-25"
+    },
+    {
+      "id": "seedance-fr",
+      "title": "Seedance 2.5",
+      "publisher": "MaxVideoAI",
+      "url": "https://maxvideoai.com/fr/modeles/seedance-2-5",
+      "retrievedAt": "2026-12-25"
+    },
+    {
+      "id": "seedance-es",
+      "title": "Seedance 2.5",
+      "publisher": "MaxVideoAI",
+      "url": "https://maxvideoai.com/es/modelos/seedance-2-5",
+      "retrievedAt": "2026-12-25"
+    }
+  ],
+  "assets": [
+    {
+      "id": "pit-stop-board",
+      "kind": "generated-illustration",
+      "width": 1366,
+      "height": 1152,
+      "sha256": "7f476d2c6d9c11d70a549f04eb63cbf2322a193b0bd63ee8b825248867e112c1",
+      "url": "https://media.maxvideoai.com/editorial/published/7f476d2c6d9c11d70a549f04eb63cbf2322a193b0bd63ee8b825248867e112c1.webp"
+    },
+    {
+      "id": "happywan-storyboard-01",
+      "kind": "generated-illustration",
+      "width": 2160,
+      "height": 2560,
+      "sha256": "db9a9f80dec381ee46c00e361a7e9fb7d70e0f87367d49778d614d16cb137ed6",
+      "url": "https://media.maxvideoai.com/editorial/published/db9a9f80dec381ee46c00e361a7e9fb7d70e0f87367d49778d614d16cb137ed6.webp"
+    },
+    {
+      "id": "happywan-storyboard-02",
+      "kind": "generated-illustration",
+      "width": 2160,
+      "height": 2560,
+      "sha256": "9592e33627a22863955dcbd1fae2e34b6b985e52f4e696d4b4a5b4f4328723c7",
+      "url": "https://media.maxvideoai.com/editorial/published/9592e33627a22863955dcbd1fae2e34b6b985e52f4e696d4b4a5b4f4328723c7.webp"
+    }
+  ]
+}
