@@ -51,6 +51,12 @@ for (const locale of locales) {
       assert.ok(lessonReading(locale, lesson).some(row => row.href === localizePathFromEnglish(locale, page)));
       assert.equal(publicPageDate('/academy/' + lesson.slug, locale), academyReviewDay(lesson.slug));
     }
+    const storyboard = lessons.find(lesson => lesson.id === '33');
+    assert.ok(storyboard);
+    assert.deepEqual(lessonReading(locale, storyboard).map(item => item.href), [
+      localizePathFromEnglish(locale, '/blog/storyboard-to-video-ai'),
+      localizePathFromEnglish(locale, '/tools/storyboard'),
+    ]);
     const character = lessons.find(lesson => lesson.id === '24');
     assert.ok(character);
     assert.equal(character.steps[0].link?.[0], localizePathFromEnglish(locale, '/tools/recast'));

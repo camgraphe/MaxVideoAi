@@ -19,6 +19,11 @@ for (const locale of locales) {
     function verify(element: React.ReactElement, ids: string[]) {
       const fragment = JSDOM.fragment(renderToStaticMarkup(element));
       assert.equal(fragment.querySelector('video'), null);
+      const article = fragment.querySelector('[data-academy-guides="article"]');
+      if (article) {
+        assert.ok(article.classList.contains('max-w-5xl'), 'Preserve the guide width on standard posts');
+        assert.ok(article.classList.contains('[.editorial-blog-page_&]:w-auto'), 'Fit inside the editorial column’s horizontal margins');
+      }
       const links = Array.from(fragment.querySelectorAll('li a'), a => a.getAttribute('href'));
       const expected = ids.flatMap(id => allowed.filter(lesson => lesson.id === id)
         .map(lesson => localizePathFromEnglish(locale, academyPath(lesson))));

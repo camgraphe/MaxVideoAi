@@ -1,6 +1,11 @@
 import { AcademyGuides } from '@/components/marketing/AcademyGuides';
 import Image from 'next/image';
 import '@/components/editorial/editorial-article.css';
+import '@/components/editorial/storyboard/study.css';
+import '@/components/editorial/storyboard/continuity.css';
+import '@/components/editorial/storyboard/prompt.css';
+import '@/components/editorial/storyboard/edits.css';
+import '@/components/editorial/storyboard/planner.css';
 import { PublicEditorialArticleView } from '@/components/editorial/PublicEditorialArticleView';
 import { Link } from '@/i18n/navigation';
 import { TextLink } from '@/components/ui/TextLink';
@@ -63,7 +68,7 @@ export function BlogPostView({
   const budgetCover = process.env.MAXVIDEOAI_PUBLIC_PAGES === 'v3' && canonicalSlug === 'ai-video-project-cost' && post.image;
   const acquisitionArticle = ['compare-ai-video-platforms', 'ai-video-project-cost'].includes(canonicalSlug);
   return (
-    <div className={post.editorial ? 'editorial-blog-page section' : `container-page section ${acquisitionArticle ? acquisitionStyles.shell : 'max-w-5xl'}${characterArticle ? ' !pt-6 sm:!pt-10' : ''}`}>
+    <div className={post.editorial ? (canonicalSlug === 'storyboard-to-video-ai' ? 'editorial-blog-page section storyboard-edition' : 'editorial-blog-page section') : `container-page section ${acquisitionArticle ? acquisitionStyles.shell : 'max-w-5xl'}${characterArticle ? ' !pt-6 sm:!pt-10' : ''}`}>
       <div className="stack-gap-lg">
         <TextLink href="/blog" className="text-sm" linkComponent={Link}>
           {articleCopy.backLink}

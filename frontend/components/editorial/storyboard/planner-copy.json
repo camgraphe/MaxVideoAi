@@ -1,0 +1,269 @@
+{
+  "en": {
+    "project": "What are you making?",
+    "ideaLabel": "Your video in one sentence",
+    "ratioLabel": "Video format",
+    "boardLabel": "Length",
+    "sizes": [
+      "6 shots · 10 s",
+      "12 shots · 20 s"
+    ],
+    "copyOne": "Copy brief for Milo",
+    "copyPair": [
+      "Copy board 1 brief",
+      "Copy board 2 brief"
+    ],
+    "copyCheck": "Preview the brief and add continuity notes",
+    "clipboardHint": "Type your idea or choose one of the three examples above to see a shot plan.",
+    "introStep": "In Storyboard Maker, ask Milo for the shot list first. Choose Use shots, check the timing and price, then save the grid with Download storyboard.",
+    "config1": "Set {ratio}, 6 shots and 10 seconds.",
+    "getPrompt": "Edit my timed prompt",
+    "sameInput": "What should stay the same from shot to shot?",
+    "sameHint": "Same jacket, lens height and lighting",
+    "written": "Save your Milo briefs and your editable HappyWan prompt together. The link opens a separate tab. Your text stays here until you copy it.",
+    "askPrompt": "Type an idea or choose an example first.",
+    "flash": "Brief copied.",
+    "performance": "Keep the critical action in one shot. AI footage can illustrate a product feature. Use real footage to substantiate a performance claim.",
+    "firstBoard": [
+      "Use these six shots to set up the change. Save the outcome for the second board.",
+      "Establish the task, the constraint and the original way of doing it. Save the product in use for board 2. Keep the comparison fair.",
+      "Make the question clear. Stop just before the missing step. Save the explanation for board 2. Flag any factual assumptions for review.",
+      "Build the expectation through framing and repetition. Keep the reveal completely outside the frame until board 2."
+    ],
+    "sampleText": "Sample idea. Replace it with your own.",
+    "oneLine": "Paste the brief into Milo, the assistant in Storyboard Maker.",
+    "twoLine": "Select 2 boards in Longer story. After the first grid, choose Next board before pasting brief 2.",
+    "pasteLine": "Milo plans the shots. HappyWan turns your finished board into video.",
+    "howToCut": [
+      "Write a cue you can find in the footage. For a tutorial, try “Cut the instant the cursor leaves the button.” Watch the last few frames before you settle on the edit.",
+      "For a demo, try “Hold from first contact until the hand lets go.” If a cut hides how the part fits, move it past the release.",
+      "For a keyboard shortcut, try “Hold until the menu appears.” Cutting when the key goes down can hide the delay you want to explain.",
+      "For a reveal, try “Cut on the last beat. Keep the wide view hidden until shot 5.” Check the background in shots 1 to 4 for anything that spoils the surprise."
+    ],
+    "howToJoin": [
+      "Plan the cut between boards around a detail you can recognise in both shots. A tutorial could end on a button press and start the next board inside the device.",
+      "Use the same camera angle twice. End the first board with the task as you do it today. Start the second with the product in place. Keep the lighting and hand position fixed so viewers can compare.",
+      "Let board one ask the question. End on an input, such as a key going down. Start board two on that same input from inside the system. Return to the player when the result appears.",
+      "End board one just before the reveal. Open the next board from a new angle that changes what the viewer thinks happened. Leave a shot free for the reaction."
+    ],
+    "saveProject": "Save my plan",
+    "configPair": "Set {ratio}, 6 shots and 10 seconds per board.",
+    "saveLabel": "Save both the Milo brief and the timed HappyWan prompt to a text file",
+    "savedHint": "Text file prepared.",
+    "emptyProject": "Your HappyWan draft is empty. Fill in the timed prompt first.",
+    "launch": "Open Storyboard Maker",
+    "ideas": [
+      [
+        "Your idea",
+        "Enter your topic or choose an example. Edit the timed prompt after you have the actual panels.",
+        "What would you like to make?",
+        "Keep the idea specific. Work back from the moment the viewer needs to understand. Use a framing change only when it reveals something useful.",
+        "Show what changes from the new viewpoint. Give the consequence room to register."
+      ],
+      [
+        "Product demo",
+        "Show the whole action from first contact to release. A cut in the middle can hide the very step a buyer needs to see.",
+        "Mount a camera on a backpack with one gloved hand.",
+        "Show the constraint first. Keep the decisive action in a single shot. Leave time to inspect the result. Flag any claim that would require real footage.",
+        "Repeat the task with the product under the same conditions. Show the decisive action in full. Flag any claim that would require real footage."
+      ],
+      [
+        "YouTube explainer",
+        "Start with a result your viewer recognises. Change the angle or the scale to show the step that normally happens out of sight.",
+        "Why is there a delay between pressing Jump and seeing the character move?",
+        "Show one clear input and its result. Identify the missing step. Use a close-up or cutaway to explain it, then return to the original angle. Flag any mechanism that needs a factual check.",
+        "Explain the missing step, then return to the original view. Flag any part of the explanation that needs a factual check."
+      ],
+      [
+        "Short film",
+        "Choose the first shot that lets the audience in on the secret. Check every earlier frame for clues that give it away.",
+        "A drummer hits the last beat and the whole city goes dark.",
+        "Build an expectation with tight framing. Keep the cause of the surprise out of the opening shots. Choose the exact shot that reveals it and leave room for a reaction.",
+        "Change what the audience thinks the opening meant. Give the reaction its own shot."
+      ]
+    ],
+    "fallback": "Text selected · ⌘C / Ctrl+C",
+    "copyBrief": "Copy prompt",
+    "templateHint": "Edit the bracketed lines to match your panels. Save the text file before closing this tab.",
+    "copied": "Copied",
+    "section": "Adapt a timed shot list to your project"
+  },
+  "fr": {
+    "project": "Que voulez-vous réaliser ?",
+    "ideaLabel": "Votre vidéo en une phrase",
+    "ratioLabel": "Format vidéo",
+    "boardLabel": "Durée",
+    "sizes": [
+      "6 plans · 10 s",
+      "12 plans · 20 s"
+    ],
+    "copyOne": "Copier le brief pour Milo",
+    "copyPair": [
+      "Brief 1 à copier",
+      "Brief 2 à copier"
+    ],
+    "copyCheck": "Lire le brief et préciser la continuité",
+    "clipboardHint": "Écrivez votre idée ou choisissez un exemple.",
+    "introStep": "Dans Storyboard Maker, demandez à Milo de préparer le découpage. Ajoutez les plans, vérifiez le minutage et le prix, puis enregistrez la planche.",
+    "config1": "Réglez {ratio}, 6 plans et 10 secondes.",
+    "getPrompt": "Voir le modèle de prompt HappyWan adapté",
+    "sameInput": "Détails à conserver d’un plan à l’autre",
+    "sameHint": "Facultatif. Un personnage, un objet, un lieu ou une direction.",
+    "written": "Enregistrez ensemble vos briefs pour Milo et votre prompt HappyWan. L’atelier s’ouvre dans un autre onglet. Le texte reste ici tant que vous ne le copiez pas.",
+    "askPrompt": "Saisissez une idée ou choisissez un exemple avant de copier.",
+    "flash": "Prêt à coller dans Milo.",
+    "performance": "Gardez le geste clé en un seul plan. Une séquence IA illustre une fonction. Pour démontrer une performance, filmez le vrai produit.",
+    "firstBoard": [
+      "Use these six shots to set up the change. Save the outcome for the second board.",
+      "Establish the task, the constraint and the original way of doing it. Save the product in use for board 2. Keep the comparison fair.",
+      "Make the question clear. Stop just before the missing step. Save the explanation for board 2. Flag any factual assumptions for review.",
+      "Build the expectation through framing and repetition. Keep the reveal completely outside the frame until board 2."
+    ],
+    "sampleText": "Exemple à remplacer par votre idée.",
+    "oneLine": "Collez le brief dans Milo, l’assistant de Storyboard Maker.",
+    "twoLine": "Choisissez deux planches dans Prolonger. Une fois la première prête, cliquez sur Planche suivante pour coller le second brief.",
+    "pasteLine": "Milo prépare le découpage. HappyWan anime la planche validée.",
+    "howToCut": [
+      "Choisissez un geste que vous retrouverez dans le fichier. Pour un tutoriel, essayez « Couper dès que le curseur quitte le bouton ». Vérifiez les dernières images au montage.",
+      "Pour une démo, gardez le geste du premier contact au retrait de la main. Si la coupe masque la fixation, décalez-la après le retrait.",
+      "Pour un raccourci clavier, gardez le plan jusqu’à l’ouverture du menu. Couper au moment où la touche s’enfonce masque le délai que vous voulez expliquer.",
+      "Pour une révélation, réservez le plan large au cinquième plan. Vérifiez que le décor des quatre premiers ne trahit rien."
+    ],
+    "howToJoin": [
+      "Préparez le raccord autour d’un détail reconnaissable des deux côtés. Un tutoriel peut passer de la pression sur un bouton à l’intérieur de l’appareil.",
+      "Gardez le même angle. Terminez la première planche avec le geste habituel. Ouvrez la seconde avec le produit en place. Conservez la lumière et la position des mains pour faciliter la comparaison.",
+      "Posez la question sur la première planche. Terminez sur la touche qui s’enfonce. Sur la seconde, reprenez ce geste depuis l’intérieur du système. Revenez au joueur pour le résultat.",
+      "Arrêtez la première planche avant la révélation. Changez d’angle pour donner un autre sens au geste précédent et réservez un plan à la réaction."
+    ],
+    "saveProject": "Enregistrer mon plan",
+    "configPair": "Réglez le format sur {ratio}, avec 6 plans et 10 secondes par planche.",
+    "saveLabel": "Enregistrer le brief pour Milo et le prompt HappyWan minuté au format texte",
+    "savedHint": "Fichier texte préparé.",
+    "emptyProject": "Le prompt HappyWan est vide. Complétez le modèle minuté.",
+    "launch": "Ouvrir Storyboard Maker",
+    "ideas": [
+      [
+        "Votre idée",
+        "Entrez votre sujet ou choisissez un exemple. Ajustez le prompt minuté une fois les cases prêtes.",
+        "Que voulez-vous montrer ?",
+        "Choose the action that makes the change clear. Let the audience see enough of the starting state to recognize the difference.",
+        "Show what changes from the new viewpoint. Give the consequence room to register."
+      ],
+      [
+        "Démo produit",
+        "Comment prouver que le produit fonctionne ? Gardez le geste décisif en un seul plan.",
+        "Peut-on fixer une caméra à son sac d’une main avec des gants ?",
+        "Show the constraint first. Keep the decisive action in a single shot. Leave time to inspect the result. Flag any claim that needs real footage.",
+        "Repeat the task with the product under the same conditions. Show the decisive action in full. Flag any claim that would require real footage."
+      ],
+      [
+        "Explication YouTube",
+        "Quelle étape échappe à une capture d’écran ? Le second angle peut la rendre visible.",
+        "Pourquoi ce délai entre la touche de saut et le mouvement à l’écran ?",
+        "Show one clear input and its result. Identify the missing step. Use a close-up or cutaway to explain it, then return to the original angle. Flag any mechanism that needs a factual check.",
+        "Explain the missing step, then return to the original view. Flag any part of the explanation that needs a factual check."
+      ],
+      [
+        "Court métrage",
+        "Choisissez quand le public apprend la vérité. Vérifiez que les premières cases préservent la surprise.",
+        "Un batteur donne son dernier coup et toutes les lumières de la ville s’éteignent.",
+        "Build an expectation with tight framing. Keep the cause of the surprise out of the opening shots. Choose the exact shot that reveals it and leave room for a reaction.",
+        "Change what the audience thinks the opening meant. Give the reaction its own shot."
+      ]
+    ],
+    "fallback": "Texte sélectionné · ⌘C / Ctrl+C",
+    "copyBrief": "Copier le modèle",
+    "templateHint": "Enregistrez vos modifications avant de fermer l’onglet.",
+    "copied": "Copié",
+    "section": "Adapter un découpage minuté à son projet"
+  },
+  "es": {
+    "project": "¿Qué quieres crear?",
+    "ideaLabel": "Tu video en una frase",
+    "ratioLabel": "Formato de video",
+    "boardLabel": "Duración",
+    "sizes": [
+      "6 planos · 10 s",
+      "12 planos · 20 s"
+    ],
+    "copyOne": "Copiar el brief para Milo",
+    "copyPair": [
+      "Copiar brief 1",
+      "Copiar brief 2"
+    ],
+    "copyCheck": "Leer el brief y definir la continuidad",
+    "clipboardHint": "Escribe tu idea o elige un ejemplo.",
+    "introStep": "En Storyboard Maker, pide a Milo la lista de planos. Añade los planos, comprueba los tiempos y el precio y descarga el tablero.",
+    "config1": "Elige {ratio}, 6 planos y 10 segundos.",
+    "getPrompt": "Ver la plantilla de HappyWan para este formato",
+    "sameInput": "Detalles que se mantienen entre planos",
+    "sameHint": "Opcional. Una persona, objeto, lugar o dirección.",
+    "written": "Guarda los briefs para Milo y el prompt editable de HappyWan en un solo archivo. La herramienta se abre en otra pestaña. El texto se queda aquí hasta que lo copies.",
+    "askPrompt": "Escribe una idea o elige un ejemplo para copiar el brief.",
+    "flash": "Listo para pegar en Milo.",
+    "performance": "Muestra la acción clave en un solo plano. Un vídeo de IA ilustra una función. Para demostrar el rendimiento, graba el producto real.",
+    "firstBoard": [
+      "Use these six shots to set up the change. Save the outcome for the second board.",
+      "Establish the task, the constraint and the original way of doing it. Save the product in use for board 2. Keep the comparison fair.",
+      "Make the question clear. Stop just before the missing step. Save the explanation for board 2. Flag any factual assumptions for review.",
+      "Build the expectation through framing and repetition. Keep the reveal completely outside the frame until board 2."
+    ],
+    "sampleText": "Sustituye el ejemplo por tu idea.",
+    "oneLine": "Pega el brief en Milo, el asistente de Storyboard Maker.",
+    "twoLine": "Elige dos tableros en Historia más larga. Cuando esté listo el primero, pulsa Siguiente tablero y pega el segundo brief.",
+    "pasteLine": "Milo planifica los planos. HappyWan convierte el guion gráfico en vídeo.",
+    "howToCut": [
+      "Elige una señal que puedas localizar en el vídeo. Para un tutorial, prueba con « Corta cuando el cursor salga del botón ». Revisa los últimos fotogramas antes de decidir.",
+      "En una demo, mantén el plano desde el primer contacto hasta que la mano suelte la pieza. Si el corte oculta el encaje, retrásalo.",
+      "Para un atajo de teclado, mantén el plano hasta que se abra el menú. Cortar al pulsar la tecla oculta el retraso que quieres explicar.",
+      "Para una revelación, reserva el plano general para el quinto plano. Revisa el fondo de los cuatro primeros por si se distingue la sorpresa."
+    ],
+    "howToJoin": [
+      "Elige un detalle que el espectador reconozca a ambos lados del corte. En un tutorial puedes pasar de pulsar un botón a ver el interior del aparato.",
+      "Repite el ángulo. Termina el primer tablero con el método habitual y abre el segundo con el producto en su sitio. Mantén la iluminación y la posición de las manos para facilitar la comparación.",
+      "Plantea la pregunta en el primer tablero y termina con la pulsación de la tecla. En el segundo, muestra ese instante desde dentro del sistema y vuelve al jugador para ver el resultado.",
+      "Cierra el primer tablero antes de la revelación. Abre el siguiente con un ángulo que cambie el sentido de la acción y reserva un plano para la reacción."
+    ],
+    "saveProject": "Guardar mi plan",
+    "configPair": "Elige {ratio}, 6 planos y 10 segundos por tablero.",
+    "saveLabel": "Guardar el brief de Milo y el prompt de HappyWan en un archivo de texto",
+    "savedHint": "Archivo de texto preparado.",
+    "emptyProject": "El prompt de HappyWan está vacío. Completa la plantilla.",
+    "launch": "Abrir Storyboard Maker",
+    "ideas": [
+      [
+        "Tu idea",
+        "Escribe tu tema o elige un ejemplo. Ajusta el prompt cuando tengas las viñetas.",
+        "¿Qué quieres mostrar?",
+        "Choose the action that makes the change clear. Let the audience see enough of the starting state to recognize the difference.",
+        "Show what changes from the new viewpoint. Give the consequence room to register."
+      ],
+      [
+        "Demo de producto",
+        "¿Qué convencería al público? Mantén la acción decisiva en una sola toma.",
+        "¿Puedes sujetar una cámara a la mochila con una mano y con guantes?",
+        "Show the constraint first. Keep the decisive action in a single shot. Leave time to inspect the result. Flag any claim that needs real footage.",
+        "Repeat the task with the product under the same conditions. Show the decisive action in full. Flag any claim that would require real footage."
+      ],
+      [
+        "Explicación para YouTube",
+        "¿Qué paso queda fuera de una captura de pantalla? Usa un segundo ángulo para mostrarlo.",
+        "¿Por qué hay un retraso entre pulsar Saltar y el movimiento en la pantalla?",
+        "Show one clear input and its result. Identify the missing step. Use a close-up or cutaway to explain it, then return to the original angle. Flag any mechanism that needs a factual check.",
+        "Explain the missing step, then return to the original view. Flag any part of the explanation that needs a factual check."
+      ],
+      [
+        "Cortometraje",
+        "Decide cuándo se revela la sorpresa. Revisa las viñetas anteriores para no anticiparla.",
+        "Un baterista da el último golpe y se apagan todas las luces de la ciudad.",
+        "Build an expectation with tight framing. Keep the cause of the surprise out of the opening shots. Choose the exact shot that reveals it and leave room for a reaction.",
+        "Change what the audience thinks the opening meant. Give the reaction its own shot."
+      ]
+    ],
+    "fallback": "Texto seleccionado · ⌘C / Ctrl+C",
+    "copyBrief": "Copiar plantilla",
+    "templateHint": "Guarda los cambios antes de cerrar esta pestaña.",
+    "copied": "Copiado",
+    "section": "Adaptar una lista de planos a tu proyecto"
+  }
+}

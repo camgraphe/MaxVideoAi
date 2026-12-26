@@ -1,0 +1,189 @@
+/* The two short directions and the video prompt share the same inline fields. */
+.sb-article .sb-bridge.sb-chapter {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.03fr);
+  column-gap: clamp(22px, 4.5vw, 65px);
+  row-gap: 17px;
+  align-items: start;
+}
+.sb-article .sb-bridge [hidden] { display: none; }
+.sb-article .sb-clock, .sb-article .sb-procedure { min-width: 0; }
+.sb-article .sb-clock h2 {
+  margin: .2em 0 .45em;
+  font: 500 clamp(28.9px, 2.6vw, 36.89px)/1.1 Georgia, "Times New Roman", serif;
+  letter-spacing: -.038em;
+  text-wrap: balance;
+}
+.sb-article .sb-clock > p {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+.sb-article .sb-clock .sb-clock-hint { color: #4d6260; margin-top: 10px; }
+.sb-article .sb-recipe, .sb-article .sb-timing-editor {
+  padding: 21px 23px;
+  border-radius: 9px;
+  background: #e7eeea;
+  color: #122c30;
+}
+.sb-article .sb-bridge .sb-recipe { background: #f5ebd6; }
+.sb-article .sb-prompt-caption, .sb-article .sb-timing-options, .sb-article .sb-prompt-picker {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px 12px;
+}
+.sb-article .sb-prompt-caption h3, .sb-article .sb-prompt-caption label {
+  margin: 0;
+  font: 680 18.36px/1.24 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  letter-spacing: -.025em;
+  color: #122c30;
+}
+.sb-article .sb-recipe pre {
+  font: 500 16.745px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: #0f302f;
+  white-space: pre-wrap;
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+  overflow: visible;
+  max-height: none;
+  padding: 0;
+  margin: 13px 0 19px;
+  border: 0;
+  background: none;
+}
+.sb-article .sb-recipe .sb-slot {
+  padding: 1px 3px;
+  border-radius: 3px;
+  color: #02534e;
+  background: #fffaf0;
+  text-decoration: underline dashed 1px;
+  text-underline-offset: .2em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  cursor: text;
+  outline-offset: 3px;
+}
+.sb-article .sb-recipe .sb-slot:focus { background: #fff3ce; outline: 2px solid #bc6e21; }
+.sb-article .sb-recipe .sb-slot:empty::before { content: attr(data-hint); color: #52716c; opacity: .72; }
+.sb-article .sb-recipe .sb-slot.sb-filled { background: #ffdf9a; color: #173633; }
+.sb-article .sb-procedure .sb-prompt-note, .sb-article .sb-timing-editor .sb-prompt-note {
+  margin: 10px 0 0;
+  font-size: 14.62px;
+  line-height: 1.45;
+  color: #4d6260;
+  text-wrap: pretty;
+}
+.sb-article .sb-prompt-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #0f302f;
+  color: white;
+  border: 1px solid #0f302f;
+  border-radius: 6px;
+  padding: .82em 1.05em;
+  min-height: 42px;
+  font: 670 14.62px/1.25 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  cursor: pointer;
+}
+.sb-article .sb-recipe .sb-prompt-button {
+  font-size: 14.11px;
+  min-height: 38px;
+  padding: .7em 1em;
+}
+.sb-article .sb-prompt-button:hover { color: white; background: #26514a; }
+.sb-article .sb-prompt-picker { gap: 4px; font-size: 13.77px; line-height: 1; }
+.sb-article .sb-prompt-picker span { color: #4d6260; margin-right: 5px; }
+.sb-article .sb-prompt-picker button {
+  padding: 7px;
+  min-width: 32px;
+  min-height: 31px;
+  font: inherit;
+  color: inherit;
+  border: 1px solid #758687;
+  background: transparent;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.sb-article .sb-prompt-picker button[aria-pressed=true] {
+  border-color: #0f302f;
+  background: #0f302f;
+  color: white;
+}
+.sb-article .sb-bridge :is(button, pre, textarea):focus-visible,
+.sb-article .sb-procedure :is(button, pre):focus-visible { outline: 2px solid #d68528; outline-offset: 3px; }
+.sb-article .sb-timing-options { margin: 17px 0 7.65px; gap: 8px; }
+.sb-article .sb-timing-options p { margin: 0; font-size: 13.09px; line-height: 1.28; font-weight: 620; color: #994220; }
+.sb-article .sb-clock-table {
+  font-size: 14.62px;
+  color: #122c30;
+  width: 100%;
+  border-collapse: collapse;
+  line-height: 1.28;
+  margin: 0;
+}
+.sb-article .sb-clock-table :is(th, td) {
+  text-align: left;
+  padding: .6em;
+  border-bottom: 1px solid #cbd2ca;
+  overflow-wrap: normal;
+  word-break: normal;
+  background: transparent;
+}
+.sb-article .sb-clock-table th { font-weight: 700; }
+.sb-article .sb-clock-table tbody tr:nth-child(2) { background: #ffe5b1; color: #122c30; font-weight: 700; }
+.sb-article .sb-prompt-shortcut, .sb-article .sb-third-note { align-self: center; }
+.sb-article .sb-prompt-shortcut button {
+  font: 650 15.47px/1.53 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  cursor: pointer;
+  background: none;
+  border: none;
+  padding: 0;
+  color: #075952;
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: .22em;
+}
+.sb-article .sb-prompt-shortcut button:hover { color: #994220; }
+.sb-article .sb-export, .sb-article .sb-timing-actions { display: flex; gap: 10px; align-items: center; }
+.sb-article .sb-export { padding-left: 8px; }
+.sb-article .sb-export .sb-prompt-button { flex: none; }
+.sb-article .sb-export small, .sb-article .sb-third-note { max-width: 265px; color: #4d6260; font-size: 12.75px; line-height: 1.32; }
+.sb-article .sb-third-note { max-width: 45ch; line-height: 1.45; }
+.sb-article .sb-timing-editor { min-width: 0; grid-column: 1 / -1; order: 1; scroll-margin-top: 90px; }
+.sb-article .sb-timing-editor textarea {
+  width: 100%;
+  min-height: 12em;
+  margin: 16px 0;
+  padding: 12px;
+  font: 15px/1.55 ui-monospace, Menlo, monospace;
+  color: #122c30;
+  background: #fbf9f4;
+  border: 1px solid #758687;
+  border-radius: 6px;
+  resize: vertical;
+}
+@media (max-width: 1050px) {
+  .sb-article .sb-clock > p, .sb-article .sb-recipe pre { font-size: 16px; }
+  .sb-article .sb-prompt-caption h3, .sb-article .sb-prompt-caption label { font-size: 17.28px; }
+  .sb-article .sb-clock-table, .sb-article .sb-procedure .sb-prompt-note { font-size: 13.76px; }
+  .sb-article .sb-prompt-picker { font-size: 13px; }
+  .sb-article .sb-prompt-button, .sb-article .sb-recipe .sb-prompt-button { font-size: 13.28px; }
+  .sb-article .sb-prompt-shortcut button { font-size: 14.56px; }
+  .sb-article .sb-export, .sb-article .sb-timing-actions { flex-wrap: wrap; }
+}
+@media (max-width: 800px) {
+  .sb-article .sb-bridge.sb-chapter { grid-template-columns: minmax(0, 1fr); row-gap: 15px; }
+  .sb-article .sb-export { padding-left: 0; }
+  .sb-article .sb-export small { max-width: none; }
+  .sb-article .sb-timing-editor { order: 0; }
+}
+@media (max-width: 710px) {
+  .sb-article .sb-recipe, .sb-article .sb-timing-editor { padding: 17px; }
+  .sb-article .sb-clock h2 { font-size: 26.56px; }
+  .sb-article .sb-clock-table { font-size: 12.64px; }
+  .sb-article .sb-clock-table :is(th, td) { padding: 8px 4px; }
+  .sb-article .sb-timing-editor textarea { font-size: 16px; }
+}
