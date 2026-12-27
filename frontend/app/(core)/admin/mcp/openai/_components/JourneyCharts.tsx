@@ -29,7 +29,7 @@ export function Activation({report:{consent,cohort,cohortLimit,window}}:{report:
         `Sur les ${number(consent.grants)} comptes ayant donné leur autorisation, ${percent(cohort.active,consent.grants)} ont utilisé un premier outil.` :
         'Aucune nouvelle autorisation dans la période.'}</p>
     </section>
-    <ReportTimeline title="Autorisations" labels={['Accordées','Dont activées']} zone="Europe/Madrid" end={window.until}
+    <ReportTimeline title="Autorisations" labels={['Accordées','Dont activées']} zone={window.utc?'UTC':'Europe/Madrid'} end={window.until}
       data={cohort.timeline.map(d=>({start:d.start,total:d.granted,part:d.active}))}/>
   </div>;
 }

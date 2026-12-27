@@ -809,6 +809,30 @@ aux consentements, aux appels, aux devis et aux rendus. `excludeAdmin=0` inclut
 les comptes internes dans la page et dans l’export JSON. Les lectures de Neon et
 de Supabase restent indépendantes en cas de panne.
 
+Les filtres `utcDay` et `utcWeek` couvrent un ou sept jours UTC terminés.
+Le paramètre `date` au format `YYYY-MM-DD` désigne le dernier jour inclus.
+La borne supérieure est le minuit UTC suivant, exclu. Une date absente, invalide
+ou non terminée sélectionne hier. Les périodes glissantes restent en heure de
+Madrid pour l’affichage. Pour le rapprochement avec OpenAI, utiliser
+`?range=utcDay&excludeAdmin=0#erreurs` et choisir la date du portail.
+Les compteurs portent sur les appels authentifiés et identifiés reçus par MCP.
+Le portail peut compter des interruptions absentes du journal serveur.
+Un échec de préparation ou de comparaison ne prouve aucun échec de rendu.
+
+La table distingue les essais internes, le code, la catégorie, le modèle
+identifié et le dernier appel en échec. La comparaison attribue un modèle
+seulement si la demande en désigne un seul sans autre modèle de base.
+Le JSON garde le regroupement historique `errors` et ajoute `failureDetails`.
+Ne pas additionner les comptes par ligne pour obtenir un total distinct.
+
+La migration Neon `117_mcp_failure_diagnostic.sql` ajoute la colonne facultative
+`diagnostic_code` aux seuls échecs d’outils. L’appliquer explicitement avant
+la livraison pour conserver les nouvelles catégories. Les lectures acceptent
+l’ancien schéma et l’écriture historique reste disponible en cas de colonne
+absente. Les catégories sont limitées par `audit-diagnostics.ts` et la base.
+Aucun texte fourni, identifiant de média, lien ou contenu brut ne doit servir
+de catégorie. Les données passées restent inchangées.
+
 Appliquer la fonction Auth de `supabase/auth/openai_plugin_consent_window.sql`
 au projet Supabase du client avant le déploiement du rapport. Le fichier ajoute
 la signature avec les exclusions et conserve l’appel historique à deux arguments. Le service reçoit temporairement des empreintes de

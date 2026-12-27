@@ -491,7 +491,7 @@ test('tool audit retains a public error code without recording private diagnosti
   assert.doesNotMatch(JSON.stringify(events), /private|https|token|failure https/);
 });
 
-test('tool audit records only the allowlisted name and success/failure projection without arguments', async () => {
+test('tool audit records only the allowlisted name, outcome and failure category without arguments', async () => {
   const events: McpAuditEvent[] = [];
   const recordEvent = async (event: McpAuditEvent) => {
     events.push(event);
@@ -574,11 +574,11 @@ test('tool audit records only the allowlisted name and success/failure projectio
     },
     {
       eventType: 'tool_call', userId: 'user-1', oauthClientId: 'client-1',
-      tool: 'calculate_project_budget', outcome: 'failure', surface: null, engineId: null, errorCode: 'PARAMETER_INVALID',
+      tool: 'calculate_project_budget', outcome: 'failure', surface: null, engineId: null, errorCode: 'PARAMETER_INVALID', diagnosticCode: 'input_shape',
     },
     {
       eventType: 'tool_call', userId: 'user-1', oauthClientId: 'client-1',
-      tool: 'compare_generation_prices', outcome: 'failure', surface: null, engineId: null, errorCode: 'PARAMETER_INVALID',
+      tool: 'compare_generation_prices', outcome: 'failure', surface: null, engineId: null, errorCode: 'PARAMETER_INVALID', diagnosticCode: 'input_shape',
     },
   ]);
   assert.doesNotMatch(JSON.stringify(events), /private|prompt|token|provider/i);
@@ -854,8 +854,10 @@ test('a comparison trace joins the recorded audit row and keeps only catalog fac
         { modelId: 'PRIVATE-MODEL', field: 'PRIVATE-FIELD', reason: 'PRIVATE-REASON' }],
     });
   };
+  const categories: unknown[] = [];
+  const targets: unknown[] = [];
   const options = deps({
-    recordEvent: async (_event, afterInsert) => { afterInsert?.('511'); return true; },
+    recordEvent: async (event, afterInsert) => { targets.push(event.engineId); categories.push(event.diagnosticCode); afterInsert?.('511'); return true; },
     runtimeCapabilities: { paidGeneration: false, referenceUploads: false, audioGeneration: false },
   });
   options.services = {
@@ -878,6 +880,7 @@ test('a comparison trace joins the recorded audit row and keeps only catalog fac
   assert.equal(logs.length, 2);
   assert.doesNotMatch(logs.join(' '), /PRIVATE-|user-1|client-1|access-token|credential/);
   const [failure, invalid] = logs.map(line => JSON.parse(line));
+  assert.deepEqual(categories,['model_constraints','resolution']);
   assert.equal(failure.auditEventId, '511');
   assert.equal(failure.reason, 'candidate_constraints');
   assert.deepEqual(failure.requestedModels, ['wan-3', null]);
@@ -888,6 +891,14 @@ test('a comparison trace joins the recorded audit row and keeps only catalog fac
   ]);
   assert.equal(invalid.reason, 'input_schema');
   assert.deepEqual(invalid.schemaFields, ['settings.resolution']);
+  for (const candidateModelIds of [['happywan'],['PRIVATE-MODEL'],['happywan','wan-3']]) {
+    const response = await handleMcpHttpRequest(protocolRequest({
+      jsonrpc:'2.0', id:11, method:'tools/call', params:{name:'compare_generation_prices',arguments:{...args,candidateModelIds}},
+    }),options);
+    assert.equal(response.status,200);
+    await readProtocolPayload(response);
+  }
+  assert.deepEqual(targets,[null,null,'happywan',null,null]);
 });
 
 test('comparison diagnostics disclose only fixed frame slot patterns and known repair fields', async () => {
@@ -1034,6 +1045,10 @@ test('Audio and budget failures expose only the affected setting and known publi
     err({type:'edit_project_line',proposalIndex:0,lineIndex:0,field:'referenceRoles'}),'REFERENCE_REQUIRED',9);
   assert.equal(budget?.mode,'ref2v');
   assert.equal(budget?.field,'referenceRoles');
+  const { diagnosticCodeFor } = await import('../frontend/src/server/agent-api/audit-diagnostics');
+  assert.equal(diagnosticCodeFor(field!), 'audio_voice');
+  assert.equal(diagnosticCodeFor(budget!), 'reference_type');
+  assert.equal(diagnosticCodeFor(invalid!), 'input_shape');
   assert.doesNotMatch(JSON.stringify({field,invalid,budget}),/PRIVATE|voice-only|female|happywan/);
   assert.equal(buildInputDiagnostic('prepare_audio_generation',audio,{},null,6),null);
   assert.equal(buildInputDiagnostic('calculate_project_budget',{},err({field:secret}),null,6),null);

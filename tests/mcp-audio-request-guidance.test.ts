@@ -59,3 +59,26 @@ test('Audio preparation identifies the exact correction without echoing private 
     });
   }
 });
+
+test('music recovery groups missing choices without inventing a mood or changing the clip length',async()=>{
+  for (const [settings,field,expected] of [
+    [{},'settings.mood', /durationSec/],
+    [{musicModel:'clip',durationSec:10},'settings.mood', /30 seconds/],
+    [{mood:'epic',musicModel:'clip',durationSec:10},'settings.durationSec', /30 seconds/],
+    [{mood:'epic'},'settings.durationSec', /whole seconds/],
+  ] as const) {
+    await assert.rejects(prepareAudioGeneration({...request, prompt:'PRIVATE_LONG_MUSIC_BRIEF', mode:'music_only',
+      engineId:getAudioPackConfig('music_only').engineId, references:[], settings},
+      {userId:'owner',clientId:'client',authMethod:'oauth',emailVerified:true},
+      {paidGenerationEnabled:()=>true,getAccountRestriction:async()=>null} as never),error=>{
+      assert.ok(error instanceof AgentApiError);
+      assert.equal(error.code,'PARAMETER_INVALID');
+      assert.equal(error.nextAction?.field,field);
+      const response=JSON.stringify([error.message,error.nextAction]);
+      assert.match(response,expected);
+      assert.doesNotMatch(response,/PRIVATE_LONG|quoteId/);
+      if(field==='settings.mood')assert.match(response,/epic/);
+      return true;
+    });
+  }
+});

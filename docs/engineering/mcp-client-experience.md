@@ -1,3 +1,21 @@
+## 27 December 2026 — Comparison and recovery checks (local)
+
+The comparison resolves owned inputs before it measures the originals required
+by each candidate. The same source can have different admission rules for
+HappyWan, Kling and other edits. See `tests/comparison-reference-checks.test.ts`
+for both callers, two or six visual guides, source timing and failed probes.
+A sound setting that agrees with fixed project audio is redundant. A conflicting
+request still needs a decision. For standalone music, recovery can identify both
+missing mood and duration so the assistant can ask a single follow-up.
+
+This change leaves the public plugin package, discovery, tool descriptions,
+schemas, scopes and widgets untouched. The local `pnpm mcp:client:check`
+measured a maximum of 1,991 UTF-8 bytes for instructions across 256 gate
+combinations. It passed 282 tests and skipped one optional package-authoring
+check because the plugin validator was unavailable. The 36 and 34 offline
+selection fixtures use the existing policy. A connected ChatGPT check of the
+deployed candidate is still pending. No generation or external review was run.
+
 ## 26 December 2026 — Recovering a completed transcription
 
 Use `result.documentId` and `result.revision` from the creator operation.

@@ -41,15 +41,15 @@ async function aggregate<T>(sql: string, params: unknown[]): Promise<T> {
   return row.result;
 }
 
-export async function loadPluginReport(range: unknown, excludeInternal = true): Promise<PluginReport> {
-  const window = reportingWindow(range);
+export async function loadPluginReport(range: unknown, excludeInternal = true, date?: unknown): Promise<PluginReport> {
+  const window = reportingWindow(range, new Date(), date);
   const { from, until } = window;
   const base = [directory.oauthClient.clientId, from, until];
   const excludeUserIds = excludeInternal ? ADMIN_EXCLUDED_USER_IDS : [];
   const usageParams = [...base, excludeUserIds];
   const [auth, activity, production] = await Promise.all([
     available('auth', () => readConsents(from, until, excludeUserIds)),
-    available('activity', () => aggregate<Activity>(ACTIVITY_SQL, usageParams)),
+    available('activity', () => aggregate<Activity>(ACTIVITY_SQL, [...usageParams, ADMIN_EXCLUDED_USER_IDS])),
     available('production', () => aggregate<Production>(PRODUCTION_SQL, usageParams)),
   ]);
   const cohortLimit = Boolean(auth && auth.members.length < auth.grants);

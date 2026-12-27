@@ -60,8 +60,8 @@ const prices: Record<string, number> = {
   "seedance-2-5": 694,
 };
 function dependencies(
-  overrides: Partial<GenerationPricingReadDependencies> = {},
-): GenerationPricingReadDependencies {
+  overrides: Partial<Parameters<typeof compareGenerationPrices>[2]> = {},
+): Parameters<typeof compareGenerationPrices>[2] {
   return {
     listPublicEngines: async () => ids.map(candidate),
     resolveMembershipPricing: async () => membership,
@@ -902,6 +902,7 @@ test('an MCP edit takes its timing from the original and a conflicting duration 
   let reads = 0;
   const deps = dependencies({
     listPublicEngines: async () => ['happywan-prime', 'happywan'].map(candidate),
+    comparisonMedia: { happyWanMedia: { video: async () => source } },
     resolveGenerationReferences: async () => [source],
     priceGeneration: async (request, tier) => {
       reads++;
@@ -952,6 +953,7 @@ test('Studio compares both HappyWan variants first for a compatible edit with ex
     studioEdit: studioEditComparisonPolicy('Which model would you recommend?'),
   }, actor, dependencies({
     listPublicEngines: async () => Object.keys(amounts).map(candidate),
+    comparisonMedia: { happyWanMedia: { video: async () => source } },
     resolveGenerationReferences: async () => [source],
     priceGeneration: async (request, tier) => {
       const priceCents = amounts[request.engineId];

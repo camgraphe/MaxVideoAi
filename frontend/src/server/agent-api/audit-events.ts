@@ -1,3 +1,4 @@
+import { isMcpDiagnosticCode, type McpDiagnosticCode } from './audit-diagnostics';
 import { query, type QueryExecutor } from '@/lib/db';
 import { ensureMcpSchema } from '@/lib/schema/mcp-schema';
 import { MCP_CLIENT_FAMILIES, type McpClientFamily } from '@/server/mcp/client-family';
@@ -12,6 +13,7 @@ export type McpAuditEvent = {
   engineId: string | null;
   errorCode: string | null;
   clientFamily?: McpClientFamily;
+  diagnosticCode?: McpDiagnosticCode;
 };
 
 export type McpAuditDeps = {
@@ -29,6 +31,7 @@ const ALLOWED_KEYS = new Set<keyof McpAuditEvent>([
   'engineId',
   'errorCode',
   'clientFamily',
+  'diagnosticCode',
 ]);
 const SENSITIVE_KEY = /prompt|email|token|secret|reference.?url|raw.?url|provider.?(?:body|response)|payment|fraud/i;
 const EVENT_TYPES = new Set<McpAuditEvent['eventType']>([
@@ -53,7 +56,9 @@ function isMcpAuditEvent(value: unknown): value is McpAuditEvent {
   const record = value as Record<string, unknown>;
   const keys = Object.keys(record);
   if (keys.some((key) => SENSITIVE_KEY.test(key) || !ALLOWED_KEYS.has(key as keyof McpAuditEvent))) return false;
-  if (keys.length !== ALLOWED_KEYS.size - (record.clientFamily === undefined ? 1 : 0)) return false;
+  if (keys.length !== ALLOWED_KEYS.size - Number(record.clientFamily === undefined) - Number(record.diagnosticCode === undefined)) return false;
+  if (record.diagnosticCode !== undefined && (record.eventType !== 'tool_call' || record.outcome !== 'failure'
+    || !isMcpDiagnosticCode(record.diagnosticCode))) return false;
   if (record.clientFamily !== undefined
     && (record.eventType !== 'connection_initialized'
       || typeof record.clientFamily !== 'string'
@@ -77,22 +82,20 @@ export async function recordMcpEvent(
   if (!isMcpAuditEvent(input)) return false;
   try {
     await deps.ensureSchema();
-    const rows = await deps.executor.query<{ id: string }>(
+    const insert = (diagnostic?: McpDiagnosticCode) => deps.executor.query<{ id: string }>(
       `INSERT INTO mcp_audit_events (
-        event_type, user_id, oauth_client_id, tool_name, outcome, surface, engine_id, error_code, client_family
-      ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)${afterInsert ? ' RETURNING id::text' : ''}`,
+        event_type, user_id, oauth_client_id, tool_name, outcome, surface, engine_id, error_code, client_family${diagnostic ? ', diagnostic_code' : ''}
+      ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9${diagnostic ? ', $10' : ''})${afterInsert ? ' RETURNING id::text' : ''}`,
       [
-        input.eventType,
-        input.userId,
-        input.oauthClientId,
-        input.tool,
-        input.outcome,
-        input.surface,
-        input.engineId,
-        input.errorCode,
-        input.clientFamily ?? null,
+        input.eventType, input.userId, input.oauthClientId, input.tool, input.outcome, input.surface,
+        input.engineId, input.errorCode, input.clientFamily ?? null, ...(diagnostic ? [diagnostic] : []),
       ]
     );
+    const rows = await insert(input.diagnosticCode).catch((error: unknown) => {
+      // Only PostgreSQL undefined_column proves the new INSERT never ran. Never retry ambiguous writes.
+      if (input.diagnosticCode && error && typeof error === 'object' && 'code' in error && error.code === '42703') return insert();
+      throw error;
+    });
     if (afterInsert && rows[0] && /^[1-9][0-9]{0,18}$/u.test(rows[0].id)) {
       try { afterInsert(rows[0].id); } catch { /* The event is already recorded. */ }
     }
