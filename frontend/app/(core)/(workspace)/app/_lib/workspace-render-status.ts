@@ -3,6 +3,7 @@ import type { JobMediaReadAccess } from '@/lib/media-read-access';
 import { mergeVideoArtifactUrls } from '@/lib/generated-video-output-artifacts';
 import { generationStage, isStaleGenerationUpdate, mergeGenerationObservation, type GenerationObservation } from '@/lib/generation-observation';
 import { isRefundedPaymentStatus } from '@/lib/gallery-retention';
+import { getVideoFailureCodeFromSettingsSnapshot } from '@/lib/video-failure-codes';
 import { isPlaceholderMediaUrl } from '@/lib/media';
 import type { SelectedVideoPreview } from '@/lib/video-preview-group';
 import type { Job } from '@/types/jobs';
@@ -131,6 +132,8 @@ export function convertJobToLocalRender(job: Job, options: LocalRenderFromJobOpt
     currency,
     pricingSnapshot: job.pricingSnapshot,
     paymentStatus: job.paymentStatus ?? 'platform',
+    ...(normalizedStatus === 'failed'
+      ? { failureCode: getVideoFailureCodeFromSettingsSnapshot(job.settingsSnapshot) } : {}),
     failedAt:
       normalizedStatus === 'failed' && isRefundedPaymentStatus(job.paymentStatus ?? null)
         ? parsedCreated
@@ -175,6 +178,7 @@ export function applyPolledJobStatusToRender(render: LocalRender, status: Polled
     currency: status.currency ?? status.pricing?.currency ?? render.currency,
     pricingSnapshot: status.pricing ?? render.pricingSnapshot,
     paymentStatus: status.paymentStatus ?? render.paymentStatus,
+    ...(status.status === 'failed' && status.failureCode ? { failureCode: status.failureCode } : {}),
     message: status.message ?? render.message,
   };
 }
@@ -253,6 +257,8 @@ export function mergeRecentJobsIntoLocalRenders(
         observation: mergeGenerationObservation(existing.observation, converted.observation),
         etaSource: existing.etaSource ?? converted.etaSource,
         etaSeconds: existing.etaSeconds ?? converted.etaSeconds,
+        ...(converted.status === 'failed' && !converted.failureCode && existing.failureCode
+          ? { failureCode: existing.failureCode } : {}),
         localKey: existing.localKey ?? converted.localKey,
         batchId: existing.batchId ?? converted.batchId,
       };

@@ -18,6 +18,7 @@ import { WorkspaceAppShell } from './WorkspaceAppShell';
 import { WorkspaceRecentReferences } from './WorkspaceRecentReferences.client';
 import { getKlingO3AssetState, supportsKlingO3VideoToVideo } from '../_lib/kling-o3-unified-workflow';
 import { WorkspaceComposerSurface } from './WorkspaceComposerSurface';
+import { useWorkspaceRecoveryReview } from '../_hooks/useWorkspaceRecoveryReview';
 import { WorkspaceRuntimeModals } from './WorkspaceRuntimeModals';
 import type { useWorkspaceAppBootstrap } from '../_hooks/useWorkspaceAppBootstrap';
 import type { useWorkspaceAssets } from '../_hooks/useWorkspaceAssets';
@@ -293,6 +294,12 @@ export function WorkspaceAppReadyView({
     onResolutionChange: handleResolutionChange, showNotice });
   const candidateDraftControls = localSeedanceDraftPreview ? draftPreview : seedanceDraftWorkflowEnabled ? draftWorkflow : undefined;
   const draftControls = candidateDraftControls?.available ? candidateDraftControls : undefined;
+  const recovery = suspended || !settingsReady || localSeedanceDraftPreview || draftWorkflow.selected
+    ? null : renderState.recovery;
+  const review = useWorkspaceRecoveryReview({
+    failure: recovery?.failure ?? null, submitting: Boolean(recovery?.submitting),
+    generation, pricing, count: form?.iterations ?? 1, locale: uiLocale,
+  });
   if (suspended || !selectedEngine || !form) return null;
 
   return (
@@ -377,7 +384,8 @@ export function WorkspaceAppReadyView({
             referenceUploadStatus={pricing.referenceUploadStatus}
             preflight={draftWorkflow.selected ? draftWorkflow.preflight : preflight}
             composerRef={composerRef}
-            startRender={localSeedanceDraftPreview ? draftPreview.generate : draftWorkflow.selected ? draftWorkflow.generate : generation.startRender}
+            recovery={review?.notice}
+            startRender={localSeedanceDraftPreview ? draftPreview.generate : draftWorkflow.selected ? draftWorkflow.generate : review?.generate ?? generation.startRender}
             inputSchemaSummary={inputSchemaSummary}
             inputAssets={inputAssets}
             parkedCreateReferences={parkedCreateReferences}

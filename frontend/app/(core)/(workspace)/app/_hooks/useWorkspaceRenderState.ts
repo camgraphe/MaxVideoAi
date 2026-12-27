@@ -39,9 +39,11 @@ import {
   mergeRecentJobsIntoLocalRenders,
   shouldRemoveCompletedSyncedRender,
 } from '../_lib/workspace-render-status';
+import { useWorkspaceCreateFailure } from './useWorkspaceCreateFailure';
 import { STORAGE_KEYS } from '../_lib/workspace-storage';
 
 type UseWorkspaceRenderStateOptions = {
+  createSession?: { owner: string | null; clearPreview: () => void };
   recentJobs: Job[];
   engineIdByLabel: ReadonlyMap<string, string>;
   provider: ResultProvider;
@@ -56,6 +58,7 @@ type UseWorkspaceRenderStateOptions = {
 };
 
 type UseWorkspaceRenderStateResult = {
+  recovery: ReturnType<typeof useWorkspaceCreateFailure>;
   renders: LocalRender[];
   setRenders: Dispatch<SetStateAction<LocalRender[]>>;
   rendersRef: MutableRefObject<LocalRender[]>;
@@ -82,6 +85,7 @@ type UseWorkspaceRenderStateResult = {
 };
 
 export function useWorkspaceRenderState({
+  createSession,
   recentJobs,
   engineIdByLabel,
   provider,
@@ -95,6 +99,7 @@ export function useWorkspaceRenderState({
   uiLocale,
 }: UseWorkspaceRenderStateOptions): UseWorkspaceRenderStateResult {
   const [renders, setRenders] = useState<LocalRender[]>([]);
+  const recovery = useWorkspaceCreateFailure(createSession?.owner ?? null, renders, createSession?.clearPreview);
   const [selectedPreview, setSelectedPreview] = useState<SelectedVideoPreview | null>(null);
   const [activeBatchId, setActiveBatchId] = useState<string | null>(null);
   const [batchHeroes, setBatchHeroes] = useState<Record<string, string>>({});
@@ -172,6 +177,7 @@ export function useWorkspaceRenderState({
           inFlightJobs.add(render.jobId);
           try {
             const providerStatus = await getJobStatus(render.jobId);
+            if (providerStatus.jobId && providerStatus.jobId !== render.jobId) return;
             statusErrorCountsRef.current.delete(render.jobId);
             if (cancelled) return;
             const status = {
@@ -398,6 +404,7 @@ export function useWorkspaceRenderState({
   );
 
   return {
+    recovery,
     renders,
     setRenders,
     rendersRef,

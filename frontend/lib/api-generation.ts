@@ -199,6 +199,8 @@ export async function runGenerate(
       Object.assign(error, payload);
     }
     Object.assign(error, {
+      rejectedBeforeWalletReservation: response.status === 422 &&
+        response.headers.get('x-maxvideoai-wallet-disposition') === 'not-charged',
       code: translation.code,
       message: translation.message,
       originalMessage: translation.originalMessage ?? (typeof payload?.message === 'string' ? payload.message : undefined),

@@ -28,6 +28,8 @@ export type VideoGenerationReservationOptions =
 export type VideoGenerationResponse = {
   /** Server-side provenance for projecting upstream errors onto the customer API. */
   origin?: 'submission';
+  /** Only a wallet request rejected by media validation before this request could reserve funds. */
+  rejectedBeforeWalletReservation?: true;
   storedEngineId?: string;
   body: Record<string, unknown>;
   status?: number;

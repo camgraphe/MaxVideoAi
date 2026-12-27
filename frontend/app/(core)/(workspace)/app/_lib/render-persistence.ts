@@ -36,6 +36,8 @@ export type LocalRender = {
   currency?: string;
   pricingSnapshot?: PreflightResponse['pricing'] | CustomerPricingSnapshot;
   paymentStatus?: string;
+  /** Session-only diagnostic. Never hydrate or serialize it with pending drafts. */
+  failureCode?: string | null;
   failedAt?: number;
   etaSeconds?: number;
   etaLabel?: string;

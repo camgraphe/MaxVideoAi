@@ -132,6 +132,9 @@ export async function executeVideoGeneration(params: ExecuteVideoGenerationOptio
   if (!attachmentProcessing.ok) {
     if (attachmentProcessing.metric) logMetric('rejected', attachmentProcessing.metric);
     return {
+      ...(attachmentProcessing.status === 422 && walletReservation === 'reserve' &&
+        (payment.mode ?? 'wallet') === 'wallet' && !params.klingFinal && !params.seedanceWorkflow
+        ? { rejectedBeforeWalletReservation: true as const } : {}),
       body: attachmentProcessing.body,
       status: attachmentProcessing.status,
     };
