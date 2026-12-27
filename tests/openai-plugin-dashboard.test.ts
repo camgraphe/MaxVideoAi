@@ -24,3 +24,19 @@ test('the two admin entry points authorize before reading data and Auth is scope
   assert.match(sql,/REVOKE ALL[^;]+PUBLIC, anon, authenticated/);
   assert.match(sql,/GRANT EXECUTE[^;]+TO service_role/);
 });
+
+test('UTC comparison ends after the selected day, rejects partial and invalid days and preserves rolling filters', () => {
+  const now = new Date('2026-12-27T23:59:59Z');
+  const yesterday = reportingWindow('utcDay', now);
+  assert.equal(yesterday.from, '2026-12-26T00:00:00.000Z');
+  assert.equal(yesterday.until, '2026-12-27T00:00:00.000Z');
+  assert.equal(yesterday.date, '2026-12-26');
+  for (const invalid of ['2026-12-27','2026-11-31','2026-11-02','x',['2026-12-05']]) {
+    assert.deepEqual(reportingWindow('utcDay', now, invalid), yesterday);
+  }
+  const week = reportingWindow('utcWeek', now, '2026-12-23');
+  assert.equal(week.from,'2026-12-17T00:00:00.000Z');
+  assert.equal(week.until,'2026-12-24T00:00:00.000Z');
+  assert.equal(reportingWindow('utcWeek',now,'2026-11-28').from, PUBLICATION);
+  assert.equal(reportingWindow('day',now,'2026-12-09').until,now.toISOString());
+});

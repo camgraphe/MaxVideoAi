@@ -291,6 +291,17 @@ an exact requested baseline/editorial preference; price does not prove quality.
 Fewer matches return fewer options. No quote, wallet, provider job or reservation
 is created. Selection still requires live model details and a fresh exact quote.
 
+As of 2026-12-27 the candidate checks in `comparison-reference-checks.ts`
+share only measurements valid for the same originals within a single call.
+HappyWan and Prime use the same video and audio inspection. Kling tiers apply
+their own limits to the exact probe. H3 and Flux/LTX inspect the specified
+operation separately. An invalid original disqualifies the affected candidate.
+Ownership failure stops the comparison before pricing. For a requested-length
+OAuth edit with no specified duration, the comparison discloses a compatible
+output length based on the source. Kling 4 retains its optional source timing.
+The video comparison fingerprint advances to v4 so Studio can retry a
+previously rejected comparison under the new validation rules.
+
 A valid scenario with no matching model retains the existing fail-closed error,
 with `nextAction.type=generation_comparison` and `reason=no_matching_scenario`.
 It supplies bounded live mode facts from the authorized catalog. Discrete durations

@@ -174,3 +174,41 @@ test('a diagnostic can join its exact audit event even when inserts interleave o
   assert.deepEqual(ids.sort(), ['9007199254740994', '9007199254740995']);
   assert.equal(queryCount, 2);
 });
+
+test('only allowlisted diagnostics on failed tool calls enter the audit row', async () => {
+  const calls: unknown[][] = [];
+  const executor: QueryExecutor = { async query<T>(sql, params) {
+    assert.match(sql,/diagnostic_code/);
+    calls.push([...(params ?? [])]);
+    return [] as T[];
+  }};
+  const event = {eventType:'tool_call',userId:'owner',oauthClientId:'chat',tool:'prepare_audio_generation',
+    outcome:'failure',surface:null,engineId:null,errorCode:'PARAMETER_INVALID',diagnosticCode:'audio_mood'} as const;
+  const deps = {executor,ensureSchema: async()=>undefined};
+  assert.equal(await recordMcpEvent({...event,outcome:'success'},deps),false);
+  assert.equal(await recordMcpEvent({...event,diagnosticCode:'PRIVATE' as 'audio_mood'},deps),false);
+  assert.equal(await recordMcpEvent(event,deps),true);
+  assert.equal(calls.length,1);
+  assert.equal(calls[0][9],'audio_mood');
+  const { MCP_DIAGNOSTIC_CODES } = await import('../frontend/src/server/agent-api/audit-diagnostics');
+  const sql = readFileSync('neon/migrations/117_mcp_failure_diagnostic.sql','utf8');
+  assert.deepEqual([...sql.matchAll(/'([a-z_]+)'/g)].map(match=>match[1]).slice(2),[...MCP_DIAGNOSTIC_CODES]);
+});
+
+test('missing audit column allows a legacy insert once, uncertain writes never replay', async () => {
+  for (const code of ['42703','08006']) {
+    const history: number[] = [];
+    const ids: string[] = [];
+    const executor: QueryExecutor = {async query<T>(_sql,params) {
+      history.push(params?.length ?? 0);
+      if (history.length === 1) throw Object.assign(new Error('database'),{code});
+      return [{id:'19'}] as T[];
+    }};
+    const recorded = await recordMcpEvent({eventType:'tool_call',userId:'owner',oauthClientId:'chat',tool:'prepare_audio_generation',
+      outcome:'failure',surface:null,engineId:null,errorCode:'PARAMETER_INVALID',diagnosticCode:'duration'},
+      {executor,ensureSchema:async()=>undefined},id=>ids.push(id));
+    assert.equal(recorded,code==='42703');
+    assert.deepEqual(history,code==='42703'?[10,9]:[10]);
+    assert.deepEqual(ids,code==='42703'?['19']:[]);
+  }
+});

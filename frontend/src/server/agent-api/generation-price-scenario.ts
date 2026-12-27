@@ -21,6 +21,7 @@ import type { AgentPublicGenerationEngine } from './model-catalog';
 import { projectAgentModelModeDetails } from './model-details';
 import { getAgentModelEditorialSummary } from './model-editorial-policy';
 import { getAgentModelGuidance } from './model-guidance';
+import type { createComparisonReferenceChecks } from './comparison-reference-checks';
 import type { ResolvedReference } from './reference-types';
 
 export function comparisonEngine(candidate: AgentPublicGenerationEngine, input: GenerationPriceComparisonInput) {
@@ -79,6 +80,8 @@ function scenarioFailure(error: unknown, validated: boolean): ScenarioFailure {
   if (error instanceof GenerationNormalizationError) return {code: 'PARAMETER_INVALID', incompatible: true, priceLookup: false};
   if (!(error instanceof AgentApiError)) throw error;
   return {code: error.code, priceLookup: error instanceof GenerationPriceLookupError,
+    ...(!validated && error.code === 'REFERENCE_INVALID'
+      ? {validation:{field:'references',reason:'reference_invalid'}} : {}),
     incompatible: !validated && !error.retryable && ['PARAMETER_INVALID','REFERENCE_INVALID','REFERENCE_REQUIRED'].includes(error.code)};
 }
 
@@ -105,7 +108,7 @@ function resolutionOptionsByCurrency(prices: GenerationPriceOption[]): Generatio
 
 export async function priceComparisonScenario(
   scenario: Scenario, input: GenerationPriceComparisonInput, base: CanonicalGenerationRequest,
-  references: readonly ResolvedReference[], actor: GenerationActor, estimatedAt: string, deps: GenerationPricingReadDependencies,
+  referencesFor: ReturnType<typeof createComparisonReferenceChecks>, actor: GenerationActor, estimatedAt: string, deps: GenerationPricingReadDependencies,
 ): Promise<{options: GenerationPriceOption[]} | {failure: ScenarioFailure}> {
   const modelId = scenario.candidate.engine.id;
   try {
@@ -118,6 +121,7 @@ export async function priceComparisonScenario(
         throw new GenerationCapabilityError("audio");
       delete settings.audio;
     }
+    const references = await referencesFor(modelId, operation);
     const defaults: Record<string, unknown> = {
       resolution: details.resolutions.find(
         (value) => value !== "auto" && value !== "custom",
@@ -125,7 +129,13 @@ export async function priceComparisonScenario(
       aspectRatio: defaultAspectRatio(details.aspectRatios, references),
       ...klingV45GenerationDefaults(modelId, base.mode),
     };
-    if (input.studioEdit && base.mode === 'v2v') {
+    // An initial OAuth comparison can include both source-timed and requested-length
+    // edits. Use the same disclosed defaults as Studio, never replacing explicit settings.
+    if (base.mode === 'v2v' && (input.studioEdit || (actor.authMethod === 'oauth' && !scenario.baseline
+      // Like validateVideoModeCaps, preserve Kling 4's optional source timing.
+      && modelId !== 'kling-v4' && details.durationPolicy === 'requested'
+      && settings.durationSec === undefined && settings.durationOption === undefined
+      && references.some(ref => ref.role === 'source' && ref.mediaKind === 'video')))) {
       const source = references.find(ref => ref.role === 'source' && ref.mediaKind === 'video');
       defaults.aspectRatio = videoInheritsSourceFraming(candidate.engine, 'v2v') ? undefined :
         editSourceAspect(details.aspectRatios, source?.width ?? null, source?.height ?? null);

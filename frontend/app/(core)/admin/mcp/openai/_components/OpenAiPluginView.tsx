@@ -12,15 +12,17 @@ const periods: [Period,string][] = [['day','24 h'],['week','7 j'],['month','30 j
 export function OpenAiPluginView({ report }: { report:PluginReport }) {
   const { consent, activity, production, window:w, excludeInternal } = report;
   const filter = excludeInternal ? '' : '&excludeAdmin=0';
+  const calendar = w.date ? '&date='+w.date : '';
+  const format = (iso:string) => w.utc ? iso.slice(0,16).replace('T',' ') : stamp(iso);
   const jobs = production?.surfaces.reduce((sum,row)=>sum+row.ready,0);
   const launches = production?.surfaces.reduce((sum,row)=>sum+row.submitted,0);
-  const capped = Date.parse(w.until)-Date.parse(PUBLICATION)<30*86_400_000;
+  const capped = (w.utc ? Date.parse(w.maxDate)+86_400_000 : Date.parse(w.until))-Date.parse(PUBLICATION)<30*86_400_000;
   return <div className="ar-report">
     <header className="ad-heading">
       <div>
         <h1>Plugin ChatGPT</h1>
-        <p>{stamp(w.from)} – {stamp(w.until)} · Madrid ·{' '}
-          <ReportLink prefetch={false} href={`?range=${w.period}&excludeAdmin=${excludeInternal?'0':'1'}`}
+        <p>{format(w.from)} – {format(w.until)} · {w.utc?"UTC":"Madrid"} ·{' '}
+          <ReportLink prefetch={false} href={`?range=${w.period}${calendar}&excludeAdmin=${excludeInternal?'0':'1'}`}
             title={excludeInternal?'Inclure les comptes internes':'Exclure les comptes internes'}>
             {excludeInternal?'Hors admin':'Admin inclus'}
           </ReportLink>
@@ -32,10 +34,22 @@ export function OpenAiPluginView({ report }: { report:PluginReport }) {
             {id==='month' && capped?'Depuis la publication':label}
           </ReportLink>)}
         </nav>
+        <nav className="ad-switch" aria-label="Périodes UTC terminées">
+          <ReportLink aria-current={w.period==='utcDay'?'page':undefined} href={`?range=utcDay${filter}${calendar}`}>Jour UTC</ReportLink>
+          <ReportLink aria-current={w.period==='utcWeek'?'page':undefined} href={`?range=utcWeek${filter}${calendar}`}>7 j UTC</ReportLink>
+        </nav>
         <a className="ad-icon" aria-label="Télécharger le relevé JSON" title="Télécharger le relevé JSON"
-          href={`/admin/mcp/openai/export?range=${w.period}${filter}`}><ArrowDownToLine size={16}/></a>
+          href={`/admin/mcp/openai/export?range=${w.period}${filter}${calendar}`}><ArrowDownToLine size={16}/></a>
       </div>
     </header>
+    {w.utc && <form className="ar-title-actions" method="get">
+      <input type="hidden" name="range" value={w.period}/>
+      <input type="hidden" name="excludeAdmin" value={excludeInternal?'1':'0'}/>
+      <label htmlFor="plugin-date">{w.period==='utcWeek'?'Dernier jour inclus':'Jour observé'}</label>
+      <input className="ad-input" type="date" name="date" id="plugin-date" key={w.date}
+        defaultValue={w.date ?? undefined} min={PUBLICATION.slice(0,10)} max={w.maxDate} required/>
+      <button className="ad-button" type="submit">Afficher</button>
+    </form>}
     <ReportSummary items={[
       {label:'Comptes liés',value:number(consent?.linked),note:'Autorisations en cours'},
       {label:'Nouveaux comptes',value:number(consent?.newAccounts),tone:'green',note:'Inscrits puis liés sur la période'},

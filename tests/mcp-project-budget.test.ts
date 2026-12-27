@@ -676,3 +676,44 @@ test('fails closed for invalid catalog, capability, reference, quantity, pricing
   await assertError(calculateAgentProjectBudget(input([{ name: 'Mismatch', lines: [line()] }]), principal, makeDeps({ priceGeneration: async () => ({ priceCents: 2, currency: 'USD', membershipTier: 'member', pricingSnapshot: { totalCents: 1, currency: 'USD', membershipTier: 'member' } }) })), 'INTERNAL_ERROR');
   await assertError(calculateAgentProjectBudget(input([{ name: 'Overflow', lines: [line({ clipCount: 2 })] }]), principal, makeDeps({ priceGeneration: async () => ({ priceCents: Number.MAX_SAFE_INTEGER, currency: 'USD', membershipTier: 'member', pricingSnapshot: { totalCents: Number.MAX_SAFE_INTEGER, currency: 'USD', membershipTier: 'member' } }) })), 'INTERNAL_ERROR');
 });
+
+test('fixed sound accepts the matching intent only. Optional controls remain priced explicitly', async()=>{
+  for (const [engineId,fixed] of [['kling-v4',true],['luma-ray-3-2',false],['happywan',null]] as const) {
+    const deps=makeDeps({listPublicEngines:async()=>[registryCapability(engineId)]});
+    const make=(audio:boolean)=>input([{name:'Scene',lines:[line({engineId,mode:'t2v',
+      settings:{durationSec:5,resolution:'720p',aspectRatio:'16:9',audio}})]}]);
+    for (const audio of [true,false]) {
+      const request=make(audio);
+      if (fixed!=null && audio!==fixed) {
+        const before=deps.calls.length;
+        await assert.rejects(calculateAgentProjectBudget(request,principal,deps),(err:unknown)=>{
+          assert.ok(err instanceof AgentApiError);
+          assert.equal(err.nextAction?.field,'audio');
+          assert.match(err.message,/Ask before changing/);
+          return true;
+        });
+        assert.equal(deps.calls.length,before);
+      } else {
+        const result=await calculateAgentProjectBudget(request,principal,deps);
+        assert.equal(result.proposals[0].lines[0].settings.audio,fixed==null?audio:undefined);
+      }
+      assert.equal(request.proposals[0].lines[0].settings.audio,audio);
+    }
+  }
+});
+
+test('generically declared HappyWan guides require clarification and keep the other lines intact', async()=>{
+  const deps=makeDeps({listPublicEngines:async()=>[registryCapability('happywan')]});
+  const make=(role:string)=>input([{name:'Scene',lines:[line({engineId:'happywan',mode:'ref2v',referenceRoles:[role,role]})]}]);
+  await assert.rejects(calculateAgentProjectBudget(make('reference'),principal,deps),(err:unknown)=>{
+    assert.ok(err instanceof AgentApiError);
+    assert.equal(err.code,'REFERENCE_REQUIRED');
+    assert.match(err.message,/reference_image.*reference_image.*ask/);
+    assert.equal(err.nextAction?.field,'references');
+    return true;
+  });
+  assert.equal(deps.calls.length,0);
+  const result=await calculateAgentProjectBudget(make('reference_image'),principal,deps);
+  assert.equal(result.proposals[0].lines[0].referenceAssumption,'images_only');
+  assert.equal(result.proposals[0].lines[0].referenceCount,2);
+});

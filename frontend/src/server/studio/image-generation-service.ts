@@ -243,6 +243,10 @@ function createStudioVisualGenerationService(
       if(!options.enabled||input.surface!==surface) throw new AgentApiError('ENGINE_UNAVAILABLE','Studio comparisons are unavailable for this surface.');
       const comparedCatalog=await catalog();
       const result=await compareGenerationPrices(input,actor,{
+        comparisonMedia: {
+          happyWanMedia: options.referenceDependencies?.happyWanMedia,
+          klingV4MediaDependencies: options.referenceDependencies?.klingV4Media,
+        },
         listPublicEngines:async()=>comparedCatalog,resolveGenerationReferences:request=>resolvePricingReferences(request),
         resolveMembershipPricing:prepareDeps.resolveMembershipPricing??(async userId=>(await getUserMembershipStatus(userId)).pricing),
         priceGeneration:prepareDeps.priceGeneration??((request,tier,context)=>priceCanonicalGeneration(request,tier,undefined,context)),

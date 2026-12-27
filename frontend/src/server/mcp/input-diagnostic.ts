@@ -29,7 +29,7 @@ function safeField(path: readonly PropertyKey[]): string {
 export function traceInputFor(tool: string, errorCode: string | null): boolean {
   return tool === 'import_reference_files' ||
     ((tool === 'prepare_audio_generation' || tool === 'calculate_project_budget') &&
-      (errorCode === 'PARAMETER_INVALID' || errorCode === 'REFERENCE_REQUIRED'));
+      (errorCode === 'PARAMETER_INVALID' || errorCode === 'REFERENCE_REQUIRED' || errorCode === 'REFERENCE_INVALID'));
 }
 
 // Only counts, public modes and fixed schema names. Never print an argument,

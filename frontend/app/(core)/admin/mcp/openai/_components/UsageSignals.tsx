@@ -1,3 +1,4 @@
+import type { McpDiagnosticCode } from '@/server/agent-api/audit-diagnostics';
 import type { PluginReport } from '@/server/openai-plugin-analytics/types';
 import { ReportRows } from '@/components/admin/reports/ReportSummary';
 import { ReportTable } from '@/components/admin/reports/ReportTable.client';
@@ -5,6 +6,8 @@ import { number as n, percent } from './JourneyCharts';
 
 type Props = {report:PluginReport};
 const names: Record<string, string> = {
+  prepare_audio_generation:'Préparation audio',confirm_audio_generation:'Confirmation audio',
+  get_creator_tool_operation:'Suivi d’une opération',create_reference_upload_link:'Lien d’envoi de références',
   get_model_details:'Fiche modèle',list_models:'Catalogue des modèles',recommend_models:'Recommandation',
   compare_generation_prices:'Comparaison des prix',calculate_project_budget:'Budget du projet',
   prepare_generation:'Préparation',confirm_generation:'Confirmation',get_generation_status:'Suivi de génération',
@@ -13,6 +16,13 @@ const names: Record<string, string> = {
   get_studio_timeline:'Lecture du montage',edit_studio_timeline:'Modification du montage',
   prepare_studio_export:'Préparation de l’export',confirm_studio_export:'Confirmation de l’export',get_studio_export:'Suivi de l’export',
   prepare_character_builder:'Création de personnage',list_saved_characters:'Personnages enregistrés',
+};
+const diagnostics:Record<McpDiagnosticCode,string> = {
+  input_shape:'Structure des paramètres', reference_type:'Références fournies', reference_timing:'Durée des références',
+  reference_frame_rate:'Cadence vidéo', reference_size:'Taille des références', duration:'Durée', resolution:'Résolution',
+  framing:'Format', audio_toggle:'Option sonore', audio_mood:'Ambiance ou intensité', audio_variant:'Modèle audio ou tempo',
+  audio_voice:'Voix', audio_text:'Script ou paroles', price_lookup:'Calcul du tarif', model_constraints:'Contraintes des modèles',
+  model_selection:'Modèle ou mode',
 };
 const media:Record<string,string> = {image:'Image',video:'Vidéo',audio:'Audio',other:'Autre'};
 
@@ -36,10 +46,45 @@ export function Generations({report:{production:p}}:Props) {
   </>;
 }
 
-export function UsageSignals({report:{activity:a}}:Props) {
+export function UsageSignals({report:{activity:a,excludeInternal,window:w}}:Props) {
   if (!a) return <p className="ar-alert">Le journal d’utilisation est indisponible.</p>;
   const {friction:f,zeroBalance:z} = a;
+  const lastFailure = new Intl.DateTimeFormat('fr-FR',{timeZone:w.utc?'UTC':'Europe/Madrid', day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+  const rate = (errors:number, calls:number) => n(errors)+' / '+n(calls)+' · '+percent(errors,calls);
   return <>
+    <div className="ar-two">
+      <ReportRows title="Échecs par périmètre" rows={[
+        ['Hors admin',rate(a.failures-a.internalFailures,a.calls-a.internalCalls)],
+        ...(!excludeInternal ? [['Admin uniquement',rate(a.internalFailures,a.internalCalls)],['Ensemble',rate(a.failures,a.calls)]] as [string,string][] : []),
+      ]} description="Échecs sur appels reçus par MaxVideoAI. Un refus avant lancement compte aussi."/>
+      <section>
+        <h2>Comparer avec OpenAI</h2>
+        {w.utc && !excludeInternal ? <>
+          <p className="ar-note">Période UTC terminée, essais internes inclus. Le portail peut aussi compter des appels interrompus avant leur arrivée chez MaxVideoAI.</p>
+          <a className="ad-button" href={`?range=${w.period}&excludeAdmin=1&date=${w.date}#erreurs`}>
+            Isoler les appels hors admin
+          </a>
+        </> : <>
+          <p className="ar-note">Choisis la même période UTC avec les essais admin. Les appels interrompus avant leur arrivée chez MaxVideoAI peuvent manquer ici.</p>
+          <a className="ad-button" href={`?range=${w.utc?w.period:'utcDay'}&excludeAdmin=0${w.date?'&date='+w.date:''}#erreurs`}>
+            {w.utc?'Voir la période':'Voir hier'} en UTC · admin inclus
+          </a>
+        </>}
+      </section>
+    </div>
+    <div>
+      <h2>Appels bloqués ou en erreur · {n(a.failures)} sur {n(a.calls)}</h2>
+      <ReportTable label="Causes signalées" headings={['Outil','Périmètre','Erreur','Précision','Modèle','Appels','Comptes',w.utc?'Dernier · UTC':'Dernier · Madrid']}
+        searchable="Filtrer par outil, erreur ou modèle" alignLeft={[0,1,2,3,4]} limitHeight
+        empty="Aucun échec enregistré sur la période."
+        rows={a.failureDetails.map(e=>({ key:[e.tool,e.code,e.diagnostic,e.internal,e.model].join(':'),
+          values:[names[e.tool]??e.tool,e.internal?'Admin':'Hors admin',e.code==='ZERO_CREDIT_BALANCE'?'Solde à zéro avant devis':e.code==='UNKNOWN'?'Sans code':e.code,
+            e.diagnostic ? diagnostics[e.diagnostic] ?? 'Non précisée' : 'Non précisée',e.model ?? '—',e.calls,e.accounts,Date.parse(e.lastAt)],
+          display:[<span key="name" title={e.tool}>{names[e.tool]??e.tool}</span>,undefined,undefined,undefined,undefined,undefined,undefined,
+            lastFailure.format(new Date(e.lastAt))],
+        }))}/>
+      <p className="ar-note">Un compte peut figurer sur plusieurs lignes. Le modèle reste vide si la comparaison porte sur plusieurs modèles ou si le journal ne l’identifie pas.</p>
+    </div>
     <div className="ar-two">
       <ReportRows title="Dernier échec d’un outil" rows={[
         ['Comptes touchés',n(f.affected)],['Même outil réussi sous 30 min',n(f.recovered)],
@@ -66,15 +111,6 @@ export function UsageSignals({report:{activity:a}}:Props) {
       <p className="ar-note">Une vérification correspond à une consultation réussie dans les 30 minutes précédentes
         et dans la période. Le tiret indique qu’aucune lecture des droits n’est visible dans la période.
         Les données peuvent être partielles. Cette lecture ne prouve pas l’accord. Un lien créé ne prouve pas le transfert du fichier.</p>
-    </div>
-    <div>
-      <h2>Appels bloqués ou en erreur · {n(a.failures)} sur {n(a.calls)}</h2>
-      <ReportTable label="Causes signalées" headings={['Outil','Erreur','Appels','Comptes']} alignLeft={[0,1]} limitHeight
-        empty="Aucun échec enregistré sur la période."
-        rows={a.errors.map(e=>({ key:e.tool+':'+e.code,
-          values:[names[e.tool]??e.tool,e.code==='ZERO_CREDIT_BALANCE'?'Solde à zéro avant devis':e.code==='UNKNOWN'?'Sans code':e.code,e.calls,e.accounts],
-          display:[<span key="name" title={e.tool}>{names[e.tool]??e.tool}</span>],
-        }))}/>
     </div>
   </>;
 }

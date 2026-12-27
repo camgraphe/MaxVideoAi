@@ -18,6 +18,7 @@ import {
   getAgentModelEditorialSummary,
   isAgentModelRecommendationEligible,
 } from "./model-editorial-policy";
+import { createComparisonReferenceChecks, type ComparisonMediaChecks } from './comparison-reference-checks';
 import { comparisonEngine, priceComparisonScenario, videoResolutionHeight } from './generation-price-scenario';
 import { comparableVideoPrices } from './generation-price-comparable-video';
 import { getPickerRecommendations } from '@/lib/model-picker-policy';
@@ -87,14 +88,14 @@ function comparisonCandidates(input:ComparisonCatalogScope,catalog:readonly Agen
 export function generationComparisonCatalogFingerprint(input:ComparisonCatalogScope,catalog:readonly AgentPublicGenerationEngine[]):string {
   const models=comparisonCandidates(input,catalog).map(candidate=>({modelId:candidate.engine.id,engine:candidate.engine,modeCaps:candidate.modeCaps,publicModes:candidate.publicModes}))
     .sort((a,b)=>a.modelId.localeCompare(b.modelId));
-  return createHash('sha256').update(stableJson(JSON.parse(JSON.stringify({validationPolicy:input.surface === 'video' ? 'canonical-video-delivery-tiers-v3' : 'canonical-video-references-v2',surface:input.surface,mode:input.mode,...(input.operation ? {operation:input.operation}:{}),models})))).digest('hex');
+  return createHash('sha256').update(stableJson(JSON.parse(JSON.stringify({validationPolicy:input.surface === 'video' ? 'canonical-video-delivery-tiers-v4' : 'canonical-video-references-v2',surface:input.surface,mode:input.mode,...(input.operation ? {operation:input.operation}:{}),models})))).digest('hex');
 }
 
 /** Prices only: validates actual owned references and executability through the quote's canonical read seam. */
 export async function compareGenerationPrices(
   input: GenerationPriceComparisonInput,
   actor: GenerationActor,
-  deps: GenerationPricingReadDependencies,
+  deps: GenerationPricingReadDependencies & { comparisonMedia?: ComparisonMediaChecks },
 ): Promise<GenerationPriceComparison> {
   requireGenerationActor(actor);
   if (input.maxPriceCents !== undefined && (!Number.isSafeInteger(input.maxPriceCents) || input.maxPriceCents < 0))
@@ -137,16 +138,20 @@ export async function compareGenerationPrices(
     && comparisonCandidates({...input, mode: 'ref2v'}, catalog).length === 0;
   if (nativeGuidesOnly) base = envelope(input.mode, input.references);
   const resolveRefs = deps.resolveGenerationReferences ?? resolveGenerationReferencesForActor;
-  let references = base.references.length ? await resolveRefs(base, actor) : [];
+  // Preserve the named model's request normalization (e.g. ordered images and shot plans).
+  // Ownership is common. Measurements and validation are specific to each candidate.
+  const resolveOwned = (request: CanonicalGenerationRequest) => resolveRefs({ ...request, engineId: 'comparison' }, actor);
+  let references = base.references.length ? await resolveOwned(base) : [];
   if (guideIntent && !nativeGuidesOnly) {
     const images = new Set(references.filter(ref => ref.mediaKind === 'image').map(ref => ref.assetId));
     const allImages = images.size === base.references.length && references.length === images.size
       && base.references.every(ref => ref.kind === 'asset' && images.has(ref.assetId));
     if (!allImages) {
       base = envelope(input.mode, input.references);
-      references = await resolveRefs(base, actor);
+      references = await resolveOwned(base);
     }
   }
+  const referencesFor = createComparisonReferenceChecks(base, actor, references, deps.comparisonMedia);
   const membership = await deps.resolveMembershipPricing(actor.userId);
   const estimatedAt = new Date().toISOString();
   const unavailable: GenerationPriceComparison["unavailable"] = [];
@@ -194,7 +199,7 @@ export async function compareGenerationPrices(
   for (let start = 0; start < scenarios.length; start += 4) {
     const batch = scenarios.slice(start, start + 4);
     const results = await Promise.all(batch.map(scenario =>
-      priceComparisonScenario(scenario, input, base, references, actor, estimatedAt, pricingDeps)));
+      priceComparisonScenario(scenario, input, base, referencesFor, actor, estimatedAt, pricingDeps)));
     for (const [index, result] of results.entries()) {
       const scenario = batch[index];
       if ('options' in result) {

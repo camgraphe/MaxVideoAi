@@ -1,6 +1,6 @@
 import { requireAgentReferenceRights } from './reference-rights';
 import { usesReferenceMedia } from '@/lib/reference-rights';
-import { getAudioPackConfig, isElevenVoice, isMinimaxVoice } from '@/lib/audio-generation';
+import { AUDIO_MOOD_VALUES, AUDIO_LYRIA3_CLIP_MAX_DURATION_SEC, AUDIO_MIN_DURATION_SEC, AUDIO_MAX_DURATION_SEC, getAudioPackConfig, isElevenVoice, isMinimaxVoice } from '@/lib/audio-generation';
 import { audioNarrationWarning } from '@/lib/audio-narration-timing';
 import { DEFAULT_ELEVEN_VOICE_ID } from '@/lib/audio-eleven-voices';
 import { withDbTransaction, type QueryExecutor, type TransactionQueryExecutor } from '@/lib/db';
@@ -119,6 +119,9 @@ function spendingError(dependencies: PrepareAudioGenerationDependencies): AgentA
 // and fixed guidance, never raw validation messages or provider diagnostics.
 const audioCorrections = new Map<string, [string, string]>([
   ['audio_mood_required', ['settings.mood', 'Audio mood is required.']],
+  ['audio_duration_required', ['settings.durationSec', 'Set the intended duration in whole seconds using the selected variant’s settingsGuide. Ask for the length if unknown.']],
+  ['music_clip_duration_invalid', ['settings.durationSec', `The clip variant only accepts ${AUDIO_LYRIA3_CLIP_MAX_DURATION_SEC} seconds. Keep the requested length. Check list_audio_capabilities for a compatible music variant and ask before switching models.`]],
+  ['music_model_invalid', ['settings.musicModel', 'Use a musicModel available for this mode in list_audio_capabilities. Keep the requested layers and duration.']],
   ['audio_engine_mismatch', ['engineId', 'Use the engineId paired with this mode in list_audio_capabilities.']],
   ['duplicate_audio_role', ['references', 'Use each audio reference role only once.']],
   ['audio_role_mismatch', ['references', 'Use an owned video for source_video and audio for voice_sample.']],
@@ -137,7 +140,7 @@ const audioCorrections = new Map<string, [string, string]>([
   ['source_video_probe_failed', ['references', 'The source video could not be verified. Select a readable owned video.']],
 ]);
 
-function mapPreparationError(error: unknown): never {
+function mapPreparationError(error: unknown, input: PrepareAudioGenerationInput): never {
   if (error instanceof AgentApiError) throw error;
   if (error instanceof AudioGenerationError && error.status === 400) {
     const correction = audioCorrections.get(error.code);
@@ -145,7 +148,21 @@ function mapPreparationError(error: unknown): never {
       : error.field && Object.hasOwn(audioGenerationSettingsSchema.shape, error.field) ? 'settings.' + error.field : null);
     if (field) {
       const message = correction?.[1] ?? 'Check ' + field + ' against the selected variant in list_audio_capabilities. Keep the other settings.';
-      throw new AgentApiError('PARAMETER_INVALID', message, false, { type: 'revise_request', field });
+      const guidance = { type: 'revise_request', field };
+      if (error.code === 'audio_mood_required') {
+        // The assistant may carry over a stated mood. Never invent one or discard a requested length.
+        const standalone = input.mode === 'music_only' && !input.references?.some(r => r.role === 'source_video');
+        const fixed = input.settings?.musicModel === 'clip';
+        throw new AgentApiError('PARAMETER_INVALID', message, false, {
+          ...guidance, allowedValues: [...AUDIO_MOOD_VALUES],
+          guidance: 'Keep the other settings. Use the mood from the brief if clear, otherwise ask.',
+          ...(standalone && (input.settings?.durationSec == null || (fixed && input.settings.durationSec !== AUDIO_LYRIA3_CLIP_MAX_DURATION_SEC))
+            ? { durationGuidance: fixed
+              ? `Clip requires exactly ${AUDIO_LYRIA3_CLIP_MAX_DURATION_SEC} seconds. Ask before changing model or length.`
+              : `Supply settings.durationSec from the brief (${AUDIO_MIN_DURATION_SEC}–${AUDIO_MAX_DURATION_SEC} whole seconds), or ask for it together with mood.` } : {}),
+        });
+      }
+      throw new AgentApiError('PARAMETER_INVALID', message, false, guidance);
     }
   }
   const status = error && typeof error === 'object' && 'status' in error
@@ -207,7 +224,7 @@ export async function prepareAudioGenerationForActor(
             ...(voiceModel === 'qwen3-1.7b' && !referenceVoice ? { qwenVoice: 'Ryan' } : {}), ...settings, voiceModel },
     });
   } catch (error) {
-    mapPreparationError(error);
+    mapPreparationError(error, input);
   }
 
   const capabilities = dependencies.listCapabilities();
@@ -239,7 +256,7 @@ export async function prepareAudioGenerationForActor(
   try {
     prepared = await dependencies.prepareRun(audioRequestToGenerationBody(request, resolvedUrls), principal.userId);
   } catch (error) {
-    mapPreparationError(error);
+    mapPreparationError(error, input);
   }
   if (!isAudioRunCapabilityAvailable(capabilities, prepared.normalized)) {
     throw new AgentApiError('ENGINE_UNAVAILABLE', 'The selected Audio configuration is unavailable.');

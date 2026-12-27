@@ -1,5 +1,6 @@
 import { WebStandardStreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js';
 import { isIP } from 'node:net';
+import { diagnosticCodeFor } from '@/server/agent-api/audit-diagnostics';
 import { buildInputDiagnostic, traceInputFor } from '@/server/mcp/input-diagnostic';
 import { buildComparisonDiagnostic } from '@/server/mcp/comparison-diagnostic';
 import { classifyMcpClient } from '@/server/mcp/client-family';
@@ -253,11 +254,15 @@ function classifyToolError(tool: string, payload: Record<string, unknown>): stri
   return 'MCP_TOOL_ERROR';
 }
 
-function toolAuditDimensions(body: unknown): Pick<McpAuditEvent, 'surface' | 'engineId'> {
+function toolAuditDimensions(body: unknown, tool: string, failed: boolean): Pick<McpAuditEvent, 'surface' | 'engineId'> {
   const args = (body as { params?: { arguments?: Record<string, unknown> } } | null)?.params?.arguments;
   const surface = args?.surface === 'video' || args?.surface === 'image' ? args.surface : null;
-  const id = args?.engineId ?? args?.id;
-  const engineId = typeof id === 'string' && getFalEngineById(id) ? id : null;
+  // A baseline is only a comparison point. Never assign a multi-model failure to it.
+  const ids = args?.candidateModelIds;
+  const singleTarget = Array.isArray(ids) && ids.length === 1
+    && (args?.baselineModelId == null || args.baselineModelId === ids[0]) ? ids[0] : null;
+  const id = tool === 'compare_generation_prices' ? (failed ? singleTarget : null) : args?.engineId ?? args?.id;
+  const engineId = typeof id === 'string' ? getFalEngineById(id)?.id ?? null : null;
   return { surface, engineId };
 }
 
@@ -299,11 +304,19 @@ async function recordProtocolActivity(
     const failure = classifyToolError(tool, payload);
     // Keep the failed call in the audit. Detailed diagnostics would parse the rejected arguments again.
     const errorCode = failure === SDK_INPUT_LIMIT ? 'PARAMETER_INVALID' : failure;
-    const dimensions = toolAuditDimensions(body);
+    const dimensions = toolAuditDimensions(body, tool, errorCode !== null);
     const durationMs = performance.now() - startedAt;
     const traceComparison = tool === 'compare_generation_prices'
       || (tool === 'prepare_generation' && errorCode !== null
         && (errorCode === 'PARAMETER_INVALID' || dimensions.engineId === 'luma-ray-3-2'));
+    let trace: ReturnType<typeof buildComparisonDiagnostic> | ReturnType<typeof buildInputDiagnostic> = null;
+    if (failure !== SDK_INPUT_LIMIT) {
+      try {
+        if (traceComparison) trace = buildComparisonDiagnostic(tool, body, payload, errorCode);
+        else if (traceInputFor(tool, errorCode)) trace = buildInputDiagnostic(tool, body, payload, errorCode, durationMs);
+      } catch { /* Optional diagnostics must never prevent an audit event or a tool response. */ }
+    }
+    const diagnosticCode = trace && errorCode ? diagnosticCodeFor(trace) : undefined;
     await recorder({
       eventType: 'tool_call',
       userId: principal.userId,
@@ -312,12 +325,9 @@ async function recordProtocolActivity(
       outcome: toolOutcome(payload),
       ...dimensions,
       errorCode,
-    }, failure === SDK_INPUT_LIMIT ? undefined : traceComparison ? auditEventId => {
-      const trace = buildComparisonDiagnostic(tool, body, payload, errorCode);
-      console.info('[mcp:comparison]', JSON.stringify({ auditEventId, ...trace }));
-    } : traceInputFor(tool, errorCode) ? auditEventId => {
-      const trace = buildInputDiagnostic(tool, body, payload, errorCode, durationMs);
-      console.info('[mcp:input]', JSON.stringify({ auditEventId, ...trace }));
+      ...(diagnosticCode ? { diagnosticCode } : {}),
+    }, trace ? auditEventId => {
+      console.info(traceComparison ? '[mcp:comparison]' : '[mcp:input]', JSON.stringify({ auditEventId, ...trace }));
     } : undefined).catch(() => false);
   }
 }

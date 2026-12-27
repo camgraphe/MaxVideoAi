@@ -14,7 +14,7 @@ const REASONS = [
   'parameter_invalid', 'reference_invalid', 'reference_required', 'metadata_unverified',
   'dimensions_unverified', 'duration_unverified', 'duration_unsupported', 'combined_duration_exceeded',
   'size_exceeded', 'format_unsupported', 'image_aspect_ratio_unsupported', 'image_dimensions_too_small',
-  'video_dimensions_too_small',
+  'video_dimensions_too_small', 'video_frame_rate_unsupported',
 ];
 
 function record(value: unknown): Record<string, unknown> {
