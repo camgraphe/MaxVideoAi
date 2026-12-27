@@ -1,5 +1,6 @@
 import { getAnalyticsRouteContext, getSafeAnalyticsPath } from '../analytics-route';
 import { academyEntry } from './academy';
+import { queuedYoutubeValidationUrl } from './youtube-film';
 import { projectAnalyticsLandingSurface, resolveAnalyticsTouch } from './journey';
 
 type AnalyticsCampaignContext = {
@@ -129,5 +130,5 @@ export function withSafeAnalyticsPageContext(payload: Record<string, unknown>): 
     const value = payload[field];
     if (typeof value === 'string') campaignUrl.searchParams.set(parameter, value);
   }
-  return { ...rest, ...context, ...approvedCampaign(campaignUrl) };
+  return { ...rest, ...context, ...approvedCampaign(queuedYoutubeValidationUrl(campaignUrl, payload)) };
 }
