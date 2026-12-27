@@ -457,6 +457,7 @@ function normalizeHttpsUrl(value: unknown, index: number): string {
 function normalizeReference(
   value: unknown,
   index: number,
+  mode: CanonicalGenerationMode,
   orderedRole: CanonicalGenerationReferenceRole | null,
   boundRole: CanonicalGenerationReferenceRole | null,
 ): CanonicalGenerationReference {
@@ -464,6 +465,10 @@ function normalizeReference(
   assertPlainDataObject(value, field);
   const kind = normalizeToken(value.kind, `${field}.kind`);
   const role = normalizeReferenceRole(value.role, index);
+  if (mode === 'v2v' && role === 'source' && (kind === 'asset' || kind === 'https')
+    && Object.hasOwn(value, 'slot') && typeof value.slot === 'number') {
+    fail('references.source.slot', 'A v2v source video does not take a slot.');
+  }
   if (kind === 'asset') {
     if (role === boundRole) {
       assertExactFields(value, FIELD_BOUND_ASSET_FIELDS, field);
@@ -549,7 +554,7 @@ function normalizeReferences(
   const boundRole = boundMedia ? mode === 'a2v' ? 'source' : 'reference' : null;
   const nextSlots = new Map<CanonicalGenerationReferenceRole, number>();
   const references = value.map((reference, index) => {
-    const normalized = normalizeReference(reference, index, orderedRole, boundRole);
+    const normalized = normalizeReference(reference, index, mode, orderedRole, boundRole);
     if (normalized.role !== orderedRole && normalized.role !== boundRole) return normalized;
     const slot = nextSlots.get(normalized.role) ?? 0;
     nextSlots.set(normalized.role, slot + 1);
