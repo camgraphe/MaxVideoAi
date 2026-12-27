@@ -64,6 +64,7 @@ test('a checkout return reads the receipt without starting the next payment', { 
   const errors: string[] = [];
   let receipt = true;
   let spanish = false;
+  let hold: 'checkout_paused' | 'checkout_payment_pending' | null = null;
   let checks = 0;
   page.on('pageerror', err => { errors.push(err.message); console.error(err.message); });
   await page.route('**/*', async route => {
@@ -98,6 +99,9 @@ test('a checkout return reads the receipt without starting the next payment', { 
       case '/api/wallet':
         if (req.method() === 'GET') return route.fulfill({ json: { balance: 42, currency: 'USD' } });
         preparations.push(req.postDataJSON());
+        if (hold) return route.fulfill({
+          status: hold === 'checkout_paused' ? 503 : 409, json: { error: hold, code: hold },
+        });
         return route.fulfill({ json: {
           id: 'cs_test_prepared', checkoutAttemptId: 2, expiresAt: Date.now() / 1000 + 1800,
           ...(spanish ? { clientSecret: 'fixture_es', publishableKey: 'pk_test_fixture_es' } : { clientSecret: 'fixture' }),
@@ -176,5 +180,25 @@ test('a checkout return reads the receipt without starting the next payment', { 
   await page.locator('#billing-custom-amount').fill('40');
   await page.locator('#billing-custom-amount').press('Enter');
   await expect.poll(() => preparations.map(p => p.amountCents)).toEqual([1234,4000]);
+
+  await t.test('a deliberate retry rechecks the pause and the pending payment before mounting ES', async () => {
+    preparations.length = 0;
+    hold = 'checkout_paused';
+    await page.goto('https://billing.test/billing');
+    await expect(page.getByText(/Credit purchases are temporarily paused/)).toBeVisible();
+    await expect(page.locator('[data-wallet-balance]')).toHaveText('$42.00');
+    const retry = page.getByRole('button', { name: 'Try again', exact: true });
+    hold = 'checkout_payment_pending';
+    await retry.click();
+    await expect(page.getByText(/A previous payment for this amount/)).toBeVisible();
+    assert.deepEqual(await page.evaluate(() => (window as any).stripeSessions), []);
+    hold = null;
+    await retry.click();
+    await expect(page.getByText('Wallet fixture')).toBeVisible();
+    assert.deepEqual(preparations.map(p => p.mode), Array(3).fill('express_checkout'));
+    assert.deepEqual(await page.evaluate(() => (window as any).stripeSessions), [
+      { key: 'pk_test_fixture_es', clientSecret: 'fixture_es' },
+    ]);
+  });
   assert.deepEqual(errors, []);
 });

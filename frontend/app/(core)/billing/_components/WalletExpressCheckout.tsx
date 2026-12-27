@@ -258,7 +258,7 @@ export function WalletExpressCheckout({
             return;
           }
           if (checkoutSessionResult.type === 'checkout_paused' || checkoutSessionResult.type === 'checkout_payment_pending') {
-            setStatus('unavailable');
+            setStatus('error');
             setCanRetry(true);
             setMessage(checkoutSessionResult.type === 'checkout_paused'
               ? labelsRef.current.checkoutPaused : labelsRef.current.checkoutPaymentPending);
