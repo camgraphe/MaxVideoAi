@@ -21,12 +21,15 @@ export type StripeCustomerIdentity = {
   fullName: string | null;
 };
 
+type StripeCustomerScope = { id: string; livemode: boolean };
+
 type GetOrCreateWithExecutorArgs = {
   stripe: StripeCustomerClient;
   executor: QueryExecutor;
   userId: string;
   identity?: StripeCustomerIdentity | null;
   preferredLocale?: string | null;
+  stripeAccount?: StripeCustomerScope;
 };
 
 type StoredStripeCustomerRow = {
@@ -95,6 +98,7 @@ export async function getOrCreateStripeCheckoutCustomerForUserWithExecutor({
   userId,
   identity = null,
   preferredLocale = null,
+  stripeAccount,
 }: GetOrCreateWithExecutorArgs): Promise<StripeCheckoutCustomer> {
   await executor.query(`SELECT pg_advisory_xact_lock(hashtext($1)::bigint)`, [`stripe-customer:${userId}`]);
   await executor.query(
@@ -104,13 +108,17 @@ export async function getOrCreateStripeCheckoutCustomerForUserWithExecutor({
     [userId]
   );
 
-  const rows = await executor.query<StoredStripeCustomerRow>(
-    `SELECT stripe_customer_id
-     FROM profiles
-     WHERE id = $1
-     FOR UPDATE`,
-    [userId]
-  );
+  const rows = stripeAccount
+    ? await executor.query<StoredStripeCustomerRow>(
+      `SELECT stripe_customer_id FROM stripe_checkout_customers
+        WHERE user_id = $1 AND stripe_account_id = $2 AND livemode = $3
+        FOR UPDATE`,
+      [userId, stripeAccount.id, stripeAccount.livemode],
+    )
+    : await executor.query<StoredStripeCustomerRow>(
+      `SELECT stripe_customer_id FROM profiles WHERE id = $1 FOR UPDATE`,
+      [userId],
+    );
   const storedCustomerId = normalizeOptionalString(rows[0]?.stripe_customer_id);
 
   if (storedCustomerId) {
@@ -133,15 +141,19 @@ export async function getOrCreateStripeCheckoutCustomerForUserWithExecutor({
     throw new Error('Stripe returned a deleted Customer during creation');
   }
 
-  const updatedRows = await executor.query<StoredStripeCustomerRow>(
-    `UPDATE profiles
-     SET stripe_customer_id = $2,
-         synced_from_supabase = TRUE,
-         updated_at = NOW()
-     WHERE id = $1
-     RETURNING stripe_customer_id`,
-    [userId, customer.id]
-  );
+  const updatedRows = stripeAccount
+    ? await executor.query<StoredStripeCustomerRow>(
+      `INSERT INTO stripe_checkout_customers (user_id, stripe_account_id, livemode, stripe_customer_id)
+       VALUES ($1, $2, $3, $4)
+       ON CONFLICT (user_id, stripe_account_id, livemode) DO UPDATE SET stripe_customer_id = EXCLUDED.stripe_customer_id
+       RETURNING stripe_customer_id`,
+      [userId, stripeAccount.id, stripeAccount.livemode, customer.id],
+    )
+    : await executor.query<StoredStripeCustomerRow>(
+      `UPDATE profiles SET stripe_customer_id = $2, synced_from_supabase = TRUE, updated_at = NOW()
+        WHERE id = $1 RETURNING stripe_customer_id`,
+      [userId, customer.id],
+    );
   const savedCustomerId = normalizeOptionalString(updatedRows[0]?.stripe_customer_id);
   if (!savedCustomerId) {
     throw new Error('Unable to save Stripe Customer on profile');
@@ -152,7 +164,7 @@ export async function getOrCreateStripeCheckoutCustomerForUserWithExecutor({
 export async function getOrCreateStripeCheckoutCustomerForUser(
   stripe: StripeCustomerClient,
   userId: string,
-  options: { preferredLocale?: string | null } = {}
+  options: { preferredLocale?: string | null; stripeAccount?: StripeCustomerScope } = {}
 ): Promise<StripeCheckoutCustomer> {
   await ensureBillingSchema();
   const identity = await getUserIdentity(userId);
@@ -163,6 +175,7 @@ export async function getOrCreateStripeCheckoutCustomerForUser(
       userId,
       identity: identity ? { email: identity.email, fullName: identity.fullName } : null,
       preferredLocale: options.preferredLocale ?? null,
+      stripeAccount: options.stripeAccount,
     })
   );
 }

@@ -6,6 +6,7 @@ import type {
   StripeCheckout,
   StripeCheckoutExpressCheckoutElement,
   StripeCheckoutLoadActionsResult,
+  StripeConstructorOptions,
   StripeExpressCheckoutElementReadyEvent,
 } from '@stripe/stripe-js';
 import {
@@ -13,6 +14,7 @@ import {
   analyticsConsentFromUpdateEvent,
   hasAnalyticsConsentCookieInBrowser,
 } from '@/lib/analytics/consent-client';
+import { checkoutPublishableKey, loadStripeCheckoutAccount } from '@/lib/wallet/stripe-checkout-binding';
 import { readGa4CheckoutContext } from '@/lib/analytics/ga-session-browser';
 import { readWalletAnalyticsJourney } from '@/lib/analytics/journey-browser';
 import {
@@ -31,9 +33,10 @@ type StripeWithCheckoutElements = Stripe & {
 };
 
 type CheckoutSessionResult =
-  | { type: 'success'; checkoutAttemptId: number | null; clientSecret: string; sessionId: string | null; expiresAt?: number }
+  | { type: 'success'; checkoutAttemptId: number | null; clientSecret: string; sessionId: string | null; expiresAt?: number; publishableKey?: string }
   | { type: 'captcha_required'; payload: unknown }
   | { type: 'rate_limited'; payload: unknown; retryAfterSeconds: number }
+  | { type: 'checkout_paused' | 'checkout_payment_pending' }
   | { type: 'error'; error: string };
 
 const EXPRESS_CHECKOUT_READY_TIMEOUT_MS = 10_000;
@@ -60,6 +63,8 @@ type WalletExpressCheckoutProps = {
     | 'expressClosed'
     | 'expressAriaLabel'
     | 'rateLimited'
+    | 'checkoutPaused'
+    | 'checkoutPaymentPending'
   >;
   onRetryConnection?: () => void;
   onCaptchaRequired: () => void;
@@ -232,12 +237,7 @@ export function WalletExpressCheckout({
         const cachedCheckoutSession = checkoutSessionCacheRef.current.get(requestKey);
         const checkoutSessionResult =
           cachedCheckoutSession
-            ? {
-                type: 'success' as const,
-                checkoutAttemptId: cachedCheckoutSession.checkoutAttemptId,
-                clientSecret: cachedCheckoutSession.clientSecret,
-                sessionId: cachedCheckoutSession.sessionId,
-              }
+            ? { ...cachedCheckoutSession, type: 'success' as const }
             : await getCheckoutSessionResult(requestKey, analyticsJourney, ga4Context);
 
         if (cancelled) return;
@@ -257,7 +257,15 @@ export function WalletExpressCheckout({
             setMessage(formatRateLimitMessage(labelsRef.current.rateLimited, checkoutSessionResult.retryAfterSeconds));
             return;
           }
-          throw new Error(checkoutSessionResult.error);
+          if (checkoutSessionResult.type === 'checkout_paused' || checkoutSessionResult.type === 'checkout_payment_pending') {
+            setStatus('unavailable');
+            setCanRetry(true);
+            setMessage(checkoutSessionResult.type === 'checkout_paused'
+              ? labelsRef.current.checkoutPaused : labelsRef.current.checkoutPaymentPending);
+            return;
+          }
+          if (checkoutSessionResult.type === 'error') throw new Error(checkoutSessionResult.error);
+          return;
         }
         activeCheckoutAttemptId = checkoutSessionResult.checkoutAttemptId;
         activeSessionId = checkoutSessionResult.sessionId;
@@ -278,7 +286,10 @@ export function WalletExpressCheckout({
         });
 
         const stripeWaitStartedAt = window.performance.now();
-        const stripe = (await stripePromise) as StripeWithCheckoutElements | null;
+        const accountStripe = checkoutSessionResult.publishableKey
+          ? loadStripeCheckoutAccount(checkoutSessionResult.publishableKey, locale as StripeConstructorOptions['locale'])
+          : stripePromise;
+        const stripe = (await accountStripe) as StripeWithCheckoutElements | null;
         stripeJsWaitMs = Math.round(window.performance.now() - stripeWaitStartedAt);
         const initCheckout = stripe?.initCheckout ?? stripe?.initCheckoutElementsSdk;
         if (!stripe || !initCheckout || !mountRef.current || cancelled) {
@@ -356,6 +367,13 @@ export function WalletExpressCheckout({
         });
         expressElement.on('confirm', async (event) => {
           if (cancelled || confirmStartedRef.current) return;
+          if (checkoutSessionResult.expiresAt && checkoutSessionResult.expiresAt * 1000 <= Date.now()) {
+            event.paymentFailed({ reason: 'fail', message: labelsRef.current.expressError });
+            setStatus('unavailable');
+            setMessage(labelsRef.current.expressError);
+            setCanRetry(true);
+            return;
+          }
           confirmStartedRef.current = true;
           setMessage(null);
           handlersRef.current.onPaymentStarted(amountCents);
@@ -513,6 +531,9 @@ export function WalletExpressCheckout({
         }),
       });
       if (!response.ok) {
+        if (payload?.code === 'checkout_paused' || payload?.code === 'checkout_payment_pending') {
+          return { type: payload.code };
+        }
         if (payload?.captchaRequired) {
           return { type: 'captcha_required', payload };
         }
@@ -532,6 +553,8 @@ export function WalletExpressCheckout({
           : typeof payload?.client_secret === 'string'
             ? payload.client_secret
             : null;
+      const publishableKey = checkoutPublishableKey(payload?.publishableKey);
+      if (publishableKey === null) return { type: 'error', error: 'invalid_checkout_publishable_key' };
       if (!clientSecret) {
         return { type: 'error', error: 'missing_checkout_client_secret' };
       }
@@ -542,6 +565,7 @@ export function WalletExpressCheckout({
             ? payload.checkoutAttemptId
             : null,
         clientSecret,
+        publishableKey,
         sessionId: typeof payload?.id === 'string' ? payload.id : null,
         expiresAt: typeof payload?.expiresAt === 'number' ? payload.expiresAt : undefined,
       };

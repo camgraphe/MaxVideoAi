@@ -3,6 +3,8 @@ import { existsSync, readFileSync } from 'node:fs';
 import test from 'node:test';
 
 const routePath = 'frontend/app/api/stripe/webhook/route.ts';
+const requestPath = 'frontend/app/api/stripe/webhook/_lib/stripe-webhook-request.ts';
+const spanishRoutePath = 'frontend/app/api/stripe/webhook/es/route.ts';
 const eventStatePath = 'frontend/app/api/stripe/webhook/_lib/stripe-webhook-event-state.ts';
 const failedPaymentsPath = 'frontend/app/api/stripe/webhook/_lib/stripe-webhook-failed-payments.ts';
 const refundsPath = 'frontend/app/api/stripe/webhook/_lib/stripe-webhook-refunds.ts';
@@ -76,18 +78,21 @@ test('processed event replay is measurement-only and cannot mutate wallet receip
   assert.doesNotMatch(replay, /recordStripeTopup|recordMockWalletTopUp|stripe\.charges/);
 });
 
-test('Stripe webhook route owns only verification and HTTP mapping', () => {
-  assert.equal(existsSync(processorPath), true);
-  const route = readFileSync(routePath, 'utf8');
-  const lineCount = route.split('\n').length;
+test('Stripe webhook endpoints pin the merchant and share a raw-signature boundary', () => {
+  const french = readFileSync(routePath, 'utf8');
+  const spanish = readFileSync(spanishRoutePath, 'utf8');
+  const request = readFileSync(requestPath, 'utf8');
 
-  assert.ok(lineCount < 140, `route.ts must stay below 140 lines, got ${lineCount}`);
-  assert.match(route, /request\.arrayBuffer\(\)/);
-  assert.match(route, /request\.headers\.get\('stripe-signature'\)/);
-  assert.match(route, /stripe\.webhooks\.constructEvent/);
-  assert.match(route, /processStripeWebhookEvent/);
-  assert.doesNotMatch(route, /\b(?:SELECT|INSERT|UPDATE|DELETE)\b/);
-  assert.doesNotMatch(route, /sendGa4Event|recordMockWalletTopUp|withDbTransaction/);
+  assert.match(french, /merchant: 'fr'/);
+  assert.match(spanish, /merchant: 'es'/);
+  assert.match(french, /createStripeWebhookPostHandler/);
+  assert.match(spanish, /createStripeWebhookPostHandler/);
+  assert.match(request, /request\.arrayBuffer\(\)/);
+  assert.match(request, /request\.headers\.get\('stripe-signature'\)/);
+  assert.match(request, /stripe\.webhooks\.constructEvent/);
+  assert.match(request, /processStripeWebhookEvent/);
+  assert.doesNotMatch(request, /\b(?:SELECT|INSERT|UPDATE|DELETE)\b/);
+  assert.doesNotMatch(request, /sendGa4Event|recordMockWalletTopUp|withDbTransaction/);
 });
 
 test('Stripe webhook modules stay focused instead of creating a new catch-all', () => {

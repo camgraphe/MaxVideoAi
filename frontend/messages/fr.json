@@ -4008,6 +4008,8 @@
         "expressError": "Impossible d’ouvrir le paiement instantané. Vous pouvez continuer sur Stripe.",
         "expressClosed": "Fenêtre de paiement fermée. Réessayez ou continuez sur Stripe.",
         "expressAriaLabel": "Paiement express",
+        "checkoutPaused": "Les achats de crédits sont temporairement en pause. Vos crédits disponibles restent utilisables.",
+        "checkoutPaymentPending": "Un paiement précédent de ce montant attend sa confirmation. Consultez vos reçus avant de réessayer.",
         "captchaPrompt": "Vérification de sécurité requise avant le Checkout.",
         "captchaComplete": "Vérification terminée. Continuez vers le paiement.",
         "captchaError": "Vérification de sécurité indisponible. Réessayez.",

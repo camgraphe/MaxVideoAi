@@ -3,6 +3,7 @@ import { Pool } from 'pg';
 
 import { isDatabaseConfigured, withDbTransaction } from '@/lib/db';
 import { ensureBillingSchema } from '@/lib/schema';
+import type { StripeMerchant } from '@/server/stripe-merchant';
 
 let eventPool: Pool | null = null;
 let eventDatabaseUrl: string | null = null;
@@ -51,6 +52,7 @@ export async function runStripeEvent(
   dependencies: {
     ensureSchema?: typeof ensureBillingSchema;
     pool?: Pick<Pool, 'connect'>;
+    stripeMerchant?: StripeMerchant;
   } = {},
 ): Promise<StripeEventResult> {
   if (!isDatabaseConfigured()) {
@@ -59,6 +61,10 @@ export async function runStripeEvent(
   }
   // An unavailable schema/database must never be acknowledged as success.
   await (dependencies.ensureSchema ?? ensureBillingSchema)();
+  // Existing French deliveries use their original key so their committed claims still deduplicate.
+  const eventKey = dependencies.stripeMerchant === 'es'
+    ? ['es', event.livemode ? 'live' : 'test', event.id].join(':')
+    : event.id;
   return withDbTransaction(async executor => {
     await executor.query("SET LOCAL lock_timeout = '2s'");
     await executor.query("SET LOCAL statement_timeout = '5s'");
@@ -66,18 +72,18 @@ export async function runStripeEvent(
     await executor.query("SET LOCAL idle_in_transaction_session_timeout = '60s'");
     const locks = await executor.query<{ acquired: boolean }>(
       'SELECT pg_try_advisory_xact_lock(hashtextextended($1, 0)) AS acquired',
-      [`stripe-webhook-event:${event.id}`],
+      [`stripe-webhook-event:${eventKey}`],
     );
     if (!locks[0]?.acquired) throw new Error('Stripe event is still processing; retry delivery.');
 
     const inserted = await executor.query<{ event_id: string }>(
       `INSERT INTO stripe_webhook_events (event_id, event_type) VALUES ($1, $2)
        ON CONFLICT (event_id) DO NOTHING RETURNING event_id`,
-      [event.id, event.type],
+      [eventKey, event.type],
     );
     const rows = await executor.query<{ event_type: string; processed_at: Date | null }>(
       'SELECT event_type, processed_at FROM stripe_webhook_events WHERE event_id = $1 FOR UPDATE',
-      [event.id],
+      [eventKey],
     );
     const row = rows[0];
     if (!row || row.event_type !== event.type) throw new Error('Stripe event identity mismatch.');
@@ -92,7 +98,7 @@ export async function runStripeEvent(
     const marked = await executor.query<{ event_id: string }>(
       `UPDATE stripe_webhook_events SET processed_at = clock_timestamp()
        WHERE event_id = $1 RETURNING event_id`,
-      [event.id],
+      [eventKey],
     );
     if (marked.length !== 1) throw new Error('Stripe event completion was not persisted.');
     return 'handled';

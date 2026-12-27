@@ -19,9 +19,10 @@ test('a checkout return reads the receipt without starting the next payment', { 
     '@/lib/i18n/I18nProvider': "export const useI18n = () => ({ locale: 'en', t: (_, fallback) => fallback })",
     'next/navigation': 'export const useSearchParams = () => new URLSearchParams(location.search)',
     'next/link': "export default 'a'",
-    '@stripe/stripe-js': `export const loadStripe = async () => {
+    '@stripe/stripe-js': `export const loadStripe = async (key) => {
       window.stripeLoads++;
-      return { initCheckout() {
+      return { initCheckout({ clientSecret }) {
+      window.stripeSessions.push({ key, clientSecret });
       const events = {};
       return {
         loadActions: async () => ({ type: 'success', actions: {} }),
@@ -43,6 +44,7 @@ test('a checkout return reads the receipt without starting the next payment', { 
         root.render(<BillingClient initialBillingIntent={null} signedLoginRedirectTarget={null}/>);
       };
       window.stripeLoads = 0;
+      window.stripeSessions = [];
       window.renderAccount(location.hash === '#await-auth' ? null : 'first');
     `, resolveDir: resolve('frontend'), loader: 'tsx' },
     bundle: true, write: false, platform: 'browser', format: 'iife', jsx: 'automatic',
@@ -61,6 +63,7 @@ test('a checkout return reads the receipt without starting the next payment', { 
   const quotes: number[][] = [];
   const errors: string[] = [];
   let receipt = true;
+  let spanish = false;
   let checks = 0;
   page.on('pageerror', err => { errors.push(err.message); console.error(err.message); });
   await page.route('**/*', async route => {
@@ -95,7 +98,10 @@ test('a checkout return reads the receipt without starting the next payment', { 
       case '/api/wallet':
         if (req.method() === 'GET') return route.fulfill({ json: { balance: 42, currency: 'USD' } });
         preparations.push(req.postDataJSON());
-        return route.fulfill({ json: {id:'cs_test_prepared', checkoutAttemptId: 2, clientSecret:'fixture', expiresAt: Date.now()/1000+1800} });
+        return route.fulfill({ json: {
+          id: 'cs_test_prepared', checkoutAttemptId: 2, expiresAt: Date.now() / 1000 + 1800,
+          ...(spanish ? { clientSecret: 'fixture_es', publishableKey: 'pk_test_fixture_es' } : { clientSecret: 'fixture' }),
+        } });
       case '/api/checkout-events':
         return route.fulfill({ status: 204 });
       default:
@@ -120,6 +126,9 @@ test('a checkout return reads the receipt without starting the next payment', { 
   await page.getByRole('button', {name:'New top-up'}).click();
   await expect(page.getByText('Wallet fixture')).toBeVisible();
   assert.equal(await page.evaluate(() => (window as any).stripeLoads), 1);
+  assert.deepEqual(await page.evaluate(() => (window as any).stripeSessions), [
+    { key: 'pk_test_fixture', clientSecret: 'fixture' },
+  ]);
   assert.deepEqual(preparations.map(({mode,amountCents}) => [mode, amountCents]), [['express_checkout',2500]]);
   preparations.length = 0;
   receipt = false;
@@ -131,10 +140,14 @@ test('a checkout return reads the receipt without starting the next payment', { 
   await page.getByRole('button', {name:'Check again'}).click();
   await expect(page.locator('[data-status="confirmed"]')).toBeVisible();
   assert.equal(preparations.length, 0, 'a receipt recheck never starts payment');
+  spanish = true;
   await page.evaluate(() => (window as any).renderAccount('second'));
   await expect(page.locator('[data-status="confirmed"]')).toHaveCount(0);
   await expect(page.getByText('Wallet fixture')).toBeVisible();
   assert.equal(preparations.length, 1, 'another account must not inherit the previous return screen');
+  assert.deepEqual(await page.evaluate(() => (window as any).stripeSessions.at(-1)), {
+    key: 'pk_test_fixture_es', clientSecret: 'fixture_es',
+  });
   await page.evaluate(() => (window as any).renderAccount('first'));
   await expect(page.getByText('Wallet fixture')).toBeVisible();
   await expect(page.getByRole('button', {name:'New top-up'})).toHaveCount(0);

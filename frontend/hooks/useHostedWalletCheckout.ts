@@ -1,6 +1,7 @@
 'use client';
 
 import type { Stripe } from '@stripe/stripe-js';
+import { loadStripeCheckoutAccount } from '@/lib/wallet/stripe-checkout-binding';
 import { useCallback, useLayoutEffect, useMemo, useReducer, useRef, useState } from 'react';
 import type { AppLocale } from '@/i18n/locales';
 import { recordCheckoutInteractionEvent, type CheckoutInteractionSource } from '@/lib/analytics/checkout-interaction-events';
@@ -257,7 +258,9 @@ export function useHostedWalletCheckout({
       }
 
       if (result.sessionId) {
-        const stripePromise = getStripePromise();
+        const stripePromise = result.publishableKey
+          ? loadStripeCheckoutAccount(result.publishableKey, locale)
+          : getStripePromise();
         if (stripePromise) {
           const stripe = (await stripePromise) as LegacyCheckoutStripe | null;
           if (!isCurrent()) return;

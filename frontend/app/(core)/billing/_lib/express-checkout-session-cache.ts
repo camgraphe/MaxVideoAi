@@ -11,6 +11,8 @@ type CachedSession = {
   checkoutAttemptId: number | null;
   clientSecret: string;
   sessionId: string | null;
+  publishableKey?: string;
+  expiresAt?: number;
 };
 
 // Memory only: no client secrets in browser storage. Keep selection changes from

@@ -4000,6 +4000,8 @@
         "expressError": "No se pudo abrir el pago instantáneo. Puedes continuar a Stripe.",
         "expressClosed": "Ventana de pago cerrada. Inténtalo de nuevo o continúa a Stripe.",
         "expressAriaLabel": "Pago exprés",
+        "checkoutPaused": "Las compras de créditos están temporalmente en pausa. Puedes seguir usando tus créditos disponibles.",
+        "checkoutPaymentPending": "Un pago anterior por este importe está pendiente de confirmación. Consulta tus recibos antes de volver a pagar.",
         "captchaPrompt": "Verificación de seguridad requerida antes del Checkout.",
         "captchaComplete": "Verificación completada. Continúa al pago.",
         "captchaError": "Verificación de seguridad no disponible. Inténtalo de nuevo.",

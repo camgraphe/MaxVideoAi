@@ -1,6 +1,7 @@
 import { CHECKOUT_GUARD_LIMITS } from '@/server/checkout-guard-policy';
 import Stripe from 'stripe';
 import { query, withDbTransaction } from '@/lib/db';
+import type { StripeMerchant } from '@/server/stripe-merchant';
 import { recordCheckoutFailedCardAttempt, startFailedCardCooldown, type FailedCardLimit } from './stripe-webhook-failed-card-history';
 import { normalizeStripeId } from './stripe-webhook-documents';
 
@@ -63,7 +64,11 @@ async function resolveFailedTopupMetadataFromCharge(
   }
 }
 
-export async function handleChargeFailed(event: Stripe.Event, stripe: Stripe): Promise<void> {
+export async function handleChargeFailed(
+  event: Stripe.Event,
+  stripe: Stripe,
+  stripeMerchant: StripeMerchant = 'fr',
+): Promise<void> {
   if (!process.env.DATABASE_URL) return;
   const charge = event.data.object as Stripe.Charge;
   if (charge.status !== 'failed') return;
@@ -85,6 +90,7 @@ export async function handleChargeFailed(event: Stripe.Event, stripe: Stripe): P
     sourceEvent: 'charge.failed',
     eventId: event.id,
     eventCreated: event.created,
+    stripeMerchant,
     userId: metadata.userId,
   });
 
@@ -97,12 +103,17 @@ export async function handleChargeFailed(event: Stripe.Event, stripe: Stripe): P
         paymentIntentId,
         userId: metadata.userId,
       },
-      stripe
+      stripe,
+      stripeMerchant,
     );
   }
 }
 
-export async function handlePaymentIntentFailed(event: Stripe.Event, stripe: Stripe): Promise<void> {
+export async function handlePaymentIntentFailed(
+  event: Stripe.Event,
+  stripe: Stripe,
+  stripeMerchant: StripeMerchant = 'fr',
+): Promise<void> {
   if (!process.env.DATABASE_URL) return;
   const intent = event.data.object as Stripe.PaymentIntent;
   const metadata = parseFailedTopupPaymentMetadata(intent.metadata);
@@ -132,6 +143,7 @@ export async function handlePaymentIntentFailed(event: Stripe.Event, stripe: Str
     sourceEvent: 'payment_intent.payment_failed',
     eventId: event.id,
     eventCreated: event.created,
+    stripeMerchant,
     currentPaymentSucceeded,
     userId: metadata.userId,
   });
@@ -145,7 +157,8 @@ export async function handlePaymentIntentFailed(event: Stripe.Event, stripe: Str
         paymentIntentId: intent.id,
         userId: metadata.userId,
       },
-      stripe
+      stripe,
+      stripeMerchant,
     );
   }
 }
@@ -164,7 +177,8 @@ async function retrieveFailedCharge(chargeId: string, stripe: Stripe): Promise<S
 
 async function expireAccountCheckoutSessionsForFailedCards(
   input: { chargeId: string | null; checkoutAttemptId: number; limit: FailedCardLimit; paymentIntentId: string | null; userId: string },
-  stripe: Stripe
+  stripe: Stripe,
+  stripeMerchant: StripeMerchant,
 ): Promise<void> {
   if (!input.limit.limited) {
     // Preserve the existing fifth-failure protection only after confirming that
@@ -173,13 +187,14 @@ async function expireAccountCheckoutSessionsForFailedCards(
       chargeId: input.chargeId, checkoutAttemptId: input.checkoutAttemptId,
       failureCount: input.limit.failureCount, distinctCardCount: input.limit.distinctCardCount,
       paymentIntentId: input.paymentIntentId, userId: input.userId, startCooldown: true,
-    }, stripe);
+    }, stripe, stripeMerchant);
     if (!expired) return;
   }
   const attempts = await query<{ id: number | string }>(
     `SELECT id FROM checkout_attempts WHERE user_id=$1 AND stripe_checkout_session_id IS NOT NULL
+      AND COALESCE(metadata->>'stripe_merchant', 'fr') = $3
       AND (id=$2 OR created_at >= NOW()-INTERVAL '1 hour') ORDER BY id`,
-    [input.userId, input.checkoutAttemptId]
+    [input.userId, input.checkoutAttemptId, stripeMerchant]
   );
   for (const attempt of attempts) {
     const id = Number(attempt.id);
@@ -187,7 +202,7 @@ async function expireAccountCheckoutSessionsForFailedCards(
       chargeId: input.chargeId, checkoutAttemptId: id,
       failureCount: input.limit.failureCount, distinctCardCount: input.limit.distinctCardCount,
       paymentIntentId: id === input.checkoutAttemptId ? input.paymentIntentId : null, userId: input.userId,
-    }, stripe);
+    }, stripe, stripeMerchant);
   }
 }
 
@@ -209,7 +224,8 @@ async function expireCheckoutSessionForFailedCards(
     userId: string;
     startCooldown?: boolean;
   },
-  stripe: Stripe
+  stripe: Stripe,
+  stripeMerchant: StripeMerchant,
 ): Promise<boolean> {
   const attemptRows = await query<{
     outcome: string | null;
@@ -220,8 +236,9 @@ async function expireCheckoutSessionForFailedCards(
        FROM checkout_attempts
       WHERE id = $1
         AND user_id = $2
+        AND COALESCE(metadata->>'stripe_merchant', 'fr') = $3
       LIMIT 1`,
-    [checkoutAttemptId, userId]
+    [checkoutAttemptId, userId, stripeMerchant]
   );
   const attempt = attemptRows[0];
   if (!attempt?.stripe_checkout_session_id) return false;

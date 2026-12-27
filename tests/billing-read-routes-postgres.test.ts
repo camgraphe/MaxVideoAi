@@ -18,7 +18,7 @@ test('Billing GETs read only the authenticated ledger and expose database failur
   const pg = await startDisposablePostgres('billing-read-routes');
   const folder = mkdtempSync(join(tmpdir(), 'billing-get-bundle-'));
   const previousUrl = process.env.DATABASE_URL;
-  const fixture = { userId: fixtureUser as string | null, statements: [] as string[], stripeLookups: [] as string[] };
+  const fixture = { userId: fixtureUser as string | null, statements: [] as string[], stripeLookups: [] as string[], stripeInvoiceLookups: [] as Array<{ id: string; merchant: string }> };
   const globals = globalThis as typeof globalThis & { __billingReadFixture?: typeof fixture };
   globals.__billingReadFixture = fixture;
   let closeDb: (() => Promise<void>) | undefined;
@@ -57,14 +57,18 @@ test('Billing GETs read only the authenticated ledger and expose database failur
         '@/lib/supabase-ssr': `export async function getRouteAuthContext(){return {userId:globalThis.__billingReadFixture.userId};}`,
         '@/lib/db': `export * from ${JSON.stringify(dbPath)}; import * as real from ${JSON.stringify(dbPath)};
           export async function query(text, params){globalThis.__billingReadFixture.statements.push(text);return real.query(text,params);}`,
-        '@/lib/env': `export const ENV = { STRIPE_SECRET_KEY: 'sk_live_receipt_fixture' };`,
+        '@/lib/env': `export const ENV = { STRIPE_SECRET_KEY: 'sk_live_receipt_fixture', STRIPE_ES_SECRET_KEY: 'sk_live_receipt_fixture_es' };`,
         stripe: `export default class Stripe {
+          constructor(key) { this.merchant = key.endsWith('_es') ? 'es' : 'fr'; }
           paymentIntents = { retrieve: async (id) => {
             globalThis.__billingReadFixture.stripeLookups.push(id);
             if (id.startsWith('pi_test_')) throw { code: 'resource_missing', statusCode: 404 };
             return { id, latest_charge: { id: 'ch_current', receipt_url: 'https://example.com/current-receipt' } };
           } };
-          invoices = { retrieve: async (id) => ({ id, hosted_invoice_url: 'https://example.com/current-invoice' }) };
+          invoices = { retrieve: async (id) => {
+            globalThis.__billingReadFixture.stripeInvoiceLookups.push({ id, merchant: this.merchant });
+            return { id, hosted_invoice_url: 'https://example.com/' + this.merchant + '/' + id };
+          } };
           charges = { retrieve: async (id) => ({ id, receipt_url: 'https://example.com/current-receipt' }) };
         }`,
       };
@@ -223,6 +227,32 @@ test('Billing GETs read only the authenticated ledger and expose database failur
     assert.ok(fixture.stripeLookups.includes('pi_legacy'), 'unknown mode must not suppress legitimate historical receipts');
     assert.deepEqual((await pg.pool.query('SELECT * FROM app_receipts ORDER BY id')).rows, before);
     assert.ok(fixture.statements.every(sql => /^\s*SELECT\b/i.test(sql)));
+  });
+  await t.test('invoice lookups use the stored merchant and mode of each receipt', async sub => {
+    await pg.pool.query(`INSERT INTO app_receipts
+      (user_id,type,amount_cents,currency,description,stripe_invoice_id,metadata) VALUES
+      ($1,'topup',1000,'USD','FR invoice fixture','in_fixture_fr','{}'),
+      ($1,'topup',1200,'USD','ES invoice fixture','in_fixture_es','{"stripe_merchant":"es","stripe_livemode":true}'),
+      ($1,'topup',1200,'USD','ES sandbox fixture','in_fixture_es_test','{"stripe_merchant":"es","stripe_livemode":false}'),
+      ($1,'topup',1200,'USD','Unknown merchant fixture','in_fixture_unknown','{"stripe_merchant":"unknown"}')`,
+    [fixtureUser]);
+    sub.after(async () => {
+      await pg.pool.query("DELETE FROM app_receipts WHERE stripe_invoice_id LIKE 'in_fixture_%'");
+    });
+    fixture.stripeInvoiceLookups.length = 0;
+    const response = await routes.getReceipts(new Request('http://localhost/api/receipts?limit=100&scope=documents'));
+    assert.equal(response.status, 200);
+    const data = await response.json();
+    const document = (description: string) => data.receipts.find((row: { description: string }) =>
+      row.description === description)?.document_url;
+    assert.equal(document('FR invoice fixture'), 'https://example.com/fr/in_fixture_fr');
+    assert.equal(document('ES invoice fixture'), 'https://example.com/es/in_fixture_es');
+    assert.equal(document('ES sandbox fixture'), null);
+    assert.equal(document('Unknown merchant fixture'), null);
+    assert.deepEqual(fixture.stripeInvoiceLookups.sort((a, b) => a.merchant.localeCompare(b.merchant)), [
+      { id: 'in_fixture_es', merchant: 'es' },
+      { id: 'in_fixture_fr', merchant: 'fr' },
+    ]);
   });
   await t.test('historical rejected reference links explain recovery without rewriting receipts', async () => {
     await pg.pool.query(`INSERT INTO app_jobs (job_id,user_id,engine_id,engine_label,duration_sec,prompt,thumb_url,settings_snapshot)

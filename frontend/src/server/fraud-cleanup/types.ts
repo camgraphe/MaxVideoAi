@@ -66,10 +66,14 @@ export type RawTopupRow = {
   stripe_charge_id: string | null;
   stripe_checkout_session_id: string | null;
   stripe_customer_id: string | null;
+  stripe_merchant: string | null;
+  stripe_livemode: string | null;
 };
 
 export type RunFraudCleanupParams = {
   stripe: Stripe;
+  stripeSpain?: Stripe | null;
+  stripeLivemode?: boolean;
   adminUserId: string;
   adminEmail?: string | null;
   dryRun?: boolean;

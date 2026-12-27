@@ -1,6 +1,7 @@
 import type Stripe from 'stripe';
 
 import { query, type QueryExecutor } from '@/lib/db';
+import type { StripeMerchant } from '@/server/stripe-merchant';
 import {
   recordConfirmedMcpWalletFunding,
   resolveMcpTrialToWalletWindowSeconds,
@@ -25,6 +26,7 @@ type ReceiptIdentities = {
 type ReplayOptions = {
   executor?: QueryExecutor;
   conversionWindowSeconds?: number;
+  stripeMerchant?: StripeMerchant;
 };
 
 function successfulTopupReceiptIdentities(event: Stripe.Event): ReceiptIdentities | null {
@@ -75,6 +77,8 @@ export async function replayMcpTopupAttributionForProcessedEvent(
       `SELECT id::text AS id, user_id, amount_cents, currency, created_at
          FROM app_receipts
         WHERE type = 'topup'
+          AND COALESCE(metadata->>'stripe_merchant', 'fr') = $5
+          AND ($6::text IS NULL OR COALESCE(metadata->>'stripe_livemode', $6) = $6)
           AND (
             ($1::text IS NOT NULL AND stripe_payment_intent_id = $1)
             OR ($2::text IS NOT NULL AND stripe_charge_id = $2)
@@ -88,6 +92,8 @@ export async function replayMcpTopupAttributionForProcessedEvent(
         identities.chargeId,
         identities.checkoutSessionId,
         identities.invoiceId,
+        options.stripeMerchant ?? 'fr',
+        typeof event.livemode === 'boolean' ? String(event.livemode) : null,
       ],
     );
     const receipt = rows[0];

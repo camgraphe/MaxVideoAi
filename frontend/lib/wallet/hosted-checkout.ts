@@ -1,6 +1,9 @@
 import type { WalletAnalyticsJourney } from '@/lib/analytics/journey-contract';
+import { checkoutPublishableKey } from './stripe-checkout-binding';
 
 export type HostedWalletCheckoutFailureReason =
+  | 'checkout_paused'
+  | 'checkout_payment_pending'
   | 'authentication'
   | 'validation'
   | 'network'
@@ -25,6 +28,7 @@ export type HostedWalletCheckoutResult =
       url: string | null;
       sessionId: string | null;
       checkoutAttemptId: number | null;
+      publishableKey?: string;
     }
   | { kind: 'captcha_required' }
   | { kind: 'rate_limited'; retryAfterSeconds: number | null }
@@ -193,7 +197,8 @@ export async function requestHostedWalletCheckout(
       }
       return {
         kind: 'failed',
-        reason: failureReasonForStatus(response.status),
+        reason: payload?.code === 'checkout_paused' || payload?.code === 'checkout_payment_pending'
+          ? payload.code : failureReasonForStatus(response.status),
         checkoutAttemptId: normalizeAttemptId(payload?.checkoutAttemptId),
       };
     }
@@ -204,7 +209,9 @@ export async function requestHostedWalletCheckout(
     if (!url && !sessionId) {
       return { kind: 'failed', reason: 'unknown', checkoutAttemptId };
     }
-    return { kind: 'ready', url, sessionId, checkoutAttemptId };
+    const publishableKey = checkoutPublishableKey(payload?.publishableKey);
+    if (!url && publishableKey === null) return { kind: 'failed', reason: 'stripe', checkoutAttemptId };
+    return { kind: 'ready', url, sessionId, checkoutAttemptId, ...(publishableKey ? { publishableKey } : {}) };
   };
   try {
     return await Promise.race([request(), cancelled]);
