@@ -29,6 +29,7 @@ type ConversationRequests = {
   initialized: boolean;
   mutationInFlight: boolean;
   readInFlight: boolean;
+  recoveryUsed: boolean;
   readVersion: number;
   pending: ImageTurnInput | null;
   analyticsConfirmed: Map<string, string>;
@@ -50,7 +51,7 @@ export function useImageConversation(
   if (!active.current || active.current.scope !== scope) {
     active.current = {
       scope, initialized: false, mutationInFlight: false, readInFlight: false,
-      readVersion: 0, pending: null, analyticsConfirmed: new Map(), queuedReaders: [],
+      readVersion: 0, recoveryUsed: false, pending: null, analyticsConfirmed: new Map(), queuedReaders: [],
     };
   }
   const requests = active.current;
@@ -79,7 +80,7 @@ export function useImageConversation(
     () => mounted.current && active.current === requests,
     [requests],
   );
-  const load = useCallback(async (): Promise<ImageConversation | undefined> => {
+  const load = useCallback(async (signal?: AbortSignal): Promise<ImageConversation | undefined> => {
     if (!isCurrent()) return;
     if (requests.readInFlight) {
       return new Promise((resolve, reject) =>
@@ -89,7 +90,7 @@ export function useImageConversation(
     requests.readInFlight = true;
     const version = requests.readVersion;
     try {
-      const response = await fetch(endpoint, { cache: "no-store" });
+      const response = await fetch(endpoint, { cache: "no-store", signal });
       const payload = await response.json();
       if (!response.ok || !payload.ok)
         throw new ConversationRequestError(payload.error,payload.nextAction);
@@ -124,7 +125,8 @@ export function useImageConversation(
           });
         }
         setConversation(payload.result);
-        setReadError(null);
+        setReadError(requests.recoveryUsed && payload.result.turns.at(-1)?.missingStoredTurn
+          ? { operation: "read" } : null);
         const completedPending = payload.result.turns.find(
           (turn: { requestId: string; state: string; task?:{state:string} }) =>
             turn.requestId === requests.pending?.requestId && (turn.state === "ready" || turn.task && ['paused','completed','failed','unknown'].includes(turn.task.state)),
@@ -198,6 +200,28 @@ export function useImageConversation(
     }, 3000);
     return () => clearInterval(timer);
   }, [needsPolling, load]);
+  // A completed task may still be missing its stored turn. Allow one GET per
+  // visit or explicit submission, then leave recovery to "Check result".
+  const missingTurn = currentState && !pending && conversation.turns.at(-1)?.missingStoredTurn;
+  useEffect(() => {
+    if (!missingTurn || loading || needsPolling || requests.recoveryUsed) return;
+    const controller = new AbortController();
+    let deadline: ReturnType<typeof setTimeout> | undefined;
+    const timer = setTimeout(() => {
+      if (!isCurrent() || requests.mutationInFlight || requests.recoveryUsed) return;
+      requests.recoveryUsed = true;
+      if (requests.readInFlight) return;
+      deadline = setTimeout(() => controller.abort(), 5000);
+      void load(controller.signal).catch((failure) => {
+        if (isCurrent()) setReadError(conversationIssue("read", failure));
+      }).finally(() => clearTimeout(deadline));
+    }, 500);
+    return () => {
+      clearTimeout(timer);
+      clearTimeout(deadline);
+      controller.abort();
+    };
+  }, [isCurrent, load, loading, missingTurn, needsPolling, requests]);
   const refresh = useCallback(async () => {
     if (!isCurrent()) return;
     try {
@@ -233,6 +257,7 @@ export function useImageConversation(
       } finally { requests.mutationInFlight = false; }
       requests.mutationInFlight = true;
     }
+    requests.recoveryUsed = false;
     requests.pending = input;
     setBusy(true);
     setError(null);

@@ -96,6 +96,8 @@ export type ImageConversationTurn = {
   taskBudget?:StudioTaskSelection;
   locale?:ImageTurnInput['locale'];
   task?:StudioTaskStatus;
+  /** The task completed before the stored turn was visible on either read. */
+  missingStoredTurn?: true;
   reply: string | null;
   exportQuote?: StudioPreparedExport;
   analysisQuote?:StudioPreparedAnalysis;

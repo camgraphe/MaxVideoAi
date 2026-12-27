@@ -700,3 +700,100 @@ test("quote and rate-limit codes provide a safe localized next step", async () =
     assert.equal(view.requests.filter((request) => request.method === "POST").length, 3, "guidance never repeats a confirmation automatically");
   } finally { await view.close(); }
 });
+
+function missingResult(requestId: string) {
+  return {
+    ...readyTurn({requestId, message: "Write a storyboard.", references: []}),
+    task: {state: "completed"}, reply: null, missingStoredTurn: true,
+  };
+}
+
+test("stored turn recovery checks once after submit and never resubmits", async t => {
+  t.mock.timers.enable({apis: ["setTimeout", "setInterval"]});
+  const view = await mount();
+  try {
+    const gap = missingResult(view.input.requestId);
+    view.queuePost({ok: true, payload: {ok: true, result: {...gap, state: "thinking", task: {state: "queued"}, missingStoredTurn: undefined}}});
+    view.queueRead(conversationResponse("project-a", [gap]));
+    view.queueRead(conversationResponse("project-a", [readyTurn(view.input)]));
+    await act(async () => { await view.state.submit(view.input); });
+    assert.equal(view.state.pending, null);
+    assert.equal(view.state.canResumePending, false);
+    assert.equal(view.requests.length, 3);
+    await act(async () => { t.mock.timers.tick(1000); });
+    assert.equal(view.state.conversation.turns[0].reply, "Your direction is ready.");
+    await act(async () => { t.mock.timers.tick(60000); });
+    assert.deepEqual(view.requests.map(r => r.method), ["GET", "POST", "GET", "GET"]);
+    assert.equal(view.state.error, null);
+  } finally { await view.close(); }
+});
+
+test("stored turn recovery stops on repeated gaps and leaves manual checks available", async t => {
+  t.mock.timers.enable({apis: ["setTimeout", "setInterval"]});
+  const gap = missingResult("completed");
+  const view = await mount([gap]);
+  try {
+    await act(async () => { t.mock.timers.tick(1000); });
+    assert.ok(view.state.error);
+    assert.equal(view.state.canResumePending, false);
+    assert.equal(view.state.pending, null);
+    await view.rerender({locale: "fr"});
+    await act(async () => { t.mock.timers.tick(60000); });
+    assert.equal(view.requests.length, 2);
+    await act(async () => { await view.state.refresh(); });
+    await act(async () => { t.mock.timers.tick(60000); });
+    assert.equal(view.requests.length, 3);
+    assert.ok(view.state.error);
+    view.queueRead(conversationResponse("project-a", [{...gap, missingStoredTurn: undefined, reply: "Now saved"}]));
+    await act(async () => { await view.state.refresh(); });
+    assert.equal(view.state.error, null);
+    assert.equal(view.state.conversation.turns[0].reply, "Now saved");
+    assert.deepEqual(view.requests.map(r => r.method), ["GET", "GET", "GET", "GET"]);
+  } finally { await view.close(); }
+});
+
+test("stored turn recovery ignores unmarked empty replies and cancels on navigation", async t => {
+  t.mock.timers.enable({apis: ["setTimeout", "setInterval"]});
+  const gap = missingResult("initial");
+  const view = await mount([gap]);
+  try {
+    view.queueRead(conversationResponse("project-b", [{...gap, missingStoredTurn: undefined}]));
+    await view.rerender({projectId: "project-b"});
+    await act(async () => { t.mock.timers.tick(60000); });
+    assert.equal(view.requests.length, 2);
+    assert.equal(view.state.error, null);
+    view.queueRead(conversationResponse("project-a", [gap]));
+    await view.rerender({projectId: "project-a"});
+    const old = deferredResponse();
+    view.queueRead(() => old.promise);
+    await act(async () => { t.mock.timers.tick(1000); });
+    assert.equal(view.requests.length, 4);
+    view.queueRead(conversationResponse("project-a", []));
+    await view.rerender({accountKey: "another"});
+    await act(async () => { old.resolve(conversationResponse("project-a", [readyTurn(view.input)])); });
+    await act(async () => { t.mock.timers.tick(60000); });
+    assert.deepEqual(view.state.conversation.turns, []);
+    assert.equal(view.state.error, null);
+    assert.equal(view.requests.length, 5);
+  } finally { await view.close(); }
+});
+
+test("stored turn recovery aborts a stalled check with no automatic loop", async t => {
+  t.mock.timers.enable({apis: ["setTimeout", "setInterval"]});
+  const view = await mount([missingResult("stale")]);
+  const savedFetch = globalThis.fetch;
+  try {
+    let checks = 0, aborted = 0;
+    globalThis.fetch = async (_url, init) => new Promise<Response>((_resolve, reject) => {
+      checks++;
+      init?.signal?.addEventListener("abort", () => { aborted++; reject(new Error("timed out")); }, {once: true});
+    });
+    await act(async () => { t.mock.timers.tick(1000); });
+    assert.equal(checks, 1);
+    await act(async () => { t.mock.timers.tick(5000); });
+    assert.equal(aborted, 1);
+    assert.ok(view.state.error);
+    await act(async () => { t.mock.timers.tick(60000); });
+    assert.equal(checks, 1);
+  } finally { globalThis.fetch = savedFetch; await view.close(); }
+});
