@@ -1,7 +1,6 @@
 'use client';
 
 import type { Stripe } from '@stripe/stripe-js';
-import { loadStripeCheckoutAccount } from '@/lib/wallet/stripe-checkout-binding';
 import { useCallback, useLayoutEffect, useMemo, useReducer, useRef, useState } from 'react';
 import type { AppLocale } from '@/i18n/locales';
 import { recordCheckoutInteractionEvent, type CheckoutInteractionSource } from '@/lib/analytics/checkout-interaction-events';
@@ -86,20 +85,24 @@ export function useHostedWalletCheckout({
     captchaTokenRef.current = null;
     previous?.abort();
   }, []);
-  const stripePromiseRef = useRef<{ locale: AppLocale; promise: Promise<Stripe | null> } | null>(null);
+  const stripePromiseRef = useRef<{ key: string; locale: AppLocale; promise: Promise<Stripe | null> } | null>(null);
   const getStripePromise = useCallback(
-    () => {
-      if (suppliedStripePromise !== undefined) return suppliedStripePromise;
-      if (!PUBLISHABLE_KEY) return null;
-      if (stripePromiseRef.current?.locale === locale) return stripePromiseRef.current.promise;
+    (key = PUBLISHABLE_KEY) => {
+      if (!key) return null;
+      const cached = stripePromiseRef.current;
+      if (cached?.key === key && cached.locale === locale) return cached.promise;
 
-      const promise = import('@stripe/stripe-js').then(({ loadStripe }) =>
-        loadStripe(PUBLISHABLE_KEY, { locale })
-      );
-      stripePromiseRef.current = { locale, promise };
+      const promise = import('@stripe/stripe-js')
+        .then(({ loadStripe }) => loadStripe(key, { locale }))
+        .catch(() => null);
+      stripePromiseRef.current = { key, locale, promise };
+      // A transient failure must not poison retries or evict another account's instance.
+      void promise.then(stripe => {
+        if (!stripe && stripePromiseRef.current?.promise === promise) stripePromiseRef.current = null;
+      });
       return promise;
     },
-    [locale, suppliedStripePromise]
+    [locale]
   );
 
   const resetCheckout = useCallback(() => {
@@ -258,9 +261,13 @@ export function useHostedWalletCheckout({
       }
 
       if (result.sessionId) {
-        const stripePromise = result.publishableKey
-          ? loadStripeCheckoutAccount(result.publishableKey, locale)
-          : getStripePromise();
+        // A session-bound key takes precedence over the page's default Stripe instance.
+        let stripePromise = suppliedStripePromise;
+        if (result.publishableKey) {
+          stripePromise = getStripePromise(result.publishableKey);
+        } else if (stripePromise === undefined) {
+          stripePromise = getStripePromise();
+        }
         if (stripePromise) {
           const stripe = (await stripePromise) as LegacyCheckoutStripe | null;
           if (!isCurrent()) return;
@@ -292,6 +299,7 @@ export function useHostedWalletCheckout({
     amountCents,
     currency,
     getStripePromise,
+    suppliedStripePromise,
     locale,
     onRateLimited,
     onStarted,

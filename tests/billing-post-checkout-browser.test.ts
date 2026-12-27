@@ -21,18 +21,29 @@ test('a checkout return reads the receipt without starting the next payment', { 
     'next/link': "export default 'a'",
     '@stripe/stripe-js': `export const loadStripe = async (key) => {
       window.stripeLoads++;
-      return { initCheckout({ clientSecret }) {
-      window.stripeSessions.push({ key, clientSecret });
-      const events = {};
+      if (window.failOnce) {
+        window.failOnce = false;
+        throw new Error('Temporary Stripe.js load error');
+      }
       return {
-        loadActions: async () => ({ type: 'success', actions: {} }),
-        createExpressCheckoutElement: () => ({
-          on(key, fn) { events[key] = fn; },
-          mount(el) { el.textContent = 'Wallet fixture'; events.ready({availablePaymentMethods: {link: true}}); },
-          destroy() {},
-        })
+        async redirectToCheckout({ sessionId }) {
+          window.hostedRedirects.push({ key, sessionId });
+          return { error: { message: 'Stay on the fixture for the next attempt' } };
+        },
+        initCheckout({ clientSecret }) {
+          window.stripeSessions.push({ key, clientSecret });
+          const events = {};
+          return {
+            loadActions: async () => ({ type: 'success', actions: {} }),
+            createExpressCheckoutElement: () => ({
+              on(key, fn) { events[key] = fn; },
+              mount(el) { el.textContent = 'Wallet fixture'; events.ready({availablePaymentMethods: {link: true}}); },
+              destroy() {},
+            })
+          };
+        }
       };
-    } }; }`,
+    }`,
   };
   const bundle = await build({
     stdin: { contents: `
@@ -45,6 +56,7 @@ test('a checkout return reads the receipt without starting the next payment', { 
       };
       window.stripeLoads = 0;
       window.stripeSessions = [];
+      window.hostedRedirects = [];
       window.renderAccount(location.hash === '#await-auth' ? null : 'first');
     `, resolveDir: resolve('frontend'), loader: 'tsx' },
     bundle: true, write: false, platform: 'browser', format: 'iife', jsx: 'automatic',
@@ -64,6 +76,7 @@ test('a checkout return reads the receipt without starting the next payment', { 
   const errors: string[] = [];
   let receipt = true;
   let spanish = false;
+  let hosted: { id: string; url?: string; publishableKey?: string } | null = null;
   let hold: 'checkout_paused' | 'checkout_payment_pending' | null = null;
   let checks = 0;
   page.on('pageerror', err => { errors.push(err.message); console.error(err.message); });
@@ -102,6 +115,7 @@ test('a checkout return reads the receipt without starting the next payment', { 
         if (hold) return route.fulfill({
           status: hold === 'checkout_paused' ? 503 : 409, json: { error: hold, code: hold },
         });
+        if (hosted && !req.postDataJSON().mode) return route.fulfill({ json: hosted });
         return route.fulfill({ json: {
           id: 'cs_test_prepared', checkoutAttemptId: 2, expiresAt: Date.now() / 1000 + 1800,
           ...(spanish ? { clientSecret: 'fixture_es', publishableKey: 'pk_test_fixture_es' } : { clientSecret: 'fixture' }),
@@ -199,6 +213,37 @@ test('a checkout return reads the receipt without starting the next payment', { 
     assert.deepEqual(await page.evaluate(() => (window as any).stripeSessions), [
       { key: 'pk_test_fixture_es', clientSecret: 'fixture_es' },
     ]);
+  });
+  await t.test('hosted fallback follows each session key and a URL skips Stripe initialization', async () => {
+    spanish = false;
+    hold = null;
+    await page.goto('https://billing.test/billing?fixture=hosted');
+    await expect(page.getByText('Wallet fixture')).toBeVisible();
+    const checkout = page.getByRole('button', { name: 'Continue to Stripe', exact: true });
+    const redirects = () => page.evaluate(() => (window as any).hostedRedirects);
+    hosted = { id: 'cs_test_es', publishableKey: 'pk_test_fixture_es' };
+    await page.evaluate(() => { (window as any).failOnce = true; });
+    await checkout.click();
+    await expect.poll(() => page.evaluate(() => (window as any).failOnce)).toBe(false);
+    assert.deepEqual(await redirects(), [], 'a failed load never redirects to the default merchant');
+    await checkout.click();
+    await expect.poll(redirects).toHaveLength(1);
+    hosted = { id: 'cs_test_next', publishableKey: 'pk_test_fixture_next' };
+    await checkout.click();
+    await expect.poll(redirects).toHaveLength(2);
+    hosted = { id: 'cs_test_fr' };
+    await checkout.click();
+    await expect.poll(redirects).toEqual([
+      { key: 'pk_test_fixture_es', sessionId: 'cs_test_es' },
+      { key: 'pk_test_fixture_next', sessionId: 'cs_test_next' },
+      { key: 'pk_test_fixture', sessionId: 'cs_test_fr' },
+    ]);
+    const loads = await page.evaluate(() => (window as any).stripeLoads);
+    hosted = { id: 'cs_test_url', url: '#hosted', publishableKey: 'pk_test_fixture_url' };
+    await checkout.click();
+    await expect(page).toHaveURL(/#hosted$/);
+    assert.equal(await page.evaluate(() => (window as any).stripeLoads), loads);
+    assert.equal((await redirects()).length, 3);
   });
   assert.deepEqual(errors, []);
 });
