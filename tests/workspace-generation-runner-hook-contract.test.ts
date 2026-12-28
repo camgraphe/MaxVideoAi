@@ -36,7 +36,12 @@ test('workspace generation runner is owned by a route-local hook', () => {
   assert.match(appSource, /accessToken: app\.session\?\.access_token \?\? null/);
   assert.match(hookSource, /attempt\.isQuoteCurrent\(token\)/);
   assert.match(hookSource, /!hasWalletBalance \|\| !isSubmissionCurrent\(\)/);
-  assert.match(iterationRunnerSource, /if \(!isSubmissionCurrent\(\)\) return;\s+const res = await runGenerate/);
+  // Only the synchronous rejection flag may separate admission from dispatch.
+  assert.match(
+    iterationRunnerSource,
+    /if \(!isSubmissionCurrent\(\)\) return;\s+awaitingAcceptance = true;\s+const res = await runGenerate\(generatePayload, \{/
+  );
+  assert.match(iterationRunnerSource, /runGenerate\(generatePayload, \{[^;]*?\bcanContinue: isSubmissionCurrent\b/);
   const scopeSource = fs.readFileSync(path.join(path.dirname(hookPath), 'useWorkspaceSubmissionScope.ts'), 'utf8');
   assert.match(scopeSource, /useLayoutEffect/);
   assert.doesNotMatch(scopeSource, /authFetch|runGenerate|runPreflight|localStorage/);

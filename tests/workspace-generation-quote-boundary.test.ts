@@ -263,6 +263,28 @@ test('explicit workspace token dispatches wallet and generation without an inter
 });
 
 
+test('generation revoked during session lookup never reaches the billable request', async () => {
+  const f = await mount();
+  try {
+    f.sessionHint();
+    const { runGenerate } = await import('../frontend/lib/api-generation');
+    let current = true;
+    const response = runGenerate(
+      { engineId: 'seedance-2-5', prompt: 'Local fixture', mode: 't2v' },
+      { canContinue: () => current }
+    );
+    const cancelled = assert.rejects(response, { name: 'AbortError' });
+    for (let attempt = 0; attempt < 100 && f.pendingSessions === 0; attempt += 1) {
+      await new Promise(resolve => setTimeout(resolve, 1));
+    }
+    assert.equal(f.pendingSessions, 1);
+    current = false;
+    await f.session();
+    assert.equal(f.generated.length, 0);
+    await cancelled;
+  } finally { await f.dispose(); }
+});
+
 test('implicit authFetch callers still resolve session and attach its token', async () => {
   const f = await mount();
   try {
