@@ -13,7 +13,7 @@ export async function startStudioFailureCardFixture() {
     './_hooks/useConversationExports':`const jobs=[];export const useConversationExports=()=>({jobs,refresh:()=>{}});`,
     './_hooks/useStudioMobileLayout':`export const useStudioMobileLayout=()=>false;`,
     './_hooks/useConversationMediaShelf':`const items=[],references=[];export const useConversationMediaShelf=()=>({items,references,attachedIds:[],restore:()=>{},clear:()=>{}});`,
-    '@/lib/analytics-client':`export const dispatchAnalyticsEvent=()=>{};`,
+    '@/lib/analytics-client':`export const dispatchAnalyticsEvent=()=>{},clearStudioPriceSeen=()=>{},reportFirstStudioPrice=()=>{};`,
     '@/lib/analytics/journey-browser':`export const readAnalyticsJourney=()=>null;`,
   };
   for(const [path,name] of [
