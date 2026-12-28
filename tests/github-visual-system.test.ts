@@ -143,9 +143,9 @@ test('model-directory capture provenance describes only the visible public hero'
     assert.match(text, /pricing.*cues/i);
     assert.match(text, /model artwork/i);
   }
-  assert.match(record.claim, /Public.*captured on 27 November 2026.*pricing and specification cues/i);
-  assert.match(record.capturedAt ?? '', /^2026-11-27T/);
-  assert.equal(record.maxvideoaiRevision, '0ce28aa9d8b67005b224572d669c8f3b60da81c2');
+  assert.match(record.claim, /Public.*captured on 28 December 2026.*pricing and specification cues.*MAGI-2.*HappyWan Standard.*Kling 4\.0/i);
+  assert.match(record.capturedAt ?? '', /^2026-12-28T/);
+  assert.equal(record.maxvideoaiRevision, '7cc0259d387fdc06437f67f5a47a730b98ea1bd8');
   for (const text of [record.claim, record.alt, record.reviewTrigger]) {
     assert.doesNotMatch(text, /recommended starting points|capability summaries|editorial scores/i);
     assert.doesNotMatch(text, /recommendation|ranking|generation|assistant execution/i);
