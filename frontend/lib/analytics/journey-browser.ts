@@ -1,4 +1,4 @@
-import { clearPendingAnalyticsEvent, clearPendingTopupCancelledEvent } from '../analytics-client';
+import { clearPendingAnalyticsEvent, clearPendingTopupCancelledEvent, clearStudioPriceSeen } from '../analytics-client';
 import { getAnalyticsRouteContext, type AnalyticsRouteContext } from '../analytics-route';
 import { hasAnalyticsConsentInBrowser } from './consent-client';
 import { isBrowserCommercialAnalyticsExcluded, shouldDeferCommercialAnalyticsEvent } from './commercial-client';
@@ -178,6 +178,13 @@ export function prepareBrowserAnalyticsEvents(
   }
   if (shouldDeferCommercialAnalyticsEvent(event, payload)) return [];
   if (isBrowserAnalyticsRouteExcluded()) return [];
+  // Never create, read or attach a marketing journey for the Studio price signal.
+  if (event === 'studio_quote_visible') {
+    const page = readBrowserAnalyticsPageContext();
+    if (payload.route_family !== 'workspace' || page?.page_path !== '/app/studio') return [];
+    const { page_location, page_path, page_title } = page;
+    return [{ event, payload: { route_family: 'workspace', page_location, page_path, page_title, page_referrer: '' } }];
+  }
 
   const now = Date.now();
   const touch = resolveCurrentTouch();
@@ -224,6 +231,7 @@ export function readWalletAnalyticsJourney(): WalletAnalyticsJourney | null {
 }
 
 export function clearBrowserAnalyticsState(): void {
+  clearStudioPriceSeen();
   clearAnalyticsJourney();
   clearPendingAnalyticsEvent();
   clearPendingTopupCancelledEvent();

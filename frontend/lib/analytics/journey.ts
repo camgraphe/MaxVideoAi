@@ -517,6 +517,7 @@ const ANALYTICS_EVENT_PAYLOAD_KEYS = {
   tool_view: ['route_family', 'tool_name', 'tool_surface', 'logged_in'],
   app_open: ['route_family', 'app_section'],
   studio_entered: ['route_family'],
+  studio_quote_visible: ['route_family'],
   first_media_completed_in_journey: [...GENERATION_CONTEXT_PAYLOAD_KEYS, 'tool_name', 'tool_surface', 'completion_source', 'result_count', 'output_count'],
   tool_cta_click: CLICK_PAYLOAD_KEYS,
   cta_click: CLICK_PAYLOAD_KEYS,

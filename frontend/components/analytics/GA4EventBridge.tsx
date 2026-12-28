@@ -4,13 +4,14 @@ import { useCallback, useEffect, useRef } from 'react';
 import { usePathname } from 'next/navigation';
 import {
   clearPendingAnalyticsEvent,
+  clearStudioPriceSeen,
   readPendingAnalyticsEvent,
   PENDING_AUTH_EVENT_UPDATED,
   type AnalyticsClientEventDetail,
   type AnalyticsPayload,
 } from '@/lib/analytics-client';
-import { hasAnalyticsConsentInBrowser } from '@/lib/analytics/consent-client';
-import { COMMERCIAL_ANALYTICS_CONTEXT_CHANGED_EVENT, COMMERCIAL_ANALYTICS_RESOLVED_EVENT, isBrowserCommercialAnalyticsPending, shouldDeferCommercialAnalyticsEvent } from '@/lib/analytics/commercial-client';
+import { ANALYTICS_CONSENT_STORAGE_KEY, hasAnalyticsConsentInBrowser } from '@/lib/analytics/consent-client';
+import { COMMERCIAL_ANALYTICS_CONTEXT_CHANGED_EVENT, COMMERCIAL_ANALYTICS_RESOLVED_EVENT, isBrowserCommercialAnalyticsExcluded, isBrowserCommercialAnalyticsPending, shouldDeferCommercialAnalyticsEvent } from '@/lib/analytics/commercial-client';
 import { mergeRequestGenerationFailureContext } from '@/lib/analytics/generation-correlation';
 import {
   clearBrowserAnalyticsState,
@@ -299,8 +300,16 @@ export function GA4EventBridge() {
       clearBrowserAnalyticsState();
     };
 
+    const checkPriceConsent = (event: StorageEvent) => {
+      if ((event.key === null || event.key === ANALYTICS_CONSENT_STORAGE_KEY) && !hasAnalyticsConsentInBrowser()) {
+        clearStudioPriceSeen();
+      }
+    };
+    if (!hasAnalyticsConsentInBrowser()) clearStudioPriceSeen();
+    window.addEventListener('storage', checkPriceConsent);
     window.addEventListener('consent:updated', handleConsentUpdated as EventListener);
     return () => {
+      window.removeEventListener('storage', checkPriceConsent);
       window.removeEventListener('consent:updated', handleConsentUpdated as EventListener);
     };
   }, [clearQueuedAnalytics]);
@@ -308,6 +317,7 @@ export function GA4EventBridge() {
   useEffect(() => {
     const handleRoleResolved = () => {
       if (isBrowserCommercialAnalyticsPending()) return;
+      if (isBrowserCommercialAnalyticsExcluded()) clearStudioPriceSeen();
       const pendingRoleEvents = pendingRoleEventsRef.current.splice(0);
       for (const pending of pendingRoleEvents) enqueueEvent(pending.event, pending.payload);
       if (!isPendingAuthFlushFamily(routeContext.family)) return;
