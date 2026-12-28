@@ -29,6 +29,7 @@ import { DEFAULT_COMPOSER_COPY, resolveComposerCopy, type ComposerCopy } from '@
 import { useI18n } from '@/lib/i18n/I18nProvider';
 import { isHappyHorseEngineId } from '@/lib/happy-horse-workflow';
 import { UNIFIED_SEEDANCE_ENGINE_IDS } from '@/lib/seedance-workflow';
+import { useComposerLaunchScroll } from '@/components/composer/useComposerLaunchScroll';
 import { useComposerGenerationGate } from '@/components/composer/useComposerGenerationGate';
 import { GenerationActionHelp } from '@/components/composer/GenerationActionHelp.client';
 import { PromptAssistanceComposer } from '@/components/composer/PromptAssistanceComposer.client';
@@ -194,30 +195,13 @@ export function Composer({
     : promptPlaceholder ?? composerCopy.prompt.placeholder;
   const visibleModeToggles = modeToggles && modeToggles.length > 1 ? modeToggles : null;
 
-  const generationControlsRef = useRef<HTMLDivElement>(null);
-  const launchScroll = useRef<number | null>(null);
   const videoCreate = workspaceDensity && assistance?.live?.surface === 'video' && assistance.live.workflow === 'create';
-
-  // A taller preview can push the action behind the mobile navigation.
-  // Follow only this submission, and give up if the user moved away.
-  useEffect(() => {
-    if (launchScroll.current === null) return;
-    const frame = window.requestAnimationFrame(() => {
-      const previous = launchScroll.current;
-      launchScroll.current = null;
-      const controls = generationControlsRef.current;
-      if (!videoCreate || !controls || window.scrollY !== previous || document.activeElement?.matches('input, textarea, [contenteditable="true"]')) return;
-      const nav = controls.closest('.app-experience')?.querySelector('.app-navigation-mobile')?.getBoundingClientRect();
-      if (!nav?.height) return;
-      const overflow = controls.getBoundingClientRect().bottom - nav.top;
-      if (overflow > 0) window.scrollBy({ top: Math.ceil(overflow) + 24, behavior: 'instant' });
-      if (isButtonAnimating || isLoading || isPricing || pendingGenerations.length) launchScroll.current = window.scrollY;
-    });
-    return () => window.cancelAnimationFrame(frame);
-  }, [videoCreate, isButtonAnimating, isLoading, isPricing, pendingGenerations.length, price]);
+  const { generationControlsRef, rememberLaunchScroll } = useComposerLaunchScroll({
+    videoCreate, isButtonAnimating, isLoading, isPricing, pendingCount: pendingGenerations.length, price,
+  });
 
   const triggerButtonAnimation = useCallback(() => {
-    launchScroll.current = videoCreate && window.matchMedia?.('(max-width: 767px)').matches ? window.scrollY : null;
+    rememberLaunchScroll();
     if (animationTimeoutRef.current) {
       window.clearTimeout(animationTimeoutRef.current);
     }
@@ -228,7 +212,7 @@ export function Composer({
       setIsPulseVisible(false);
       animationTimeoutRef.current = null;
     }, 240);
-  }, [videoCreate]);
+  }, [rememberLaunchScroll]);
 
   const generationGate = useComposerGenerationGate({enabled:assistanceEnabled,disabled:isGenerateDisabled,onStart:triggerButtonAnimation,onGenerate,onGenerationPermissionChange});
 
