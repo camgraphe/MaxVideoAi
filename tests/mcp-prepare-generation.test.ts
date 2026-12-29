@@ -321,18 +321,23 @@ test('an inherited source edit and a misnumbered guide explain the repair before
     references: [{ kind: 'asset' as const, assetId: 'private-original', role: 'source' as const }],
   };
   const badGuide = { kind: 'asset' as const, role: 'reference' as const, assetId: 'private-photo', slot: 1 };
+  const guide = { ...badGuide, slot: 0 };
+  const sourceUrl = { kind: 'https' as const, role: 'source' as const, mediaKind: 'video' as const,
+    url: 'https://media.invalid/private-movie.mp4?token=private-value', slot: 2 };
   for (const [invalid, field, guidance] of [
     [{ ...request, settings: { ...request.settings, durationSec: 39 } }, 'settings.durationSec', /source video.*omit.*durationSec/i],
     [{ ...request, references: [...request.references, badGuide] }, 'references.slot', /zero.*source/i],
+    [{ ...request, references: [{ ...request.references[0], slot: 0 }, guide] }, 'references.slot', /omit slot.*source video/i],
+    [{ ...request, references: [guide, sourceUrl] }, 'references.slot', /omit slot.*source video/i],
     [{ ...request, references: [...request.references, ...request.references] }, 'references', /roles/i],
-  ] as const) {
+  ] satisfies [PrepareGenerationInput, string, RegExp][]) {
     await assert.rejects(prepareGeneration(invalid, principal, deps), error => {
       assert.ok(error instanceof AgentApiError);
       assert.equal(error.code, 'PARAMETER_INVALID');
       assert.equal(error.nextAction?.field, field);
       assert.equal(error.retryable, false);
       assert.match(error.message, guidance);
-      assert.doesNotMatch(JSON.stringify(error) + error.message, /PRIVATE_LINE|private-original|private-photo/);
+      assert.doesNotMatch(JSON.stringify(error) + error.message, /PRIVATE_LINE|private-|media\.invalid|references\[\d+\]/);
       return true;
     });
   }
