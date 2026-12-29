@@ -9,6 +9,11 @@ export const SOURCE_TIMING_GUIDANCE = 'This edit takes its timing from the sourc
 // corrections belong in tool results. Never echo the original value or index.
 export function generationInputCorrection(error: unknown): AgentApiError | null {
   if (!(error instanceof GenerationNormalizationError)) return null;
+  if (error.field === 'references.source.slot') {
+    return new AgentApiError('PARAMETER_INVALID',
+      'Omit slot on the source video in v2v. Keep guides in their original order and number only the guides from zero if needed.',
+      false, { type: 'revise_request', field: 'references.slot' });
+  }
   if (/^references\[\d+\]\.slot$/u.test(error.field)) {
     return new AgentApiError('PARAMETER_INVALID',
       'For ordered guides, let the tool assign slots or number guides from zero in their original order. In a source edit, the source video is separate from the guides.',
