@@ -118,5 +118,8 @@ export async function POST(req: NextRequest) {
     klingFinal,
     seedanceWorkflow: seedanceWorkflow ?? undefined,
   });
-  return NextResponse.json(customerGenerationResponse(result.body, engine.id, result.origin, result.storedEngineId), result.status === undefined ? undefined : { status: result.status });
+  return NextResponse.json(customerGenerationResponse(result.body, engine.id, result.origin, result.storedEngineId), {
+    status: result.status,
+    headers: result.rejectedBeforeWalletReservation ? { 'x-maxvideoai-wallet-disposition': 'not-charged' } : undefined,
+  });
 }

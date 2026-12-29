@@ -25,5 +25,5 @@ export function useWorkspaceSubmissionScope({ draft, preflight, accessToken, aut
     };
   }, [draftKey, preflight, accessToken, authChecked]);
   const isMounted = useCallback(() => epoch.current !== null, []);
-  return { captureAttempt, isMounted };
+  return { captureAttempt, isMounted, draftKey };
 }

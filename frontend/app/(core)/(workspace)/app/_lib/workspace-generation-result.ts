@@ -4,6 +4,7 @@ import type { SelectedVideoPreview } from '@/lib/video-preview-group';
 import type { LocalRender } from './render-persistence';
 
 export type AcceptedGenerationResponse = {
+  failureCode?: string | null;
   jobId?: string | null;
   batchId?: string | null;
   groupId?: string | null;
@@ -64,6 +65,7 @@ export type AcceptedGenerationStatusEventDetail = {
 };
 
 export type AcceptedGenerationProjection = {
+  failureCode?: string;
   now: number;
   localKey: string;
   jobId: string;
@@ -136,6 +138,7 @@ export function projectAcceptedGenerationResult({
     etaSeconds,
     etaLabel,
     message,
+    ...(status === 'failed' && response.failureCode ? { failureCode: response.failureCode } : {}),
     status,
     visibleStatus,
     progress,
@@ -192,6 +195,7 @@ export function applyAcceptedGenerationResultToRender(
     iterationCount: projection.iterationCount,
     thumbUrl: projection.thumbUrl,
     message: projection.message,
+    ...(projection.failureCode ? { failureCode: projection.failureCode } : {}),
     progress: projection.gatedProgress,
     status: projection.visibleStatus,
     observation: { stage: generationStage(projection.status) },

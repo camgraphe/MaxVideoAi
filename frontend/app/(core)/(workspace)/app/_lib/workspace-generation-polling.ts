@@ -99,6 +99,8 @@ export function applyGenerationPollToRender(
     currency: projection.status.currency ?? projection.status.pricing?.currency ?? render.currency,
     pricingSnapshot: projection.status.pricing ?? render.pricingSnapshot,
     paymentStatus: nextPaymentStatus,
+    ...(projection.status.status === 'failed' && projection.status.failureCode
+      ? { failureCode: projection.status.failureCode } : {}),
     message: projection.status.message ?? render.message,
     failedAt: nextFailedAt,
   };

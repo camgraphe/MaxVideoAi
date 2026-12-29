@@ -1,4 +1,4 @@
-import { getKnownGenerationFailureMessage, getMinimaxReferenceValidationMessage, getGenerationFailureFallbackMessage } from '@/lib/generation-failure-messages';
+import { getKnownGenerationFailure, getMinimaxReferenceValidationMessage, getGenerationFailureFallbackMessage } from '@/lib/generation-failure-messages';
 import { SEEDANCE_OUTPUT_COPYRIGHT_RESTRICTED } from '@/lib/video-failure-codes';
 import { appendConfirmedWalletRefund, getSeedanceReferenceValidationMessage } from '@/lib/seedance-failure-messages';
 import { getWanImageUnconfirmedRefundMessage, getWanReferenceValidationMessage } from '@/lib/wan-image-failure-messages';
@@ -10,37 +10,56 @@ export type WorkspaceFailureCopy = {
   };
 };
 
-export function getWorkspaceGenerationFailureMessage(
-  status: {
-    status?: string;
-    failureCode?: string | null;
-    message?: string | null;
-    paymentStatus?: string | null;
-    finalPriceCents?: number | null;
-    currency?: string | null;
-  },
+type WorkspaceFailureStatus = {
+  status?: string;
+  failureCode?: string | null;
+  message?: string | null;
+  paymentStatus?: string | null;
+  finalPriceCents?: number | null;
+  currency?: string | null;
+};
+
+/** Keep the UI reason alongside the preview text. Only payment evidence can unlock a retry. */
+export function getWorkspaceGenerationDisplay(
+  status: WorkspaceFailureStatus,
   copy: WorkspaceFailureCopy,
   options: { locale?: string } = {}
-): string | null {
-  if (status.status && status.status !== 'failed') return status.message ?? null;
-  if (!status.status && !status.message && !status.failureCode) return null;
-  if (status.failureCode !== SEEDANCE_OUTPUT_COPYRIGHT_RESTRICTED) {
-    const message = getKnownGenerationFailureMessage({ ...status, locale: options.locale })
-      ?? (status.status === 'failed' ? getGenerationFailureFallbackMessage(options.locale) : status.message ?? null);
-    if (!message) return null;
-    const unconfirmedRefund = status.status === 'failed' && status.paymentStatus === 'paid_wallet'
-      ? getWanImageUnconfirmedRefundMessage(status.message, options.locale) : null;
-    if (unconfirmedRefund) return `${message} ${unconfirmedRefund}`;
-    return appendConfirmedWalletRefund(message, {
+): { message: string | null; failureCode: string | null } {
+  if (status.status && status.status !== 'failed') return { message: status.message ?? null, failureCode: null };
+  if (!status.status && !status.message && !status.failureCode) return { message: null, failureCode: null };
+  if (status.failureCode === SEEDANCE_OUTPUT_COPYRIGHT_RESTRICTED) {
+    return {
+      failureCode: status.failureCode,
+      message: status.paymentStatus === 'refunded_wallet'
+        ? copy.messages.seedanceCopyrightBlockedRefunded
+        : copy.messages.seedanceCopyrightBlocked,
+    };
+  }
+  const known = getKnownGenerationFailure({ ...status, locale: options.locale });
+  // An opaque provider code must not hide a recognized public reason.
+  const failureCode = known?.code ?? null;
+  const message = known?.message
+    ?? (status.status === 'failed' ? getGenerationFailureFallbackMessage(options.locale) : status.message ?? null);
+  if (!message) return { message: null, failureCode };
+  const unconfirmed = status.status === 'failed' && status.paymentStatus === 'paid_wallet'
+    ? getWanImageUnconfirmedRefundMessage(status.message, options.locale) : null;
+  return {
+    failureCode,
+    message: unconfirmed ? `${message} ${unconfirmed}` : appendConfirmedWalletRefund(message, {
       paymentStatus: status.paymentStatus,
       amountCents: status.finalPriceCents,
       currency: status.currency,
       locale: options.locale,
-    });
-  }
-  return status.paymentStatus === 'refunded_wallet'
-    ? copy.messages.seedanceCopyrightBlockedRefunded
-    : copy.messages.seedanceCopyrightBlocked;
+    }),
+  };
+}
+
+export function getWorkspaceGenerationFailureMessage(
+  status: WorkspaceFailureStatus,
+  copy: WorkspaceFailureCopy,
+  options: { locale?: string } = {}
+): string | null {
+  return getWorkspaceGenerationDisplay(status, copy, options).message;
 }
 
 export function getWorkspaceGenerationRequestFailureMessage(

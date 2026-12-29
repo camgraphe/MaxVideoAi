@@ -76,7 +76,7 @@ type UseWorkspaceGenerationRunnerOptions = {
   setActiveBatchId: Dispatch<SetStateAction<string | null>>;
   setBatchHeroes: Dispatch<SetStateAction<Record<string, string>>>;
   setRenders: Dispatch<SetStateAction<LocalRender[]>>;
-  onRenderStarted: () => void;
+  onRenderStarted: (render: LocalRender) => void | ((error: unknown) => void);
   setSelectedPreview: Dispatch<SetStateAction<SelectedVideoPreview | null>>;
   setViewMode: Dispatch<SetStateAction<'single' | 'quad'>>;
   rendersRef: MutableRefObject<LocalRender[]>;
@@ -176,7 +176,7 @@ export function useWorkspaceGenerationRunner({
 }: UseWorkspaceGenerationRunnerOptions) {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const submissionGuardRef = useRef(false);
-  const { captureAttempt, isMounted } = useWorkspaceSubmissionScope({
+  const { captureAttempt, isMounted, draftKey } = useWorkspaceSubmissionScope({
     preflight, accessToken, authChecked,
     draft: { form, engine: selectedEngine?.id, activeMode, submissionMode, effectivePrompt,
       effectiveDurationSec, negativePrompt, inputAssets, memberTier, cfgScale, supportsAudioToggle,
@@ -413,7 +413,7 @@ export function useWorkspaceGenerationRunner({
     klingElements,
   ]);
   return {
-    isSubmitting,
+    isSubmitting, draftKey,
     startRender,
   };
 }

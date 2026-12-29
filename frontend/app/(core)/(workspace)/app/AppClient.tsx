@@ -40,6 +40,7 @@ export default function AppClientPage({
   });
   const { replaceWorkspaceRoute } = useWorkspaceRouteNavigation();
   const renderState = useWorkspaceRenderState({
+    createSession: { owner: confirmedAccount, clearPreview: routeForm.clearCompositePreview },
     recentJobs: app.recentJobs,
     engineIdByLabel: app.engineIdByLabel,
     provider: app.provider,
@@ -52,7 +53,6 @@ export default function AppClientPage({
     workspaceCopy: app.workspaceCopy,
     uiLocale: app.uiLocale,
   });
-
   const activeDraft = useWorkspaceDraftHydration({
     ...routeForm,
     ...assetState,
@@ -227,7 +227,7 @@ export default function AppClientPage({
     setActiveBatchId: renderState.setActiveBatchId,
     setBatchHeroes: renderState.setBatchHeroes,
     setRenders: renderState.setRenders,
-    onRenderStarted: routeForm.clearCompositePreview,
+    onRenderStarted: renderState.recovery.onRenderStarted,
     setSelectedPreview: renderState.setSelectedPreview,
     setViewMode: renderState.setViewMode,
     rendersRef: renderState.rendersRef,

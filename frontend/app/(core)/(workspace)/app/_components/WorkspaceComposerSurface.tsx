@@ -104,6 +104,7 @@ type WorkspaceComposerSurfaceProps = {
   preflight: ComposerProps['preflight'];
   composerRef: ComposerProps['textareaRef'];
   startRender: ComposerProps['onGenerate'];
+  recovery?: { blocked: boolean; price: number | null; refresh?: () => void; refreshLabel: string; title: string; reason: string; guidance: string };
   inputSchemaSummary: WorkspaceInputSchemaSummary;
   inputAssets: Record<string, (ReferenceAsset | null)[]>;
   parkedCreateReferences?: WorkspaceParkedCreateReference[];
@@ -235,6 +236,7 @@ export function WorkspaceComposerSurface({
   preflight,
   composerRef,
   startRender,
+  recovery,
   inputSchemaSummary,
   inputAssets,
   parkedCreateReferences,
@@ -513,7 +515,7 @@ export function WorkspaceComposerSurface({
   const assistanceContext={ form: { ...form, prompt: undefined, createPreferences: undefined }, klingElements, cfgScale, shotType, voiceIdsInput, voiceControlEnabled, multiPromptEnabled, seedValue, cameraFixedValue, safetyCheckerValue, draft: localDraftPreview && { selected: localDraftPreview.selected, phase: localDraftPreview.phase, live: localDraftPreview.live } };
 
   return (
-    <>
+    <div className="contents">
       <Composer
         referenceManagement={canManageKeyframes&&keyframeField?{fields:[keyframeField],manage:reference=>setKeyframeReferenceTarget(current=>({...reference,owner:keyframeOwner,revision:(current?.revision??0)+1}))}:undefined}
         assistance={{ accountKey: sourceAccount?.userId ?? 'anonymous', scopeKey: JSON.stringify([sourceAccount?.userId ?? null, 'video', videoPromptWorkflow(activeManualMode, selectedEngine.id)]), live: {surface: 'video', workflow: videoPromptWorkflow(activeManualMode, selectedEngine.id), engineId: selectedEngine.id, mode: submissionMode, settings: composerAssistanceSettings(selectedEngine, submissionMode, {...form, cfgScale, shotType, voiceControlEnabled, seed: seedValue, cameraFixed: cameraFixedValue, safetyChecker: safetyCheckerValue, draft: localDraftPreview?.selected,
@@ -528,7 +530,7 @@ export function WorkspaceComposerSurface({
         onPromptChange={setPrompt}
         negativePrompt={negativePrompt}
         onNegativePromptChange={setNegativePrompt}
-        price={price}
+        price={recovery ? recovery.price : price}
         currency={currency}
         isLoading={isSubmitting}
         isPricing={isPricing}
@@ -582,9 +584,18 @@ export function WorkspaceComposerSurface({
               }
             : null
         }
-        disableGenerate={Boolean(referenceModeGuidance) || videoDurationBlocked || Boolean(klingV4Error) || Boolean(modeUnavailableMessage) || quoteUnavailable || draftSettingsLocked || multiPromptInvalid || audioWorkflowUnsupported || Boolean(klingO3UnsupportedVideoReason)}
+        disableGenerate={Boolean(recovery?.blocked) || Boolean(referenceModeGuidance) || videoDurationBlocked || Boolean(klingV4Error) || Boolean(modeUnavailableMessage) || quoteUnavailable || draftSettingsLocked || multiPromptInvalid || audioWorkflowUnsupported || Boolean(klingO3UnsupportedVideoReason)}
         beforeAssets={
           <>
+            {recovery ? (
+              <details className="rounded-input border border-border bg-surface-2 px-3 text-[13px] leading-5">
+                <summary className="cursor-pointer py-1 text-text-secondary">
+                  <span className="font-semibold text-text-primary">{recovery.title}</span> · {recovery.guidance}
+                </summary>
+                <p className="pb-2 text-text-secondary">{recovery.reason}</p>
+              </details>
+            ) : null}
+            {recovery?.refresh ? <Button type="button" size="sm" variant="outline" onClick={recovery.refresh}>{recovery.refreshLabel}</Button> : null}
             <VideoOperationSelector locale={uiLocale} engine={selectedEngine} mode={submissionMode} form={form} setForm={setForm} />
             {referenceModeGuidance ? (
               <div className="flex flex-wrap items-center gap-2 rounded-input border border-border px-3 py-2">
@@ -769,6 +780,6 @@ export function WorkspaceComposerSurface({
           </fieldset>
         }
       />
-    </>
+    </div>
   );
 }

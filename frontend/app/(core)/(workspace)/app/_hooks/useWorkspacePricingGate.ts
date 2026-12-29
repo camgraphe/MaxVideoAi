@@ -60,6 +60,7 @@ type UseWorkspacePricingGateOptions = {
 };
 
 type UseWorkspacePricingGateResult = {
+  refreshQuote: ReturnType<typeof useWorkspacePreflightQuote>['retry'];
   preflight: PreflightResponse | null;
   preflightError: string | undefined;
   referenceModeGuidance: string | null;
@@ -134,7 +135,7 @@ export function useWorkspacePricingGate({
     ? klingTakeInputError(effectiveDurationSec, undefined, locale) : getWorkspaceVideoDurationGuidance({
     engine: selectedEngine, mode: submissionMode, inputAssets, outputDurationSec: effectiveDurationSec, locale,
   });
-  const { preflight, preflightError: quoteError, videoDurationBlocked: serverVideoDurationBlocked, setPreflightError, isPricing, price, currency } = useWorkspacePreflightQuote({
+  const { retry: refreshQuote, preflight, preflightError: quoteError, videoDurationBlocked: serverVideoDurationBlocked, setPreflightError, isPricing, price, currency } = useWorkspacePreflightQuote({
     request: form && selectedEngine && !referenceUploadStatus && !modeUnavailableMessage && !waitingForVideoSource && !waitingForExcerpt && !awaitingSampleImport && !elementError && !referenceModeGuidance && !videoDurationError ? buildWorkspacePreflightRequest({
       form, selectedEngine, memberTier, supportsAudioToggle,
       effectiveDurationSec, voiceControlEnabled, submissionMode, inputAssets, klingElements,
@@ -263,6 +264,7 @@ export function useWorkspacePricingGate({
 
   return useMemo(
     () => ({
+      refreshQuote,
       preflight,
       preflightError,
       referenceModeGuidance,
@@ -310,6 +312,7 @@ export function useWorkspacePricingGate({
       handleTopUpSubmit,
       isPricing,
       isTopUpLoading,
+      refreshQuote,
       preflight,
       preflightError,
       referenceModeGuidance,

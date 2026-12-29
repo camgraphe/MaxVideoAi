@@ -19,7 +19,7 @@ import {
 import type { FormState } from '../_lib/workspace-form-state';
 import type { GenerationInputPreparationResult } from '../_lib/workspace-generation-inputs';
 import {
-  getWorkspaceGenerationFailureMessage,
+  getWorkspaceGenerationDisplay,
   getWorkspaceGenerationRequestFailureMessage,
   type WorkspaceFailureCopy,
 } from '../_lib/workspace-failure-messages';
@@ -88,7 +88,7 @@ type RunWorkspaceGenerationIterationOptions = {
   setActiveGroupId: Dispatch<SetStateAction<string | null>>;
   setBatchHeroes: Dispatch<SetStateAction<Record<string, string>>>;
   setRenders: Dispatch<SetStateAction<LocalRender[]>>;
-  onRenderStarted: () => void;
+  onRenderStarted: (render: LocalRender) => void | ((error: unknown) => void);
   setSelectedPreview: Dispatch<SetStateAction<SelectedVideoPreview | null>>;
   setViewMode: Dispatch<SetStateAction<'single' | 'quad'>>;
   shotType: ShotType;
@@ -225,7 +225,8 @@ export async function runWorkspaceGenerationIteration({
   } = localRender;
 
   // A prior rail/example selection must not mask the newly launched batch.
-  onRenderStarted();
+  const onRejected = onRenderStarted(initialRender);
+  let awaitingAcceptance = false;
   setRenders((prev) => [initialRender, ...prev]);
   setBatchHeroes((prev) => {
     if (prev[batchId]) return prev;
@@ -294,10 +295,19 @@ export async function runWorkspaceGenerationIteration({
     });
 
     if (!isSubmissionCurrent()) return;
-    const res = await runGenerate(generatePayload, { ...(token ? { token } : {}), pricingSnapshot: preflight?.pricing });
+    awaitingAcceptance = true;
+    const res = await runGenerate(generatePayload, {
+      ...(token ? { token } : {}), pricingSnapshot: preflight?.pricing, canContinue: isSubmissionCurrent,
+    });
 
+    // Accepted responses may already be terminal, before either status reader runs.
+    const failureCode = res.status === 'failed' && 'failureCode' in res && typeof res.failureCode === 'string'
+      ? res.failureCode : null;
     const acceptedResult = projectAcceptedGenerationResult({
-      response: res,
+      response: res.status === 'failed' ? {
+        ...res,
+        ...getWorkspaceGenerationDisplay({ ...res, failureCode }, workspaceCopy, { locale: uiLocale }),
+      } : res,
       fallback: {
         id,
         batchId,
@@ -332,6 +342,7 @@ export async function runWorkspaceGenerationIteration({
     );
     setSelectedPreview((current) => applyAcceptedGenerationResultToSelectedPreview(current, acceptedResult));
 
+    awaitingAcceptance = false;
     if (acceptedResult.iterationCount > 1) {
       setViewMode((prev) => (prev === 'quad' ? prev : 'quad'));
     }
@@ -359,9 +370,10 @@ export async function runWorkspaceGenerationIteration({
         && render.status !== 'failed' && !(render.status === 'completed' && render.videoUrl))) return;
       try {
         const status = await getJobStatus(jobId);
+        if (status.jobId && status.jobId !== jobId) return;
         const localizedStatus = {
           ...status,
-          message: getWorkspaceGenerationFailureMessage(status, workspaceCopy, { locale: uiLocale }),
+          ...getWorkspaceGenerationDisplay(status, workspaceCopy, { locale: uiLocale }),
         };
         const target = rendersRef.current.find((render) => render.id === jobId);
         const pollProjection = projectGenerationPollStatus({
@@ -396,6 +408,7 @@ export async function runWorkspaceGenerationIteration({
     window.setTimeout(poll, 1500);
 
   } catch (error) {
+    if (awaitingAcceptance && iterationCount === 1 && typeof onRejected === 'function') onRejected(error);
     emitClientMetric('generation_failed', {
       local_key: localKey,
       batch_id: batchId,

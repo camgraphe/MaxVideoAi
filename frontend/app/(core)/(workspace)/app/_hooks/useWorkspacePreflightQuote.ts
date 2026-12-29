@@ -54,7 +54,9 @@ export function useWorkspacePreflightQuote(options: WorkspacePreflightQuoteOptio
     if (scopeRef.current !== scope) return;
     // A new observation identity; no retry nonce enters the commercial request.
     scopeRef.current = null;
-    setScope({ ...scope });
+    const next = { ...scope };
+    setScope(next);
+    return () => scopeRef.current === next;
   }, [scope]);
   useEffect(() => {
     window.addEventListener(CUSTOMER_PRICING_REFRESH_EVENT, retry);

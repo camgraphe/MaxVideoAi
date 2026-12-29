@@ -17,7 +17,7 @@ import {
   DEFAULT_WORKSPACE_COPY,
   mergeCopy,
 } from '../_lib/workspace-copy';
-import { getWorkspaceGenerationFailureMessage } from '../_lib/workspace-failure-messages';
+import { getWorkspaceGenerationDisplay } from '../_lib/workspace-failure-messages';
 
 export function useWorkspaceAppBootstrap() {
   const { user, session, loading: authLoading, authStatus } = useRequireAuth({ redirectIfLoggedOut: false });
@@ -83,7 +83,7 @@ export function useWorkspaceAppBootstrap() {
           job.surface !== 'upscale'
       ).map((job) => ({
         ...job,
-        message: getWorkspaceGenerationFailureMessage(
+        ...getWorkspaceGenerationDisplay(
           {
             status: job.status,
             failureCode: getVideoFailureCodeFromSettingsSnapshot(job.settingsSnapshot),
