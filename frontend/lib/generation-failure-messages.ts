@@ -1,7 +1,7 @@
 import { imageQueueFailure } from './image-queue-messages';
 import { CONTENT_POLICY_VIOLATION, GENERATION_SERVICE_ERROR } from './video-failure-codes';
 import { findGenerationIssue, generationIssues } from './generation-issue-guidance';
-import { getSeedanceFailureMessage } from './seedance-failure-messages';
+import { getSeedanceFailureMessage, seedanceFailureCodeFromMessage } from './seedance-failure-messages';
 import { getWanImageFailureMessage } from './wan-image-failure-messages';
 
 type Locale = 'en' | 'fr' | 'es';
@@ -164,36 +164,65 @@ export function contentCheckCodeFromMessage(message: string) {
   return match ? contentCheckInputCode(match[1]?.toLowerCase() ?? '') ?? 'moderation' : null;
 }
 
-export function getInputFailureMessage(params: {
-  message?: string | null;
+type GenerationFailureInput = {
   failureCode?: string | null;
+  message?: string | null;
   locale?: string;
-}): string | null {
+};
+
+export function getInputFailureMessage(params: GenerationFailureInput): string | null {
+  return resolveInputFailure(params)?.message ?? null;
+}
+
+function resolveInputFailure(params: GenerationFailureInput) {
   const message = params.message?.trim() ?? '';
   const text = copy[localeKey(params.locale)];
   if (params.failureCode === 'prompt_blocked' || /^Green net check rejected text \(input\)$/i.test(message)
-    || /^(?:Seedream blocked the prompt during safety checks\.|Prompt was blocked by safety checks\.|The prompt was blocked by safety checks\.)/i.test(message)) return text.promptBlocked;
+    || /^(?:Seedream blocked the prompt during safety checks\.|Prompt was blocked by safety checks\.|The prompt was blocked by safety checks\.)/i.test(message)) {
+    return { code: 'prompt_blocked', message: text.promptBlocked };
+  }
   if (params.failureCode === 'reference_image_blocked' || /^Green net check rejected image \(input\)$/i.test(message)
-    || /^(?:Seedream blocked the reference image during safety checks\.|Reference image was blocked by safety checks\.|A reference image was blocked by safety checks\.)/i.test(message)) return text.referenceBlocked;
-  if (params.failureCode === 'reference_video_blocked' || message === copy.en.videoBlocked) return text.videoBlocked;
-  if (params.failureCode === 'reference_audio_blocked' || message === copy.en.audioBlocked) return text.audioBlocked;
-  if (params.failureCode === 'reference_download_failed' || message === copy.en.referenceDownload) return text.referenceDownload;
+    || /^(?:Seedream blocked the reference image during safety checks\.|Reference image was blocked by safety checks\.|A reference image was blocked by safety checks\.)/i.test(message)) {
+    return { code: 'reference_image_blocked', message: text.referenceBlocked };
+  }
+  if (params.failureCode === 'reference_video_blocked' || message === copy.en.videoBlocked) {
+    return { code: 'reference_video_blocked', message: text.videoBlocked };
+  }
+  if (params.failureCode === 'reference_audio_blocked' || message === copy.en.audioBlocked) {
+    return { code: 'reference_audio_blocked', message: text.audioBlocked };
+  }
+  if (params.failureCode === 'reference_download_failed' || message === copy.en.referenceDownload) {
+    return { code: 'reference_download_failed', message: text.referenceDownload };
+  }
   return null;
 }
 
-/** Return public templates only; known diagnostics may supply validated numeric measurements. */
-export function getKnownGenerationFailureMessage(params: {
-  failureCode?: string | null;
-  message?: string | null;
-  locale?: string;
-}): string | null {
+export function getKnownGenerationFailureMessage(params: GenerationFailureInput): string | null {
+  return getKnownGenerationFailure(params)?.message ?? null;
+}
+
+/** Preserve a public reason when the matcher has one. Never parse the translated text. */
+export function getKnownGenerationFailure(params: GenerationFailureInput): { message: string; code?: string } | null {
+  const known = resolveGenerationFailure(params);
+  return typeof known === 'string' ? { message: known } : known;
+}
+
+/** Only public templates or vetted codes may cross the diagnostics boundary. */
+function resolveGenerationFailure(params: GenerationFailureInput) {
   const language = localeKey(params.locale);
-  if (params.failureCode === CONTENT_POLICY_VIOLATION) return copy[language].safety;
-  if (params.failureCode === GENERATION_SERVICE_ERROR) return generationIssues.service[language];
-  const typedInput = getInputFailureMessage({ failureCode: params.failureCode, locale: params.locale });
+  const safety = { code: CONTENT_POLICY_VIOLATION, message: copy[language].safety };
+  if (params.failureCode === CONTENT_POLICY_VIOLATION) return safety;
+  if (params.failureCode === GENERATION_SERVICE_ERROR) {
+    return { code: GENERATION_SERVICE_ERROR, message: generationIssues.service[language] };
+  }
+  const typedInput = resolveInputFailure({ failureCode: params.failureCode, locale: params.locale });
   if (typedInput) return typedInput;
   const seedance = getSeedanceFailureMessage(params);
-  if (seedance) return seedance;
+  if (seedance) {
+    const code = params.failureCode && getSeedanceFailureMessage({ failureCode: params.failureCode })
+      ? params.failureCode : seedanceFailureCodeFromMessage(params.message);
+    return { code: code ?? undefined, message: seedance };
+  }
   const wanImage = getWanImageFailureMessage(params.message, params.locale);
   if (wanImage) return wanImage;
   const queueFailure = imageQueueFailure(params.message, params.locale);
@@ -201,22 +230,26 @@ export function getKnownGenerationFailureMessage(params: {
   const googleImage = localizeGoogleImageModerationMessage(params.message, params.locale);
   if (googleImage) return googleImage;
   const outputImage = getGeneratedImageFailureMessage(params.message, params.locale);
-  if (outputImage) return outputImage;
+  if (outputImage) return { code: 'output_image_blocked', message: outputImage };
   const text = copy[localeKey(params.locale)];
   const message = params.message?.trim() ?? '';
-  if (params.failureCode === 'moderation' || message === CONTENT_POLICY_VIOLATION) return text.safety;
-  const inputFailure = getInputFailureMessage(params);
+  if (params.failureCode === 'moderation' || message === CONTENT_POLICY_VIOLATION) return safety;
+  const inputFailure = resolveInputFailure(params);
   if (inputFailure) return inputFailure;
-  if (params.failureCode === 'output_video_blocked') return generationIssues.outputVideo[localeKey(params.locale)];
-  if (params.failureCode === 'output_image_blocked') return text.outputImage;
+  if (params.failureCode === 'output_video_blocked') return { code: params.failureCode, message: generationIssues.outputVideo[language] };
+  if (params.failureCode === 'output_image_blocked') return { code: params.failureCode, message: text.outputImage };
   const issue = findGenerationIssue(message, params.failureCode);
-  if (issue) return issue[localeKey(params.locale)];
+  if (issue) return { code: issue.code, message: issue[language] };
   const contentCode = contentCheckCodeFromMessage(message);
-  if (contentCode) return getInputFailureMessage({ failureCode: contentCode, locale: params.locale }) ?? text.safety;
+  if (contentCode) return resolveInputFailure({ failureCode: contentCode, locale: params.locale }) ?? safety;
   if (['reference_link_unsupported', 'IMAGE_HOST_NOT_ALLOWED'].includes(params.failureCode ?? '')
-    || /^This reference link cannot be used\./i.test(message)) return text.referenceLink;
+    || /^This reference link cannot be used\./i.test(message)) {
+    return { code: 'reference_link_unsupported', message: text.referenceLink };
+  }
   if (params.failureCode === 'LUMA_MODE_UNAVAILABLE'
-    || /^This video editing mode is currently unavailable\./i.test(message)) return text.modeUnavailable;
+    || /^This video editing mode is currently unavailable\./i.test(message)) {
+    return { code: 'LUMA_MODE_UNAVAILABLE', message: text.modeUnavailable };
+  }
   if (/^Image dimensions are too small\. Minimum dimensions are 256x256 pixels\.$/i.test(message)
     || /^The reference image is too small\./i.test(message)) return text.imageSmall;
   if (/^The aspect ratio of the image should be between 0\.4 and 2\.5\.$/i.test(message)
@@ -226,7 +259,7 @@ export function getKnownGenerationFailureMessage(params: {
   // Known historical H3 input rejection; no conclusion about a stored clip's actual duration.
   if (/^Video duration exceeds the maximum allowed\. Maximum is 15(?:\.0+)? seconds\.$/i.test(message)) return text.duration;
   if (/^Google blocked this request during safety checks\./i.test(message)) return text.googleSafety;
-  if (/responsible ai|sensitive words|content policy|policy violation|safety|moderation|prohibited|blocked/i.test(message)) return text.safety;
+  if (/responsible ai|sensitive words|content policy|policy violation|safety|moderation|prohibited|blocked/i.test(message)) return safety;
   return null;
 }
 

@@ -41,7 +41,7 @@ export type LocalRenderFromJobOptions = {
   now?: number;
 };
 
-export function convertJobToLocalRender(job: Job, options: LocalRenderFromJobOptions = {}): LocalRender {
+export function convertJobToLocalRender(job: Job & { failureCode?: string | null }, options: LocalRenderFromJobOptions = {}): LocalRender {
   const now = options.now ?? Date.now();
   const baseLocalKey = job.localKey ?? job.jobId;
   const localKey = baseLocalKey ?? `job_${job.jobId}`;
@@ -133,7 +133,8 @@ export function convertJobToLocalRender(job: Job, options: LocalRenderFromJobOpt
     pricingSnapshot: job.pricingSnapshot,
     paymentStatus: job.paymentStatus ?? 'platform',
     ...(normalizedStatus === 'failed'
-      ? { failureCode: getVideoFailureCodeFromSettingsSnapshot(job.settingsSnapshot) } : {}),
+      ? { failureCode: job.failureCode === undefined
+        ? getVideoFailureCodeFromSettingsSnapshot(job.settingsSnapshot) : job.failureCode } : {}),
     failedAt:
       normalizedStatus === 'failed' && isRefundedPaymentStatus(job.paymentStatus ?? null)
         ? parsedCreated

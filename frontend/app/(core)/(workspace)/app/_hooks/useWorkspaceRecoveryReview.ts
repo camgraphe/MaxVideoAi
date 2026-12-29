@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { CONTENT_POLICY_VIOLATION } from '@/lib/video-failure-codes';
 import { createRecoveryCopy, readReviewQuote, recoveryReason, type CreateFailure } from '../_lib/workspace-create-recovery';
 import type { useWorkspaceGenerationRunner } from './useWorkspaceGenerationRunner';
 import type { useWorkspacePricingGate } from './useWorkspacePricingGate';
@@ -52,6 +53,7 @@ export function useWorkspaceRecoveryReview({
   const uncertain = failure.requestUnconfirmed;
   const reason = uncertain ? copy.uncertain : failure.beforeReservation ? copy.inputRejected : recoveryReason(failure.code, locale);
   const title = uncertain ? copy.blocked : failure.beforeReservation ? copy.details : reason === copy.unknown ? copy.unspecified
+    : failure.code === CONTENT_POLICY_VIOLATION || failure.code === 'moderation' ? copy.declined
     : failure.code === 'generation_service_error' ? copy.service : failure.code === 'missing_image_reference' ? copy.image : copy.details;
   const blocked = !valid || busy || consumed.current === review;
   function generate(callerCurrent?: () => boolean) {

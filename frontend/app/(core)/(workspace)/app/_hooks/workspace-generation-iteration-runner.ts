@@ -19,7 +19,7 @@ import {
 import type { FormState } from '../_lib/workspace-form-state';
 import type { GenerationInputPreparationResult } from '../_lib/workspace-generation-inputs';
 import {
-  getWorkspaceGenerationFailureMessage,
+  getWorkspaceGenerationDisplay,
   getWorkspaceGenerationRequestFailureMessage,
   type WorkspaceFailureCopy,
 } from '../_lib/workspace-failure-messages';
@@ -305,8 +305,8 @@ export async function runWorkspaceGenerationIteration({
       ? res.failureCode : null;
     const acceptedResult = projectAcceptedGenerationResult({
       response: res.status === 'failed' ? {
-        ...res, failureCode,
-        message: getWorkspaceGenerationFailureMessage({ ...res, failureCode }, workspaceCopy, { locale: uiLocale }),
+        ...res,
+        ...getWorkspaceGenerationDisplay({ ...res, failureCode }, workspaceCopy, { locale: uiLocale }),
       } : res,
       fallback: {
         id,
@@ -373,7 +373,7 @@ export async function runWorkspaceGenerationIteration({
         if (status.jobId && status.jobId !== jobId) return;
         const localizedStatus = {
           ...status,
-          message: getWorkspaceGenerationFailureMessage(status, workspaceCopy, { locale: uiLocale }),
+          ...getWorkspaceGenerationDisplay(status, workspaceCopy, { locale: uiLocale }),
         };
         const target = rendersRef.current.find((render) => render.id === jobId);
         const pollProjection = projectGenerationPollStatus({

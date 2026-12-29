@@ -65,9 +65,11 @@ test('Create failure recovery through /app', { timeout: 120_000 }, async t => {
   t.diagnostic(engineUnderTest.name() + ' ' + browser.version());
   t.after(async () => { await browser.close(); await fixture.close(); });
 
-  for (const scenario of ['fr', 'en', 'es', 'unsettled', 'manual', 'unrelated', 'immediate', 'not-charged', 'platform', 'unknown-request'] as const) {
+  for (const scenario of ['fr', 'en', 'es', 'policy-fr', 'policy-en', 'policy-es', 'unsettled', 'manual', 'unrelated', 'immediate', 'not-charged', 'platform', 'unknown-request'] as const) {
     await t.test(scenario, async child => {
-      const locale = scenario === 'immediate' ? 'fr' : (scenario === 'fr' || scenario === 'es') ? scenario : 'en';
+      const refusal = scenario.startsWith('policy-');
+      const locale = scenario === 'immediate' || scenario === 'policy-fr' || scenario === 'fr' ? 'fr'
+        : scenario === 'es' || scenario === 'policy-es' ? 'es' : 'en';
       const copy = scenarios[locale];
       const mobile = locale === 'es';
       const viewport = mobile ? { width: 390, height: 844 } : { width: 1440, height: 960 };
@@ -83,9 +85,11 @@ test('Create failure recovery through /app', { timeout: 120_000 }, async t => {
       });
       const result = {
         ok: true, jobId: scenario === 'unrelated' ? 'job_unrelated' : 'job_local_1', status: scenario === 'manual' ? 'pending' : 'failed',
-        paymentStatus: scenario === 'platform' ? 'platform' : ['unsettled', 'manual'].includes(scenario) ? 'paid_wallet' : 'refunded_wallet',
-        ...(scenario === 'manual' ? { outputPreparationState: 'manual_review' } : { message: 'PRIVATE_PROVIDER_DETAIL' }),
-        settingsSnapshot: locale === 'en' ? {} : { providerFailure: {
+        paymentStatus: scenario === 'platform' ? 'platform' : refusal || ['unsettled', 'manual'].includes(scenario) ? 'paid_wallet' : 'refunded_wallet',
+        ...(scenario === 'manual' ? { outputPreparationState: 'manual_review' } : { message: refusal
+          ? 'This request was blocked by safety checks. PRIVATE_PROVIDER_DETAIL' : 'PRIVATE_PROVIDER_DETAIL' }),
+        settingsSnapshot: scenario === 'policy-es' ? { providerFailure: { failureCode: 'PRIVATE_PROVIDER_CODE' } }
+          : locale === 'en' || refusal ? {} : { providerFailure: {
           failureCode: locale === 'es' ? 'missing_image_reference' : 'generation_service_error' } },
       };
       await page.route('**/*', async route => {
@@ -135,7 +139,7 @@ test('Create failure recovery through /app', { timeout: 120_000 }, async t => {
         const generate = page.locator('button.app-generation-action');
         const modal = page.getByRole('dialog');
 
-        const reason = page.locator('details', { has: page.locator('summary', { hasText: /Brouillon conservé|Draft kept|Conservas tu borrador|Check the previous/i }) });
+        const reason = page.locator('details', { has: page.locator('summary', { hasText: /Brouillon conservé|Draft kept|Conservas tu borrador|Check the previous|Vérifiez la transaction|Revisa la transacción/i }) });
         await expect(editor).toBeVisible({ timeout: 10000 });
         await expect(page.getByRole('tab').filter({ hasText: /assistant|asistente/i }).first()).toBeVisible();
         await editor.fill(copy.initial);
@@ -157,6 +161,19 @@ test('Create failure recovery through /app', { timeout: 120_000 }, async t => {
           await expect(editor).toHaveValue(copy.initial);
           await expect(reason).toHaveCount(0);
           await expect(generate).not.toContainText(copy.label);
+        } else if (refusal) {
+          const title = { fr: 'Demande refusée', en: 'Request declined', es: 'Solicitud rechazada' }[locale];
+          await expect(generate).toBeDisabled();
+          await expect(reason).toContainText(/Vérifiez la transaction|Check the previous|Revisa la transacción/i);
+          await expect(reason.locator('summary')).toContainText(title);
+          await reason.locator('summary').click();
+          const explanation = await reason.locator('p').innerText();
+          assert.match(explanation, /sans préciser|The model did not specify|sin indicar/);
+          const preview = page.getByText(explanation, { exact: false }).and(page.locator(':not(details *)'));
+          await expect(preview.first()).toBeVisible();
+          await expect(page.locator('body')).not.toContainText('PRIVATE_PROVIDER_CODE');
+          await expect(editor).toHaveValue(copy.initial);
+          await capture(page, locale + '-refusal-without-code');
         } else if (['unsettled','platform','unknown-request'].includes(scenario)) {
           await expect(generate).toBeDisabled();
           await expect(reason).toContainText(/check the previous/i);

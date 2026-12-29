@@ -16,7 +16,7 @@ import {
 } from '../_lib/render-persistence';
 import { buildPendingRenderHydrationState } from '../_lib/workspace-hydration';
 import {
-  getWorkspaceGenerationFailureMessage,
+  getWorkspaceGenerationDisplay,
   type WorkspaceFailureCopy,
 } from '../_lib/workspace-failure-messages';
 import {
@@ -182,7 +182,7 @@ export function useWorkspaceRenderState({
             if (cancelled) return;
             const status = {
               ...providerStatus,
-              message: getWorkspaceGenerationFailureMessage(providerStatus, workspaceCopy, { locale: uiLocale }),
+              ...getWorkspaceGenerationDisplay(providerStatus, workspaceCopy, { locale: uiLocale }),
             };
             setRenders((prev) =>
               prev.map((item) =>

@@ -8,6 +8,7 @@ import { applyGenerationPollToRender, projectGenerationPollStatus } from '../fro
 import { applyPolledJobStatusToRender, convertJobToLocalRender } from '../frontend/app/(core)/(workspace)/app/_lib/workspace-render-status';
 import { serializePendingRenders, type LocalRender } from '../frontend/app/(core)/(workspace)/app/_lib/render-persistence';
 
+import { getWorkspaceGenerationDisplay } from '../frontend/app/(core)/(workspace)/app/_lib/workspace-failure-messages';
 import type { PreflightResponse } from '../frontend/types/engines';
 import {
   createRecoveryCopy, readCreateFailure, readReviewQuote, recoveryReason,
@@ -68,6 +69,74 @@ test('Create shows only typed, public reasons in FR, ES and EN', () => {
   }
 });
 
+
+const safety = 'This request was blocked by safety checks. PRIVATE_PROVIDER_DETAIL';
+const words = { messages: { seedanceCopyrightBlocked: 'Copyright', seedanceCopyrightBlockedRefunded: 'Copyright refunded' } };
+for (const locale of ['fr', 'en', 'es']) {
+  for (const failureCode of [null, 'PRIVATE_PROVIDER_CODE']) {
+    test(`keep a more specific public reason when available, ${locale}, ${failureCode}`, () => {
+      for (const [message, code] of [
+        ['The prompt was blocked by safety checks. PRIVATE_PROVIDER_DETAIL', 'prompt_blocked'],
+        ['A reference image was blocked by safety checks. PRIVATE_PROVIDER_DETAIL', 'reference_image_blocked'],
+        ['Seedance blocked this request. PRIVATE_PROVIDER_DETAIL', 'seedance_content_blocked'],
+        ['A generated image was blocked by safety checks.', 'output_image_blocked'],
+        ['This reference link cannot be used. PRIVATE_PROVIDER_DETAIL', 'reference_link_unsupported'],
+        ['The content could not be processed because it contained material flagged by a content checker.', 'content_policy_violation'],
+      ]) {
+        const display = getWorkspaceGenerationDisplay({ status: 'failed', message, failureCode }, words, { locale });
+        assert.equal(display.failureCode, code);
+        assert.equal(display.message, recoveryReason(code, locale));
+        assert.doesNotMatch(JSON.stringify(display), /PRIVATE_PROVIDER/);
+      }
+    });
+    test(`unrecognized details are never a recovery reason, ${locale}, ${failureCode}`, () => {
+      const status = { status: 'failed', message: 'PRIVATE_PROVIDER_DETAIL', failureCode };
+      const display = getWorkspaceGenerationDisplay(status, words, { locale });
+      assert.equal(display.failureCode, null);
+      assert.equal(recoveryReason(display.failureCode, locale), createRecoveryCopy(locale).unknown);
+      assert.doesNotMatch(JSON.stringify(display), /PRIVATE_PROVIDER/);
+    });
+  }
+  for (const paymentStatus of ['paid_wallet', 'refunded_wallet']) for (const failureCode of [null, 'PRIVATE_PROVIDER_CODE']) {
+    test(`one public refusal in preview and recovery, ${locale}, ${paymentStatus}, ${failureCode}`, () => {
+      const status = { status: 'failed' as const, paymentStatus, failureCode, message: safety };
+      const display = getWorkspaceGenerationDisplay(status, words, { locale });
+      const localized = { ...status, ...display };
+      const expected = recoveryReason('content_policy_violation', locale);
+      assert.notEqual(expected, createRecoveryCopy(locale).unknown);
+      assert.ok(display.message?.startsWith(expected));
+      assert.equal(display.message === expected, paymentStatus !== 'refunded_wallet');
+      const projection = projectGenerationPollStatus({ status: localized, target: launch,
+        jobId: launch.jobId!, localKey: launch.localKey, now: 100 });
+      const feed = { ...launch, ...localized, settingsSnapshot: { providerFailure: { failureCode } } };
+      for (const row of [
+        applyGenerationPollToRender(launch, projection),
+        applyPolledJobStatusToRender(launch, localized),
+        convertJobToLocalRender(feed as unknown as Parameters<typeof convertJobToLocalRender>[0]),
+      ]) {
+        const failed = readCreateFailure(launch.localKey, row)!;
+        assert.equal(recoveryReason(failed.code, locale), expected);
+        assert.equal(failed.settled, paymentStatus === 'refunded_wallet');
+        assert.doesNotMatch(JSON.stringify(failed), /PRIVATE_PROVIDER|safety checks/);
+        assert.doesNotMatch(serializePendingRenders([{ ...row, status: 'pending' }]) ?? '', /content_policy_violation|PRIVATE_PROVIDER_DETAIL/);
+      }
+    });
+  }
+}
+
+test('recovery uses public categories only and respects more specific evidence', () => {
+  const localize = (message: string, failureCode?: string) =>
+    getWorkspaceGenerationDisplay({ status: 'failed', message, failureCode }, words, { locale: 'fr' });
+  assert.equal(localize(safety, 'generation_service_error').failureCode, 'generation_service_error');
+  assert.equal(localize(safety, 'missing_image_reference').failureCode, 'missing_image_reference');
+  assert.equal(localize('Safety service unavailable').failureCode, 'generation_service_error');
+  assert.equal(localize('PRIVATE_PROVIDER_DETAIL').failureCode ?? null, null);
+  assert.doesNotMatch(localize('PRIVATE_PROVIDER_DETAIL').message ?? '', /PRIVATE_PROVIDER_DETAIL/);
+  assert.equal(getWorkspaceGenerationDisplay({ status: 'pending', message: safety }, words).failureCode ?? null, null);
+  assert.equal(localize('This request was blocked by safety checks.').failureCode, 'content_policy_violation');
+  assert.equal(recoveryReason(localize(safety).failureCode ?? null, 'es'), recoveryReason('content_policy_violation', 'es'));
+});
+
 const quote = {
   ok:true, total:84, currency:'USD', ttlSec:120, pricing:{
     totalCents:84, currency:'USD', meta:{pricingMode:'manual_tariff',customerTariffRevision:12},
@@ -115,6 +184,13 @@ test('identity changes and overlapping jobs do not revive another draft’s fail
     update([failed]);
     assert.equal(current(), null);
     act(() => state.onRenderStarted(launch));
+    update([{ ...failed, failureCode: null }]);
+    assert.equal(current()?.code, null);
+    const display = getWorkspaceGenerationDisplay({ status: 'failed', message: safety }, words, { locale: 'fr' });
+    update([{ ...failed, failureCode: display.failureCode }]);
+    assert.equal(current()?.code, 'content_policy_violation');
+    update([failed]);
+    assert.equal(current()?.code, 'missing_image_reference');
     assert.equal(current()?.jobId, 'job_a');
     update([]); // gallery card expired
     assert.equal(current()?.code, failure.failureCode);
