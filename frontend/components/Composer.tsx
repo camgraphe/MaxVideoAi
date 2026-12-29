@@ -29,6 +29,7 @@ import { DEFAULT_COMPOSER_COPY, resolveComposerCopy, type ComposerCopy } from '@
 import { useI18n } from '@/lib/i18n/I18nProvider';
 import { isHappyHorseEngineId } from '@/lib/happy-horse-workflow';
 import { UNIFIED_SEEDANCE_ENGINE_IDS } from '@/lib/seedance-workflow';
+import { useComposerLaunchScroll } from '@/components/composer/useComposerLaunchScroll';
 import { useComposerGenerationGate } from '@/components/composer/useComposerGenerationGate';
 import { GenerationActionHelp } from '@/components/composer/GenerationActionHelp.client';
 import { PromptAssistanceComposer } from '@/components/composer/PromptAssistanceComposer.client';
@@ -194,7 +195,13 @@ export function Composer({
     : promptPlaceholder ?? composerCopy.prompt.placeholder;
   const visibleModeToggles = modeToggles && modeToggles.length > 1 ? modeToggles : null;
 
+  const videoCreate = workspaceDensity && assistance?.live?.surface === 'video' && assistance.live.workflow === 'create';
+  const { generationControlsRef, rememberLaunchScroll } = useComposerLaunchScroll({
+    videoCreate, isButtonAnimating, isLoading, isPricing, pendingCount: pendingGenerations.length, price,
+  });
+
   const triggerButtonAnimation = useCallback(() => {
+    rememberLaunchScroll();
     if (animationTimeoutRef.current) {
       window.clearTimeout(animationTimeoutRef.current);
     }
@@ -205,7 +212,7 @@ export function Composer({
       setIsPulseVisible(false);
       animationTimeoutRef.current = null;
     }, 240);
-  }, []);
+  }, [rememberLaunchScroll]);
 
   const generationGate = useComposerGenerationGate({enabled:assistanceEnabled,disabled:isGenerateDisabled,onStart:triggerButtonAnimation,onGenerate,onGenerationPermissionChange});
 
@@ -251,7 +258,7 @@ export function Composer({
                       'flex shrink-0 flex-col gap-2',
                       workspaceDensity ? 'app-composer-submit' : 'lg:items-end'
                     )}>
-                      <div className={clsx('flex w-full items-center gap-2 lg:w-auto', workspaceDensity && 'app-generation-controls')}>
+                      <div ref={generationControlsRef} className={clsx('flex w-full items-center gap-2 lg:w-auto', workspaceDensity && 'app-generation-controls')}>
                         {!workspaceDensity ? generateControl : null}
                         <ComposerGenerationActivity entries={pendingGenerations} submitting={isLoading}>
                           <GenerationActionHelp hint={generationGate.hint}><Button
