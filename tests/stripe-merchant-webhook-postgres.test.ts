@@ -162,4 +162,61 @@ test('signed French and Spanish deliveries reconcile one wallet without mixing r
   assert.equal(await terminalFlag(), null);
   assert.equal((await sendFrench('checkout.session.async_payment_failed', 'evt_async_failed_origin', failedSession)).status, 200);
   assert.equal(await terminalFlag(), 'true');
+
+  // Adaptive Pricing reports the customer's local amount separately from
+  // the integration amount. Neither of those determines the USD wallet units.
+  for (const [index, [currency, total, local, presented, first]] of ([
+    ['eur', 2178, 'gbp', 1940, 'session'],
+    ['eur', 2178, 'ils', 8742, 'intent'],
+    ['usd', 2420, 'mga', 112000, 'session'],
+    ['usd', 2420, null, null, 'intent'],
+  ] as const).entries()) {
+    await t.test(`ES ${currency} presented in ${local ?? currency}, ${first} first, credits the same wallet once`, async () => {
+      const attemptId = 16000 + index;
+      const sessionId = 'cs_test_local_' + index;
+      const intentId = 'pi_local_' + index;
+      const metadata = { ...topupMetadata(2000), stripe_merchant: 'es', checkout_attempt_id: String(attemptId) };
+      const presentment = local ? {
+        presentment_details: { presentment_currency: local, presentment_amount: presented },
+      } : {};
+      await postgres.pool.query(
+        `INSERT INTO checkout_attempts (id, user_id, ip_hash, amount_cents, mode, outcome, stripe_checkout_session_id, metadata)
+         VALUES ($1, $2, 'fixture', 2000, 'hosted', 'session_created', $3, $4)`,
+        [attemptId, userId, sessionId, { stripe_merchant: 'es', stripe_livemode: false, currency: currency.toUpperCase() }],
+      );
+      const session = {
+        id: sessionId, object: 'checkout.session', livemode: false, payment_status: 'paid',
+        currency, amount_total: total, payment_intent: intentId, metadata, ...presentment,
+      };
+      const intent = { ...spanishIntent, id: intentId, amount_received: total, currency, metadata, ...presentment };
+      const complete = () => sendSpanish('checkout.session.completed', 'evt_local_cs_' + index, session);
+      const succeed = () => sendSpanish('payment_intent.succeeded', 'evt_local_pi_' + index, intent);
+      for (const deliver of (first === 'session' ? [complete, succeed] : [succeed, complete])) {
+        assert.equal((await deliver()).status, 200);
+      }
+      assert.equal((await (await complete()).json()).duplicate, true);
+      assert.equal((await sendSpanish('invoice.paid', 'evt_local_invoice_' + index, {
+        id: 'in_local_' + index, object: 'invoice', livemode: false, payment_intent: intentId,
+        invoice_pdf: 'https://invoice.example/local-' + index + '.pdf', metadata: { kind: 'topup' },
+      })).status, 200);
+      const refund = {
+        id: 'ch_local_' + index, object: 'charge', livemode: false, currency, payment_intent: intentId,
+        amount_refunded: index % 2 ? total : 500, metadata,
+      };
+      const refundId = 'evt_local_refund_' + index;
+      assert.equal((await sendFrench('charge.refunded', refundId, refund)).status, 400);
+      assert.equal((await sendSpanish('charge.refunded', refundId, refund)).status, 200);
+      assert.equal((await (await sendSpanish('charge.refunded', refundId, refund)).json()).duplicate, true);
+      const { rows } = await postgres.pool.query(
+        `SELECT amount_cents, currency, original_amount_cents::int AS original, original_currency,
+           stripe_checkout_session_id AS session, stripe_invoice_id AS invoice, metadata->>'stripe_merchant' AS merchant
+         FROM app_receipts WHERE stripe_payment_intent_id = $1 OR stripe_checkout_session_id = $2`,
+        [intentId, sessionId],
+      );
+      assert.deepEqual(rows, [{
+        amount_cents: 2000, currency: 'USD', original: total, original_currency: currency.toUpperCase(),
+        session: sessionId, invoice: 'in_local_' + index, merchant: 'es',
+      }]);
+    });
+  }
 });

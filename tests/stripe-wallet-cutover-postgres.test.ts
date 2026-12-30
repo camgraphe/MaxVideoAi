@@ -17,6 +17,8 @@ type Merchant = 'fr' | 'es';
 type SessionFixture = Stripe.Checkout.Session & { owner: Merchant };
 type StripeFixture = {
   esCountry: 'ES' | 'FR';
+  esUnavailable?: boolean;
+  esSignatureMissing?: boolean;
   sessions: Map<string, SessionFixture>;
   creations: Array<{ owner: Merchant; params: Stripe.Checkout.SessionCreateParams; idempotencyKey: string }>;
   customers: Merchant[];
@@ -32,7 +34,10 @@ const fakeStripe = `
       this.owner = key.endsWith('_es') ? 'es' : 'fr';
       this.webhooks = new Stripe(key).webhooks;
     }
-    accounts = { retrieve: async () => ({ id: 'acct_fixturees', country: fixture().esCountry }) };
+    accounts = { retrieve: async () => {
+      if (fixture().esUnavailable) throw new Error('Stripe unavailable in local simulation');
+      return { id: 'acct_fixturees', country: fixture().esCountry };
+    } };
     customers = {
       create: async () => { fixture().customers.push(this.owner); return { id: 'cus_' + this.owner }; },
       retrieve: async (id) => {
@@ -129,7 +134,8 @@ test('wallet cutover routes normal checkout requests and retains the original pa
           export const ENV = { ...original, STRIPE_WALLET_SALES_CONTROL_ENABLED: 'true',
             STRIPE_SECRET_KEY: 'sk_test_cutover_fixture_fr', STRIPE_WEBHOOK_SECRET: '${frSigningSecret}',
             STRIPE_FR_ACCOUNT_ID: 'acct_fixturefr',
-            STRIPE_ES_SECRET_KEY: 'sk_test_cutover_fixture_es', STRIPE_ES_WEBHOOK_SECRET: '${esSigningSecret}',
+            STRIPE_ES_SECRET_KEY: 'sk_test_cutover_fixture_es',
+            get STRIPE_ES_WEBHOOK_SECRET() { return globalThis.__stripeCutoverFixture.esSignatureMissing ? undefined : '${esSigningSecret}'; },
             STRIPE_ES_ACCOUNT_ID: 'acct_fixturees', STRIPE_ES_PUBLISHABLE_KEY: 'pk_test_cutover_es' };
         `,
         '@/lib/supabase-ssr': `export async function getRouteAuthContext() { return { userId: '${userId}' }; }`,
@@ -170,9 +176,9 @@ test('wallet cutover routes normal checkout requests and retains the original pa
   const { NextRequest } = requireFrontend('next/server');
   const StripeSigner = requireFrontend('stripe') as typeof Stripe;
   const signer = new StripeSigner('sk_test_signing_only');
-  const wallet = (mode = 'hosted', amountCents = 1000) => routes.wallet(new NextRequest('http://127.0.0.1/api/wallet', {
+  const wallet = (mode = 'hosted', amountCents = 1000, currency = 'usd', locale = 'fr') => routes.wallet(new NextRequest('http://127.0.0.1/api/wallet', {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ mode, amountCents, currency: 'usd', locale: 'fr' }),
+    body: JSON.stringify({ mode, amountCents, currency, locale }),
   }));
   const webhook = (owner: Merchant, type: string, id: string, session: SessionFixture) => {
     const payload = JSON.stringify({ object: 'event', type, id, livemode: false, data: { object: session } });
@@ -203,6 +209,22 @@ test('wallet cutover routes normal checkout requests and retains the original pa
   assert.equal((await wallet()).status, 503, 'a mismatched Stripe account must not send a sale to FR or ES');
   assert.equal(fixture.creations.length, 1);
   fixture.esCountry = 'ES';
+  await t.test('missing ES signature or unavailable account pauses both modes without a French fallback', async () => {
+    for (const prop of ['esSignatureMissing', 'esUnavailable'] as const) {
+      fixture[prop] = true;
+      try {
+        for (const mode of ['hosted', 'express_checkout']) {
+          const result = await wallet(mode);
+          assert.equal(result.status, 503);
+          assert.equal((await result.json()).code, 'checkout_paused');
+        }
+      } finally {
+        delete fixture[prop];
+      }
+    }
+    assert.equal(fixture.creations.length, 1);
+    assert.deepEqual(fixture.customers, ['fr']);
+  });
 
   french.status = 'complete';
   french.payment_intent = { id: 'pi_fr_late', status: 'processing' } as Stripe.PaymentIntent;
@@ -244,9 +266,28 @@ test('wallet cutover routes normal checkout requests and retains the original pa
   assert.equal(late.status, 200);
   assert.deepEqual(await (await webhook('fr', 'checkout.session.async_payment_succeeded', 'evt_fr_late', french)).json(),
     { received: true, duplicate: true });
-  const newSpanishHosted = await wallet();
+  const newSpanishHosted = await wallet('hosted', 1000, 'eur', 'es');
   assert.equal(newSpanishHosted.status, 200);
   const hosted = await newSpanishHosted.json();
+  await t.test('ES Checkout in EUR and Express in USD retain tax, invoice and wallet units', () => {
+    const [expressCall, hostedCall] = fixture.creations.slice(1);
+    for (const [call, currency, locale, cents] of [
+      [expressCall, 'usd', 'fr', 2500], [hostedCall, 'eur', 'es', 1000],
+    ] as const) {
+      const { params } = call;
+      assert.equal(call.owner, 'es');
+      assert.equal(params.locale, locale);
+      assert.equal(params.line_items?.[0].price_data?.currency, currency);
+      assert.equal(params.line_items?.[0].price_data?.product_data?.tax_code, 'txcd_10103001');
+      assert.equal(params.line_items?.[0].price_data?.tax_behavior, 'exclusive');
+      assert.equal(params.automatic_tax?.enabled, true);
+      assert.equal(params.tax_id_collection?.enabled, true);
+      assert.equal(params.invoice_creation?.enabled, true);
+      assert.equal(params.metadata?.wallet_currency, 'USD');
+      assert.equal(params.metadata?.wallet_amount_cents, String(cents));
+      assert.equal(params.payment_intent_data?.metadata?.wallet_amount_cents, String(cents));
+    }
+  });
   assert.match(hosted.url, /^https:\/\/checkout\.stripe\.example\/cs_test_es/);
   assert.equal((await routes.expireAdminCheckoutSession({ adminUserId: userId, attemptId: hosted.checkoutAttemptId })).status, 'expired');
   assert.deepEqual(fixture.expirations, [{ owner: 'es', id: hosted.id }]);
@@ -265,6 +306,18 @@ test('wallet cutover routes normal checkout requests and retains the original pa
     { merchant: 'fr', amount_cents: 1000, stripe_checkout_session_id: fr.id },
   ]);
   assert.equal((await (await routes.walletBalance(new NextRequest('http://127.0.0.1/api/wallet'))).json()).balance, 40);
+
+  await t.test('loss of the control row blocks sales, then explicit ES recovery keeps the original balance', async () => {
+    await pg.pool.query('DELETE FROM stripe_wallet_sales_control');
+    assert.equal((await wallet()).status, 503);
+    assert.equal(fixture.creations.length, 3);
+    await pg.pool.query("INSERT INTO stripe_wallet_sales_control (cutover_at, es_approved) VALUES (now() - interval '1 minute', true)");
+    const resumed = await wallet('hosted', 3000, 'usd', 'en');
+    assert.equal(resumed.status, 200);
+    assert.match((await resumed.json()).id, /^cs_test_es/);
+    assert.equal(fixture.creations.at(-1)?.params.locale, 'en');
+    assert.equal((await (await routes.walletBalance(new NextRequest('http://127.0.0.1/api/wallet'))).json()).balance, 40);
+  });
 
   await t.test('intent-only credits can progress past one batch without hiding an older unpaid checkout', async () => {
     const canSwitch = () => routes.canStartCheckoutAfterMerchantChange({
