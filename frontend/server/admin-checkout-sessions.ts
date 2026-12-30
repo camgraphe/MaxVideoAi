@@ -1,6 +1,7 @@
 import Stripe from 'stripe';
 import { query, withDbTransaction, type QueryExecutor } from '@/lib/db';
 import { logAdminAction } from '@/server/admin-audit';
+import { storedStripeLivemode, stripeMerchantCredentials, stripeMerchantFromStorage, STRIPE_DOCUMENT_API_VERSION } from './stripe-merchant';
 
 export const ADMIN_EXPIRED_CHECKOUT_SESSION_REASON = 'admin_expired_checkout_session';
 
@@ -13,6 +14,8 @@ type CheckoutAttemptForExpiration = {
   reason: string | null;
   stripe_checkout_session_id: string | null;
   has_receipt: boolean;
+  stripe_merchant: string | null;
+  stripe_livemode: string | null;
 };
 
 export type ExpireAdminCheckoutSessionResult = {
@@ -25,7 +28,6 @@ type ExpireAdminCheckoutSessionParams = {
   adminUserId: string;
   attemptId: number;
   expectedSessionId?: string | null;
-  stripe: Pick<Stripe, 'checkout'>;
 };
 
 function normalizeSessionStatus(status: Stripe.Checkout.Session.Status | null): string {
@@ -45,6 +47,8 @@ async function fetchAttemptForExpiration(
        attempt.outcome,
        attempt.reason,
        attempt.stripe_checkout_session_id,
+       attempt.metadata->>'stripe_merchant' AS stripe_merchant,
+       attempt.metadata->>'stripe_livemode' AS stripe_livemode,
        (receipt.id IS NOT NULL) AS has_receipt
      FROM checkout_attempts attempt
      LEFT JOIN app_receipts receipt
@@ -74,7 +78,6 @@ export async function expireAdminCheckoutSession({
   adminUserId,
   attemptId,
   expectedSessionId,
-  stripe,
 }: ExpireAdminCheckoutSessionParams): Promise<ExpireAdminCheckoutSessionResult> {
   if (!Number.isFinite(attemptId) || attemptId <= 0) {
     throw new Error('Invalid checkout attempt');
@@ -97,7 +100,18 @@ export async function expireAdminCheckoutSession({
     throw new Error('Checkout session already has a wallet top-up receipt');
   }
 
-  const session = await stripe.checkout.sessions.retrieve(sessionId);
+  const merchant = stripeMerchantFromStorage(attempt.stripe_merchant);
+  const credentials = merchant ? stripeMerchantCredentials(merchant) : null;
+  const livemode = storedStripeLivemode(attempt.stripe_livemode, sessionId);
+  if (!credentials || (livemode !== null && credentials.livemode !== livemode)) {
+    throw new Error('Stripe unavailable for the originating account or mode');
+  }
+  const stripe = new Stripe(credentials.secretKey, { apiVersion: STRIPE_DOCUMENT_API_VERSION });
+  const session = await stripe.checkout.sessions.retrieve(sessionId, { expand: ['payment_intent'] });
+  const intent = session.payment_intent;
+  if (typeof intent === 'string' || (intent && !['requires_payment_method', 'canceled'].includes(intent.status))) {
+    throw new Error('Checkout session has a payment already in progress');
+  }
   if (session.payment_status !== 'unpaid') {
     throw new Error('Checkout session is not unpaid');
   }

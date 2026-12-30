@@ -62,3 +62,35 @@ test('an unrelated invoice without a wallet receipt is acknowledged', async () =
   const handler = createInvoicePaidHandler(async () => false);
   await handler({ id: 'in_other', metadata: {} } as Stripe.Invoice);
 });
+
+test('Basil invoices identify the single paid payment intent when payments are expanded', () => {
+  const invoice = {
+    id: 'in_basil', payments: { has_more: false, data: [
+      { status: 'open', payment: { type: 'payment_intent', payment_intent: 'pi_unpaid' } },
+      { status: 'paid', payment: { type: 'payment_intent', payment_intent: { id: 'pi_paid' } } },
+    ] },
+  } as unknown as Stripe.Invoice;
+
+  assert.equal(buildInvoiceDocumentSyncFields(invoice).stripePaymentIntentId, 'pi_paid');
+});
+
+test('an unexpanded Basil invoice resolves its payment from the same Stripe account', async () => {
+  const retrieved: string[] = [];
+  const linked: Array<string | null | undefined> = [];
+  const handler = createInvoicePaidHandler(async (fields, scope) => {
+    assert.equal(scope?.stripeMerchant, 'es');
+    assert.equal(scope?.stripeLiveMode, false);
+    linked.push(fields.stripePaymentIntentId);
+    return fields.stripePaymentIntentId === 'pi_paid';
+  });
+  const invoice = { id: 'in_unexpanded', livemode: false, metadata: { kind: 'topup' } } as Stripe.Invoice;
+  const stripe = { invoices: { retrieve: async (id: string) => {
+    retrieved.push(id);
+    return { ...invoice, payment_intent: 'pi_paid' };
+  } } } as unknown as Stripe;
+
+  await handler(invoice, { stripe, stripeMerchant: 'es' });
+
+  assert.deepEqual(retrieved, ['in_unexpanded']);
+  assert.deepEqual(linked, [null, 'pi_paid']);
+});

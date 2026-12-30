@@ -372,13 +372,16 @@ export async function evaluateWalletCheckoutGuard(
 
 export async function markCheckoutAttemptSessionCreated(attemptId: number, sessionId: string): Promise<void> {
   if (!Number.isFinite(attemptId) || attemptId <= 0) return;
-  await query(
+  const rows = await query(
     `UPDATE checkout_attempts
         SET outcome = 'session_created',
             stripe_checkout_session_id = $2
-      WHERE id = $1`,
+      WHERE id = $1
+        AND (outcome = 'pending' OR stripe_checkout_session_id = $2)
+      RETURNING id`,
     [attemptId, sessionId]
   );
+  if (rows.length === 0) throw new Error('checkout_attempt_not_recorded');
 }
 
 export async function markCheckoutAttemptSessionFailed(attemptId: number, reason: string): Promise<void> {

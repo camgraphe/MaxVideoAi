@@ -1,11 +1,20 @@
 # Stripe Webhook Architecture
 
-The Stripe webhook route is the raw-signature security boundary. Keep
-`frontend/app/api/stripe/webhook/route.ts` responsible for configuration guards, reading the
-`stripe-signature` header, reading the request with `request.arrayBuffer()`, verifying that exact
-raw body with `stripe.webhooks.constructEvent`, and mapping processor results or failures to HTTP
-responses. Do not parse or transform the body before signature verification, and do not move
-signature verification into a downstream helper.
+The Stripe webhook entry points bind the merchant before processing.
+The existing French endpoint is `/api/stripe/webhook`. The Spanish
+endpoint is `/api/stripe/webhook/es` and needs its own API key and signing
+secret. The shared request handler `stripe-webhook-request.ts` reads the
+`stripe-signature` header and exact raw body, verifies the signature with
+the selected secret and checks the event mode before business dispatch.
+The handler maps processing failures to HTTP responses.
+
+New receipts record the verified merchant and mode in metadata. Document
+updates and on-demand reads use the original merchant. A receipt without
+a merchant marker follows the historical French path. The Spanish
+endpoint requires a configured database. A Spanish top-up must match the user,
+amount, settlement currency, mode and original session on a stored Spanish
+checkout attempt. France keeps compatibility with historical events. Test and live keys must belong
+in separate application environments.
 
 ## Verified event flow
 
@@ -20,6 +29,7 @@ retry; an active event is never acknowledged as a completed duplicate. The claim
 insert, completion marker and commit share this lifecycle transaction. Only a
 committed `processed_at` returns `duplicate`, followed by the existing measurement-only
 MCP replay; measurement unavailability remains fail-open on that duplicate path.
+French deliveries retain their existing event keys. Spanish delivery keys include the mode.
 
 Schema, connection, handler, completion-write and commit failures propagate to the
 route. Rollback or process disconnection releases the lock and removes a new
@@ -35,8 +45,8 @@ successful top-up event types and `invoice.paid`, which reconcile canonical rece
 identities. Legacy unfinished failed-card and refund events throw for reconciliation
 and remain intact: older failed-card records lacked event IDs, and older refund
 analytics sent directly without an outbox key. Automatically replaying those historical
-effects is unsafe. New events of all seven handled types use the transaction lifecycle.
-This change performs no historical database sweep or manual Stripe resend.
+effects is unsafe. All handled events use the transaction lifecycle.
+Async checkout failures mark only the original unpaid attempt as terminal.
 
 The lifecycle pool has at most two connections per process, a five-second connection
 timeout and ten-second idle pool timeout. SQL lock waits are limited to two seconds,
@@ -48,7 +58,8 @@ handlers wait for business connections. It does not establish capacity of a shar
 PgBouncer/backend pool: deployment must reserve backend capacity for both lifecycle
 transactions and business work across all instances. Qualify this on the target proxy
 and drain old webhook workers before relying on serialized legacy recovery in a mixed
-rollout. No database/schema migration or SDK/API-version upgrade is required.
+rollout. Migration 118 installs checkout routing and customer ownership.
+The shared event runner retains its existing schema and API compatibility.
 
 Each event type has one handler owner:
 
@@ -56,6 +67,7 @@ Each event type has one handler owner:
 | --- | --- |
 | `checkout.session.completed` | `stripe-webhook-topup-events.ts` |
 | `checkout.session.async_payment_succeeded` | `stripe-webhook-topup-events.ts` |
+| `checkout.session.async_payment_failed` | `stripe-wallet-transition.ts` |
 | `payment_intent.succeeded` | `stripe-webhook-topup-events.ts` |
 | `invoice.paid` | `stripe-webhook-invoice-events.ts` |
 | `payment_intent.payment_failed` | `stripe-webhook-failed-payments.ts` |
@@ -101,7 +113,10 @@ document Stripe produced for that original Checkout.
 `checkout.session.completed` credits the wallet only when `payment_status` is `paid`. Delayed
 payment methods are credited by `checkout.session.async_payment_succeeded`. `invoice.paid` enriches
 the existing canonical top-up receipt with the final hosted invoice and PDF without crediting the
-wallet again. New top-up invoices carry `metadata.kind=topup`. If `invoice.paid`
+wallet again. New top-up invoices carry `metadata.kind=topup`. The document handler uses the
+legacy payment intent reference or a single paid intent in an expanded Basil invoice. For an
+unexpanded top-up invoice it can retrieve the legacy reference with the same merchant client.
+If `invoice.paid`
 arrives before its canonical receipt exists, the handler throws and the event processor
 rolls back its lifecycle transaction so Stripe can retry document synchronization. Unrelated
 invoices remain acknowledged. This adds no credit and does not repair old cached links.

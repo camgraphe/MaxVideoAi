@@ -1,7 +1,7 @@
 import { createWalletDirectPaymentIntent } from '@/server/wallet-direct-checkout';
 import { requireCurrentWalletDirectPricingPolicy } from '@/server/pricing/wallet-direct-policy';
 import { NextRequest, NextResponse } from 'next/server';
-import { query } from '@/lib/db';
+import { query, type TransactionQueryExecutor } from '@/lib/db';
 import Stripe from 'stripe';
 import { ENV } from '@/lib/env';
 import { ensureBillingSchema } from '@/lib/schema';
@@ -28,6 +28,12 @@ import {
 } from '@/server/checkout-guard';
 import { findReusableExpressCheckoutSession } from '@/server/checkout-session-reuse';
 import { withCheckoutSessionPreparationLock } from '@/server/checkout-session-coordination';
+import { stripeKeyLivemode } from '@/server/stripe-merchant';
+import {
+  lockWalletSalesControl, selectWalletSalesMerchant, spanishWalletCheckoutCredentials,
+  verifySpanishWalletAccount, walletSalesControlEnabled,
+} from '@/server/stripe-wallet-sales';
+import { canStartCheckoutAfterMerchantChange, previousCheckoutStripe } from '@/server/stripe-wallet-transition';
 import { getWalletSummary } from '@/server/wallet-summary';
 import { buildCheckoutAttemptAttributionMetadata, buildWalletAttributionMetadata, normalizeWalletAttribution } from '@/server/wallet-attribution';
 import { readOpenAIRequestAttribution, openAICheckoutMetadata } from '@/server/openai-conversions-context';
@@ -219,6 +225,9 @@ export async function POST(req: NextRequest) {
   const resolvedCurrencyUpper = resolvedCurrencyLower.toUpperCase();
 
   if (useMock || !ENV.STRIPE_SECRET_KEY || !databaseConfigured) {
+    if (walletSalesControlEnabled || process.env.VERCEL_ENV === 'production') {
+      return json({ error: 'checkout_paused', code: 'checkout_paused' }, { status: 503 });
+    }
     if (isExpressCheckoutTopUp) {
       return NextResponse.json({ error: 'Express checkout unavailable' }, { status: 503 });
     }
@@ -238,18 +247,50 @@ export async function POST(req: NextRequest) {
       : isExpressCheckoutTopUp
         ? STRIPE_CHECKOUT_ELEMENTS_API_VERSION
         : STRIPE_HOSTED_CHECKOUT_API_VERSION;
-  const stripe = new Stripe(ENV.STRIPE_SECRET_KEY!, {
-    apiVersion: stripeApiVersion,
-  });
-
-  if (body.mode === 'direct') {
-    return createWalletDirectPaymentIntent({ req, body, stripe, userId, resolvedCurrencyLower, resolvedCurrencyUpper, currencyResolution });
+  const frenchKey = ENV.STRIPE_SECRET_KEY;
+  if (process.env.VERCEL_ENV === 'production' && stripeKeyLivemode(frenchKey) !== true) {
+    return json({ error: 'checkout_paused', code: 'checkout_paused' }, { status: 503 });
   }
 
   let checkoutAttemptId: number | null = null;
   const checkoutClientIp = resolveCheckoutClientIp(req.headers);
 
-  const prepareCheckoutSession = async () => {
+  const prepareCheckoutSession = async (executor: TransactionQueryExecutor): Promise<Response> => {
+    const control = walletSalesControlEnabled ? await lockWalletSalesControl(executor).catch(() => {
+      console.warn('[wallet-checkout] Sales control unavailable');
+      return null;
+    }) : null;
+    const merchantAt = () => walletSalesControlEnabled ? selectWalletSalesMerchant(control, Date.now()) : 'fr';
+    const paused = () => json({ error: 'checkout_paused', code: 'checkout_paused' }, { status: 503 });
+    const merchant = merchantAt();
+    if (merchant === 'paused') return paused();
+    if (requestMode === 'direct' && merchant === 'es') {
+      return json({ error: 'direct_checkout_unavailable', code: 'direct_checkout_unavailable' }, { status: 503 });
+    }
+    const spanish = merchant === 'es' ? spanishWalletCheckoutCredentials() : null;
+    if (merchant === 'es' && !spanish) return paused();
+    const stripe = new Stripe(spanish?.secretKey ?? frenchKey, { apiVersion: stripeApiVersion });
+    if (spanish && !await verifySpanishWalletAccount(stripe, spanish).catch(() => {
+      console.warn('[wallet-checkout] Spanish account verification unavailable');
+      return false;
+    })) return paused();
+    const livemode = spanish?.livemode ?? stripeKeyLivemode(frenchKey);
+    if (walletSalesControlEnabled && livemode === null) return paused();
+    if (requestMode === 'direct') {
+      if (merchantAt() !== 'fr') return paused();
+      return createWalletDirectPaymentIntent({ req, body, stripe, userId, resolvedCurrencyLower, resolvedCurrencyUpper, currencyResolution });
+    }
+
+    if (walletSalesControlEnabled && livemode !== null && !await canStartCheckoutAfterMerchantChange({
+      stripe: previousCheckoutStripe(merchant), merchant, userId, amountCents, livemode,
+    }).catch(() => {
+      console.warn('[wallet-checkout] Previous merchant reconciliation unavailable', { merchant });
+      return false;
+    })) {
+      return json({ error: 'checkout_payment_pending', code: 'checkout_payment_pending' }, { status: 409 });
+    }
+    const scope = { stripeMerchant: merchant, stripeLiveMode: livemode ?? undefined };
+    const publicCheckout = spanish ? { publishableKey: spanish.publishableKey } : {};
     // Create a one-off Checkout Session for top-up
     const hasCompletedTopUp = await hasCompletedWalletTopUp(userId);
     const isFirstTopUp = !hasCompletedTopUp;
@@ -264,8 +305,10 @@ export async function POST(req: NextRequest) {
         attribution: walletAttribution,
         openAIMetadata,
         currency: resolvedCurrencyUpper,
+        scope,
       });
       if (reusableSession) {
+        if (merchantAt() !== merchant) return paused();
         console.info('[payments] reusable checkout session returned', {
           sessionId: reusableSession.id,
           checkoutUiMode: 'elements',
@@ -280,6 +323,7 @@ export async function POST(req: NextRequest) {
           client_secret: reusableSession.clientSecret,
           expiresAt: reusableSession.expiresAt,
           reused: true,
+          ...publicCheckout,
         });
       }
     }
@@ -301,6 +345,8 @@ export async function POST(req: NextRequest) {
         locale: checkoutLocale,
         checkoutUiMode: isExpressCheckoutTopUp ? 'elements' : 'hosted',
         amexBlocked: HOSTED_CHECKOUT_BLOCK_AMEX && !isExpressCheckoutTopUp,
+        stripe_merchant: merchant,
+        stripe_livemode: livemode,
         ...buildCheckoutAttemptAttributionMetadata(walletAttribution),
       },
     });
@@ -331,12 +377,18 @@ export async function POST(req: NextRequest) {
     }
 
     const origin = req.headers.get('origin') ?? process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000';
+    if (merchantAt() !== merchant) {
+      await markCheckoutAttemptSessionFailed(checkoutGuard.attemptId, 'checkout_paused');
+      return paused();
+    }
     const stripeCustomer = await getOrCreateStripeCheckoutCustomerForUser(stripe, userId, {
       preferredLocale: checkoutLocale,
+      stripeAccount: spanish?.accountId ? { id: spanish.accountId, livemode: spanish.livemode } : undefined,
     });
 
     const sessionMetadata: Record<string, string> = {
       kind: 'topup',
+      stripe_merchant: merchant,
       user_id: userId,
       wallet_currency: WALLET_DISPLAY_CURRENCY,
       wallet_amount_cents: String(amountCents),
@@ -407,11 +459,15 @@ export async function POST(req: NextRequest) {
       },
     });
 
-    const session = await stripe.checkout.sessions.create(sessionParams as Stripe.Checkout.SessionCreateParams);
-
-    await markCheckoutAttemptSessionCreated(checkoutGuard.attemptId, session.id).catch((error) => {
-      console.warn('[checkout-guard] failed to mark checkout session created', error);
+    if (merchantAt() !== merchant) {
+      await markCheckoutAttemptSessionFailed(checkoutGuard.attemptId, 'checkout_paused');
+      return paused();
+    }
+    const session = await stripe.checkout.sessions.create(sessionParams as Stripe.Checkout.SessionCreateParams, {
+      idempotencyKey: `wallet-checkout-attempt:${checkoutGuard.attemptId}`,
     });
+
+    await markCheckoutAttemptSessionCreated(checkoutGuard.attemptId, session.id);
 
     console.info('[payments] checkout session created', {
       sessionId: session.id,
@@ -438,10 +494,11 @@ export async function POST(req: NextRequest) {
         clientSecret: session.client_secret,
         client_secret: session.client_secret,
         expiresAt: session.expires_at,
+        ...publicCheckout,
       });
     }
 
-    return NextResponse.json({ id: session.id, checkoutAttemptId: checkoutGuard.attemptId, url: session.url });
+    return json({ id: session.id, checkoutAttemptId: checkoutGuard.attemptId, url: session.url, ...publicCheckout });
   };
 
   try {

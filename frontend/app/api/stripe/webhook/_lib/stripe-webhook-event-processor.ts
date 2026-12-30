@@ -1,4 +1,6 @@
 import type Stripe from 'stripe';
+import type { StripeMerchant } from '@/server/stripe-merchant';
+import { recordAsyncCheckoutFailure } from '@/server/stripe-wallet-transition';
 
 import { runStripeEvent } from './stripe-webhook-event-state';
 import { handleChargeFailed, handlePaymentIntentFailed } from './stripe-webhook-failed-payments';
@@ -13,6 +15,7 @@ import { replayMcpTopupAttributionForProcessedEvent } from './stripe-webhook-mcp
 const HANDLED_EVENT_TYPES = new Set([
   'checkout.session.completed',
   'checkout.session.async_payment_succeeded',
+  'checkout.session.async_payment_failed',
   'payment_intent.succeeded',
   'invoice.paid',
   'payment_intent.payment_failed',
@@ -27,6 +30,7 @@ export type StripeWebhookEventProcessorDependencies = {
   replayMcpTopupAttribution: typeof replayMcpTopupAttributionForProcessedEvent;
   handleCheckoutSessionCompleted: typeof handleCheckoutSessionCompleted;
   handleInvoicePaid: typeof handleInvoicePaid;
+  recordAsyncCheckoutFailure?: typeof recordAsyncCheckoutFailure;
   handlePaymentIntentSucceeded: typeof handlePaymentIntentSucceeded;
   handlePaymentIntentFailed: typeof handlePaymentIntentFailed;
   handleChargeRefunded: typeof handleChargeRefunded;
@@ -36,6 +40,7 @@ export type StripeWebhookEventProcessorDependencies = {
 export type StripeWebhookEventProcessorOptions = {
   stripe: Stripe;
   receiptsPriceOnly: boolean;
+  stripeMerchant?: StripeMerchant;
 };
 
 export type StripeWebhookEventProcessor = (
@@ -64,8 +69,13 @@ export function createStripeWebhookEventProcessor(
             options
           );
           break;
+        case 'checkout.session.async_payment_failed':
+          await dependencies.recordAsyncCheckoutFailure?.(
+            event.data.object as Stripe.Checkout.Session, options.stripeMerchant ?? 'fr',
+          );
+          break;
         case 'invoice.paid':
-          await dependencies.handleInvoicePaid(event.data.object as Stripe.Invoice);
+          await dependencies.handleInvoicePaid(event.data.object as Stripe.Invoice, options);
           break;
         case 'payment_intent.succeeded':
           await dependencies.handlePaymentIntentSucceeded(
@@ -74,20 +84,20 @@ export function createStripeWebhookEventProcessor(
           );
           break;
         case 'payment_intent.payment_failed':
-          await dependencies.handlePaymentIntentFailed(event, options.stripe);
+          await dependencies.handlePaymentIntentFailed(event, options.stripe, options.stripeMerchant);
           break;
         case 'charge.refunded':
           await dependencies.handleChargeRefunded(event, options.stripe);
           break;
         case 'charge.failed':
-          await dependencies.handleChargeFailed(event, options.stripe);
+          await dependencies.handleChargeFailed(event, options.stripe, options.stripeMerchant);
           break;
       }
-    });
+    }, { stripeMerchant: options.stripeMerchant });
     if (result === 'duplicate') {
       console.log('[stripe-webhook] Skipping duplicate event', { eventId: event.id, type: event.type });
       try {
-        await dependencies.replayMcpTopupAttribution(event);
+        await dependencies.replayMcpTopupAttribution(event, { stripeMerchant: options.stripeMerchant });
       } catch (error) {
         console.warn('[stripe-webhook] MCP attribution replay unavailable', {
           eventId: event.id,
@@ -106,6 +116,7 @@ export const processStripeWebhookEvent = createStripeWebhookEventProcessor({
   replayMcpTopupAttribution: replayMcpTopupAttributionForProcessedEvent,
   handleCheckoutSessionCompleted,
   handleInvoicePaid,
+  recordAsyncCheckoutFailure,
   handlePaymentIntentSucceeded,
   handlePaymentIntentFailed,
   handleChargeRefunded,

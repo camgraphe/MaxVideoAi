@@ -251,8 +251,10 @@ export function BillingClient({
     reason: string;
   }) => {
     triggerTopupFailed(amountCents, currency, reason);
-    setToast(copy.errors.topupStart);
-  }, [copy.errors.topupStart, triggerTopupFailed]);
+    if (reason === 'checkout_paused') setToast(copy.wallet.checkoutPaused);
+    else if (reason === 'checkout_payment_pending') setToast(copy.wallet.checkoutPaymentPending);
+    else setToast(copy.errors.topupStart);
+  }, [copy.errors.topupStart, copy.wallet.checkoutPaused, copy.wallet.checkoutPaymentPending, triggerTopupFailed]);
 
   const handleHostedRateLimited = useCallback((seconds: number | null) => {
     setToast(formatRateLimitMessage(copy.wallet.rateLimited, seconds ?? 900));

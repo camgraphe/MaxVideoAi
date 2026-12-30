@@ -4,6 +4,7 @@ import { getUserIdentity } from '@/server/supabase-admin';
 import { DEFAULT_SMALL_TOPUP_MAX_CENTS, FRAUD_REVERSAL_REASON } from './constants';
 import { coerceNumber, normalizeCurrency, normalizeIdList } from './normalization';
 import { countFailedOrBlockedTopupAttempts, resolveStripeStatus } from './stripe-status';
+import { storedStripeLivemode, stripeMerchantFromStorage } from '@/server/stripe-merchant';
 import type { FraudTopupCandidate, RawTopupRow, RunFraudCleanupParams } from './types';
 
 type FraudUserStats = {
@@ -95,7 +96,9 @@ async function fetchTopupRows(params: RunFraudCleanupParams): Promise<RawTopupRo
         stripe_payment_intent_id,
         stripe_charge_id,
         stripe_checkout_session_id,
-        stripe_customer_id
+        stripe_customer_id,
+        metadata->>'stripe_merchant' AS stripe_merchant,
+        metadata->>'stripe_livemode' AS stripe_livemode
       FROM app_receipts
       WHERE ${whereClause}
         AND (
@@ -221,7 +224,9 @@ export async function buildCandidates(params: RunFraudCleanupParams): Promise<Fr
   if (params.includeStripeAttemptCounts !== false) {
     await Promise.all(
       Array.from(new Set(userIds)).map(async (userId) => {
-        failedAttemptsByUser.set(userId, await countFailedOrBlockedTopupAttempts(params.stripe, userId, params.since));
+        const accounts = params.stripeSpain ? [params.stripe, params.stripeSpain] : [params.stripe];
+        const counts = await Promise.all(accounts.map(account => countFailedOrBlockedTopupAttempts(account, userId, params.since)));
+        failedAttemptsByUser.set(userId, counts.reduce((total, count) => total + count, 0));
       })
     );
   }
@@ -230,11 +235,16 @@ export async function buildCandidates(params: RunFraudCleanupParams): Promise<Fr
     topupRows.map(async (row) => {
       const receiptId = coerceNumber(row.receipt_id);
       const currency = normalizeCurrency(row.currency);
-      const stripeStatus = await resolveStripeStatus(params.stripe, {
-        paymentIntentId: row.stripe_payment_intent_id,
-        chargeId: row.stripe_charge_id,
-        checkoutSessionId: row.stripe_checkout_session_id,
-      });
+      const merchant = stripeMerchantFromStorage(row.stripe_merchant);
+      const livemode = storedStripeLivemode(row.stripe_livemode, row.stripe_checkout_session_id);
+      const stripe = merchant === 'fr' ? params.stripe : merchant === 'es' ? params.stripeSpain : null;
+      const stripeStatus = stripe && (livemode === null || params.stripeLivemode === undefined || livemode === params.stripeLivemode)
+        ? await resolveStripeStatus(stripe, {
+          paymentIntentId: row.stripe_payment_intent_id,
+          chargeId: row.stripe_charge_id,
+          checkoutSessionId: row.stripe_checkout_session_id,
+        })
+        : { refunded: false, fraudMarked: false, refundedAmountCents: 0, reasons: ['stripe_origin_unavailable'] };
 
       return {
         receiptId,

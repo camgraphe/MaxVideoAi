@@ -3,6 +3,7 @@ import { query, withDbTransaction, type QueryExecutor } from '@/lib/db';
 import { ensureBillingSchema } from '@/lib/schema';
 import { recordMockWalletTopUp } from '@/lib/wallet';
 import { enqueueGa4WalletReceiptSafely } from '@/server/ga4-wallet-events';
+import type { StripeMerchant, StripeMerchantScope } from '@/server/stripe-merchant';
 import {
   recordConfirmedMcpWalletFunding,
   resolveMcpTrialToWalletWindowSeconds,
@@ -20,6 +21,7 @@ import {
 export type CanonicalStripeTopupInput = {
   userId: string;
   stripeLiveMode?: boolean;
+  checkoutAttemptId?: string;
   walletAmountCents: number;
   walletCurrency: string;
   settlementAmountCents: number | null;
@@ -48,6 +50,7 @@ type CanonicalStripeTopupReceiptRow = {
   amount_cents: number;
   currency: string;
   created_at: Date;
+  stripe_payment_intent_id?: string | null;
 };
 
 type CanonicalStripeTopupReceipt = {
@@ -56,6 +59,7 @@ type CanonicalStripeTopupReceipt = {
   amountCents: number;
   currency: string;
   occurredAt: Date;
+  paymentIntentId: string | null;
 };
 
 type ReceiptIdentityColumn =
@@ -71,6 +75,7 @@ function toCanonicalReceipt(row: CanonicalStripeTopupReceiptRow): CanonicalStrip
     amountCents: row.amount_cents,
     currency: row.currency,
     occurredAt: row.created_at,
+    paymentIntentId: row.stripe_payment_intent_id ?? null,
   };
 }
 
@@ -78,14 +83,17 @@ async function findCanonicalTopupReceipt(
   executor: QueryExecutor,
   column: ReceiptIdentityColumn,
   value: string,
+  scope: StripeMerchantScope,
 ): Promise<CanonicalStripeTopupReceipt | null> {
   const rows = await executor.query<CanonicalStripeTopupReceiptRow>(
-    `SELECT id::text AS id, user_id, amount_cents, currency, created_at
+    `SELECT id::text AS id, user_id, amount_cents, currency, created_at, stripe_payment_intent_id
        FROM app_receipts
       WHERE type = 'topup'
         AND ${column} = $1
+        AND COALESCE(metadata->>'stripe_merchant', 'fr') = $2
+        AND ($3::text IS NULL OR COALESCE(metadata->>'stripe_livemode', $3) = $3)
       LIMIT 1`,
-    [value],
+    [value, scope.stripeMerchant ?? 'fr', scope.stripeLiveMode == null ? null : String(scope.stripeLiveMode)],
   );
   return rows[0] ? toCanonicalReceipt(rows[0]) : null;
 }
@@ -141,9 +149,10 @@ async function updateTopupDocumentFields(
   }
 }
 
-export async function syncStripeTopupInvoiceDocument(fields: TopupDocumentFields & {
-  stripePaymentIntentId?: string | null;
-}): Promise<boolean> {
+export async function syncStripeTopupInvoiceDocument(
+  fields: TopupDocumentFields & { stripePaymentIntentId?: string | null },
+  scope: StripeMerchantScope = {},
+): Promise<boolean> {
   if (!process.env.DATABASE_URL) return false;
   const paymentIntentId = normalizeStripeId(fields.stripePaymentIntentId);
   const invoiceId = normalizeStripeId(fields.stripeInvoiceId);
@@ -155,7 +164,7 @@ export async function syncStripeTopupInvoiceDocument(fields: TopupDocumentFields
   ];
   for (const [column, value] of identities) {
     if (!value) continue;
-    const receipt = await findCanonicalTopupReceipt({ query }, column, value);
+    const receipt = await findCanonicalTopupReceipt({ query }, column, value, scope);
     if (!receipt) continue;
     await updateTopupDocumentFields(receipt.id, fields);
     return true;
@@ -163,13 +172,39 @@ export async function syncStripeTopupInvoiceDocument(fields: TopupDocumentFields
   return false;
 }
 
+async function requireSpanishCheckoutAttempt(executor: QueryExecutor, input: {
+  attemptId?: string;
+  userId: string;
+  livemode?: boolean;
+  amountCents: number;
+  currency: string;
+  sessionId?: string | null;
+}): Promise<string> {
+  if (!input.attemptId || !/^[1-9][0-9]{0,14}$/.test(input.attemptId) || input.livemode === undefined) {
+    throw new Error('Spanish top-up has no valid checkout attempt or mode.');
+  }
+  const rows = await executor.query<{ stripe_checkout_session_id: string }>(
+    `SELECT stripe_checkout_session_id FROM checkout_attempts
+       WHERE id = $1 AND user_id = $2 AND amount_cents = $3
+         AND metadata->>'stripe_merchant' = 'es' AND metadata->>'stripe_livemode' = $4
+         AND metadata->>'currency' = $5 AND stripe_checkout_session_id IS NOT NULL`,
+    [input.attemptId, input.userId, input.amountCents, String(input.livemode), input.currency],
+  );
+  const sessionId = rows[0]?.stripe_checkout_session_id;
+  if (!sessionId || (input.sessionId && input.sessionId !== sessionId)) {
+    throw new Error('Spanish top-up is waiting for its matching checkout attempt.');
+  }
+  return sessionId;
+}
+
 export async function recordStripeTopup(
   input: CanonicalStripeTopupInput,
-  options: { receiptsPriceOnly: boolean }
+  options: { receiptsPriceOnly: boolean; stripeMerchant?: StripeMerchant }
 ): Promise<void> {
   const {
     userId,
     stripeLiveMode,
+    checkoutAttemptId,
     walletAmountCents,
     walletCurrency,
     settlementAmountCents,
@@ -191,7 +226,8 @@ export async function recordStripeTopup(
     stripeInvoicePdf,
     stripeReceiptUrl,
   } = input;
-  const { receiptsPriceOnly } = options;
+  const { receiptsPriceOnly, stripeMerchant = 'fr' } = options;
+  const scope = { stripeMerchant, stripeLiveMode };
   const walletCurrencyUpper = walletCurrency ? walletCurrency.toUpperCase() : 'USD';
   const normalizedWalletAmount = Math.max(0, Math.round(walletAmountCents));
   const settlementCurrencyUpper = settlementCurrency ? settlementCurrency.toUpperCase() : walletCurrencyUpper;
@@ -227,17 +263,26 @@ export async function recordStripeTopup(
 
     const persistenceResult = await withDbTransaction(async (executor) => {
       const isFirstWalletTopup = await lockAndResolveFirstWalletTopup(executor, userId);
+      if (stripeMerchant === 'es') {
+        documentFields.stripeCheckoutSessionId = await requireSpanishCheckoutAttempt(executor, {
+          attemptId: checkoutAttemptId, userId, livemode: stripeLiveMode, amountCents: normalizedWalletAmount,
+          currency: settlementCurrencyUpper, sessionId: stripeCheckoutSessionId,
+        });
+      }
 
       const receiptIdentities: ReadonlyArray<readonly [ReceiptIdentityColumn, string | null | undefined]> = [
         ['stripe_payment_intent_id', paymentIntentId],
         ['stripe_charge_id', chargeId],
-        ['stripe_checkout_session_id', stripeCheckoutSessionId],
+        ['stripe_checkout_session_id', documentFields.stripeCheckoutSessionId],
         ['stripe_invoice_id', stripeInvoiceId],
       ];
       for (const [column, value] of receiptIdentities) {
         if (!value) continue;
-        const existing = await findCanonicalTopupReceipt(executor, column, value);
+        const existing = await findCanonicalTopupReceipt(executor, column, value, scope);
         if (existing) {
+          if (existing.userId !== userId || (paymentIntentId && existing.paymentIntentId && existing.paymentIntentId !== paymentIntentId)) {
+            throw new Error('Stripe top-up conflicts with the identity of an existing wallet receipt.');
+          }
           await updateTopupDocumentFields(existing.id, documentFields, executor);
           return { kind: 'duplicate' as const, receipt: existing };
         }
@@ -247,6 +292,7 @@ export async function recordStripeTopup(
         ? await resolveFirstExternalPaymentUnderWalletLock(executor, userId) : null;
       const combinedMetadata = {
         ...(metadata ?? {}),
+        stripe_merchant: stripeMerchant,
         stripe_livemode: stripeLiveMode ?? null,
         ga4_outbox_version: '1',
         first_recorded_external_payment: isFirstExternalPayment === null ? 'unknown' : String(isFirstExternalPayment),
@@ -312,13 +358,16 @@ export async function recordStripeTopup(
       if (rows.length === 0) {
         for (const [column, value] of receiptIdentities) {
           if (!value) continue;
-          const existing = await findCanonicalTopupReceipt(executor, column, value);
+          const existing = await findCanonicalTopupReceipt(executor, column, value, scope);
           if (existing) {
+            if (existing.userId !== userId || (paymentIntentId && existing.paymentIntentId && existing.paymentIntentId !== paymentIntentId)) {
+              throw new Error('Stripe top-up conflicts with the identity of an existing wallet receipt.');
+            }
             await updateTopupDocumentFields(existing.id, documentFields, executor);
             return { kind: 'duplicate' as const, receipt: existing };
           }
         }
-        return { kind: 'duplicate' as const, receipt: null };
+        throw new Error('Stripe top-up conflicted with an existing receipt outside its account or mode.');
       }
 
       await enqueueGa4WalletReceiptSafely(executor, String(rows[0].id));

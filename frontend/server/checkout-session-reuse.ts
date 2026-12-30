@@ -1,6 +1,7 @@
 import type Stripe from 'stripe';
 import { query } from '@/lib/db';
 import { WALLET_EXPRESS_TAX_ADDRESS_POLICY } from '@/lib/stripe-checkout';
+import type { StripeMerchantScope } from '@/server/stripe-merchant';
 import {
   matchesWalletAttribution,
   type NormalizedWalletAttribution,
@@ -59,6 +60,7 @@ export async function findReusableExpressCheckoutSession(
     openAIMetadata,
     currency,
     userId,
+    scope = {},
   }: {
     amountCents: number;
     attribution?: NormalizedWalletAttribution | null;
@@ -66,6 +68,7 @@ export async function findReusableExpressCheckoutSession(
     currency: string;
     userId: string;
     hasCompletedTopUp?: boolean;
+    scope?: StripeMerchantScope;
   }
 ): Promise<{ checkoutAttemptId: number; clientSecret: string; expiresAt: number; id: string } | null> {
   const rows = await query<CheckoutSessionReuseRow>(
@@ -79,6 +82,11 @@ export async function findReusableExpressCheckoutSession(
         AND metadata->>'currency' = $3
         AND metadata->>'checkoutUiMode' = 'elements'
         AND created_at >= NOW() - ($4::int * INTERVAL '1 second')
+        AND COALESCE(metadata->>'stripe_merchant', 'fr') = $5
+        AND ($6::text IS NULL OR COALESCE(metadata->>'stripe_livemode',
+          CASE WHEN LEFT(stripe_checkout_session_id, 8) = 'cs_test_' THEN 'false'
+               WHEN LEFT(stripe_checkout_session_id, 8) = 'cs_live_' THEN 'true'
+               ELSE $6 END) = $6)
         AND NOT EXISTS (
           SELECT 1 FROM checkout_interaction_events event
            WHERE event.user_id = $1
@@ -89,7 +97,8 @@ export async function findReusableExpressCheckoutSession(
         )
       ORDER BY created_at DESC
       LIMIT 3`,
-    [userId, amountCents, currency.toUpperCase(), EXPRESS_CHECKOUT_REUSE_WINDOW_SECONDS]
+    [userId, amountCents, currency.toUpperCase(), EXPRESS_CHECKOUT_REUSE_WINDOW_SECONDS,
+      scope.stripeMerchant ?? 'fr', scope.stripeLiveMode == null ? null : String(scope.stripeLiveMode)]
   );
 
   const now = Math.floor(Date.now() / 1000);

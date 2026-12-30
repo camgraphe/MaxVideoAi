@@ -64,6 +64,31 @@ amount with a null amount and an amountOutOfRange flag. This technical limit
 does not determine Stripe payment eligibility. Regression tests live in
 `tests/billing-post-checkout-browser.test.ts` and `tests/checkout-amount-range.test.ts`.
 
+## Merchant routing
+
+Wallet purchases default to the original French Stripe account. When migration
+118 is installed and the sales control is enabled, checkout preparation reads
+the singleton sales control while acquiring the existing per-user and IP lock.
+The cutover pauses French checkout creation 35 minutes before the effective UTC
+instant and selects the Spanish account only after explicit approval and an
+account check. A live Spanish account must report charges, payouts and the
+`card_payments` capability active. A sandbox uses the expected account ID and
+country. The pause also withholds server reuse of existing sessions.
+Direct generation payments remain unavailable during the pause and under Spanish
+routing. Existing direct payment reconciliation continues with the French key.
+
+Each merchant has its own server, published and webhook credentials. Stripe.js
+uses the key supplied by the session when present, including on a reused
+Express session. Historical French Customer IDs stay on the profile. Spanish
+Customer IDs use a row keyed by user, Stripe account and mode. The MaxVideoAI
+wallet and authentication stay common to both accounts.
+
+A prior payable or processing session on the other merchant holds new checkout
+for the same user and wallet amount. A terminal unpaid session or a matching
+recorded credit resolves the hold. Existing payments and invoices remain bound
+to their original account, including asynchronously completed French sessions.
+See the [operations checklist](../operations/stripe-espagne-preparation.md).
+
 ## Session lifecycle
 
 The native element waits for currency and quote loading to finish, then waits

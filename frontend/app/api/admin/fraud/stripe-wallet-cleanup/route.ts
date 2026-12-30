@@ -4,11 +4,10 @@ import { ENV } from '@/lib/env';
 import { adminErrorToResponse, requireAdmin } from '@/server/admin';
 import { getUserIdentity } from '@/server/supabase-admin';
 import { runStripeFraudWalletCleanup } from '@/server/fraud-cleanup';
+import { stripeMerchantCredentials, STRIPE_DOCUMENT_API_VERSION } from '@/server/stripe-merchant';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
-
-const STRIPE_API_VERSION = '2023-10-16';
 
 function parseDate(value: unknown): Date | undefined {
   if (typeof value !== 'string' || !value.trim()) return undefined;
@@ -63,11 +62,15 @@ export async function POST(req: NextRequest) {
     adminEmail = null;
   }
 
-  const stripe = new Stripe(ENV.STRIPE_SECRET_KEY, { apiVersion: STRIPE_API_VERSION });
+  const stripe = new Stripe(ENV.STRIPE_SECRET_KEY, { apiVersion: STRIPE_DOCUMENT_API_VERSION });
+  const spanish = stripeMerchantCredentials('es');
+  const stripeSpain = spanish ? new Stripe(spanish.secretKey, { apiVersion: STRIPE_DOCUMENT_API_VERSION }) : null;
 
   try {
     const plan = await runStripeFraudWalletCleanup({
       stripe,
+      stripeSpain,
+      stripeLivemode: stripeMerchantCredentials('fr')?.livemode,
       adminUserId,
       adminEmail,
       dryRun,

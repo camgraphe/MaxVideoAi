@@ -1,6 +1,7 @@
 import type Stripe from 'stripe';
 import { withDbTransaction, type TransactionQueryExecutor } from '@/lib/db';
 import { CHECKOUT_GUARD_LIMITS as limits } from '@/server/checkout-guard-policy';
+import type { StripeMerchant } from '@/server/stripe-merchant';
 import { normalizeStripeId } from './stripe-webhook-documents';
 
 type FailedCardInput = {
@@ -15,6 +16,7 @@ type FailedCardInput = {
   userId: string;
   eventId?: string;
   eventCreated?: number;
+  stripeMerchant?: StripeMerchant;
   currentPaymentSucceeded?: boolean;
 };
 
@@ -49,8 +51,9 @@ export async function recordCheckoutFailedCardAttempt(input: FailedCardInput): P
     // race the account-wide counter or create a session before cooldown commits.
     await executor.query('SELECT pg_advisory_xact_lock(hashtextextended($1, 0))', [`wallet-checkout-user:${userId}`]);
     const attempts = await executor.query<{ stripe_checkout_session_id: string | null; outcome: string | null; reason: string | null }>(
-      'SELECT stripe_checkout_session_id,outcome,reason FROM checkout_attempts WHERE id=$1 AND user_id=$2 FOR UPDATE',
-      [checkoutAttemptId, userId]
+      `SELECT stripe_checkout_session_id, outcome, reason FROM checkout_attempts
+        WHERE id=$1 AND user_id=$2 AND COALESCE(metadata->>'stripe_merchant', 'fr')=$3 FOR UPDATE`,
+      [checkoutAttemptId, userId, input.stripeMerchant ?? 'fr']
     );
     if (!attempts.length) return { chargeId, limited: false, legacyLimitReached: false, failureCount: 0, distinctCardCount: 0 };
 

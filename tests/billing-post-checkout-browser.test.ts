@@ -19,19 +19,31 @@ test('a checkout return reads the receipt without starting the next payment', { 
     '@/lib/i18n/I18nProvider': "export const useI18n = () => ({ locale: 'en', t: (_, fallback) => fallback })",
     'next/navigation': 'export const useSearchParams = () => new URLSearchParams(location.search)',
     'next/link': "export default 'a'",
-    '@stripe/stripe-js': `export const loadStripe = async () => {
+    '@stripe/stripe-js': `export const loadStripe = async (key) => {
       window.stripeLoads++;
-      return { initCheckout() {
-      const events = {};
+      if (window.failOnce) {
+        window.failOnce = false;
+        throw new Error('Temporary Stripe.js load error');
+      }
       return {
-        loadActions: async () => ({ type: 'success', actions: {} }),
-        createExpressCheckoutElement: () => ({
-          on(key, fn) { events[key] = fn; },
-          mount(el) { el.textContent = 'Wallet fixture'; events.ready({availablePaymentMethods: {link: true}}); },
-          destroy() {},
-        })
+        async redirectToCheckout({ sessionId }) {
+          window.hostedRedirects.push({ key, sessionId });
+          return { error: { message: 'Stay on the fixture for the next attempt' } };
+        },
+        initCheckout({ clientSecret }) {
+          window.stripeSessions.push({ key, clientSecret });
+          const events = {};
+          return {
+            loadActions: async () => ({ type: 'success', actions: {} }),
+            createExpressCheckoutElement: () => ({
+              on(key, fn) { events[key] = fn; },
+              mount(el) { el.textContent = 'Wallet fixture'; events.ready({availablePaymentMethods: {link: true}}); },
+              destroy() {},
+            })
+          };
+        }
       };
-    } }; }`,
+    }`,
   };
   const bundle = await build({
     stdin: { contents: `
@@ -43,6 +55,8 @@ test('a checkout return reads the receipt without starting the next payment', { 
         root.render(<BillingClient initialBillingIntent={null} signedLoginRedirectTarget={null}/>);
       };
       window.stripeLoads = 0;
+      window.stripeSessions = [];
+      window.hostedRedirects = [];
       window.renderAccount(location.hash === '#await-auth' ? null : 'first');
     `, resolveDir: resolve('frontend'), loader: 'tsx' },
     bundle: true, write: false, platform: 'browser', format: 'iife', jsx: 'automatic',
@@ -61,6 +75,9 @@ test('a checkout return reads the receipt without starting the next payment', { 
   const quotes: number[][] = [];
   const errors: string[] = [];
   let receipt = true;
+  let spanish = false;
+  let hosted: { id: string; url?: string; publishableKey?: string } | null = null;
+  let hold: 'checkout_paused' | 'checkout_payment_pending' | null = null;
   let checks = 0;
   page.on('pageerror', err => { errors.push(err.message); console.error(err.message); });
   await page.route('**/*', async route => {
@@ -95,7 +112,14 @@ test('a checkout return reads the receipt without starting the next payment', { 
       case '/api/wallet':
         if (req.method() === 'GET') return route.fulfill({ json: { balance: 42, currency: 'USD' } });
         preparations.push(req.postDataJSON());
-        return route.fulfill({ json: {id:'cs_test_prepared', checkoutAttemptId: 2, clientSecret:'fixture', expiresAt: Date.now()/1000+1800} });
+        if (hold) return route.fulfill({
+          status: hold === 'checkout_paused' ? 503 : 409, json: { error: hold, code: hold },
+        });
+        if (hosted && !req.postDataJSON().mode) return route.fulfill({ json: hosted });
+        return route.fulfill({ json: {
+          id: 'cs_test_prepared', checkoutAttemptId: 2, expiresAt: Date.now() / 1000 + 1800,
+          ...(spanish ? { clientSecret: 'fixture_es', publishableKey: 'pk_test_fixture_es' } : { clientSecret: 'fixture' }),
+        } });
       case '/api/checkout-events':
         return route.fulfill({ status: 204 });
       default:
@@ -120,6 +144,9 @@ test('a checkout return reads the receipt without starting the next payment', { 
   await page.getByRole('button', {name:'New top-up'}).click();
   await expect(page.getByText('Wallet fixture')).toBeVisible();
   assert.equal(await page.evaluate(() => (window as any).stripeLoads), 1);
+  assert.deepEqual(await page.evaluate(() => (window as any).stripeSessions), [
+    { key: 'pk_test_fixture', clientSecret: 'fixture' },
+  ]);
   assert.deepEqual(preparations.map(({mode,amountCents}) => [mode, amountCents]), [['express_checkout',2500]]);
   preparations.length = 0;
   receipt = false;
@@ -131,10 +158,14 @@ test('a checkout return reads the receipt without starting the next payment', { 
   await page.getByRole('button', {name:'Check again'}).click();
   await expect(page.locator('[data-status="confirmed"]')).toBeVisible();
   assert.equal(preparations.length, 0, 'a receipt recheck never starts payment');
+  spanish = true;
   await page.evaluate(() => (window as any).renderAccount('second'));
   await expect(page.locator('[data-status="confirmed"]')).toHaveCount(0);
   await expect(page.getByText('Wallet fixture')).toBeVisible();
   assert.equal(preparations.length, 1, 'another account must not inherit the previous return screen');
+  assert.deepEqual(await page.evaluate(() => (window as any).stripeSessions.at(-1)), {
+    key: 'pk_test_fixture_es', clientSecret: 'fixture_es',
+  });
   await page.evaluate(() => (window as any).renderAccount('first'));
   await expect(page.getByText('Wallet fixture')).toBeVisible();
   await expect(page.getByRole('button', {name:'New top-up'})).toHaveCount(0);
@@ -163,5 +194,56 @@ test('a checkout return reads the receipt without starting the next payment', { 
   await page.locator('#billing-custom-amount').fill('40');
   await page.locator('#billing-custom-amount').press('Enter');
   await expect.poll(() => preparations.map(p => p.amountCents)).toEqual([1234,4000]);
+
+  await t.test('a deliberate retry rechecks the pause and the pending payment before mounting ES', async () => {
+    preparations.length = 0;
+    hold = 'checkout_paused';
+    await page.goto('https://billing.test/billing');
+    await expect(page.getByText(/Credit purchases are temporarily paused/)).toBeVisible();
+    await expect(page.locator('[data-wallet-balance]')).toHaveText('$42.00');
+    const retry = page.getByRole('button', { name: 'Try again', exact: true });
+    hold = 'checkout_payment_pending';
+    await retry.click();
+    await expect(page.getByText(/A previous payment for this amount/)).toBeVisible();
+    assert.deepEqual(await page.evaluate(() => (window as any).stripeSessions), []);
+    hold = null;
+    await retry.click();
+    await expect(page.getByText('Wallet fixture')).toBeVisible();
+    assert.deepEqual(preparations.map(p => p.mode), Array(3).fill('express_checkout'));
+    assert.deepEqual(await page.evaluate(() => (window as any).stripeSessions), [
+      { key: 'pk_test_fixture_es', clientSecret: 'fixture_es' },
+    ]);
+  });
+  await t.test('hosted fallback follows each session key and a URL skips Stripe initialization', async () => {
+    spanish = false;
+    hold = null;
+    await page.goto('https://billing.test/billing?fixture=hosted');
+    await expect(page.getByText('Wallet fixture')).toBeVisible();
+    const checkout = page.getByRole('button', { name: 'Continue to Stripe', exact: true });
+    const redirects = () => page.evaluate(() => (window as any).hostedRedirects);
+    hosted = { id: 'cs_test_es', publishableKey: 'pk_test_fixture_es' };
+    await page.evaluate(() => { (window as any).failOnce = true; });
+    await checkout.click();
+    await expect.poll(() => page.evaluate(() => (window as any).failOnce)).toBe(false);
+    assert.deepEqual(await redirects(), [], 'a failed load never redirects to the default merchant');
+    await checkout.click();
+    await expect.poll(redirects).toHaveLength(1);
+    hosted = { id: 'cs_test_next', publishableKey: 'pk_test_fixture_next' };
+    await checkout.click();
+    await expect.poll(redirects).toHaveLength(2);
+    hosted = { id: 'cs_test_fr' };
+    await checkout.click();
+    await expect.poll(redirects).toEqual([
+      { key: 'pk_test_fixture_es', sessionId: 'cs_test_es' },
+      { key: 'pk_test_fixture_next', sessionId: 'cs_test_next' },
+      { key: 'pk_test_fixture', sessionId: 'cs_test_fr' },
+    ]);
+    const loads = await page.evaluate(() => (window as any).stripeLoads);
+    hosted = { id: 'cs_test_url', url: '#hosted', publishableKey: 'pk_test_fixture_url' };
+    await checkout.click();
+    await expect(page).toHaveURL(/#hosted$/);
+    assert.equal(await page.evaluate(() => (window as any).stripeLoads), loads);
+    assert.equal((await redirects()).length, 3);
+  });
   assert.deepEqual(errors, []);
 });

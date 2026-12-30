@@ -52,6 +52,8 @@ export const DEFAULT_BILLING_COPY = {
     expressError: 'Unable to open instant payment. You can continue to Stripe.',
     expressClosed: 'Payment window closed. Try again or continue to Stripe.',
     expressAriaLabel: 'Express checkout',
+    checkoutPaused: 'Credit purchases are temporarily paused. You can still use your available credits.',
+    checkoutPaymentPending: 'A previous payment for this amount is awaiting confirmation. Check your receipts before paying again.',
     captchaPrompt: 'Security check required before Checkout.',
     captchaComplete: 'Security check complete. Continue to payment.',
     captchaError: 'Security check unavailable. Try again.',

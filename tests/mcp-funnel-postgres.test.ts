@@ -313,6 +313,7 @@ test('funnel migrations and helpers enforce constraints, canonical receipt repla
         amount_cents INTEGER NOT NULL,
         currency TEXT NOT NULL,
         created_at TIMESTAMPTZ NOT NULL,
+        metadata JSONB,
         stripe_payment_intent_id TEXT UNIQUE,
         stripe_charge_id TEXT UNIQUE,
         stripe_checkout_session_id TEXT UNIQUE,
@@ -457,6 +458,11 @@ test('funnel migrations and helpers enforce constraints, canonical receipt repla
       funnel_count: 0,
     }]);
 
+    assert.equal(await replayMcpTopupAttributionForProcessedEvent(stripeReplayEvent, {
+      executor,
+      conversionWindowSeconds: 3600,
+      stripeMerchant: 'es',
+    }), false, 'the Spanish replay cannot use a French receipt');
     assert.equal(
       await stripeProcessor(stripeReplayEvent, stripeProcessorOptions),
       'duplicate',

@@ -229,6 +229,8 @@ export function WalletTopupPanel(props: WalletTopupPanelProps) {
                   expressClosed: copy.wallet.expressClosed,
                   expressAriaLabel: copy.wallet.expressAriaLabel,
                   rateLimited: copy.wallet.rateLimited,
+                  checkoutPaused: copy.wallet.checkoutPaused,
+                  checkoutPaymentPending: copy.wallet.checkoutPaymentPending,
                 }}
                 onCaptchaRequired={() => {
                   setExpressGeneration(null);

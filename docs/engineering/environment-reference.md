@@ -17,6 +17,12 @@ This reference records the environment variables and operational ownership previ
 | `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` | Public | Stripe publishable key used by the browser. |
 | `STRIPE_SECRET_KEY` | Server | Stripe secret key for server-side payment operations. |
 | `STRIPE_WEBHOOK_SECRET` | Server, optional | Stripe webhook signing secret. |
+| `STRIPE_FR_ACCOUNT_ID` | Server, optional | Existing French Stripe account ID. Required for Spanish wallet checkout. |
+| `STRIPE_WALLET_SALES_CONTROL_ENABLED` | Server, optional | Set to `true` after applying migration 118 to use the wallet sales control row. |
+| `STRIPE_ES_ACCOUNT_ID` | Server, optional | Expected Spanish Stripe account ID in this environment. |
+| `STRIPE_ES_PUBLISHABLE_KEY` | Public, optional | Spanish Stripe publishable key returned for Spanish Checkout Sessions. |
+| `STRIPE_ES_SECRET_KEY` | Server, optional | Spanish Stripe API key for Checkout, webhook and historical document reads. |
+| `STRIPE_ES_WEBHOOK_SECRET` | Server, optional | Signing secret for the Spanish webhook destination. |
 
 ## Legal, consent, and marketing variables
 

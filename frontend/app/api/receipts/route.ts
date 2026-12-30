@@ -8,13 +8,18 @@ import { getRouteAuthContext } from '@/lib/supabase-ssr';
 import { localizeGenerationRefundDescription } from '@/lib/generation-failure-messages';
 import { getVideoFailureCodeFromSettingsSnapshot } from '@/lib/video-failure-codes';
 import { isStripeCheckoutSessionId } from '@/lib/wallet/checkout-return';
+import { STRIPE_DOCUMENT_API_VERSION, distinctSpanishStripeSecret, storedStripeLivemode, stripeMerchantFromStorage, stripeKeyLivemode } from '@/server/stripe-merchant';
 
 export const runtime = 'nodejs';
 
-const stripe = ENV.STRIPE_SECRET_KEY
-  ? new Stripe(ENV.STRIPE_SECRET_KEY, { apiVersion: '2023-10-16' })
-  : null;
-const stripeLivemode = /^(sk|rk)_live_/.test(ENV.STRIPE_SECRET_KEY ?? '');
+function stripeDocumentAccount(key: string | undefined) {
+  return key ? { client: new Stripe(key, { apiVersion: STRIPE_DOCUMENT_API_VERSION }), livemode: stripeKeyLivemode(key) } : null;
+}
+
+const frenchStripe = stripeDocumentAccount(ENV.STRIPE_SECRET_KEY);
+const spanishStripe = stripeDocumentAccount(
+  distinctSpanishStripeSecret(ENV.STRIPE_SECRET_KEY, ENV.STRIPE_ES_SECRET_KEY),
+);
 
 export async function GET(req: NextRequest) {
   const databaseConfigured = isDatabaseConfigured();
@@ -88,6 +93,8 @@ export async function GET(req: NextRequest) {
     stripe_hosted_invoice_url: string | null;
     stripe_invoice_pdf: string | null;
     stripe_receipt_url: string | null;
+    stripe_merchant: string | null;
+    stripe_livemode: string | null;
     job_failure_snapshot: unknown;
   };
 
@@ -115,6 +122,8 @@ export async function GET(req: NextRequest) {
          stripe_hosted_invoice_url,
          stripe_invoice_pdf,
          stripe_receipt_url,
+         metadata->>'stripe_merchant' AS stripe_merchant,
+         metadata->>'stripe_livemode' AS stripe_livemode,
          CASE WHEN type = 'refund' THEN (
            SELECT jsonb_build_object(
              'providerFailure', jobs.settings_snapshot->'providerFailure',
@@ -147,12 +156,16 @@ export async function GET(req: NextRequest) {
     items.map(async (row, index) => {
       const hasCachedInvoice = Boolean(row.stripe_hosted_invoice_url || row.stripe_invoice_pdf);
       const hasCachedReceiptWithoutInvoice = Boolean(row.stripe_receipt_url && !row.stripe_invoice_id);
-      // Legacy test checkouts can remain in the ledger; their objects do not exist in live mode.
-      const testCheckoutInLiveMode = stripeLivemode && row.stripe_checkout_session_id?.startsWith('cs_test_');
+      // Receipts written before the second merchant used the French key.
+      const merchant = stripeMerchantFromStorage(row.stripe_merchant);
+      const stripeAccount = merchant === 'fr' ? frenchStripe : merchant === 'es' ? spanishStripe : null;
+      const receiptLivemode = storedStripeLivemode(row.stripe_livemode, row.stripe_checkout_session_id);
+      const wrongMode = stripeAccount?.livemode != null && receiptLivemode !== null
+        && receiptLivemode !== stripeAccount.livemode;
       // The return only needs the ledger entry. History can resolve a missing Stripe document separately.
-      const lookupClient = checkoutSessionId !== null || hasCachedInvoice || hasCachedReceiptWithoutInvoice || testCheckoutInLiveMode
+      const lookupClient = checkoutSessionId !== null || hasCachedInvoice || hasCachedReceiptWithoutInvoice || wrongMode
         ? null
-        : stripe;
+        : stripeAccount?.client ?? null;
       const document = await resolveStripeBillingDocument(lookupClient, {
         type: row.kind,
         stripeInvoiceId: row.stripe_invoice_id,

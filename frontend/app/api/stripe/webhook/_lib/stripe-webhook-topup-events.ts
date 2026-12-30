@@ -1,4 +1,5 @@
 import Stripe from 'stripe';
+import type { StripeMerchant } from '@/server/stripe-merchant';
 import { buildTopupAttributionGa4Params } from '@/server/wallet-attribution';
 import { projectOpenAIMetadata } from '@/lib/analytics/openai-contract';
 import {
@@ -171,7 +172,7 @@ export function buildPaymentIntentTopupInput(
 
 export async function handleCheckoutSessionCompleted(
   session: Stripe.Checkout.Session,
-  options: { stripe: Stripe; receiptsPriceOnly: boolean }
+  options: { stripe: Stripe; receiptsPriceOnly: boolean; stripeMerchant?: StripeMerchant }
 ): Promise<void> {
   const { stripe, receiptsPriceOnly } = options;
   if (!session.metadata || session.metadata.kind !== 'topup') {
@@ -194,12 +195,12 @@ export async function handleCheckoutSessionCompleted(
   const input = buildCheckoutSessionTopupInput(session, { receiptsPriceOnly, resolvedReceiptUrl });
   if (!input) return;
 
-  await recordStripeTopup(input, { receiptsPriceOnly });
+  await recordStripeTopup({ ...input, checkoutAttemptId: session.metadata.checkout_attempt_id }, options);
 }
 
 export async function handlePaymentIntentSucceeded(
   intent: Stripe.PaymentIntent,
-  options: { stripe: Stripe; receiptsPriceOnly: boolean }
+  options: { stripe: Stripe; receiptsPriceOnly: boolean; stripeMerchant?: StripeMerchant }
 ): Promise<void> {
   const { stripe, receiptsPriceOnly } = options;
   if (!intent.metadata) return;
@@ -217,6 +218,6 @@ export async function handlePaymentIntentSucceeded(
     });
     if (!input) return;
 
-    await recordStripeTopup(input, { receiptsPriceOnly });
+    await recordStripeTopup({ ...input, checkoutAttemptId: intent.metadata.checkout_attempt_id }, options);
   }
 }
