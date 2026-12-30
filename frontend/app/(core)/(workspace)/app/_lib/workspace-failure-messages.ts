@@ -66,10 +66,13 @@ export function getWorkspaceGenerationRequestFailureMessage(
   error: Record<string, unknown> | null,
   fallback: string,
   copy: WorkspaceFailureCopy,
-  options: { locale: string; engineId: string }
+  options: { locale: string; engineId: string; walletInRecovery?: boolean }
 ): string {
+  // runGenerate derives this flag from the response header, after reading the body.
+  const notCharged = error?.status === 422 && error.rejectedBeforeWalletReservation === true;
+  const wallet = notCharged && !options.walletInRecovery ? 'not-charged' : 'reason-only';
   const validationMessage = getSeedanceReferenceValidationMessage({ ...error, ...options })
-    ?? getWanReferenceValidationMessage({ ...error, ...options })
+    ?? getWanReferenceValidationMessage({ ...error, ...options }, wallet)
     ?? getMinimaxReferenceValidationMessage({ ...error, ...options });
   if (validationMessage) return validationMessage;
   return getWorkspaceGenerationFailureMessage({

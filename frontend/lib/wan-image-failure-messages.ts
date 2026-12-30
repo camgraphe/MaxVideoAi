@@ -2,18 +2,24 @@ import { isWan3EngineId } from '@/lib/wan3-pricing';
 
 const copy = {
   en: {
+    reference: 'We couldn’t verify this reference file.',
+    tooSmall: 'The reference image is too small. Please use an image at least 240 pixels wide and 240 pixels high.',
     small: 'The reference image is too small: {width} x {height} pixels. Use an image with at least 240 pixels on each side. Upload a larger image or choose another image before trying again.',
     unverified: 'We could not verify the dimensions of this image. Upload the original image again before generating. Each side must be at least 240 pixels.',
     noCharge: 'No credits were charged for video generation.',
     refundUnconfirmed: 'A wallet refund has not been confirmed yet. Check your wallet or contact support.',
   },
   fr: {
+    reference: 'Nous n’avons pas pu vérifier ce média de référence.',
+    tooSmall: 'L’image de référence est trop petite. Utilisez une image d’au moins 240 pixels de large et de haut.',
     small: 'L’image de référence est trop petite : {width} x {height} pixels. Utilisez une image d’au moins 240 pixels de largeur et de hauteur. Importez une version plus grande ou choisissez une autre image avant de réessayer.',
     unverified: 'Nous n’avons pas pu vérifier les dimensions de cette image. Importez à nouveau l’image originale avant de générer. Chaque côté doit mesurer au moins 240 pixels.',
     noCharge: 'Aucun crédit n’a été débité pour la génération vidéo.',
     refundUnconfirmed: 'Le remboursement des crédits n’est pas encore confirmé. Consultez votre portefeuille ou contactez le support.',
   },
   es: {
+    reference: 'No hemos podido verificar este archivo de referencia.',
+    tooSmall: 'La imagen de referencia es demasiado pequeña. Usa una imagen de al menos 240 píxeles de ancho y de alto.',
     small: 'La imagen de referencia es demasiado pequeña: {width} x {height} píxeles. Utiliza una imagen con al menos 240 píxeles por lado. Sube una versión más grande o elige otra imagen antes de volver a intentarlo.',
     unverified: 'No hemos podido verificar las dimensiones de esta imagen. Vuelve a subir la imagen original antes de generar. Cada lado debe medir al menos 240 píxeles.',
     noCharge: 'No se han descontado créditos por la generación de video.',
@@ -52,7 +58,7 @@ export function getWanImageUnconfirmedRefundMessage(message: string | null | und
   return getWanImageFailureMessage(message) ? language(locale).refundUnconfirmed : null;
 }
 
-/** Called only for pre-funding validation errors; terminal failures use confirmed payment state instead. */
+/** Local preflight runs before funding. Submitted requests must supply their wallet disposition. */
 export function getWanReferenceValidationMessage(params: {
   engineId: string;
   error?: unknown;
@@ -63,17 +69,23 @@ export function getWanReferenceValidationMessage(params: {
   minimumWidth?: unknown;
   minimumHeight?: unknown;
   locale?: string;
-}): string | null {
+}, wallet: 'preflight' | 'not-charged' | 'reason-only' = 'preflight'): string | null {
   if (!isWan3EngineId(params.engineId)) return null;
+  const text = language(params.locale);
+  const describe = (reason: string) => wallet === 'reason-only' ? reason : `${reason} ${text.noCharge}`;
   const imageField = ['start_image_url', 'end_image_url', 'reference_image_urls'].includes(String(params.field));
   const imageError = ['IMAGE_DIMENSIONS_TOO_SMALL', 'IMAGE_DIMENSIONS_UNVERIFIED'].includes(String(params.error));
-  if (!imageField && !imageError) return null;
-  const text = language(params.locale);
-  if (['MEDIA_DIMENSIONS_UNVERIFIED', 'IMAGE_DIMENSIONS_UNVERIFIED', 'MEDIA_METADATA_UNVERIFIED'].includes(String(params.error))) {
-    return `${text.unverified} ${text.noCharge}`;
+  if (!imageField && !imageError) {
+    return wallet !== 'preflight' && params.error === 'MEDIA_METADATA_UNVERIFIED' ? describe(text.reference) : null;
   }
-  if (!['MEDIA_DIMENSIONS_TOO_SMALL', 'IMAGE_DIMENSIONS_TOO_SMALL'].includes(String(params.error))
-    || !(params.minimumSidePx === 240 || (params.minimumWidth === 240 && params.minimumHeight === 240))
-    || !smallImage(params.actualWidth, params.actualHeight)) return null;
-  return `${dimensionMessage(params.actualWidth, params.actualHeight as number, params.locale)} ${text.noCharge}`;
+  if (['MEDIA_DIMENSIONS_UNVERIFIED', 'IMAGE_DIMENSIONS_UNVERIFIED', 'MEDIA_METADATA_UNVERIFIED'].includes(String(params.error))) {
+    return describe(text.unverified);
+  }
+  if (!['MEDIA_DIMENSIONS_TOO_SMALL', 'IMAGE_DIMENSIONS_TOO_SMALL'].includes(String(params.error))) return null;
+  if (!(params.minimumSidePx === 240 || (params.minimumWidth === 240 && params.minimumHeight === 240))
+    || !smallImage(params.actualWidth, params.actualHeight)) {
+    // The customer response can omit the dimensions. Do not recover them from raw diagnostics.
+    return wallet === 'preflight' ? null : describe(text.tooSmall);
+  }
+  return describe(dimensionMessage(params.actualWidth, params.actualHeight as number, params.locale));
 }

@@ -32,13 +32,49 @@ for (const [locale, action, noCharge, refund] of [
   test(`Wan preflight explains cause, remedy and no charge in ${locale}`, () => {
     for (const engineId of ['wan-3', 'wan-3-prime']) for (const error of ['MEDIA_DIMENSIONS_TOO_SMALL', 'IMAGE_DIMENSIONS_TOO_SMALL']) {
       const message = getWorkspaceGenerationRequestFailureMessage({ error, field: 'reference_image_urls',
-        actualWidth: 363, actualHeight: 119, minimumSidePx: 240, minimumWidth: 240, minimumHeight: 240 },
+        status: 422, rejectedBeforeWalletReservation: true, actualWidth: 363, actualHeight: 119, minimumSidePx: 240, minimumWidth: 240, minimumHeight: 240 },
       'Fallback', copy, { locale, engineId });
       assert.match(message, /363.*119/);
       assert.match(message, /240/);
       assert.match(message, action);
       assert.match(message, noCharge);
       assert.doesNotMatch(message, refund);
+    }
+  });
+
+  test(`Wan submission distinguishes a verified wallet disposition from a media error in ${locale}`, () => {
+    const media = { en: /verify this reference file/i, fr: /vérifier ce média de référence/i, es: /verificar este archivo de referencia/i }[locale];
+    for (const engineId of ['wan-3', 'wan-3-prime']) {
+      const request = (error: Record<string, unknown>, walletInRecovery = false) => getWorkspaceGenerationRequestFailureMessage(
+        error, 'PRIVATE_PROVIDER_DETAIL', copy, { locale, engineId, walletInRecovery });
+      for (const status of [422, 409]) for (const flag of [true, false, undefined, 'true']) {
+        const response = { status, rejectedBeforeWalletReservation: flag };
+        const proven = status === 422 && flag === true;
+        for (const error of [
+          { error: 'MEDIA_DIMENSIONS_UNVERIFIED', field: 'reference_image_urls' },
+          { error: 'IMAGE_DIMENSIONS_TOO_SMALL', field: 'start_image_url', actualWidth: 363, actualHeight: 119, minimumSidePx: 240 },
+          { error: 'MEDIA_DIMENSIONS_TOO_SMALL', field: 'reference_image_urls' },
+        ]) {
+          const message = request({ ...error, ...response });
+          assert.match(message, /240/);
+          const alert = request({ ...error, ...response }, true);
+          assert.match(alert, /240/);
+          assert.doesNotMatch(alert, noCharge);
+          assert.equal(noCharge.test(message), proven);
+          assert.doesNotMatch(message, /PRIVATE_PROVIDER_DETAIL/);
+          assert.doesNotMatch(message, refund);
+        }
+        for (const field of [undefined, 'video_urls', 'audio_urls']) {
+          const message = request({ error: 'MEDIA_METADATA_UNVERIFIED', field, ...response });
+          assert.match(message, media);
+          const alert = request({ error: 'MEDIA_METADATA_UNVERIFIED', field, ...response }, true);
+          assert.match(alert, media);
+          assert.doesNotMatch(alert, noCharge);
+          assert.doesNotMatch(message, /PRIVATE_PROVIDER_DETAIL|240|try again/i);
+          assert.doesNotMatch(message, refund);
+          assert.equal(noCharge.test(message), proven);
+        }
+      }
     }
   });
 
