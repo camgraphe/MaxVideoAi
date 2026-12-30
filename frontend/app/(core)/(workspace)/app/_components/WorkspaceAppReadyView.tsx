@@ -19,6 +19,7 @@ import { WorkspaceRecentReferences } from './WorkspaceRecentReferences.client';
 import { getKlingO3AssetState, supportsKlingO3VideoToVideo } from '../_lib/kling-o3-unified-workflow';
 import { WorkspaceComposerSurface } from './WorkspaceComposerSurface';
 import { useWorkspaceRecoveryReview } from '../_hooks/useWorkspaceRecoveryReview';
+import { recoveryPreview } from '../_lib/workspace-create-recovery';
 import { WorkspaceRuntimeModals } from './WorkspaceRuntimeModals';
 import type { useWorkspaceAppBootstrap } from '../_hooks/useWorkspaceAppBootstrap';
 import type { useWorkspaceAssets } from '../_hooks/useWorkspaceAssets';
@@ -332,7 +333,7 @@ export function WorkspaceAppReadyView({
         galleryEmptyLabel={workspaceCopy.gallery.empty}
         handleActiveGroupOpen={handleActiveGroupOpen}
         handleActiveGroupAction={handleActiveGroupAction}
-        displayCompositeGroup={displayCompositeGroup}
+        displayCompositeGroup={recoveryPreview(displayCompositeGroup, recovery?.failure ?? null, uiLocale)}
         previewAutoPlayRequestId={previewAutoPlayRequestId}
         sharedPrompt={sharedPrompt}
         hasSharedVideoSettings={Boolean(sharedVideoSettings)}

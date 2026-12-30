@@ -9,9 +9,10 @@ import { applyPolledJobStatusToRender, convertJobToLocalRender } from '../fronte
 import { serializePendingRenders, type LocalRender } from '../frontend/app/(core)/(workspace)/app/_lib/render-persistence';
 
 import { getWorkspaceGenerationDisplay } from '../frontend/app/(core)/(workspace)/app/_lib/workspace-failure-messages';
+import type { VideoGroup } from '../frontend/types/video-groups';
 import type { PreflightResponse } from '../frontend/types/engines';
 import {
-  createRecoveryCopy, readCreateFailure, readReviewQuote, recoveryReason,
+  createRecoveryCopy, readCreateFailure, readReviewQuote, recoveryPreview, recoveryReason,
 } from '../frontend/app/(core)/(workspace)/app/_lib/workspace-create-recovery';
 
 const launch: LocalRender = {
@@ -53,8 +54,31 @@ test('only an identified failed single take started here can open a review', () 
     {readyVideoUrl:'/ready'}, {outputPreparationState:'manual_review'}, {outputPreparationState:'active'},
   ] as Partial<LocalRender>[]) assert.equal(check(patch), null, JSON.stringify(patch));
   for (const paymentStatus of ['paid_wallet','pending_payment','platform',undefined]) {
-    assert.equal(check({paymentStatus})?.settled, false);
+    const unresolved = check({paymentStatus});
+    assert.equal(unresolved?.settled, false);
+    assert.equal(Boolean(unresolved?.paidWallet), paymentStatus === 'paid_wallet');
   }
+});
+
+test('only the current single refused job gets the short explanation, without changing history', () => {
+  const active = { jobId: 'job_a', code: 'content_policy_violation', settled: true };
+  const group: VideoGroup = {
+    id: 'group', layout: 'x1', provider: 'test', createdAt: launch.createdAt,
+    items: [{ id: 'take', jobId: 'job_a', aspect: '16:9', url: '' }],
+    status: 'error', errorMsg: 'Original explanation',
+  };
+  const preview = recoveryPreview(group, active, 'fr');
+  assert.match(preview!.errorMsg!, /contrôles de sécurité/);
+  assert.equal(group.errorMsg, 'Original explanation');
+  assert.equal(recoveryPreview(group, null, 'fr'), group);
+  assert.equal(recoveryPreview(group, { ...active, code: 'missing_image_reference' }, 'fr'), group);
+  for (const other of [
+    { ...group, items: [{ ...group.items[0], jobId: 'job_b' }] },
+    { ...group, items: [] },
+    { ...group, items: [...group.items, { ...group.items[0], jobId: 'job_b' }] },
+    { ...group, layout: 'x2' as const },
+    { ...group, status: 'ready' as const },
+  ]) assert.equal(recoveryPreview(other, active, 'fr'), other);
 });
 
 test('Create shows only typed, public reasons in FR, ES and EN', () => {
@@ -209,6 +233,11 @@ test('identity changes and overlapping jobs do not revive another draft’s fail
     assert.equal(current(), null);
     act(() => state.onRenderStarted(second));
     update([{...second,id:'job_b',jobId:'job_b',...failure,paymentStatus:'paid_wallet'},failed]);
+    assert.equal(current()?.settled, false);
+    assert.equal(current()?.paidWallet, true);
+    // Losing the charge evidence must also clear refund-specific copy without enabling a retry.
+    update([{...second,id:'job_b',jobId:'job_b',...failure,paymentStatus:'platform'},failed]);
+    assert.equal(current()?.paidWallet, undefined);
     assert.equal(current()?.settled, false);
     update([{...second,id:'job_b',jobId:'job_b',...failure},failed]);
     assert.equal(current()?.settled, true);
