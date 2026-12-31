@@ -408,7 +408,8 @@ export async function runWorkspaceGenerationIteration({
     window.setTimeout(poll, 1500);
 
   } catch (error) {
-    if (awaitingAcceptance && iterationCount === 1 && typeof onRejected === 'function') onRejected(error);
+    const recovery = awaitingAcceptance && iterationCount === 1 && typeof onRejected === 'function' ? onRejected : undefined;
+    recovery?.(error);
     emitClientMetric('generation_failed', {
       local_key: localKey,
       batch_id: batchId,
@@ -462,6 +463,8 @@ export async function runWorkspaceGenerationIteration({
       (error instanceof Error && typeof error.message === 'string' && error.message.trim().length
         ? error.message
         : 'Generate failed');
-    showComposerError(getWorkspaceGenerationRequestFailureMessage(enrichedError, fallbackMessage, workspaceCopy, { locale: uiLocale, engineId: selectedEngine.id }));
+    showComposerError(getWorkspaceGenerationRequestFailureMessage(enrichedError, fallbackMessage, workspaceCopy, {
+      locale: uiLocale, engineId: selectedEngine.id, walletInRecovery: Boolean(recovery),
+    }));
   }
 }

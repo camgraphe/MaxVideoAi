@@ -65,11 +65,12 @@ test('Create failure recovery through /app', { timeout: 120_000 }, async t => {
   t.diagnostic(engineUnderTest.name() + ' ' + browser.version());
   t.after(async () => { await browser.close(); await fixture.close(); });
 
-  for (const scenario of ['fr', 'en', 'es', 'policy-fr', 'policy-en', 'policy-es', 'unsettled', 'manual', 'unrelated', 'immediate', 'not-charged', 'platform', 'unknown-request'] as const) {
+  for (const scenario of ['fr', 'en', 'es', 'policy-fr', 'policy-en', 'policy-es', 'policy-refund-fr', 'policy-refund-en', 'policy-refund-es', 'unsettled', 'manual', 'unrelated', 'immediate', 'not-charged', 'platform', 'unknown-request'] as const) {
     await t.test(scenario, async child => {
       const refusal = scenario.startsWith('policy-');
-      const locale = scenario === 'immediate' || scenario === 'policy-fr' || scenario === 'fr' ? 'fr'
-        : scenario === 'es' || scenario === 'policy-es' ? 'es' : 'en';
+      const policyRefund = scenario.startsWith('policy-refund-');
+      const locale = scenario === 'immediate' || scenario.endsWith('-fr') || scenario === 'fr' ? 'fr'
+        : scenario === 'es' || scenario.endsWith('-es') ? 'es' : 'en';
       const copy = scenarios[locale];
       const mobile = locale === 'es';
       const viewport = mobile ? { width: 390, height: 844 } : { width: 1440, height: 960 };
@@ -85,10 +86,10 @@ test('Create failure recovery through /app', { timeout: 120_000 }, async t => {
       });
       const result = {
         ok: true, jobId: scenario === 'unrelated' ? 'job_unrelated' : 'job_local_1', status: scenario === 'manual' ? 'pending' : 'failed',
-        paymentStatus: scenario === 'platform' ? 'platform' : refusal || ['unsettled', 'manual'].includes(scenario) ? 'paid_wallet' : 'refunded_wallet',
+        paymentStatus: scenario === 'platform' ? 'platform' : (refusal && !policyRefund) || ['unsettled', 'manual'].includes(scenario) ? 'paid_wallet' : 'refunded_wallet',
         ...(scenario === 'manual' ? { outputPreparationState: 'manual_review' } : { message: refusal
           ? 'This request was blocked by safety checks. PRIVATE_PROVIDER_DETAIL' : 'PRIVATE_PROVIDER_DETAIL' }),
-        settingsSnapshot: scenario === 'policy-es' ? { providerFailure: { failureCode: 'PRIVATE_PROVIDER_CODE' } }
+        settingsSnapshot: refusal && locale === 'es' ? { providerFailure: { failureCode: 'PRIVATE_PROVIDER_CODE' } }
           : locale === 'en' || refusal ? {} : { providerFailure: {
           failureCode: locale === 'es' ? 'missing_image_reference' : 'generation_service_error' } },
       };
@@ -139,7 +140,8 @@ test('Create failure recovery through /app', { timeout: 120_000 }, async t => {
         const generate = page.locator('button.app-generation-action');
         const modal = page.getByRole('dialog');
 
-        const reason = page.locator('details', { has: page.locator('summary', { hasText: /Brouillon conservé|Draft kept|Conservas tu borrador|Check the previous|Vérifiez la transaction|Revisa la transacción/i }) });
+        const reason = page.locator('details:has(> summary > span):has(> p)');
+        const summary = reason.locator('summary');
         await expect(editor).toBeVisible({ timeout: 10000 });
         await expect(page.getByRole('tab').filter({ hasText: /assistant|asistente/i }).first()).toBeVisible();
         await editor.fill(copy.initial);
@@ -162,21 +164,40 @@ test('Create failure recovery through /app', { timeout: 120_000 }, async t => {
           await expect(reason).toHaveCount(0);
           await expect(generate).not.toContainText(copy.label);
         } else if (refusal) {
-          const title = { fr: 'Demande refusée', en: 'Request declined', es: 'Solicitud rechazada' }[locale];
-          await expect(generate).toBeDisabled();
-          await expect(reason).toContainText(/Vérifiez la transaction|Check the previous|Revisa la transacción/i);
-          await expect(reason.locator('summary')).toContainText(title);
-          await reason.locator('summary').click();
+          const approved = {
+            fr: 'Crédits remboursés · Votre brouillon est conservé.',
+            en: 'Credits refunded · Your draft is still here.',
+            es: 'Créditos reembolsados · Tu borrador sigue aquí.',
+          }[locale];
+          if (policyRefund) {
+            await expect(generate).toBeEnabled();
+            await expect(generate).toContainText(/0[.,]84/);
+            await expect(summary).toHaveText(approved);
+          } else {
+            await expect(generate).toBeDisabled();
+            await expect(summary).toContainText(/remboursement n’est pas encore confirmé|refund hasn’t been confirmed|reembolso aún no está confirmado/i);
+            await expect(summary).not.toContainText(/crédits remboursés|credits refunded|créditos reembolsados|aucun crédit débité/i);
+          }
+          await expect(summary).not.toContainText(/transaction|transacción|portefeuille|wallet|billetera/i);
+          const preview = page.getByText({
+            fr: 'Le modèle a refusé cette demande lors des contrôles de sécurité.',
+            en: 'The model declined this request during safety checks.',
+            es: 'El modelo rechazó esta solicitud durante los controles de seguridad.',
+          }[locale], { exact: true });
+          await expect(preview).toBeVisible();
+          await capture(page, scenario + '-summary');
+          await summary.click();
           const explanation = await reason.locator('p').innerText();
           assert.match(explanation, /sans préciser|The model did not specify|sin indicar/);
-          const preview = page.getByText(explanation, { exact: false }).and(page.locator(':not(details *)'));
-          await expect(preview.first()).toBeVisible();
+          await expect(preview).toBeVisible();
           await expect(page.locator('body')).not.toContainText('PRIVATE_PROVIDER_CODE');
           await expect(editor).toHaveValue(copy.initial);
-          await capture(page, locale + '-refusal-without-code');
+          await capture(page, scenario + '-details');
         } else if (['unsettled','platform','unknown-request'].includes(scenario)) {
           await expect(generate).toBeDisabled();
-          await expect(reason).toContainText(/check the previous/i);
+          await expect(summary).toContainText(/can’t retry yet/i);
+          await expect(summary).not.toContainText(/check the previous|credits refunded|no credits charged/i);
+          if (scenario !== 'unsettled') await expect(summary).not.toContainText(/refund/i);
           await generate.scrollIntoViewIfNeeded();
           await capture(page, scenario);
         } else {
@@ -186,6 +207,9 @@ test('Create failure recovery through /app', { timeout: 120_000 }, async t => {
           await expect(modal).toHaveCount(0);
           await expect(editor).toHaveValue(scenario === 'fr' ? copy.edited : copy.initial);
           await expect(reason).toContainText(scenario === 'not-charged' ? /did not use wallet credits/i : copy.reason);
+          if (scenario === 'not-charged') {
+            await expect(summary).toHaveText('No credits charged · Your draft is still here.');
+          }
           if (scenario !== 'fr') await editor.fill(copy.edited);
           await expect(generate).toBeEnabled();
           await generate.scrollIntoViewIfNeeded();

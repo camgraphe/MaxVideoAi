@@ -36,7 +36,7 @@ export function useWorkspaceCreateFailure(owner: string | null, renders: LocalRe
     if (!render?.jobId || render.jobId === render.localKey || render.id !== render.jobId) return;
     const failure = readCreateFailure(current, render);
     if (session.failure?.jobId !== failure?.jobId || session.failure?.code !== failure?.code ||
-      session.failure?.settled !== failure?.settled) setSession({ ...session, failure });
+      session.failure?.settled !== failure?.settled || session.failure?.paidWallet !== failure?.paidWallet) setSession({ ...session, failure });
   }, [current, owner, render, session]);
 
   const failure = owner && owner === session.owner ? session.failure : null;
