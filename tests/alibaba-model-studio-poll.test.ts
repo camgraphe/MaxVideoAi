@@ -6,6 +6,8 @@ import test from 'node:test';
 
 import type { TransactionQueryExecutor } from '../frontend/src/lib/db';
 import type { WalletFailureSettlementDependencies } from '../frontend/server/fal-webhook-refunds';
+import { normalizeAlibabaPolledTask } from '../frontend/src/server/video-providers/alibaba-model-studio/response';
+import { getWorkspaceGenerationFailureMessage } from '../frontend/app/(core)/(workspace)/app/_lib/workspace-failure-messages';
 import { runAlibabaModelStudioPoll } from '../frontend/server/alibaba-model-studio-poll';
 
 const root = process.cwd();
@@ -264,6 +266,17 @@ test('HappyHorse completion still copies the original output and accounts only f
   assert.equal(queries.filter(entry => /INSERT INTO app_receipts/.test(entry.sql)).length, 0);
 });
 
+test('only a failed direct Wan inspection with no specific reason gets the generic safety message', () => {
+  const read = (task_status: string, code: string, message?: string, wan = true) =>
+    normalizeAlibabaPolledTask({ output: { task_status, code, message } }, 'fixture-task', wan).message;
+  assert.match(read('FAILED', 'data_inspection_failed')!, /safety checks/);
+  assert.equal(read('CANCELED', 'DataInspectionFailed'), null);
+  assert.equal(read('RUNNING', 'DataInspectionFailed'), null);
+  assert.equal(read('FAILED', 'DataInspectionFailed', undefined, false), null);
+  assert.equal(read('FAILED', 'Other', 'DataInspectionFailed'), 'DataInspectionFailed');
+  assert.equal(read('FAILED', 'DataInspectionFailed', 'Content policy violation.'), 'Content policy violation.');
+});
+
 test('Alibaba poll refunds a terminally failed paid-wallet job once', async () => {
   const queries: Array<{ sql: string; params?: unknown[] }> = [];
   const response = await runAlibabaModelStudioPoll({
@@ -282,7 +295,7 @@ test('Alibaba poll refunds a terminally failed paid-wallet job once', async () =
             task_id: baseJob.provider_job_id,
             task_status: 'FAILED',
             code: 'DataInspectionFailed',
-            message: 'Content policy violation.',
+            message: 'Input or output data may contain inappropriate content.',
           },
         }),
       }),
@@ -297,6 +310,15 @@ test('Alibaba poll refunds a terminally failed paid-wallet job once', async () =
 
   assert.equal((await response.json()).updates, 1);
   assert.equal(queries.filter((entry) => /INSERT INTO app_receipts/.test(entry.sql)).length, 1);
+  const message = String(queries.find(q => /SET status = 'failed'/.test(q.sql))?.params?.[1]);
+  const copy = { messages: { seedanceCopyrightBlocked: '', seedanceCopyrightBlockedRefunded: '' } };
+  const display = (paymentStatus: string) => getWorkspaceGenerationFailureMessage({
+    status: 'failed', message, paymentStatus, finalPriceCents: 1200, currency: 'USD',
+  }, copy, { locale: 'fr' })!;
+  assert.match(display('paid_wallet'), /contrôles de sécurité/);
+  assert.doesNotMatch(display('paid_wallet'), /recrédit|DataInspectionFailed|inappropriate|prompt a été bloqué/i);
+  assert.match(display('refunded_wallet'), /recrédit/i);
+  assert.match(String(queries.find(q => /INSERT INTO app_receipts/.test(q.sql))?.params?.[3]), /safety checks/i);
   assert.equal(queries.some((entry) => /ON CONFLICT DO NOTHING/.test(entry.sql)), true);
   assert.equal(
     queries.some((entry) => /error_class/.test(entry.sql) && entry.params?.includes('provider_terminal_failure')),

@@ -85,6 +85,12 @@ export function normalizeAlibabaPolledTask(raw: unknown, providerJobId: string, 
   const providerRaw = record && 'raw' in record ? record.raw : raw;
   const task = normalizeAlibabaTask(providerRaw, providerJobId);
   if (!isWan) return task;
+  // Only the direct Alibaba response identifies this as a refusal. It does not identify the flagged asset.
+  if (task.rawStatus?.toUpperCase() === 'FAILED'
+    && (task.errorCode === 'DataInspectionFailed' || task.errorCode === 'data_inspection_failed')
+    && (!task.message || /^Input or output data may contain inappropriate content\.?$/i.test(task.message))) {
+    task.message = 'This request was blocked by safety checks.';
+  }
   // Keep signed output videoUrl intact for the durable copy; only diagnostics are sanitized.
   return {
     ...task,
