@@ -17,6 +17,8 @@ type CheckoutSessionReuseRow = {
 type StripeCheckoutSessionRetriever = Pick<Stripe, 'checkout'>;
 
 export type ReusableStripeCheckoutSessionInput = {
+  stripeMerchant?: StripeMerchantScope['stripeMerchant'];
+  billingAddressCollection?: Stripe.Checkout.Session['billing_address_collection'];
   openAIMetadata?: Record<string, string>;
   attribution?: NormalizedWalletAttribution | null;
   clientSecret?: string | null;
@@ -29,6 +31,8 @@ export type ReusableStripeCheckoutSessionInput = {
 };
 
 export function isReusableStripeCheckoutSession({
+  stripeMerchant,
+  billingAddressCollection,
   openAIMetadata = {},
   attribution,
   clientSecret,
@@ -38,6 +42,9 @@ export function isReusableStripeCheckoutSession({
   paymentStatus,
   status,
 }: ReusableStripeCheckoutSessionInput): boolean {
+  if (stripeMerchant === 'es' && (metadata?.stripe_merchant !== 'es' || billingAddressCollection !== 'required')) {
+    return false;
+  }
   const expiresAtSeconds = typeof expiresAt === 'number' && Number.isFinite(expiresAt) ? expiresAt : null;
   return Boolean(
     clientSecret &&
@@ -109,6 +116,8 @@ export async function findReusableExpressCheckoutSession(
       const session = await stripe.checkout.sessions.retrieve(sessionId);
       if (
         isReusableStripeCheckoutSession({
+          stripeMerchant: scope.stripeMerchant,
+          billingAddressCollection: session.billing_address_collection,
           openAIMetadata,
           attribution,
           clientSecret: session.client_secret,

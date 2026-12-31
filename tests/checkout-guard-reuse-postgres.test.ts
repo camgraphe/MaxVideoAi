@@ -126,6 +126,28 @@ test('checkout reuse preserves fraud cooldown for every customer and guard/repor
   await pg.pool.query("DELETE FROM checkout_attempts WHERE stripe_checkout_session_id IS NOT NULL");
   assert.equal((await mod.evaluateWalletCheckoutGuard(guardInput)).action, 'allow', 'CAPTCHA and UI events alone never consume creation capacity');
 
+  // A pre-upgrade ES session may still finish, but should not be offered again.
+  const esInput = { ...input, userId: 'spanish-user', scope: { stripeMerchant: 'es', stripeLiveMode: false } };
+  await pg.pool.query(
+    `INSERT INTO checkout_attempts (user_id, amount_cents, mode, outcome, stripe_checkout_session_id, metadata)
+       VALUES ('spanish-user', 1000, 'express_checkout', 'session_created', 'cs_test_es_address',
+         '{"currency":"EUR","checkoutUiMode":"elements","stripe_merchant":"es","stripe_livemode":false}')`,
+  );
+  const esSession = {
+    ...session, id: 'cs_test_es_address', billing_address_collection: 'auto',
+    metadata: { wallet_express_tax_address: '1', stripe_merchant: 'es' },
+  };
+  const esStripe = { checkout: { sessions: { retrieve: async (id: string) => {
+    assert.equal(id, esSession.id);
+    return esSession;
+  } } } };
+  assert.equal(await mod.findReusableExpressCheckoutSession(esStripe, esInput), null);
+  esSession.billing_address_collection = 'required';
+  assert.equal((await mod.findReusableExpressCheckoutSession(esStripe, esInput)).id, esSession.id);
+  esSession.metadata.stripe_merchant = 'fr';
+  assert.equal(await mod.findReusableExpressCheckoutSession(esStripe, esInput), null);
+  await pg.pool.query("DELETE FROM checkout_attempts WHERE user_id = 'spanish-user'");
+
   await pg.pool.query('CREATE TABLE checkout_coordination_probe (value text NOT NULL)');
   let releaseFirst!: () => void;
   let firstEntered!: () => void;

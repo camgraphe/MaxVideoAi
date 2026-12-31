@@ -74,6 +74,22 @@ export function normalizeWalletTopUpAmountCents(value: unknown): number | null {
   return Math.max(WALLET_TOPUP_MIN_AMOUNT_CENTS, cents);
 }
 
+function spanishTopUpLabel(
+  productName: string,
+  locale: Stripe.Checkout.SessionCreateParams.Locale,
+  metadata: Record<string, string>
+): string {
+  const raw = metadata.wallet_amount_cents;
+  const cents = Number(raw);
+  if (metadata.wallet_currency !== 'USD' || !/^[1-9]\d*$/.test(raw) || cents > MAX_STORABLE_TOPUP_CENTS) {
+    throw new Error('invalid ES wallet credit');
+  }
+  const amount = (cents / 100).toFixed(2);
+  if (locale === 'fr') return `${productName} · ${amount.replace('.', ',')} USD de crédits`;
+  if (locale === 'es') return `${productName} · ${amount.replace('.', ',')} USD en créditos`;
+  return `${productName} · ${amount} USD in credits`;
+}
+
 export function buildWalletTopUpCheckoutSessionParams({
   blockAmexCards = false,
   fxQuote,
@@ -101,11 +117,13 @@ export function buildWalletTopUpCheckoutSessionParams({
     metadata: { ...paymentIntentMetadata, ...fxMetadata },
   };
 
+  const spanish = sessionMetadata.stripe_merchant === 'es';
+  const lineName = spanish ? spanishTopUpLabel(productName, locale, sessionMetadata) : productName;
   const params: WalletTopUpCheckoutSessionParams = {
     mode: 'payment',
     locale,
     expires_at: Math.floor(Date.now() / 1000) + WALLET_TOPUP_CHECKOUT_SESSION_TTL_SECONDS,
-    billing_address_collection: 'auto',
+    billing_address_collection: spanish ? 'required' : 'auto',
     automatic_tax: { enabled: true },
     tax_id_collection: { enabled: true },
     invoice_creation: { enabled: true, invoice_data: { metadata: {
@@ -116,7 +134,7 @@ export function buildWalletTopUpCheckoutSessionParams({
       {
         price_data: {
           currency,
-          product_data: { name: productName, tax_code: productTaxCode },
+          product_data: { name: lineName, tax_code: productTaxCode },
           unit_amount: settlementAmountCents,
           tax_behavior: 'exclusive',
         },
