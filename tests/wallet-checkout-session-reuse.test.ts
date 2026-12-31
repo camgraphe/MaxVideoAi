@@ -138,3 +138,15 @@ assert.equal(
 
 assert.equal(isReusableStripeCheckoutSession({ ...openSession, metadata: {} }), false, 'a pre-fix session must not hide Google Pay again');
 assert.equal(isReusableStripeCheckoutSession({ ...openSession, metadata: { wallet_express_tax_address: '0' } }), false);
+
+const spanishSession = {
+  ...openSession,
+  stripeMerchant: 'es' as const,
+  metadata: { ...addressPolicy, stripe_merchant: 'es' },
+};
+assert.equal(isReusableStripeCheckoutSession(spanishSession), false);
+assert.equal(isReusableStripeCheckoutSession({ ...spanishSession, billingAddressCollection: 'auto' }), false);
+assert.equal(isReusableStripeCheckoutSession({ ...spanishSession, billingAddressCollection: 'required' }), true);
+assert.equal(isReusableStripeCheckoutSession({
+  ...spanishSession, billingAddressCollection: 'required', metadata: { ...addressPolicy, stripe_merchant: 'fr' },
+}), false);

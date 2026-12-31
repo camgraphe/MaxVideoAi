@@ -239,3 +239,62 @@ test('hosted checkout lets returning wallet customers correct the saved tax addr
   assert.deepEqual(params.payment_method_options, { card: { restrictions: { brands_blocked: ['american_express'] } } });
   assert.deepEqual(params.automatic_tax, { enabled: true });
 });
+
+test('ES top-ups show wallet USD separately from the price and collect a billing address', () => {
+  const cases = [
+    ['en', 'Wallet top-up', 'Wallet top-up · 50.00 USD in credits'],
+    ['fr', 'Recharge portefeuille', 'Recharge portefeuille · 50,00 USD de crédits'],
+    ['es', 'Recarga de billetera', 'Recarga de billetera · 50,00 USD en créditos'],
+  ] as const;
+  for (const [locale, productName, expected] of cases) {
+    for (const checkoutUiMode of ['hosted', 'elements'] as const) {
+      for (const currency of ['eur', 'usd']) {
+        const sessionMetadata = {
+          kind: 'topup', stripe_merchant: 'es', wallet_currency: 'USD', wallet_amount_cents: '5000',
+        };
+        const params = buildParams({
+          checkoutUiMode, currency, locale, productName, sessionMetadata,
+          settlementAmountCents: currency === 'eur' ? 4650 : 5000,
+          paymentIntentMetadata: { ...sessionMetadata },
+          returnUrl: 'https://maxvideoai.com/billing',
+          customer: 'cus_test_sandbox',
+          customerUpdate: { address: 'auto', name: 'auto' },
+        });
+        const price = params.line_items?.[0]?.price_data;
+        assert.equal(params.billing_address_collection, 'required');
+        assert.equal(price?.product_data?.name, expected);
+        assert.equal(price?.unit_amount, currency === 'eur' ? 4650 : 5000);
+        assert.equal(price?.currency, currency);
+        assert.equal(price?.tax_behavior, 'exclusive');
+        assert.equal(price?.product_data?.tax_code, 'txcd_10103001');
+        assert.equal(params.metadata?.wallet_amount_cents, '5000');
+        assert.equal(params.payment_intent_data?.metadata?.wallet_amount_cents, '5000');
+        assert.equal(params.automatic_tax?.enabled, true);
+        assert.equal(params.tax_id_collection?.enabled, true);
+        assert.equal(params.invoice_creation?.enabled, true);
+        assert.equal(!!params.shipping_address_collection, checkoutUiMode === 'elements');
+        assert.equal(params.customer_update?.address, 'auto');
+      }
+    }
+  }
+});
+
+test('FR and legacy top-ups keep the existing billing fields and label', () => {
+  for (const merchant of ['fr', undefined]) {
+    const params = buildParams({
+      sessionMetadata: { kind: 'topup', wallet_amount_cents: '5000', ...(merchant ? { stripe_merchant: merchant } : {}) },
+    });
+    assert.equal(params.billing_address_collection, 'auto');
+    assert.equal(params.line_items?.[0]?.price_data?.product_data?.name, 'Wallet top-up');
+  }
+});
+
+test('ES credit label keeps exact cents and rejects an invalid wallet unit', () => {
+  const metadata = { kind: 'topup', stripe_merchant: 'es', wallet_currency: 'USD', wallet_amount_cents: '1234' };
+  const make = (updates: Record<string, string>) => buildParams({ sessionMetadata: { ...metadata, ...updates } });
+  assert.equal(make({}).line_items?.[0]?.price_data?.product_data?.name, 'Wallet top-up · 12.34 USD in credits');
+  for (const value of ['0', '1e3', '1000.20', 'NaN', '-1000', '2147483648', '']) {
+    assert.throws(() => make({ wallet_amount_cents: value }), /invalid ES wallet credit/);
+  }
+  assert.throws(() => make({ wallet_currency: 'EUR' }), /invalid ES wallet credit/);
+});

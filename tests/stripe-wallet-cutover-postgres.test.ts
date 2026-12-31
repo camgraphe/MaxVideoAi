@@ -58,6 +58,7 @@ const fakeStripe = `
         const session = { id, owner: this.owner, object: 'checkout.session', livemode: false,
           status: 'open', payment_status: 'unpaid', payment_intent: null,
           currency: params.line_items[0].price_data.currency, amount_total: params.line_items[0].price_data.unit_amount,
+          billing_address_collection: params.billing_address_collection,
           expires_at: params.expires_at, metadata: params.metadata,
           client_secret: id + '_secret_fixture', url: 'https://checkout.stripe.example/' + id };
         sessions.set(id, session);
@@ -244,6 +245,7 @@ test('wallet cutover routes normal checkout requests and retains the original pa
   assert.deepEqual(fixture.customers, ['fr', 'es']);
   for (const [index, call] of fixture.creations.entries()) {
     assert.equal(call.params.customer, 'cus_' + call.owner);
+    assert.equal(call.params.billing_address_collection, call.owner === 'es' ? 'required' : 'auto');
     assert.deepEqual(call.params.automatic_tax, { enabled: true });
     assert.equal(call.params.invoice_creation?.enabled, true);
     assert.equal(call.params.payment_intent_data?.metadata?.stripe_merchant, call.owner);
@@ -277,6 +279,10 @@ test('wallet cutover routes normal checkout requests and retains the original pa
       const { params } = call;
       assert.equal(call.owner, 'es');
       assert.equal(params.locale, locale);
+      assert.equal(params.billing_address_collection, 'required');
+      assert.equal(params.line_items?.[0].price_data?.product_data?.name, locale === 'fr'
+        ? 'Recharge portefeuille · 25,00 USD de crédits'
+        : 'Recarga de billetera · 10,00 USD en créditos');
       assert.equal(params.line_items?.[0].price_data?.currency, currency);
       assert.equal(params.line_items?.[0].price_data?.product_data?.tax_code, 'txcd_10103001');
       assert.equal(params.line_items?.[0].price_data?.tax_behavior, 'exclusive');
