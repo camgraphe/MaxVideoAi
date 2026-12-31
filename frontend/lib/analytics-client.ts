@@ -1,5 +1,5 @@
 import { hasAnalyticsConsentInBrowser } from './analytics/consent-client';
-import { isBrowserCommercialAnalyticsExcluded } from './analytics/commercial-client';
+import { isBrowserCommercialAnalyticsExcluded, isBrowserCommercialAnalyticsPending } from './analytics/commercial-client';
 import { projectAllowedAnalyticsPayload } from './analytics/journey';
 
 export type AnalyticsPayload = Record<string, unknown>;
@@ -43,6 +43,29 @@ export function dispatchAnalyticsEvent(event: string, payload?: AnalyticsPayload
   } catch {
     // Ignore analytics transport failures in the UI.
   }
+}
+
+// A presence bit for the tab, never a quote, person, journey, price or timestamp.
+const STUDIO_PRICE_SEEN = 'mvai.studio-price-seen.v1';
+
+export function clearStudioPriceSeen(): void {
+  if (typeof window === 'undefined') return;
+  try { window.sessionStorage.removeItem(STUDIO_PRICE_SEEN); } catch { /* Storage unavailable. */ }
+}
+
+export function reportFirstStudioPrice(): void {
+  if (!hasAnalyticsConsentInBrowser() || isBrowserCommercialAnalyticsPending()
+    || isBrowserCommercialAnalyticsExcluded()) return;
+  try {
+    const storage = window.sessionStorage;
+    if (storage.getItem(STUDIO_PRICE_SEEN) !== null) return;
+    storage.setItem(STUDIO_PRICE_SEEN, '1');
+    if (storage.getItem(STUDIO_PRICE_SEEN) !== '1') return;
+  } catch {
+    // A reload must never count twice just because storage is blocked.
+    return;
+  }
+  dispatchAnalyticsEvent('studio_quote_visible', { route_family: 'workspace' });
 }
 
 export function persistPendingAnalyticsEvent(event: string, payload?: AnalyticsPayload): void {

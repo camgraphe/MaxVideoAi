@@ -1,6 +1,7 @@
 "use client";
 import {videoWorkflowNotices} from '@/lib/video-workflow-capabilities';
 import { useEffect, useState } from "react";
+import { useQuoteVisibility } from "./useQuoteVisibility";
 import {StudioShotPlanEditor} from "./StudioShotPlanEditor.client";
 import type {CanonicalGenerationMultiPromptScene} from "@/server/agent-api/generation-types";
 import type { ImageConversationTurn } from "@/lib/studio/image-conversation-contract";
@@ -41,6 +42,12 @@ export function ImageQuoteCard({
     return () => clearInterval(timer);
   }, []);
   const quote = turn.quote;
+  const displayedPrice = quote && formatCustomerAmount(quote.price.amountCents, quote.price.currency, locale === 'fr' ? 'fr' : 'en');
+  const priceRef = useQuoteVisibility(
+    quote?.state === 'prepared' && !localQa && !editingShots && turn.generation?.status !== 'failed'
+      && Boolean(displayedPrice),
+    quote?.expiresAt
+  );
   if (!quote) return null;
   const failed = turn.generation?.status === 'failed';
   const safetyHelp = conversationGoogleSafetyHelp(turn.generation, locale);
@@ -54,14 +61,14 @@ export function ImageQuoteCard({
     (quote.state === "prepared" && Date.parse(quote.expiresAt) <= now);
   const formatMoney = (amountCents: number, currency: string) =>
     formatCustomerAmount(amountCents,currency,locale==='fr'?'fr':'en') ?? t('unavailable','indisponible', "no disponible");
-  const price = formatMoney(quote.price.amountCents, quote.price.currency);
+  const price = displayedPrice ?? t('unavailable','indisponible', "no disponible");
   const seconds = new Intl.NumberFormat(locale,{maximumFractionDigits:3});
   const range = (value:{startSec:number;endSec:number}) => seconds.format(value.startSec)+'–'+seconds.format(value.endSec)+' s';
   return (
     <div className={styles.quote} aria-label={t('Creation quote', 'Devis de création', "Presupuesto de creación")}>
       <div className={styles.quoteTop}>
         <span>{quote.characterBuilder?'Character Builder':quote.recast ? 'Character Recast' : presentation.title}</span>
-        <strong>{price}</strong>
+        <strong ref={priceRef}>{price}</strong>
       </div>
       <p className={styles.muted}>
         {!quote.recast && quote.modelLabel+' · '}{presentation.settings} ·{" "}

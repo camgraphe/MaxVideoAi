@@ -66,11 +66,13 @@ async function mountCard({
   localQa = false,
   busy = false,
   locale = "fr",
+  onObserve,
 }: {
   turn?: ImageConversationTurn;
   localQa?: boolean;
   busy?: boolean;
   locale?: "en" | "fr" | "es";
+  onObserve?: (emit: (ratio: number, visible?: boolean | null) => void) => void;
 } = {}) {
   const require = createRequire(import.meta.url);
   const previousCssLoader = require.extensions[".css"];
@@ -91,9 +93,29 @@ async function mountCard({
     document: dom.window.document,
     navigator: dom.window.navigator,
     HTMLElement: dom.window.HTMLElement,
+    CustomEvent: dom.window.CustomEvent,
     React,
     IS_REACT_ACT_ENVIRONMENT: true,
   };
+  if (onObserve) {
+    class Observer {
+      active = true;
+      constructor(private readonly callback: IntersectionObserverCallback, options: { trackVisibility: boolean; delay: number }) {
+        assert.equal(options.trackVisibility, true);
+        assert.ok(options.delay >= 100);
+      }
+      observe(target: Element) {
+        onObserve!((ratio, visible = true) => {
+          if (this.active) this.callback([
+            { target, isIntersecting: ratio > 0, intersectionRatio: ratio, isVisible: visible ?? undefined,
+              boundingClientRect: { width: 40, height: 16 } } as unknown as IntersectionObserverEntry,
+          ], this as unknown as IntersectionObserver);
+        });
+      }
+      disconnect() { this.active = false; }
+    }
+    Object.defineProperty(dom.window, "IntersectionObserver", { value: Observer });
+  }
   const previousGlobals = new Map(
     Object.keys(globals).map((key) => [
       key,
@@ -115,10 +137,10 @@ async function mountCard({
   let confirms = 0;
   let renewals = 0;
   let refreshes = 0;
-  await act(async () =>
+  const renderCard = (key: string, current: ImageConversationTurn) => act(async () =>
     root.render(
       React.createElement(ImageQuoteCard, {
-        turn,
+        key, turn: current,
         busy,
         localQa,
         locale,
@@ -129,8 +151,10 @@ async function mountCard({
     ),
   );
 
+  await renderCard("initial", turn);
   return {
     dom,
+    remount: (current = turn) => renderCard("reopened", current),
     get confirms() {
       return confirms;
     },
@@ -152,6 +176,100 @@ async function mountCard({
     },
   };
 }
+
+test("only the first unoccluded Studio quote in a consented tab counts, with no stored identifier", async () => {
+  let show = (_ratio: number, _visible?: boolean | null) => {};
+  const view = await mountCard({
+    turn: makeTurn({ outputDurationSec: 7.75, summary: {
+      schemaVersion: 1, surface: "video", engineId: "gemini-omni-flash", mode: "v2v",
+      prompt: "Keep the watch movement and change only the lighting.",
+      settings: { durationSec: 3, resolution: "720p", aspectRatio: "16:9", audio: false },
+      references: [{ kind: "asset", assetId: "ma_0123456789abcdef0123456789abcdef", role: "source" }],
+      outputCount: 1,
+    } }),
+    onObserve: emit => { show = emit; },
+  });
+  try {
+    const w = view.dom.window;
+    const role = w as unknown as Window;
+    const sent: unknown[] = [];
+    role.addEventListener("mvai:analytics", e => sent.push((e as CustomEvent).detail));
+    show(1);
+    w.localStorage.setItem("mv-consent-analytics", "granted");
+    w.dispatchEvent(new w.Event("consent:updated"));
+    show(1);
+    role.__mvaiCommercialAnalyticsPending = false;
+    role.__mvaiCommercialAnalyticsExcluded = true;
+    w.dispatchEvent(new w.Event("mvai:commercial-analytics-resolved"));
+    show(1);
+    role.__mvaiCommercialAnalyticsExcluded = false;
+    w.dispatchEvent(new w.Event("mvai:commercial-analytics-resolved"));
+    show(0.99);
+    Object.defineProperty(w.document, "visibilityState", { configurable: true, value: "hidden" });
+    show(1);
+    Object.defineProperty(w.document, "visibilityState", { configurable: true, value: "visible" });
+    w.document.dispatchEvent(new w.Event("visibilitychange"));
+    show(1, false);
+    show(1, null);
+    assert.equal(w.sessionStorage.length, 0);
+    assert.deepEqual(sent, []);
+    show(1);
+    show(0);
+    show(1);
+    await view.remount();
+    show(1);
+    const event = { event: "studio_quote_visible", payload: { route_family: "workspace" } };
+    assert.deepEqual(sent, [event]);
+    await view.remount(makeTurn({ quoteId: "quote-2" }));
+    show(1);
+    assert.deepEqual(sent, [event]);
+    assert.equal(w.sessionStorage.length, 1);
+    assert.equal(w.sessionStorage.getItem("mvai.studio-price-seen.v1"), "1");
+    await view.remount(makeTurn({ quoteId: "quote-3" }));
+    w.localStorage.removeItem("mv-consent-analytics");
+    w.dispatchEvent(new w.Event("consent:updated"));
+    show(1);
+    assert.equal(sent.length, 1);
+    assert.equal(w.sessionStorage.getItem("mvai.studio-price-seen.v1"), null);
+    assert.equal(view.confirms + view.renewals + view.refreshes, 0);
+  } finally { await view.close(); }
+});
+
+test("a fresh mount with the previous tab flag never reports after a reload", async () => {
+  let show = (_ratio: number) => {};
+  const view = await mountCard({ onObserve: emit => { show = emit; } });
+  try {
+    const w = view.dom.window;
+    const role = w as unknown as Window;
+    let sent = 0;
+    role.addEventListener("mvai:analytics", () => { sent++; });
+    w.sessionStorage.setItem("mvai.studio-price-seen.v1", "1");
+    w.localStorage.setItem("mv-consent-analytics", "granted");
+    role.__mvaiCommercialAnalyticsPending = false;
+    role.__mvaiCommercialAnalyticsExcluded = false;
+    w.dispatchEvent(new w.Event("consent:updated"));
+    show(1);
+    assert.equal(sent, 0);
+    assert.equal(view.confirms + view.renewals + view.refreshes, 0);
+  } finally { await view.close(); }
+});
+
+test("local QA, unavailable, expired and accepted prices are excluded even with consent", async () => {
+  for (const options of [{ localQa: true }, { turn: makeTurn({ expiresAt: "2000-01-01T00:00:00Z" }) },
+    { turn: makeTurn({ price: { ...quote.price, amountCents: -1 } }) },
+    { turn: makeTurn({ state: "expired" }) }, { turn: makeTurn({ state: "accepted" }) }]) {
+    let seen = false;
+    const view = await mountCard({ ...options, onObserve: () => { seen = true; } });
+    try {
+      const w = view.dom.window;
+      (w as unknown as Window).__mvaiCommercialAnalyticsPending = false;
+      (w as unknown as Window).__mvaiCommercialAnalyticsExcluded = false;
+      w.localStorage.setItem("mv-consent-analytics", "granted");
+      w.dispatchEvent(new w.Event("consent:updated"));
+      assert.equal(seen, false);
+    } finally { await view.close(); }
+  }
+});
 
 test("a sufficient wallet shows an explicit create action", async () => {
   const view = await mountCard();
