@@ -1,3 +1,4 @@
+import { WithdrawalForm } from './WithdrawalForm';
 import Link from 'next/link';
 import { readPublicLegalProvider } from '@/server/public-legal-provider';
 
@@ -12,9 +13,7 @@ export function TermsArticleEn({
   return (
     <article className="stack-gap-lg text-base leading-relaxed text-text-secondary">
       <p>
-        These Terms govern your access to and use of the MaxVideoAI workspace (the “Service”), including AI-assisted video creation, wallet
-        top-ups, job management, and receipts. By creating an account or using the Service you agree to these Terms, the Privacy Policy, and
-        the Cookie Policy.
+        These terms cover your MaxVideoAI account, purchases of credits and use of the creation tools. The privacy notice explains how we use your data. You can choose whether to allow optional cookies separately.
       </p>
 
       <section className="stack-gap-sm">
@@ -34,34 +33,17 @@ export function TermsArticleEn({
       </section>
 
       <section id="wallet-credits" className="stack-gap-sm scroll-mt-[calc(var(--header-height)+24px)]">
-        <h3 className="text-lg font-semibold text-text-primary">3. Pricing, payments &amp; wallet</h3>
-        <ul className="ml-5 list-disc space-y-2">
-          <li>
-            <strong>Platform-only payments.</strong> Card payments are processed by Stripe to our own platform account. We do not facilitate split payouts.
-          </li>
-          <li>
-            <strong>Wallet top-ups.</strong> You can add funds to your wallet. Balances and receipts show the currency displayed at checkout.
-          </li>
-          <li>
-            <strong>Receipts.</strong> Receipts list the price paid (plus applicable taxes/discounts). We do not expose margins, platform fees, or take-rates.
-          </li>
-          <li>
-            <strong>Taxes.</strong> Prices may be shown inclusive or exclusive of tax depending on your location. Applicable taxes are displayed at checkout and on receipts.
-          </li>
-          <li>
-            <strong>Refunds.</strong> If we cannot deliver a job because of a technical failure on our side, we may refund the charge to the original payment method or credit your wallet, in line with consumer law.
-          </li>
-        </ul>
-        <p>Wallet recredits restore your balance for later use; they do not reverse a card payment. See the refund policy for payment-refund requests and unused balances.</p>
+        <h3 className="text-lg font-semibold text-text-primary">3. Pricing, payments and credits</h3>
+        <p>When you top up, you buy credits for use on MaxVideoAI. The wallet balance is expressed in US dollars. Before you pay, check the credits you will receive, the currency you will be charged, taxes, any discount and the total. Stripe processes the payment.</p>
+        <p>Before starting a generation, check the price for the selected settings. If a technical issue prevents delivery, check your wallet and report any missing credit. Restoring credits does not reverse your original payment.</p>
+        <p>To request a payment refund or ask about unused paid credits, send the account email and, if available, the receipt or job reference to the contact above. Promotional credits have no cash value. Your statutory rights still apply.</p>
+        <p>For an earlier purchase, use the seller details and date on its receipt or invoice. These terms do not rewrite earlier transactions.</p>
         <p><Link href="/return-policy#refund-review" className="font-medium underline">Refund policy and procedure</Link></p>
       </section>
 
       <section className="stack-gap-sm">
-        <h3 className="text-lg font-semibold text-text-primary">4. Currency</h3>
-        <p>
-          Charges may be in EUR or USD depending on your location or saved preference. Wallet balances and receipts reflect the charged currency. If
-          your payment method is in a different currency, your bank may apply FX or additional fees.
-        </p>
+        <h3 className="text-lg font-semibold text-text-primary">4. Payment currency</h3>
+        <p>You may pay in USD or EUR depending on the options offered. Your receipt shows the currency charged. Your bank may charge for currency conversion.</p>
       </section>
 
       <section className="stack-gap-sm">
@@ -183,26 +165,22 @@ export function TermsArticleEn({
 
       <section className="stack-gap-sm">
         <h3 className="text-lg font-semibold text-text-primary">15. Governing law &amp; venue</h3>
-        <p>
-          These Terms are governed by French law. The courts of Paris have exclusive jurisdiction, subject to mandatory consumer protections in your
-          country of residence.
-        </p>
+        <p>The applicable law and the courts that can hear a dispute are determined by the rules that govern your contract. You retain the mandatory consumer protections and choice of courts those rules give you.</p>
       </section>
 
-      <section className="stack-gap-sm">
+      <section id="withdrawal" className="stack-gap-sm">
         <h3 className="text-lg font-semibold text-text-primary">16. Consumer rights &amp; withdrawals</h3>
-        <p>
-          If you are a consumer in the EU/EEA/UK, you may have statutory rights, including withdrawal or conformity guarantees. Nothing in these Terms
-          limits those rights.
-        </p>
+        <p>If you are an EU consumer buying online, you generally have 14 calendar days from the conclusion of the contract to withdraw without giving a reason. Other mandatory rights may apply where you live.</p>
+        <p>Before the deadline, send a clear statement of your decision to the email above or to the postal address in the legal notice. You may use the model form. Identify the purchase and keep proof of sending. A refund review is a separate process.</p>
+        <p>For a paid service you expressly ask us to start during the withdrawal period, you may owe a proportionate amount for work already performed if you received the required information. You lose the right only after full performance with your prior express consent and acknowledgement of that consequence.</p>
+        <p>For paid digital content supplied without a physical medium, withdrawal rights can end when supply begins only if you expressly consented in advance, acknowledged the loss of that right and received the required confirmation on a durable medium. Using credits alone does not establish those conditions.</p>
+        <p>If you withdraw, any refund due is payable within 14 calendar days of notice, using the original payment method unless you expressly agree to another at no cost. For non-conforming digital content or services you can request correction free of charge and, where legally available, a price reduction or termination.</p>
+        <WithdrawalForm locale="en" />
       </section>
 
       <section className="stack-gap-sm">
         <h3 className="text-lg font-semibold text-text-primary">17. Changes &amp; re-consent</h3>
-        <p>
-          We may update these Terms. When material changes occur, we will notify you and may require you to accept the new version at your next login.
-          The current version and effective date are shown above.
-        </p>
+        <p>We will notify you of material changes. Depending on the change, we may ask you to accept the new terms when you sign in.</p>
       </section>
 
       <section className="stack-gap-sm">

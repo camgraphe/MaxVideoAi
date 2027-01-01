@@ -73,8 +73,8 @@ export function PrivacyArticleFr({
         <h3 className="text-lg font-semibold text-text-primary">4. Conservation</h3>
         <ul className="ml-5 list-disc space-y-2">
           <li><strong>Compte et espace de travail :</strong> les données de compte, projets, conversations et médias sont conservés pour fournir votre espace, l’historique et les téléchargements. Vous pouvez demander leur effacement.</li>
-          <li><strong>Revue interne des assistants :</strong> des membres autorisés de notre équipe peuvent examiner les échanges avec Milo et Studio et leur contexte pour repérer les problèmes et améliorer le service. L’accès à la revue détaillée expire 90 jours après l’échange. Les copies supplémentaires de contexte et les notes libres des évaluateurs deviennent supprimables après 90 jours ; un nettoyage programmé s’exécute chaque heure par lots. Cela ne supprime pas les conversations originales de votre espace, les médias, les données de reprise des opérations ni les justificatifs de facturation, qui ont leurs propres finalités et règles de conservation.</li>
-          <li><strong>Documents comptables :</strong> les factures et pièces justificatives comptables doivent être conservées 10 ans à compter de la clôture de l’exercice concerné.</li>
+          <li><strong>Revue interne des assistants :</strong> les personnes habilitées peuvent examiner les échanges avec Milo et Studio et leur contexte pour repérer les problèmes et améliorer le service. L’accès à la revue détaillée expire 90 jours après l’échange. Les copies supplémentaires de contexte et les notes libres des évaluateurs deviennent supprimables après 90 jours ; un nettoyage programmé s’exécute chaque heure par lots. Cela ne supprime pas les conversations originales de votre espace, les médias, les données de reprise des opérations ni les justificatifs de facturation, qui ont leurs propres finalités et règles de conservation.</li>
+          <li><strong>Documents comptables :</strong> Nous conservons les factures et leurs justificatifs pendant les délais légaux applicables à l’opération et à l’exercice concernés. Au-delà, nous conservons uniquement les pièces nécessaires à un contrôle ou à un litige en cours, ou exigées par la loi.</li>
           <li><strong>Journaux techniques et sauvegardes :</strong> leur conservation dépend du service concerné et des besoins de sécurité, de reprise et des obligations légales.</li>
         </ul>
         <p>Une demande de suppression est enregistrée pour traitement ; elle n’efface pas à elle seule toutes les données. L’expiration d’un devis ou d’un lien, ou le retrait d’une galerie, n’efface pas automatiquement les copies stockées.</p>
@@ -124,7 +124,7 @@ export function PrivacyArticleFr({
           Selon la loi applicable, vous pouvez demander l’accès, la rectification, l’effacement, la limitation, l’opposition ou la portabilité. Vous pouvez retirer votre consentement à tout moment en
           écrivant à{' '}
           <a className="font-medium underline" href={`mailto:${email}`}>{email}</a>
-          . Vous pouvez introduire une plainte auprès de votre autorité locale (en France : CNIL).
+          . Dans l’Union européenne, vous pouvez saisir une autorité de protection des données, notamment celle de votre résidence habituelle, de votre lieu de travail ou du lieu de la violation présumée. Vous pouvez aussi contacter l’<a className="underline" href="https://www.aepd.es/">Agencia Española de Protección de Datos (AEPD)</a>.
         </p>
       </section>
 
@@ -135,10 +135,7 @@ export function PrivacyArticleFr({
 
       <section className="stack-gap-sm">
         <h3 className="text-lg font-semibold text-text-primary">11. Évolutions</h3>
-        <p>
-          Nous pouvons mettre à jour cette Politique. Les changements importants seront annoncés dans l’app ou par e-mail et pourront nécessiter un nouveau consentement. La version en vigueur et la
-          date d’effet figurent ci-dessus.
-        </p>
+        <p>Nous vous informerons des changements importants dans l’application ou par courriel. Cette politique décrit le traitement de vos données. Si une nouvelle finalité repose sur votre consentement, nous vous le demanderons séparément. Vous pouvez le retirer sans remettre en cause la licéité des traitements effectués avant ce retrait.</p>
       </section>
 
       <section className="stack-gap-sm">

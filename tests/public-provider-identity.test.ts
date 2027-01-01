@@ -32,10 +32,13 @@ for (const locale of ['en', 'fr', 'es'] as const) {
     assert.match(privacy[locale].companyLine, /MaxVideoAI/);
     const suffix = locale[0].toUpperCase() + locale[1];
     const article = source('terms/_components/TermsArticle' + suffix + '.tsx');
-    for (const id of ['wallet-credits', 'reference-rights', 'generated-media-rights']) {
+    for (const id of ['wallet-credits', 'reference-rights', 'generated-media-rights', 'withdrawal']) {
       assert.ok(article.includes('id="' + id + '"'));
     }
+    assert.ok(article.includes('WithdrawalForm locale="' + locale + '"'));
+    assert.match(article, /14 (calendar days|jours calendaires|días naturales)/);
     assert.match(article, /return-policy#refund-review/);
+    assert.match(source('privacy/_components/PrivacyArticle' + suffix + '.tsx'), /https:\/\/www.aepd.es/);
   });
 }
 

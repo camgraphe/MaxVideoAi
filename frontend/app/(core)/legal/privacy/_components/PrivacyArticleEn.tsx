@@ -73,8 +73,8 @@ export function PrivacyArticleEn({
         <h3 className="text-lg font-semibold text-text-primary">4. Retention</h3>
         <ul className="ml-5 list-disc space-y-2">
           <li><strong>Account and workspace:</strong> account data, projects, conversations and media are kept to provide your workspace, history and downloads. You may request erasure.</li>
-          <li><strong>Internal assistant review:</strong> authorised team members may review Milo and Studio exchanges and their context to find issues and improve the service. Detailed review access expires 90 days after the exchange. Additional review snapshots and free-text reviewer notes are eligible for deletion after 90 days; scheduled cleanup runs hourly in batches. This does not delete the original workspace conversations, media, operational recovery records or billing evidence, which have their separate purposes and retention rules.</li>
-          <li><strong>Accounting records:</strong> invoices and supporting accounting documents must be retained for 10 years from the end of the relevant financial year.</li>
+          <li><strong>Internal assistant review:</strong> authorised reviewers may review Milo and Studio exchanges and their context to find issues and improve the service. Detailed review access expires 90 days after the exchange. Additional review snapshots and free-text reviewer notes are eligible for deletion after 90 days; scheduled cleanup runs hourly in batches. This does not delete the original workspace conversations, media, operational recovery records or billing evidence, which have their separate purposes and retention rules.</li>
+          <li><strong>Accounting records:</strong> We keep invoices and supporting documents for the statutory periods that apply to the transaction and accounting year concerned. We restrict further retention to records needed for an ongoing audit or dispute, or required by law.</li>
           <li><strong>Technical logs and backups:</strong> retention depends on the service concerned and the needs of security, recovery and legal obligations.</li>
         </ul>
         <p>A deletion request is recorded for processing; it does not itself erase all data. Expiring a quote or link, or removing a gallery item, does not automatically erase stored copies.</p>
@@ -121,7 +121,7 @@ export function PrivacyArticleEn({
           Subject to conditions and applicable law, you may request access, rectification, erasure, restriction, objection, and data portability. You may also withdraw consent at any time. To exercise
           rights, email{' '}
           <a className="font-medium underline" href={`mailto:${email}`}>{email}</a>
-          . You can lodge a complaint with your local data protection authority; in France, contact the CNIL.
+          . In the EU, you can lodge a complaint with a data protection authority, particularly where you usually live, work or believe the infringement took place. You can also contact the <a className="underline" href="https://www.aepd.es/">Agencia Española de Protección de Datos (AEPD)</a>.
         </p>
       </section>
 
@@ -132,9 +132,7 @@ export function PrivacyArticleEn({
 
       <section className="stack-gap-sm">
         <h3 className="text-lg font-semibold text-text-primary">11. Changes</h3>
-        <p>
-          We may update this Policy. Material changes will be announced in-app or by email and may require renewed consent. The version and effective date appear above.
-        </p>
+        <p>We will notify you of material changes in the app or by email. This notice explains how we process data. Where we rely on consent for a new purpose, we will ask for it separately. You may withdraw it without affecting the lawfulness of processing before you withdrew it.</p>
       </section>
 
       <section className="stack-gap-sm">

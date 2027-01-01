@@ -1,3 +1,4 @@
+import { WithdrawalForm } from './WithdrawalForm';
 import Link from 'next/link';
 import { readPublicLegalProvider } from '@/server/public-legal-provider';
 
@@ -12,8 +13,7 @@ export function TermsArticleEs({
   return (
     <article className="stack-gap-lg text-base leading-relaxed text-text-secondary">
       <p>
-        Estos Términos regulan tu acceso y uso del espacio de trabajo MaxVideoAI (el «Servicio»), incluidas las funciones de video asistido por IA, las recargas del
-        wallet, la gestión de trabajos y los recibos. Al crear una cuenta o usar el Servicio aceptas estos Términos, la Política de privacidad y la Política de cookies.
+        Estas condiciones regulan tu cuenta de MaxVideoAI, la compra de créditos y el uso de las herramientas de creación. La política de privacidad explica cómo tratamos tus datos. Puedes decidir por separado si aceptas las cookies opcionales.
       </p>
 
       <section className="stack-gap-sm">
@@ -33,33 +33,17 @@ export function TermsArticleEs({
       </section>
 
       <section id="wallet-credits" className="stack-gap-sm scroll-mt-[calc(var(--header-height)+24px)]">
-        <h3 className="text-lg font-semibold text-text-primary">3. Precios, pagos y wallet</h3>
-        <ul className="ml-5 list-disc space-y-2">
-          <li>
-            <strong>Pagos gestionados por la plataforma.</strong> Los pagos con tarjeta se procesan mediante Stripe hacia nuestra propia cuenta. No gestionamos pagos divididos.
-          </li>
-          <li>
-            <strong>Recargas del wallet.</strong> Puedes añadir fondos a tu wallet. Los saldos y recibos muestran la moneda indicada en el checkout.
-          </li>
-          <li>
-            <strong>Recibos.</strong> Los recibos detallan el monto pagado (impuestos o descuentos incluidos). No mostramos márgenes ni comisiones internas.
-          </li>
-          <li>
-            <strong>Impuestos.</strong> Según tu ubicación, los precios pueden mostrarse con o sin impuestos. Los tributos aplicables aparecen en el checkout y en los recibos.
-          </li>
-          <li>
-            <strong>Reembolsos.</strong> Si no podemos completar un trabajo por un fallo técnico propio, podemos devolver el cobro al método original o acreditar tu wallet, de acuerdo con la normativa de consumo.
-          </li>
-        </ul>
-        <p>El abono de créditos a la billetera restaura tu saldo para uso posterior; no anula un pago con tarjeta. Consulta la política de reembolsos para solicitudes sobre pagos o saldos no usados.</p>
+        <h3 className="text-lg font-semibold text-text-primary">3. Precios, pagos y créditos</h3>
+        <p>Al recargar el saldo, compras créditos para usarlos en MaxVideoAI. El saldo se expresa en dólares estadounidenses. Antes de pagar, comprueba los créditos que recibirás, la moneda de pago, los impuestos, los descuentos y el importe total. Stripe procesa el pago.</p>
+        <p>Antes de generar, revisa el precio de los ajustes que has elegido. Si un fallo técnico impide la entrega, comprueba tu saldo y avísanos si faltan créditos. La devolución de créditos al saldo no anula el pago original.</p>
+        <p>Para solicitar un reembolso o consultar qué ocurre con los créditos comprados que no hayas utilizado, escribe al correo que figura arriba. Indica el correo de tu cuenta y, si la tienes, la referencia del recibo o de la generación. Los créditos promocionales no se canjean por dinero. Conservas tus derechos legales.</p>
+        <p>Para una compra anterior, consulta el vendedor y la fecha que figuran en el recibo o en la factura. Estas condiciones no modifican las operaciones anteriores.</p>
         <p><Link href="/return-policy#refund-review" className="font-medium underline">Política y procedimiento de reembolso (inglés)</Link></p>
       </section>
 
       <section className="stack-gap-sm">
-        <h3 className="text-lg font-semibold text-text-primary">4. Moneda</h3>
-        <p>
-          Los cargos pueden realizarse en EUR o USD según tu ubicación o preferencia guardada. Los saldos del wallet y los recibos reflejan la moneda cobrada. Si tu medio de pago usa otra moneda, tu banco puede aplicar comisiones o tipos de cambio.
-        </p>
+        <h3 className="text-lg font-semibold text-text-primary">4. Moneda de pago</h3>
+        <p>Puedes pagar en dólares estadounidenses o euros según las opciones disponibles. El recibo indica la moneda del pago. Tu banco puede aplicar comisiones de cambio.</p>
       </section>
 
       <section className="stack-gap-sm">
@@ -179,24 +163,22 @@ export function TermsArticleEs({
 
       <section className="stack-gap-sm">
         <h3 className="text-lg font-semibold text-text-primary">15. Ley aplicable y jurisdicción</h3>
-        <p>
-          Estos Términos se rigen por la ley francesa. Los tribunales de París tienen jurisdicción exclusiva, sin perjuicio de las protecciones imperativas de tu país de residencia.
-        </p>
+        <p>La ley aplicable y los tribunales competentes se determinan según las normas que rigen tu contrato. Conservas la protección imperativa y las opciones para acudir a los tribunales que esas normas reconocen a los consumidores.</p>
       </section>
 
-      <section className="stack-gap-sm">
+      <section id="withdrawal" className="stack-gap-sm">
         <h3 className="text-lg font-semibold text-text-primary">16. Derechos del consumidor y desistimiento</h3>
-        <p>
-          Si eres consumidor en la UE/EEE/Reino Unido, puedes disponer de derechos legales (desistimiento, conformidad). Nada en estos Términos limita dichos derechos.
-        </p>
+        <p>Si compras por internet como consumidor en la Unión Europea, por regla general puedes desistir sin indicar el motivo durante los 14 días naturales siguientes a la celebración del contrato. Puedes tener otros derechos irrenunciables en tu lugar de residencia.</p>
+        <p>Antes de que venza el plazo, comunica claramente tu decisión al correo electrónico indicado arriba o por correo postal a la dirección del aviso legal. Puedes usar el formulario modelo. Identifica la compra y conserva un justificante del envío. La revisión de un reembolso comercial es un trámite distinto.</p>
+        <p>En los servicios de pago que solicites expresamente iniciar durante ese plazo, es posible que debas abonar la parte proporcional ya prestada si recibiste la información exigida. Solo pierdes el derecho tras la ejecución completa, con tu consentimiento expreso previo y el reconocimiento de esa consecuencia.</p>
+        <p>En el caso de contenidos digitales de pago sin soporte material, el derecho puede extinguirse al comenzar el suministro si diste tu consentimiento expreso previo, reconociste la pérdida del derecho y recibiste la confirmación exigida en un soporte duradero. El mero uso de créditos no acredita esas condiciones.</p>
+        <p>En caso de desistimiento, el importe que corresponda se reembolsará dentro de los 14 días naturales siguientes a la comunicación y por el medio de pago original, salvo que aceptes expresamente otro sin coste. Si el servicio o contenido digital no es conforme, puedes pedir la puesta en conformidad gratuita y, cuando proceda, una reducción del precio o la resolución del contrato.</p>
+        <WithdrawalForm locale="es" />
       </section>
 
       <section className="stack-gap-sm">
         <h3 className="text-lg font-semibold text-text-primary">17. Cambios y nuevo consentimiento</h3>
-        <p>
-          Podemos actualizar estos Términos. Cuando haya cambios sustanciales te lo notificaremos y podremos requerir que aceptes la nueva versión en tu siguiente inicio de sesión.
-          La versión vigente y su fecha aparecen arriba.
-        </p>
+        <p>Te avisaremos de los cambios importantes. Según su alcance, podremos pedirte que aceptes las nuevas condiciones al iniciar sesión.</p>
       </section>
 
       <section className="stack-gap-sm">

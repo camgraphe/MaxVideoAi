@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { ObfuscatedEmailLink } from '@/components/marketing/ObfuscatedEmailLink';
+import { readPublicLegalProvider } from '@/server/public-legal-provider';
 import { buildSeoMetadata } from '@/lib/seo/metadata';
 
 export function generateMetadata(): Metadata {
@@ -18,15 +18,8 @@ export function generateMetadata(): Metadata {
 }
 
 function SupportEmailLink() {
-  return (
-    <ObfuscatedEmailLink
-      user="support"
-      domain="maxvideoai.com"
-      label="support@maxvideoai.com"
-      placeholder="support [at] maxvideoai.com"
-      className="font-medium"
-    />
-  );
+  const { email } = readPublicLegalProvider();
+  return <a className="font-medium underline" href={`mailto:${email}`}>{email}</a>;
 }
 
 export default function ReturnPolicyPage() {
@@ -46,7 +39,7 @@ export default function ReturnPolicyPage() {
         <section className="stack-gap-xl rounded-card border border-border bg-surface p-6 shadow-card sm:p-10">
           <header className="stack-gap-sm">
             <h1 className="text-xl font-semibold text-text-primary">Refund &amp; Return Policy</h1>
-            <p className="text-sm text-text-secondary">Last updated: June 2, 2026</p>
+            <p className="text-sm text-text-secondary">Original policy: June 2, 2026</p>
             <p className="text-sm text-text-secondary">Wallet and payment refund distinction clarified: October 18, 2026</p>
           </header>
 
@@ -86,10 +79,14 @@ export default function ReturnPolicyPage() {
             <section className="stack-gap-sm">
               <h3 className="text-lg font-semibold text-text-primary">3. Successful digital generations</h3>
               <p>
-                Once credits have been used and a generation has been successfully delivered, the purchase is generally non-returnable and
-                non-refundable because the service has already been performed and digital resources have been consumed.
+                Under our voluntary refund policy, a generation that was successfully delivered is generally non-returnable and non-refundable
+                if you simply prefer a different creative result.
               </p>
-              <p>This does not affect any mandatory consumer rights that may apply in the user&apos;s country of residence.</p>
+              <p>
+                Delivery alone does not end your statutory rights. If the result does not conform to the contract, you may be entitled to
+                have it brought into conformity free of charge or, where the law provides, to a price reduction or termination of the contract.
+                Section 5 explains your separate right of withdrawal.
+              </p>
             </section>
 
             <section id="wallet-credits" className="stack-gap-sm scroll-mt-[calc(var(--header-height)+24px)]">
@@ -105,9 +102,18 @@ export default function ReturnPolicyPage() {
               <h3 className="text-lg font-semibold text-text-primary">5. Right of withdrawal for EU/EEA/UK consumers</h3>
               <p>If you are a consumer in the EU, EEA, or UK, you may have a statutory right of withdrawal for distance purchases.</p>
               <p>
-                However, where digital content or a digital service begins immediately with your prior express consent and your
-                acknowledgement that you may lose your right of withdrawal once performance begins, that right may not apply to credits or
-                generation jobs that have already been used, started, or delivered.
+                In the EU, the usual period for an online purchase is 14 calendar days from the contract date.
+                Starting a paid service early does not by itself end this right. Full performance, prior express consent and
+                acknowledgement of the loss of this right are required. For paid digital content supplied without a physical medium,
+                the right may end when supply begins if you gave prior express consent, acknowledged the loss of your right and
+                received the required confirmation on a durable medium.
+              </p>
+              <p>
+                Send a clear withdrawal statement to the seller before the deadline. No commercial review is required.
+                See the instructions and model form in{' '}
+                <Link className="underline" href="/legal/terms#withdrawal">English</Link>,{' '}
+                <Link className="underline" href="/fr/legal/terms#withdrawal" lang="fr">français</Link> or{' '}
+                <Link className="underline" href="/es/legal/terms#withdrawal" lang="es">español</Link>.
               </p>
               <p>Nothing in this policy limits any mandatory consumer protection rights that apply to you.</p>
             </section>
@@ -120,7 +126,8 @@ export default function ReturnPolicyPage() {
             <section id="refund-review" className="stack-gap-sm scroll-mt-[calc(var(--header-height)+24px)]">
               <h3 className="text-lg font-semibold text-text-primary">7. How to request a refund review</h3>
               <p>
-                To request a refund review, contact us at <SupportEmailLink /> with:
+                For an earlier purchase, check the seller and date on your receipt or invoice. To request a refund review,
+                contact <SupportEmailLink /> with:
               </p>
               <ul className="ml-5 list-disc space-y-2">
                 <li>the email address linked to your MaxVideoAI account;</li>
@@ -143,7 +150,8 @@ export default function ReturnPolicyPage() {
             <section className="stack-gap-sm">
               <h3 className="text-lg font-semibold text-text-primary">9. Contact</h3>
               <p>
-                For refund or return policy questions, contact: <SupportEmailLink />.
+                <Link className="underline" href="/legal/mentions">Seller details and complaints</Link>. You can also reach
+                support at <SupportEmailLink />.
               </p>
             </section>
           </article>

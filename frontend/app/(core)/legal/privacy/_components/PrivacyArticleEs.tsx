@@ -73,8 +73,8 @@ export function PrivacyArticleEs({
         <h3 className="text-lg font-semibold text-text-primary">4. Conservación</h3>
         <ul className="ml-5 list-disc space-y-2">
           <li><strong>Cuenta y espacio de trabajo:</strong> los datos de cuenta, proyectos, conversaciones y medios se conservan para ofrecer tu espacio, historial y descargas. Puedes solicitar su supresión.</li>
-          <li><strong>Revisión interna de los asistentes:</strong> miembros autorizados de nuestro equipo pueden revisar los intercambios con Milo y Studio y su contexto para detectar problemas y mejorar el servicio. El acceso a la revisión detallada caduca 90 días después del intercambio. Las copias adicionales del contexto y las notas libres de los revisores se pueden eliminar a partir de los 90 días; la limpieza programada se ejecuta cada hora por lotes. Esto no elimina las conversaciones originales de tu espacio, los medios, los registros de recuperación de operaciones ni los comprobantes de facturación, que tienen sus propias finalidades y reglas de conservación.</li>
-          <li><strong>Documentos contables:</strong> las facturas y los comprobantes contables deben conservarse durante 10 años desde el cierre del ejercicio correspondiente.</li>
+          <li><strong>Revisión interna de los asistentes:</strong> las personas autorizadas pueden revisar los intercambios con Milo y Studio y su contexto para detectar problemas y mejorar el servicio. El acceso a la revisión detallada caduca 90 días después del intercambio. Las copias adicionales del contexto y las notas libres de los revisores se pueden eliminar a partir de los 90 días; la limpieza programada se ejecuta cada hora por lotes. Esto no elimina las conversaciones originales de tu espacio, los medios, los registros de recuperación de operaciones ni los comprobantes de facturación, que tienen sus propias finalidades y reglas de conservación.</li>
+          <li><strong>Documentos contables:</strong> Conservamos las facturas y sus justificantes durante los plazos legales que correspondan a cada operación y ejercicio. Después, solo conservamos los documentos necesarios para una inspección o un litigio en curso, o cuando lo exija la ley.</li>
           <li><strong>Registros técnicos y copias de seguridad:</strong> su conservación depende del servicio y de las necesidades de seguridad, recuperación y obligaciones legales.</li>
         </ul>
         <p>Una solicitud de eliminación queda registrada para su tramitación; no borra por sí sola todos los datos. La caducidad de un presupuesto o enlace, o la retirada de una galería, no borra automáticamente las copias almacenadas.</p>
@@ -122,7 +122,7 @@ export function PrivacyArticleEs({
         <p>
           Según la ley aplicable puedes ejercer acceso, rectificación, supresión, restricción, portabilidad u oposición. También puedes retirar tu consentimiento escribiendo a{' '}
           <a className="font-medium underline" href={`mailto:${email}`}>{email}</a>
-          . Puedes presentar reclamaciones ante tu autoridad local (por ejemplo, la AEPD o la CNIL).
+          . En la Unión Europea puedes presentar una reclamación ante una autoridad de protección de datos, en particular la de tu residencia habitual, tu lugar de trabajo o el lugar de la presunta infracción. También puedes dirigirte a la <a className="underline" href="https://www.aepd.es/">Agencia Española de Protección de Datos (AEPD)</a>.
         </p>
       </section>
 
@@ -133,9 +133,7 @@ export function PrivacyArticleEs({
 
       <section className="stack-gap-sm">
         <h3 className="text-lg font-semibold text-text-primary">11. Cambios</h3>
-        <p>
-          Podemos actualizar esta Política. Cualquier cambio importante se comunicará en la app o por correo y puede requerir un nuevo consentimiento. La versión vigente y la fecha figuran arriba.
-        </p>
+        <p>Te avisaremos de los cambios importantes en la aplicación o por correo electrónico. Esta política explica cómo tratamos tus datos. Si una nueva finalidad requiere tu consentimiento, te lo pediremos por separado. Puedes retirarlo sin que esto afecte a la licitud del tratamiento anterior a la retirada.</p>
       </section>
 
       <section className="stack-gap-sm">

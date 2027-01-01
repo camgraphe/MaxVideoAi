@@ -22,7 +22,7 @@ export const PAGE_COPY = {
   "en": {
     "title": "Service providers",
     "intro": "The services below receive data needed for the features you use. AI providers depend on the selected model and route, including any fallback; they do not all receive every request.",
-    "lastUpdated": "Information updated: 2 December 2026",
+    "lastUpdated": "Previous edition of the list · 2 December 2026",
     "columns": {
       "provider": "Provider",
       "service": "Purpose",
@@ -33,7 +33,7 @@ export const PAGE_COPY = {
   "fr": {
     "title": "Prestataires",
     "intro": "Les services ci-dessous reçoivent les données nécessaires aux fonctionnalités utilisées. Les fournisseurs IA dépendent du modèle et du parcours, y compris un éventuel secours ; tous ne reçoivent pas chaque demande.",
-    "lastUpdated": "Informations mises à jour : 2 décembre 2026",
+    "lastUpdated": "Édition précédente de la liste · 2 décembre 2026",
     "columns": {
       "provider": "Prestataire",
       "service": "Finalité",
@@ -44,7 +44,7 @@ export const PAGE_COPY = {
   "es": {
     "title": "Proveedores",
     "intro": "Los servicios siguientes reciben los datos necesarios para las funciones utilizadas. Los proveedores de IA dependen del modelo y de la ruta, incluido un posible servicio de respaldo; no todos reciben cada solicitud.",
-    "lastUpdated": "Información actualizada: 2 de diciembre de 2026",
+    "lastUpdated": "Edición anterior de la lista · 2 de diciembre de 2026",
     "columns": {
       "provider": "Proveedor",
       "service": "Finalidad",
@@ -58,7 +58,7 @@ export const SUBPROCESSORS = {
   "en": [
     {
       "provider": "Stripe",
-      "service": "Payments and fraud prevention",
+      "service": "Payments, invoicing, tax calculation and fraud prevention",
       "data": "Billing details, payment identifiers and transactions."
     },
     {
@@ -125,7 +125,7 @@ export const SUBPROCESSORS = {
   "fr": [
     {
       "provider": "Stripe",
-      "service": "Paiements et prévention de la fraude",
+      "service": "Paiements, facturation, calcul des taxes et prévention de la fraude",
       "data": "Coordonnées de facturation, identifiants de paiement et transactions."
     },
     {
@@ -192,7 +192,7 @@ export const SUBPROCESSORS = {
   "es": [
     {
       "provider": "Stripe",
-      "service": "Pagos y prevención del fraude",
+      "service": "Pagos, facturación, cálculo de impuestos y prevención del fraude",
       "data": "Datos de facturación, identificadores de pago y transacciones."
     },
     {
