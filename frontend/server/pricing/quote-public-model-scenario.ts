@@ -1,3 +1,5 @@
+import { isKlingV4SubjectEngineId } from '@/lib/kling-v4-family';
+import { ltx23SourceLabel, ltx23SourceScenario } from './quote-public-ltx23';
 import { isHappyWanEngineId, HAPPYWAN_REFERENCE_LIMITS } from '@/lib/happywan';
 import { isKlingImageV4EngineId } from '@/lib/image/kling-image-v4';
 import { isNewSeedreamEngineId } from '@/lib/image/seedream-pricing';
@@ -244,6 +246,8 @@ export function resolvePublicModelScenario(input: PublicModelQuoteInput): Manual
   const entry = getFalEngineById(model.id);
   const mode = entry?.modes.find(candidate => candidate.mode === input.mode);
   if (!mode || (!gptImage && input.customImageSize !== undefined)) return null;
+  if (model.id === 'ltx-2-3' && (mode.mode === 'a2v' || mode.mode === 'extend'))
+    return ltx23SourceScenario(input, supportedScenarios(model.id, input.mode));
   // Historical tariff coverage must not reopen unsupported provider durations.
   if (model.id === 'luma-ray-3-2' && mode.mode === 'reframe' && ![5, 10].includes(input.durationSec)) return null;
   if (isSeedance25EngineId(entry!.id) && mode.mode === 'v2v'
@@ -283,7 +287,7 @@ export function resolvePublicModelScenario(input: PublicModelQuoteInput): Manual
     && !(referenceCounts.includes(undefined) && input.referenceImageCount === 1)) return null;
   if (input.hasVideoInput !== undefined && typeof input.hasVideoInput !== 'boolean') return null;
   const hasVideoInput = input.hasVideoInput ?? (['v2v', 'extend'].includes(input.mode) || (input.inputVideoDurationSec ?? 0) > 0);
-  const klingV4 = model.id === 'kling-v4';
+  const klingV4 = isKlingV4SubjectEngineId(model.id);
   const klingVideoSource = klingV4 && hasVideoInput;
   if (klingV4) {
     if (input.inheritedDurationSec !== undefined || (input.mode === 'v2v' && !hasVideoInput)) return null;
@@ -432,13 +436,13 @@ export async function quotePublicModelScenario(
     const inheritsEditSource = entry && mode === 'v2v' && (isSeedance26EngineId(entry.id) ||
       (isSeedance25EngineId(entry.id) && resolveSeedance25ModeAvailability(entry.engine, mode)?.inheritsSourceVideo === true));
     const automatic = snapshot.meta?.seedanceAutomaticPricing as { durationRange?: { min: number; max: number }; billedDurationSec?: number } | undefined;
-    const quantityLabel = input.operation === 'kling-edit' ? `${input.inputVideoDurationSec}s source` : automatic?.durationRange
+    const quantityLabel = ltx23SourceLabel(input, seconds) ?? (input.operation === 'kling-edit' ? `${input.inputVideoDurationSec}s source` : automatic?.durationRange
       ? `Auto (${automatic.durationRange.min}–${automatic.durationRange.max}s) · ${automatic.billedDurationSec}s price bracket`
       : getFalEngineById(input.modelId)?.category === 'image'
       ? `${seconds} image${seconds === 1 ? '' : 's'}` : inheritsEditSource
         ? `${scenario.context.inputVideoDurationSec}s source · ${seconds}s price bracket · source format`
-        : `${seconds}s${ltx25AudioTariffBounds(input.modelId, input.mode) ? ' source audio' : ''}`;
-    const sourceLabel = !inheritsEditSource && ((scenario.modelId === 'kling-v4' && scenario.context.hasVideoInput)
+        : `${seconds}s${ltx25AudioTariffBounds(input.modelId, input.mode) ? ' source audio' : ''}`);
+    const sourceLabel = !inheritsEditSource && ((isKlingV4SubjectEngineId(scenario.modelId) && scenario.context.hasVideoInput)
       || supportsWan3TariffInputDuration(scenario.modelId, scenario.selector.mode)
       || (isHappyWanEngineId(scenario.modelId) && Number(scenario.context.inputVideoDurationSec) > 0)
       || supportsSeedanceInputTariff(scenario.modelId, scenario.selector.mode, scenario.selector.billingInputType))
