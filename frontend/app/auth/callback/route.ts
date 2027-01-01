@@ -1,4 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server';
+import { LOCALE_COOKIE } from '@/lib/i18n/constants';
+import { mobileSignupConfirmation } from './mobile-signup';
 import { isMcpConsentTarget } from '@/lib/mcp-oauth-continuation';
 import { safeInternalReturnTarget } from '@/lib/auth-return-target';
 import { getAuthRequestUrl } from '@/lib/auth-request-url';
@@ -54,6 +56,10 @@ async function exchangeCodeOnServer(req: NextRequest, code: string, nextPath: st
 
 export async function GET(req: NextRequest) {
   const requestUrl = getAuthRequestUrl(req);
+  // A native email verifier stays on the device. Middleware can move lang to its cookie.
+  if (requestUrl.searchParams.get('flow') === 'mobile-signup') {
+    return mobileSignupConfirmation(requestUrl.searchParams, req.cookies.get(LOCALE_COOKIE)?.value);
+  }
   const code = requestUrl.searchParams.get('code');
   const state = requestUrl.searchParams.get('state');
   const providerError = requestUrl.searchParams.get('error');
