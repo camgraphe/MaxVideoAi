@@ -24,7 +24,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function MentionsLegalesPage() {
   const locale = await resolveLocale();
   const copy = getNoticeCopy(locale);
-  const provider = readPublicLegalProvider();
+  const provider = readPublicLegalProvider(locale);
   const path = (href: string) => localizePathFromEnglish(locale, href);
   const linkStyle = 'text-brand underline hover:text-brandHover';
   const heading = 'text-lg font-semibold text-text-primary';

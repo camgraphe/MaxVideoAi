@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { createRequire, registerHooks } from 'node:module';
 import test from 'node:test';
+import { pathToFileURL } from 'node:url';
 import { getNoticeCopy } from '../frontend/app/(core)/legal/mentions/_lib/copy';
 import { matchesPublicRevision } from '../frontend/app/(core)/legal/_lib/public-revision';
 import { HEADER_COPY as terms } from '../frontend/app/(core)/legal/terms/_lib/terms-page-copy';
@@ -45,7 +47,7 @@ for (const locale of ['en', 'fr', 'es'] as const) {
 test('direct access, same provider, no invented company or static revision date', () => {
   for (const name of ['terms', 'privacy']) {
     const page = source(name + '/page.tsx');
-    assert.match(page, /readPublicLegalProvider\(\)/);
+    assert.match(page, /readPublicLegalProvider\(locale\)/);
     assert.match(page, /provider.name/);
     assert.match(page, /matchesPublicRevision/);
     assert.match(page, /\/legal\/mentions/);
@@ -77,5 +79,48 @@ test('missing, future, unrelated and stale registry records cannot date a new bo
   } finally {
     if (env === undefined) delete process.env.MAXVIDEOAI_TERMS_PUBLIC_VERSION;
     else process.env.MAXVIDEOAI_TERMS_PUBLIC_VERSION = env;
+  }
+});
+
+test('Git previews ignore configured provider data while production still requires approval', () => {
+  const load = createRequire(import.meta.url);
+  // Match the server-only marker used by Next's server compilation.
+  const hook = registerHooks({
+    resolve(specifier, context, nextResolve) {
+      return specifier === 'server-only'
+        ? { url: pathToFileURL(load.resolve('../frontend/node_modules/next/dist/compiled/server-only/empty')).href, shortCircuit: true }
+        : nextResolve(specifier, context);
+    },
+  });
+  try {
+    const { readConsumerPhone, readPublicLegalProvider } =
+      load('../frontend/server/public-legal-provider') as typeof import('../frontend/server/public-legal-provider');
+    const phone = '+' + '1'.repeat(10);
+    const preview = {
+      NODE_ENV: 'production',
+      VERCEL_ENV: 'preview',
+      MAXVIDEOAI_ES_PUBLIC_APPROVED: 'yes',
+      MAXVIDEOAI_ES_PUBLIC_NAME: 'Should never be rendered',
+      MAXVIDEOAI_CONSUMER_PHONE_APPROVED: 'yes',
+      MAXVIDEOAI_CONSUMER_PHONE: phone,
+    } as const;
+    for (const locale of ['en', 'fr', 'es'] as const) {
+      const shown = readPublicLegalProvider(locale, preview);
+      assert.match(shown.name, /^\[.+\]$/);
+      assert.equal(shown.address, shown.name);
+      assert.equal(shown.taxId, shown.name);
+      assert.equal(shown.complaints, shown.name);
+      assert.equal(shown.register, null);
+      assert.equal(shown.email, 'admin@maxvideoai.com');
+      assert.doesNotMatch(JSON.stringify(shown), /Should never be rendered/);
+    }
+    assert.equal(readConsumerPhone(preview), null);
+    const production = { ...preview, VERCEL_ENV: 'production' };
+    assert.throws(() => readPublicLegalProvider('en', production), /missing or pending/);
+    assert.throws(() => readPublicLegalProvider('en', { ...production, MAXVIDEOAI_ES_PUBLIC_APPROVED: '' }), /not approved/);
+    assert.equal(readConsumerPhone(production), phone);
+    assert.equal(readConsumerPhone({ ...production, MAXVIDEOAI_CONSUMER_PHONE_APPROVED: '' }), null);
+  } finally {
+    hook.deregister();
   }
 });

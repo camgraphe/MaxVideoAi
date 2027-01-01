@@ -32,7 +32,7 @@ test('customer-facing email references never use the unrelated maxvideo.ai domai
 
 test('the legal notice displays the approved provider and contact fields without a payment-account fallback', () => {
   const page = readFileSync('frontend/app/(core)/legal/mentions/page.tsx', 'utf8');
-  assert.match(page, /readPublicLegalProvider\(\)/);
+  assert.match(page, /readPublicLegalProvider\(locale\)/);
   for (const field of ['name', 'address', 'email', 'taxId', 'complaints', 'register']) {
     assert.ok(page.includes('provider.' + field), field);
   }

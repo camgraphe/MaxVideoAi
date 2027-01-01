@@ -24,7 +24,7 @@ const form = {
 
 export function WithdrawalForm({ locale }: { locale: AppLocale }) {
   const copy = form[locale];
-  const provider = readPublicLegalProvider();
+  const provider = readPublicLegalProvider(locale);
   return (
     <section id="withdrawal-form" className="space-y-2 break-words rounded-card border border-border p-4">
       <h4 className="font-semibold">{copy.title}</h4>

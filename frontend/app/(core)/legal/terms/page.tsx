@@ -32,7 +32,7 @@ export default async function TermsPage() {
   const published = matchesPublicRevision('terms', document, LEGAL_FALLBACK_VERSIONS.terms);
   const version = published && document ? document.version : 'draft';
   const effective = published && document ? formatLegalDate(document.publishedAt, locale) : null;
-  const provider = readPublicLegalProvider();
+  const provider = readPublicLegalProvider(locale);
   const header = HEADER_COPY[locale] ?? HEADER_COPY.en;
   const subprocessorsHref = localizePathFromEnglish(locale, '/legal/subprocessors');
 

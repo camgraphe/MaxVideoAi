@@ -32,7 +32,7 @@ export default async function PrivacyPage() {
   const published = matchesPublicRevision('privacy', document, LEGAL_FALLBACK_VERSIONS.privacy);
   const version = published && document ? document.version : 'draft';
   const effective = published && document ? formatLegalDate(document.publishedAt, locale) : null;
-  const provider = readPublicLegalProvider();
+  const provider = readPublicLegalProvider(locale);
   const header = HEADER_COPY[locale] ?? HEADER_COPY.en;
   const links = {
     mentionsHref: localizePathFromEnglish(locale, '/legal/mentions'),
