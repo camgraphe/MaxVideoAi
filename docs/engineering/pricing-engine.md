@@ -1,5 +1,25 @@
 # Pricing Engine
 
+## Public estimates for native model controls
+
+The public preview endpoint accepts the same price dimensions that Create sends from its
+model picker. A Draft response carries `workflowStep: "draft"` only when the server
+enables that workflow and the returned pricing snapshot confirms the stage. An ordinary
+480p estimate cannot stand in for a Draft. A supported web search add-on or GPT image
+complexity returns `modelSettingsVersion: 1` after the selected option reaches the
+pricing scenario. Older clients may omit these optional fields.
+
+Seedance multi-reference inputs with no image require a supported media source. For
+Seedance 2.5 a positive, bounded `referenceAudioCount` can establish that source.
+The image count stays at zero in the priced scenario. LTX 2.3 keeps the measured audio
+or extension duration in its label even when the approved tariff uses a quantity bracket.
+Kling V4 Flash follows the Kling V4 source-duration selector.
+
+These are anonymous estimates. The account quote still checks ownership, media facts,
+availability and price before confirmation. Run `tests/mobile-public-source-prices.test.ts`
+and `tests/mobile-advanced-price-preview.test.ts` with the public price route tests when
+changing this contract.
+
 ## Kling 4.5 Preview launch tariffs (2026-12-22)
 
 The fal [text-to-video](https://fal.ai/models/kling/v4.5-preview/text-to-video)

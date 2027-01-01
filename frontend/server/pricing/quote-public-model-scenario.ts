@@ -4,7 +4,9 @@ import { isHappyWanEngineId, HAPPYWAN_REFERENCE_LIMITS } from '@/lib/happywan';
 import { isKlingImageV4EngineId } from '@/lib/image/kling-image-v4';
 import { isNewSeedreamEngineId } from '@/lib/image/seedream-pricing';
 import { NANO_BANANA_3_ENGINE_ID } from '@/lib/image/nano-banana-3';
-import { isSeedance25EngineId, isSeedance26EngineId } from '@/lib/seedance-model-variants';
+import { supportsSeedanceDraftSetup } from '@/lib/seedance-draft-setup';
+import { isUnifiedSeedanceEngineId } from '@/lib/seedance-workflow';
+import { isSeedance25EngineId, isSeedance26EngineId, seedanceModelArkReferenceLimits } from '@/lib/seedance-model-variants';
 import { videoOperationTariffContexts } from '@/lib/pricing-audit/video-operation-tariff-inventory';
 import { operationContinuousTariffBounds } from './video-operation-continuous-tariff';
 import { createHash } from 'node:crypto';
@@ -109,13 +111,13 @@ function resolveGpt26PublicScenario(input: PublicModelQuoteInput): ManualTariffC
     || [input.durationOption, input.inputVideoDurationSec, input.inputAudioDurationSec,
       input.inheritedDurationSec, input.referenceTokenBudget].some(value => value !== undefined)) return null;
   try {
-    const settings = normalizeGptImage26Settings({ resolution: input.resolution, quality: input.quality,
+    const settings = normalizeGptImage26Settings({ resolution: input.resolution, quality: input.quality, complexity: input.complexity,
       numImages: input.durationSec, customImageSize: input.customImageSize } as Parameters<typeof normalizeGptImage26Settings>[0]);
     const size = gptImage26PixelSize(settings.resolution, settings.customImageSize);
     if (input.aspectRatio !== undefined && input.aspectRatio !== 'auto'
       && (!size || !gptImage26SizeMatchesRatio(size, input.aspectRatio))) return null;
     return buildManualTariffCoverageScenario({ engine: entry.engine, mode: mode.mode, resolution: settings.resolution,
-      customImageSize: settings.customImageSize, durationSec: settings.numImages, quality: settings.quality,
+      customImageSize: settings.customImageSize, durationSec: settings.numImages, quality: settings.quality, complexity: settings.complexity,
       referenceImageCount: input.referenceImageCount ?? (input.mode === 'i2i' ? 1 : 0),
       ...(input.aspectRatio !== undefined ? { aspectRatio: input.aspectRatio } : {}) }, `${input.modelId}:${input.mode}:raster`);
   } catch { return null; }
@@ -178,6 +180,30 @@ export function resolvePublicModelScenario(input: PublicModelQuoteInput): Manual
       || input.durationSec < 1 || (openTariffQuantityKey(input.modelId, input.mode) === 'durationSec'
         ? !Number.isSafeInteger(input.durationSec) : input.durationSec > 120) ||
       !input.mode || !input.resolution || (input.quantity ?? 1) !== 1) return null;
+  if (input.workflowStep !== undefined) {
+    if (input.workflowStep !== 'draft' || input.resolution !== '480p' || input.operation ||
+      !supportsSeedanceDraftSetup({ engineId: model.id, mode: input.mode, iterations: input.quantity ?? 1,
+        aspectRatio: input.aspectRatio ?? 'auto' })) return null;
+    const { workflowStep, ...dimensions } = input;
+    const base = resolvePublicModelScenario(dimensions);
+    return base && buildManualTariffCoverageScenario({ ...base.context, workflowStep }, 'seedance-2-5:draft');
+  }
+  if (input.complexity !== undefined && !isGptImage26EngineId(model.id)) return null;
+  if (input.enableWebSearch !== undefined) {
+    const schema = getFalEngineById(model.id)?.engine.inputSchema;
+    const allowed = [...(schema?.required ?? []), ...(schema?.optional ?? [])].some(field =>
+      field.id === 'enable_web_search' && field.type === 'boolean' &&
+      (!field.modes?.length || field.modes.some(mode => mode === input.mode)));
+    if (!allowed || typeof input.enableWebSearch !== 'boolean') return null;
+  }
+  // Older Seedance templates enumerate reference images starting at one. A video
+  // (or a supported audio reference) can be the sole input. 2.6 has its own grid.
+  const mediaOnly = input.mode === 'ref2v' && input.referenceImageCount === 0 &&
+    isUnifiedSeedanceEngineId(model.id) && !isSeedance26EngineId(model.id);
+  if (input.referenceAudioCount !== undefined && (!mediaOnly || !isSeedance25EngineId(model.id)
+      || !Number.isSafeInteger(input.referenceAudioCount) || input.referenceAudioCount < 1
+      || input.referenceAudioCount > seedanceModelArkReferenceLimits(model.id).audio)) return null;
+  if (mediaOnly && !(input.hasVideoInput && (input.inputVideoDurationSec ?? 0) > 0) && !input.referenceAudioCount) return null;
   if (isHappyWanEngineId(model.id)) return resolveHappyWanPublicScenario(input);
   if (model.id === 'kling-v4-5-preview') return resolveKlingV45PublicScenario(input);
   if (input.referenceImageCount !== undefined && (!Number.isSafeInteger(input.referenceImageCount)
@@ -283,7 +309,7 @@ export function resolvePublicModelScenario(input: PublicModelQuoteInput): Manual
   if (input.voiceControl && !pricingEngine.pricingDetails?.addons?.voice_control) return null;
   const audio = input.voiceControl ? true : input.audio;
   const referenceCounts = h3BaseMode ? [0] : manualTariffReferenceCounts(entry!, mode.mode).values;
-  if (input.referenceImageCount !== undefined && !referenceCounts.includes(input.referenceImageCount)
+  if (!mediaOnly && input.referenceImageCount !== undefined && !referenceCounts.includes(input.referenceImageCount)
     && !(referenceCounts.includes(undefined) && input.referenceImageCount === 1)) return null;
   if (input.hasVideoInput !== undefined && typeof input.hasVideoInput !== 'boolean') return null;
   const hasVideoInput = input.hasVideoInput ?? (['v2v', 'extend'].includes(input.mode) || (input.inputVideoDurationSec ?? 0) > 0);
@@ -335,6 +361,9 @@ export function resolvePublicModelScenario(input: PublicModelQuoteInput): Manual
     || (input.mode !== 'ref2v' && input.inputVideoDurationSec === 0))) {
     if (!(input.mode === 'ref2v' && input.inputVideoDurationSec === undefined)) return null;
   }
+  // Match a supported template only. Rebuild the selector with the actual
+  // reference count before resolving any customer tariff.
+  const coverageImageCount = mediaOnly ? 1 : input.referenceImageCount ?? defaultReferences;
   const candidates = supportedScenarios(model.id, input.mode).filter((scenario) =>
     scenario.selector.mode === input.mode &&
     scenario.selector.operation !== 'kling-edit' &&
@@ -342,8 +371,8 @@ export function resolvePublicModelScenario(input: PublicModelQuoteInput): Manual
     (openKey === 'durationSec' || ltxAudioDuration || omniInherits || scenario.selector.durationSec === String(billedDuration)) &&
     (scenario.selector.referenceImageCount === undefined
       ? scenario.selector.inputImageCount === undefined || input.mode !== 'ref2v'
-        || scenario.selector.inputImageCount === String(input.referenceImageCount ?? defaultReferences)
-      : scenario.selector.referenceImageCount === String(input.referenceImageCount ?? defaultReferences)) &&
+        || scenario.selector.inputImageCount === String(coverageImageCount)
+      : scenario.selector.referenceImageCount === String(coverageImageCount)) &&
     (!(tokenPricing || klingV4) || scenario.selector.billingInputType === (hasVideoInput ? 'video_input' : 'no_video_input')) &&
     !scenario.context.loop &&
     (audio === undefined || scenario.selector.audio === undefined || scenario.selector.audio === String(audio)) &&
@@ -383,6 +412,14 @@ export function resolvePublicModelScenario(input: PublicModelQuoteInput): Manual
     ...(input.referenceImageCount !== undefined ? { referenceImageCount: input.referenceImageCount,
       ...(input.mode === 'ref2v' ? { inputImageCount: input.referenceImageCount } : {}) } : {}),
     ...(tokenPricing ? { hasVideoInput, ...(input.inputVideoDurationSec !== undefined ? { inputVideoDurationSec: input.inputVideoDurationSec } : {}) } : {}) } };
+  if (selected && input.enableWebSearch) {
+    selected = buildManualTariffCoverageScenario({
+      ...selected.context,
+      enableWebSearch: true,
+      addons: { ...selected.context.addons, enable_web_search: true },
+    }, selected.capabilityKey);
+  }
+  if (selected && mediaOnly) selected = buildManualTariffCoverageScenario(selected.context, selected.capabilityKey);
   if (selected && wanInputDuration) {
     try { return withWan3TariffInputDuration(selected, input.inputVideoDurationSec ?? 0); }
     catch { return null; }
@@ -425,6 +462,9 @@ export async function quotePublicModelScenario(
   if (!scenario) return { status: 'unavailable' };
   try {
     const snapshot = await quote(scenario);
+    if ((snapshot.meta?.workflowStep ?? undefined) !== input.workflowStep) return { status: 'unavailable' };
+    if (input.complexity !== undefined && scenario.context.complexity !== input.complexity) return { status: 'unavailable' };
+    if (input.enableWebSearch && !scenario.context.addons?.enable_web_search) return { status: 'unavailable' };
     if (!Number.isSafeInteger(snapshot.totalCents) || snapshot.totalCents < 0 || !snapshot.currency) {
       return { status: 'unavailable' };
     }
@@ -451,6 +491,8 @@ export async function quotePublicModelScenario(
       ? ' · conservative automatic-output estimate' : '';
     return { status: 'exact', amountCents: snapshot.totalCents, currency: snapshot.currency,
       ...(input.operation ? {operation:input.operation} : {}),
+      ...(input.workflowStep ? { workflowStep: input.workflowStep } : {}),
+      ...(input.enableWebSearch || input.complexity !== undefined ? { modelSettingsVersion: 1 as const } : {}),
       revision, scenarioLabel: `${input.mode} · ${quantityLabel}${sourceLabel} · ${input.resolution}${outputEstimateLabel}` };
   } catch {
     return { status: 'unavailable' };

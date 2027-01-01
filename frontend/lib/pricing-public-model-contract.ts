@@ -2,6 +2,10 @@ export type PublicModelQuoteInput = {
   modelId: string;
   mode: string;
   operation?: 'kling-edit';
+  workflowStep?: 'draft';
+  complexity?: string;
+  enableWebSearch?: boolean;
+  referenceAudioCount?: number;
   durationSec: number;
   durationOption?: 'auto';
   resolution: string;
@@ -22,5 +26,5 @@ export type PublicModelQuoteInput = {
 };
 
 export type PublicModelQuote =
-  | { status: 'exact'; amountCents: number; currency: string; revision: string; scenarioLabel: string; operation?: 'kling-edit' }
+  | { status: 'exact'; amountCents: number; currency: string; revision: string; scenarioLabel: string; operation?: 'kling-edit'; workflowStep?: 'draft'; modelSettingsVersion?: 1 }
   | { status: 'unavailable' };
