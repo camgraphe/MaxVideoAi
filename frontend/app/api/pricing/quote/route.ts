@@ -11,8 +11,8 @@ import { openTariffQuantityKey } from '@/lib/pricing-audit/open-quantity-tariff-
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
-const OPTIONAL_TEXT = ['aspectRatio', 'quality'] as const;
-const OPTIONAL_NUMBER = ['quantity', 'referenceImageCount', 'inputVideoDurationSec',
+const OPTIONAL_TEXT = ['aspectRatio', 'quality', 'complexity'] as const;
+const OPTIONAL_NUMBER = ['quantity', 'referenceImageCount', 'referenceAudioCount', 'inputVideoDurationSec',
   'inputAudioDurationSec', 'inheritedDurationSec', 'referenceTokenBudget'] as const;
 
 function parseInput(payload: unknown): PublicModelQuoteInput | null {
@@ -25,6 +25,8 @@ function parseInput(payload: unknown): PublicModelQuoteInput | null {
     ? openTariffQuantityKey(body.modelId, body.mode) : null;
   if (typeof body.modelId !== 'string' || !/^[a-zA-Z0-9_-]{1,100}$/.test(body.modelId) ||
       typeof body.mode !== 'string' || !/^[a-z0-9-]{1,30}$/.test(body.mode) ||
+      (body.workflowStep !== undefined && body.workflowStep !== 'draft') ||
+      (body.enableWebSearch !== undefined && typeof body.enableWebSearch !== 'boolean') ||
       (body.operation !== undefined && body.operation !== 'kling-edit') ||
       typeof body.resolution !== 'string' || !/^[a-zA-Z0-9_.]{1,30}$/.test(body.resolution) ||
       (body.durationOption !== undefined && body.durationOption !== 'auto') ||
@@ -49,5 +51,10 @@ export async function POST(req: NextRequest) {
   }
   const input = parseInput(await req.json().catch(() => null));
   if (!input) return NextResponse.json({ status: 'unavailable' }, { status: 400, headers: { 'Cache-Control': 'no-store' } });
+  if (input.workflowStep) {
+    const { seedanceWorkflowEnabled } = await import('@/server/seedance-workflow-request');
+    if (!seedanceWorkflowEnabled(req.url))
+      return NextResponse.json({ status: 'unavailable' }, { headers: { 'Cache-Control': 'no-store' } });
+  }
   return NextResponse.json(await quotePublicModelScenario(input), { headers: { 'Cache-Control': 'no-store' } });
 }
