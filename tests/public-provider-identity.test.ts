@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { createRequire, registerHooks } from 'node:module';
 import test from 'node:test';
@@ -38,6 +39,8 @@ for (const locale of ['en', 'fr', 'es'] as const) {
       assert.ok(article.includes('id="' + id + '"'));
     }
     assert.ok(article.includes('WithdrawalForm locale="' + locale + '"'));
+    assert.doesNotMatch(article, /postal address in the legal notice|adresse des mentions légales|dirección del aviso legal/i);
+    assert.match(article, /postal address in the withdrawal form|adresse figurant sur le formulaire|dirección que figura en el formulario/);
     assert.match(article, /14 (calendar days|jours calendaires|días naturales)/);
     assert.match(article, /return-policy#refund-review/);
     assert.match(source('privacy/_components/PrivacyArticle' + suffix + '.tsx'), /https:\/\/www.aepd.es/);
@@ -82,7 +85,7 @@ test('missing, future, unrelated and stale registry records cannot date a new bo
   }
 });
 
-test('Git previews ignore configured provider data while production still requires approval', () => {
+function loadProvider() {
   const load = createRequire(import.meta.url);
   // Match the server-only marker used by Next's server compilation.
   const hook = registerHooks({
@@ -93,34 +96,129 @@ test('Git previews ignore configured provider data while production still requir
     },
   });
   try {
-    const { readConsumerPhone, readPublicLegalProvider } =
-      load('../frontend/server/public-legal-provider') as typeof import('../frontend/server/public-legal-provider');
-    const phone = '+' + '1'.repeat(10);
-    const preview = {
-      NODE_ENV: 'production',
-      VERCEL_ENV: 'preview',
-      MAXVIDEOAI_ES_PUBLIC_APPROVED: 'yes',
-      MAXVIDEOAI_ES_PUBLIC_NAME: 'Should never be rendered',
-      MAXVIDEOAI_CONSUMER_PHONE_APPROVED: 'yes',
-      MAXVIDEOAI_CONSUMER_PHONE: phone,
-    } as const;
-    for (const locale of ['en', 'fr', 'es'] as const) {
-      const shown = readPublicLegalProvider(locale, preview);
-      assert.match(shown.name, /^\[.+\]$/);
-      assert.equal(shown.address, shown.name);
-      assert.equal(shown.taxId, shown.name);
-      assert.equal(shown.complaints, shown.name);
-      assert.equal(shown.register, null);
-      assert.equal(shown.email, 'admin@maxvideoai.com');
-      assert.doesNotMatch(JSON.stringify(shown), /Should never be rendered/);
-    }
-    assert.equal(readConsumerPhone(preview), null);
-    const production = { ...preview, VERCEL_ENV: 'production' };
-    assert.throws(() => readPublicLegalProvider('en', production), /missing or pending/);
-    assert.throws(() => readPublicLegalProvider('en', { ...production, MAXVIDEOAI_ES_PUBLIC_APPROVED: '' }), /not approved/);
-    assert.equal(readConsumerPhone(production), phone);
-    assert.equal(readConsumerPhone({ ...production, MAXVIDEOAI_CONSUMER_PHONE_APPROVED: '' }), null);
+    return load('../frontend/server/public-legal-provider') as typeof import('../frontend/server/public-legal-provider');
   } finally {
     hook.deregister();
+  }
+}
+
+const { readPublicLegalProvider, readPublicLegalNotice, readWithdrawalContact, readConsumerPhone } = loadProvider();
+
+test('Git previews ignore configured provider data while production still requires approval', () => {
+  const phone = '+' + '1'.repeat(10);
+  const preview = {
+    NODE_ENV: 'production',
+    VERCEL_ENV: 'preview',
+    MAXVIDEOAI_ES_PUBLIC_APPROVED: 'yes',
+    MAXVIDEOAI_ES_PUBLIC_NAME: 'Should never be rendered',
+    MAXVIDEOAI_CONSUMER_PHONE_APPROVED: 'yes',
+    MAXVIDEOAI_CONSUMER_PHONE: phone,
+  } as const;
+  for (const locale of ['en', 'fr', 'es'] as const) {
+    const shown = readPublicLegalNotice(locale, preview);
+    assert.match(shown.name, /^\[.+\]$/);
+    assert.equal(shown.establishment, shown.name);
+    assert.equal(shown.taxId, shown.name);
+    assert.equal(shown.complaints, shown.name);
+    assert.equal(shown.register, null);
+    assert.equal(readWithdrawalContact(locale, preview).withdrawal, shown.name);
+    assert.equal(shown.email, 'admin@maxvideoai.com');
+    assert.doesNotMatch(JSON.stringify(shown), /Should never be rendered/);
+  }
+  assert.equal(readConsumerPhone(preview), null);
+  const production = { ...preview, VERCEL_ENV: 'production' };
+  assert.throws(() => readPublicLegalProvider('en', production), /missing or pending/);
+  assert.throws(() => readPublicLegalProvider('en', { ...production, MAXVIDEOAI_ES_PUBLIC_APPROVED: '' }), /not approved/);
+  assert.equal(readConsumerPhone(production), phone);
+  assert.equal(readConsumerPhone({ ...production, MAXVIDEOAI_CONSUMER_PHONE_APPROVED: '' }), null);
+});
+
+const uses = ['ESTABLISHMENT', 'COMPLAINTS', 'WITHDRAWAL'] as const;
+type Use = typeof uses[number];
+
+function syntheticIdentity(): NodeJS.ProcessEnv {
+  return {
+    NODE_ENV: 'production',
+    VERCEL_ENV: 'production',
+    MAXVIDEOAI_ES_PUBLIC_APPROVED: 'yes',
+    MAXVIDEOAI_ES_PUBLIC_NAME: 'Synthetic provider',
+    MAXVIDEOAI_ES_PUBLIC_NIF: 'X' + '0'.repeat(7) + 'A',
+    MAXVIDEOAI_ES_PUBLIC_ADDRESS: 'Never use legacy data',
+  };
+}
+
+function postalFixture(label: string) {
+  return { street: label + ' fixture 0', postalCode: '00000', locality: 'Fixtureville', country: 'Exampleland' };
+}
+
+function approve(env: NodeJS.ProcessEnv, use: Use, raw: string) {
+  const key = 'MAXVIDEOAI_ES_PUBLIC_' + use + '_ADDRESS';
+  const record = JSON.stringify(['postal-v1', use, env.MAXVIDEOAI_ES_PUBLIC_NAME, env.MAXVIDEOAI_ES_PUBLIC_NIF, raw]);
+  env[key] = raw;
+  env[key + '_APPROVED_SHA256'] = createHash('sha256').update(record).digest('hex');
+}
+
+test('postal details are scoped to the notice or the withdrawal form and never use a fallback', () => {
+  const env = syntheticIdentity();
+  for (const use of uses) approve(env, use, JSON.stringify(postalFixture(use)));
+  for (const locale of ['en', 'fr', 'es'] as const) {
+    const identity = readPublicLegalProvider(locale, env);
+    assert.doesNotMatch(JSON.stringify(identity), /fixture|legacy/i);
+    const notice = readPublicLegalNotice(locale, env);
+    assert.match(notice.establishment, /^ESTABLISHMENT/);
+    assert.match(notice.complaints, /^COMPLAINTS/);
+    assert.equal(notice.sharedAddress, false);
+    assert.doesNotMatch(JSON.stringify(notice), /WITHDRAWAL|legacy/);
+    const contact = readWithdrawalContact(locale, env);
+    assert.match(contact.withdrawal, /^WITHDRAWAL.*Exampleland$/);
+    assert.doesNotMatch(JSON.stringify(contact), /ESTABLISHMENT|COMPLAINTS|legacy/);
+    const preview = { ...env, VERCEL_ENV: 'preview' };
+    const displayed = [readPublicLegalNotice(locale, preview), readWithdrawalContact(locale, preview)];
+    assert.doesNotMatch(JSON.stringify(displayed), /Synthetic|fixture|Exampleland|legacy/i);
+  }
+  const form = source('terms/_components/WithdrawalForm.tsx');
+  assert.match(form, /readWithdrawalContact\(locale\)/);
+  assert.match(form, /provider\.withdrawal/);
+  assert.doesNotMatch(form, /provider\.(address|complaints|establishment)|copy\.country/);
+});
+
+test('each use requires its own approved value even when postal destinations coincide', () => {
+  const env = syntheticIdentity();
+  const raw = JSON.stringify(postalFixture('Shared'));
+  assert.throws(() => readPublicLegalNotice('en', env), /ESTABLISHMENT/);
+  approve(env, 'ESTABLISHMENT', raw);
+  assert.throws(() => readPublicLegalNotice('en', env), /COMPLAINTS/);
+  approve(env, 'COMPLAINTS', raw);
+  assert.equal(readPublicLegalNotice('en', env).sharedAddress, true);
+  assert.throws(() => readWithdrawalContact('en', env), /WITHDRAWAL/);
+  approve(env, 'WITHDRAWAL', raw);
+  assert.equal(readWithdrawalContact('en', env).withdrawal, readPublicLegalNotice('en', env).establishment);
+  for (const use of uses) {
+    const key = 'MAXVIDEOAI_ES_PUBLIC_' + use + '_ADDRESS';
+    const digest = key + '_APPROVED_SHA256';
+    const read = use === 'WITHDRAWAL' ? readWithdrawalContact : readPublicLegalNotice;
+    assert.throws(() => read('fr', { ...env, [key]: '' }), /Missing/);
+    assert.throws(() => read('fr', { ...env, [digest]: '' }), /Missing/);
+    const other = use === 'ESTABLISHMENT' ? 'COMPLAINTS' : 'ESTABLISHMENT';
+    const copied = env['MAXVIDEOAI_ES_PUBLIC_' + other + '_ADDRESS_APPROVED_SHA256'];
+    assert.throws(() => read('fr', { ...env, [digest]: copied }), /mismatch/);
+    assert.throws(() => read('es', { ...env, [key]: raw.replace('Exampleland', 'Elsewhere') }), /mismatch/);
+    assert.throws(() => read('es', { ...env, MAXVIDEOAI_ES_PUBLIC_NAME: 'Another provider' }), /mismatch/);
+  }
+});
+
+test('malformed or incomplete approved records fail without logging values', () => {
+  const env = syntheticIdentity();
+  const entry = postalFixture('Sentinel');
+  for (const raw of [
+    'Sentinel malformed', 'null', '[]', '{}', JSON.stringify({ ...entry, street: 'Sentinel' }),
+    JSON.stringify({ ...entry, postalCode: '123' }), JSON.stringify({ ...entry, locality: ' ' }),
+    JSON.stringify({ ...entry, country: '[pending]' }), JSON.stringify({ ...entry, extra: 'Sentinel' }),
+  ]) {
+    approve(env, 'WITHDRAWAL', raw);
+    assert.throws(() => readWithdrawalContact('fr', env), (err: Error) => {
+      assert.doesNotMatch(err.message, /Sentinel/);
+      return /address/i.test(err.message);
+    });
   }
 });

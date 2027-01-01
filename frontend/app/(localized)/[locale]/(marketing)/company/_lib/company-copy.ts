@@ -34,7 +34,7 @@ const COPY: Record<AppLocale, CompanyCopy> = {
       {
         title: 'People & editorial',
         links: [
-          { href: '/about', label: 'About', description: 'Meet the founder and understand what MaxVideoAI builds.' },
+          { href: '/about', label: 'About', description: 'Explore MaxVideoAI’s creation tools and see how models are evaluated.' },
           { href: '/editorial-standards', label: 'Editorial Standards', description: 'Authorship, sources, corrections, and benchmark updates.' },
           { href: '/benchmarks', label: 'Benchmark Lab', description: 'Editorial scores, sourced specifications, observed speed, and methodology.' },
         ],
@@ -88,7 +88,7 @@ const COPY: Record<AppLocale, CompanyCopy> = {
       {
         title: 'Personnes & éditorial',
         links: [
-          { href: '/about', label: 'À propos', description: 'Découvrez le fondateur et ce que construit MaxVideoAI.' },
+          { href: '/about', label: 'À propos', description: 'Découvrez les outils de création de MaxVideoAI et la méthode utilisée pour évaluer les modèles.' },
           { href: '/editorial-standards', label: 'Normes éditoriales', description: 'Auteurs, sources, corrections et mises à jour des benchmarks.' },
           { href: '/benchmarks', label: 'Benchmark Lab', description: 'Scores éditoriaux, spécifications sourcées, vitesse observée et méthodologie.' },
         ],
@@ -142,7 +142,7 @@ const COPY: Record<AppLocale, CompanyCopy> = {
       {
         title: 'Personas y edición',
         links: [
-          { href: '/about', label: 'Acerca de', description: 'Conoce al fundador y lo que desarrolla MaxVideoAI.' },
+          { href: '/about', label: 'Acerca de', description: 'Descubre las herramientas de creación de MaxVideoAI y cómo se evalúan los modelos.' },
           { href: '/editorial-standards', label: 'Estándares editoriales', description: 'Autoría, fuentes, correcciones y actualizaciones de benchmarks.' },
           { href: '/benchmarks', label: 'Benchmark Lab', description: 'Puntuaciones editoriales, especificaciones con fuentes, velocidad observada y metodología.' },
         ],

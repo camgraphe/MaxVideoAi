@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { resolveLocale } from '@/lib/i18n/server';
 import { localizePathFromEnglish } from '@/lib/i18n/paths';
 import { buildSeoMetadata } from '@/lib/seo/metadata';
-import { readPublicLegalProvider } from '@/server/public-legal-provider';
+import { readPublicLegalNotice } from '@/server/public-legal-provider';
 import { getNoticeCopy } from './_lib/copy';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -24,18 +24,18 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function MentionsLegalesPage() {
   const locale = await resolveLocale();
   const copy = getNoticeCopy(locale);
-  const provider = readPublicLegalProvider(locale);
+  const provider = readPublicLegalNotice(locale);
   const path = (href: string) => localizePathFromEnglish(locale, href);
   const linkStyle = 'text-brand underline hover:text-brandHover';
   const heading = 'text-lg font-semibold text-text-primary';
   const fields = [
     [copy.brand, 'MaxVideoAI'],
     [copy.name, provider.name],
-    [copy.address, provider.address + ', ' + copy.country],
+    [provider.sharedAddress ? copy.sharedAddress : copy.address, provider.establishment],
     [copy.taxId, provider.taxId],
     [copy.register, provider.register],
     [copy.email, <a key="email" href={`mailto:${provider.email}`} className={linkStyle}>{provider.email}</a>],
-    [copy.complaints, provider.complaints === provider.address ? provider.address + ', ' + copy.country : provider.complaints],
+    [copy.complaints, provider.sharedAddress ? null : provider.complaints],
   ] as const;
   const documents = [
     [copy.terms, path('/legal/terms')],
