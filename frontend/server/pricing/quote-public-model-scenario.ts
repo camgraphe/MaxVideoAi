@@ -316,6 +316,8 @@ export function resolvePublicModelScenario(input: PublicModelQuoteInput): Manual
   const klingV4 = isKlingV4SubjectEngineId(model.id);
   const klingVideoSource = klingV4 && hasVideoInput;
   if (klingV4) {
+    // With no source video, an explicit zero would price a reference request with no media.
+    if (input.mode === 'ref2v' && !hasVideoInput && input.referenceImageCount === 0) return null;
     if (input.inheritedDurationSec !== undefined || (input.mode === 'v2v' && !hasVideoInput)) return null;
     if (klingVideoSource && (!['ref2v', 'v2v'].includes(input.mode) || input.inputVideoDurationSec === undefined)) return null;
     if (!hasVideoInput && (input.inputVideoDurationSec !== undefined
