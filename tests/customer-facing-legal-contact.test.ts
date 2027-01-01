@@ -22,7 +22,6 @@ const customerFacingFiles = [
   'frontend/messages/es.json',
 ];
 
-const stripeLegalAddress = "324 Rue De La Mare D'ovillers, 60730 Novillers, France";
 
 test('customer-facing email references never use the unrelated maxvideo.ai domain', () => {
   for (const file of customerFacingFiles) {
@@ -31,8 +30,30 @@ test('customer-facing email references never use the unrelated maxvideo.ai domai
   }
 });
 
-test('legal mentions use the Stripe public business address exactly', () => {
-  const source = readFileSync('frontend/app/(core)/legal/mentions/page.tsx', 'utf8');
-  assert.equal((source.match(new RegExp(stripeLegalAddress.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g')) ?? []).length, 3);
-  assert.doesNotMatch(source, /324 rue de la mare, 60730 Novillers/i);
+test('the legal notice displays the approved provider and contact fields without a payment-account fallback', () => {
+  const page = readFileSync('frontend/app/(core)/legal/mentions/page.tsx', 'utf8');
+  assert.match(page, /readPublicLegalProvider\(\)/);
+  for (const field of ['name', 'address', 'email', 'taxId', 'complaints', 'register']) {
+    assert.ok(page.includes('provider.' + field), field);
+  }
+  assert.match(page, /mailto:/);
+  assert.doesNotMatch(page, /tel:|provider\.phone|readConsumerPhone/);
+  assert.match(page, /#consumer-contact/);
+  assert.doesNotMatch(page, /ObfuscatedEmailLink|SIREN|stripeLegalAddress|NEXT_PUBLIC_/);
+  const source = readFileSync('frontend/server/public-legal-provider.ts', 'utf8');
+  assert.match(source, /import 'server-only'/);
+  assert.match(source, /MAXVIDEOAI_ES_PUBLIC_APPROVED/);
+  assert.match(source, /admin@maxvideoai\.com/);
+  assert.doesNotMatch(source, /NEXT_PUBLIC_|process\.env\.STRIPE/);
+});
+
+test('only an independently approved consumer contact can appear in the legal center', () => {
+  const center = readFileSync('frontend/app/(core)/legal/page.tsx', 'utf8');
+  assert.match(center, /readConsumerPhone\(\)/);
+  assert.match(center, /column.consumerContact && phone/);
+  assert.match(center, /'tel:' \+ phone/);
+  assert.match(center, /'consumer-contact'/);
+  const api = readFileSync('frontend/server/public-legal-provider.ts', 'utf8');
+  assert.match(api, /MAXVIDEOAI_CONSUMER_PHONE_APPROVED !== 'yes'/);
+  assert.doesNotMatch(api, /MAXVIDEOAI_ES_PUBLIC_PHONE|STRIPE_|PRIVATE_PHONE/);
 });

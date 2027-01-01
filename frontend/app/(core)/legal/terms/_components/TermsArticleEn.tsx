@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { ObfuscatedEmailLink } from '@/components/marketing/ObfuscatedEmailLink';
+import { readPublicLegalProvider } from '@/server/public-legal-provider';
 
 export function TermsArticleEn({
   subprocessorsHref,
@@ -8,6 +8,7 @@ export function TermsArticleEn({
   effective: string | null;
   subprocessorsHref: string;
 }) {
+  const { email } = readPublicLegalProvider();
   return (
     <article className="stack-gap-lg text-base leading-relaxed text-text-secondary">
       <p>
@@ -99,14 +100,7 @@ export function TermsArticleEn({
           </li>
           <li>
             <strong>Publication and removal.</strong> New renders are private by default and are not listed in public galleries. MaxVideoAI may publish a selection after review under the licence above. To request removal, deindexing or erasure, email{' '}
-            <ObfuscatedEmailLink
-              user="support"
-              domain="maxvideoai.com"
-              label="support@maxvideoai.com"
-              placeholder="support [at] maxvideoai.com"
-              unstyled
-              className="font-medium"
-            />{' '}
+            <a className="font-medium underline" href={`mailto:${email}`}>{email}</a>{' '}
             and we will honour reasonable requests unless legal obligations prevent removal. A shared file link may give access to the media. Removing a public listing does not by itself erase stored files or copies already downloaded by third parties.
           </li>
           <li>
@@ -215,15 +209,9 @@ export function TermsArticleEn({
         <h3 className="text-lg font-semibold text-text-primary">18. Contact</h3>
         <p>
           Questions about these Terms?{' '}
-          <ObfuscatedEmailLink
-            user="legal"
-            domain="maxvideoai.com"
-            label="legal@maxvideoai.com"
-            placeholder="legal [at] maxvideoai.com"
-          />
+          <a className="font-medium underline" href={`mailto:${email}`}>{email}</a>
           .
         </p>
-        <p className="text-sm text-text-muted">Information updated: 30 November 2026</p>
       </section>
     </article>
   );

@@ -5,7 +5,7 @@ import { localizePathFromEnglish } from '@/lib/i18n/paths';
 
 const LAYOUT_COPY: Record<AppLocale, { title: string; back: string }> = {
   en: { title: 'Legal', back: 'Back to homepage' },
-  fr: { title: 'Mentions légales', back: "Retour à l'accueil" },
+  fr: { title: 'Informations juridiques', back: "Retour à l'accueil" },
   es: { title: 'Centro legal', back: 'Volver al inicio' },
 };
 

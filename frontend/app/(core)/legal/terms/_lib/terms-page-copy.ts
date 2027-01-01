@@ -20,28 +20,22 @@ export const METADATA_COPY: Record<AppLocale, { title: string; description: stri
   },
 };
 
-export const HEADER_COPY: Record<AppLocale, { title: string; versionLabel: string; effectiveLabel: string; companyLine: string; mentionsLabel: string; contactLabel: string }> = {
+export const HEADER_COPY: Record<AppLocale, { title: string; companyLine: string; mentionsLabel: string; contactLabel: string }> = {
   en: {
     title: 'Terms of Service',
-    versionLabel: 'Version',
-    effectiveLabel: 'Effective date',
-    companyLine: 'Operator: MaxVideoAI (Adrien Millot, EI).',
+    companyLine: 'Provider and seller for new purchases on MaxVideoAI',
     mentionsLabel: 'Legal notice',
     contactLabel: 'Contact:',
   },
   fr: {
     title: "Conditions d’utilisation",
-    versionLabel: 'Version',
-    effectiveLabel: "Date d’entrée en vigueur",
-    companyLine: "Exploitant : MaxVideoAI (Adrien Millot, EI).",
+    companyLine: "Prestataire et vendeur pour les nouveaux achats sur MaxVideoAI",
     mentionsLabel: 'Mentions légales',
     contactLabel: 'Contact :',
   },
   es: {
     title: 'Términos del servicio',
-    versionLabel: 'Versión',
-    effectiveLabel: 'Fecha de entrada en vigor',
-    companyLine: 'Operador: MaxVideoAI (Adrien Millot, EI).',
+    companyLine: 'Prestador y vendedor de las nuevas compras en MaxVideoAI',
     mentionsLabel: 'Aviso legal',
     contactLabel: 'Contacto:',
   },

@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { ObfuscatedEmailLink } from '@/components/marketing/ObfuscatedEmailLink';
+import { readPublicLegalProvider } from '@/server/public-legal-provider';
 
 export function TermsArticleFr({
   subprocessorsHref,
@@ -8,6 +8,7 @@ export function TermsArticleFr({
   effective: string | null;
   subprocessorsHref: string;
 }) {
+  const { email } = readPublicLegalProvider();
   return (
     <article className="stack-gap-lg text-base leading-relaxed text-text-secondary">
       <p>
@@ -93,14 +94,7 @@ export function TermsArticleFr({
           </li>
           <li>
             <strong>Publication et retrait.</strong> Les nouveaux rendus sont privés par défaut et ne figurent pas dans les galeries publiques. MaxVideoAI peut en publier une sélection après revue, selon la licence ci-dessus. Pour demander un retrait, une désindexation ou un effacement, écrivez à{' '}
-            <ObfuscatedEmailLink
-              user="support"
-              domain="maxvideoai.com"
-              label="support@maxvideoai.com"
-              placeholder="support [at] maxvideoai.com"
-              unstyled
-              className="font-medium"
-            />{' '}
+            <a className="font-medium underline" href={`mailto:${email}`}>{email}</a>{' '}
             ; nous honorerons votre demande sauf obligation légale contraire. Un lien de fichier partagé peut donner accès au média. Le retrait d’une page publique n’efface pas à lui seul les fichiers stockés ni les copies déjà téléchargées par des tiers.
           </li>
           <li>
@@ -199,15 +193,9 @@ export function TermsArticleFr({
         <h3 className="text-lg font-semibold text-text-primary">18. Contact</h3>
         <p>
           Questions sur ces Conditions ? Écrivez à{' '}
-          <ObfuscatedEmailLink
-            user="legal"
-            domain="maxvideoai.com"
-            label="legal@maxvideoai.com"
-            placeholder="legal [at] maxvideoai.com"
-          />
+          <a className="font-medium underline" href={`mailto:${email}`}>{email}</a>
           .
         </p>
-        <p className="text-sm text-text-muted">Informations mises à jour : 30 novembre 2026</p>
       </section>
     </article>
   );

@@ -55,7 +55,11 @@ function FooterContent({ navigation }: { navigation: MarketingFooterNavigation }
     typeof item.href === 'string' && (item.href.startsWith('/legal') || item.href === '/return-policy');
   const policyLinks = links.filter(isPolicyLink);
   const renderedPolicyLinks = policyLinks.length ? policyLinks : defaultPolicyLinks.filter(isPolicyLink);
-  const localizedPolicyLinks = renderedPolicyLinks.map((item) => ({
+  const notice = { en: 'Legal notice', fr: 'Mentions légales', es: 'Aviso legal' };
+  const notices: PolicyLink[] = renderedPolicyLinks.some((item) => item.href === '/legal/mentions')
+    ? []
+    : [{ href: '/legal/mentions', label: notice[locale], locale: false }];
+  const localizedPolicyLinks = [...notices, ...renderedPolicyLinks].map((item) => ({
     ...item,
     href: item.href.startsWith('/legal') ? localizeFooterPath(locale, item.href) : item.href,
   }));

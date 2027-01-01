@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { ObfuscatedEmailLink } from '@/components/marketing/ObfuscatedEmailLink';
+import { readPublicLegalProvider } from '@/server/public-legal-provider';
 
 export function TermsArticleEs({
   subprocessorsHref,
@@ -8,6 +8,7 @@ export function TermsArticleEs({
   effective: string | null;
   subprocessorsHref: string;
 }) {
+  const { email } = readPublicLegalProvider();
   return (
     <article className="stack-gap-lg text-base leading-relaxed text-text-secondary">
       <p>
@@ -97,14 +98,7 @@ export function TermsArticleEs({
           </li>
           <li>
             <strong>Publicación y retirada.</strong> Los nuevos renders son privados por defecto y no aparecen en las galerías públicas. MaxVideoAI puede publicar una selección tras revisarla, conforme a la licencia anterior. Para solicitar su retirada, desindexación o supresión, escribe a{' '}
-            <ObfuscatedEmailLink
-              user="support"
-              domain="maxvideoai.com"
-              label="support@maxvideoai.com"
-              placeholder="support [at] maxvideoai.com"
-              unstyled
-              className="font-medium"
-            />
+            <a className="font-medium underline" href={`mailto:${email}`}>{email}</a>
             ; atenderemos la solicitud salvo obligación legal en contrario. Un enlace de archivo compartido puede dar acceso al medio. Retirar una publicación no borra por sí sola los archivos almacenados ni las copias ya descargadas por terceros.
           </li>
           <li>
@@ -209,15 +203,9 @@ export function TermsArticleEs({
         <h3 className="text-lg font-semibold text-text-primary">18. Contacto</h3>
         <p>
           ¿Dudas sobre estos Términos? Escribe a{' '}
-          <ObfuscatedEmailLink
-            user="legal"
-            domain="maxvideoai.com"
-            label="legal@maxvideoai.com"
-            placeholder="legal [at] maxvideoai.com"
-          />
+          <a className="font-medium underline" href={`mailto:${email}`}>{email}</a>
           .
         </p>
-        <p className="text-sm text-text-muted">Información actualizada: 30 de noviembre de 2026</p>
       </section>
     </article>
   );

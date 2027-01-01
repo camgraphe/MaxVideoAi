@@ -39,23 +39,23 @@ export async function generateMetadata(): Promise<Metadata> {
   });
 }
 
-const HEADER_COPY: Record<AppLocale, { title: string; effective: string; companyLine: string; contactLabel: string }> = {
+const HEADER_COPY: Record<AppLocale, { title: string; effective: string; noticeLabel: string; contactLabel: string }> = {
   en: {
     title: 'Acceptable Use Policy',
     effective: 'Effective date: 28 October 2025',
-    companyLine: 'Company: MaxVideoAI',
+    noticeLabel: 'MaxVideoAI · Provider details',
     contactLabel: 'Contact:',
   },
   fr: {
     title: "Politique d’utilisation acceptable",
     effective: "Date d’entrée en vigueur : 28 octobre 2025",
-    companyLine: 'Société : MaxVideoAI',
+    noticeLabel: 'MaxVideoAI · Coordonnées du prestataire',
     contactLabel: 'Contact :',
   },
   es: {
     title: 'Política de uso aceptable',
     effective: 'Fecha de entrada en vigor: 28 de octubre de 2025',
-    companyLine: 'Empresa: MaxVideoAI',
+    noticeLabel: 'MaxVideoAI · Datos del prestador',
     contactLabel: 'Contacto:',
   },
 };
@@ -82,7 +82,9 @@ export default async function AcceptableUsePage() {
       <header className="stack-gap-sm">
         <h1 className="text-xl font-semibold text-text-primary">{header.title}</h1>
         <p className="text-sm text-text-secondary">{header.effective}</p>
-        <p className="text-sm text-text-secondary">{header.companyLine}</p>
+        <p className="text-sm text-text-secondary">
+          <Link href={localizePathFromEnglish(locale, '/legal/mentions')} className="underline">{header.noticeLabel}</Link>
+        </p>
         <p className="text-sm text-text-secondary">
           {header.contactLabel}{' '}
           <ObfuscatedEmailLink

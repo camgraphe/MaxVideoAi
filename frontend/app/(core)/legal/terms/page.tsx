@@ -7,7 +7,8 @@ import { TermsArticle } from './_components/TermsArticle';
 import { HEADER_COPY, METADATA_COPY } from './_lib/terms-page-copy';
 import { resolveLocale } from '@/lib/i18n/server';
 import { localizePathFromEnglish } from '@/lib/i18n/paths';
-import { ObfuscatedEmailLink } from '@/components/marketing/ObfuscatedEmailLink';
+import { readPublicLegalProvider } from '@/server/public-legal-provider';
+import { draftLabels, matchesPublicRevision } from '../_lib/public-revision';
 import { buildSeoMetadata } from '@/lib/seo/metadata';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -28,8 +29,10 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function TermsPage() {
   const locale = await resolveLocale();
   const document = await getLegalDocument('terms');
-  const version = document?.version ?? LEGAL_FALLBACK_VERSIONS.terms;
-  const effective = formatLegalDate(document?.publishedAt ?? `${version}T00:00:00Z`, locale);
+  const published = matchesPublicRevision('terms', document, LEGAL_FALLBACK_VERSIONS.terms);
+  const version = published && document ? document.version : 'draft';
+  const effective = published && document ? formatLegalDate(document.publishedAt, locale) : null;
+  const provider = readPublicLegalProvider();
   const header = HEADER_COPY[locale] ?? HEADER_COPY.en;
   const subprocessorsHref = localizePathFromEnglish(locale, '/legal/subprocessors');
 
@@ -37,38 +40,23 @@ export default async function TermsPage() {
     <div className="stack-gap-lg">
       <header className="stack-gap-sm">
         <h1 className="text-xl font-semibold text-text-primary">{header.title}</h1>
+        {published ? (
+          <LegalVersionBadge docKey="terms" doc={document} locale={locale} />
+        ) : (
+          <p data-legal-version="draft">{draftLabels[locale]}</p>
+        )}
         <p className="text-sm text-text-secondary">
-          {header.versionLabel}: {version} · {header.effectiveLabel}: {effective ?? version}
-        </p>
-        <p className="text-sm text-text-secondary">
-          {header.companyLine}{' '}
+          {header.companyLine}{locale === 'fr' ? ' : ' : ': '}{provider.name}.{' '}
           <Link href={localizePathFromEnglish(locale, '/legal/mentions')} className="text-brand underline hover:text-brandHover">
             {header.mentionsLabel}
           </Link>
         </p>
         <p className="text-sm text-text-secondary">
           {header.contactLabel}{' '}
-          <ObfuscatedEmailLink
-            user="legal"
-            domain="maxvideoai.com"
-            label="legal@maxvideoai.com"
-            placeholder="legal [at] maxvideoai.com"
-            unstyled
-            className="font-medium"
-          />{' '}
-          ·{' '}
-          <ObfuscatedEmailLink
-            user="support"
-            domain="maxvideoai.com"
-            label="support@maxvideoai.com"
-            placeholder="support [at] maxvideoai.com"
-            unstyled
-            className="font-medium"
-          />
+          <a href={`mailto:${provider.email}`} className="font-medium underline">{provider.email}</a>
         </p>
-        <LegalVersionBadge docKey="terms" doc={document} locale={locale} />
       </header>
-      <TermsArticle locale={locale} version={version} effective={effective ?? version} subprocessorsHref={subprocessorsHref} />
+      <TermsArticle locale={locale} version={version} effective={effective} subprocessorsHref={subprocessorsHref} />
     </div>
   );
 }

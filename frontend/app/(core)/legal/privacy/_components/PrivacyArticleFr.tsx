@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { ObfuscatedEmailLink } from '@/components/marketing/ObfuscatedEmailLink';
+import { readPublicLegalProvider } from '@/server/public-legal-provider';
 import type { PrivacyBodyProps } from './PrivacyArticle';
 
 export function PrivacyArticleFr({
@@ -9,6 +9,7 @@ export function PrivacyArticleFr({
   effective: string | null;
   links: PrivacyBodyProps['links'];
 }) {
+  const { email } = readPublicLegalProvider();
   return (
     <article className="stack-gap-lg text-base leading-relaxed text-text-secondary">
       <p>
@@ -122,12 +123,7 @@ export function PrivacyArticleFr({
         <p>
           Selon la loi applicable, vous pouvez demander l’accès, la rectification, l’effacement, la limitation, l’opposition ou la portabilité. Vous pouvez retirer votre consentement à tout moment en
           écrivant à{' '}
-          <ObfuscatedEmailLink
-            user="privacy"
-            domain="maxvideoai.com"
-            label="privacy@maxvideoai.com"
-            placeholder="privacy [at] maxvideoai.com"
-          />
+          <a className="font-medium underline" href={`mailto:${email}`}>{email}</a>
           . Vous pouvez introduire une plainte auprès de votre autorité locale (en France : CNIL).
         </p>
       </section>
@@ -149,15 +145,9 @@ export function PrivacyArticleFr({
         <h3 className="text-lg font-semibold text-text-primary">12. Contact</h3>
         <p>
           Question sur la confidentialité ? Écrivez à{' '}
-          <ObfuscatedEmailLink
-            user="privacy"
-            domain="maxvideoai.com"
-            label="privacy@maxvideoai.com"
-            placeholder="privacy [at] maxvideoai.com"
-          />
+          <a className="font-medium underline" href={`mailto:${email}`}>{email}</a>
           .
         </p>
-        <p className="text-sm text-text-muted">Informations mises à jour : 30 novembre 2026</p>
       </section>
     </article>
   );

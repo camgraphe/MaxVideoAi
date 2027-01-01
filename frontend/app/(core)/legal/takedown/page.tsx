@@ -1,3 +1,5 @@
+import Link from 'next/link';
+import { localizePathFromEnglish } from '@/lib/i18n/paths';
 import type { Metadata } from 'next';
 import { TakedownForm, type TakedownFormCopy } from './TakedownForm';
 import { resolveLocale } from '@/lib/i18n/server';
@@ -38,23 +40,23 @@ export async function generateMetadata(): Promise<Metadata> {
   });
 }
 
-const HEADER_COPY: Record<AppLocale, { title: string; effective: string; companyLine: string; contactLabel: string }> = {
+const HEADER_COPY: Record<AppLocale, { title: string; effective: string; noticeLabel: string; contactLabel: string }> = {
   en: {
     title: 'Notice & Takedown',
     effective: 'Effective date: 28 October 2025',
-    companyLine: 'Company: MaxVideoAI',
+    noticeLabel: 'MaxVideoAI · Provider details',
     contactLabel: 'Contact:',
   },
   fr: {
     title: 'Notification & retrait',
     effective: "Date d’entrée en vigueur : 28 octobre 2025",
-    companyLine: 'Société : MaxVideoAI',
+    noticeLabel: 'MaxVideoAI · Coordonnées du prestataire',
     contactLabel: 'Contact :',
   },
   es: {
     title: 'Notificación y retirada',
     effective: 'Fecha de entrada en vigor: 28 de octubre de 2025',
-    companyLine: 'Empresa: MaxVideoAI',
+    noticeLabel: 'MaxVideoAI · Datos del prestador',
     contactLabel: 'Contacto:',
   },
 };
@@ -200,7 +202,9 @@ export default async function TakedownPage() {
       <header className="stack-gap-sm">
         <h1 className="text-xl font-semibold text-text-primary">{header.title}</h1>
         <p className="text-sm text-text-secondary">{header.effective}</p>
-        <p className="text-sm text-text-secondary">{header.companyLine}</p>
+        <p className="text-sm text-text-secondary">
+          <Link href={localizePathFromEnglish(locale, '/legal/mentions')} className="underline">{header.noticeLabel}</Link>
+        </p>
         <p className="text-sm text-text-secondary">
           {header.contactLabel}{' '}
           <ObfuscatedEmailLink
