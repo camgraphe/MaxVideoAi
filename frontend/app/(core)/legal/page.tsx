@@ -166,7 +166,9 @@ export default async function LegalIndexPage() {
               {column.consumerContact && phone ? (
                 <p className="mt-2">
                   {copy.phoneLabel}{' '}
-                  <a className="font-semibold underline" href={'tel:' + phone}>{phone}</a>
+                  <span data-nosnippet>
+                    <a className="text-base text-text-primary underline" href={'tel:' + phone}>{phone}</a>
+                  </span>
                 </p>
               ) : null}
             </div>

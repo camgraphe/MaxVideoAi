@@ -49,8 +49,9 @@ export default async function PrivacyPage() {
         ) : (
           <p data-legal-version="draft">{draftLabels[locale]}</p>
         )}
-        <p className="text-sm text-text-secondary">
-          {header.companyLine}{locale === 'fr' ? ' : ' : ': '}{provider.name}.{' '}
+        <p className="break-words text-base text-text-primary">
+          {header.companyLine}{locale === 'fr' ? ' : ' : ': '}
+          <span data-nosnippet>{provider.name}</span>.{' '}
           <Link href={links.mentionsHref} className="text-brand underline hover:text-brandHover">
             {header.mentionsLabel}
           </Link>

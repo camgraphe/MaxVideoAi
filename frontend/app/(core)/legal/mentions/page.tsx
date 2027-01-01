@@ -28,15 +28,15 @@ export default async function MentionsLegalesPage() {
   const path = (href: string) => localizePathFromEnglish(locale, href);
   const linkStyle = 'text-brand underline hover:text-brandHover';
   const heading = 'text-lg font-semibold text-text-primary';
-  const fields = [
+  const fields: [label: string, value: React.ReactNode, personal?: boolean][] = [
     [copy.brand, 'MaxVideoAI'],
-    [copy.name, provider.name],
-    [provider.sharedAddress ? copy.sharedAddress : copy.address, provider.establishment],
-    [copy.taxId, provider.taxId],
-    [copy.register, provider.register],
+    [copy.name, provider.name, true],
+    [provider.sharedAddress ? copy.sharedAddress : copy.address, provider.establishment, true],
+    [copy.taxId, provider.taxId, true],
+    [copy.register, provider.register, true],
     [copy.email, <a key="email" href={`mailto:${provider.email}`} className={linkStyle}>{provider.email}</a>],
-    [copy.complaints, provider.sharedAddress ? null : provider.complaints],
-  ] as const;
+    [copy.complaints, provider.sharedAddress ? null : provider.complaints, true],
+  ];
   const documents = [
     [copy.terms, path('/legal/terms')],
     [copy.prices, path('/pricing')],
@@ -53,10 +53,10 @@ export default async function MentionsLegalesPage() {
       <section id="provider" className="space-y-2">
         <h2 className={heading}>{copy.details}</h2>
         <dl className="space-y-2">
-          {fields.map(([label, value]) => value && (
-            <div key={label}>
+          {fields.map(([label, value, personal]) => value && (
+            <div key={label} data-nosnippet={personal ? '' : undefined}>
               <dt className="font-semibold">{label}</dt>
-              <dd>{value}</dd>
+              <dd className="text-text-primary">{value}</dd>
             </div>
           ))}
         </dl>

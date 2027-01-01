@@ -26,7 +26,7 @@ export function WithdrawalForm({ locale }: { locale: AppLocale }) {
   const copy = form[locale];
   const provider = readWithdrawalContact(locale);
   return (
-    <section id="withdrawal-form" className="space-y-2 break-words rounded-card border border-border p-4">
+    <section id="withdrawal-form" data-nosnippet className="space-y-2 break-words rounded-card border border-border p-4 text-base text-text-primary">
       <h4 className="font-semibold">{copy.title}</h4>
       <p>{copy.notice}</p>
       <p>

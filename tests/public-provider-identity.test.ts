@@ -222,3 +222,42 @@ test('malformed or incomplete approved records fail without logging values', () 
     });
   }
 });
+
+test('only personal details and the model form are marked to stay out of snippets', () => {
+  const notice = source('mentions/page.tsx');
+  const form = source('terms/_components/WithdrawalForm.tsx');
+  const center = source('page.tsx');
+  const headers = [source('terms/page.tsx'), source('privacy/page.tsx')];
+
+  for (const html of [notice, form, center, ...headers]) {
+    assert.doesNotMatch(html, /noindex/);
+    for (const tag of html.matchAll(/<([\w-]+)\b[^>]*\bdata-nosnippet\b[^>]*>/g)) {
+      assert.ok(['div', 'span', 'section'].includes(tag[1]));
+      assert.doesNotMatch(tag[0], /aria-hidden|sr-only|\bhidden\b|invisible/);
+    }
+  }
+  assert.match(notice, /<div key=\{label\} data-nosnippet=\{personal \? '' : undefined\}>/);
+  for (const field of ['name', 'establishment', 'taxId', 'register', 'complaints']) {
+    assert.ok(notice.includes('provider.' + field + ', true]'), field);
+  }
+  assert.match(form, /<section id="withdrawal-form" data-nosnippet\b/);
+  for (const header of headers) {
+    assert.ok(header.includes('<span data-nosnippet>{provider.name}</span>'));
+    assert.doesNotMatch(header, /provider\.(establishment|complaints|withdrawal|address|taxId)/);
+  }
+  assert.match(center, /<span data-nosnippet>\s*<a[^>]*tel:[^>]*>\{phone\}<\/a>\s*<\/span>/);
+});
+
+test('each language identifies a postal destination without implying a storefront', () => {
+  for (const [locale, address, complaints] of [
+    ['en', 'Provider’s address', 'complaints'],
+    ['fr', 'Adresse du prestataire', 'réclamations'],
+    ['es', 'Dirección del prestador', 'reclamaciones'],
+  ] as const) {
+    const copy = getNoticeCopy(locale);
+    assert.equal(copy.address, address);
+    assert.ok(copy.sharedAddress.startsWith(address));
+    assert.ok(copy.sharedAddress.includes(complaints));
+    assert.ok(copy.complaints.toLowerCase().includes(complaints));
+  }
+});
