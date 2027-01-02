@@ -67,6 +67,15 @@ Use the shared `PublicVideoPlayer` (manual play, `preload="none"`) and reserved
 sequence, not evidence of a controlled benchmark; distinguish recorded prompts
 from suggested prompts in the authored article.
 
+The consistency article (`how-to-create-consistent-ai-characters`) uses the
+route-local `_components/character-guide` view. Its localized MDX owns the SEO
+fields, saved-look images and troubleshooting copy. The server view combines
+these with the three localized tutorials and the normal byline. Keep the same
+English audio in all locales. Each spoken film in `public/assets/blog/sol` has
+English captions and matching French and Latin American Spanish subtitle cues.
+The two silent comparisons use paired frames from a single video so both halves
+stay in sync. Model filters describe the specific Create mode linked in each row.
+
 ### Platform acquisition pages and budget articles
 
 `higgsfield-alternative` and `openart-alternative` keep localized offer copy,

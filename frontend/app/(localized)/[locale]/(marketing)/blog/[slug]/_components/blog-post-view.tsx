@@ -25,6 +25,7 @@ import { BlogPostJsonLdScripts } from './blog-post-jsonld-scripts';
 import { BlogWalkthrough } from './blog-walkthrough';
 import { BlogCharacterStudioActions, BlogCharacterStudioPortraits, BlogCharacterStudioProof, isCharacterStudioArticle } from './blog-character-studio-proof';
 import { BlogProjectBudget } from './blog-project-budget';
+import { CharacterGuide } from './character-guide/character-guide';
 import { BlogPlatformGuide } from './blog-platform-guide';
 import acquisitionStyles from './blog-acquisition-shell.module.css';
 
@@ -63,18 +64,32 @@ export function BlogPostView({
   publishedLabel,
   relatedPosts,
 }: BlogPostViewProps) {
-  const characterArticle = isCharacterStudioArticle(getCanonicalBlogSlug(post));
   const canonicalSlug = getCanonicalBlogSlug(post);
+  const characterArticle = isCharacterStudioArticle(canonicalSlug);
+  const consistencyGuide = canonicalSlug === 'how-to-create-consistent-ai-characters' && Boolean(post.walkthrough);
+  const byline = (
+    <BlogAuthorByline
+      publishedAt={post.date}
+      updatedAt={post.updatedAt}
+      copy={editorialCopy}
+      locale={locale}
+      modifiedLabel={modifiedLabel}
+      profile={editorialProfile}
+      publishedLabel={publishedLabel}
+    />
+  );
   const budgetCover = process.env.MAXVIDEOAI_PUBLIC_PAGES === 'v3' && canonicalSlug === 'ai-video-project-cost' && post.image;
   const acquisitionArticle = ['compare-ai-video-platforms', 'ai-video-project-cost'].includes(canonicalSlug);
   return (
-    <div className={post.editorial ? (canonicalSlug === 'storyboard-to-video-ai' ? 'editorial-blog-page section storyboard-edition' : 'editorial-blog-page section') : `container-page section ${acquisitionArticle ? acquisitionStyles.shell : 'max-w-5xl'}${characterArticle ? ' !pt-6 sm:!pt-10' : ''}`}>
+    <div className={post.editorial ? (canonicalSlug === 'storyboard-to-video-ai' ? 'editorial-blog-page section storyboard-edition' : 'editorial-blog-page section') : `container-page section ${consistencyGuide ? 'max-w-[1240px]' : acquisitionArticle ? acquisitionStyles.shell : 'max-w-5xl'}${characterArticle ? ' !pt-6 sm:!pt-10' : ''}`}>
       <div className="stack-gap-lg">
         <TextLink href="/blog" className="text-sm" linkComponent={Link}>
           {articleCopy.backLink}
         </TextLink>
 
-        {post.editorial ? <PublicEditorialArticleView article={post.editorial} byline={<BlogAuthorByline publishedAt={post.date} updatedAt={post.updatedAt} copy={editorialCopy} locale={locale} modifiedLabel={modifiedLabel} profile={editorialProfile} publishedLabel={publishedLabel} />} /> : <article className={acquisitionArticle ? acquisitionStyles.article : 'blog-editorial-article overflow-hidden rounded-[28px] border border-hairline bg-surface/90 shadow-card backdrop-blur'}>
+        {post.editorial ? <PublicEditorialArticleView article={post.editorial} byline={byline} /> :
+          consistencyGuide ? <CharacterGuide key={locale} locale={locale} post={post} byline={byline} content={demotedContent} /> :
+          <article className={acquisitionArticle ? acquisitionStyles.article : 'blog-editorial-article overflow-hidden rounded-[28px] border border-hairline bg-surface/90 shadow-card backdrop-blur'}>
           <header className={acquisitionArticle ? acquisitionStyles.header : 'relative border-b border-hairline bg-gradient-to-br from-surface to-bg/60'}>
             {post.walkthrough || acquisitionArticle ? null : post.image ? (
               <div className="relative h-64 w-full overflow-hidden bg-bg sm:h-80">
@@ -108,15 +123,7 @@ export function BlogPostView({
                 <h1 className="text-3xl font-semibold tracking-tight text-text-primary sm:text-5xl">{post.title}</h1>
                 <p className="text-base leading-relaxed text-text-secondary sm:text-lg">{post.lead ?? post.description}</p>
                 <BlogCharacterStudioActions canonicalSlug={getCanonicalBlogSlug(post)} locale={locale} />
-                <BlogAuthorByline
-                  publishedAt={post.date}
-                  updatedAt={post.updatedAt}
-                  copy={editorialCopy}
-                  locale={locale}
-                  modifiedLabel={modifiedLabel}
-                  profile={editorialProfile}
-                  publishedLabel={publishedLabel}
-                />
+                {byline}
               </div>
               {budgetCover ? (
                 <Image
@@ -146,7 +153,7 @@ export function BlogPostView({
 
         <BlogAuthorCard copy={editorialCopy} locale={locale} profile={editorialProfile} />
 
-        {nextStep ? <ArticleNextStepSection nextStep={nextStep} /> : null}
+        {nextStep && !consistencyGuide ? <ArticleNextStepSection nextStep={nextStep} /> : null}
 
         {relatedPosts.length ? (
           <RelatedPostsSection articleCopy={articleCopy} locale={locale} relatedPosts={relatedPosts} />

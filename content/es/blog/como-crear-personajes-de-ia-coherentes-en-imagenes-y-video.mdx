@@ -1,129 +1,55 @@
 ---
 title: "Cómo crear personajes de IA coherentes en imágenes y video"
-description: "Mantén un personaje de IA reconocible entre imágenes y video: identidad guardada, nuevos looks y Recast en Character Studio, con ejemplos visuales reales."
+description: "Crea un personaje de IA y conserva su rostro al cambiar de ropa, escena o modelo de video. Compara las referencias y las tomas de HappyWan y Seedance."
 date: '2026-03-22'
-updatedAt: '2026-11-05'
-image: 'https://media.maxvideoai.com/marketing/marketing/1f327900-618e-41aa-b792-47b41a4c0cbb.jpg'
-imagePosition: 'center top'
+updatedAt: '2027-01-02'
+image: '/assets/blog/sol/cover.jpg'
+imagePosition: 'center center'
 keywords:
   - personaje de ia coherente
   - coherencia de personaje con ia
   - personaje de ia coherente entre escenas
   - coherencia de imagen a video
-  - portrait anchor
+  - retrato de referencia
 slug: como-crear-personajes-de-ia-coherentes-en-imagenes-y-video
 lang: es
 canonical: 'https://maxvideoai.com/es/blog/como-crear-personajes-de-ia-coherentes-en-imagenes-y-video'
 canonicalSlug: how-to-create-consistent-ai-characters
 topic: "Coherencia de personajes"
-lead: "Conserva el personaje que te gusta. Guarda su identidad, cambia el look y lleva la imagen elegida a una escena o un clip Recast."
+lead: "¿Cómo conservas la misma cara cuando cambias el vestuario, el ángulo de cámara y hasta el modelo de video?"
 walkthrough:
-  title: "Dixie: una identidad, un nuevo look y un Recast"
-  description: "Compara estos resultados existentes: el retrato del personaje, su nuevo vestuario y un fotograma del Recast. Observa la cara y el peinado además de la ropa."
+  title: "Dixie en Character Studio"
+  description: "Abre una imagen y desliza para comparar la cara en las tres vistas."
   steps:
-    - title: "La identidad guardada"
-      caption: "Empieza con el retrato al que quieres volver: se distinguen el recogido rubio, los rasgos y el estilo deportivo de Dixie."
+    - title: "Identidad guardada"
+      caption: "Guarda esta foto para la cara."
       image: "/assets/tools/character-studio/marketing/dixie.webp"
       alt: "Dixie sonriendo con el pelo rubio recogido y un chaleco deportivo satinado coral y azul marino."
-    - title: "El look seleccionado"
-      caption: "Esta variación existente cambia el vestuario por un top rosa, una falda blanca y unos botines. Revisa la identidad antes de pasar al video."
+    - title: "Nuevo look"
+      caption: "Compara la mandíbula y los ojos antes de guardar el look."
       image: "/assets/tools/character-studio/marketing/dixie-pop.webp"
       alt: "Dixie con top rosa, falda plisada blanca y botines blancos."
-    - title: "Un fotograma del Recast"
-      caption: "Imagen del Recast existente de Dixie. Mira el clip completo más abajo para evaluar la continuidad durante el movimiento."
+    - title: "Recast"
+      caption: "Revisa la cara cuando se gira."
       image: "/assets/tools/character-studio/marketing/dixie-recast.webp"
       alt: "Fotograma del ejemplo Recast publicado de Dixie."
-  note: "Compara la identidad en estos resultados reales y reproduce los clips disponibles más abajo para observarla durante el movimiento."
+  note: "Abre una imagen y desliza para comparar la cara en las tres vistas."
 ---
 
-Elige una referencia que quieras volver a usar. Después cambia la escena alrededor del personaje, revisa la imagen y pasa al video cuando ese fotograma funcione. Repetir solo una descripción deja espacio para que el modelo reinterprete la cara y la ropa.
+Guarda el retrato para la cara y un fotograma de cada escena para los detalles que cambian, como una chaqueta mojada o un botón perdido.
 
-**¿Todavía necesitas crear la referencia?** [Character Studio](/es/herramientas/character-builder) permite crear un retrato o una ficha, guardar la identidad y preparar nuevos looks. Esta guía muestra cómo reutilizar la referencia y llevar la imagen elegida a Recast.
+### ¿Necesito más imágenes de referencia?
 
-## Elige la referencia para el plano
+Agrega una imagen si sabes qué problema va a resolver. El perfil ayuda cuando el personaje gira la cabeza. Una vista de cuerpo entero sirve para definir el largo del abrigo. Con dos caras ligeramente distintas, es difícil saber cuál siguió el modelo.
 
-| Tu próximo plano | Empieza con | Qué revisar antes de generar |
-| --- | --- | --- |
-| Un primer plano o un personaje que habla | Un retrato nítido | Forma de la cara, línea del pelo, ojos y rasgos distintivos |
-| Un plano abierto con ropa reconocible | Una vista de cuerpo entero | Silueta, ropa, calzado y accesorios |
-| Varios ángulos o un storyboard | La hoja para planificar y después la vista adecuada | Frente, perfil y espalda corresponden al mismo diseño |
+### ¿Por qué cambia la cara cuando se mueve?
 
-Una hoja de ocho vistas ayuda a ver el personaje completo. No es necesariamente el mejor archivo para enviar a cualquier modelo. Puede interpretarse como un collage o mezclar detalles de varios paneles. Elige el retrato o la vista de cuerpo entero que encaje con el plano y comprueba qué entradas admite el modelo.
+Pausa justo antes del cambio. ¿Una mano le tapa los ojos? Intenta bajar la mano o hacer el corte en pleno movimiento. Si la pose inicial ya se veía rara, corrige primero la foto. Para un giro, prepara [otro ángulo de cámara](/es/herramientas/angle) y compáralo con el retrato.
 
-Para preparar la hoja, consulta la [guía del generador de hojas de personaje](/es/blog/generador-de-fichas-de-personaje-con-ia).
+### ¿Por qué vuelve a aparecer la ropa anterior?
 
-## Construye la siguiente escena en cuatro pasos
+Tal vez la chaqueta anterior ocupa la mitad de la foto de identidad. Recorta el retrato y agrega el look que aprobaste para el vestuario. Ponle un nombre en [Character Studio](/app/tools/character-builder) para volver a encontrarlo.
 
-### 1. Elige la identidad que quieres conservar
+### ¿Cómo mantengo al mismo personaje en un video largo?
 
-Usa una foto clara o un resultado anterior que te convenza. Decide qué debe mantenerse: cara, pelo, ropa, silueta o un accesorio concreto. Si importa el vestuario, incluye una vista donde se vea. Una cara pequeña u oculta es una referencia débil.
-
-### 2. Describe qué cambia en la escena
-
-Adjunta la referencia en un modo compatible con imágenes. Describe la acción, el entorno y el encuadre por separado de los detalles que quieres conservar. Empieza con un cambio para detectar dónde se pierde la continuidad.
-
-**Prompt para adaptar, no el prompt original del ejemplo anterior:**
-
-> Usa la imagen adjunta como referencia del personaje. Conserva su cara, recogido rubio, top rosa, falda plisada blanca y botines blancos. En un skatepark, se vuelve hacia una amiga fuera de plano y levanta un auricular. Plano de cintura, cámara a la altura de los ojos, luz suave de última hora de la tarde. Mantén la cara claramente visible.
-
-Adapta el entorno y la acción a tu historia. Si el primer resultado cambia la cara, simplifica el ángulo o la composición antes de añadir instrucciones.
-
-### 3. Compara la imagen con la referencia
-
-Mira ambas imágenes juntas. Revisa mandíbula, nariz, pelo, formas de la ropa y los detalles que hacen reconocible al personaje. Una paleta de colores parecida no basta. Corrige o descarta una imagen que ya pierde la identidad antes de animarla.
-
-### 4. Anima la imagen que funciona
-
-En imagen a video, usa la escena aprobada como primer fotograma. Empieza con un plano corto y una acción sencilla. Revisa el inicio, la mitad y el final, sobre todo cuando gira la cabeza, una mano tapa la cara o el personaje se aleja.
-
-Los modos de video con imágenes de referencia y los de imagen a video no son la misma entrada. Comprueba los [modos y límites del modelo elegido](/es/modelos) antes de subir una hoja o varias imágenes. Una referencia orienta el resultado; no fija todos los fotogramas.
-
-## Guarda la identidad en Character Studio y elige el siguiente recurso
-
-Un personaje guardado te da un punto de partida concreto. Abre **[Character Studio](/app/tools/character-builder)**, selecciona el personaje y utiliza **Nuevo look** para cambiar ropa, peinado, accesorios, entorno o iluminación. La identidad elegida sigue siendo la referencia. Revisa la nueva imagen y guarda el look que quieras reutilizar.
-
-Para un turnaround o continuidad de cuerpo entero, crea una ficha del personaje. Esta acción pide cuatro vistas del cuerpo; la opción de primeros planos añade cuatro retratos correspondientes. La [guía de fichas de personaje](/es/blog/generador-de-fichas-de-personaje-con-ia) ayuda a comparar formatos y revisar el resultado. Estas imágenes de personaje utilizan Nano Banana 2.1.
-
-### Usa Recast cuando la siguiente escena necesite movimiento
-
-Selecciona la imagen aprobada del personaje en **Recast**. Añade una dirección de escena, elige un fragmento de video cuando quieras guiar el movimiento y la puesta en escena, y añade una foto de producto independiente si la necesitas. Puedes escribir un diálogo o seleccionar un fragmento de audio para orientar el ritmo y la interpretación.
-
-Elige una fuente donde el sujeto y la acción se vean bien. Revisa cara, manos, ropa y producto en el resultado completo. El video fuente guía la generación sin garantizar una sustitución idéntica fotograma a fotograma; el audio de referencia no garantiza una banda sonora idéntica.
-
-Recast ofrece 480p, 720p y 1080p. Los fragmentos fuente se limitan a 15 segundos; la salida dura entre 2 y 30 segundos, con un máximo combinado de 30 segundos entre fuente y salida cuando se utiliza video fuente. Revisa la duración y el presupuesto actual en la aplicación antes de confirmar.
-
-**[Elegir mi personaje y preparar un Recast →](/app/tools/character-builder?mode=recast)**
-
-## Corrige el problema concreto
-
-| Qué observas | Qué probar después |
-| --- | --- |
-| La cara cambia al cambiar el ángulo | Usar una vista más clara y cercana al ángulo previsto; simplificar el plano |
-| La cara coincide, pero cambia la ropa | Añadir una referencia de cuerpo entero si se admite, o corregir la imagen antes de animarla |
-| Aparece la cuadrícula de la hoja en el resultado | Usar un panel adecuado en vez de la hoja completa |
-| La imagen funciona, pero la cara cambia en movimiento | Reducir el movimiento o las oclusiones y probar un plano más corto |
-| Desaparecen accesorios pequeños | Hacerlos visibles en la referencia y comprobar si son esenciales con ese encuadre |
-
-Son pasos para resolver problemas, no soluciones garantizadas. Conserva la misma referencia y cambia una cosa cada vez para evaluar qué ayuda.
-
-## Preguntas antes de la siguiente generación
-
-### ¿Cuántas imágenes de referencia necesito?
-
-Empieza con una referencia clara para un flujo que acepte una sola imagen. Añade otra vista cuando resuelva un problema concreto, como un perfil o la ropa en un plano abierto. Comprueba primero el límite del modelo. Más referencias no mejoran automáticamente la coherencia.
-
-### ¿Debo subir la hoja completa?
-
-Conserva la hoja como referencia de diseño. Para generar, elige el retrato, la vista de cuerpo entero o el panel que encaje con el plano y las entradas admitidas. La hoja ayuda a planificar; no garantiza que el modelo interprete correctamente cada panel.
-
-### ¿Por qué cambia la cara al convertir una imagen en video?
-
-Revisa primero la imagen inicial. Una cara pequeña u oculta, un ángulo nuevo o un movimiento exigente pueden dificultar la continuidad. Prueba un plano corto y sencillo, y revisa la cara y la ropa durante todo el clip antes de continuar la secuencia.
-
-### ¿Lo necesito para una sola imagen?
-
-No siempre. Si el personaje no va a reaparecer, un prompt directo puede bastar. Una referencia reutilizable resulta especialmente útil cuando la misma persona, mascota o ropa debe volver a aparecer.
-
-## Prepara el siguiente recurso útil
-
-**[Abre Character Studio](/app/tools/character-builder)** para crear y guardar la identidad, preparar el siguiente look o montar un Recast. Para una escena de imagen independiente, [abre Image](/app/image); para otros flujos de video, [compara los modos de los modelos](/es/modelos).
+Después de cada toma, anota con qué mano sostiene el objeto, hacia dónde mira y qué ha cambiado desde el retrato. Guarda un fotograma nítido para el plano siguiente. Si te gusta la actuación y solo quieres cambiar al intérprete, compara las dos opciones de [Recast](/es/herramientas/recast) antes de repetir la escena.
