@@ -35,7 +35,7 @@ test('return policy route is a public crawlable legal page with Merchant Center 
   assert.doesNotMatch(source, /noindex|index:\s*false/i, 'return policy must stay indexable');
 
   assert.match(source, /Refund &amp; Return Policy/);
-  assert.match(source, /Last updated:\s*June 2, 2026/);
+  assert.match(source, /Original policy:\s*June 2, 2026/);
   assert.match(source, /Wallet and payment refund distinction clarified:\s*October 18, 2026/);
   assert.match(normalizedSource, /digital AI video generation services, wallet credits, and related software access/);
   assert.match(normalizedSource, /We do not sell or ship physical products/);
@@ -45,12 +45,18 @@ test('return policy route is a public crawlable legal page with Merchant Center 
   assert.match(normalizedSource, /subjective dissatisfaction with an AI-generated result/);
   assert.match(normalizedSource, /successfully delivered/);
   assert.match(normalizedSource, /non-returnable and non-refundable/);
+  assert.match(normalizedSource, /Delivery alone does not end your statutory rights/);
+  assert.match(normalizedSource, /brought into conformity free of charge/);
   assert.match(normalizedSource, /Unused wallet credits may be reviewed for refund on request/);
   assert.match(normalizedSource, /Promotional, bonus, or free credits have no cash value/);
   assert.match(normalizedSource, /EU, EEA, or UK/);
   assert.match(normalizedSource, /We do not offer exchanges/);
-  assert.match(source, /user="support"/);
-  assert.match(source, /domain="maxvideoai\.com"/);
+  assert.match(source, /readPublicLegalProvider\(\)/);
+  assert.match(source, /mailto:/);
+  assert.match(source, /Full performance, prior express consent/);
+  for (const prefix of ['', '/fr', '/es']) {
+    assert.ok(source.includes(prefix + '/legal/terms#withdrawal'));
+  }
   assert.ok(lineCount(source) <= 240, `return policy page should stay focused, got ${lineCount(source)} lines`);
 });
 

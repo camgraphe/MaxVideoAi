@@ -1,5 +1,6 @@
+import { WithdrawalForm } from './WithdrawalForm';
 import Link from 'next/link';
-import { ObfuscatedEmailLink } from '@/components/marketing/ObfuscatedEmailLink';
+import { readPublicLegalProvider } from '@/server/public-legal-provider';
 
 export function TermsArticleFr({
   subprocessorsHref,
@@ -8,12 +9,11 @@ export function TermsArticleFr({
   effective: string | null;
   subprocessorsHref: string;
 }) {
+  const { email } = readPublicLegalProvider();
   return (
     <article className="stack-gap-lg text-base leading-relaxed text-text-secondary">
       <p>
-        Les présentes Conditions régissent votre accès et votre utilisation de l’espace de travail MaxVideoAI (le « Service »), notamment la création de
-        vidéos assistées par IA, les recharges de wallet, la gestion des jobs et les reçus. En créant un compte ou en utilisant le Service, vous acceptez
-        ces Conditions ainsi que la Politique de confidentialité et la Politique cookies.
+        Ces conditions régissent votre compte MaxVideoAI, vos achats de crédits et l’utilisation des outils de création. La politique de confidentialité explique le traitement de vos données. Vous choisissez séparément si vous acceptez les cookies facultatifs.
       </p>
 
       <section className="stack-gap-sm">
@@ -33,33 +33,17 @@ export function TermsArticleFr({
       </section>
 
       <section id="wallet-credits" className="stack-gap-sm scroll-mt-[calc(var(--header-height)+24px)]">
-        <h3 className="text-lg font-semibold text-text-primary">3. Tarification, paiements &amp; wallet</h3>
-        <ul className="ml-5 list-disc space-y-2">
-          <li>
-            <strong>Paiements plateforme.</strong> Les paiements carte sont traités par Stripe vers notre compte plateforme. Nous ne proposons pas de reversements fractionnés.
-          </li>
-          <li>
-            <strong>Crédit du wallet.</strong> Vous pouvez ajouter des fonds à votre wallet. Les soldes et reçus affichent la devise montrée au checkout.
-          </li>
-          <li>
-            <strong>Reçus.</strong> Les reçus listent le montant payé (taxes ou remises incluses). Nous n’exposons ni marges ni frais internes.
-          </li>
-          <li>
-            <strong>Taxes.</strong> Selon votre localisation, les prix peuvent s’afficher TTC ou HT. Les taxes applicables apparaissent au checkout et sur les reçus.
-          </li>
-          <li>
-            <strong>Remboursements.</strong> Si nous ne pouvons livrer un job suite à une défaillance technique, nous pouvons recréditer la carte d’origine ou votre wallet, conformément au droit de la consommation.
-          </li>
-        </ul>
-        <p>Un retour de crédits au portefeuille restaure votre solde pour une utilisation ultérieure ; il n’annule pas un paiement par carte. Consultez la politique de remboursement pour les demandes portant sur un paiement ou un solde non utilisé.</p>
+        <h3 className="text-lg font-semibold text-text-primary">3. Prix, paiements et crédits</h3>
+        <p>Une recharge vous donne des crédits à utiliser sur MaxVideoAI. Le solde du portefeuille est exprimé en dollars américains. Avant de payer, vérifiez les crédits que vous recevrez, la devise du paiement, les taxes, les remises éventuelles et le total. Stripe traite le paiement.</p>
+        <p>Avant de lancer une génération, vérifiez le prix correspondant aux réglages choisis. Si un incident technique empêche la livraison, consultez votre solde et signalez tout crédit manquant. Un recrédit ne rembourse pas le paiement initial.</p>
+        <p>Pour demander un remboursement ou poser une question sur des crédits achetés et non utilisés, écrivez à l’adresse ci-dessus. Indiquez le courriel du compte et, si possible, la référence du reçu ou de la génération. Les crédits offerts n’ont pas de valeur de remboursement. Vos droits légaux restent applicables.</p>
+        <p>Pour un achat antérieur, reportez-vous au vendeur et à la date figurant sur le reçu ou la facture. Ces conditions ne modifient pas les opérations antérieures.</p>
         <p><Link href="/return-policy#refund-review" className="font-medium underline">Politique et procédure de remboursement (anglais)</Link></p>
       </section>
 
       <section className="stack-gap-sm">
-        <h3 className="text-lg font-semibold text-text-primary">4. Devise</h3>
-        <p>
-          Les prélèvements peuvent être effectués en EUR ou USD selon votre localisation ou préférence enregistrée. Les soldes du wallet et les reçus reflètent la devise facturée. Si votre moyen de paiement est libellé dans une autre devise, votre banque peut appliquer des frais de change.
-        </p>
+        <h3 className="text-lg font-semibold text-text-primary">4. Devise du paiement</h3>
+        <p>Vous pouvez payer en dollars américains ou en euros selon les options proposées. Le reçu indique la devise du paiement. Votre banque peut appliquer des frais de change.</p>
       </section>
 
       <section className="stack-gap-sm">
@@ -93,14 +77,7 @@ export function TermsArticleFr({
           </li>
           <li>
             <strong>Publication et retrait.</strong> Les nouveaux rendus sont privés par défaut et ne figurent pas dans les galeries publiques. MaxVideoAI peut en publier une sélection après revue, selon la licence ci-dessus. Pour demander un retrait, une désindexation ou un effacement, écrivez à{' '}
-            <ObfuscatedEmailLink
-              user="support"
-              domain="maxvideoai.com"
-              label="support@maxvideoai.com"
-              placeholder="support [at] maxvideoai.com"
-              unstyled
-              className="font-medium"
-            />{' '}
+            <a className="font-medium underline" href={`mailto:${email}`}>{email}</a>{' '}
             ; nous honorerons votre demande sauf obligation légale contraire. Un lien de fichier partagé peut donner accès au média. Le retrait d’une page publique n’efface pas à lui seul les fichiers stockés ni les copies déjà téléchargées par des tiers.
           </li>
           <li>
@@ -176,38 +153,31 @@ export function TermsArticleFr({
 
       <section className="stack-gap-sm">
         <h3 className="text-lg font-semibold text-text-primary">15. Droit applicable &amp; juridiction</h3>
-        <p>
-          Les présentes Conditions sont régies par le droit français. Les tribunaux de Paris sont seuls compétents, sous réserve des protections impératives dont vous pourriez bénéficier dans votre pays de résidence.
-        </p>
+        <p>La loi applicable et les tribunaux compétents dépendent des règles qui régissent votre contrat. Vous conservez les protections impératives et les possibilités de saisine que ces règles accordent aux consommateurs.</p>
       </section>
 
-      <section className="stack-gap-sm">
+      <section id="withdrawal" className="stack-gap-sm">
         <h3 className="text-lg font-semibold text-text-primary">16. Droits consommateurs &amp; rétractation</h3>
-        <p>
-          Si vous êtes consommateur dans l’UE/EEE/Royaume-Uni, vous disposez de droits légaux (rétractation, conformité). Rien dans ces Conditions ne restreint ces droits.
-        </p>
+        <p>Pour un achat en ligne en tant que consommateur dans l’Union européenne, vous disposez en principe de 14 jours calendaires à compter de la conclusion du contrat pour vous rétracter sans justification. D’autres droits impératifs peuvent s’appliquer dans votre pays de résidence.</p>
+        <p>Avant la fin du délai, envoyez une déclaration claire de votre décision par courriel à l’adresse ci-dessus ou par courrier à l’adresse figurant sur le formulaire de rétractation ci-dessous. Vous pouvez utiliser le formulaire type. Identifiez l’achat et gardez une preuve de l’envoi. Une demande de remboursement commercial suit une procédure distincte.</p>
+        <p>Pour une prestation payante commencée à votre demande expresse avant la fin du délai, un montant proportionnel au service déjà fourni peut être dû si vous avez reçu les informations requises. Vous ne perdez ce droit qu’après exécution complète, avec votre accord exprès préalable et la reconnaissance de cette conséquence.</p>
+        <p>Pour un contenu numérique payant sans support matériel, le droit de rétractation peut prendre fin dès le début de la fourniture si vous avez donné votre accord exprès préalable, reconnu la perte de ce droit et reçu la confirmation requise sur un support durable. La seule utilisation de crédits ne suffit pas à établir ces conditions.</p>
+        <p>En cas de rétractation, les sommes dues sont remboursées dans les 14 jours calendaires suivant la notification, par le moyen de paiement initial, sauf accord exprès pour un autre moyen sans frais. En cas de défaut de conformité, vous pouvez demander une mise en conformité gratuite et, dans les cas prévus par la loi, une réduction du prix ou la résolution du contrat.</p>
+        <WithdrawalForm locale="fr" />
       </section>
 
       <section className="stack-gap-sm">
         <h3 className="text-lg font-semibold text-text-primary">17. Modifications &amp; nouveau consentement</h3>
-        <p>
-          Nous pouvons mettre à jour ces Conditions. En cas de changement important, nous vous informerons et pourrons exiger une acceptation lors de votre prochaine connexion. La version et la date d’effet figurent ci-dessus.
-        </p>
+        <p>Nous vous informerons des changements importants. Selon leur nature, nous pourrons vous demander d’accepter les nouvelles conditions lors de votre connexion.</p>
       </section>
 
       <section className="stack-gap-sm">
         <h3 className="text-lg font-semibold text-text-primary">18. Contact</h3>
         <p>
           Questions sur ces Conditions ? Écrivez à{' '}
-          <ObfuscatedEmailLink
-            user="legal"
-            domain="maxvideoai.com"
-            label="legal@maxvideoai.com"
-            placeholder="legal [at] maxvideoai.com"
-          />
+          <a className="font-medium underline" href={`mailto:${email}`}>{email}</a>
           .
         </p>
-        <p className="text-sm text-text-muted">Informations mises à jour : 30 novembre 2026</p>
       </section>
     </article>
   );

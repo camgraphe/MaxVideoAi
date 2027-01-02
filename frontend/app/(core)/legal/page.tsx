@@ -1,10 +1,11 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
-import { getLegalDocuments } from '@/lib/legal';
+import { matchesPublicRevision } from './_lib/public-revision';
+import { LEGAL_FALLBACK_VERSIONS, getLegalDocuments } from '@/lib/legal';
 import { resolveLocale } from '@/lib/i18n/server';
 import type { AppLocale } from '@/i18n/locales';
 import { localizePathFromEnglish } from '@/lib/i18n/paths';
-import { ObfuscatedEmailLink } from '@/components/marketing/ObfuscatedEmailLink';
+import { readConsumerPhone, readPublicLegalProvider } from '@/server/public-legal-provider';
 import { buildSeoMetadata } from '@/lib/seo/metadata';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -32,13 +33,13 @@ type LinkKey =
   | 'subprocessors';
 
 const LINKS: Array<{ href: string; key: LinkKey; docKey?: 'terms' | 'privacy' | 'cookies'; localize?: boolean }> = [
+  { href: '/legal/mentions', key: 'mentions' },
   { href: '/legal/terms', key: 'terms', docKey: 'terms' },
   { href: '/legal/privacy', key: 'privacy', docKey: 'privacy' },
   { href: '/return-policy', key: 'returnPolicy', localize: false },
   { href: '/legal/cookies-list', key: 'cookies', docKey: 'cookies' },
   { href: '/legal/acceptable-use', key: 'acceptableUse' },
   { href: '/legal/takedown', key: 'takedown' },
-  { href: '/legal/mentions', key: 'mentions' },
   { href: '/legal/subprocessors', key: 'subprocessors' },
 ];
 
@@ -46,7 +47,8 @@ type HeroCopy = {
   title: string;
   description: string;
   intro: string;
-  columns: Array<{ title: string; body: string }>;
+  columns: Array<{ title: string; body: string; consumerContact?: boolean }>;
+  phoneLabel: string;
   versionLabel: string;
   links: Record<LinkKey, string>;
 };
@@ -56,21 +58,13 @@ const EMAIL_TOKEN = '{{email}}';
 const HERO_COPY: Record<AppLocale, HeroCopy> = {
   en: {
     title: 'Legal center',
-    description: 'The definitive source for our legal agreements, privacy commitments, and compliance resources.',
-    intro:
-      'Every document here reflects the current production terms for MaxVideoAI. We update policies whenever routing infrastructure, data retention, or partner requirements change, and the most recent version id is referenced directly in the workspace. Use this hub to confirm contractual language, review subprocessors, or download artefacts for your compliance team.',
+    description: 'Find the provider’s details, the terms for your purchase and your privacy rights.',
+    intro: 'Open the legal notice for the seller’s name and contact details. If you have a question about an earlier purchase, check the date and seller on your receipt or invoice.',
     columns: [
-      {
-        title: 'Staying informed',
-        body:
-          'Subscribe to the changelog for release-level updates and check the status page when you need live incident context. Legal updates are timestamped and summarized at the top of each article.',
-      },
-      {
-        title: 'Need agreements?',
-        body:
-          'For a data protection or security enquiry, email {{email}} with your company details and requirements. We will confirm which documents are available for your request.',
-      },
+      { title: 'Payments', body: 'A credit to your wallet restores your balance. To ask for a payment refund, see the procedure below.' },
+      { title: 'Consumer enquiries and complaints', consumerContact: true, body: 'Write to {{email}}. If your request concerns a payment, include the receipt reference if available.' },
     ],
+    phoneLabel: 'Phone for enquiries and complaints',
     versionLabel: 'Version',
     links: {
       terms: 'Terms of Service',
@@ -85,26 +79,18 @@ const HERO_COPY: Record<AppLocale, HeroCopy> = {
   },
   fr: {
     title: 'Centre juridique',
-    description: 'Le référentiel officiel de nos accords, engagements de confidentialité et documents de conformité.',
-    intro:
-      'Chaque document publié ici reflète les conditions applicables en production. Nous mettons à jour ces politiques lorsque l’infrastructure de routage, la conservation des données ou les exigences de nos partenaires évoluent, et la version active est indiquée directement dans l’espace de travail. Utilisez ce hub pour vérifier le langage contractuel, examiner les sous-traitants ou fournir des pièces à votre équipe conformité.',
+    description: 'Retrouvez les coordonnées du prestataire, les conditions de votre achat et vos droits sur vos données.',
+    intro: 'Les mentions légales indiquent le nom et les coordonnées du vendeur. Pour une question sur un achat antérieur, vérifiez la date et le vendeur sur le reçu ou la facture.',
     columns: [
-      {
-        title: 'Rester informé',
-        body:
-          'Abonnez-vous au changelog pour suivre les nouveautés produit et consultez la page statut pour obtenir le contexte en cas d’incident. Chaque mise à jour juridique est datée et résumée en tête d’article.',
-      },
-      {
-        title: 'Besoin d’accords ?',
-        body:
-          'Pour une demande relative à la protection des données ou à la sécurité, écrivez à {{email}} en précisant votre entreprise et vos besoins. Nous confirmerons les documents disponibles pour votre demande.',
-      },
+      { title: 'Paiements', body: 'Un recrédit rétablit votre solde. Pour demander le remboursement d’un paiement, consultez la procédure ci-dessous.' },
+      { title: 'Informations et réclamations des consommateurs', consumerContact: true, body: 'Écrivez à {{email}}. Pour une demande concernant un paiement, indiquez si possible la référence du reçu.' },
     ],
+    phoneLabel: 'Téléphone pour les demandes et réclamations',
     versionLabel: 'Version',
     links: {
       terms: "Conditions d’utilisation",
       privacy: 'Politique de confidentialité',
-      returnPolicy: 'Refund & Return Policy',
+      returnPolicy: 'Remboursements (en anglais)',
       cookies: 'Politique cookies',
       acceptableUse: 'Politique d’utilisation acceptable',
       takedown: 'Notification & retrait',
@@ -114,26 +100,18 @@ const HERO_COPY: Record<AppLocale, HeroCopy> = {
   },
   es: {
     title: 'Centro legal',
-    description: 'El repositorio oficial de nuestros acuerdos, compromisos de privacidad y recursos de cumplimiento.',
-    intro:
-      'Cada documento refleja los términos vigentes en MaxVideoAI. Actualizamos las políticas cuando cambian el enrutamiento, la retención de datos o los requisitos de nuestros socios, y la versión activa aparece directamente en el espacio de trabajo. Usa este hub para revisar el lenguaje contractual, consultar subprocesadores o compartir artefactos con tu equipo de compliance.',
+    description: 'Consulta los datos del prestador, las condiciones de compra y tus derechos sobre tus datos.',
+    intro: 'El aviso legal indica el nombre y los datos de contacto del vendedor. Si tu consulta se refiere a una compra anterior, comprueba la fecha y el vendedor en el recibo o en la factura.',
     columns: [
-      {
-        title: 'Mantente informado',
-        body:
-          'Suscríbete al changelog para conocer las novedades y revisa la página de estado cuando necesites contexto en vivo. Cada actualización legal se marca con fecha y se resume al inicio del artículo.',
-      },
-      {
-        title: '¿Necesitas acuerdos?',
-        body:
-          'Para una consulta sobre protección de datos o seguridad, escribe a {{email}} con los datos de tu empresa y tus requisitos. Confirmaremos qué documentos están disponibles para tu solicitud.',
-      },
+      { title: 'Pagos', body: 'Un abono de créditos restablece tu saldo. Para solicitar el reembolso de un pago, consulta el procedimiento que figura a continuación.' },
+      { title: 'Información y reclamaciones de consumidores', consumerContact: true, body: 'Escribe a {{email}}. Si tu consulta se refiere a un pago, incluye la referencia del recibo si la tienes.' },
     ],
+    phoneLabel: 'Teléfono de consultas y reclamaciones',
     versionLabel: 'Versión',
     links: {
       terms: 'Términos del servicio',
       privacy: 'Política de privacidad',
-      returnPolicy: 'Refund & Return Policy',
+      returnPolicy: 'Reembolsos (en inglés)',
       cookies: 'Política de cookies',
       acceptableUse: 'Política de uso aceptable',
       takedown: 'Notificación y retirada',
@@ -147,10 +125,15 @@ export default async function LegalIndexPage() {
   const locale = await resolveLocale();
   const copy = HERO_COPY[locale] ?? HERO_COPY.en;
   const documents = await getLegalDocuments(['terms', 'privacy', 'cookies']);
+  for (const key of ['terms', 'privacy'] as const) {
+    if (!matchesPublicRevision(key, documents[key], LEGAL_FALLBACK_VERSIONS[key])) documents[key] = null;
+  }
   const localizedLinks = LINKS.map((entry) => ({
     ...entry,
     href: entry.localize === false ? entry.href : localizePathFromEnglish(locale, entry.href),
   }));
+  const { email } = readPublicLegalProvider();
+  const phone = readConsumerPhone();
   const renderEmailText = (text: string) => {
     if (!text.includes(EMAIL_TOKEN)) {
       return text;
@@ -160,13 +143,7 @@ export default async function LegalIndexPage() {
       <span key={`${part}-${index}`}>
         {part}
         {index < parts.length - 1 ? (
-          <ObfuscatedEmailLink
-            user="legal"
-            domain="maxvideoai.com"
-            label="legal@maxvideoai.com"
-            placeholder="legal [at] maxvideoai.com"
-            className="font-semibold text-brand hover:text-brandHover"
-          />
+          <a href={`mailto:${email}`} className="font-semibold underline">{email}</a>
         ) : null}
       </span>
     ));
@@ -183,9 +160,17 @@ export default async function LegalIndexPage() {
         <p>{copy.intro}</p>
         <div className="mt-4 grid grid-gap-sm sm:grid-cols-2">
           {copy.columns.map((column) => (
-            <div key={column.title}>
+            <div key={column.title} id={column.consumerContact ? 'consumer-contact' : undefined}>
               <h3 className="text-xs font-semibold uppercase tracking-micro text-text-muted">{column.title}</h3>
               <p className="mt-2">{renderEmailText(column.body)}</p>
+              {column.consumerContact && phone ? (
+                <p className="mt-2">
+                  {copy.phoneLabel}{' '}
+                  <span data-nosnippet>
+                    <a className="text-base text-text-primary underline" href={'tel:' + phone}>{phone}</a>
+                  </span>
+                </p>
+              ) : null}
             </div>
           ))}
         </div>

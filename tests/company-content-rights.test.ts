@@ -14,7 +14,7 @@ test('Company trust hub has focused copy and view owners', () => {
 test('Company exposes the complete trust graph in every locale', async () => {
   const copyModule = await import('../frontend/app/(localized)/[locale]/(marketing)/company/_lib/company-copy') as unknown as {
     getCompanyCopy(locale: 'en' | 'fr' | 'es'): {
-      resources: Array<{ links: Array<{ href: string }> }>;
+      resources: Array<{ links: Array<{ href: string; description: string }> }>;
       rights: { commercialUse: string; privacy: string };
     };
   };
@@ -29,7 +29,13 @@ test('Company exposes the complete trust graph in every locale', async () => {
 
   for (const locale of ['en', 'fr', 'es'] as const) {
     const copy = copyModule.getCompanyCopy(locale);
-    const hrefs = copy.resources.flatMap((group) => group.links.map((link) => link.href));
+    const links = copy.resources.flatMap((group) => group.links);
+    const hrefs = links.map((link) => link.href);
+    const about = links.find((link) => link.href === '/about');
+    assert.ok(about);
+    assert.match(about.description, /MaxVideoAI/);
+    assert.match(about.description, /models|modèles|modelos/);
+    assert.doesNotMatch(about.description, /founder|fondateur|fundador/i);
     for (const href of required) {
       assert.ok(hrefs.includes(href), `${locale} should include ${href}`);
     }

@@ -18,23 +18,23 @@ export const METADATA_COPY: Record<AppLocale, { title: string; description: stri
   },
 };
 
-export const HEADER_COPY: Record<AppLocale, { title: string; versionLabel: string; effectiveLabel: string; contactLabel: string }> = {
+export const HEADER_COPY: Record<AppLocale, { title: string; companyLine: string; mentionsLabel: string; contactLabel: string }> = {
   en: {
     title: 'Privacy Policy',
-    versionLabel: 'Version',
-    effectiveLabel: 'Effective date',
+    companyLine: 'Data controller for MaxVideoAI',
+    mentionsLabel: 'Provider details',
     contactLabel: 'Contact:',
   },
   fr: {
     title: 'Politique de confidentialité',
-    versionLabel: 'Version',
-    effectiveLabel: "Date d’entrée en vigueur",
+    companyLine: 'Responsable du traitement pour MaxVideoAI',
+    mentionsLabel: 'Coordonnées du prestataire',
     contactLabel: 'Contact :',
   },
   es: {
     title: 'Política de privacidad',
-    versionLabel: 'Versión',
-    effectiveLabel: 'Fecha de entrada en vigor',
+    companyLine: 'Responsable del tratamiento de MaxVideoAI',
+    mentionsLabel: 'Datos del prestador',
     contactLabel: 'Contacto:',
   },
 };
