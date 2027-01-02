@@ -44,6 +44,11 @@ for (const locale of languages) {
     }
     for (const track of doc.querySelectorAll('track[default]')) assert.equal(track.getAttribute('srclang'), locale);
     assert.equal(doc.querySelectorAll('track[default]').length, locale === 'en' ? 0 : 2);
+    const stills = [...doc.querySelectorAll('#reuse button img')];
+    assert.equal(stills.length, 4);
+    const descriptions = stills.map((frame) => frame.getAttribute('alt')?.trim());
+    assert.ok(descriptions.every(Boolean));
+    assert.equal(new Set(descriptions).size, 4);
     const images = [...doc.querySelectorAll('article img')].map((img) => {
       const url = new URL(img.getAttribute('src')!, 'https://maxvideoai.com');
       return url.searchParams.get('url') || url.pathname;

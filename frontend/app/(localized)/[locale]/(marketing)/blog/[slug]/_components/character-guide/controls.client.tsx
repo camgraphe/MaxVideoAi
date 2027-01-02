@@ -305,6 +305,27 @@ export function Film({ locale, name, title }: Local & { name: string; title: str
 
 const times = ['5.25', '14.15', '19.04', '25.75'];
 
+const frameAlts = {
+  en: [
+    'Sol inside the plane',
+    'Snow obscuring Sol’s face',
+    'Sol sliding downhill on the bag',
+    'Sol on the beach with snow on his cap',
+  ],
+  fr: [
+    'Sol dans l’avion',
+    'Visage de Sol masqué par la neige',
+    'Sol dévale la pente sur le sac',
+    'Sol sur la plage, de la neige sur sa casquette',
+  ],
+  es: [
+    'Sol en el avión',
+    'La nieve cubre la cara de Sol',
+    'Sol baja por la pendiente sobre la bolsa',
+    'Sol en la playa con nieve en la gorra',
+  ],
+};
+
 export function Frames({ locale, tips }: Local & { tips: string[] }) {
   const [index, setIndex] = useState(3);
   const [zoom, setZoom] = useState<number | null>(null);
@@ -330,14 +351,18 @@ export function Frames({ locale, tips }: Local & { tips: string[] }) {
       node.load();
     }
   }
-  const pictures = times.map((t, i) => ({ src: base + 'take-' + t + '.webp', caption: tips[i] }));
+  const pictures = times.map((t, i) => ({
+    src: base + 'take-' + t + '.webp',
+    alt: frameAlts[locale][i],
+    caption: tips[i],
+  }));
   return (
     <div ref={scope} className={s.frames} onLoadedMetadataCapture={seek}>
       <Film locale={locale} name="snow" title="Stay With the Bag · 30 s" />
       <div className={s.strip} role="group" aria-label={c.frames}>
         {pictures.map((p, i) => (
           <button type="button" key={p.src} aria-pressed={index === i} onClick={() => choose(i)}>
-            <Image src={p.src} width={280} height={158} alt="" sizes="(min-width: 900px) 160px, 23vw" />
+            <Image src={p.src} width={280} height={158} alt={p.alt} sizes="(min-width: 900px) 160px, 23vw" />
             <span>{'00:' + times[i].padStart(5, '0')}</span>
           </button>
         ))}
